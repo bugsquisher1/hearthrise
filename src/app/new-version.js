@@ -4,7 +4,7 @@
 // start, every checkEveryMs, on focus, when shown again, when back online, and on check(true): an answer that looks like a stale client's.
 // A PAGE NOBODY IS USING RELOADS ITSELF, once a version a tab: just opened, shown again after awayMs hidden, or not pressed for awayMs with no hunt on
 // screen. Never with words half typed, a hero being made or a window open (Chat always stands open: not counted). The hunt is the server's: none stops.
-// One the server left behind (check(true)): after unfitMs, hunt or not (Tyler 2026-12-29).
+// One the server left behind (check(true)), or one whose server no longer answers (`lost`: the game moved to another address): after unfitMs, hunt or not (Tyler 2026-12-29).
 // Otherwise one banner above the game: the line, Reload, and Later (until the next check). A reload first clears the caches and workers.
 
 import { BUILD } from '../build-info.js';
@@ -46,9 +46,9 @@ async function purge(win) {
 }
 
 /**
- * Watch for a newer release. `running`: this page's version; `url`: the served build-info.js; `fetch`, `now`, `timers: false`: a test's stand-ins.
+ * Watch for a newer release. `running`: this page's version; `url`: the served build-info.js; `lost`: the server gives no answer now; `fetch`, `now`, `timers: false`: a test's stand-ins.
  * @param {Window} win
- * @param {{ running?: string, url?: string, fetch?: typeof fetch, now?: () => number, timers?: boolean }} [o]
+ * @param {{ running?: string, url?: string, lost?: () => boolean, fetch?: typeof fetch, now?: () => number, timers?: boolean }} [o]
  * @returns {{ check(forced?: boolean): Promise<boolean>, shown(): boolean, reload(): Promise<void>, destroy(): void }}
  */
 export function mountNewVersion(win, o = {}) {
@@ -69,8 +69,9 @@ export function mountNewVersion(win, o = {}) {
   /* may this tab reload itself for `served`? (a link's hash is read once: never reloaded away) */
   function mayReload(served) {
     try {
+      const left = unfit || !!(o.lost && o.lost());
       if (win.location.hash) return false;
-      if (!fresh && (now() - lastTouch < (unfit ? NEW_VERSION_TIMING.unfitMs : NEW_VERSION_TIMING.awayMs) || busy(doc, typed) || (!unfit && huntShown(doc)))) return false;
+      if (!fresh && (now() - lastTouch < (left ? NEW_VERSION_TIMING.unfitMs : NEW_VERSION_TIMING.awayMs) || busy(doc, typed) || (!left && huntShown(doc)))) return false;
       const tab = win.HearthriseStorage.session;
       return tab.get(RELOADED_FOR) !== served && tab.set(RELOADED_FOR, served, { durable: true });
     } catch (e) { return false; }

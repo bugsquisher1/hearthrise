@@ -113,7 +113,8 @@ function startApp(win, site) {
   doc.documentElement.classList.toggle('is-touch', win.matchMedia('(hover: none) and (pointer: coarse)').matches);
   /* The screen's devicePixelRatio as --dpr, so every frame and icon draws whole device px at 125 % and 150 % too (tokens.css). */
   mountStreamer(win); mountDevicePx(win); mountUiSkin(win);   // and the new interface's switch (../render/ui-skin.js): the team's word, this device's pick, never drawn on a phone
-  const fresh = mountNewVersion(win);
+  const fresh = mountNewVersion(win, { lost: () => connection.state() === 'lost' });
+  connection.subscribe((s) => { if (s === 'lost') fresh.check(); });   // the game may have moved: a page left on the old address asks at once
   /* THE TEAM'S NOTICE (status.json, ./site-notice.js): a planned update's time above the app, and the words for a server that is down */
   mountSiteNotice(win, site);
   const online = () => win.navigator.onLine !== false;

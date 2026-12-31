@@ -2,7 +2,7 @@
 // ============================================================================
 // services/hunt-host/main.mjs — THE ALWAYS-ON HUNT PROGRAM (Tyler, 2026-12-30: "Yes, hunts first"). NOT RUNNING ANYWHERE; built to be tried on a copy.
 //
-//   HR_ENGINE_DB_URL=<the engine's own pooled login, port 6543> SUPABASE_URL=<project url> node services/hunt-host/main.mjs [--port 8787] [--procs <cores - 1>]
+//   HR_ENGINE_DB_URL=<the engine's own pooled login, port 6543; off this machine with ?sslmode=verify-full, ./link.mjs> SUPABASE_URL=<project url> node services/hunt-host/main.mjs [--port 8787] [--procs <cores - 1>]
 //
 // One process asks the database every ASK_MS which hunts are due (that ask is also its lease) and deals them to one process a core; those
 // play and save them with the live engine's own files (engine.mjs), and answer the pages' own asks at /functions/v1/hr-accrue as the edge
@@ -15,9 +15,11 @@ import { createServer } from 'node:http';
 import { availableParallelism } from 'node:os';
 import { randomBytes } from 'node:crypto';
 import { createRoster } from './roster.mjs';
+import { linkFault } from './link.mjs';
 
 const ASK_MS = 2000;
 const ASK_LOST_MS = 8000;       // an ask out this long is on a dead connection: a new one is opened
+const LOST_ASKS = 3;            // /health says no after this many in a row: up, but playing nobody's hunt
 const STUCK_MS = 60000;         // a hunt out this long: its process is ended and another takes its place
 const STOP_MS = 8000;
 const FULL_MB = 600;            // a process past this hands its hunts back and is replaced: the engine's lookup tables were written for one that is retired
@@ -43,8 +45,9 @@ async function primary() {
   const roster = createRoster();
   let stopping = false, why = null, failed = 0, tired = null, fresh = null;   // the process to be replaced, and the one taking its place
   const deal = () => { for (let n; !stopping && (n = roster.next());) cluster.workers[n.worker].send({ hunt: n.hunt }); };
+  const tell = (w) => w && w.send({ lost: failed >= LOST_ASKS });   // each process answers /health for the whole program
   cluster.on('message', (w, m) => {
-    if (m.ready) { roster.join(w.id); say({ event: 'ready', worker: w.id, engine: m.ready }); if (w.id === fresh) roster.retire(tired); deal(); }
+    if (m.ready) { tell(w); roster.join(w.id); say({ event: 'ready', worker: w.id, engine: m.ready }); if (w.id === fresh) roster.retire(tired); deal(); }
     else if (m.done) { roster.done(w.id, m.done, m.v); deal(); }
     /* one at a time, and its replacement answers before it rests: a page never meets nobody */
     else if (m.full && tired === null && !stopping) { say({ event: 'full', worker: w.id, mb: m.full }); tired = w.id; fresh = cluster.fork().id; }
@@ -59,9 +62,9 @@ async function primary() {
     try {
       const [r] = await exec('select public.hr_hunt_host_due($1::text, 1000) as a', [holder]);
       if (r.a.held !== roster.held || (r.a.why || null) !== why) say({ event: r.a.held ? 'holding' : 'not_holding', why: r.a.why || r.a.error || null });
-      why = r.a.why || null; failed = 0;
+      why = r.a.why || null; const back = failed >= LOST_ASKS; failed = 0; if (back) Object.values(cluster.workers).forEach(tell);
       roster.due(r.a); deal();
-    } catch (e) { failed += 1; roster.due(null); if (failed === 1 || failed % 30 === 0) say({ event: 'ask_failed', times: failed, why: wordOf(e) }); }
+    } catch (e) { failed += 1; roster.due(null); if (failed === LOST_ASKS) Object.values(cluster.workers).forEach(tell); if (failed === 1 || failed % 30 === 0) say({ event: 'ask_failed', times: failed, why: wordOf(e) }); }
   };
   const loop = async () => { while (!stopping) { const t = Date.now(); await ask();
     for (const id of roster.stuck(STUCK_MS)) { say({ event: 'stuck', worker: id }); if (cluster.workers[id]) cluster.workers[id].process.kill('SIGKILL'); }
@@ -87,8 +90,9 @@ async function worker() {
   const { handler, HS, exec, hash, maxBody } = await loadEngine();
   process.on('SIGINT', () => {}); process.on('SIGTERM', () => {});   // the first process says when
   process.on('disconnect', () => process.exit(0)); cluster.worker.on('error', () => process.exit(0));   // the first process is gone
-  let server = null;
-  process.on('message', async ({ hunt, rest }) => {
+  let server = null, dark = false;
+  process.on('message', async ({ hunt, rest, lost }) => {
+    if (lost !== undefined) { dark = lost; return; }
     /* replaced: it answers the asks it has, drops the idle connections and ends */
     if (rest) { server.close(() => process.exit(0)); server.closeIdleConnections(); setTimeout(() => process.exit(0), STOP_MS); return; }
     let v;
@@ -101,7 +105,7 @@ async function worker() {
   server = createServer(async (req, res) => {
     try {
       const path = req.url.split('?')[0];
-      if (path === '/health' && req.method === 'GET') { res.writeHead(200).end('ok'); return; }
+      if (path === '/health' && req.method === 'GET') { res.writeHead(dark ? 503 : 200).end(dark ? 'no database' : 'ok'); return; }
       if (path !== '/functions/v1/hr-accrue') { res.writeHead(404).end(); return; }
       const chunks = []; let size = 0;
       for await (const c of req) { size += c.length; if (size > maxBody) { res.writeHead(413, { connection: 'close' }).end(); req.destroy(); return; } chunks.push(c); }
@@ -115,4 +119,6 @@ async function worker() {
   server.listen(PORT, () => process.send({ ready: hash.slice(0, 12) }));
 }
 
+const fault = linkFault(process.env.HR_ENGINE_DB_URL || '');
+if (fault) { say({ event: 'not_started', why: fault }); process.exit(2); }
 if (cluster.isPrimary) await primary(); else await worker();

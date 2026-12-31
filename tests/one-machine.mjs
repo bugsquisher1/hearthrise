@@ -9,6 +9,7 @@
 //   PICK     a restore starts from a full copy that had ENDED by the asked second, never simply the newest; a second before them all, in the future or without a zone is refused
 //   FEED     a restore hears "there is none" only from the store itself: while the store is away it waits, and a hole with newer changes after it is noted
 //   WATCH    each way a backup can stop is told: store away, no change, no full copy, a hole, no lock, no room, a full disk; never without somebody to tell
+//   LINES    two machines never mix: one that finds another's backups sends nothing until it takes over; the older one then stands aside; a restore reads one line
 //   RECOVERY the recovery file holds the reading key, never the writing one
 // The move, the restore and the page itself are played on the private copy (tests/one-machine-play.mjs).
 // ============================================================================
@@ -60,33 +61,45 @@ try {
   try {
     writeFileSync(at('env'), "JWT_SECRET='x'\n"); for (const d of ['wal', 'left', 'base/20261230-090000', 'base/20261231-090000', 'state']) mkdirSync(join(B, d), { recursive: true });
     for (const [c, ended] of [['20261230-090000', '20261230-090500'], ['20261231-090000', '20261231-090500']]) { writeFileSync(join(B, 'base', c, 'base.tar.gz'), 'game'); writeFileSync(join(B, 'base', c, 'ended'), ended); }
-    const seg = (n) => `0000000100000000000000${n}`, file = (n) => writeFileSync(join(B, 'wal', seg(n)), `changes ${n}`), key = (n) => `wal/${seg(n)}`; file('01'); file('02'); file('04');
+    const seg = (n) => `0000000100000000000000${n}`, file = (n) => writeFileSync(join(B, 'wal', seg(n)), `changes ${n}`), line = () => readFileSync(join(B, 'state', 'line'), 'utf8'), key = (n) => `line/${line()}/wal/${seg(n)}`, copy = (c) => `line/${line()}/base/${c}`; file('01'); file('02'); file('04');
     await hush(() => m.send({ rounds: 1 }));
-    ok('SEND changes and full copies leave, and nothing stays behind', ['01', '02', '04'].every((n) => S.files.has(key(n))) && S.files.has('base/20261231-090000/whole') && m.waiting(B).length === 0);
-    ok('SEND the .env goes with each full copy, locked', S.files.has('base/20261231-090000/machine.env') && !S.files.get('base/20261231-090000/machine.env').body.includes('JWT_SECRET'));
+    ok('SEND changes and full copies leave, and nothing stays behind', ['01', '02', '04'].every((n) => S.files.has(key(n))) && S.files.has(`${copy('20261231-090000')}/whole`) && m.waiting(B).length === 0);
+    ok('SEND the .env goes with each full copy, locked', S.files.has(`${copy('20261231-090000')}/machine.env`) && !S.files.get(`${copy('20261231-090000')}/machine.env`).body.includes('JWT_SECRET'));
     ok('SEND a locked store is noted', /^on /.test(readFileSync(join(B, 'state', 'lock'), 'utf8')));
-    const was = S.files.get(key('02')).body; file('02'); await hush(() => m.send({ rounds: 1 })); ok('SEND a file already there counts as sent', m.waiting(B).length === 0 && S.files.get(key('02')).body === was);
+    /* a stop between sending and noting it: the store's list is read before the file is there, so the store itself answers 409 */
+    const was = S.files.get(key('02')).body, there = S.files.get(key('02')), at2 = key('02'); S.files.delete(at2); S.late = () => { S.files.set(at2, there); }; file('02'); await hush(() => m.send({ rounds: 1 })); ok('SEND a file already there counts as sent, though the store refuses it', S.refused > 0 && m.waiting(B).length === 0 && S.files.get(at2).body === was, `${S.refused} refused, ${m.waiting(B).length} waiting`);
     const held = [...S.files.keys()]; writeFileSync(join(B, 'state', 'lock'), 'on 0'); S.locked = false; await hush(() => m.send({ rounds: 1 })); S.locked = true;
-    ok('SEND a store that lets a delete through is noted, and no backup is ever deleted', /^off /.test(readFileSync(join(B, 'state', 'lock'), 'utf8')) && held.filter((k) => !/^probe/.test(k)).every((k) => S.files.has(k)));
+    ok('SEND a store that lets a delete through is noted, and no backup is ever deleted', /^off /.test(readFileSync(join(B, 'state', 'lock'), 'utf8')) && held.filter((k) => !/\/probe\//.test(k)).every((k) => S.files.has(k)));
 
-    const pick = async (t) => m.pick(t, dir).catch((e) => e.message);
+    const pick = async (t) => m.pick(t, dir).then((r) => r.copy, (e) => e.message);
     ok('PICK the newest without a time', await pick() === '20261231-090000'); ok('PICK an earlier second takes the earlier copy', await pick('2026-12-31 08:00:00+00') === '20261230-090000');
     /* the clock of these copies is fixed in the past of any run after Dec 31, 2026, 09:06 UTC */
-    ok('PICK a second while the newer copy was being taken too', await pick('2026-12-31 09:03:00+00') === '20261230-090000'); ok('PICK the asked zone counts', await pick('2026-12-31 03:06:00-06') === '20261231-090000');
+    ok('PICK a second while the newer copy was being taken too', await pick('2026-12-31 09:03:00+00') === '20261230-090000'); ok('PICK the very second a copy ended is too early for it', await pick('2026-12-31 09:05:00+00') === '20261230-090000' && await pick('2026-12-31 09:05:01+00') === '20261231-090000'); ok('PICK the asked zone counts', await pick('2026-12-31 03:06:00-06') === '20261231-090000');
     for (const [t, why] of [['2026-12-01 00:00:00+00', /no full copy had ended/], ['2099-01-01 00:00:00+00', /not happened/], ['2026-12-31 08:00:00', /zone/], ['yesterday', /not a time/]]) ok(`PICK refuses ${t}`, why.test(await pick(t)), await pick(t));
 
-    const R = at('restore'); mkdirSync(join(R, 'ask'), { recursive: true }); mkdirSync(join(R, 'wal')); let stop = false;
+    const R = at('restore'); mkdirSync(join(R, 'ask'), { recursive: true }); mkdirSync(join(R, 'wal')); writeFileSync(join(R, 'line'), line()); let stop = false;
     const ask = (x) => writeFileSync(join(R, 'ask', x), ''), none = (x) => existsSync(join(R, 'ask', `${x}.none`)), here = (x) => existsSync(join(R, 'wal', x)), when = async (f) => { for (let i = 0; i < 100 && !f(); i += 1) await soon(100); return f(); };
     S.down = true; const feeding = hush(() => m.feed(R, { until: () => stop })); ask(seg('01')); await soon(1500); const early = none(seg('01')) || here(seg('01')); S.down = false;
     const came = await when(() => here(seg('01'))) && readFileSync(join(R, 'wal', seg('01')), 'utf8') === 'changes 01'; ask(seg('03')); const holed = await when(() => none(seg('03'))) && existsSync(join(R, 'hole')) && readFileSync(join(R, 'hole'), 'utf8') === seg('03'); stop = true; await feeding;
     ok('FEED waits while the store is away, then brings the file', !early && came); ok('FEED "there is none" with newer ones after it is a hole', holed);
 
+    /* two machines, one bucket */
+    const L1 = line(), B2 = at('machine2'), other2 = async (f) => { process.env.BACKUP_AT = B2; try { return await f(await import(backup + '?second')); } finally { process.env.BACKUP_AT = B; } }; for (const d of ['wal', 'base', 'state']) mkdirSync(join(B2, d), { recursive: true });
+    const second = await other2(async (x) => x), count = () => S.files.size, held2 = count(); writeFileSync(join(B2, 'wal', seg('09')), 'changes of the second'); await hush(() => second.send({ rounds: 1 }));
+    ok('LINES a machine that finds another\'s backups sends nothing', count() === held2 && readFileSync(join(B2, 'state', 'aside'), 'utf8') === 'other');
+    const L2 = await hush(() => second.takeOver()); await hush(() => second.send({ rounds: 1 })); ok('LINES told to take over, it sends under its own name', L2 > L1 && S.files.has(`line/${L2}/wal/${seg('09')}`) && !existsSync(join(B2, 'state', 'aside')));
+    file('0A'); const before2 = count(); await hush(() => m.send({ rounds: 1 })); ok('LINES the older machine stands aside', count() === before2 && readFileSync(join(B, 'state', 'aside'), 'utf8') === 'newer' && m.waiting(B).length === 1);
+    ok('LINES a newer line without a full copy yet is passed over', (await m.pick('', dir)).line === L1); for (const c of ['20261231-100000']) { mkdirSync(join(B2, 'base', c)); writeFileSync(join(B2, 'base', c, 'base.tar.gz'), 'game'); writeFileSync(join(B2, 'base', c, 'ended'), '20261231-100100'); } await hush(() => second.send({ rounds: 1 }));
+    const [new1, old1] = [await m.pick('', dir), await m.pick('2026-12-31 09:30:00+00', dir)]; ok('LINES the newest restore is the newer line\'s; a second before it began is the older one\'s', new1.line === L2 && old1.line === L1);
+    process.env.BACKUP_AT = B;
+
     const H = 3600000, now = Date.parse('2026-12-31T12:00:00Z'), fine = { now, began: now - 48 * H, store: now, change: now - 60000, copy: now - 3 * H, lock: `on ${now - H}`, disk: 40 }, ids = (x) => m.judge({ ...fine, ...x }).map(([id]) => id).join();
     ok('WATCH all well says nothing', ids({}) === '');
-    for (const [name, x, want] of [['the store away', { store: now - 11 * 60000 }, 'store'], ['no change for 11 minutes', { change: now - 11 * 60000 }, 'change'], ['never a change', { change: 0 }, 'change'], ['no full copy for 27 hours', { copy: now - 27 * H }, 'copy'], ['a hole', { gap: '20261231-110000' }, 'gap'],
+    for (const [name, x, want] of [['the store away', { store: now - 11 * 60000 }, 'store'], ['no change for 11 minutes', { change: now - 11 * 60000 }, 'change'], ['never a change', { change: 0 }, 'change'], ['no full copy for 27 hours', { copy: now - 27 * H }, 'copy'], ['a hole', { gap: `20261231-110000 ${seg('05')}` }, 'gap'], ['out of date', { aside: 'newer', change: 0 }, 'aside'],
       ['no lock', { lock: `off ${now}` }, 'lock'], ['a lock nobody asked about', { lock: '' }, 'lock'], ['no room', { full: true }, 'room'], ['a full disk', { disk: 71 }, 'disk']]) ok(`WATCH ${name}`, ids(x) === want, ids(x));
-    ok('WATCH a hole is over once a full copy began after it', ids({ gap: '20261231-080000' }) === '');
-    let t = Date.now(); S.down = true; S.alarms.length = 0; S.beats = 0; await hush(() => m.watch({ rounds: 80, rest: 0, clock: () => (t += 20000) })); S.down = false;
+    const since = { gap: `20261231-080000 ${seg('05')}`, whole: now - 2 * H }; ok('WATCH a hole is not over with the full copy alone', ids({ ...since, change: now - 2 * H - 1000, name: seg('07'), began: now - H }) !== '' && m.judge({ ...fine, ...since, change: now - 60000, name: seg('04') }).some(([id]) => id === 'gap'));
+    ok('WATCH a hole is over once a full copy and a change after it are in', ids({ ...since, name: seg('07') }) === '');
+    rmSync(join(B, 'state', 'aside'), { force: true }); let t = Date.now(); S.down = true; S.alarms.length = 0; S.beats = 0; await hush(() => m.watch({ rounds: 80, rest: 0, clock: () => (t += 20000) })); S.down = false;
     const away = S.alarms.filter((a) => /not answered/.test(a)).length; ok('WATCH the store away is told, and again once an hour', away >= 1 && away <= 3, `${away} times`); ok('WATCH no heartbeat while something is wrong', S.beats === 0, `${S.beats}`);
     delete process.env.ALARM_URL; ok('WATCH does not run with nobody to tell', await refuses(() => m.watch({ rounds: 1 })));
   } finally { S.close(); }

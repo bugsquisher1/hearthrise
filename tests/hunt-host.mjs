@@ -2,6 +2,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // tests/hunt-host.mjs — THE ALWAYS-ON HUNT PROGRAM, STARTED FOR REAL, KILLED, AND TAKEN OVER FROM (services/hunt-host, 3693-hunt-host-lease.sql).
 //
+//   node tests/hunt-host.mjs --link  the link alone, a second
 //   node tests/hunt-host.mjs        PostgreSQL 17 (tools/pg-replay.mjs); the program's own processes, on this machine only
 //
 //   DEAL    who gets which hunt: one process at a time, the least busy first, a failed one rested, a lost one free at once
@@ -11,18 +12,23 @@
 //   KILL    the whole program killed outright: nothing is owed until the lease runs out, then the scheduler has every hunt again
 //   STOP    told to stop: the lease goes at once and the program standing by takes over
 //   LATE    it asks but one hunt has fallen late_s behind: the scheduler is owed that one whatever the lease says
+//   HEALTH  /health answers no while the database can't be asked, and yes again after
 //   PAGE    a page's own ask, under its player's signed token, is answered; with no token, or with the scheduler's header, it is refused
 //   SAME    every row a player could own equals the live scheduler's own saves, landed at the same instants on a copy of the same database
+//   LINK    off its own machine the link is locked and the other side proven, or not a word is sent: a stranger's certificate, another's name or no lock at all gets no login
 //   ENDS    a Leave pressed under it closes at its own instant, one hero's of a party alone; a hero out of stamina ends by itself
 // ════════════════════════════════════════════════════════════════════════
-import { spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { execFileSync, spawn } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { TLSSocket } from 'node:tls';
 import { createConnection, createServer } from 'node:net';
 import { createServer as httpServer } from 'node:http';
 import { randomUUID, webcrypto } from 'node:crypto';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import postgres from 'postgres';
+import { linkFault } from '../services/hunt-host/link.mjs';
 import { createRoster, FAULT_MS } from '../services/hunt-host/roster.mjs';
 import { bootPg } from '../tools/pg-replay.mjs';
 import { HARNESS } from './hunt-sessions-settle.mjs';
@@ -38,7 +44,8 @@ const check = (name, ok, more = '') => { console.log(`${ok ? '✓' : '✗'} ${na
 async function until(what, ms, test) { const end = Date.now() + ms; let v; while (Date.now() < end) { v = await test(); if (v) return v; await wait(100); } throw new Error('waited ' + ms + ' ms for: ' + what); }
 
 /* the engine refuses any port but the pooler's (index.ts POOLER_OK) */
-const pipe = createServer((c) => { const u = createConnection(PG_PORT, '127.0.0.1'); c.pipe(u); u.pipe(c); c.on('error', () => u.destroy()); u.on('error', () => c.destroy()); });
+const piped = new Set(); let cut = false;
+const pipe = createServer((c) => { if (cut) { c.destroy(); return; } piped.add(c); c.on('close', () => piped.delete(c)); const u = createConnection(PG_PORT, '127.0.0.1'); c.pipe(u); u.pipe(c); c.on('error', () => u.destroy()); u.on('error', () => c.destroy()); });
 /* the login server's part: one key pair, its public half served where jwt.js looks for it */
 const AUTH = 'http://127.0.0.1:8790';
 const b64u = (x) => Buffer.from(x).toString('base64url');
@@ -50,6 +57,35 @@ async function tokenOf(uid) {
   const now = Math.floor(Date.now() / 1000);
   const body = b64u(JSON.stringify({ alg: 'ES256', typ: 'JWT', kid: 'bench' })) + '.' + b64u(JSON.stringify({ iss: AUTH + '/auth/v1', sub: uid, aud: 'authenticated', role: 'authenticated', iat: now, exp: now + 3600, session_id: randomUUID() }));
   return body + '.' + b64u(await webcrypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, pair.privateKey, Buffer.from(body)));
+}
+/* a database's front door that locks: it answers the lock's ask and notes whether a login was ever sent to it, locked or not */
+async function lockedLink() {
+  const dir = mkdtempSync(join(tmpdir(), 'hunt-link-')), f = (n) => join(dir, n), ssl = (...a) => execFileSync('openssl', a, { stdio: 'ignore' });
+  try {
+    for (const ca of ['ours', 'stranger']) {
+      ssl('req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', `/CN=${ca}`, '-keyout', f(`${ca}.key`), '-out', f(`${ca}.crt`));
+      ssl('req', '-newkey', 'rsa:2048', '-nodes', '-subj', '/CN=db', '-keyout', f(`${ca}-db.key`), '-out', f(`${ca}-db.csr`)); writeFileSync(f('ext'), 'subjectAltName=DNS:db.localhost.test');
+      ssl('x509', '-req', '-in', f(`${ca}-db.csr`), '-CA', f(`${ca}.crt`), '-CAkey', f(`${ca}.key`), '-CAcreateserial', '-days', '2', '-extfile', f('ext'), '-out', f(`${ca}-db.crt`));
+    }
+    const ask = async (signed, host, locks = true) => {
+      let login = false; const door = createServer((c) => { c.on('error', () => {}); c.once('data', (d) => {
+        if (d.length !== 8 || d.readInt32BE(4) !== 80877103) { login = true; return c.destroy(); }
+        if (!locks) { c.write('N'); c.on('data', (x) => { if (x.includes('hr_engine_login')) login = true; }); return; }
+        c.write('S'); const t = new TLSSocket(c, { isServer: true, key: readFileSync(f(`${signed}-db.key`)), cert: readFileSync(f(`${signed}-db.crt`)) }); t.on('error', () => {}); t.on('data', (x) => { if (x.includes('hr_engine_login')) login = true; t.destroy(); }); }); });
+      await new Promise((ok) => door.listen(0, '127.0.0.1', ok));
+      /* both pools' own settings, and a name that leads here; the port rule is the engine's and not asked here */
+      const code = `import dns from 'node:dns'; const was = dns.lookup; dns.lookup = (h, o, cb) => was('127.0.0.1', o, cb); const { engineSql } = await import(${JSON.stringify(new URL('../services/hunt-host/engine.mjs', import.meta.url).href)}); const { default: pg } = await import(${JSON.stringify(import.meta.resolve('postgres'))});
+        const sql = engineSql(pg, 'postgres://hr_engine_login:made-up@${host}:${door.address().port}/postgres?sslmode=verify-full', 1); await sql\`select 1\`.catch(() => {}); process.exit(0);`;
+      const kid = spawn(process.execPath, ['--input-type=module', '-e', code], { env: { PATH: process.env.PATH, NODE_EXTRA_CA_CERTS: f('ours.crt') }, stdio: 'ignore' }); const t = setTimeout(() => kid.kill('SIGKILL'), 15000);
+      await new Promise((ok) => kid.on('exit', ok)); clearTimeout(t); door.close(); return login;
+    };
+    const got = { right: await ask('ours', 'db.localhost.test'), stranger: await ask('stranger', 'db.localhost.test'), name: await ask('ours', 'other.localhost.test'), open: await ask('ours', 'db.localhost.test', false) };
+    check('LINK    a login is sent to the proven database alone', got.right && !got.stranger && !got.name && !got.open, JSON.stringify(got));
+    const far = 'postgres://x:y@db.example.com:6543/postgres', no = ['', far, `${far}?sslmode=require`, `${far}?sslmode=verify-full&sslmode=require`, 'postgres://x:y@8.8.8.8:6543/postgres'], yes = [`${far}?sslmode=verify-full`, 'postgres://x:y@db:6543/postgres', 'postgres://x:y@127.0.0.1:6543/postgres'];
+    check('LINK    an address off this machine must ask for it', no.every(linkFault) && !yes.some(linkFault), no.concat(yes).map(linkFault).join(' | '));
+    const kid = spawn(process.execPath, [join(ROOT, 'services', 'hunt-host', 'main.mjs')], { env: { PATH: process.env.PATH, HR_ENGINE_DB_URL: far, SUPABASE_URL: AUTH }, stdio: ['ignore', 'pipe', 'ignore'] }); let said = ''; kid.stdout.on('data', (d) => { said += d; });
+    const code = await new Promise((ok) => kid.on('exit', ok)); check('LINK    the program does not start without it', code === 2 && /not_started/.test(said), `${code} ${said}`);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 const running = new Set();
 function program(name, port) {
@@ -195,6 +231,11 @@ async function play(db, name, sids) {
   const late = await one(db, `update public.hunt_sessions set settled_to = now() - interval '301 seconds' where id = $1 returning id`, [sids[0]]);
   const owedLate = await owed(); await db.query('rollback');
   check('LATE    a hunt it lets fall 5 minutes behind is the scheduler\'s again', !!late && owedLate === true);
+  const health = () => fetch('http://127.0.0.1:8792/health', { signal: AbortSignal.timeout(3000) }).then((r) => r.status, () => 0);
+  const well = await health(); cut = true; for (const c of piped) c.destroy(); const t1 = Date.now();
+  const said = await until('the health to say so', 60000, async () => await health() === 503).catch(() => false), after = Date.now() - t1; cut = false;
+  const healed = await until('the health to be well again', 60000, async () => await health() === 200).catch(() => false);
+  check('HEALTH  up but with no database is not well, and says so to whoever asks', well === 200 && !!said && !!healed, `${well}, ${said} after ${after} ms, ${healed}`);
   d.child.kill('SIGTERM'); await until('the end', 12000, () => d.ended);
 }
 
@@ -245,5 +286,5 @@ async function same(live, two, M) {
   check(`SAME    ${cuts.length} saves of ${PARTIES.length} parties (${kills} kills): every row equals the scheduler's own`, !off.length && kills > 0, off.map((k) => { const i = x[k].findIndex((r, n) => !isDeepStrictEqual(r, y[k][n])); const p = x[k][i] || {}, r = y[k][i] || {};
     return k + ' ' + Object.keys({ ...p, ...r }).filter((f) => !isDeepStrictEqual(p[f], r[f])).map((f) => `${f}: ${String(JSON.stringify(p[f])).slice(0, 90)} / ${String(JSON.stringify(r[f])).slice(0, 90)}`).join(', '); }).join(' | '));
 }
-try { await main(); } catch (e) { console.error('✗ ' + (e && e.stack || e)); bad += 1; for (const c of running) c.kill('SIGKILL'); }
+try { await lockedLink(); if (!process.argv.includes('--link')) await main(); } catch (e) { console.error('✗ ' + (e && e.stack || e)); bad += 1; for (const c of running) c.kill('SIGKILL'); }
 process.exit(bad ? 1 : 0);

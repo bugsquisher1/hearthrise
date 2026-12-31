@@ -4039,7 +4039,7 @@ const MUTANTS = [
   ['[NET-LOGIN] a login whose token ran out is not held', 'src/net/auth.js', 'const kept = () => !!uid && userOf(session) === uid;', 'const kept = () => !!held();'],
   ['[NET-DOORS] a page never leaves the engine\'s own name', 'src/session/server.js', 'door = open.length ? open[Math.floor(pick * open.length)] : 0;', 'door = 0;'],
   ['[NET-DOORS] a page draws another copy every answer', 'src/session/server.js', 'open[Math.floor(pick * open.length)]', 'open[Math.floor(Math.random() * open.length)]'],
-  ['[NET-DOORS] a copy that is not there is a refusal', 'src/session/server.js', 'return ans.status === 404 ? askAt(0, body) : ans;', 'return ans;'],
+  ['[NET-DOORS] a copy that is not there is a refusal', 'src/session/server.js', "return ans.status === 404 ? askAt(k === 'host' ? door : 0, body) : ans;", 'return ans;'],
   ['[NET-DOORS] a copy that lost an answer is asked again at once', 'src/session/server.js', 'shut.set(k, Date.now() + DOOR_SHUT_MS);', ''],
   ['[NET-DOORS] doors taken back still hold the page', 'src/session/server.js', '    door = open.length ?', '    if (open.length) door = open.length ?'],
   ['the region is not the database\'s', 'src/net/supabase-bootstrap.js', "functionRegion: 'us-west-2',", "functionRegion: 'us-east-2',"],

@@ -30,7 +30,7 @@ services:
       JWT_EXP: 3600
     command: [postgres, -c, config_file=/etc/postgresql/postgresql.conf, -c, "shared_buffers=${PG_SHARED:-1GB}",
       -c, "effective_cache_size=${PG_CACHE:-3GB}", -c, hba_file=/etc/postgresql/hearthrise_hba.conf, -c, port=6543, -c, max_connections=100, -c, max_wal_size=2GB,
-      -c, archive_timeout=60, -c, "max_slot_wal_keep_size=${BACKUP_PLACE:-4GB}"]   # a change leaves for the backup within a minute; a stopped backup holds at most 4 GB here (its own side: backup-take.sh)
+      -c, archive_timeout=60, -c, tcp_user_timeout=15s, -c, "max_slot_wal_keep_size=${BACKUP_PLACE:-4GB}"]   # a change leaves for the backup within a minute; a stopped backup holds at most 4 GB here (its own side: backup-take.sh), and one that hangs is let go after 15 s, or the database's own clean-up would wait for it
     healthcheck: { test: [CMD, pg_isready, -U, postgres, -h, 127.0.0.1], interval: 5s, timeout: 5s, retries: 40 }
 
   auth:

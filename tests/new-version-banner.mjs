@@ -32,6 +32,7 @@
 //         check got no answer still updates on the next. tests/new-version-world.mjs asks the same of the real page.
 //   NV-14 a page the server has left behind (check(true)) reloads itself with a hunt on screen once untouched for unfitMs, never over a
 //         window or sooner, and an ordinary page never does (Tyler 2026-12-29: a hunt watched across a release jumped until Reload was pressed)
+//   NV-15 a page whose server no longer answers (the game moved to another address, services/one-machine) does the same, and asks at once
 //   NV-12 the running version is the PAGE's own `?v=`: new bytes handed to an old page do not hide it
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
@@ -202,11 +203,12 @@ async function rules(m) {
   });
   await t('NV-9', async () => {
     const s = m.boot;
-    if (!/const fresh = mountNewVersion\(win\);/.test(s)) return 'boot does not mount the watch for every screen';
+    if (!/const fresh = mountNewVersion\(win, \{ lost: \(\) => connection\.state\(\) === 'lost' \}\);/.test(s)) return 'boot does not mount the watch for every screen';
+    if (!/connection\.subscribe\(\(s\) => \{ if \(s === 'lost'\) fresh\.check\(\); \}\)/.test(s)) return 'a page that lost its server does not ask for a new version';
     return /createServerLink\(\{[^)]*stale: \(\) => fresh\.check\(true\)/.test(s) || 'the server link is not told to check on a stale answer';
   });
   const settle = async () => { for (let i = 0; i < 12; i++) await tick(); };
-  const start = (p, clock) => N.mountNewVersion(p.win, { running: '0.2.28', url: 'https://x/b.js', now: clock || (() => 1), fetch: p.win.fetch });
+  const start = (p, clock, more) => N.mountNewVersion(p.win, { ...more, running: '0.2.28', url: 'https://x/b.js', now: clock || (() => 1), fetch: p.win.fetch });
   const fire = (list, e) => { for (const fn of list || []) fn(e || {}); };
   const did = (p) => (p.order.includes('reload') ? 'reload' : banner(p) ? 'banner' : 'nothing');
   await t('NV-10', async () => {
@@ -293,6 +295,21 @@ async function rules(m) {
     const got = [await watched(idle, true), await watched(idle - 1, true), await watched(idle, true, true), await watched(idle, false)].join();
     return got === 'reload,banner,banner,banner' || 'left behind with a hunt on screen, pressed a moment ago, with a window open, not left behind did ' + got;
   });
+  await t('NV-15', async () => {
+    const watched = async (ms, gone, open) => {
+      let clock = 0, lost = false;
+      const p = fakeWin({ served: '0.2.28', store: 'keeps' });
+      p.doc.querySelector = (q) => (/panel-world/.test(q) || (open && /hs-win/.test(q)) ? {} : null);
+      const w = start(p, () => clock, { lost: () => lost }); await settle();
+      fire(p.winL.pointerdown); lost = gone;
+      p.serve('0.2.29'); clock = ms;
+      await w.check(); await settle();
+      return did(p);
+    };
+    const idle = N.NEW_VERSION_TIMING.unfitMs;
+    const got = [await watched(idle, true), await watched(idle - 1, true), await watched(idle, true, true), await watched(idle, false)].join();
+    return got === 'reload,banner,banner,banner' || 'its server gone with a hunt on screen, pressed a moment ago, with a window open, its server there did ' + got;
+  });
   await t('NV-12', async () => {
     const old = await import(m.newVersionUrl + '?v=0.0.1&t=' + (++seq));
     const p = fakeWin({ served: B.BUILD.version });
@@ -322,10 +339,11 @@ const MUTANTS = [
   ['a long return loses what was half done', 'src/app/new-version.js', '&& !busy(doc, typed)) fresh = true;', ') fresh = true;'],
   ['a glance away counts as a return', 'src/app/new-version.js', 'now() - hiddenAt >= NEW_VERSION_TIMING.awayMs && ', ''],
   ['a number the page filled in counts as typed', 'src/app/new-version.js', 'typed.has(f) && ', ''],
-  ['a hunt on screen is reloaded away', 'src/app/new-version.js', ' || (!unfit && huntShown(doc))', ''],
+  ['a hunt on screen is reloaded away', 'src/app/new-version.js', ' || (!left && huntShown(doc))', ''],
   ['a page left behind waits for Reload', 'src/app/new-version.js', '        unfit = true;\n', ''],
-  ['a page left behind reloads under a press', 'src/app/new-version.js', '(unfit ? NEW_VERSION_TIMING.unfitMs :', '(unfit ? 0 :'],
-  ['an idle page with a window open reloads', 'src/app/new-version.js', ' || busy(doc, typed) || (!unfit', ' || (!unfit'],
+  ['a page left behind reloads under a press', 'src/app/new-version.js', '(left ? NEW_VERSION_TIMING.unfitMs :', '(left ? 0 :'],
+  ['a page whose server is gone waits for Reload', 'src/app/new-version.js', ' || !!(o.lost && o.lost())', ''],
+  ['an idle page with a window open reloads', 'src/app/new-version.js', ' || busy(doc, typed) || (!left', ' || (!left'],
   ['a return with no answer yet is forgotten', 'src/app/new-version.js', "if (dead || !served) return false;", "if (dead || !served) { fresh = false; return false; }"],
   ['new bytes hide an old page', 'src/app/new-version.js', "new URL(import.meta.url).searchParams.get('v') || ", ''],
   ['boot never hands the check to the link', 'src/app/boot.js', 'stale: () => fresh.check(true) });', '});'],

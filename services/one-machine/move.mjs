@@ -2,7 +2,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 // services/one-machine/move.mjs — THE GAME'S DATABASE FROM ONE SUPABASE DATABASE TO ANOTHER, AND THE PROOF IT ALL CAME.
 //
-//   MOVE_FROM=<url> node services/one-machine/move.mjs close                  the game stops: jobs paused, nothing can be saved any more, everyone's connection dropped. `open` undoes it
+//   MOVE_FROM=<url> node services/one-machine/move.mjs close                  the game stops: jobs paused, no part of the game can enter the database, everyone's connection dropped. `open` undoes it
 //   MOVE_FROM=<url> MOVE_TO=<url> node services/one-machine/move.mjs copy    from a closed source (MOVE_REHEARSE=yes: from one still played). The target must hold no game yet,
 //                                                                             unless MOVE_REPLACE=yes: then the older game there makes way
 //   MOVE_TO=<url> ENGINE_PASSWORD=.. TICK_SECRET=.. HUNTS_AT=<address> .. move.mjs arrive    points the copy at its own machine and starts its jobs
@@ -91,7 +91,22 @@ const tool = (url, dir, args, { alone = false } = {}) => {
 /* the sign-in tables' columns: two versions of the service with the same tables understand each other's accounts */
 const authShape = async (sql) => new Map((await sql`select c.relname::text as t, string_agg(a.attname || ' ' || y.typnamespace::regnamespace || '.' || y.typname || ' ' || a.atttypmod, ', ' order by a.attname) as cols from pg_class c join pg_attribute a on a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped join pg_type y on y.oid = a.atttypid
     where c.relkind = 'r' and c.relnamespace = 'auth'::regnamespace and not c.relname = any(${AUTH_SKIP}) group by 1`).map((r) => [r.t, r.cols]));
-const closed = async (sql) => (await sql`select exists (select 1 from pg_db_role_setting s, unnest(s.setconfig) c where s.setdatabase = (select oid from pg_database where datname = current_database()) and s.setrole = 0 and c = 'default_transaction_read_only=on') as ok`)[0].ok;
+/* A CLOSED GAME. Read-only is only a default, and the page's own server opens each save as READ WRITE over it: so nobody but `postgres` may ENTER a closed database.
+   What stood before (who could enter, which jobs ran, the database's own note) is kept in the note on the database, for `open` and `arrive` to put back. */
+const noteOf = async (sql) => { const [{ note }] = await sql`select shobj_description(oid, 'pg_database') as note from pg_database where datname = current_database()`, m = /^closed by move\.mjs (\{.*\})$/s.exec(note || ''); return m ? JSON.parse(m[1]) : null; };
+const enter = (sql) => sql`select rolname::text as n from pg_roles where rolcanlogin and not rolsuper and rolname <> 'postgres' and has_database_privilege(oid, current_database(), 'connect') order by 1`.then((r) => r.map((x) => x.n));
+const closed = async (sql) => !!(await noteOf(sql)) && !(await enter(sql)).length;
+/* every row the game or its accounts ever added, changed or removed: it stands still while the game is closed */
+const written = async (sql) => (await sql`select coalesce(sum(n_tup_ins + n_tup_upd + n_tup_del), 0)::text as n from pg_stat_all_tables where schemaname::text = any(${await schemasOf(sql)}) or (schemaname = 'auth' and not relname = any(${AUTH_SKIP}))`)[0].n;
+const LATE = 'the source was written to after it was closed: close it again and copy it again';
+const late = async (sql) => { const n = await noteOf(sql); return !!n && n.written !== await written(sql); };
+const pen = async (t, db, note) => t.unsafe(`comment on database ${id(db)} is ${lit(note === null ? null : typeof note === 'string' ? note : `closed by move.mjs ${JSON.stringify(note)}`)}`);
+/** The door as it was; the jobs that ran. */
+async function reopen(t) {
+  await t.unsafe('set transaction read write'); const [{ db }] = await t`select current_database()::text as db`, was = await noteOf(t);
+  for (const [who, option] of was?.enter || []) await t.unsafe(`grant connect on database ${id(db)} to ${who === null ? 'public' : id(who)}${option ? ' with grant option' : ''}`);
+  await t.unsafe(`alter database ${id(db)} reset default_transaction_read_only`); if (was) await pen(t, db, was.said); return was?.jobs || [];
+}
 
 /** Everything that could stop the move halfway, asked before anything is read or touched. */
 export async function ready(src, dst) {
@@ -105,6 +120,7 @@ export async function ready(src, dst) {
   if (held.n && process.env.MOVE_REPLACE !== 'yes') no.push(`the target already holds ${held.n} game tables; copy only fills an empty one (MOVE_REPLACE=yes puts this game in their place)`);
   if ((await dst`select count(*)::int as n from cron.job where active`)[0].n) no.push('the target still runs its scheduled jobs: close it first');
   if (full && process.env.MOVE_REHEARSE !== 'yes' && !(await closed(src))) no.push('the source is still open, and what is played after the copy would be lost: move.mjs close it first (MOVE_REHEARSE=yes for a rehearsal)');
+  else if (full && await late(src)) no.push(LATE);
   return { no, held: held.n, full };
 }
 
@@ -182,26 +198,26 @@ export async function shut(url = FROM, on = true) {
   try {
     const [{ db, u }] = await s`select current_database()::text as db, current_user::text as u`; if (u !== 'postgres') throw new Error('use the postgres login');
     if (on) {
-      if (await closed(s)) { console.log('it is closed already'); return; }
-      await s.begin(async (t) => {
-        const jobs = (await t`select jobid from cron.job where active order by 1`).map((r) => r.jobid).join(',');
+      if (!(await noteOf(s))) await s.begin(async (t) => {
+        const jobs = (await t`select jobid from cron.job where active order by 1`).map((r) => Number(r.jobid));
+        const [{ said }] = await t`select shobj_description(oid, 'pg_database') as said from pg_database where datname = current_database()`;
+        const who = await t`select case when x.grantee = 0 then null else x.grantee::regrole::text end as g, x.is_grantable as o from pg_database d, aclexplode(coalesce(d.datacl, acldefault('d', d.datdba))) x where d.datname = current_database() and x.privilege_type = 'CONNECT' and x.grantee <> d.datdba`;
         await t`update cron.job set active = false where active`;
-        await t.unsafe(`comment on database ${id(db)} is ${lit(`closed by move.mjs, jobs ${jobs}`)}; alter database ${id(db)} set default_transaction_read_only = on`);   // Supabase lets no setting of our own stand here; a note may
+        await t.unsafe(`alter database ${id(db)} set default_transaction_read_only = on; ${who.map((x) => `revoke connect on database ${id(db)} from ${x.g === null ? 'public' : x.g} cascade`).join('; ')}`);
+        await pen(t, db, { jobs, enter: who.map((x) => [x.g === null ? null : x.g.replace(/^"|"$/g, ''), x.o]), said, written: null });
       });
-      const others = `usename in ('authenticator', 'hr_engine_login', 'supabase_auth_admin', 'postgres') and datname = current_database() and pid <> pg_backend_pid() and backend_type = 'client backend'`;
-      for (let i = 0; i < 5; i += 1) await s.unsafe(`select pg_terminate_backend(pid, 2000) from pg_stat_activity where ${others} and backend_start < now() - interval '0 s'${i ? ' and xact_start is not null' : ''}`);
-      for (let i = 0; ; i += 1) {   // a job that had begun ends first
+      const can = await enter(s); if (can.length) throw new Error(`${can.join(', ')} can still enter: it is NOT closed`);
+      for (let i = 0; ; i += 1) {   // whoever is inside leaves, and can't come back; what one was in the middle of is undone or done, never half
+        const inside = await s`select pid, usename::text as u from pg_stat_activity a join pg_roles r on r.oid = a.usesysid where a.datname = current_database() and a.pid <> pg_backend_pid() and a.backend_type = 'client backend' and not r.rolsuper and (a.usename <> 'postgres' or a.xact_start is not null or ${i === 0})`;
         const [{ n }] = await s`select count(*)::int as n from pg_stat_activity where datname = current_database() and pid <> pg_backend_pid() and backend_xid is not null`;
-        if (!n) break; if (i > 60) throw new Error(`${n} saves are still running after a minute: it is closed to new ones, wait before you copy`); await new Promise((r) => setTimeout(r, 1000));
+        if (!inside.length && !n) break; if (i > 60) throw new Error(`${inside.length} connections and ${n} saves are still there after a minute: nobody new gets in, wait and close it again before you copy`);
+        for (const x of inside) await s`select pg_terminate_backend(${x.pid}, 2000)`; await new Promise((r) => setTimeout(r, i ? 1000 : 100));
       }
-      console.log('closed: nothing can be saved in it');
+      await new Promise((r) => setTimeout(r, 1500)); const count = await written(s);   // the counters of those who left are in by now
+      await s.begin(async (t) => { await t.unsafe('set transaction read write'); await pen(t, db, { ...(await noteOf(t)), written: count }); });
+      console.log('closed: nobody but its owner can enter it');
     } else {
-      await s.begin(async (t) => {
-        await t.unsafe('set transaction read write');
-        const [{ note }] = await t`select shobj_description(oid, 'pg_database') as note from pg_database where datname = current_database()`, jobs = /^closed by move\.mjs, jobs ([\d,]+)$/.exec(note || '')?.[1];
-        if (jobs) await t.unsafe(`update cron.job set active = true where jobid in (${jobs.split(',').map(Number).join(',')})`);
-        await t.unsafe(`alter database ${id(db)} reset default_transaction_read_only; comment on database ${id(db)} is null`);
-      });
+      await s.begin(async (t) => { const jobs = await reopen(t); if (jobs.length) await t.unsafe(`update cron.job set active = true where jobid in (${jobs.map(Number).join(',')})`); });
       console.log('open again');
     }
   } finally { await s.end(); }
@@ -239,7 +255,8 @@ export async function check(from = FROM, to = TO) {
   const [a, b] = await Promise.all([reading(from), reading(to)]);
   const keys = [...new Set([...Object.keys(a), ...Object.keys(b)])].sort(), differ = keys.filter((k) => a[k] !== b[k]);
   const kinds = {}; for (const k of keys) { const kind = k.split(' ')[0]; (kinds[kind] ||= [0, 0])[0] += 1; if (a[k] !== b[k]) kinds[kind][1] += 1; }
-  return { kinds, differ, rows: Object.entries(a).filter(([k]) => k.startsWith('rows ')).reduce((n, [, v]) => n + Number(v.split(' ')[0]), 0) };
+  const s = open(from); let changed; try { changed = await late(s); } finally { await s.end(); }
+  return { kinds, differ, changed, rows: Object.entries(a).filter(([k]) => k.startsWith('rows ')).reduce((n, [, v]) => n + Number(v.split(' ')[0]), 0) };
 }
 
 /** THE COPY BECOMES THE GAME: its engine's password, its own scheduler address and secret, the hunt program's lease, and only then its jobs. */
@@ -248,9 +265,8 @@ export async function arrive(env = process.env) {
   if (!/^https?:\/\/[a-z0-9.:-]+\/functions\/v1\/hr-accrue$/.test(at || '') || !pw || !secret) throw new Error('HUNTS_AT, ENGINE_PASSWORD and TICK_SECRET are needed');
   try {
     await s.begin(async (t) => {
-      await t.unsafe('set transaction read write');
-      await t.unsafe(`alter database ${id(new URL(TO).pathname.slice(1))} reset default_transaction_read_only; comment on database ${id(new URL(TO).pathname.slice(1))} is null;
-        do $r$ begin if not exists (select 1 from pg_roles where rolname = 'hr_engine_login') then create role hr_engine_login noinherit;
+      await reopen(t);
+      await t.unsafe(`do $r$ begin if not exists (select 1 from pg_roles where rolname = 'hr_engine_login') then create role hr_engine_login noinherit;
           alter role hr_engine_login set statement_timeout = '15s'; alter role hr_engine_login set lock_timeout = '5s'; alter role hr_engine_login set idle_in_transaction_session_timeout = '15s';
           grant hr_engine to hr_engine_login with inherit false, set true; end if; end $r$;
         alter role hr_engine_login login password ${lit(pw)} connection limit 40;
@@ -280,6 +296,7 @@ else if (what === 'check') {
   for (const [k, [n, d]] of Object.entries(r.kinds)) console.log(`${k.padEnd(9)} ${String(n).padStart(5)} compared, ${d} different`);
   console.log(`${r.rows} rows in all`);
   for (const k of r.differ.slice(0, 30)) console.log(`DIFFERENT ${k.replace(/\s+/g, ' ').slice(0, 200)}`);
-  process.exit(r.differ.length ? 1 : 0);
+  if (r.changed) console.log(`DIFFERENT ${LATE}`);
+  process.exit(r.differ.length || r.changed ? 1 : 0);
 } else if (what === 'arrive') { await arrive(); }
 } catch (e) { console.error(`STOPPED: ${e.message}`); process.exit(1); }

@@ -1,3 +1,4 @@
 .env*
 .good.*.yml
 .play-*.yml
+updating.*

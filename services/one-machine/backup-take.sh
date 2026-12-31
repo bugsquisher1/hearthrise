@@ -3,7 +3,7 @@
 # and a full copy each night (pg_basebackup). backup.mjs locks both, sends them to another company and watches that they arrive.
 #   NO ROOM    past BACKUP_DISK_MB, or on a nearly full disk, it stops reading: the database keeps the next 4 GB (compose.yml max_slot_wal_keep_size) and then lets go
 #   LOST PLACE when the database let go, the place can't be had back: it takes a new one, marks the hole and asks for a full copy at once
-# What it knows is in /backup/state, for the watch: full (no room), gap (when the hole began).
+# What it knows is in /backup/state, for the watch: full (no room), gap (when the hole began, and the first change file after it).
 set -u
 export PGHOST=${PGHOST:-db} PGPORT=${PGPORT:-6543} PGUSER=${PGUSER:-supabase_admin}
 B=${BACKUP_AT:-/backup}; W=$B/wal; S=$B/state; REST=${BACKUP_REST:-5}
@@ -18,7 +18,8 @@ new_place() {
   for f in "$W"/*.gz; do [ -e "$f" ] && mv "$f" "$B/left/"; done   # what was read is whole and still goes out
   rm -f "${W:?}"/*.partial
   sql "select pg_create_physical_replication_slot('backup', true)" >/dev/null || return 1
-  if [ -e "$S/began" ]; then date -u +%Y%m%d-%H%M%S > "$S/gap"; : > "$B/ask/now"; say "THE DATABASE LET GO OF THE BACKUP'S PLACE: changes have a hole here, a full copy is next"; fi
+  from=$(sql "select pg_walfile_name(restart_lsn) from pg_replication_slots where slot_name = 'backup'") || return 1
+  if [ -e "$S/began" ]; then echo "$(date -u +%Y%m%d-%H%M%S) $from" > "$S/gap"; : > "$B/ask/now"; say "THE DATABASE LET GO OF THE BACKUP'S PLACE: changes have a hole here, a full copy is next"; fi
   : > "$S/began"
 }
 changes() {
@@ -27,7 +28,8 @@ changes() {
     rm -f "${S:?}/full"
     place=$(sql "select coalesce((select coalesce(wal_status, 'new') from pg_replication_slots where slot_name = 'backup'), 'none')") || { sleep "$REST"; continue; }
     case $place in none|lost) new_place || { sleep "$REST"; continue; };; esac
-    pg_receivewal -D "$W" -S backup --compress=gzip:6 --no-password 2> "$S/why" & reader=$!
+    # --no-loop: left to itself it would ask for ever for changes the database no longer has, and nobody here would hear of it
+    pg_receivewal --no-loop -D "$W" -S backup --compress=gzip:6 --no-password 2> "$S/why" & reader=$!
     while kill -0 $reader 2>/dev/null; do sleep "$REST"; room || kill -INT $reader 2>/dev/null; done
     wait $reader
     if grep -q "already been removed" "$S/why"; then new_place; fi

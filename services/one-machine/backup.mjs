@@ -4,6 +4,7 @@
 //
 //   backup.mjs send                      runs always: locks what backup-take.sh leaves in /backup and sends it to a bucket of another company
 //   backup.mjs watch                     runs always, apart from it: reads the bucket itself and tells ALARM_URL when a backup is late, holed, unlocked or out of room
+//   backup.mjs take-over                 this machine's backups are the ones to keep from now on (after a restore that is to become the game; never for a test restore)
 //   backup.mjs list                      what the bucket holds
 //   backup.mjs base <dir> ["time"]       the full copy to start from: the newest, or the newest that had ended by that time
 //   backup.mjs feed <dir>                runs during a restore: hands the database each change file as it asks (restore-get.sh), a few at a time
@@ -15,6 +16,9 @@
 // THIS MACHINE NEVER DELETES A BACKUP. The bucket carries two rules, set by hand once, that its key ("Object Read & Write") can't change:
 //   a LOCK of 14 days on everything (nothing can be deleted or written over), and an expiry after 21 days. Once a day `send` tries to delete a small
 //   file it just sent; if the store lets it, the watch says so.
+// ONE LINE A MACHINE. Each machine writes under line/<its own>/ and says once a day that it exists (lines/<its own>/); a line's name starts with the second it began, so the
+//   newest is plain to see. A machine that finds another's line sends nothing until `take-over`; one that finds a NEWER line than its own (it died, was restored elsewhere and
+//   came back) stops sending and says so. A restore reads one line and never mixes two.
 // Every full copy carries the machine's own .env, locked like the rest: with the recovery file (machine.mjs recovery) alone, an empty machine becomes this one.
 // ═══════════════════════════════════════════════════════════════════════════
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, scryptSync } from 'node:crypto';
@@ -81,26 +85,42 @@ async function put(file, key, sent = null) {
   rmSync(tmp, { force: true }); sent?.add(key); return size;
 }
 
+/* the lines there are, oldest first */
+export const lines = async () => [...new Set((await list('lines/')).map((o) => o.key.split('/')[1]))].sort();
+const LINE = /^\d{8}-\d{6}-[0-9a-f]{6}$/, mine = (dir = B) => { const l = read(join(dir, 'state', 'line')); return LINE.test(l) ? l : ''; };
+const announce = async (line) => { const tmp = join(B, 'line'); writeFileSync(tmp, line); await put(tmp, `lines/${line}/${stamp()}`); rmSync(tmp); };
+/** A new line, newer than every other whatever this machine's clock says. */
+export async function takeOver() {
+  mkdirSync(join(B, 'state'), { recursive: true }); const last = (await lines()).at(-1), line = `${stamp(Math.max(Date.now(), last ? timeOf(last.slice(0, 15)) + 1000 : 0))}-${randomBytes(3).toString('hex')}`;
+  writeFileSync(join(B, 'state', 'line'), line); await announce(line); rmSync(join(B, 'state', 'aside'), { force: true }); say('line_begun', { line, ...(last ? { after: last } : {}) }); return line;
+}
+
 /** What is not sent yet, in order: what a lost place left behind first. */
-export const waiting = (dir = B) => ['left', 'wal'].flatMap((d) => (existsSync(join(dir, d)) ? readdirSync(join(dir, d)).filter((n) => WAL.test(n)).sort().map((n) => ({ file: join(dir, d, n), key: `wal/${n.replace(/\.gz$/, '')}` })) : []));
+export const waiting = (dir = B) => ['left', 'wal'].flatMap((d) => (existsSync(join(dir, d)) ? readdirSync(join(dir, d)).filter((n) => WAL.test(n)).sort().map((n) => ({ file: join(dir, d, n), key: `${n.replace(/\.gz$/, '')}` })) : []));
 
 export async function send({ rounds = Infinity, rest = 5000 } = {}) {
   const state = join(B, 'state'), sent = new Set(); for (const d of ['state', 'ask', 'base']) mkdirSync(join(B, d), { recursive: true });
-  let known = false, bad = 0, count = 0, bytes = 0, lastSaid = 0;
+  let known = '', asked = 0, line = '', bad = 0, count = 0, bytes = 0, lastSaid = 0;
   const envHash = () => (E.MACHINE_ENV && existsSync(E.MACHINE_ENV) ? createHmac('sha256', E.BACKUP_PASSPHRASE).update(readFileSync(E.MACHINE_ENV)).digest('hex') : '');
   const pass = async () => {
-    if (!known) { for (const o of await list('wal/')) sent.add(o.key); known = true; }
-    for (const { file, key } of waiting()) { if (!sent.has(key)) { bytes += await put(file, key, sent); count += 1; } rmSync(file, { force: true }); }
+    if (Date.now() - asked > MIN || mine() !== line) {   // whose turn is it?
+      const all = await lines(); line = mine(); asked = 0;
+      if (!line && !all.length) line = await takeOver();
+      const why = !line ? 'other' : all.at(-1) > line ? 'newer' : ''; if (why !== read(join(state, 'aside'))) say(why ? 'STANDS_ASIDE' : 'sends', { why, newest: all.at(-1) });
+      if (why) { writeFileSync(join(state, 'aside'), why); return; } rmSync(join(state, 'aside'), { force: true }); asked = Date.now();
+    }
+    const at = `line/${line}/`; if (known !== line) { sent.clear(); for (const o of await list(`${at}wal/`)) sent.add(o.key); known = line; }
+    for (const { file, key: name } of waiting()) { const key = `${at}wal/${name}`; if (!sent.has(key)) { bytes += await put(file, key, sent); count += 1; } rmSync(file, { force: true }); }
     for (const b of readdirSync(join(B, 'base')).filter((n) => COPY.test(n)).sort()) {
       const dir = join(B, 'base', b), hash = envHash(); let size = 0;
       if (hash) writeFileSync(join(dir, 'machine.env'), readFileSync(E.MACHINE_ENV), { mode: 0o600 });
-      const files = readdirSync(dir).filter((f) => f !== 'whole').sort(); for (const f of files) size += await put(join(dir, f), `base/${b}/${f}`);
-      writeFileSync(join(dir, 'whole'), JSON.stringify({ files, ended: read(join(dir, 'ended')) })); size += await put(join(dir, 'whole'), `base/${b}/whole`);   // written last: a copy without it is not finished
+      const files = readdirSync(dir).filter((f) => f !== 'whole').sort(); for (const f of files) size += await put(join(dir, f), `${at}base/${b}/${f}`);
+      writeFileSync(join(dir, 'whole'), JSON.stringify({ files, ended: read(join(dir, 'ended')) })); size += await put(join(dir, 'whole'), `${at}base/${b}/whole`);   // written last: a copy without it is not finished
       rmSync(dir, { recursive: true }); writeFileSync(join(state, 'env'), hash); say('full_copy_sent', { copy: b, mb: +(size / 1e6).toFixed(1) });
     }
     const was = read(join(state, 'env')); if (was && was !== envHash()) { writeFileSync(join(B, 'ask', 'now'), ''); writeFileSync(join(state, 'env'), envHash()); say('keys_changed'); }
     if (Date.now() - Number(read(join(state, 'lock')).split(' ')[1] || 0) > 24 * 60 * MIN) {   // can this machine delete a backup? it must not
-      const key = `probe/${stamp()}`, tmp = join(B, 'probe'); writeFileSync(tmp, 'may this be deleted?'); await put(tmp, key); rmSync(tmp);
+      await announce(line); const key = `${at}probe/${stamp()}`, tmp = join(B, 'probe'); writeFileSync(tmp, 'may this be deleted?'); await put(tmp, key); rmSync(tmp);
       const on = await store('DELETE', key).then(() => false, (e) => { if (e.status === 409 || e.status === 403) return true; throw e; });
       writeFileSync(join(state, 'lock'), `${on ? 'on' : 'off'} ${Date.now()}`); say(on ? 'backups_are_locked' : 'BACKUPS_CAN_BE_DELETED');
     }
@@ -112,15 +132,18 @@ export async function send({ rounds = Infinity, rest = 5000 } = {}) {
   }
 }
 
+/* a hole is over when a full copy began after it AND a change written after it has arrived since: a copy alone says nothing about whether changes are read again */
+const holeOver = ({ gap, copy, whole, change, name }) => { const [when, from = ''] = gap.split(' '); return copy >= timeOf(when) && change > whole && name >= from; };
 /** What is wrong, from what the bucket holds and what the machine knows. Times in ms; a thing never seen counts from when the watch began. */
-export function judge({ now, began, store: answered, change, copy, gap = '', lock: locked = '', full = false, disk = 0 }) {
+export function judge({ now, began, store: answered, change, name = '', copy, whole = 0, aside = '', gap = '', lock: locked = '', full = false, disk = 0 }) {
+  if (aside) return [['aside', aside === 'newer' ? 'Another server took over the backups. This one is out of date and sends nothing: it should be switched off.' : 'This server sends no backups: the store holds another server\'s. If this one is the game now, run take-over (backup.mjs).']];
   const out = [], mins = (t) => Math.floor((now - t) / MIN), age = (t) => (mins(t) < 120 ? `${mins(t)} minutes` : `${Math.floor(mins(t) / 60)} hours`);
   if (now - (answered || began) > 10 * MIN) out.push(['store', `The backup store has not answered for ${age(answered || began)}.`]);
   else {
     if (now - (change || began) > 10 * MIN) out.push(['change', `No change has reached the backup store for ${age(change || began)}. Play since then would be lost with the machine.`]);
     if (now - (copy || began) > (copy ? 26 * 60 : 60) * MIN) out.push(['copy', copy ? `The last full backup is ${age(copy)} old.` : 'No full backup has reached the store yet.']);
   }
-  if (gap && !(copy >= timeOf(gap))) out.push(['gap', 'The backup missed some changes. Until the next full backup arrives, only the time before that can be restored.']);
+  if (gap && !holeOver({ gap, copy, whole, change, name })) out.push(['gap', 'The backup missed some changes. Until the next full backup arrives, only the time before that can be restored.']);
   const [on, at] = locked.split(' '); if (on === 'off') out.push(['lock', 'The backups can be deleted from the server. The lock on the bucket is off.']);
   else if (now - Number(at || began) > 26 * 60 * MIN) out.push(['lock', 'Nothing has checked the lock on the backups for a day.']);
   if (full) out.push(['room', 'The server has no room for more backup files and stopped collecting them.']);
@@ -129,21 +152,25 @@ export function judge({ now, began, store: answered, change, copy, gap = '', loc
 }
 export async function watch({ rounds = Infinity, rest = MIN, clock = Date.now } = {}) {
   if (!E.ALARM_URL) throw new Error('ALARM_URL is not set: a watch that can tell nobody does not run');
-  const began = clock(), told = new Map(), seen = { store: 0, change: 0, copy: 0 }; let newest = '', holeTold = '';
+  const began = clock(), told = new Map(), seen = { store: 0, change: 0, name: '', copy: 0, whole: 0 }; let holeTold = '', of = '';
   const tell = async (text) => {
     const r = await fetch(E.ALARM_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ content: text }), signal: AbortSignal.timeout(15000) });
     if (!r.ok) throw new Error(`alarm ${r.status}`);
   };
   for (let n = 0; n < rounds; n += 1) {
     try {
-      for (const o of await list('wal/', newest)) { seen.change = Math.max(seen.change, o.at); newest = o.key; }
-      const last = (await copies()).at(-1); if (last) seen.copy = timeOf(last); seen.store = clock();
+      const line = mine(); if (line !== of) { of = line; Object.assign(seen, { change: 0, name: '', copy: 0, whole: 0 }); }
+      if (line) {
+        for (const o of await list(`line/${line}/wal/`, seen.name && `line/${line}/wal/${seen.name}`)) { seen.change = Math.max(seen.change, o.at); seen.name = o.key.split('/').at(-1); }
+        const last = (await wholes(line)).at(-1); if (last) { seen.copy = timeOf(last.copy); seen.whole = last.at; }
+      } else await lines();
+      seen.store = clock();
     } catch (e) { say('watch_no_store', { why: String(e.cause?.code || e.message).slice(0, 120) }); }
     const d = statfsSync(B), state = (f) => read(join(B, 'state', f));
-    const bad = judge({ now: clock(), began, ...seen, gap: state('gap'), lock: state('lock'), full: existsSync(join(B, 'state', 'full')), disk: 100 * (d.blocks - d.bfree) / (d.blocks - d.bfree + d.bavail || 1) });
+    const bad = judge({ now: clock(), began, ...seen, aside: state('aside'), gap: state('gap'), lock: state('lock'), full: existsSync(join(B, 'state', 'full')), disk: 100 * (d.blocks - d.bfree) / (d.blocks - d.bfree + d.bavail || 1) });
     try {
       for (const [id, text] of bad) if (clock() - (told.get(id) ?? -Infinity) >= 60 * MIN) { await tell(`Backup problem: ${text}`); told.set(id, clock()); }
-      const hole = state('gap'); if (hole && hole !== holeTold && seen.copy >= timeOf(hole)) { if (clock() - timeOf(hole) < 24 * 60 * MIN) await tell(`The backup missed some changes just before ${new Date(timeOf(hole)).toISOString().slice(0, 16).replace('T', ' ')} UTC. A new full backup has arrived since, so everything after it is safe; that stretch itself can't be restored to.`); holeTold = hole; }
+      const hole = state('gap'); if (hole && hole !== holeTold && holeOver({ gap: hole, ...seen })) { const at = timeOf(hole.split(' ')[0]); if (clock() - at < 24 * 60 * MIN) await tell(`The backup missed some changes just before ${new Date(at).toISOString().slice(0, 16).replace('T', ' ')} UTC. A new full backup and newer changes have arrived since, so everything after it is safe; that stretch itself can't be restored to.`); holeTold = hole; }
       for (const id of [...told.keys()]) if (!bad.some(([b]) => b === id)) { await tell(`Fixed: the backup problem "${id}" is over.`); told.delete(id); }
     } catch (e) { say('ALARM_NOT_SENT', { why: e.message, problems: bad.map(([id]) => id) }); }
     if (!bad.length && E.HEARTBEAT_URL) await fetch(E.HEARTBEAT_URL, { signal: AbortSignal.timeout(15000) }).catch((e) => say('heartbeat_failed', { why: e.message }));
@@ -151,32 +178,33 @@ export async function watch({ rounds = Infinity, rest = MIN, clock = Date.now } 
   }
 }
 
-const copies = async () => (await list('base/')).filter((o) => o.key.endsWith('/whole')).map((o) => o.key.split('/')[1]).sort();
+const wholes = async (line) => (await list(`line/${line}/base/`)).filter((o) => o.key.endsWith('/whole')).map((o) => ({ line, copy: o.key.split('/')[3], at: o.at }));
+const copies = async () => { const out = []; for (const l of await lines()) out.push(...await wholes(l)); return out; };   // the newest line's newest last
 async function get(key, to) { const tmp = `${to}.locked`, r = await store('GET', key); await pipeline(Readable.fromWeb(r.body), createWriteStream(tmp)); await unlock(tmp, to, key); rmSync(tmp); }
-/** The full copy to start from: it must have ENDED by the asked time, or the database can't stop there. */
+/** The full copy to start from, of the newest line that has one: it must have ENDED before the asked second, or the database can't stop there. `ended` is cut to whole seconds. */
 export async function pick(time, dir) {
   const at = time ? Date.parse(time.trim().replace(/([+-]\d\d)$/, '$1:00')) : Infinity;
   if (Number.isNaN(at) || (time && !/(Z|[+-]\d\d(:?\d\d)?)$/.test(time.trim()))) throw new Error(`"${time}" is not a time with its zone; write it like 2026-12-31 07:00:00+00`);
   if (time && at > Date.now()) throw new Error(`${time} has not happened yet`);
   const all = await copies();
-  for (const c of [...all].reverse()) {
-    if (timeOf(c) > at) continue;
-    const f = join(dir, `whole-${c}`); await get(`base/${c}/whole`, f); const { ended } = JSON.parse(readFileSync(f, 'utf8'));
-    if (!time || (ended && timeOf(ended) <= at)) return c;
+  for (const { line, copy } of [...all].reverse()) {
+    if (timeOf(copy) > at) continue;
+    await get(`line/${line}/base/${copy}/whole`, join(dir, 'whole')); const { ended, files } = JSON.parse(readFileSync(join(dir, 'whole'), 'utf8'));
+    if (!time || (ended && timeOf(ended) + 1000 <= at)) return { line, copy, files };
   }
-  throw new Error(`no full copy had ended by ${time || 'now'}; the bucket has ${all.join(', ') || 'none'}`);
+  throw new Error(`no full copy had ended by ${time || 'now'}; the bucket has ${all.map((c) => c.copy).join(', ') || 'none'}`);
 }
 async function base(dir, time) {
   mkdirSync(join(dir, 'wal'), { recursive: true }); mkdirSync(join(dir, 'ask'), { recursive: true }); chmodSync(join(dir, 'ask'), 0o777);
-  const copy = await pick(time, dir), { files } = JSON.parse(readFileSync(join(dir, `whole-${copy}`), 'utf8'));
-  for (const f of files) await get(`base/${copy}/${f}`, join(dir, f));
-  say('full_copy_here', { copy });
+  const { line, copy, files } = await pick(time, dir); writeFileSync(join(dir, 'line'), line);
+  for (const f of files) await get(`line/${line}/base/${copy}/${f}`, join(dir, f));
+  say('full_copy_here', { copy, line });
 }
 /** Answers the database being restored, file by file, and keeps only a few on the disk: a day of changes never has to fit there. */
 export async function feed(dir, { ahead = 8, keep = 16, until = () => false } = {}) {
-  const wal = join(dir, 'wal'), ask = join(dir, 'ask'), here = (n) => existsSync(join(wal, n)), coming = new Map(), SEG = /^[0-9A-F]{24}$/; let have = null, bad = 0;
-  const look = async () => { have = (await list('wal/')).map((o) => o.key.slice(4)).sort(); };
-  const bring = (n) => coming.get(n) || coming.set(n, get(`wal/${n}`, join(wal, n)).finally(() => coming.delete(n))).get(n);
+  const wal = join(dir, 'wal'), ask = join(dir, 'ask'), here = (n) => existsSync(join(wal, n)), coming = new Map(), SEG = /^[0-9A-F]{24}$/; let have = null, bad = 0; const from = `line/${read(join(dir, 'line'))}/wal/`;
+  const look = async () => { have = (await list(from)).map((o) => o.key.slice(from.length)).sort(); };
+  const bring = (n) => coming.get(n) || coming.set(n, get(`${from}${n}`, join(wal, n)).finally(() => coming.delete(n))).get(n);
   while (!until()) {
     try {
       for (const n of readdirSync(ask).filter((x) => /^([0-9A-F]{24}|[0-9A-F]{8}\.history)$/.test(x))) {
@@ -205,9 +233,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {
     if (what === 'send') await send();
     else if (what === 'watch') await watch();
-    else if (what === 'list') { const w = await list('wal/'), all = await list(''); console.log(JSON.stringify({ copies: await copies(), changes: w.length, newest: w.at(-1)?.key, mb: +(all.reduce((n, o) => n + o.size, 0) / 1e6).toFixed(1) })); }
+    else if (what === 'take-over') await takeOver();
+    else if (what === 'list') { const all = await list(''), w = all.filter((o) => o.key.split('/')[2] === 'wal'); console.log(JSON.stringify({ lines: await lines(), copies: (await copies()).map((c) => `${c.line} ${c.copy}`), changes: w.length, newest: w.at(-1)?.key, mb: +(all.reduce((n, o) => n + o.size, 0) / 1e6).toFixed(1) })); }
     else if (what === 'base' && a) await base(a, b);
     else if (what === 'feed' && a) await feed(a);
-    else { console.error('backup.mjs send | watch | list | base <dir> ["time"] | feed <dir>'); process.exit(2); }
+    else { console.error('backup.mjs send | watch | take-over | list | base <dir> ["time"] | feed <dir>'); process.exit(2); }
   } catch (e) { say('stopped', { why: e.message }); process.exit(1); }
 }

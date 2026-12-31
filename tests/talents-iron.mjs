@@ -960,7 +960,7 @@ const MUTANTS = [
   ['TI-7 a notice lies over a phone\'s Talents', 'src/styles/roads.css', '.hs-widget.is-alerts { visibility: hidden; }', '.hs-widget.is-alerts { }'],
   ['TI-10 the Road picker lies over the weapon tabs', 'src/styles/iron-talents.css', '.itl-over-foot:has(> .is-wide) { right: auto; left: 0; top: 44px;', '.itl-over-foot:has(> .is-wide) { right: auto; left: 0; top: 4px;'],
   ['TI-10 the Road picker lies over the foot', 'src/styles/iron-talents.css', 'left: 0; max-height: calc(100% - 84px); }', 'left: 0; }'],
-  ['TI-10 a phone\'s presses hang over the Road list', 'src/styles/roads.css', '.rw .rw-acts > .hh-tool { flex: 1 1 0; min-width: 0;', '.rw .rw-acts > .hh-tool { flex: none;'],
+  ['TI-10 a phone\'s presses hang outside the page', 'src/styles/roads.css', '.rw.is-trees .rw-acts > .hw-primary { flex: 0 1 240px; }', '.rw.is-trees .rw-acts > .hw-primary { flex: 0 0 480px; }'],
   ['TI-11 the first Talent is chosen for the player', DIR + 'panel.js', '? sc.pick : held;', '? sc.pick : held || r[c][0].id;'],
   ['TI-11 a learned rank moves the pick off its Road', DIR + 'presses.js', "if (pickOf(sc.sel).kind === 'r') sc.pick = null;", 'if (false) sc.pick = null;'],
   ['TI-11 a double-click spends a point', DIR + 'presses.js', 'now - sc.pickedAt > DOUBLE_MS', 'now - sc.pickedAt > -1'],

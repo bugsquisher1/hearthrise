@@ -376,6 +376,9 @@ const ASKVIA_SITES = Object.freeze({
   'src/social/friend-more.js': { account: 1, read: 1 },
   /* 1326-player-reports.sql: a report is the account's ask (no hero changes) */
   'src/social/player-report.js': { account: 1 },
+  /* 3902-clan-map.sql, 3903-clan-requests.sql: a share, a dig, a request and its end are the account's asks (no hero changes); a chest and a give go through world-boss.js press */
+  'src/session/clan-map.js': { account: 1 },
+  'src/session/clan-supply.js': { account: 1 },
 });
 const quoting = (body) => ({ server: { rpc: async () => ({ ok: true, status: 200, closed: false, body }) } });
 /* [file, export, the RPC it sends, its arguments after (account, cs), or a function of the hero and the module making them]: one row per distinct

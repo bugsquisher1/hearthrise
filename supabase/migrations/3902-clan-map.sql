@@ -433,6 +433,10 @@ begin
     end loop;
   end loop;
   select * into r from public.hr_clan_map_rule where id;
+  -- THE TICK WALKS EVERY OPEN MAP, so (b) to (f) play only where no clan has had one (always so on the first apply); the lock holds it so, and the switch opens
+  -- for the probe's own three, so no live clan finds a map in here
+  lock table public.hr_clan_maps in share row exclusive mode;
+  if exists (select 1 from public.hr_clan_maps) then raise notice 'clan-map §5: a clan has had a map here, so (b) to (f) were not played'; return; end if;
   begin
     for v_i in 1 .. 3 loop
       insert into auth.users (id) values (c_u[v_i]) on conflict (id) do nothing;
@@ -449,7 +453,7 @@ begin
     update public.hr_feature_switches set scope = 'off', accounts = '{}' where switch_id = r.switch_id;
     if public.hr_clan_map_view(c_u[1], v_clan) is not null or public.hr_clan_map_share()->>'error' is distinct from 'clan_map_closed' or public.hr_clan_map_dig('slagling')->>'error' is distinct from 'clan_map_closed' then
       raise exception 'clan-map §5(a): something is open with the switch off'; end if;
-    update public.hr_feature_switches set scope = 'everyone' where switch_id = r.switch_id;
+    update public.hr_feature_switches set scope = 'accounts', accounts = c_u where switch_id = r.switch_id;
     -- (b)
     v_map := public.hr_clan_map_make(v_clan, c_u[1]);
     if v_map is null or public.hr_clan_map_make(v_clan, c_u[1]) is not null then raise exception 'clan-map §5(b): two members who hunt found %, or a second beside it', v_map; end if;

@@ -926,6 +926,24 @@ export const ACKNOWLEDGED = {
     why: 'The site is inside the tick\'s own body, not the file\'s: it hands over the one fight whose claims are over, and every write in the function names that fight.',
     proof: ['perform public.hr_clan_boss_resolve(f.id);', 'where c.fight_id = p_fight and c.n is not null and c.roll is null;'],
   },
+  '3902-clan-map.sql :: call :: hr_clan_map_tick': {
+    verdict: 'scoped-by-proof',
+    sites: 5,
+    why: 'The tick walks every open map and every hunting clan the switch is on for, so the self-check calls it only behind a fence: it locks the maps, returns before its first '
+       + 'probe row when any clan has had one, and opens the switch for the probe\'s three accounts alone. The one clan the five calls can reach is the probe\'s, and the block rolls back.',
+    proof: [
+      'lock table public.hr_clan_maps in share row exclusive mode;',
+      'if exists (select 1 from public.hr_clan_maps) then',
+      "so (b) to (f) were not played'; return; end if;",
+      "update public.hr_feature_switches set scope = 'accounts', accounts = c_u where switch_id = r.switch_id;",
+    ],
+  },
+  '3902-clan-map.sql :: call :: hr_clan_map_close': {
+    verdict: 'scoped-by-proof',
+    sites: 2,
+    why: 'Both sites are inside the tick\'s own body, not the file\'s: each hands over the one map being walked, and every write in the function names that map.',
+    proof: ['perform public.hr_clan_map_close(m.id, d.user_id)', 'perform public.hr_clan_map_close(m.id, null)'],
+  },
   '2380-death-scrolls.sql :: call :: hr_gm_scroll_give': {
     verdict: 'scoped-by-proof',
     sites: 4,

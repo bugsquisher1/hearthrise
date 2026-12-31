@@ -39,6 +39,16 @@
 :root[data-ui="iron"] .iv[data-form="short"] [data-slot="boots"] { --iv-c: 2; --iv-r: 3; }
 :root[data-ui="iron"] .iv[data-form="short"] [data-slot="ring2"] { --iv-c: 3; --iv-r: 3; }
 
+/* three rows: every slot in them and no hero between; a fourth row of slots lay over the foot */
+:root[data-ui="iron"] .iv.is-three[data-form="short"] :is(.hw-stand-fig, .hw-stand > .ik-pedestal) { display: none; }
+:root[data-ui="iron"] .iv.is-three[data-form="short"] .hw-doll.hw-doll { margin-top: 0; }
+:root[data-ui="iron"] .iv.is-three[data-form="short"] .hw-stand-name.hw-stand-name { bottom: 100%; }
+:root[data-ui="iron"] .iv.is-three[data-form="short"] [data-slot="belt"] { --iv-c: 1; --iv-r: 0; }
+:root[data-ui="iron"] .iv.is-three[data-form="short"] [data-slot="pants"] { --iv-c: 2; --iv-r: 0; }
+:root[data-ui="iron"] .iv.is-three[data-form="short"] [data-slot="boots"] { --iv-c: 3; --iv-r: 0; }
+:root[data-ui="iron"] .iv.is-three[data-form="short"] [data-slot="ring1"] { --iv-c: 1; --iv-r: 1; }
+:root[data-ui="iron"] .iv.is-three[data-form="short"] [data-slot="ring2"] { --iv-c: 3; --iv-r: 1; }
+
 /* the hero at x4 on the hearthstone, the name centered over the head; x2 in four rows, the name on the head's line */
 :root[data-ui="iron"] .iv .hw-stand { position: absolute; inset: 0; display: block; pointer-events: none; }
 :root[data-ui="iron"] .iv .hw-stand > * { position: absolute; left: 50%; transform: translateX(-50%); }

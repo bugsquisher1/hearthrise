@@ -352,6 +352,8 @@ async function checks(overrides, shots, opts) {
           if (f.bottom > bar.top + 1) out.push(id + ' lies over the action bar by ' + Math.round(f.bottom - bar.top));
         }
         const well = document.querySelector(w + '.iv-well').getBoundingClientRect(), iv = document.querySelector(w + '.iv');
+        const feet = [...document.querySelectorAll(w + '.iv-foot > *')].filter(shown).map((e) => e.getBoundingClientRect());   // no worn slot lies over the foot (2026-12-31: Hunt Loot under a ring)
+        for (const e of [...document.querySelectorAll(w + '.hw-doll .hw-slot')].filter(shown)) { const b = e.getBoundingClientRect(); if (feet.some((f) => f.left < b.right - 1 && f.right > b.left + 1 && f.top < b.bottom - 1 && f.bottom > b.top + 1)) out.push(e.getAttribute('data-slot') + ' lies over the foot'); }
         return { out, well: Math.round(well.height), form: iv.getAttribute('data-form'), rows: iv.style.cssText, doll: [...document.querySelectorAll(w + '.hw-doll .hw-slot')].filter(shown).length };
       }, I);
       const r = await read();
@@ -1285,6 +1287,7 @@ const MUTANTS = [
   ['AW-143 a folded tip has a row of its own (audit 88)', 'src/styles/iron-inventory.css', ".hs-pointer:is(.is-line, .is-min) { min-height: 0; border: 0; padding-block: 0; line-height: 1.2; }", '.hs-pointer:is(.is-line, .is-min) { min-height: 90px; }'],
   ['AW-143 All Heroes stays in the narrow foot (audit 88)', 'src/shell/windows/inventory/iron.js', '(low && twoLines) || tight', 'low && twoLines'],
   ['AW-143 four rows are the least the bag has', 'src/shell/windows/inventory/iron.js', 'else if (was === \'short\') fitLow(', 'else if (false) fitLow('],
+  ['AW-143 the worn set lies over the foot in three rows', 'src/shell/windows/inventory/iron.js', "cls(root, 'is-three', rows === LEAST.wide);", ''],
   ['AW-143 Upgrade Bag stays under the frame', 'src/shell/windows/inventory/iron.js', "put(store, low && !", "put(store, false && !"],
   ['AW-141 the window keeps its six rows whatever the room (P0-2)', 'src/shell/windows/inventory/iron.js', "want = need + low > room + 1 ? 'short' : 'full';", "want = 'full';"],
   /* the bag's view holds one height since the approved window, so the list's own height no longer sizes it: its place over the bag does (P1-3) */

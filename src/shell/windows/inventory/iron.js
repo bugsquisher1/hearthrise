@@ -265,7 +265,7 @@ function tallCap(root, frame, view, cap) {
 const LOW = new WeakMap();   // the px the low form has saved, so the short one comes back with the room for it
 const LEAST = Object.freeze({ wide: 3, folded: 1 });   // beside Storage a tip's card takes the height of three rows until it is read
 function setLow(root, rows, saved) {
-  placeLow(root, !!rows);
+  placeLow(root, !!rows); cls(root, 'is-three', rows === LEAST.wide);   // the worn set keeps to the rows it has: it lay over the foot's presses
   if (rows && rows < ROWS.short) root.style.setProperty('--iv-rows', String(rows)); else root.style.removeProperty('--iv-rows');
   if (rows) LOW.set(root, saved); else LOW.delete(root);
 }

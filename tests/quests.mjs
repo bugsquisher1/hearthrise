@@ -34,6 +34,7 @@
 //   Q-39 A Hot Meal shows the food made beside the Shop's, on its own step and job alone; Something Better shows what a kill pays at Depth 10 and 25, more XP and gold for stronger enemies
 //   Q-41 inside a window on an older phone the card names that phone's own press: Start Hunt, Start, Buy
 //   Q-42 beside a panel as wide as its window the card has no room: it keeps its band under the title, never half off the screen
+//   Q-45 the First Talents are paid only once Talents was opened, however the points were spent
 //   Q-43 Skip Tutorial never stands where a Claim just stood: a second click ended the tutorial (played 2026-12-31)
 //   Q-16 the first ground can be started until its quest is done; the tutorial's meal is one small batch; the Hearth's View leads during a hunt too
 //   Q-34 AN ACCOUNT OLDER THAN THE QUESTS (Tyler 2026-12-30: "yeah they can have the optional ones if it doesn't break anything"): no First Step listed or paid, every window and part of
@@ -247,6 +248,10 @@ function run(x) {
   ok('Q-7', at(Q(S, open('sewer')), lesson(9)).id === 'quest_home' && at(Q(S, open('sewer')), lesson(1)).id === 'quest_out' && at(Q(S, open('sewer')), lesson(2)).id === 'quest_home', 'the lesson hunt never ends, or ends at once');
   ok('Q-7', (at(Q(ids.slice(0, 7), open('again', true)), lesson(0)) || {}).claim === true, 'the last step is not paid where it is done, in the hunt');
   ok('Q-7', at(Q(ids.slice(0, 3), open('talents')), { hunt: { session_id: 'a', hunt_id: 'millrace_sewer', ended: false } }).u === true, 'a quest stands over a hunt');
+  /* Q-45: a first hunt left on for an hour spends the points by itself, and the step was paid before a new player had met Talents (played 2026-12-31) */
+  { const T = Q(ids.slice(0, 3), open('talents', true)), saw = new Set(), way = at(T, { seen: saw }), there = at(T, { seen: saw, top: ['talents'] }), after = at(T, { seen: saw });
+    ok('Q-45', !way.claim && way.text.includes(QUESTS_TEXT.one_talents_placed) && way.rings.length > 0, 'Talents is over before it was opened: ' + JSON.stringify([way.claim, way.text]));
+    ok('Q-45', there.claim === true && after.claim === true, 'Talents seen, its Claim does not come'); }
   /* Q-40: a Claim said "Quest Complete" and the quest's name, and nothing of what the step was for (Tyler 2026-12-30) */
   const paidOf = (id, o) => at(Q(ids.slice(0, ids.indexOf(id)), open(id, true)), o) || {}, kingDown = { gates: { calls: { rat_king: { boss: 'rat_king', need: 5, have: 1, ok: false, short: null } } } };
   for (const id of ['mill_cellar', 'bar', 'task', 'meal', 'gear']) ok('Q-40', paidOf(id).claim === true && paidOf(id).text === QUESTS_TEXT['one_' + id + '_done'], id + ' is claimed with no word of what it changed: ' + JSON.stringify(paidOf(id).text));
@@ -355,7 +360,7 @@ function run(x) {
   const gone = { session_id: 'a', hunt_id: 'millrace_sewer', ended: false }, wait = (id, hunt) => x.town({ id }, [hero({ level: 6, quests: Q(ids) }), hero({ level: 6, hunt })]);
   ok('Q-14', wait('iron', gone) && !wait('iron', { ...gone, ended: true }) && !wait('hearth', gone) && !(at(Q(ids.slice(0, 1), open('bar', true)), { hunt: gone }) || {}).claim, 'gear is claimed into Storage during a hunt, or food waits');
   const foot = (...items) => x.foot({ claim: true, quest: { id: 'sewer', gives: items.map((item, slot) => ({ slot, item, qty: 1 })) } });
-  ok('Q-14', foot('bronze_gauntlets', 'leather_gloves', 'bronze_gauntlets', 'apprentice_gloves', 'leather_belt', 'bronze_belt').replace(/<[^>]*>/g, '|').replace(/\|+/g, '|').includes('|Gloves|×4|Belt|×2|') && foot('copper_ring', 'copper_ring').includes('Copper Rings'), 'a reward is a picture with no name');
+  ok('Q-14', foot('bronze_gauntlets', 'leather_gloves', 'bronze_gauntlets', 'apprentice_gloves', 'leather_belt', 'bronze_belt').replace(/<[^>]*>/g, '|').replace(/\|+/g, '|').includes('|Gloves|×4|Belt|×2|') && foot('copper_ring', 'copper_ring').replace(/<[^>]*>/g, '|').replace(/\|+/g, '|').includes('|Copper Ring|×2|') && !foot('copper_ring').includes('×'), 'a reward is a picture with no name');
   /* Q-43: the next card stands where the claimed one stood: what takes the place of Claim, at the foot's right end, is the step's number and never Skip Tutorial */
   const after = x.foot({ quest: { id: 'task', gives: [] } }), claimed = x.foot({ claim: true, quest: { id: 'talents', gives: [] } });
   ok('Q-43', after.includes('quest-skip') && after.lastIndexOf('hs-quest-step') > after.lastIndexOf('</button>') && claimed.lastIndexOf('quest-claim') > claimed.lastIndexOf('quest-skip'), 'a second click on Claim ends the tutorial');

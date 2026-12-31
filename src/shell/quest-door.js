@@ -36,8 +36,11 @@ let followed = null;
 const followQuest = (id) => { followed = id; };
 export const followedQuest = () => followed;
 const seen = new Set();
+/** Is `id` paid only once its window was seen? A place to see is, and so are the First Talents: an hour in the first hunt spends the points by itself, and the step was
+    over before a new player had met Talents (played 2026-12-31). */
+export const seenFirst = (id) => QUEST_BY_ID[id].visit || id === 'talents';
 /** Can this finished quest be claimed from a list: a place to see only once its window was opened, on this page. */
-export const claimHere = (q) => q.done && (!QUEST_BY_ID[q.id].visit || q.past || seen.has(q.id));
+export const claimHere = (q) => q.done && (!seenFirst(q.id) || q.past || seen.has(q.id));
 /** Gear for every hero is paid in town: a bag out on a hunt can't take it, and from Storage nobody put it on (reviewed 2026-12-28: four iron weapons unworn).
     Does `q` wait for the way home of one of `heroes`? The server pays either way (3592-account-quests.sql); this is the lists' and the card's. */
 export const inTownOnly = (q, heroes) => QUEST_BY_ID[q.id].pays.some(([who]) => who !== 'lead') && heroes.some((cs) => { const h = huntOf(cs); return !!h && !h.ended; });

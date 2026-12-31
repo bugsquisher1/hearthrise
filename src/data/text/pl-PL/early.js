@@ -291,6 +291,7 @@ export const EARLY = {
   yr_plain: 'Zwykły',
   yr_this: 'Ten',
   yr_trait: 'Ta premia to Cecha. Działa, dopóki przedmiot jest założony. Łącz Cechy, które pasują do stylu walki twojej drużyny.',
+  yr_traits: 'Te premie to Cechy. Działają, dopóki przedmiot jest założony. Łącz Cechy, które pasują do stylu walki twojej drużyny.',
   yr_who: 'Wybierz, kto go założy',
   yr_off: 'Zadaje obrażenia, więc Cecha daje więcej.',
   yr_heal: 'Leczy drużynę, więc Cecha daje więcej.',

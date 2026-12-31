@@ -18,6 +18,7 @@ import { levelOf } from '../session/character-sections.js';
 import { HUNT_TUTORIAL, coachWindow } from '../data/hunt-tutorial.js';
 import { LAUNCHER_GROUPS, SHELL_WINDOWS } from '../data/shell-windows.js';
 import { currentQuest, paysOf, questsOf, takenAs } from '../session/quest-sections.js';
+import { timesWords } from './quest-words.js';
 import { freePiecesOf, unopenedOf } from '../session/piece-sections.js';
 import { pointsLeft, talentsOf } from '../session/talent-sections.js';
 import { bagOf, bankOf, equipmentOf, imbueSectionOf, nameOf } from '../session/item-sections.js';
@@ -47,7 +48,7 @@ import { lazySheet } from './lazy-sheet.js';
 import { CFG, FOLLOW_TREE, inWin, topOf } from './step-cards.js';
 import { isFirst } from './iron-steps.js';
 import { itemIconHtml, itemNameFor } from './widgets/bits.js';
-import { inTownOnly } from './quest-door.js';
+import { inTownOnly, seenFirst } from './quest-door.js';
 
 /* How long ago a hunt ended for this page: one it watched counts from the moment it saw the end, so a slow answer never lets the Claim in before the report (pressed, it
    left the next step without a card while the boss's card stood behind the window: tests/first-steps-world.mjs, 2026-12-31). Any other counts from the server's end */
@@ -140,10 +141,11 @@ const DONE = Object.freeze(['mill_cellar', 'bar', 'task', 'meal', 'gear', 'talen
 const beatKing = (cs) => ((callGateOf(cs, 'rat_king') || { have: 0 }).have > 0);
 const doneText = (ctx, q) => (DONE.includes(q.id) ? say(q, '_done') : q.id === 'sewer' ? say(q, beatKing(ctx.character) ? '_king' : '_done') : say(q, '_t'));
 
+const PLACED = new WeakSet();   // the accounts whose first Talent Points were placed for them: the Claim says how, where they look at it
 function claimCard(ctx, q, top) {
   /* a place to see says what it is where it stands; any other quest says which one was finished */
   const seen = QUEST_BY_ID[q.id].visit;
-  return { ...base(q), id: 'quest_claim_' + q.id, claim: true, title: seen ? say(q, '_t') : t('quests.complete'), text: SC.id === q.id && SC.msg ? SC.msg : seen ? say(q, '_in') : doneText(ctx, q), win: top, near: false, rings: [CLAIM] };
+  return { ...base(q), id: 'quest_claim_' + q.id, claim: true, title: seen ? say(q, '_t') : t('quests.complete'), text: SC.id === q.id && SC.msg ? SC.msg : seen ? say(q, '_in') : q.id === 'talents' && PLACED.has(ctx.account || ctx.character) ? say(q, '_auto') : doneText(ctx, q), win: top, near: false, rings: [CLAIM] };
 }
 
 const shutRing = (ctx, top) => (phoneLook(ctx.doc) ? ['.ph-hearth'] : [inWin(top, '[data-hs-close]')]);
@@ -199,6 +201,7 @@ function openCard(ctx, q, top, stand) {
   /* its View opens the window at once, so what a quest is for is said there too, before the press (played 2026-12-30: only the press was ever read) */
   if (here && !def.first && !def.visit && q.id !== 'rare') words.text = say(q, '') + (uiIron(ctx.doc) && !phoneLook(ctx.doc) ? ' ' + say(q, '_in') : '');   // an older Work opens on the amount (windows/first-batch.js)
   if (here && (q.id === 'again' || q.id === 'eat') && !onScreen(ctx.doc, INSIDE.again[1]) && onScreen(ctx.doc, STOP)) words.text = t('quests.one_again_work', { stop: (ctx.doc.querySelector(STOP) || { textContent: '' }).textContent.trim() });
+  if (!here && q.id === 'talents' && q.done) { PLACED.add(ctx.account || ctx.character); words.text = say(q, '_placed'); }
   const job = here ? workWay(ctx, q) : null;
   if (job) { way = job.rings; words.text = t(job.text); }
   /* the panel that holds the button is open already: the press that opened it would shut it (reviewed 2026-12-29) */
@@ -266,8 +269,8 @@ export function questCard(ctx, quests, o, usual) {
   hear(ctx, quests);
   const card = cardNow(ctx, quests, o, usual), at = topOf(ctx.wm);
   /* a place the player opened without the quest's View counts too (reviewed 2026-12-29: the Bestiary had been read, and the quest paid nothing) */
-  for (const { id, done } of o.seen ? quests.open : []) { const { visit, win, tab } = QUEST_BY_ID[id]; if (visit && done && at === win && (!tab || ctx.doc.querySelector(inWin(win, '[data-tab="' + (tab === 'bestiary' && !uiIron(ctx.doc) ? 'grounds' : tab) + '"][aria-selected="true"]')))) o.seen.add(id); }
-  if (card && card.claim && o.seen && QUEST_BY_ID[card.quest.id].visit) o.seen.add(card.quest.id);   // seen: the lists offer its Claim from now on
+  for (const { id, done } of o.seen ? quests.open : []) { const { win, tab } = QUEST_BY_ID[id]; if (seenFirst(id) && done && (at === win || (ALSO_IN[id] || []).includes(at)) && (!tab || ctx.doc.querySelector(inWin(win, '[data-tab="' + (tab === 'bestiary' && !uiIron(ctx.doc) ? 'grounds' : tab) + '"][aria-selected="true"]')))) o.seen.add(id); }
+  if (card && card.claim && o.seen && seenFirst(card.quest.id)) o.seen.add(card.quest.id);   // seen: the lists offer its Claim from now on
   return card && card.quest && !quests.step ? { ...card, step: false } : card;
 }
 
@@ -329,7 +332,7 @@ function cardNow(ctx, quests, o, usual) {
   if (tab && ctx.doc.querySelector(tab)) return { ...base(q, true), part: 'in', win: top, near: true, rings: [tab] };
   /* the hunt that did it just ended and its report is about to open: the Claim flashed up first, and pressed, it left the report with nothing lit (2026-12-30) */
   if (q.done && !top && uiIron(ctx.doc) && h && h.ended && !summaryClosedFor(cs, h.sessionId) && ago < REPORT_DUE_MS) return null;
-  if (q.done && !(def.visit && top !== def.win && !(o.seen && o.seen.has(q.id)))) return claimCard(ctx, q, top);
+  if (q.done && !(seenFirst(q.id) && top !== def.win && !(ALSO_IN[q.id] || []).includes(top) && !(o.seen && o.seen.has(q.id)))) return claimCard(ctx, q, top);
   return openCard(ctx, q, top, o.stand);
 }
 
@@ -337,8 +340,8 @@ function cardNow(ctx, quests, o, usual) {
 const kindOf = (item) => { const { slot } = ITEMS[item] || {}; return slot && slot !== 'weapon' ? slot : item; };
 function payHtml(list) {
   const n = list.reduce((sum, p) => sum + p.qty, 0), one = list.length === 1;
-  return '<span class="hs-quest-pay" title="' + esc(list.map((p) => whole(p.qty) + ' ' + itemNameFor(p.item, p.qty)).join(', ')) + '">' + list.map((p) => itemIconHtml(null, p.item)).join('')
-    + (one ? '<b>' + esc(whole(n)) + '</b><span>' + esc(itemNameFor(list[0].item, n)) + '</span>' : '<span>' + esc(t('details.slot_' + kindOf(list[0].item))) + '</span><b>×' + esc(whole(n)) + '</b>') + '</span>';
+  return '<span class="hs-quest-pay" title="' + esc(list.map((p) => timesWords(p.item, p.qty)).join(', ')) + '">' + list.map((p) => itemIconHtml(null, p.item)).join('')
+    + '<span>' + esc(one ? itemNameFor(list[0].item, 1) : t('details.slot_' + kindOf(list[0].item))) + '</span>' + (n > 1 ? '<b>×' + esc(whole(n)) + '</b>' : '') + '</span>';
 }
 const paysHtml = (pays) => [...new Set(pays.map((p) => kindOf(p.item)))].map((k) => payHtml(pays.filter((p) => kindOf(p.item) === k))).join('');
 

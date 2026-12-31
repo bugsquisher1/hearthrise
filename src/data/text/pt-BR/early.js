@@ -292,6 +292,7 @@ export const EARLY = {
   yr_plain: 'Comum',
   yr_this: 'Este',
   yr_trait: 'Este bônus se chama Traço. Ele vale enquanto o item está equipado. Combine Traços que sirvam ao jeito de lutar do seu grupo.',
+  yr_traits: 'Estes bônus se chamam Traços. Eles valem enquanto o item está equipado. Combine Traços que sirvam ao jeito de lutar do seu grupo.',
   yr_who: 'Escolha Quem Vai Usar',
   yr_off: 'Causa dano, então o Traço rende mais.',
   yr_heal: 'Cura o grupo, então o Traço rende mais.',

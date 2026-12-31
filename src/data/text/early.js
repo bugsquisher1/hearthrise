@@ -312,6 +312,7 @@ export const EARLY_TEXT = Object.freeze({
   yr_plain: 'Ordinary',
   yr_this: 'This One',
   yr_trait: 'This bonus is called a Trait. It works while the item is equipped. Combine Traits that suit how your party fights.',
+  yr_traits: 'These bonuses are called Traits. They work while the item is equipped. Combine Traits that suit how your party fights.',
   yr_who: 'Choose Who Wears It',
   yr_off: 'Deals damage, so the Trait does more.',
   yr_heal: 'Heals the party, so the Trait does more.',

@@ -1981,7 +1981,7 @@ const MUTANTS = [
   ['a kept login the auth server cannot renew shows the sign-in form (B-25)', 'src/app/boot.js', '    else if (auth.unreachable()) showReconnecting(true);\n', ''],
   ['the update notice sits under the account screen\'s backdrop (B-25)', 'src/styles/app.css', '  position: relative; z-index: 1;\n  flex: none; display: flex;', '  flex: none; display: flex;'],
   ['Reconnecting never goes on when the network is back (B-25)', 'src/app/boot.js', '    if (auth.userId()) { startAccount(true); return true; }\n', ''],
-  ['the World fetches a prewarmed sheet again', 'src/render/images.js', '  let ready = HELD.get(url);\n  if (ready) return ready;', '  let ready = null;'],
+  ['the World fetches a prewarmed sheet again', 'src/render/images.js', '  let ready = HELD.get(url);\n  if (ready) { HELD.delete(url); HELD.set(url, ready); return ready; }\n  const still = LET_GO.has(url) && LET_GO.get(url).deref();', '  let ready = null;\n  const still = null;'],
   ['the World downloads every sheet on Play', 'src/world/world-boot.js', '    const sets = await setsOf(id);\n    if (!viewSheets.opensOnView(id)) await sheets.ensure(sets);',
     '    await setsOf(id);\n    await sheets.ensure(Array.from(new Set(Object.keys(book.sprites).map((sid) => book.frame(sid).set))));'],
   ['the town waits for all its sheets again (B-21)', 'src/world/world-boot.js', '    if (!viewSheets.opensOnView(id)) await sheets.ensure(sets);', '    await sheets.ensure(sets);'],

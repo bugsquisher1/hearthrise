@@ -264,6 +264,14 @@ export async function bootWorld(panel, opts) {
     if (gone) return;   // a sheet landing after the pane closed ends here; sync() checks again
     await backend.prepare(mapOf(id), artOf(id) || undefined, slices);
   };
+  /* A GROUND LEFT BEHIND LETS ITS SHEETS GO (2026-12-31): the town, the map on screen and the one before it keep theirs. A worn set is in no map's
+     needs, so it stays; a map shown again is prepared again, out of what the page still holds or the browser's store. */
+  let mapWas = null, mapNow = null;
+  function keepSheets(id) {
+    [mapWas, mapNow] = [mapNow, id];
+    const stay = new Set([SCENE_MAPS.town, mapWas, mapNow].flatMap((m) => needs.get(m) || []));
+    sheets.only(stay, new Set(Array.from(needs.values()).flat()));
+  }
   const homeNow = createHomeReader(character);
   /* THE FIRST SCENE OPENS WHOLE: made ready before the first frame (another grid's scene opens on the Common
      while its own art loads, route below). */
@@ -488,7 +496,7 @@ export async function bootWorld(panel, opts) {
       return null;
     }
     if (!scene || sc.map !== scene.map || sc.kind !== scene.kind) {
-      if (!scene || sc.map !== scene.map) { backend.setMap(mapOf(sc.map), artOf(sc.map) || undefined); roofAlpha = {}; }
+      if (!scene || sc.map !== scene.map) { backend.setMap(mapOf(sc.map), artOf(sc.map) || undefined); roofAlpha = {}; keepSheets(sc.map); }
       scene = sc;
       turn.route(sc);
     }

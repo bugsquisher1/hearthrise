@@ -1199,6 +1199,50 @@ async function check(M) {
     } finally { globalThis.fetch = realFetch; }
   });
 
+  /* W7g A PICTURE NOBODY DRAWS FROM IS LET GO (2026-12-31: every hunting ground visited, or looked up in Hunts and the Book, kept its sheets in memory
+         until the page closed, 676 MB after one look at all 23). heldImage keeps the HELD_MB asked for last, never past them for one that landed long
+         ago, and gives a kept one without a request; a pane's only() drops the sheets of a map left behind and loads them again when asked; the World
+         calls it when the map changes, with the town, the map on screen and the one before it. */
+  await famAsync('W7g', async () => {
+    const imgs = [];
+    const doc = { baseURI: 'http://world-core.test/', defaultView: { setTimeout: () => 0, clearTimeout: () => {} }, createElement: () => { const i = { width: 2048, height: 2048, src: '' }; imgs.push(i); return i; } };   // 16 MB each
+    const settle = async () => { for (let i = 0; i < 8; i++) await new Promise((k) => setTimeout(k, 0)); };
+    const { heldImage, HELD_MB } = M.imagesM;
+    let mine = null;
+    const ask = async (n) => { const was = imgs.length; const p = heldImage(doc, 'assets/world/w7g-' + n + '.png'); if (imgs.length > was) imgs[was].onload(); mine = await p; await settle(); return imgs.length - was; };
+    const room = HELD_MB / 16;
+    for (let n = 0; n < room; n++) await ask(n);
+    const kept = await ask(0);   // the oldest, asked again: now the newest
+    await ask('over');
+    const [first, third] = [await ask(0), await ask(2)];
+    /* the one asked for longest ago went: while a pane still draws from it that same sheet is given again, and with nobody holding it it is read anew */
+    const drawing = imgs[1], again = await ask(1), same = mine === drawing, real = globalThis.WeakRef;
+    ok('W7g', kept === 0 && first === 0 && third === 0 && again === 0 && same, 'a sheet let go and still drawn from must be given again, never loaded twice (requests: with room for all ' + kept + ', the one just used ' + first + ', the next oldest ' + third + ', the one let go ' + again + ', the same sheet: ' + same + ')');
+    try {
+      globalThis.WeakRef = class { deref() { return undefined; } };   // nobody draws from any of them
+      for (let n = 0; n < room; n++) await ask('new' + n);
+      await ask('new0');   // in use again: the oldest is now new1
+      await ask('newest');
+      const [newer, gone] = [await ask('new0'), await ask('new1')];
+      ok('W7g', newer === 0 && gone === 1, 'the page must hold ' + HELD_MB + ' MB of sheets, the ones asked for last (one sheet over: the one just used ' + newer + ' request(s), the one asked for longest ago ' + gone + ')');
+    } finally { globalThis.WeakRef = real; }
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = () => Promise.reject(new TypeError('offline'));
+    try {
+      const sheets = M.atlasM.createSceneImages({ doc, version: '0.0.0', getJson: () => Promise.resolve({ sheets: {} }) });
+      const land = async (p) => { for (let g = 0; g < 20; g++) { await settle(); for (const i of imgs) if (i.onload) { const f = i.onload; i.onload = null; f(); } } return p; };
+      await land(sheets.ensure(['common', 'havora', 'wardrobe']));
+      const all = ['common', 'havora', 'wardrobe'].every((s) => sheets.images[s]);
+      sheets.only(new Set(['common']), new Set(['common', 'havora']));
+      const left = Object.keys(sheets.images).join();
+      const ready = sheets.ready(['havora']);
+      await land(sheets.ensure(['havora']));
+      ok('W7g', all && left === 'common,wardrobe' && !ready && sheets.ready(['havora']) && !!sheets.images.havora,
+        'a map left behind must let its own sheets go, no other, and have them again when asked (all loaded: ' + all + ', left: ' + left + ', the let-go one still called ready: ' + ready + ', back: ' + !!sheets.images.havora + ')');
+    } finally { globalThis.fetch = realFetch; }
+    ok('W7g', /backend\.setMap\(mapOf\(sc\.map\)[^\n]*keepSheets\(sc\.map\);/.test(M.bootSrc) && /new Set\(\[SCENE_MAPS\.town, mapWas, mapNow\]/.test(M.bootSrc), 'the World must let the sheets of maps left behind go when its map changes, keeping the town, this map and the one before (world-boot.js)');
+  });
+
   /* W8 A HERO SWITCH MOUNTS THE WORLD AGAIN (src/app/world-pane.js; perf-budget run 48700821277, a 110 ms frame at a switch: each new
      backend read the whole map's ground back for its edge and made the veil's tiles again inside the switch's first frame). A pane on
      a hunt map the page has drawn reads none of its ground back and makes no veil tile; the veils of at most two maps are kept, and
@@ -1654,7 +1698,7 @@ async function check(M) {
 
 /* src/data and src/core whole: the scene sheets (src/world/scene-sets.js) read the grounds, effects and rooms, and those their own imports */
 /* every module the copied closure imports (lane/phone-reads: the backend's world-type.js was missing, so the copy failed to load) */
-const COPY = ['src/world', 'src/data', 'src/core', 'src/utils/dom.js', 'src/render/images.js', 'src/utils/site-file.js', 'src/build-info.js', 'src/render/player-text.js', 'src/render/creature-sprite.js', 'src/render/device-px.js', 'src/render/ui-skin.js', 'src/render/phone-look.js', 'src/render/mobile-query.js', 'src/render/motion.js', 'src/render/true-pixels.js', 'src/render/world-type.js', 'src/utils/late-import.js', 'assets/world'];
+const COPY = ['src/world', 'src/data', 'src/core', 'src/hunt-view', 'src/session', 'src/render', 'src/net/connection.js', 'src/shell/widgets/bits.js', 'src/shell/item-standing.js', 'src/shell/press-ack.js', 'src/utils', 'src/build-info.js', 'assets/world'];
 function copyTree() {
   const dir = mkdtempSync(join(tmpdir(), 'world-core-'));
   for (const p of COPY) {
@@ -1729,6 +1773,12 @@ const MUTANTS = [
   ['C10', 'the camera cuts off the arrival at the first step', 'src/world/walk-scene.js', [['const ARRIVAL_LEAVE_MS = 900;', 'const ARRIVAL_LEAVE_MS = 1;']]],
   ['C13', 'the Barracks hides the hero again', 'src/world/core/compose.js', [['state.seeThrough ? state.seeThrough[i] : undefined', 'undefined']]],
   ['C13', 'a building faded for a hero never comes back', 'src/world/core/see-through.js', [['now.includes(Number(i)) ? SEE_THROUGH : 1', 'SEE_THROUGH']]],
+  ['W7g', 'every sheet the page ever read is held', 'src/render/images.js', [['    if (mb <= HELD_MB) return;', '    return;']]],
+  ['W7g', 'a sheet still drawn from is loaded twice', 'src/render/images.js', [['  if (still) {', '  if (false) {']]],
+  ['W7g', 'the sheet in use goes first', 'src/render/images.js', [['  if (ready) { HELD.delete(url); HELD.set(url, ready); return ready; }', '  if (ready) return ready;']]],
+  ['W7g', 'a map left behind keeps its sheets', 'src/world/atlas.js', [['delete images[set]; settled.delete(set); loading.delete(set);', '']]],
+  ['W7g', 'a sheet let go still counts as ready', 'src/world/atlas.js', [['delete images[set]; settled.delete(set);', 'delete images[set];']]],
+  ['W7g', 'the World never lets a map go', 'src/world/world-boot.js', [[' keepSheets(sc.map); }', ' }']]],
   ['C13', 'a tree hides the hero on a hunt', 'src/world/world-boot.js', [['    cast.seeThrough =', "    if (sc.kind !== 'hunt') cast.seeThrough ="]]],
   ['C10', 'the showpiece shoves the hero to the World\'s side to fit the Hearth\'s width', 'src/world/core/camera.js', [['const SHOW_REACH_X = 0.25;', 'const SHOW_REACH_X = 0.5;']]],
   ['C10', 'a phone frames the Hearth too: the hero shoved to a corner for a sliver of it', 'src/world/core/camera.js', [['const SHOW_MIN_SHARE = 0.5;', 'const SHOW_MIN_SHARE = 0;']]],

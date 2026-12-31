@@ -822,6 +822,18 @@ async function keysRule({ fails, open }) {
   const note = await p.evaluate(async () => { const q = new URL(document.querySelector('link[rel="modulepreload"]').href).search; const m = await import('/src/shell/key-locked.js' + q); m.lockedKeyNote(document, { id: 'hunt-summary', label: 'Hunt Summary' }); return (document.querySelector('.hs-key-note') || {}).textContent || ''; });
   if (!/^Hunt Report\s*Unlocks at Level 4$/.test(note)) fails.push('IT-16 the locked Hunt Report\'s key says ' + JSON.stringify(note));
   if (o.errors.length) fails.push('IT-16 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  /* TB-15, moved here from the old bar: a mouse's press opens the window as the button goes down, and sliding off the icon loses nothing */
+  for (const id of ['hunts', 'inventory']) {
+    await p.evaluate(() => { for (const b of document.querySelectorAll('.hs-win:not(.is-leaving) .hs-close')) b.click(); });
+    await p.waitForTimeout(400);
+    const at = await p.locator('.hs-launch[data-hs-open="' + id + '"]').first().boundingBox();
+    if (!at) { fails.push('IT-16 ' + id + ' is not drawn in the dock'); continue; }
+    const up = () => wait(p, (w) => !!document.querySelector('.hs-win[data-hs-win="' + w + '"]:not(.is-leaving)'), id, 2500);
+    await p.mouse.move(at.x + at.width / 2, at.y + at.height / 2); await p.mouse.down();
+    if (!(await up())) fails.push('IT-16 the button down on ' + id + ' opens nothing');
+    await p.mouse.move(at.x + at.width / 2, at.y - 200, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(300);
+    if (!(await up())) fails.push('IT-16 a press on ' + id + ' that slid off its icon shut it');
+  }
   await o.ctx.close();
 }
 

@@ -684,8 +684,8 @@ async function bagByTouch(page, tag, fails) {
   await page.waitForTimeout(300);
   const tip = await page.evaluate(() => { const t = document.querySelector('.hw-tip.is-on'); if (!t) return null; const r = window.__r(t);
     return { r, on: window.__onScreen(r), cut: t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1, vh: innerHeight }; });
-  if (!tip) fails.push('PH-5 [' + tag + '] the iron helm shows no tooltip');
-  else if (!tip.on || tip.cut) fails.push('PH-5 [' + tag + '] the tooltip does not fit the ' + tip.vh + ' px screen whole: ' + Math.round(tip.r.height) + ' px tall' + (tip.cut ? ', cut off' : '') + ' (' + Math.round(tip.r.top) + '..' + Math.round(tip.r.bottom) + ')');
+  /* a finger's pick writes its facts in the bag's own pane (item-tip.js phoneLook), so a card over it is not owed; one that shows must fit */
+  if (tip && (!tip.on || tip.cut)) fails.push('PH-5 [' + tag + '] the tooltip does not fit the ' + tip.vh + ' px screen whole: ' + Math.round(tip.r.height) + ' px tall' + (tip.cut ? ', cut off' : '') + ' (' + Math.round(tip.r.top) + '..' + Math.round(tip.r.bottom) + ')');
   await page.mouse.move(2, 200);
   await page.waitForTimeout(200);
   const eq = await page.evaluate(() => { const b = document.querySelector('.hw-pick.is-on .hw-primary'); if (!b) return 'none'; return window.__onScreen(window.__r(b)) && window.__hits(b) ? 'ok' : 'off screen ' + JSON.stringify(window.__r(b)); });
@@ -2727,8 +2727,8 @@ async function placeholdersInTown(page, tag, fails) {
   }
 }
 
-/* ── PH-17 ── The door: no keyboard thrown up on a phone, links a thumb can hit, and the desktop keeps its focus. */
-async function doorRule(browser, base, vp, phone, fails) {
+/* ── PH-17 ── The door: no keyboard thrown up on a phone, links a thumb can hit. */
+async function doorRule(browser, base, vp, fails) {
   const tag = tagOf(vp);
   const ctx = await browser.newContext({ viewport: vp });
   try {
@@ -2736,13 +2736,14 @@ async function doorRule(browser, base, vp, phone, fails) {
     await stub(page, scripted(ALPHA), false);
     await page.goto(base + '/play.html', { waitUntil: 'domcontentloaded', timeout: NAV_MS });
     await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
+    const bare = await page.evaluate(() => { const b = document.querySelector('.auth-submit'), c = getComputedStyle(b); return c.backgroundColor === 'rgba(0, 0, 0, 0)'; });
+    if (bare) fails.push('PH-17 [' + tag + '] the form\'s button is dark words on the dark card until its plate\'s picture comes');
     await page.waitForTimeout(200);
     const d = await page.evaluate(() => ({ focus: document.activeElement && document.activeElement.tagName, links: Array.from(document.querySelectorAll('.auth-link')).map((a) => a.getBoundingClientRect().height),
       over: document.scrollingElement.scrollHeight - innerHeight }));
-    if (phone && d.focus === 'INPUT') fails.push('PH-17 [' + tag + '] the email box takes the focus: a phone throws its keyboard up');
-    if (!phone && d.focus !== 'INPUT') fails.push('PH-17 [' + tag + '] a desktop lost the first field\'s focus (' + d.focus + ')');
-    if (phone && (!d.links.length || Math.min(...d.links) < 44)) fails.push('PH-17 [' + tag + '] the links are ' + d.links.join(', ') + ' px tall (want >= 44)');
-    if (phone && d.over > 0) fails.push('PH-17 [' + tag + '] the sign-in runs ' + d.over + ' px past the screen');
+    if (d.focus === 'INPUT') fails.push('PH-17 [' + tag + '] the email box takes the focus: a phone throws its keyboard up');
+    if (!d.links.length || Math.min(...d.links) < 44) fails.push('PH-17 [' + tag + '] the links are ' + d.links.join(', ') + ' px tall (want >= 44)');
+    if (d.over > 0) fails.push('PH-17 [' + tag + '] the sign-in runs ' + d.over + ' px past the screen');
   } finally { await ctx.close(); }
 }
 
@@ -2991,7 +2992,7 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
           return { phoneOnly: shown('.hw-phone-only') + shown('.hw-char-invite') + shown('.char-tool-short'), tools: shown('.char-tool'), chip: shown('.hs-win-head .hs-key'), left: window.__r('.hs-launchers').width }; });
         if (d.phoneOnly) fails.push('PH-11 [1440x900] the phone\'s routes show on a desktop');
         if (d.tools !== 1) fails.push('PH-11 [1440x900] the desktop strip has ' + d.tools + ' words, not its one (All characters: Character list and Sign Out are the Menu\'s)');
-        if (d.chip < 1) fails.push('PH-11 [1440x900] the desktop lost a window\'s key chip');
+        if (d.chip) fails.push('PH-11 [1440x900] a big touch screen names a key it has not got');   // a computer's key chip: settings-iron
       } else fails.push('PH-11 [1440x900] the town did not mount');
       await done(o, '1440x900');
     }
@@ -3431,8 +3432,8 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       if (bx.up) { await bagReach(bx.page, '922x423', fails); await shot(bx.page, 'storage-expand-922x423'); await done(bx, '922x423'); } else fails.push('PH-24 the town did not mount');
     }
     if (run('door')) { // PH-17
-      for (const vp of PHONES) await doorRule(browser, base, vp, true, fails);
-      await doorRule(browser, base, { width: 1440, height: 900 }, false, fails);
+      for (const vp of PHONES) await doorRule(browser, base, vp, fails);
+      await doorRule(browser, base, { width: 1440, height: 900 }, fails);   // a computer's caret in the first box: iron-entry-world EW-1
     }
     if (shots && !blocks) await moreShots(open, shot);
   } catch (e) {

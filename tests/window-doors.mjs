@@ -540,7 +540,7 @@ export async function checks(overrides, shots, opts = {}) {
           if (!(await says(page, 'inspect', LOST, 4000))) fails.push('WD-INSPECT a lost file reads ' + await bodyText(page, 'inspect'));
           if (!(await wait(page, () => document.querySelector('[data-hs-win="inspect"] .hs-win-body > .hi-inspect .hi-item[data-item="steel_sword"]'), null, 12000))) fails.push('WD-INSPECT the worn sword never came after inspect.js was lost once (' + gone.asks + ' asks)');
           else {
-            await page.hover('[data-hs-win="inspect"] .hi-item');
+            await page.tap('[data-hs-win="inspect"] .hi-item');
             if (!(await wait(page, () => /Steel Sword/.test((document.querySelector('.hw-tip.is-on') || {}).textContent || ''), null, 2000))) fails.push('WD-INSPECT a worn piece shows no tooltip');
           }
         }
@@ -789,7 +789,7 @@ export async function checks(overrides, shots, opts = {}) {
       } });
       const POCKET = '[data-hs-win="inventory"] .hw-pocket[data-item="copper_ore"]';
       const flavour = () => page.evaluate(() => { const t = document.querySelector('.hw-tip.is-on'); return t ? ((t.querySelector('.hw-tip-flavour') || {}).textContent || '') : null; });
-      const hover = async () => { await page.mouse.move(2, 2); await page.waitForTimeout(150); await page.hover(POCKET); await page.waitForTimeout(150); };
+      const hover = async () => { await page.touchscreen.tap(2, 2); await page.tap(POCKET); await page.waitForTimeout(150); };
       if (!up) fails.push('HARNESS WD-FLAVOUR the screen did not mount');
       else {
         /* the town asks for the lines by itself once it is up, before any card wants one */

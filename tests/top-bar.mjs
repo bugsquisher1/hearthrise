@@ -47,9 +47,8 @@
 //   TB-13 A ROW REDRAWN UNDER A HELD PRESS KEEPS THE CLICK: the button goes down on Town, a window opens, the button comes up, its menu opens
 //   TB-14 EVERY ICON SAYS ITS NAME (1280x720): the word is its window's own label, whole inside its press, 12 px or more, no two touch; the tip is the
 //         key alone and stays inside the row, off the hunt bar
-//   TB-15 THE PRESS ITSELF OPENS (Tyler 2026-12-19: "I still can't click into my inventory or hunts"): Hunts and Inventory are up with the button
-//         still down, and stay up when the pointer slides off the icon
-//   TB-16 (1440x900) every icon is 60 px wide or more, and a hovered item's card stands beside the bag, never over it
+//   TB-15 A FINGER DOWN IS NOT A PRESS YET: Hunts and Inventory open as it lifts (a mouse opens them as it goes down: iron-top IT-16)
+//   TB-16 (1440x900) every icon is 60 px wide or more, and a tapped item's card stands beside the bag, never over it
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-19, step "Top bar (play.html)"):
 //  THE TOP BAR STAYS SHORT (Tyler 2026-11-16: "our top menu bar is starting to get long again"): at most 8 buttons;
@@ -239,19 +238,20 @@ async function checks(overrides, shots, firstRed = false) {
           await page.keyboard.press('Escape'); }
         /* A double tap's clicks, with no mouse under them, are one press still (TB-11) */
         await closeAll(page); await page.evaluate((q) => { for (const detail of [1, 2]) document.querySelector(q).dispatchEvent(new MouseEvent('click', { bubbles: true, detail })); }, icon('hunts')); await page.waitForTimeout(220); await want('TB-11', 'two clicks of one double tap on Hunts', 'hunts', 'front');
-        /* TB-15: the press itself opens the window, so a click that never comes loses nothing; its own click then shuts nothing */
+        /* TB-15: a finger down is not a press yet (it may be scrolling, or asking the icon's name): only its lift opens the window */
         for (const id of ['hunts', 'inventory']) {
-          await closeAll(page); const b = await boxOf(page, icon(id)); if (!b.width) { fails.push('TB-15 ' + id + ' is not drawn in the bar'); continue; } await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.waitForTimeout(200); await want('TB-15', 'the button down on ' + id, id, 'front');
-          await page.mouse.move(b.x + b.width / 2, b.y + 300, { steps: 4 }); await page.mouse.up(); await page.waitForTimeout(200); await want('TB-15', 'a press on ' + id + ' that slid off the icon', id, 'front');
+          await closeAll(page); const b = await boxOf(page, icon(id)); if (!b.width) { fails.push('TB-15 ' + id + ' is not drawn in the bar'); continue; }
+          await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.waitForTimeout(200); await want('TB-15', 'a finger down on ' + id, id, 'shut');
+          await page.mouse.up(); await page.waitForTimeout(300); await want('TB-15', 'a finger lifted from ' + id, id, 'front');
         }
         /* TB-16: wide targets where there is room, and a hovered item's card beside the bag */
         await closeAll(page); await page.setViewportSize({ width: 1440, height: 900 }); await page.waitForTimeout(300);
         const slim = await page.evaluate(() => Array.from(document.querySelectorAll('.hs-launchers .hs-launch')).map((b) => [b.textContent, Math.round(b.getBoundingClientRect().width)]).filter((x) => x[1] < 60));
         if (slim.length) fails.push('TB-16 icons under 60 px wide at 1440x900: ' + JSON.stringify(slim));
         await page.waitForTimeout(300); await mouse(icon('inventory')); await waitWin(page, 'inventory');
-        await page.locator('[data-hs-win="inventory"] .hw-pocket[data-hs-act="pocket"]').first().hover({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(250);
+        await page.locator('[data-hs-win="inventory"] .hw-pocket[data-hs-act="pocket"]').first().tap({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(250);
         const over = await page.evaluate(() => { const t = document.querySelector('.hw-tip.is-on'); if (!t) return 'no card'; const a = t.getBoundingClientRect(), w = document.querySelector('[data-hs-win="inventory"]').getBoundingClientRect(); return a.right <= w.left || a.left >= w.right ? '' : 'the card covers ' + Math.round(a.right - w.left) + ' px of the bag'; });
-        if (over) fails.push('TB-16 a hovered item: ' + over);
+        if (over) fails.push('TB-16 a tapped item: ' + over);
         await page.setViewportSize({ width: 1366, height: 657 });
         await closeAll(page); await page.setViewportSize({ width: 1280, height: 720 }); await page.waitForTimeout(300);
         const names = Object.fromEntries(SHELL_WINDOWS.map((r) => [r.id, r.label]).concat(LAUNCHER_GROUPS.map((g) => [g.id, g.label])));
@@ -584,7 +584,7 @@ async function checks(overrides, shots, firstRed = false) {
           const b = document.querySelector('[data-hs-widget="action-bar"] [data-hs-act="setups"]').getBoundingClientRect(), tip = document.querySelector('.hb-tip'), r = tip.getBoundingClientRect();
           return { words: tip.textContent, shown: tip.classList.contains('is-on') && r.height > 0, above: r.bottom <= b.top, top: Math.round(r.top) };
         });
-        if (!/Hunt prep/.test(chip.words) || !/Shortcut: P/.test(chip.words) || !chip.shown || !chip.above || chip.top < 0) fails.push('TB-3 [' + tag(size) + '] hovering the setup press shows no Hunt prep chip above the bar: ' + JSON.stringify(chip));
+        if (!/Hunt prep/.test(chip.words) || /Shortcut/.test(chip.words) || !chip.shown || !chip.above || chip.top < 0) fails.push('TB-3 [' + tag(size) + '] hovering the setup press shows no Hunt prep chip above the bar, or names a key a touch screen has not got: ' + JSON.stringify(chip));
         await page.mouse.move(2, 200);
       }
       await page.click('[data-hs-widget="action-bar"] [data-hs-act="setups"]', { timeout: 2500 }).catch(() => null);

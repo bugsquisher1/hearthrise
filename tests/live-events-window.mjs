@@ -22,7 +22,7 @@
 //   LW-NEXT   A QUIET WEEKEND SAYS WHAT COMES NEXT (D-7): one quiet plate, "Next: Hearthrise in 6 days" and what it gives, in its last week and from Level 10, and nothing in Hunts
 //   LW-BOSS   A WORLD BOSS'S WEEKEND (no dial) names him on the plate, never as a gain, and writes no Hunts line
 //   LW-POND   HIS PANEL OVER THE GROUNDS (src/shell/windows/world-boss-pane.js) says what the server's section says, that he pays no gold and no
-//             loot, and offers Enter; at 1366x768 the picked ground keeps its name and the list a second ground; and he comes and goes on the
+//             loot, and offers Enter; at 1366x768 the picked ground keeps its name and the list a whole ground; and he comes and goes on the
 //             server's clock under an open page: past the edge ONE read, no reload
 //   LW-GROUND A GROUND WEEKEND (MM-42) names its ground on the plate as a gain, writes one Hunts line, on its own ground, and says so on that
 //             ground's page and no other's; its press opens Hunts there; days off, the quiet plate names it and what it gives; the day before, the
@@ -339,7 +339,8 @@ async function checks(overrides, want = null) {
       await page.waitForTimeout(400);
       const set = s.calls.filter((c) => c.name === 'hr_hunt_after_set').map((c) => c.body.p_choice);
       if (set.join() !== 'wait') fails.push('LW-AFTER picking Wait in Town sent ' + JSON.stringify(set));
-      if (r && (r.grounds < 2 || !r.title)) fails.push('LW-POND at 1366x768 his panel leaves ' + r.grounds + ' whole ground(s) on the list, the picked ground\'s name ' + (r.title ? 'whole' : 'cut'));
+      if (r && (r.grounds < 1 || !r.title))   /* a finger's rows are taller than a mouse's: one whole, the rest a scroll away */
+         fails.push('LW-POND at 1366x768 his panel leaves ' + r.grounds + ' whole ground(s) on the list, the picked ground\'s name ' + (r.title ? 'whole' : 'cut'));
       if (errors.length) fails.push('LW-POND console errors: ' + errors.join(' | ').slice(0, 300));
       await ctx.close();
     }

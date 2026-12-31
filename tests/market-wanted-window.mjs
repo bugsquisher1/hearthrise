@@ -256,12 +256,12 @@ async function checks(overrides, shots, opts) {
       await a.waitForTimeout(600);
       const after = bodies(A.s, 'market_wants').slice(n0);
       if (!read || after.length !== 1 || !(after[0].market.items || []).includes('wolf_pelt')) fails.push('MW-TAGS the bag\'s opening did not read ONE market_wants naming its stacks: ' + JSON.stringify(after.map((b) => b.market)));
-      await a.hover('.hw-pocket[data-item="wolf_pelt"]');
+      await a.tap('.hw-pocket[data-item="wolf_pelt"]');
       /* the tip's rows (CLAUDE.md §11): the Wanted's price beside the shop's own */
       const tip = await wait(a, () => { const x = (document.querySelector('.hw-tip.is-on') || {}).innerText || ''; return /\bWanted\n90 gp each\b/.test(x) && /\bShop Pays\n7 gp each\b/.test(x); }, null, 3000);
       if (!tip) fails.push('MW-TAGS the bag\'s tip does not say the Wanted beside the shop: ' + JSON.stringify(await textOf(a, '.hw-tip')));
       await shot(a, 'wanted-bag-tip-1440x900');
-      await a.hover('.hw-pocket[data-item="rat_tail"]');
+      await a.tap('.hw-pocket[data-item="rat_tail"]');
       await a.waitForTimeout(300);
       await openWin(a, 'b', 'inventory');
       await a.waitForTimeout(400);
@@ -269,7 +269,7 @@ async function checks(overrides, shots, opts) {
       await openWin(a, 't', 'storage');
       await wait(a, () => !!document.querySelector('[data-hs-act="withdraw"][data-item="slime_gel"]'), null, 6000);
       await a.waitForTimeout(600);
-      await a.hover('[data-hs-act="withdraw"][data-item="slime_gel"]');
+      await a.tap('[data-hs-act="withdraw"][data-item="slime_gel"]');
       const stip = await wait(a, () => /\bWanted\n90 gp each\b/.test((document.querySelector('.hw-tip.is-on') || {}).innerText || ''), null, 3000);
       if (!stip) fails.push('MW-TAGS the Storage tip does not say the Wanted: ' + JSON.stringify(await textOf(a, '.hw-tip')));
     }

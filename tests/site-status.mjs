@@ -232,7 +232,7 @@ const MUTANTS = [
   ['a notice turns the new interface off (SS-6)', 'tools/site-status.mjs', '  Object.assign(file, uiKept(root));\n', ''],
   ['a page of errors reads as the switch let go (SS-6)', 'src/net/site-status.js', "try { s = JSON.parse(text); } catch (e) { return null; }\n  return s &&", "try { s = JSON.parse(text); } catch (e) { return ''; }\n  return s &&"],
   ['a test\'s site serves the live switch (SS-7)', 'tools/site-status.mjs', "export const testStatus = () => JSON.stringify({ ui: 'iron' });", "export const testStatus = () => '{}';"],
-  ['the tablet\'s windows are asked of a computer (SS-7)', 'tests/_chrome.mjs', '(tablet ??= ofTablet()) ? { ...TABLET, ...o } : o', 'o'],
+  ['the tablet\'s windows are asked of a computer (SS-7)', 'tests/_chrome.mjs', '(tablet ??= ofTablet()) ? { ...o, ...TABLET } : o', 'o'],
   ['a guard\'s world serves the live switch (SS-7)', 'tools/qa/local-world.mjs', "held && rel === 'status.json' ? testStatus() : ", ''],
   ['a slow first visit draws today\'s interface (SS-6)', 'src/app/site-notice.js', 'heardBefore(win) ? TEAM_WAIT_MS : FIRST_WAIT_MS', 'TEAM_WAIT_MS'],
   ['a first visit no answer reached draws today\'s interface (SS-6)', 'src/app/site-notice.js', "    if (!heard && !heardBefore(win)) heardTeam(win, 'iron');\n", ''],

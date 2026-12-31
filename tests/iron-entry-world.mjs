@@ -93,6 +93,7 @@ try {
 
   await page.goto(world.url + '?ui=iron', { waitUntil: 'load' });
   await screen('sign-in');
+  step('EW-1 a computer starts with the caret in the first box', await page.waitForFunction(() => document.activeElement && document.activeElement.matches('[data-id-screen="sign-in"] input[name="email"], input[type="email"]'), null, { timeout: 3000 }).then(() => true, () => false), await page.evaluate(() => document.activeElement && document.activeElement.outerHTML.slice(0, 120)));
   await form({ email: MAIL, password: 'not-the-password' });
   const wrong = await says();
   step('EW-1 a wrong password is refused in words', wrong === W.msg_sign_in_failed && await page.inputValue('.id-win [name=email]') === MAIL, wrong);

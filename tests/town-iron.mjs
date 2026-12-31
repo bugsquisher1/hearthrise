@@ -295,7 +295,7 @@ async function havoraRules(open, fails, runs) {
       await page.click(w('havora') + '.ti-flag[data-tab="' + tab + '"]');
       await wait(page, (e) => !!document.querySelector(e), w('havora') + '.ti-foot [data-hs-act="' + a + '"]:not([disabled])', 5000);
       const n = got.length;
-      await act(page, 'havora', a);
+      await page.dblclick(w('havora') + '.ti-foot [data-hs-act="' + a + '"]');   // the rest of a double-click answers no question its first press raised
       const q = await foot(page, 'havora');
       if (got.length !== n || !q.includes(price.toLocaleString('en-US') + ' gp?')) { fails.push('TI-4 the first press on ' + a + ' asked ' + JSON.stringify(q) + ' and sent ' + (got.length - n)); continue; }
       const yes = await page.$$eval(w('havora') + '.ti-ask button', (l) => l.map((e) => e.textContent.trim()).join());
@@ -534,6 +534,7 @@ async function trophyRules(open, shot, fails) {
   if (walls[1] !== walls[2]) fails.push('TI-7 CONTROL: two bare walls differ');
 }
 const MUTANTS = [
+  ['TI-4 the second half of a double-click says yes', 'src/shell/press-ack.js', 'if (!(e.detail > 1) && !e.repeat) first =', 'if (!e.repeat) first ='],
   ['TI-4 a round is bought on one press', 'src/shell/windows/havora/index.js', "if (paysFirst(sc, cs, 'round', price))", 'if (false)'],
   ['TI-13 this hero deposits what the mate holds', 'src/shell/held-by.js', "moveStorageMany(ctx.account, from, [item], 'deposit')", "moveStorageMany(ctx.account, cs, [item], 'deposit')"],
   ['TI-12 this hero deposits what the mate holds', 'src/shell/windows/farm-body.js', "moveStorageMany(ctx.account, from, [item], 'deposit')", "moveStorageMany(ctx.account, cs, [item], 'deposit')"],

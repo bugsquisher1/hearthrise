@@ -179,3 +179,5 @@
   #panel-world .world-idle-said { display: none; }
   #panel-world .world-idle:has(> .world-idle-said) { padding-left: 2px; }
 }
+/* the turn from town to a hunt is the new look's (iron-top.css): elsewhere its black never draws */
+.world-black { display: none; }

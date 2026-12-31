@@ -115,7 +115,7 @@ export const HUD_WIDGETS = Object.freeze([
   Object.freeze({
     id: 'boss-bar', label: 'Boss bar', about: 'A boss\'s HP during the fight', layer: 'world', anchor: 'tc', dx: 0, dy: 56,
     min: Object.freeze([320, 40]), opacity: 1, visible: true, removable: true, when: 'hunt',
-    below: Object.freeze(['party', 'hunt-topbar']), phone: Object.freeze({ anchor: 'tl', dx: 4, dy: 4 }),
+    below: Object.freeze(['party', 'hunt-topbar']), phone: Object.freeze({ anchor: 'tl', dx: 4, dy: 72 }),
   }),
   Object.freeze({
     /* Shown in town too, so the bar is set up before leaving (its vitals show only in a hunt). */

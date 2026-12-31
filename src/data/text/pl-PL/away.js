@@ -151,7 +151,7 @@ export const AWAY = {
   opt_wait: 'Czekaj w mieście',
   opt_job: 'Wróć do pracy: {doing}',
   opt_train: 'Trenuj na placu: {skill}',
-  opt_work: 'Powtórz pracę: {job}',
+  opt_work: 'Powtórz: {job}',
   note_job: 'Pracuje, dopóki nie przerwiesz.',
   note_job_left: 'Zrobi ostatnie {n}',
   note_work: 'Zaczyna się, gdy skończy się wigor. Jeśli polowanie zakończy się inaczej, bohater czeka w mieście.',

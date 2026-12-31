@@ -354,6 +354,20 @@ export function partySide(cam, vw, vh, inset, T, hero, party, was = 0) {
   return best.dx ? { dx: best.dx, side: best.side } : none;
 }
 
+/* A PHONE'S BOSS BESIDE THE HUNT BAR (reviews 2026-12-31): the Rat King is taller than the World between the hunt bar and the action bar, so the lift
+   leaves his head behind the bar. The bar stands at the right, so the view steps aside until his head is BOSS_HEAD_TILES past its left edge: only where that
+   clears his own bar at the left too, and the viewed hero stays in the uncovered part. */
+const BOSS_HEAD_TILES = 0.9;
+
+/** How far across (art px) a phone's lifted hunt camera at `cam` steps for a boss's head, as partySide answers it. Pure. */
+export function bossSide(cam, vw, inset, T, hero, party) {
+  const { plate, target } = inset, boss = hero && plate && (party.foes || []).find((p) => p.tall >= TALL_TILES * T);
+  if (!boss || (boss.y + 1) * T - boss.tall - cam.y >= plate.top - 2) return { dx: 0, side: 0 };
+  const at = (p) => (p.x + 0.5) * T - cam.x, dx = at(boss) - (plate.left - BOSS_HEAD_TILES * T), x = at(hero) - dx;
+  const clear = Math.max(inset.left, target ? target.right : 0) <= plate.left - 2 * BOSS_HEAD_TILES * T;
+  return dx > 0 && at(boss) < plate.right && clear && x >= inset.left + HUNT_KEEP_TILES * T && x <= vw - inset.right - HUNT_KEEP_TILES * T ? { dx, side: 0 } : { dx: 0, side: 0 };
+}
+
 /* THE HUNT'S AUTO ZOOM (no pick): whole steps only (ART_DIRECTION: integer scales, never smooth). x3 is the close-up,
    taken only when the World the panels leave shows at least AUTO_CLOSE_TILES there (a 1920x1080 hunt, not a 1280x720 one) AND the fight with AUTO_PAD_TILES
    round it fits; otherwise the screen class's x2. A phone never closes in (its World is ~6 tiles tall at x3). */
@@ -521,7 +535,7 @@ export function frameView(look, vw, vh, map, z, T, o = {}) {
     own = { x: own.x + (p.x - own.x) * a.w, y: own.y + (p.y - own.y) * a.w };
   }
   if (hunt && o.party) own = { x: own.x, y: own.y + partyLift(own, vh, inset, T, o.keep, o.party) };
-  const aside = hunt && o.party ? partySide(own, vw, vh, inset, T, o.keep, o.party, o.side) : { dx: 0, side: 0 };
+  const aside = hunt && o.party ? (inset.medal ? partySide(own, vw, vh, inset, T, o.keep, o.party, o.side) : bossSide(own, vw, inset, T, o.keep, o.party)) : { dx: 0, side: 0 };
   own = { x: own.x + aside.dx, y: own.y };
   let lead = null;
   if (hunt && o.lead !== undefined && o.keep) {

@@ -12,7 +12,6 @@
 :root[data-ui="iron"] .game #panel-world { padding: 0; }
 :root[data-ui="iron"] #panel-world .world-stage { border: 0; }
 /* THE BLACK BETWEEN TWO SCENES (review 2026-12-31: a hunt began and ended on a hard cut): the ground's name a moment, then the hunt; the town comes back out of it. Under every panel. */
-.world-black { display: none; }
 :root[data-ui="iron"] #panel-world[data-turn] .world-black { display: block; position: absolute; inset: 0; pointer-events: none; background: var(--world-void); color: transparent; animation: it-out-of-black .25s linear 1 both; }
 :root[data-ui="iron"] #panel-world[data-turn="hunt"] .world-black { display: grid; place-items: center; font: 700 var(--t-h1)/1.2 var(--f-display); letter-spacing: .06em; color: var(--k-title); animation: it-into-hunt 1.15s linear 1 both; }
 @media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] #panel-world[data-turn] .world-black { display: none; } }

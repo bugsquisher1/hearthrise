@@ -293,9 +293,11 @@ function check(M) {
     ok('H11', tallAt({ ...krell, tall: 58 }, mates).y === tallAt({ ...krell, tall: 0 }, mates).y, 'a common monster moves the view as a boss does');
     /* on a phone (844x390, old look: reviews 2026-12-31) the hunt bar stands at the right and his own bar at the left edge: his head clears the hunt bar as far as the viewed hero stays over the action bar */
     const ph = { left: 0, right: 0, top: 29, bottom: 46 }, phone = (extra) => C.frameView(hero, 414, 170, map, 2, T, { keep: hero, side: 0, inset: { ...ph, ...extra }, foes: [{ x: 41, y: 39.4 }], party: { mates: [], foes: [{ x: 41, y: 39.4, tall: 80 }] } }).cam;
-    const crown = (cam) => 40.4 * T - 80 - cam.y, sees = phone({ plate: { left: 185, right: 411, top: 29 }, target: { left: 0, right: 118, top: 68 } });
+    const across = (p, cam) => (p.x + 0.5) * T - cam.x, crown = (cam) => 40.4 * T - 80 - cam.y, sees = phone({ plate: { left: 185, right: 411, top: 29 }, target: { left: 0, right: 118, top: 68 } });
     ok('H11', crown(phone({})) < ph.top - 12, 'CONTROL: on a phone a boss shows his head without the rule: ' + crown(phone({})).toFixed(1));
     ok('H11', crown(sees) > crown(phone({})) + 10 && foot(hero, sees) <= 170 - ph.bottom + 0.5, 'on a phone a boss fights with his head ' + (ph.top - crown(sees)).toFixed(1) + ' art px behind the hunt bar, the hero ' + (foot(hero, sees) - 170 + ph.bottom).toFixed(1) + ' under the action bar');
+    ok('H11', across({ x: 41 }, phone({})) > 185, 'CONTROL: on a phone the boss stands beside the hunt bar without the rule');
+    ok('H11', across({ x: 41 }, sees) <= 185 - 0.8 * T && across({ x: 41 }, sees) >= 118 + 0.8 * T && across(hero, sees) >= 1.5 * T, 'on a phone a boss\'s head stands behind the hunt bar or his own: ' + across({ x: 41 }, sees).toFixed(1));
     /* one at each end: both clear where there is room, else covered alike */
     const back = { x: 30, y: 42.5 }, both = see([ahead, back], near), front2 = { x: 36, y: 34 }, back2 = { x: 36, y: 45 }, tight = see([front2, back2], near);
     ok('H11', name(ahead, both) >= plate.top - 0.5 && foot(back, both) <= vh - bars.bottom + 0.5, 'with a member at each end and room for both, one is covered');
@@ -349,6 +351,7 @@ const MUTANTS = [
   ['H11', 'a boss stands with his head behind his own frame', 'src/world/core/camera.js', [['crown > -both ? -crown : both', 'both']]],
   ['H11', 'the map\'s edge stops the view short of a boss\'s crown', 'src/world/core/camera.js', [['bosses.length && target ? Math.max(inset.top, target.top) : inset.top', 'inset.top']]],
   ['H11', 'a phone\'s boss fights with his head behind the hunt bar', 'src/world/core/camera.js', [['(medal || !bosses.length ? HUNT_KEEP_TILES : 0.5)', 'HUNT_KEEP_TILES']]],
+  ['H11', 'a phone\'s view never steps aside for a boss\'s head', 'src/world/core/camera.js', [['return dx > 0 && at(boss) < plate.right', 'return false && at(boss) < plate.right']]],
   ['H11', 'the view up hides the viewed hero behind the medallion', 'src/world/core/camera.js', [['Math.max(want, low(hero), -ring,', 'Math.max(want,']]],
   ['H11', 'the view up puts a monster behind the medallion', 'src/world/core/camera.js', [['...foes.map(low).filter((v) => v < T).map((v) => Math.min(0, v)), ', '']]],
   ['H11', 'a mage across a boss stays behind the target\'s frame', 'src/world/core/camera.js', [['gain: hang ? part(behind) - part(behind - hang) : 0', 'gain: 0']]],

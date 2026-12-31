@@ -572,7 +572,7 @@ async function jobWordRules(base) {
   c3.destroy();
   /* THE AWAY LINE for a job: still running, and done with the server's result */
   const stamp = AW.workStampOf(busy);
-  want('the stamp', JSON.stringify(stamp), JSON.stringify({ s: 'town:job:' + job().id, at: t0, h: 'fish_b0' }));
+  want('the stamp', JSON.stringify(stamp), JSON.stringify({ s: 'town:job:' + job().id, at: t0, h: 'fish_b0', j: ['fish_b0|0|'], tl: ['fishing|2'] }));
   /* a running job that leaves no stamp is a red here, not a throw (the caller, away-recap.js, reads no line without one) */
   if (!stamp) fails.push('AW-J2 a running job leaves no away stamp'); else {
   const span = (ms) => Math.round(ms / 3600000) + 'h';

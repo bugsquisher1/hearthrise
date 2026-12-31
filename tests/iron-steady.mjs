@@ -16,7 +16,7 @@
 //         both say which page they are, Back to Inventory leads back, and the page is left when its hunt ends
 //   IY-4  with a job at work no notice lies on the bag: an answer, a selection and a sale's question take their room from the grid, and the window
 //         keeps its size; a Ctrl+click only selects, and a plain click opens Item Details beside the bag (over Chat in its corner, never over the bag)
-//   IY-5  Configure Action with a change not saved reads Unsaved Changes, with Save and Discard: Escape and the X leave it standing, Save under the keyboard
+//   IY-5  Configure Action with a change not saved asks "Save changes before closing?", with Save and Discard: Escape and the X leave it standing, Save under the keyboard
 //         (owner: "clicking the x isn't intuitive"); Discard sends nothing, Save sends the bar once, and both close it; with no change, and in the live UI, Escape closes
 //   IY-6  a menu is the tooltip's plate: a stack's own holds each press once, its loot rule one row of choices under its name; a question about another
 //         player keeps the menu's width under the pointer; with the switch off both read as today
@@ -316,15 +316,15 @@ async function checks(overrides, shots, opts) {
         await page.keyboard.press('Escape');
         const a = await stands();
         if (ui === 'off') { if (a) fails.push('IY-5 the live UI asks too: ' + JSON.stringify(a)); }
-        else if (!a || a.msg !== 'Unsaved Changes' || a.no !== 'Discard' || a.lit !== 'save') fails.push('IY-5 Escape with a change not saved: ' + JSON.stringify(a));
+        else if (!a || a.msg !== 'Save changes before closing?' || a.no !== 'Discard' || a.lit !== 'save') fails.push('IY-5 Escape with a change not saved: ' + JSON.stringify(a));
         else {
           if (shots) await shot(page, 'steady-unsaved');
           await go(page, X + '"tab"] >> nth=0');
           const on = await stands();
-          if (!on || on.msg !== 'Unsaved Changes' || on.no !== 'Discard') fails.push('IY-5 going on hides that the change is not saved: ' + JSON.stringify(on));
+          if (!on || on.msg !== 'Save changes before closing?' || on.no !== 'Discard') fails.push('IY-5 going on hides that the change is not saved: ' + JSON.stringify(on));
           await go(page, '[data-hs-close="configure-action"]');
           const x = await stands();
-          if (!x || x.msg !== 'Unsaved Changes' || x.lit !== 'save') fails.push('IY-5 the X drops the change: ' + JSON.stringify(x));
+          if (!x || x.msg !== 'Save changes before closing?' || x.lit !== 'save') fails.push('IY-5 the X drops the change: ' + JSON.stringify(x));
           else await go(page, X + '"cancel"]:visible');
           if ((await stands()) || bars()) fails.push('IY-5 Discard leaves it open or sends ' + bars() + ' bars');
           await openWin(page, 'k', 'configure-action'); await pick();

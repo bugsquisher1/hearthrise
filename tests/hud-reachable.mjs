@@ -74,6 +74,7 @@
 //   HR-20 A PHONE'S SHEET NEVER HIDES THE HERO (QA pass 14, 844x390: in a hunt the camera framed it 196 px right, behind the sheet): at 844x390
 //        and 667x375, in a hunt with Inventory open the hero's tile as the World draws it ends left of the sheet, and the hero moved no nearer it
 //        (camera.js keep-only cover, hud-room.js sheetKeep); in town the sheet moves nothing (Tyler 2026-12-25, window-camera.mjs WC-15)
+//   HR-22 A PHONE'S BOSS BAR stands at the left edge, under the Party plate, and moves no hero (reviews 2026-12-31: under the hunt bar it lay over the Rat King)
 //   HR-21 CHAT ALWAYS SHOWS LINES (new-player playthrough 2026-12-18: in a hunt at 1280x720 the messages had 0 px and Send was cut): 72 px of messages and the
 //        whole of Send in a hunt, in a hunt of 4 and in town, at 1280x720, 1366x657, 1536x730, 1920x1080 and 844x390, never over the bar
 //   HR-13 THE CARD'S ONE PRESS IN VIEW ON A PHONE (v0.2.141 visual gate: Open Training lay under the sticky OK; Tyler 2026-12-07: one press): at
@@ -434,6 +435,21 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         if (now.left === null || now.left < w / 3) fails.push('HR-20 CONTROL ' + at + ': no sheet on the right (' + now.left + ')');
         else if (where === 'hunt' && now.x + 32 > now.left) fails.push('HR-20 ' + at + ': the sheet starts at ' + now.left + ', on the hero drawn at ' + now.x);
         if (where === 'town' ? now.x !== was.x : now.x > was.x + 1) fails.push('HR-20 ' + at + ': opening the sheet moved the hero' + (where === 'town' ? '' : ' toward it') + ', from ' + was.x + ' to ' + now.x);
+        await ctx.close();
+      }
+    }
+
+    if (run('HR-22')) { // HR-22 a boss's bar on a phone stands at the left edge, under the Party plate, and moves no hero (reviews 2026-12-31: it lay over the Rat King)
+      for (const [w, h] of [[844, 390], [667, 375]]) {
+        const at = w + 'x' + h, { ctx, page } = await open((env) => { env.client_state = Object.assign({}, env.client_state, { tips: { on: false, at: 1 } }); }, { width: w, height: h });
+        const look = async () => { await settle(page); await page.waitForTimeout(500); return page.evaluate(() => { const q = (e) => { const r = document.querySelector('[data-hs-widget="' + e + '"]').getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); }, o = window.__world.heroAt(); return { x: o.x, y: o.y, bar: q('boss-bar'), party: q('party') }; }); };
+        if (!(await wait(page, () => { const t = window.__world && window.__world.stats(); return t && t.kind === 'hunt' && document.querySelector('.hb-bar') && window.__world.heroAt(); }))) { fails.push('HR-22 CONTROL ' + at + ': no hero on screen'); await ctx.close(); continue; }
+        const was = await look();
+        await page.addStyleTag({ content: '.hs-widget.is-boss-bar.is-quiet { display: block; }' });
+        const now = await look();
+        if (now.bar[2] - now.bar[0] < 150) fails.push('HR-22 CONTROL ' + at + ': no boss bar ' + JSON.stringify(now));
+        if (now.bar[2] > w * 0.4 || now.bar[1] < now.party[3]) fails.push('HR-22 ' + at + ': the boss\'s bar stands where he fights, or on the Party plate: ' + JSON.stringify(now));
+        if (Math.abs(now.y - was.y) > 1 || Math.abs(now.x - was.x) > 1) fails.push('HR-22 ' + at + ': the boss\'s bar moves the hero from ' + [was.x, was.y] + ' to ' + [now.x, now.y]);
         await ctx.close();
       }
     }
@@ -1034,6 +1050,8 @@ const MUTANTS = [
   ['Chat keeps its width on a narrow World (HR-19)', 'src/data/shell-windows.js', 'typing: true, share: 0.281, ironBox', 'typing: true, ironBox'],
   ['the camera hears no keep from Chat at its home (HR-19)', 'src/shell/shell.js', ': homeKeep(hudInsetOf(widgets, box), layer, !fightOn(opts), worldHud, fold);', ': hudInsetOf(widgets, box);'],
   ['the camera hears no keep from a phone\'s sheet (HR-20)', 'src/shell/shell.js', '? Object.assign(sheetKeep(hudInsetOf(widgets, box), layer, b.width), ', '? Object.assign(hudInsetOf(widgets, box), '],
+  ['a phone\'s boss bar stands under the hunt bar (HR-22)', 'src/data/hud-widgets.js', "phone: Object.freeze({ anchor: 'tl', dx: 4, dy: 72 }),", 'phone: Object.freeze({ dy: 44 }),'],
+  ['a phone\'s boss bar moves the camera (HR-22)', 'src/shell/shell.js', "if (phoneHunt && el.classList.contains('is-boss-bar')) continue;", ''],
   ['a sheet on the right keeps the hero clear of the left (HR-20)', 'src/shell/hud-room.js', 'if (w.offsetLeft + w.offsetWidth / 2 < width / 2)', 'if (w.offsetLeft + w.offsetWidth / 2 > width / 2)'],
   ['a sheet beside the Party panel drops its keep (HR-20)', 'src/world/core/camera.js', 'if (u - ea - eb <= 0) ea = eb = 0;', 'if (u - ea - eb < 2 * m) ea = eb = 0;'],
   ['Hunt prep\'s answer lies on Close and Save (HR-18)', 'src/styles/windows.css', '.hs-win .hpb-foot > .hpb-msg:not(:empty) { flex: 1 0 100%; position: static; margin: 0; }', '.hs-win .hpb-foot > .hpb-msg:not(:empty) { position: absolute; left: 0; right: 0; bottom: 8px; }'],

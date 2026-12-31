@@ -247,11 +247,11 @@ const ARMS = {
       'hr_hearth_burn', 'hr_claim_discord_gift', 'hr_companion_grant', 'hr_buy_gem_unlock',
       'hr_town_works_give', 'hr_town_show', 'hr_crier_send', 'hr_boss_call', 'hr_nothing_decided_yet'];
     for (const n of deny) {
-      const r = await k.call(GM, 'select public.hr_server_now()', [], { path: '/rpc/' + n, door: true });
+      const r = await k.call(GM, 'select public.hr_load(0)', [], { path: '/rpc/' + n, door: true });
       if (!r || r.raised !== 'hr_gm_walled') say(`the door let the walled account reach ${n}: ${js(r)}`);
     }
     for (const path of ['/chat_messages', '/clan_members', '/bug_reports', '/', '']) {
-      const r = await k.call(GM, 'select public.hr_server_now()', [], { path, door: true });
+      const r = await k.call(GM, 'select public.hr_load(0)', [], { path, door: true });
       if (!r || r.raised !== 'hr_gm_walled') say(`the door let the walled account reach "${path}": ${js(r)}`);
     }
     const ok = await k.call(GM, 'select public.hr_load(0)', [], { door: true });
@@ -980,7 +980,7 @@ const END_ARMS = {
     /* A NAME WITH NO VERB BEHIND IT, and A LISTED VERB CLOSED TO CLIENTS: each is a dead name to the detector, and strict raises. */
     for (const [what, plant, name] of [
       ['a planted dead name', `insert into public.hr_gm_wall_allow (rpc, why) values ('hr_gm_door_probe_dead', 'gm-tools guard')`, 'hr_gm_door_probe_dead'],
-      ['a listed verb closed to clients', 'revoke execute on function public.hr_server_now() from authenticated', 'hr_server_now']]) {
+      ['a listed verb closed to clients', 'revoke execute on function public.hr_load(integer) from authenticated', 'hr_load']]) {
       const seen = await rolledBack(k, async () => {
         await k.db.exec(plant);
         const lax = await k.one('select public.hr_assert_grant_hygiene(false)');

@@ -347,7 +347,7 @@ export async function runesReading(db, M) {
       await db.query(`insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ($1, 0, 'weapon', 'kindling_wand')`, [B]);
       const slots = [{ id: 'fb', action: { type: 'ability', id: 'fireball', own: c.own, store: 'plain_fire_rune', onEmpty: 'store' }, conditions: [], join: 'and' }];
       await db.query(`select set_config('request.jwt.claim.sub', $1, true)`, [B]);
-      const put = await one(db, 'select public.hr_action_set_put(0, public.hr_hunt_active_set($1, 0), $2, $3::jsonb, gen_random_uuid())', [B, 'Runes', JSON.stringify(slots)]);
+      const put = await one(db, 'select public.hr_action_set_options(0, public.hr_hunt_active_set($1, 0), $2::jsonb, gen_random_uuid())', [B, JSON.stringify({ slots })]);
       await setStock(db, B, 0, {}, { chalked_fire_rune: 500, carved_fire_rune: 500 });
       await db.query('delete from public.hr_rate_counters where user_id = $1', [B]);
       const e = await one(db, `select public.hr_hunt_enter(0, $1, '[]'::jsonb, public.hr_hunt_active_set($2, 0), null, $3::uuid)`, [HUNT, B, idem()]);
@@ -432,7 +432,7 @@ export async function ammoReading(db) {
       if (c.bar) {
         const slots = c.bar.map((id) => ({ id: 's_' + id, action: { type: 'ability', id }, conditions: [], join: 'and' }));
         await db.query(`select set_config('request.jwt.claim.sub', $1, true)`, [B]);
-        const r = await one(db, 'select public.hr_action_set_put(0, public.hr_hunt_active_set($1, 0), $2, $3::jsonb, gen_random_uuid())', [B, 'Ammo', JSON.stringify(slots)]);
+        const r = await one(db, 'select public.hr_action_set_options(0, public.hr_hunt_active_set($1, 0), $2::jsonb, gen_random_uuid())', [B, JSON.stringify({ slots })]);
         put = !!(r && r.ok);
       }
       await setStock(db, B, 0, { [c.ammo]: 0 }, { [c.ammo]: AMMO_STOCK });

@@ -97,7 +97,6 @@ async function run() {
   await q('insert into public.profiles (id) values ($1) on conflict do nothing', [uid]);
   await q("insert into public.hr_access_allowlist (user_id) values ($1) on conflict do nothing", [uid]).catch(() => {});
   await q('delete from public.hr_rate_counters');
-  await asUser(uid, 'select public.claim_display_name($1) as r', ['GemProbe']);
 
   // ── G3. A REAL MINT PATH IS REFUSED END TO END (the start kit) ─────────
   await q('update public.hr_start_kit set gems = 1');

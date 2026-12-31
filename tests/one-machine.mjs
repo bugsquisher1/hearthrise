@@ -10,6 +10,7 @@
 //   FEED     a restore hears "there is none" only from the store itself: while the store is away it waits, and a hole with newer changes after it is noted
 //   WATCH    each way a backup can stop is told: store away, no change, no full copy, a hole, no lock, no room, a full disk; never without somebody to tell
 //   LINES    two machines never mix: one that finds another's backups sends nothing until it takes over; the older one then stands aside; a restore reads one line
+//   KEEP     a silent database is started again; one that is reading its changes back after a crash is told, and never cut off in the middle
 //   RECOVERY the recovery file holds the reading key, never the writing one
 // The move, the restore and the page itself are played on the private copy (tests/one-machine-play.mjs).
 // ============================================================================
@@ -103,6 +104,15 @@ try {
     const away = S.alarms.filter((a) => /not answered/.test(a)).length; ok('WATCH the store away is told, and again once an hour', away >= 1 && away <= 3, `${away} times`); ok('WATCH no heartbeat while something is wrong', S.beats === 0, `${S.beats}`);
     delete process.env.ALARM_URL; ok('WATCH does not run with nobody to tell', await refuses(() => m.watch({ rounds: 1 })));
   } finally { S.close(); }
+
+  const fake = at('bin'), did = at('did'), keepEnv = here('../services/one-machine/.env.keeptest'); mkdirSync(fake); writeFileSync(keepEnv, "STACK='keeptest'\nALARM_URL='http://127.0.0.1:1'\n");
+  writeFileSync(join(fake, 'docker'), `#!/bin/sh\ncase "$*" in *pg_isready*) exit $READY;; ps*) echo box;; restart*) echo restart >> '${did}';; exec*) exit 1;; esac\n`, { mode: 0o755 }); writeFileSync(join(fake, 'curl'), `#!/bin/sh\necho "$*" >> '${did}'\n`, { mode: 0o755 });
+  try {
+    for (const [ready, name, want] of [['2', 'KEEP a silent database is started again', true], ['1', 'KEEP one still reading its changes back is left to it, and told', false]]) {
+      writeFileSync(did, ''); spawnSync('timeout', ['4', 'sh', here('../services/one-machine/keep.sh'), '.env.keeptest'], { env: { PATH: `${fake}:${process.env.PATH}`, READY: ready, KEEP_REST: '0.2', KEEP_AGAIN: '1' } });
+      const said = readFileSync(did, 'utf8'); ok(name, /^restart/m.test(said) === want && /"db\\"/.test(said), said.slice(0, 300));
+    }
+  } finally { rmSync(keepEnv, { force: true }); }
 
   const text = "BACKUP_ENDPOINT='e'\nBACKUP_BUCKET='b'\nBACKUP_KEY='writes'\nBACKUP_SECRET='s1'\nBACKUP_PASSPHRASE='p'\nPOSTGRES_PASSWORD='pw'\n", made = recovery(`${text}RESTORE_KEY='reads'\nRESTORE_SECRET='s2'\n`);
   ok('RECOVERY holds the key that reads, and no other secret', made.includes("BACKUP_KEY='reads'") && !/writes|s1|pw/.test(made));

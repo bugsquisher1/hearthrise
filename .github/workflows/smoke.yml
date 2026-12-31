@@ -3408,6 +3408,66 @@ jobs:
       - name: Every guard above has ended
         wait-all:
 
+  # ── perf ── THE HUNT PAGE'S FRAME, HEAP AND DOM BUDGET (2026-10-21, Andy in
+  # Firefox: "the page is slowing down", "the analyser seems to have slowed
+  # down"). tests/perf-budget.mjs plays the real client over the edge's own
+  # engine on The Sewer, a party of two at density 8, for 4 minutes in Chromium
+  # 1440x900 (a hero switch, an alert storm, the analyzer and combat log open, a
+  # hidden tab, the tank's death) and holds fps, long frames, heap and DOM
+  # growth, one repaint per answer and the analyzer clock to budgets taken from
+  # the measured numbers; PB-PIX proves a kept World mask paints the pixels a
+  # re-draw does. Its own job: a real-time scenario cannot share a runner's
+  # CPU with another browser suite without measuring that suite instead.
+  # Firefox is measured (not gated) by .github/workflows/perf-measure.yml.
+  # MEASURED locally 2026-10-21: install ~2 min, the run ~4.7 min, --mutate (7
+  # mutants: five real-time scenarios of 2-4 min, two PB-PIX) ~16 min when the
+  # gate runs it: ~23 min. Budget = x2 = 46. PB-QUIET and PB-REQ (2026-11-01, 6
+  # more mutants) ran it past 62 on GitHub: limit raised to 90, no check removed.
+  # SHARDED 2026-11-01 (lane a-ci-speed): 27 mutants at 1 s to 5 min each took 80.7 of perf's 87.3 min on run
+  # 41339988105, 3 min short of its 90-min limit, and a red nightly re-runs them all on the next push. Three
+  # shards balanced by each mutant's own scenario length: about 27 min each, + 6 plain here. x2 = 66.
+  # 2026-11-18 (lane/ci-speed): perf ran 39.5, perf-2 34.1 and perf-3 30.3 min on the full sweep 44144849725 (about 96 min of mutants), so
+  # the mutants run in five shards (perf .. perf-5): here about 6.5 plain + 19 + setup = 26 min, x2 = 52; each other shard about 21, x2 = 42.
+  perf:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 52
+
+    steps:
+      - uses: actions/checkout@v4
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: '1000000'
+          GIT_HTTP_LOW_SPEED_TIME: '60'
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      - name: Hunt page perf budget (play.html, Sewer party, 4 min)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/perf-budget.mjs
+          node tools/mutant-gate.mjs node tests/perf-budget.mjs --mutate --shard=1/5
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-perf
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
   # ── in-page-10 / 11 / 12 ── THE ALPHA WINDOWS, SPLIT OUT 2026-10-22. in-page
   # was CANCELLED at its 36-min timeout on runs 39822946872 and 39833140559 with
   # the Alpha windows step still in its --mutate; in-page alone then measured
@@ -5808,6 +5868,85 @@ jobs:
       - name: Every guard above has ended
         wait-all:
 
+  # perf-3: perf-budget --mutate, shard 3 of 5 (see perf's header). About 21 min with setup, x2 = 42.
+  # 2026-11-18 (lane/ci-speed): timeout 56 -> 42: the full sweep measured 21 min, x2.
+  perf-3:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|perf-3|') }}
+    timeout-minutes: 42
+
+    steps:
+      - uses: actions/checkout@v4
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: '1000000'
+          GIT_HTTP_LOW_SPEED_TIME: '60'
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      - name: Hunt page perf budget mutants, shard 3 of 5
+        if: ${{ !cancelled() }}
+        run: node tools/mutant-gate.mjs node tests/perf-budget.mjs --mutate --shard=3/5
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-perf-3
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # perf-5: perf-budget --mutate, shard 5 of 5 (see perf's header). About 21 min with setup, x2 = 42.
+  perf-5:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|perf-5|') }}
+    timeout-minutes: 42
+
+    steps:
+      - uses: actions/checkout@v4
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: '1000000'
+          GIT_HTTP_LOW_SPEED_TIME: '60'
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      - name: Hunt page perf budget mutants, shard 5 of 5
+        if: ${{ !cancelled() }}
+        run: node tools/mutant-gate.mjs node tests/perf-budget.mjs --mutate --shard=5/5
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-perf-5
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
   # in-page-60: Return load's mutants, out of in-page-15 (lane/inpage-timeouts2, 2026-12-04). They registered themselves beside Hunt screen
   # shard 9 of 13 (21.2 min there on 47336044489, 25.6 on the nightly 47020384536), and in-page-15 was CANCELLED at its 34 with 28 of 34
   # caught. Measured locally (the runner's pace: the plain run 89 s here, 98 on that run), the waits ending on an answer already given:
@@ -6162,6 +6301,46 @@ jobs:
       # ── END SELF-REGISTERED GUARDS ──
       - name: Every guard above has ended
         wait-all:
+
+  # perf-2: perf-budget --mutate, shard 2 of 5 (see perf's header). About 21 min with setup, x2 = 42.
+  # 2026-11-18 (lane/ci-speed): timeout 56 -> 42: the full sweep measured 21 min, x2.
+  perf-2:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|perf-2|') }}
+    timeout-minutes: 42
+
+    steps:
+      - uses: actions/checkout@v4
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: '1000000'
+          GIT_HTTP_LOW_SPEED_TIME: '60'
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      - name: Hunt page perf budget mutants, shard 2 of 5
+        if: ${{ !cancelled() }}
+        run: node tools/mutant-gate.mjs node tests/perf-budget.mjs --mutate --shard=2/5
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-perf-2
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
 
   # in-page-44: Auth lock and Live events, split out of in-page-23 (lane/ci-speed, 2026-11-18). The full sweep 44144849725 ran
   # in-page-23 for 39.9 min (Call out 29.6 once lane c-boss-call-b grew its mutants) and the nightly 44139839256 had Auth lock
@@ -6911,6 +7090,45 @@ jobs:
 
   # in-page-67, -68, -69: Chat's mutants, a third each (2026-12-23; tests/chat-social.mjs --shard). All 186 held in-page-45 for 37 of the 40
   # minutes of v0.3.39's release run (51335892552). A third is about 12 min, the clean control 2, setup 1: x2 on a slow machine is 40.
+
+  # perf-4: perf-budget --mutate, shard 4 of 5 (see perf's header). About 21 min with setup, x2 = 42.
+  perf-4:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|perf-4|') }}
+    timeout-minutes: 42
+
+    steps:
+      - uses: actions/checkout@v4
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: '1000000'
+          GIT_HTTP_LOW_SPEED_TIME: '60'
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      - name: Hunt page perf budget mutants, shard 4 of 5
+        if: ${{ !cancelled() }}
+        run: node tools/mutant-gate.mjs node tests/perf-budget.mjs --mutate --shard=4/5
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-perf-4
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
 
   # ── db-replay ── DOES THE REPO STILL REBUILD THE DATABASE, AND DOES IT MATCH
   # WHAT PRODUCTION RUNS? The rebuild/drift/ledger/apply-execution half of the
@@ -9913,65 +10131,6 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # ── perf ── THE HUNT PAGE'S FRAME, HEAP AND DOM BUDGET (2026-10-21, Andy in
-  # Firefox: "the page is slowing down", "the analyser seems to have slowed
-  # down"). tests/perf-budget.mjs plays the real client over the edge's own
-  # engine on The Sewer, a party of two at density 8, for 4 minutes in Chromium
-  # 1440x900 (a hero switch, an alert storm, the analyzer and combat log open, a
-  # hidden tab, the tank's death) and holds fps, long frames, heap and DOM
-  # growth, one repaint per answer and the analyzer clock to budgets taken from
-  # the measured numbers; PB-PIX proves a kept World mask paints the pixels a
-  # re-draw does. Its own job: a real-time scenario cannot share a runner's
-  # CPU with another browser suite without measuring that suite instead.
-  # Firefox is measured (not gated) by .github/workflows/perf-measure.yml.
-  # MEASURED locally 2026-10-21: install ~2 min, the run ~4.7 min, --mutate (7
-  # mutants: five real-time scenarios of 2-4 min, two PB-PIX) ~16 min when the
-  # gate runs it: ~23 min. Budget = x2 = 46. PB-QUIET and PB-REQ (2026-11-01, 6
-  # more mutants) ran it past 62 on GitHub: limit raised to 90, no check removed.
-  # SHARDED 2026-11-01 (lane a-ci-speed): 27 mutants at 1 s to 5 min each took 80.7 of perf's 87.3 min on run
-  # 41339988105, 3 min short of its 90-min limit, and a red nightly re-runs them all on the next push. Three
-  # shards balanced by each mutant's own scenario length: about 27 min each, + 6 plain here. x2 = 66.
-  # 2026-11-18 (lane/ci-speed): perf ran 39.5, perf-2 34.1 and perf-3 30.3 min on the full sweep 44144849725 (about 96 min of mutants), so
-  # the mutants run in five shards (perf .. perf-5): here about 6.5 plain + 19 + setup = 26 min, x2 = 52; each other shard about 21, x2 = 42.
-  perf:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    env:
-      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 52
-
-    steps:
-      - uses: actions/checkout@v4
-        env:
-          GIT_HTTP_LOW_SPEED_LIMIT: '1000000'
-          GIT_HTTP_LOW_SPEED_TIME: '60'
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Playwright + Chromium
-        uses: ./.github/actions/playwright-chromium
-
-      - name: Hunt page perf budget (play.html, Sewer party, 4 min)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/perf-budget.mjs
-
-      - name: Upload failure artifacts
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-failure-perf
-          path: |
-            tests/**/*.png
-            tests/**/*.log
-          if-no-files-found: ignore
-          retention-days: 7
-
   # db-replay-13: the last steps of db-replay-5, from "World tick — each channel arms alone" on, split out 2026-11-18 (lane/ci-speed). db-replay-5 took up to 35.9 min
   # (the sum of each step's slowest run on the full sweeps 44139839256, 44144849725 and 43931474595). Here about 22.5 min with setup and
   # one chain build; x2 = 45.
@@ -10214,7 +10373,7 @@ jobs:
   # passed). tools/release-proven.mjs --gate judges each job by its if: a push job may be skipped only on a proven commit,
   # a sweep-only job runs on the sweep, and a job whose if: it does not know is red.
   gate:
-    needs: [release-proven, client-guards-8, client-guards-9, client-guards-10, in-page-24, db-replay-14, in-page-42, in-page-80, client-guards-7, in-page-70, economy-selftests, in-page-13, db-replay-8, in-page-43, in-page-2, in-page-45, in-page-41, in-page-63, in-page-78, in-page-79, artisan-selftest-2, in-page-74, db-replay-4, in-page-73, db-replay-16, in-page-3, db-replay-2, db-replay-10, in-page-71, in-page-77, client-guards-5, in-page-10, in-page-11, client-guards-4, utc-midnight-replay-2, economy-selftests-4, in-page-21, client-guards, economy-selftests-2, utc-midnight-replay, db-replay-18, in-page-75, db-replay-7, in-page-60, artisan-selftest, in-page-58, client-guards-2, in-page-44, in-page-22, pg17, in-page-76, in-page, client-guards-3, in-page-25, in-page-72, pg17-lt, db-replay, db-replay-9, settle-properties, db-replay-12, in-page-59, economy-selftests-5, db-replay-11, in-page-19, in-page-40, economy-selftests-6, in-page-14, in-page-15, in-page-23, in-page-17, in-page-39, in-page-46, in-page-8, in-page-9, economy-selftests-3, in-page-12, pg17-load, db-replay-3, db-replay-17, in-page-26, in-page-7, in-page-6, db-replay-6, db-replay-15, in-page-61, economy-selftests-8, in-page-64, db-replay-5, economy-selftests-7, in-page-20, perf, db-replay-13, edge, client-guards-6]
+    needs: [release-proven, client-guards-8, client-guards-9, client-guards-10, in-page-24, db-replay-14, in-page-42, in-page-80, client-guards-7, in-page-70, economy-selftests, in-page-13, db-replay-8, in-page-43, in-page-2, in-page-45, in-page-41, in-page-63, in-page-78, in-page-79, artisan-selftest-2, in-page-74, db-replay-4, in-page-73, db-replay-16, in-page-3, db-replay-2, db-replay-10, in-page-71, in-page-77, client-guards-5, perf, in-page-10, in-page-11, client-guards-4, utc-midnight-replay-2, economy-selftests-4, in-page-21, client-guards, economy-selftests-2, utc-midnight-replay, db-replay-18, in-page-75, db-replay-7, perf-3, perf-5, in-page-60, artisan-selftest, in-page-58, client-guards-2, perf-2, in-page-44, in-page-22, pg17, in-page-76, in-page, client-guards-3, in-page-25, in-page-72, pg17-lt, perf-4, db-replay, db-replay-9, settle-properties, db-replay-12, in-page-59, economy-selftests-5, db-replay-11, in-page-19, in-page-40, economy-selftests-6, in-page-14, in-page-15, in-page-23, in-page-17, in-page-39, in-page-46, in-page-8, in-page-9, economy-selftests-3, in-page-12, pg17-load, db-replay-3, db-replay-17, in-page-26, in-page-7, in-page-6, db-replay-6, db-replay-15, in-page-61, economy-selftests-8, in-page-64, db-replay-5, economy-selftests-7, in-page-20, db-replay-13, edge, client-guards-6]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10

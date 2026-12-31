@@ -13,6 +13,7 @@
 --   the ammunition slot, loaded from the wearer's own bag. hr_apply judges slot, Level, hands and ownership as for any equip.
 -- THE RULE IT KEEPS: the wearer's Inventory ends with no more stacks than its cap, or than it held before. What came off and has no space goes to Storage
 --   (hr_bank_move_stack), and with no room there either nothing moves.
+--   Two pieces off for one on (a two-handed weapon over weapon and shield) need one free space in the wearer's bag: hr_apply answers bag_full without it.
 -- WHO: both heroes in town, training or not (hr_item_give's rule since 2730), and the wearer with no Work job (hr_bank_wear's: an equip stamps the clock a job
 --   is paid from). A wearer with a job answers `busy`, and the page then gives and equips in two calls, as before.
 -- REFUSALS, nothing moved: settle_first · not_signed_in · bad_slot · same_hero · bad_idem · bad_intent · unknown_item · wrong_slot · intent_mismatch · rate_limited ·

@@ -117,6 +117,7 @@ export const BAG = {
   lock_saved: 'Item bloqueado.',
   unlock_saved: 'Item desbloqueado.',
   rule_saved: 'Regra de Saque salva.',
+  rule_for_all: 'Vale para todos os heróis.',
   rule_in_hunt: 'Passa a valer na caçada em até um minuto.',
   rule_in_town: 'Passa a valer na cidade.',
   hunt_going_on: 'Equipando: {item}',

@@ -198,9 +198,9 @@ async function pure(base) {
   const { lockSaid, ruleSaid } = await mod('shell/rule-words.js');
   const party = (hunt) => ({ characters: () => [{ slot: 0, status: 'open' }, { slot: 1, status: 'open', read: (k) => (k === 'hunt' ? hunt : null) }] });
   const away = party({ session_id: 's', hunt_id: 'millrace_sewer' }), home = party(null);
-  ok('AF-12', lockSaid(home, 'A.') === 'A.' && ruleSaid(home, 'A.', 'keep', 'ignore') === 'A.', 'with every hero in town a saved rule says when it counts', [lockSaid(home, 'A.'), ruleSaid(home, 'A.', 'keep', 'ignore')]);
-  ok('AF-12', lockSaid(away, 'A') === 'A. It takes effect in the hunt within a minute.' && ruleSaid(away, 'A.', 'keep', 'ignore') === 'A. It takes effect in the hunt within a minute.' && ruleSaid(away, 'A.', 'ignore', 'sell') === 'A. It takes effect in the hunt within a minute.'
-    && ruleSaid(away, 'A.', 'keep', 'sell') === 'A. It takes effect in town.' && ruleSaid(away, 'A.', 'sell', 'keep') === 'A.', 'a rule saved in a hunt does not say when it counts', [lockSaid(away, 'A'), ruleSaid(away, 'A.', 'keep', 'ignore'), ruleSaid(away, 'A.', 'keep', 'sell'), ruleSaid(away, 'A.', 'sell', 'keep')]);
+  const all = 'A. Applies to all heroes.', soon = all + ' It takes effect in the hunt within a minute.', alone = { characters: () => party(null).characters().slice(0, 1) };
+  const says = [lockSaid(alone, 'A.'), lockSaid(home, 'A'), ruleSaid(home, 'A.', 'keep', 'ignore'), lockSaid(away, 'A'), ruleSaid(away, 'A.', 'keep', 'ignore'), ruleSaid(away, 'A.', 'ignore', 'sell'), ruleSaid(away, 'A.', 'keep', 'sell'), ruleSaid(away, 'A.', 'sell', 'keep')];
+  ok('AF-12', says.join('|') === ['A.', all, all, soon, soon, soon, all + ' It takes effect in town.', all].join('|'), 'a saved lock or rule says that it is for every hero, and in a hunt when it counts', says);
   ok('AF-12', /'it-ask', '', \{ 'data-ask': 'rule' \}/.test(src('shell/windows/inventory/item-presses.js')) && /const no = planBlock\(/.test(src('shell/windows/inventory/iron-menu.js')), 'Loot Rule is off in a hunt');
   ok('AF-12', /every\(\(o\) => onlyTrades\(ctx, o\)\) \? 'stall\.trades_for_sale'/.test(src('shell/windows/shop-iron/counter.js')), 'only Trade-offs are not called Upgrades');
 
@@ -395,7 +395,8 @@ const MUTANTS = [
   ['the report slides under the top bar', 'src/shell/shell.js', 'corner.length && layer.closest(\'[data-scene="hunt"]\') ? { tops: corner, corner, calm: true } : null', 'null'],
   ['a worn-out tool says 0m', 'src/shell/windows/work-bench.js', 'life - (tr.wornMs % life)', 'Math.max(0, life - tr.wornMs)'],
   ['Loot Rule is off in a hunt', 'src/shell/windows/inventory/item-presses.js', "'it-ask', '', { 'data-ask': 'rule' }", "'it-ask', st.away ? k.town : '', { 'data-ask': 'rule' }"],
-  ['a rule saved in a hunt says nothing of it', 'src/shell/rule-words.js', "status !== 'closed' && outHunting(cs)", 'false'],
+  ['a rule saved in a hunt says nothing of it', 'src/shell/rule-words.js', 'some((cs) => outHunting(cs))', 'some(() => false)'],
+  ['a saved lock keeps quiet that it is for every hero', 'src/shell/rule-words.js', 'heroes(account).length > 1', 'false'],
   ['Trade-offs are sold as Upgrades', 'src/shell/windows/shop-iron/counter.js', "n && open.every((o) => onlyTrades(ctx, o)) ? 'stall.trades_for_sale' : ", ''],
   ['a new player is told of the update', 'src/shell/release-news.js', "!(createdAtMs < Date.parse(build.date + 'T00:00:00Z'))", 'false'],
   ['every hero is told of the update', 'src/shell/alerts.js', ", 'release'])", '])'],

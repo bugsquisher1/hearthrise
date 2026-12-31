@@ -117,6 +117,7 @@ export const BAG = {
   lock_saved: 'Zablokowano przedmiot.',
   unlock_saved: 'Odblokowano przedmiot.',
   rule_saved: 'Zapisano regułę łupów.',
+  rule_for_all: 'Dotyczy wszystkich bohaterów.',
   rule_in_hunt: 'Zacznie działać na polowaniu w ciągu minuty.',
   rule_in_town: 'Zacznie działać w mieście.',
   hunt_going_on: 'Zakładanie: {item}',

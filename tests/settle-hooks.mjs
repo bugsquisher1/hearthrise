@@ -277,7 +277,7 @@ const MUTANTS = [
   { arm: 'H-ALL', fn: 'hr_hunt_loot_rules', why: 'a sell plan acts at pickup again',
     find: "       and r.loot_rule = 'ignore' and not r.locked", repl: "       and r.loot_rule in ('ignore', 'sell') and not r.locked" },
   { arm: 'H-COVER', fn: 'hr_hunt_member_read', why: 'the read offers a locked item to sell-to-cover',
-    find: '                where not public.hr_item_locked_hunt(p_s.user_id, p_s.slot, c.item_id)), \'{}\'::jsonb))', repl: "                where true), '{}'::jsonb))" },
+    find: 'where not public.hr_item_locked_hunt(p_s.user_id, p_s.slot, c.item_id)), \'{}\'::jsonb))', repl: "where true), '{}'::jsonb))" },
   { arm: 'H-COVER-FORGED', why: 'the member settle takes a cover line naming a locked item',
     ...memberPlant("      if public.hr_item_locked_hunt(p_user, p_slot, v_k) then perform public.hr_reject('item_locked', jsonb_build_object('item', v_k)); end if;", '') },
 ];

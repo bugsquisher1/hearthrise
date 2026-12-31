@@ -16,15 +16,18 @@
 //      horizon, then the new one; a second press inside the horizon waits its own turn; a press that changes nothing holds nothing; an ended hunt reads the newest
 //      (a whole settle with the pickup filter changed under it: tests/settle-hooks.mjs H-RULE-MID)
 //   R4 a new hero starts with the account's locks and rules
-//   R5 the merge: a lock wins, Deposit wins, Sell reaches a hero that holds none of it, and an item another hero kept goes back to Keep; again, it changes nothing
+//   R5 the merge: a lock wins, Deposit wins, Sell reaches a hero that holds none of it, and an item another hero kept, in its bag, worn, in its hunt bag or on
+//      its way, goes back to Keep; again, it changes nothing
 //   R6 a setup's restock writes the one hero's count, never a lock or a rule
 //   R8 a Rare locked from one hero, in town or on a hunt, is refused item_locked by every other hero's Salvage and Add Trait (3690-salvage.sql), alone or
 //      among others, and nothing moves; unlocked, it salvages
+//   R9 what goes, goes: a deleted hunt takes its holds, a deleted hero its rows, and a new hero in its place starts from the account's alone; 201 items in one
+//      press are refused. (No rule row waits on another hero: tests/item-rules-race.mjs, on real connections)
 //   R7 the four verbs alone write the account's locks and rules, each under the account's one key, taken before any hero
 // ════════════════════════════════════════════════════════════════════════
 import { bootReplay } from './schema-replay.mjs';
 
-const PUT = 'public.hr_item_rule_put(uuid,integer,text,boolean,text,integer)', MERGE = 'public.hr_item_rules_merge(uuid)', HUNT = 'public.hr_item_rule_hunt(uuid,integer,text)', NEW = 'public.hr_item_rules_inherit()', KEY = 'public.hr_item_rules_key(uuid)', STOCK = 'public.hr_item_restock_put(uuid,integer,text,integer)';
+const PUT = 'public.hr_item_rule_put(uuid,integer,text,boolean,text,integer)', MERGE = 'public.hr_item_rules_merge(uuid)', HUNT = 'public.hr_item_rule_hunt(uuid,integer,text)', NEW = 'public.hr_item_rules_inherit()', STOCK = 'public.hr_item_restock_put(uuid,integer,text,integer)';
 const MUTANTS = [
   [PUT, 'a lock stays on its own hero', 'where ps.user_id = p_user and ps.slot <> p_slot', 'where ps.user_id = p_user and false'],
   [PUT, 'a cleared rule stays on the others', 'delete from public.player_item_rules where user_id = p_user and slot = v_x.slot and item_id = p_item;', 'null;'],
@@ -35,11 +38,17 @@ const MUTANTS = [
   [PUT, 'the hold ends now, not at the seed horizon', 'greatest(public.hr_hunt_seed_horizon(s.id),', 'greatest(now(),'],
   [HUNT, 'the hold never ends', 'and h.until >= s.settled_to', ''],
   [HUNT, 'the second press jumps the first', 'order by h.until limit 1', 'order by h.until desc limit 1'],
-  [KEY, 'an ended hunt keeps its holds', '(x.ended_at is not null or h.until < x.settled_to)', 'false'],
+  ['public.hr_item_holds_prune(uuid)', 'an ended hunt keeps its holds', '(x.ended_at is not null or h.until < x.settled_to)', 'false'],
   ['public.hr_item_lock(integer,text,boolean,uuid)', 'a lock takes no key', 'perform public.hr_item_rules_key(v_uid);', 'null;'],
   [NEW, 'a new hero starts bare', "and (r.locked or r.loot_rule <> 'keep')", 'and false'],
   [MERGE, 'the merge sells what another hero kept', "and o.loot_rule <> 'keep')) then 'keep'", "and o.loot_rule <> 'keep')) then 'sell'"],
   ['public.hr_carry_piece_refusal(public.trait_pieces)', 'Salvage takes a locked Rare', 'if p_piece.locked then', 'if false then'],
+  [MERGE, 'the merge sells what another hero wears', 'from public.player_equipment q where q.user_id = p_user', 'from public.player_equipment q where false'],
+  [MERGE, 'the merge sells what lies in a hunt bag', 'and b.qty_left > 0 where s.user_id = p_user', 'and b.qty_left > 0 where false and s.user_id = p_user'],
+  [MERGE, 'the merge sells what is on its way to a hunt', 'from public.hunt_bag_pending b where b.user_id = p_user', 'from public.hunt_bag_pending b where false'],
+  [NEW, 'a deleted hero leaves its rules', 'delete from public.player_item_rules where user_id = old.user_id and slot = old.slot;', 'null;'],
+  ['public.hr_rule_holds_gone()', 'a deleted hunt leaves its holds', 'where h.session_id = g.id', 'where false'],
+  ['public.hr_item_lock_many(integer,jsonb,boolean,uuid)', 'one press locks a thousand', 'c_max_items constant int := 200', 'c_max_items constant int := 1000'],
   [MERGE, 'the merge drops a lock', 'bool_or(r.locked) as locked', 'bool_and(r.locked) and false as locked'],
 ];
 const J = (x) => JSON.stringify(x);
@@ -143,6 +152,28 @@ await as(A); v = await val('select public.hr_item_give_many(2, 0, $1::jsonb, $2:
   ok(n === 4 && await at(I1) === 'Lkeep Lkeep Lkeep Lkeep' && await at(I2) === 'deposit deposit deposit deposit' && await at(I3) === 'sell4 sell sell sell' && await at(I4) === 'keep keep keep keep',
     'R5 the merge: ' + J([n, await at(I1), await at(I2), await at(I3), await at(I4)]));
   ok(await val('select public.hr_item_rules_merge($1)', [A]) === 0, 'R5 again, and it changed something');
+  /* kept somewhere other than the bag */
+  const [sid] = (await q("insert into public.hunt_sessions (user_id, slot, hunt_id, hunt_from, settled_to, next_swing_at, instance_id) values ($1, 2, 'mill_cellar', now(), now(), now(), $2) returning id", [A, i])).map((r) => r.id);
+  for (const [how, put] of [
+    ['worn', (it) => q("insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ($1, 1, 'ring2', $2) on conflict (user_id, slot, equip_slot) do update set item_id = excluded.item_id", [A, it])],
+    ['in a hunt bag', (it) => q('insert into public.hunt_bag (session_id, user_id, slot, item_id, qty_loaded, qty_left, essential) values ($1, $2, 2, $3, 5, 5, false)', [sid, A, it])],
+    ['on its way to a hunt', (it) => q('insert into public.hunt_bag_pending (session_id, user_id, slot, item_id, qty, lands_at, intent_id) values ($1, $2, 2, $3, 1, now(), $4)', [sid, A, it, uuid()])],
+    ['going on in a hunt', (it) => q("insert into public.hunt_equip_pending (session_id, user_id, slot, equip_slot, item_id, lands_at, intent_id) values ($1, $2, 2, 'ring2', $3, now(), $4)", [sid, A, it, uuid()])]]) {
+    await wipe(); await raw(0, I2, false, 'sell'); await put(I2);
+    await q('select public.hr_item_rules_merge($1)', [A]);
+    ok(await at(I2) === 'keep keep keep keep', 'R5 kept ' + how + ': ' + await at(I2));
+    for (const t of ['player_equipment', 'hunt_bag', 'hunt_bag_pending', 'hunt_equip_pending']) await q(`delete from public.${t} where user_id = $1 and item_id = $2`, [A, I2]);
+  }
+
+  /* R9 */
+  await wipe(); await rule(0, I2, 'sell'); ok(await holds() === 1, 'R9 HARNESS: ' + await holds() + ' holds');
+  await q('delete from public.hunt_sessions where id = $1', [sid]); ok(await holds() === 0, 'R9 a deleted hunt leaves its holds');
+  await q('delete from public.player_state where user_id = $1 and slot = 3', [A]);
+  ok(Number(await val('select count(*) from public.player_item_rules where user_id = $1 and slot = 3', [A])) === 0, 'R9 a deleted hero leaves its rules');
+  await raw(3, I4, true, 'keep'); await hero(A, 3); ok(await at(I4) === 'keep keep keep keep' && await at(I2) === 'sell sell sell sell', 'R9 the next hero in its place: ' + await at(I4) + ' / ' + await at(I2));
+  const many = (await q('select item_id i from public.hr_items order by 1 limit 201')).map((r) => r.i);
+  await as(A); v = await val('select public.hr_item_lock_many(0, $1::jsonb, true, $2::uuid)', [J(many), uuid()]); ok(said(v) === 'too_many_items', 'R9 201 items in one press: ' + J(v).slice(0, 100));
+  v = await val('select public.hr_item_lock_many(0, $1::jsonb, true, $2::uuid)', [J(many.slice(1)), uuid()]); ok(said(v) === 'ok' && v.count === 200, 'R9 200 items in one press: ' + J(v).slice(0, 100));
   return bad;
 }
 

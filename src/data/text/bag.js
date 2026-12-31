@@ -162,6 +162,7 @@ export const BAG_TEXT = Object.freeze({
   unlock_saved: 'Item unlocked.',
   rule_saved: 'Loot Rule saved.',
   /* after those lines while a hero of the account is out hunting (rule-words.js) */
+  rule_for_all: 'Applies to all heroes.',
   rule_in_hunt: 'It takes effect in the hunt within a minute.',
   rule_in_town: 'It takes effect in town.',
   hunt_going_on: 'Equipping: {item}',

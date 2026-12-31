@@ -83,7 +83,7 @@ export const rarePlans = (ctx, ids) => [...gearRead(ctx).plans].flatMap(([hero, 
 export async function wearFind(ctx, p, given) {
   if (p.from) {
     const g = await wearAcross(ctx.account, p.from, p.item, p.ops, p.hero);
-    if (g && g.ok) given(p);
+    if (g && (g.ok || g.gave)) given(p);
     return g;
   }
   const r = await p.hero.edgeIntent('equip', { equip: p.ops });

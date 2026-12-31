@@ -1818,12 +1818,15 @@ async function upgradeRule({ fails, open, shot }) {
         const side = await read();
         if (!side.says.includes('Trade-off for ' + taker) || !side.says.endsWith('Held by ' + holder) || side.press !== 'Deposit') fails.push('EI-15 a trade-off for another hero reads ' + JSON.stringify(side));
       }
-      /* ONE PRESS (Tyler 2026-12-25: "is give even necessary anymore?"): it goes over to the hero it is for and is put on */
+      /* ONE PRESS (Tyler 2026-12-25: "is give even necessary anymore?"): one ask gives it and puts it on (hr_item_wear); a hero with a Work job is refused `busy`,
+         and it goes over and is put on in two */
       await p.page.click(at('bronze_helm')); await p.page.waitForTimeout(300);
-      p.s.answer = Object.assign({}, p.s.answer, { hr_item_give: () => { two[0].inventory = { rat_tail: 38 }; two[1].inventory = { bronze_helm: 1 }; return { ok: true, qty: 1 }; } });
+      p.s.answer = Object.assign({}, p.s.answer, { hr_item_wear: () => ({ ok: false, error: 'busy' }), hr_item_give: () => { two[0].inventory = { rat_tail: 38 }; two[1].inventory = { bronze_helm: 1 }; return { ok: true, qty: 1 }; } });
       if (await p.page.isVisible(act + ' [data-hs-act="rare-don"]')) await p.page.click(act + ' [data-hs-act="rare-don"]');
       const equips = () => two.asked.filter((c) => c.body.verb === 'equip');
       await until(() => equips().length > 0);
+      const one = sent(p.s, 'hr_item_wear').map((c) => [c.body.p_from_slot, c.body.p_slot, c.body.p_item, JSON.stringify(c.body.p_ops)].join());
+      if (one.length !== 1 || !/^0,1,bronze_helm,.*"helmet":"bronze_helm"/.test(one[0])) fails.push('EI-15 Equip on another hero asked ' + one.join(' | '));
       const gave = sent(p.s, 'hr_item_give').map((c) => [c.body.p_slot, c.body.p_to_slot, c.body.p_item, c.body.p_qty].join());
       if (gave.join(' ') !== '0,1,bronze_helm,1') fails.push('EI-15 Equip on another hero gave ' + gave.join(' '));
       const wore = equips().map((c) => (c.body.slot ?? c.body.p_slot) + ' ' + JSON.stringify(c.body.equip));

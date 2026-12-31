@@ -704,7 +704,7 @@ const MUTANTS = [
   ['IL-8 Escape on a slot\'s list closes the bag', INV + 'item-acts.js', "ev.key === 'Escape' && sc.slot && !(", "ev.key === 'Escape' && sub && sc.slot && !("],
   ['IL-9 two presses share one line whatever they say', SHEET, 'flex: 1 1 0; min-width: max-content;', 'flex: 1 1 0; min-width: 0;'],
   ['IL-9 the first column gives its words up to a long name', SHEET, 'overflow-wrap: normal;', 'overflow-wrap: anywhere;'],
-  ['IL-12 the next item takes the place of the piece put on', INV + 'item-acts.js', 'afterIt(st, sub, { slot: mine ? row.slot : null });', 'afterIt(st, sub);'],
+  ['IL-12 the next item takes the place of the piece put on', INV + 'item-acts.js', 'afterIt(st, sub, mine ? { slot: row.slot } : HANDED);', 'afterIt(st, sub);'],
   ['IL-26 a good base says nothing', 'src/shell/made-better.js', 'return names.length ?', 'return 0 ?'],
   ['IL-12 the next item opened carries the answer', INV + 'item-facts.js', "if (!subjectOf(st) && sc.msgAt === 'item') sc.msgAt = null;", ''],
   ['IL-15 every hero says three numbers', INV + 'iron-item.js', 'while (room > least && linesOf(shown.map(said).concat(words)) > lines) shown = bothWays(main, --room, up);', 'shown = bothWays(main, 9, up);'],

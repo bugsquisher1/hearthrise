@@ -838,6 +838,13 @@ async function pure(base = ROOT) {
       if (next && ['c1', 'c2'].includes(STEPS[n]) && pointsAt(L).road > n && two.length !== r[STEPS[n]].length) fails.push(what + ': ' + two.length + ' of the ' + r[STEPS[n]].length + ' Talents can be learned');
     }
   }
+  /* TI-13 */
+  const { bigIn, skillOf } = await imp('src/shell/windows/talents/reading.js'), names = ROADS.map((r) => bigIn(r)), none = ROADS.filter((r) => !skillOf(r.id)).map((r) => r.id);
+  /* every Road has an Ultimate of its own, free with its eighth step (Tyler, 2026-12-28) */
+  if (none.length || new Set(names.filter(Boolean)).size !== ROADS.length - none.length) fails.push('TI-13 the Roads with no Ultimate read ' + none + ', the names ' + names.join());
+  if (none.length) return fails;   // the Talent Tree cards below read each tree's Ultimate, and would only throw
+  const told = ROADS.filter((r) => skillOf(r.id) && ROADS.some((x) => x[STEPS[7]].some((o) => o.n === bigIn(r)))).map((r) => r.id);
+  if (told.length) fails.push('TI-13 an Ultimate stands as a Talent to pick on ' + told);
   /* TI-20 */
   const { endOf } = await imp('src/shell/windows/talents/reading.js'), asked = (weapon, sc) => popOf(viewOf({ slot: 0, status: 'ready', read: (k) => (k === 'talents' ? { ...talentsAt(6, weapon), asks: true } : undefined) }, { view: weapon, weapon }), { pop: 'auto', ...sc }, Date.now());
   for (const w of new Set(ROADS.map((r) => r.weapon))) {
@@ -875,12 +882,6 @@ async function pure(base = ROOT) {
     if (ts.length !== 3 || ts.some((x) => !x || !OPEN_GROUNDS[x.source])) fails.push('TI-12 ' + id + ' names a Trait no hero can find: ' + traits.join());
     else for (const f of ['slot', 'key']) if (new Set(ts.map((x) => x[f])).size < 3) fails.push('TI-12 ' + id + ' names two Traits of one ' + f + ', and only one of them counts: ' + traits.join());
   }
-  /* TI-13 */
-  const { bigIn, skillOf } = await imp('src/shell/windows/talents/reading.js'), names = ROADS.map((r) => bigIn(r)), none = ROADS.filter((r) => !skillOf(r.id)).map((r) => r.id);
-  /* every Road has an Ultimate of its own, free with its eighth step (Tyler, 2026-12-28) */
-  if (none.length || new Set(names.filter(Boolean)).size !== ROADS.length - none.length) fails.push('TI-13 the Roads with no Ultimate read ' + none + ', the names ' + names.join());
-  const told = ROADS.filter((r) => skillOf(r.id) && ROADS.some((x) => x[STEPS[7]].some((o) => o.n === bigIn(r)))).map((r) => r.id);
-  if (told.length) fails.push('TI-13 an Ultimate stands as a Talent to pick on ' + told);
   return fails;
 }
 const planted = (over) => tickerMutant(over, pure);
@@ -948,6 +949,6 @@ const MUTANTS = [
 ];
 
 const G = { guard: 'tests/talents-iron.mjs', green: 'every Talent has its picture and its words in three languages; the window stands whole at both sizes; its numbers are the server\'s; each press asks once; the switch off and a phone keep today\'s window style',
-  pure, checks: (o, s, opts) => checks(o, s, ONLY ? { ...opts, rules: ONLY } : opts), mutants: MUTANTS, companion: { 'TI-16 what a Talent needs runs out of the panel': ['src/styles/iron-talents.css', 'display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px;', 'display: flex; justify-content: space-between; gap: 8px;'] }, judges: { 'TI-13 a tree has no Ultimate': planted, 'TI-19': planted, 'TI-10 the next price': planted, 'TI-10 the day\'s paid': planted, 'TI-12 a Road names two Traits that don\'t add': planted } };
+  pure, checks: (o, s, opts) => checks(o, s, ONLY ? { ...opts, rules: ONLY } : opts), mutants: MUTANTS, companion: { 'TI-16 what a Talent needs runs out of the panel': ['src/styles/iron-talents.css', 'display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px;', 'display: flex; justify-content: space-between; gap: 8px;'] }, judges: { 'TI-13 a tree has no Ultimate': planted, 'TI-20 the first Talent Tree': planted, 'TI-20 a Talent Tree\'s cost': planted, 'TI-19': planted, 'TI-10 the next price': planted, 'TI-10 the day\'s paid': planted, 'TI-12 a Road names two Traits that don\'t add': planted } };
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;
 (process.argv.includes('--mutate') ? mutate(G) : plain(G)).then((code) => process.exit(code));

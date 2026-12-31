@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/step-cards.js — THE TUTORIAL CARDS A COMPUTER AND A PHONE SHARE (./iron-steps.js, ./phone-steps.js, ./coach-pages.js).
+// src/shell/step-cards.js — THE TUTORIAL CARDS A COMPUTER AND A PHONE SHARE (./iron-steps.js, ./phone-steps.js, ./replay-cards.js).
 //
 // On the town's first load, so it reads no late words (tests/text-home.mjs TH-7).
 //   topOf(wm) · inWin(id, selector) · talentsCard(card) · otherSlot(ctx, card)

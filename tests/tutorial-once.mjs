@@ -591,8 +591,6 @@ export async function rules(base) {
       is('an ability\'s step with another slot open, then with its own', [on(1, 'crowd_ability'), on(1, 'king_ahead'), on(2, 'crowd_ability')], ['true,true,true,true', 'true,true,true,true', 'false,false,false,false']); d.open = was; }
     /* played on a phone, 2026-12-25: the report's tip marked a second Recruit Party under the fold */
     {
-      const CP = await imp('src/shell/coach-pages.js'), over = { ...sheet('skills-trade'), wm: { isOpen: (w) => w === 'skills-trade', openIds: () => ['skills-trade'], rows: () => [] } };
-      const pg = CP.pagedCard(over, PL.phoneCard(over, card('sewer_task'))); is('the Tasks page beside a sheet left open', [pg.page, pg.win], ['tasks', 'skills-trade']);
       is('the report\'s own Recruit Party', /\[data-hs-act="next-ground"\]/.test(PL.phoneCard(sheet('hunt-summary'), card('recruit_town')).rings[0]), true); }
     is('the same with no sheet open', PL.phoneCard(sheet(''), card('first_roast')).win || null, null);
     /* played on a phone, 2026-12-26: its press reads Start, and it has no Work Time bar to point at */

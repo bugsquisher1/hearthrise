@@ -46,7 +46,7 @@ export function doorWords(roots, card, ring) {
 
 export function ringAndStand(ctx, card, roots, layer, near) {
   const ring = ringCoach(ctx, card, roots);
-  if (card && !card.page) doorWords(roots, card, ring);
+  if (card && !card.replay) doorWords(roots, card, ring);
   for (const slot of slotsOf(layer)) standInWindow(slot, near && slot.firstElementChild ? ring : null);
   return ring;
 }

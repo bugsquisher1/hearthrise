@@ -38,12 +38,11 @@ import { keylessOn, coachWords } from './key-words.js';
 import { pathShows } from '../session/path-sections.js';
 import { outfitFact } from './coach-outfit.js';
 import { cardNow } from './coach-card.js';
-import { inMiddle, offBtn, pagedCard, stepFoot, turnPage } from './coach-pages.js';
+import { againCard, inMiddle, offBtn, startCard, stepFoot } from './coach-foot.js';
 import { phoneCard } from './phone-steps.js';
 import { startTutorial } from './coach-start.js';
 import { actQuest, lessonsPut, questCoach, questFootHtml } from './quest-door.js';
 import { marked, plain } from '../render/coach-marks.js';
-import { replayCard, replayPress } from './coach-replay.js';
 import { noteLesson, tripLesson } from './coach-trips.js';
 import { restsNow, readMs, firstHourOf, firstTownOf, pastRested, visitOf, quietKey, quietOn, pacedBehind } from './coach-rest.js';
 
@@ -246,9 +245,9 @@ export function heldStep(ctx) {
   return c && c.done && !c.knowledge ? c : null;
 }
 
-/* The card the coach shows now, where it stands over the windows open: ?ui=iron ./iron-steps.js, else ./phone-steps.js, after its pages */
-const standNow = (ctx, c) => { const hud = c && ironHud(ctx.doc); return pagedCard(ctx, hud ? hud.stepCard(ctx, c) : phoneCard(ctx, c)); };
-export const heldCard = (ctx) => replayCard(ctx) || questCoach(ctx, { tips: tipsOn(ctx), stand: standNow, usual: serverCard });   // a new account's quest first (./quest-door.js)
+/* The card the coach shows now, where it stands over the windows open: ?ui=iron ./iron-steps.js, else ./phone-steps.js */
+const standNow = (ctx, c) => { const hud = c && ironHud(ctx.doc); return startCard(ctx, hud ? hud.stepCard(ctx, c) : phoneCard(ctx, c)); };
+export const heldCard = (ctx) => againCard(ctx) || questCoach(ctx, { tips: tipsOn(ctx), stand: standNow, usual: serverCard });   // a new account's quest first (./quest-door.js)
 /** Does the phone's report leave the next step to that tip? */
 export const homeFirst = (ctx) => { const c = ironHud(ctx.doc) ? null : heldCard(ctx); return !!c && c.win === 'hunt-summary' && c.id !== 'go_below'; };
 function serverCard(ctx) {
@@ -287,7 +286,7 @@ export function coachHtml(cs, card, inWin, rest, keyless) {
   /* ONE LINE INSIDE A WINDOW (newcomer panel 2026-11-01: at 1366x768 a window under its card showed 1 to 3 rows): the ring shows the
      control, the words run to the line's end, and More (fitCoachLine: only when they don't fit) opens the whole card for that window's stay. */
   const line = !!inWin && !min && !card.whole;
-  const head = '<p class="hs-pointer' + (min ? ' is-min' : '') + (line ? ' is-line' : '') + (card.door && !card.page && !min ? ' is-door' : '') + (inMiddle(card, inWin) && !min ? ' is-middle' : '') + (close ? ' has-close' : '') + '" role="note" data-tutorial="' + esc(card.id) + '" data-coach="'
+  const head = '<p class="hs-pointer' + (min ? ' is-min' : '') + (line ? ' is-line' : '') + (card.door && !card.replay && !min ? ' is-door' : '') + (inMiddle(card, inWin) && !min ? ' is-middle' : '') + (close ? ' has-close' : '') + '" role="note" data-tutorial="' + esc(card.id) + '" data-coach="'
     + esc(card.id + (card.part ? ':' + card.part : '') + (min ? (fresh ? ':new' : ':min') : '')) + '"' + (card.anchor ? ' data-anchor="' + esc(card.anchor) + '"' : '') + '>';
   if (min) {
     return head + '<button type="button" class="hs-coach-tab" data-hs-act="coach-open" aria-expanded="false" aria-label="'
@@ -299,7 +298,7 @@ export function coachHtml(cs, card, inWin, rest, keyless) {
      the chain's progress stays the server's). Don't show tips turns the player's switch off (src/data/tips.js). Both are
      offered only where this client can record the press, so neither is ever a button that does nothing. */
   /* (a `door` card, one beside the press it asks for, has no foot) */
-  const foot = card.quest && !card.page && !card.shuts ? questFootHtml(card) : card.page || (card.start && (!inWin || card.startIn)) ? stepFoot(card) : card.door || (card.stays && !card.shuts) ? ''
+  const foot = card.quest && !card.shuts ? questFootHtml(card) : card.replay || (card.start && (!inWin || card.startIn)) ? stepFoot(card) : card.door || (card.stays && !card.shuts) ? ''
     : coachReadOf(cs) ? '<span class="hs-coach-foot">' + offBtn(card)
     + '<button type="button" class="hs-coach-got" ' + (card.shuts ? 'data-hs-close="' + card.shuts + '">' + esc(t('coach.close')) : 'data-hs-act="coach-got">' + esc(card.got || t('coach.got_it'))) + '</button></span>' : '';
   /* WHAT NEXT IS ONE GOAL: the others stay one press away, under More, and shut again with each new goal. */
@@ -413,8 +412,7 @@ export function actCoach(ctx, el, action, ev) {
   }
   const cs = ctx.character;
   const card = cs && heldCard(ctx);
-  if (card && card.replay) { replayPress(ctx, action); return true; }
-  if (card && card.page && action === 'coach-got') { turnPage(ctx, card); return true; }
+  if (card && card.replay) { card.replay(ctx, action); return true; }
   if (!card || typeof cs.setResidue !== 'function') return true;
   if (action === 'coach-open' && el.ownerDocument) revealInWindow(el.ownerDocument.querySelector('[data-coach-ring]'));   // the player's press on the coach is what scrolls a report
   if (action === 'coach-got') {

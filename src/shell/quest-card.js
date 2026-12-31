@@ -169,9 +169,8 @@ export const olderText = (q, text) => (['meal', 'gear'].includes(q.id) ? say(q, 
 
 function openCard(ctx, q, top, stand) {
   const def = QUEST_BY_ID[q.id], row = def.card && ROWS[def.card], here = top === def.win;
-  /* the row brings its pages; its words, its Got It and its one-press start stay behind */
-  const led = row ? stand(ctx, { ...row, ...base(q, here), id: row.id, plain: def.first, start: undefined, stays: undefined, gotIt: undefined, hooks: row.hooks, ...(['hunted', 'returned'].includes(def.done.fact) ? { ring: { hunt: def.done.arg } } : {}) }) : null;
-  if (led && led.page) return led;
+  /* the row brings its rings; its words, its Got It and its one-press start stay behind */
+  const led = row ? stand(ctx, { ...row, ...base(q, here), id: row.id, start: undefined, stays: undefined, gotIt: undefined, hooks: row.hooks, ...(['hunted', 'returned'].includes(def.done.fact) ? { ring: { hunt: def.done.arg } } : {}) }) : null;
   if (q.id === 'imbue' && leechHeld(ctx.character)) {
     const inv = top === 'inventory';
     return !top || inv ? { ...base(q), part: 'wear', win: inv ? top : undefined, near: inv, rings: inv ? WEAR : wayTo(ctx, 'inventory', q.id) } : top === def.win ? { ...base(q), part: 'shut', win: top, near: false, rings: shutRing(ctx, top) } : null;

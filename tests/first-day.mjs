@@ -8,10 +8,9 @@
 //   FD-ROOMS   every weapon a hero can start with has its two lessons (Tyler 2026-12-26: "one per trip to town"): a second ability, asked for in town once
 //              the first ground is behind the party, and the interrupt, before the Rat King. Each names an ability that weapon has at Level 1, the
 //              interrupt interrupts, the card rings a slot, and it goes once the bar answers
-//   FD-STEPS   what a thing is comes before the first press on it (Tyler 2026-12-25: "step. by. step."): every page belongs to a card, has its title and
-//              words, and is read once with a Next press; the welcome has no ring and the tutorial its own button; one said over the World waits
-//              for the window over it. The Mill Cellar is the tutorial's: Hunts tags it and never recommends it
-//   FD-REPLAY  past the Mill Cellar's Levels its row plays the tutorial's pages again, first to last, and ends (Tyler 2026-12-25)
+//   FD-STEPS   the tutorial's card goes straight to its own button, in the middle of the screen. The Mill Cellar is the tutorial's: Hunts tags it and never
+//              recommends it (what a thing is before the first press on it: tests/quests.mjs)
+//   FD-REPLAY  past the Mill Cellar's Levels its row reads First Steps again in the quests' own words, first to last, all eight, and ends (Tyler 2026-12-25)
 //   FD-FOUR    "The four heroes start together and fight the rats after one screen" (Tyler 2026-12-26): a new party of any make walks the Mill Cellar's five
 //              rooms in order and without a wait, nobody dies, and the Gnawler's death ends it with all four at Level 5; a save each 10 s or 30 s ends alike
 //   FD-FIRST   the first screen opens for an account whose recruits wait and whose hero has earned nothing, and for no other; the tutorial's own Start
@@ -34,7 +33,7 @@
 // ci-run: node tests/first-day.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/first-day.mjs --mutate
 // mutant-anchors: src/shell/iron-steps.js src/shell/windows/report-stage.js src/data/cellar-lessons.js src/data/hunt-tutorial.js src/session/tally-sections.js src/shell/widgets/iron-stamina.js
-// mutant-anchors: src/session/tutorial-sections.js src/data/ground-rates.js src/session/recruit-sections.js src/shell/coach-start.js src/shell/coach-trips.js src/shell/coach-pages.js src/shell/coach-replay.js src/shell/hunt-list.js src/shell/next-unlock.js src/shell/windows/report-side.js src/session/boss-hold.js src/session/live-link.js src/hunt-view/hero-roster.js src/shell/launcher-coach.js src/shell/coach-rest.js
+// mutant-anchors: src/session/tutorial-sections.js src/data/ground-rates.js src/session/recruit-sections.js src/shell/coach-start.js src/shell/coach-trips.js src/shell/coach-foot.js src/shell/coach-replay.js src/shell/replay-cards.js src/shell/hunt-list.js src/shell/next-unlock.js src/shell/windows/report-side.js src/session/boss-hold.js src/session/live-link.js src/hunt-view/hero-roster.js src/shell/launcher-coach.js src/shell/coach-rest.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -112,45 +111,31 @@ export async function rules(base) {
 
   /* FD-STEPS */
   {
-    const P = await imp('src/shell/coach-pages.js'), { PAGES } = await imp('src/data/tutorial-pages.js'), { t } = await imp('src/render/player-text.js'), H = await imp('src/shell/hunt-list.js');
-    const ctx = (open = []) => ({ character: { read: () => null, record: { data: {}, residue: {} } }, doc: { querySelectorAll: () => [{ getClientRects: () => [1] }], querySelector: () => null }, wm: { rows: () => [], openIds: () => open } });
-    for (const [id, pages] of Object.entries(PAGES)) {
-      if (!card(id)) { fails.push('FD-STEPS pages for a card that is none: ' + id); continue; }
-      for (const p of pages) for (const k of ['pg_' + p.id + '_t', 'pg_' + p.id]) { const s = t('coach.' + k, { skill: 'Stagger' }); if (!s || /coach\.|[{}]/.test(s) || s.length > 110) fails.push('FD-STEPS ' + k + ' reads ' + JSON.stringify(s)); }
-    }
-    const c = ctx(), first = card('to_the_cellar'), seen = [];
-    for (let i = 0; i < 9; i++) { const x = P.pagedCard(c, first); if (!x.page) { seen.push(x.start); break; } seen.push(x.page); P.turnPage(c, x); }
-    is('FD-STEPS', 'the tutorial\'s card, straight to its button', seen, ['mill_cellar']);
-    const task = card('sewer_task'), told = [];
-    for (let i = 0; i < 4; i++) { const x = P.pagedCard(c, task); told.push(x.page || x.id); if (!x.page) break; P.turnPage(c, x); }
-    is('FD-STEPS', 'a page read once, then its card', told, ['tasks', 'sewer_task']);
-    is('FD-STEPS', 'a page about the World with a window over it', P.pagedCard(ctx(['hunt-summary']), card('cook_first')).page || null, null);
-    /* a page in the middle of the screen never lies on a fight: it waits for town (third party audit 70) */
-    const out = ctx(); out.doc.querySelectorAll = () => [];
-    out.character.read = (k) => (k === 'hunt' ? { session_id: 'h1', hunt_id: 'sewer' } : null);
-    is('FD-STEPS', 'a page in the middle of a fight', [P.pagedCard(out, card('talent_point')).page || null, P.pagedCard(c, card('talent_point')).page], [null, 'talents']);
-    is('FD-STEPS', 'the foot of a page and of the button', [/coach-got/.test(P.stepFoot({ page: 'tasks', got: 'Next' })), /coach-start/.test(P.stepFoot(P.pagedCard(c, first)))], [true, true]);
+    const P = await imp('src/shell/coach-foot.js'), H = await imp('src/shell/hunt-list.js');
+    const c = { character: { read: () => null, record: { data: {}, residue: {} } } }, first = P.startCard(c, card('to_the_cellar'));
+    is('FD-STEPS', 'the tutorial\'s card, straight to its button', [first.start, first.rings, P.inMiddle(first, false), /coach-start/.test(P.stepFoot(first))], ['mill_cellar', [], true, true]);
     const rows = H.huntRows(), cellar = rows.find((r) => r.hunt === 'mill_cellar'), pays = Object.fromEntries(rows.map((r) => [r.hunt, r.hunt === 'mill_cellar' ? 1000 : 1]));
     is('FD-STEPS', 'the Mill Cellar in Hunts: its tag, and whether it is recommended where it pays most', [H.adviceTag(cellar, null, null), H.recommendation([1], rows, pays).row.hunt === 'mill_cellar'], ['Tutorial', false]);
   }
 
   /* FD-REPLAY */
   {
-    const R = await imp('src/shell/coach-replay.js'), { COACH_TEXT } = await imp('src/data/text/coach.js'), said = Object.keys(COACH_TEXT).filter((k) => /^pg_.*_t$/.test(k)).map((k) => k.slice(3, -2));
+    const O = await imp('src/shell/coach-replay.js'), R = await imp('src/shell/replay-cards.js'), { FIRST_STEPS } = await imp('src/data/quests.js'), { QUESTS_TEXT } = await imp('src/data/text/quests.js'), F = await imp('src/shell/coach-foot.js');
     const cs = { read: () => undefined, record: { data: {}, residue: {} } }, open = ['hunts'], ctx = { character: cs, wm: { rows: () => [], openIds: () => open.slice(), close: (id) => open.splice(open.indexOf(id), 1) } };
-    is('FD-REPLAY', 'who is offered the tutorial again', [R.canReplay(ctx, { tutorial: true }, [{}]), R.canReplay(ctx, { tutorial: true }, []), R.canReplay(ctx, { tutorial: false }, [{}])], [true, false, false]);
+    is('FD-REPLAY', 'who is offered the tutorial again', [O.canReplay(ctx, { tutorial: true }, [{}]), O.canReplay(ctx, { tutorial: true }, []), O.canReplay(ctx, { tutorial: false }, [{}])], [true, false, false]);
     is('FD-REPLAY', 'a page before the press', R.replayCard(ctx), null);
-    R.startReplay(ctx);
+    O.startReplay(ctx); R.begin(ctx);   // begin: what the press fetches
     const read = [], ids = new Set();   // each page its own card: under one id the box kept the first page on screen (played 2026-12-25)
-    for (let c = R.replayCard(ctx); c && read.length < 40; c = R.replayCard(ctx)) { read.push(c.page); ids.add(c.id); if (!c.text || /\{/.test(c.text)) fails.push('FD-REPLAY the page ' + c.page + ' reads ' + c.text); R.replayPress(ctx, 'coach-got'); }
-    is('FD-REPLAY', 'the pages, first to last, then none', [read, read.every((id) => said.includes(id)), open, ids.size], [[...R.REPLAY], true, [], R.REPLAY.length]);
-    R.startReplay(ctx); R.replayPress(ctx, 'coach-close');
-    is('FD-REPLAY', 'End Tutorial', R.replayCard(ctx), null);
+    for (let c = R.replayCard(ctx); c && read.length < 40; c = R.replayCard(ctx)) { read.push(c.title); ids.add(c.id); if (!c.text || !c.title || /[{}]|coach\.|quests\./.test(c.title + c.text)) fails.push('FD-REPLAY the page ' + c.id + ' reads ' + c.title + ': ' + c.text); if (!/coach-got/.test(F.stepFoot(c)) || !/coach-close/.test(F.stepFoot(c)) || !F.inMiddle(c, false)) fails.push('FD-REPLAY the page ' + c.id + ' has no Next, no End Tutorial, or no place'); c.replay(ctx, 'coach-got'); }
+    is('FD-REPLAY', 'the pages, first to last, then none', [read.length, open, ids.size], [R.REPLAY.length, [], R.REPLAY.length]);
+    is('FD-REPLAY', 'all eight First Steps under their own names, in order', [...new Set(read)].filter((x) => x !== 'Interrupts'), FIRST_STEPS.map((q) => QUESTS_TEXT['one_' + q.id + '_t']));
+    R.begin(ctx); const up = F.againCard(ctx); if (up) up.replay(ctx, 'coach-close');
+    is('FD-REPLAY', 'the first card of a replay on the screen, and none after End Tutorial', [up && up.title, F.againCard(ctx)], [QUESTS_TEXT.one_mill_cellar_t, null]);
   }
 
   /* FD-BOSS */
   {
-    const H = await imp('src/session/boss-hold.js'), P = await imp('src/shell/coach-pages.js'), { LiveLink } = await imp('src/session/live-link.js'), { SHOW_MS, END_MS, OPENS_MS } = H.BOSS_HOLD;
+    const H = await imp('src/session/boss-hold.js'), P = await imp('src/shell/coach-foot.js'), { LiveLink } = await imp('src/session/live-link.js'), { SHOW_MS, END_MS, OPENS_MS } = H.BOSS_HOLD;
     const cs = (hunt) => ({ read: (k) => (k === 'hunt' ? hunt : null) }), over = { session_id: 's1', hunt_id: 'mill_cellar', ended: true, session: { end_reason: 'outgrown' } }, T0 = 1e12;
     const at = (hunt, ended, seen = ended) => { const c = cs(hunt); H.noteBossFell(c, 's1', T0); H.noteBossFell(c, 's1', T0 + seen); return H.bossHoldLeft(c, T0 + ended); };
     is('FD-BOSS', 'his end a second after his fall, and long after', [at(over, 1000), at(over, 20000)], [SHOW_MS - 1000, END_MS]);
@@ -158,7 +143,7 @@ export async function rules(base) {
     const c = cs(over); H.noteBossFell(c, 's1', T0); H.bossHoldLeft(c, T0);
     is('FD-BOSS', 'the next step while his loot falls, as the report opens, and after', [SHOW_MS - 1, SHOW_MS + OPENS_MS - 1, SHOW_MS + OPENS_MS].map((ms) => H.bossEnding(c, T0 + ms)), [true, true, false]);
     const now = Date.now(), d = cs(over); H.noteBossFell(d, 's1', now); H.bossHoldLeft(d, now);
-    is('FD-BOSS', 'a card over his loot', P.pagedCard({ character: d, doc: { querySelector: () => null }, wm: { rows: () => [], openIds: () => [] } }, card('cook_first')), null);
+    is('FD-BOSS', 'a card over his loot', P.startCard({ character: d }, card('cook_first')), null);
     const roster = (await imp('src/hunt-view/hero-roster.js')).createRoster(), look = (viewed) => roster({ viewed, units: new Map(), heroes: new Map(), people: new Map() }).viewed;
     is('FD-BOSS', 'the hero drawn before the hunt has units, in it, and while it is held over', [look(null), look(3), look(null)], [null, 3, 3]);
     /* the browser looks for the hunt's end as soon as his death is saved, where his death ends it */
@@ -331,16 +316,15 @@ const MUTANTS = [
   ['a second lesson on the same trip', 'src/data/hunt-tutorial.js', 'if (r.lesson && !facts.huntId && facts.lesson && facts.lesson !== r.lesson) continue;', '', 'FD-TRIPS'],
   ['FD-TRIPS the trip\'s lesson never reaches the card', 'src/session/tutorial-sections.js', "lesson: typeof o.lesson === 'string' && ID.test(o.lesson) ? o.lesson : null,", '', 'FD-TRIPS'],
   ['every hero teaches its own lesson', 'src/shell/coach-trips.js', 'for (const c of [cs, ...open]) {', 'for (const c of [cs]) {', 'FD-TRIPS'],
-  ['a tip stands over the boss\'s loot', 'src/shell/coach-pages.js', 'bossEnding(ctx.character, Date.now())', 'false', 'FD-BOSS'],
+  ['a tip stands over the boss\'s loot', 'src/shell/coach-foot.js', 'bossEnding(ctx.character, Date.now())', 'false', 'FD-BOSS'],
   ['the hero stands at the entrance again while the loot falls', 'src/hunt-view/hero-roster.js', 'else read.viewed = mine;', '', 'FD-BOSS'],
   ['the report covers the boss\'s loot', 'src/session/boss-hold.js', 'Math.max(s.first + BOSS_HOLD.SHOW_MS, at + BOSS_HOLD.END_MS)', 'at', 'FD-BOSS'],
   ['the end his death brings waits for the next poll', 'src/session/live-link.js', 'this.engine.endsOnBoss()) {', 'false) {', 'FD-BOSS'],
   ['the end waits for the poll when a rat outlives him', 'src/session/live-link.js', 'this._noteBossEnd(now);\n', '\n', 'FD-BOSS'],
-  ['the replay never ends', 'src/shell/coach-replay.js', 'else AT.delete(ctx.character);', '', 'FD-REPLAY'],
-  ['a page lies on the fight', 'src/shell/coach-pages.js', '!(out && !p.win && !p.hooks) && ', '', 'FD-STEPS'],
-  ['a page stands over a window it is not about', 'src/shell/coach-pages.js', '(!win && top)', 'false', 'FD-STEPS'],
+  ['a step is missing from the tutorial played again', 'src/shell/replay-cards.js', "  ['gear', 'quests.one_gear'],\n", '', 'FD-REPLAY'],
+  ['the replay reads a line that names a hero', 'src/shell/replay-cards.js', "'quests.one_talents_auto'", "'quests.one_talents_in'", 'FD-REPLAY'],
+  ['the replay never ends', 'src/shell/replay-cards.js', 'else { AT.delete(ctx.character); AGAIN.delete(ctx.character); }', '', 'FD-REPLAY'],
   ['the tutorial is recommended', 'src/shell/hunt-list.js', '!r.tutorial && pays && Object', 'pays && Object', 'FD-STEPS'],
-  ['a page is never read', 'src/shell/coach-pages.js', 'TURNED.get(cs).add(card.page);', '', 'FD-STEPS'],
   ['the report sends a new party on to The Sewer', 'src/shell/iron-steps.js', ": { title: t('early.gs_next_home'), text: t('early.gs_report_home') };", ': null;', 'FD-HOME'],
   ['the report that leads home keeps its way to a ground', 'src/shell/windows/report-stage.js', 'if (step) { way.lead = false; way.ground = null; }', '', 'FD-HOME'],
   ['the scythe is asked for the club\'s Sweeping Blow', 'src/data/cellar-lessons.js', "scythe: row('reap', 'full_circle', 'long_cut')", "scythe: row('reap', 'turning_cut', 'long_cut')", 'FD-ROOMS'],

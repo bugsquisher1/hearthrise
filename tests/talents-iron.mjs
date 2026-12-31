@@ -219,6 +219,9 @@ async function checks(overrides, shots, opts) {
       const { ctx, page, up } = await start({ viewport: { width: 1366, height: 700 }, mutateEnv: hero(6, talentsAt(6, 'sword', [autoBuild('sword', 6)])), shippedFonts: true });
       if (!up || !(await opened(page))) fails.push('TI-18 CONTROL: Talents did not open at Level 6');
       else {
+        /* the first choice over a Tree, as she had it picked: its middle left the names 14 px under the foot */
+        await page.evaluate((w) => { const l = [...document.querySelectorAll(w + '.itl-map .itl-n[data-sel]:not(.is-road)')].filter((e) => e.getBoundingClientRect().height > 40); l.sort((x, y) => y.getBoundingClientRect().top - x.getBoundingClientRect().top)[0].click(); }, W);
+        await page.waitForTimeout(400);
         const r = await page.evaluate((w) => { const v = document.querySelector(w + '.itl-view'); return { rolls: v.scrollHeight - v.clientHeight, left: v.scrollHeight - v.clientHeight - v.scrollTop, tall: v.clientHeight }; }, W);
         if (r.rolls < 5) fails.push('TI-18 CONTROL: the map does not roll at Level 6: ' + JSON.stringify(r));
         if (r.left > 2) fails.push('TI-18 a new hero\'s map opens with its Trees\' names cut: ' + JSON.stringify(r));

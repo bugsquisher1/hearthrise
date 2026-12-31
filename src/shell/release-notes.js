@@ -34,7 +34,7 @@ const dayOf = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString(whenLocale
 /** Those notes as markup. */
 export function notesHtml(n) {
   if (!n) return '<p>' + esc(t('entry.notes_lost')) + '</p>';
-  return '<p class="id-release"><b>' + esc(n.title || 'v' + n.version) + '</b><span>v' + esc(n.version) + ', ' + esc(dayOf(n.date)) + '</span></p>'
+  return '<p class="id-release"><b>' + esc(n.title || 'v' + n.version) + '</b> <span>v' + esc(n.version) + ', ' + esc(dayOf(n.date)) + '</span></p>'
     + n.lines.map(([b, r]) => '<p>' + (b ? '<strong>' + esc(b) + '</strong> ' : '') + esc(r.replace(/\*\*/g, '')) + '</p>').join('');
 }
 /** Read them, by the page's own address (`base`). */

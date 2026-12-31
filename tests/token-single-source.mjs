@@ -164,6 +164,7 @@ const COMPONENT_SCOPED = {
   '--so-cloth': 'the new interface (?ui=iron): the color of the banner over a Party seat, one per player; set per seat by data-cloth, local to .so-seat (iron-social.css)',
   '--ic-step': 'the new interface (?ui=iron): one Character doll socket and its gap; local to .ic (iron-character.css)',
   '--ic-doll': 'the new interface (?ui=iron): the Character doll\'s width, its columns times --ic-step; local to .ic',
+  '--art-px': 'a small phone\'s row of heroes: one art px of .char-pick\'s plate is 1 px there; the token\'s own value stands everywhere else',
   '--ic-gap': 'the new interface (?ui=iron): the Character doll\'s socket gap; local to .ic',
   '--ic-c': 'the new interface (?ui=iron): a doll socket\'s column; varies per socket and per form',
   '--ic-r': 'the new interface (?ui=iron): a doll socket\'s row; varies per socket and per form',

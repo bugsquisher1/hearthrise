@@ -49,7 +49,7 @@ export function patchStance(det, ctx, o) {
   const box = det.querySelector('.hw-stance');
   if (!box) return;
   const on = onScale(o.hunt), fold = det.querySelector('.hw-limit-fold');
-  prop(box, 'hidden', !on); if (fold) { prop(fold, 'hidden', !on); cls(fold.parentElement, 'is-limit-shut', on && fold.getAttribute('aria-expanded') !== 'true'); }
+  prop(box, 'hidden', !on); if (fold) { const folds = on && !fold.closest('.is-iron'); /* the older phone look alone folds it */ prop(fold, 'hidden', !folds); cls(fold.parentElement, 'is-limit-shut', folds && fold.getAttribute('aria-expanded') !== 'true'); }
   if (!on) return;
   const d = dangerOf(ctx.character);
   /* the plan's limit is what a press moves; what the hunt under way plays (a death lowers it) is said on the note. A leader home while its own heroes hunt on

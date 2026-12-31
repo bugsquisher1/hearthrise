@@ -1087,7 +1087,7 @@ const MUTANTS = [
   ['the summary stays under the away card (HR-12)', 'src/shell/windows/away.js', "if (at === 'away' && ctx.wm.isOpen('hunt-summary') && top && list.some(", 'if (false && list.some('],
   ['Hunt again sends nothing (HR-12)', 'src/shell/windows/away.js', 'try { r = await cs.restartHunt(a.session, friendRisk(ctx.account, cs, (huntOf(cs) || {}).huntId)); }', 'try { r = { ok: true }; }'],
   ['the card reads the stamp\'s Level as none (HR-12)', 'src/shell/away-party.js', "name: a.facts.name || '', from: int(a.facts.lvFrom), to: int(a.facts.lvTo)", "name: a.facts.name || '', from: null, to: int(a.facts.lvTo)"],
-  ['OK leaves the lines unread (HR-12)', 'src/shell/windows/away.js', '    else if (open && !up) { dismissAll(ctx, at !== \'away\'); at = \'away\'; }\n', '    else if (open && !up) { at = \'away\'; }\n'],
+  ['OK leaves the lines unread (HR-12)', 'src/shell/windows/away.js', '  readTold(ctx, linesOf(ctx).map((a) => a.slot));\n  for (const a of linesOf(ctx)) ctx.alerts.dismiss(a.key);\n', ''],
   ['the card\'s one press is gone on a phone (HR-13)', 'src/styles/summary.css', '  .haway-lead-acts .hh-tool.is-primary { flex: 1 1 auto; }', '  .haway-lead-acts .hh-tool.is-primary { flex: 1 1 auto; display: none; }'],
   ['the hub is as wide as its words (HR-14)', 'src/styles/hunt.css', 'grid-template-columns: min(79px, 50vw - 428px) 120px min(79px, 50vw - 428px);', 'grid-template-columns: auto 120px auto;'],
   ['the hub\'s words reach the slots in a fallback face (HR-14)', 'src/styles/hunt.css', '.hb-read, .hb-socket-k, .hb-xp { font-size-adjust: var(--f-ui-aspect); }', ''],

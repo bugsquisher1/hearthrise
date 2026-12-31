@@ -22,7 +22,7 @@
   background: conic-gradient(from 315deg at 50% 100%, var(--k-bronze) 90deg, transparent 0) right 8px center / 12px 6px no-repeat var(--k-void); box-shadow: 0 0 0 2px var(--k-void), inset 0 0 0 1px var(--k-rule-dark); }
 :root[data-ui="iron"] .rdy select.hh-select:disabled { opacity: 1; cursor: default; background: none; box-shadow: none; padding-inline: 0; }
 :root[data-ui="iron"] .rdy select.hh-select > option { background: var(--k-tip-head); color: var(--k-ink); font: 500 var(--t-small) var(--f-ui); }
-:root[data-ui="iron"]:not(:lang(en)) .rdy .rdy-afters select.hh-select { padding-inline: 4px 20px; background-position: right 4px center; font: 500 var(--t-micro)/1 var(--f-ui); letter-spacing: -.035em; }   /* "Repeat last job" names the job */
+:root[data-ui="iron"] .rdy .rdy-afters select.hh-select { padding-inline: 4px 20px; background-position: right 4px center; font: 500 var(--t-micro)/1 var(--f-ui); letter-spacing: -.035em; }   /* the row names the job */
 
 /* the heroes standing over their plates, on a tall screen in town */
 :root[data-ui="iron"] .rdy-stage { display: none; height: calc(44 * var(--m-ap)); background: linear-gradient(var(--k-body), var(--k-rule-dark)); }

@@ -208,7 +208,7 @@ export const AWAY_TEXT = Object.freeze({
   opt_job: 'Resume {doing}',
   opt_train: 'Train {skill} at the Training Yard',
   /* {job} the hero's last town job by its name ("Mine Copper Ore"); it starts again only when stamina ends the hunt (1575-stamina-to-work.sql) */
-  opt_work: 'Repeat last job: {job}',
+  opt_work: 'Repeat: {job}',
   note_job: 'Works until you stop the job.',
   /* {n} what the bench still had to make, the server's count. */
   note_job_left: 'Makes the last {n}',

@@ -182,7 +182,7 @@ async function viewedArm(db, M) {
     await worked(db, A, 0);
     await cs.load();
     const ch = HA.afterChoices(cs), row = ch && ch.options.find((o) => o.value === 'job');
-    if (!row || row.label !== 'Repeat last job: ' + JOB_NAME || ch.picked !== 'job') bad.push('SW-VIEWED the hunt page offers ' + JSON.stringify(ch));
+    if (!row || row.label !== 'Repeat: ' + JOB_NAME || ch.picked !== 'job') bad.push('SW-VIEWED the hunt page offers ' + JSON.stringify(ch));
     await enter(db, A, 0, THICKET);
     await backdate(db, A, 30, 300000);
     await cs.load();

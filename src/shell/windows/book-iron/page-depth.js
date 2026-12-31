@@ -63,12 +63,12 @@ function aboutPage(k, L, R, o) {
   }
   /* the thresholds these sentences speak of, to the last safe Depth: the other page has both halves */
   const line = (label, n) => k.row(t(label), t('depth.health', { pct: dec(n) })), more = () => k.link(depthName('risk'), 'grounds', 'risk');
+  /* the danger the hunt bar names leads: a press on it comes here to read it (review 2026-12-31), and at 1366x768 the page's foot is under the fold */
+  if (dangerLine(hunt)) R.append(k.head(t('depth.danger'), ground), para(dangerLine(hunt)));
   R.append(k.head(t('depth.advancing'), more()), para(t('depth.advancing_1')), line('depth.advances_above', lines.advance),
     k.head(t('depth.retreating')), para(t('depth.retreating_1', { n: CLIMB.coolPulls })), line('depth.retreats_below', lines.retreat),
     k.head(t('depth.returning')), para(t('depth.returning_1')));
   if (f && f.start) R.append(k.row(t('depth.start'), whole(f.start)));
-  /* the danger the hunt bar names, which a press on it comes here to read (review 2026-12-31) */
-  if (dangerLine(hunt)) R.append(k.head(t('depth.danger'), ground), para(dangerLine(hunt)));
   R.append(k.head(t('depth.resulting'), ground), k.el('table', 'bk-table is-depths', k.el('thead', '', cells('th', ['depth.from', 'depth.to_retreat', 'depth.to_death', 'depth.to_next'].map((w) => t(w)))),
     k.el('tbody', '', ...landingRows(limit || SAFE_DEPTH).map((d) => { const to = landing(hunt, d); return cells('td', [[t('depth.at', { n: d }), ''], [span(/** @type {[number, number]} */ (to.back)), ''], deadly(d) ? [span(/** @type {[number, number]} */ (to.dead)), 'is-foe'] : ['–', ''], [String(to.next), '']]); }))));
 }

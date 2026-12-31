@@ -2244,6 +2244,7 @@ async function selftest() {
       mkdirSync(join(base, 'src'), { recursive: true });
       mkdirSync(join(base, 'tests/fixtures'), { recursive: true });
       cpSync(join(ROOT, 'src'), join(base, 'src'), { recursive: true, filter: (x) => !skip.has(x) });
+      mkdirSync(join(base, 'src/styles')); cpSync(join(ROOT, 'src/styles/summary.css'), join(base, 'src/styles/summary.css'));   // R1 reads it
       const p = join(base, m.file);
       const src = readFileSync(p, 'utf8');
       if (!src.includes(m.from)) return 'anchor not found in ' + m.file + ': ' + m.from;

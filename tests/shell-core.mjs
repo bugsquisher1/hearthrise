@@ -1714,7 +1714,7 @@ async function runTests(mods) {
        hunt. The page offers it by name, says when it starts, and says what came of it. */
     const WORK = { kind: 'trade_job', id: 'ore_b0', left: 3 };
     const w = HA.afterChoices(hero({ choice: 'job', skill: null, job: WORK }));
-    eq(JSON.stringify(w.options.slice(0, 2)) + ' · ' + w.picked, '[{"value":"job","label":"Repeat last job: Mine Copper Ore"},{"value":"wait","label":"Wait in Town"}] · job', 'the last town job, offered and picked');
+    eq(JSON.stringify(w.options.slice(0, 2)) + ' · ' + w.picked, '[{"value":"job","label":"Repeat: Mine Copper Ore"},{"value":"wait","label":"Wait in Town"}] · job', 'the last town job, offered and picked');
     eq(w.note, 'Starts when stamina runs out. If the hunt ends any other way, your hero waits in town.', 'the last town job: when it starts');
     eq(JSON.stringify(HA.afterChoices(hero({ choice: 'job', skill: null, job: { ...WORK, id: 'no_such_job' } })).options.map((o) => o.value)),
       '["wait","train:melee","train:ranged"]', 'a job that left the game is not offered');
@@ -1735,7 +1735,7 @@ async function runTests(mods) {
     const val = (choice, skill, job) => HA.thenValue(hero({ choice: 'wait', skill: null, job, now: { session: 's-9', choice, skill } }));
     eq(val('job', null, null), 'Wait in Town', 'then row: no job is waiting');
     eq(val('train', 'melee', ROCK), 'Train Melee at the Training Yard', 'then row: the yard');
-    eq(val('job', null, WORK), 'Repeat last job: Mine Copper Ore', 'then row: the last town job, as Hunts names it');
+    eq(val('job', null, WORK), 'Repeat: Mine Copper Ore', 'then row: the last town job, as Hunts names it');
     eq(HA.thenValue(hero({ choice: 'job', skill: null, job: ROCK })), '', 'then row: no hunt running, no row');
     /* a training session never reads as a hunt (lane/a-training-leftovers: the yard's analyzer read "After this hunt ..."): the plan is a label
        that names no session (lane/c-training-gear-arm), the same for the yard, the house dummy and a hunt */

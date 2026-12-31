@@ -85,7 +85,7 @@ async function rules(base) {
   /* ...and a phone's ground page and the Book, which a press on the name opens, say what it does (review 2026-12-31) */
   const { dangerLine } = await at('src/shell/windows/danger-words.js'), lines = Object.keys(GROUND_DANGER).map(dangerLine);
   if (lines.some((l) => !/^[^.]+, Depth \d+\+\. .+\.$/.test(l) || /[{}]/.test(l)) || new Set(lines).size < 2 || dangerLine('mill_cellar_none')) bad('DG-8', 'a ground says of its danger', lines);
-  if (!/if \(dangerLine\(hunt\)\) R\.append\(/.test(await readFile(join(base, 'src/shell/windows/book-iron/page-depth.js'), 'utf8'))) bad('DG-8', 'the Book opens on a page that never names it', 0);
+  if (!/if \(dangerLine\(hunt\)\) R\.append\([^\n]*\n  R\.append\(k\.head\(t\('depth\.advancing'/.test(await readFile(join(base, 'src/shell/windows/book-iron/page-depth.js'), 'utf8'))) bad('DG-8', 'the Book opens on a page that never names it', 0);
 
   /* DG-9 the death card's Details name the Depth of this death, never an older one's on the same ground */
   const { fellAt } = await at('src/shell/windows/death-iron.js'), T = 1_800_000_000_000, gone = { read: (k) => (k === 'danger' ? { deaths: { mosslight_glade: [30, T] } } : undefined) };

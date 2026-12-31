@@ -150,7 +150,7 @@ export const AWAY = {
   opt_wait: 'Esperar na Cidade',
   opt_job: 'Retomar {doing}',
   opt_train: 'Treinar {skill} no pátio',
-  opt_work: 'Repetir serviço: {job}',
+  opt_work: 'Repetir: {job}',
   note_job: 'Trabalha até você parar o serviço.',
   note_job_left: 'Faz as últimas {n} unidades',
   note_work: 'Começa quando o vigor acaba. Se a caçada terminar de outro jeito, seu herói espera na cidade.',

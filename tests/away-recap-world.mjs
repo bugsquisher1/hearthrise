@@ -140,11 +140,11 @@ const levelTo = async (p, L, gold) => {
    is attached to always reads 'visible'; from there a raw link reads the page, and a second tab in the same window hides it. */
 async function hiddenTabWorld(account) {
   const { chromium } = await import('playwright');
-  const { launchOptions } = await import('./_chrome.mjs');
+  const { launchOptions } = await import('./_chrome.mjs'), { WALL } = await import('./_no-live.mjs');
   const exe = launchOptions({ headless: false }).executablePath || chromium.executablePath();
   const port = 9300 + Math.floor(Math.random() * 600), dev = 'http://127.0.0.1:' + port;
   const chrome = spawn(exe, ['--headless=new', '--remote-debugging-port=' + port, '--user-data-dir=' + mkdtempSync(join(tmpdir(), 'ar13-')), '--no-first-run',
-    '--no-default-browser-check', '--window-size=1440,900', 'about:blank'], { stdio: 'ignore' });
+    '--no-default-browser-check', WALL, '--window-size=1440,900', 'about:blank'], { stdio: 'ignore' });
   let browser = null;
   for (let i = 0; i < 40 && !browser; i++) { await new Promise((ok) => setTimeout(ok, 250)); browser = await chromium.connectOverCDP(dev).catch(() => null); }
   const page = browser.contexts()[0].pages()[0];

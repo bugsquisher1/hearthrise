@@ -7086,6 +7086,107 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  # ── in-page ── THE PLAYER'S-EYE HALF: everything that needs a real Chromium.
+  # The 1,150-test headless suite, the Hunt card's rendered copy and the visual
+  # QA gate. This is the LONG POLE of the matrix by design — it is the only
+  # family that pays for `playwright install --with-deps` (~2 min) and it runs
+  # a browser for ~13 min — and every other family finishes inside it, so the
+  # wall clock of the whole workflow is this job plus queueing.
+  #
+  # MEASURED 2026-09-05 on the dev machine: run-smoke ~12.8 min. A shared
+  # runner is slower, and checkout + setup-node + npm install + the browser
+  # download add ~3 min. Budget = measured x2 (see the note above `jobs:`).
+  #
+  # The two browser mutation proofs merged in from main on 2026-09-07 —
+  # raid-card-copy --selftest (9.0 s) and icon-boot-order --selftest (22.4 s,
+  # and it is the one that runs the CPU-load control) — add 31.4 s between them.
+  # Half a minute on a ~15 min family: budget stays 30. b569 adds
+  # reachability --mutate (~111 s locally): ~16.9 min x2 -> 34.
+  # SPLIT 2026-10-20 (in-page-2 below took the window steps after three
+  # cancels at 35.3 min). This half MEASURED: fast runner (39364497698)
+  # install 26 + node suite 236 + client boot 67 + Alpha windows 721 = 1,050 s,
+  # ~18 min with setup; slow runner (39374685521) ~1,320 s, ~22.5 min.
+  # Budget = fast x2 = 36.
+  # 2026-10-26 (v0.2.50, run 40314818369): cancelled at 36:33 with 0 failures — a
+  # 12.2-min apt stall in the install, then death-popup --mutate re-run only because a
+  # play.html preload href holds "millrace_sewer" (the gate judged play.html whole-file).
+  # Lane a-ci-budget: the gate judges play.html by the LINES a diff really changes
+  # (`?v=` taken out), and Observability / Report a problem / Death popup moved to
+  # in-page-21. MEASURED, nightly full sweep (40196078710, every --mutate): setup 0.9 +
+  # node suite 6.7 + client boot 6.6 (--mutate 6.3) = 14.2 min; x2 = 28, 30 so the apt
+  # stall (14.2 + 12.2 = 26.4) keeps 12% slack.
+  # RE-MEASURED 2026-11-01, run 41332990107 (client boot --mutate now 35 mutants, B-17 and B-18 in): setup 0.6 + node suite
+  # 5.0 + client boot 17.2 = 22.8 min green; a slower runner hit the old 30 on main's v0.2.80 run (41327721118, cancelled).
+  # x2 = 46, 50 for the apt stall's room.
+  # RE-MEASURED 2026-11-03, run 41688819367 (cancelled at 50, no red): setup 7 (apt stall) + node suite 9 + client boot --mutate about 48 (61 mutants; B-19's reload mutants cost 25 of it) = about 64 when the harness moved. 80: only a diff that touches client-boot pays this.
+  # 2026-11-17 (lane/fix136-boot-shards): client boot --mutate (98 mutants) took 62 min on run 44144849725 and was still
+  # catching when run 44172169809 cancelled this job at 80, so its mutants moved to in-page-41..43 (--shard=K/3, see
+  # there). Here: setup 0.8 + node suite 10.0 + _chrome and client boot plain 2.0 = 12.8 min (run 44172169809); x2 = 26,
+  # 30 for the apt stall.
+  # 2026-11-18 (lane/ci-speed): timeout 30 -> 34: the full sweep measured 13.5 min, x2, with 20 min for the install's own deadlines.
+  in-page:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 38
+
+    steps:
+      - uses: actions/checkout@v4
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: '1000000'
+          GIT_HTTP_LOW_SPEED_TIME: '60'
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      - name: Shared test database
+        uses: ./.github/actions/db-cache
+
+      - name: Smoke suite (node guards)
+        run: node tests/run-smoke.mjs
+
+      - name: Client boot (play.html, index.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/_chrome.mjs
+          node tools/mutant-gate.mjs node tests/_chrome.mjs --selftest
+          node tools/mutant-gate.mjs node tests/client-boot.mjs --selftest
+          node tests/client-boot.mjs
+
+      # A failing run is far easier to diagnose with the page state attached.
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/_no-live.mjs
+      - name: No test page reaches the live server - the wall, the alarm, and the tests that read live on purpose
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/_no-live.mjs
+      # tests/return-load.mjs
+      - name: Return load - the worker keeps the versioned files (sw.js, play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/return-load.mjs
+      # ── END SELF-REGISTERED GUARDS ──
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
   # client-guards-3: the gold-sink family out of client-guards (lane a-ci-client-guards-time, 2026-11-10). With every
   # proof running (mutant-gate's full mode: a job no sweep has proven green re-proves everything, tools/mutant-gate.mjs
   # THE HISTORY) client-guards took 1896 s of its 1920 on runs 42735492394 and 42743412477, then was CANCELLED at
@@ -8197,102 +8298,6 @@ jobs:
           node tests/tower-window.mjs
           node tools/mutant-gate.mjs node tests/tower-window.mjs --mutate --shard=1/2
       # ── END SELF-REGISTERED GUARDS ──
-
-  # ── in-page ── THE PLAYER'S-EYE HALF: everything that needs a real Chromium.
-  # The 1,150-test headless suite, the Hunt card's rendered copy and the visual
-  # QA gate. This is the LONG POLE of the matrix by design — it is the only
-  # family that pays for `playwright install --with-deps` (~2 min) and it runs
-  # a browser for ~13 min — and every other family finishes inside it, so the
-  # wall clock of the whole workflow is this job plus queueing.
-  #
-  # MEASURED 2026-09-05 on the dev machine: run-smoke ~12.8 min. A shared
-  # runner is slower, and checkout + setup-node + npm install + the browser
-  # download add ~3 min. Budget = measured x2 (see the note above `jobs:`).
-  #
-  # The two browser mutation proofs merged in from main on 2026-09-07 —
-  # raid-card-copy --selftest (9.0 s) and icon-boot-order --selftest (22.4 s,
-  # and it is the one that runs the CPU-load control) — add 31.4 s between them.
-  # Half a minute on a ~15 min family: budget stays 30. b569 adds
-  # reachability --mutate (~111 s locally): ~16.9 min x2 -> 34.
-  # SPLIT 2026-10-20 (in-page-2 below took the window steps after three
-  # cancels at 35.3 min). This half MEASURED: fast runner (39364497698)
-  # install 26 + node suite 236 + client boot 67 + Alpha windows 721 = 1,050 s,
-  # ~18 min with setup; slow runner (39374685521) ~1,320 s, ~22.5 min.
-  # Budget = fast x2 = 36.
-  # 2026-10-26 (v0.2.50, run 40314818369): cancelled at 36:33 with 0 failures — a
-  # 12.2-min apt stall in the install, then death-popup --mutate re-run only because a
-  # play.html preload href holds "millrace_sewer" (the gate judged play.html whole-file).
-  # Lane a-ci-budget: the gate judges play.html by the LINES a diff really changes
-  # (`?v=` taken out), and Observability / Report a problem / Death popup moved to
-  # in-page-21. MEASURED, nightly full sweep (40196078710, every --mutate): setup 0.9 +
-  # node suite 6.7 + client boot 6.6 (--mutate 6.3) = 14.2 min; x2 = 28, 30 so the apt
-  # stall (14.2 + 12.2 = 26.4) keeps 12% slack.
-  # RE-MEASURED 2026-11-01, run 41332990107 (client boot --mutate now 35 mutants, B-17 and B-18 in): setup 0.6 + node suite
-  # 5.0 + client boot 17.2 = 22.8 min green; a slower runner hit the old 30 on main's v0.2.80 run (41327721118, cancelled).
-  # x2 = 46, 50 for the apt stall's room.
-  # RE-MEASURED 2026-11-03, run 41688819367 (cancelled at 50, no red): setup 7 (apt stall) + node suite 9 + client boot --mutate about 48 (61 mutants; B-19's reload mutants cost 25 of it) = about 64 when the harness moved. 80: only a diff that touches client-boot pays this.
-  # 2026-11-17 (lane/fix136-boot-shards): client boot --mutate (98 mutants) took 62 min on run 44144849725 and was still
-  # catching when run 44172169809 cancelled this job at 80, so its mutants moved to in-page-41..43 (--shard=K/3, see
-  # there). Here: setup 0.8 + node suite 10.0 + _chrome and client boot plain 2.0 = 12.8 min (run 44172169809); x2 = 26,
-  # 30 for the apt stall.
-  # 2026-11-18 (lane/ci-speed): timeout 30 -> 34: the full sweep measured 13.5 min, x2, with 20 min for the install's own deadlines.
-  in-page:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    env:
-      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 38
-
-    steps:
-      - uses: actions/checkout@v4
-        env:
-          GIT_HTTP_LOW_SPEED_LIMIT: '1000000'
-          GIT_HTTP_LOW_SPEED_TIME: '60'
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Playwright + Chromium
-        uses: ./.github/actions/playwright-chromium
-
-      - name: Shared test database
-        uses: ./.github/actions/db-cache
-
-      - name: Smoke suite (node guards)
-        run: node tests/run-smoke.mjs
-
-      - name: Client boot (play.html, index.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/_chrome.mjs
-          node tools/mutant-gate.mjs node tests/_chrome.mjs --selftest
-          node tools/mutant-gate.mjs node tests/client-boot.mjs --selftest
-          node tests/client-boot.mjs
-
-      # A failing run is far easier to diagnose with the page state attached.
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/return-load.mjs
-      - name: Return load - the worker keeps the versioned files (sw.js, play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/return-load.mjs
-      # ── END SELF-REGISTERED GUARDS ──
-
-      - name: Upload failure artifacts
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-failure
-          path: |
-            tests/**/*.png
-            tests/**/*.log
-          if-no-files-found: ignore
-          retention-days: 7
 
   # ── in-page-25 ── ROLL OF HONOR, MONSTER FACTS AND CHARACTER, SPLIT OUT OF in-page-20
   # 2026-11-12 (lane a-ci-inpage-20, see the note there). MEASURED: setup 0.85 (42854941317) +
@@ -10689,7 +10694,7 @@ jobs:
   # passed). tools/release-proven.mjs --gate judges each job by its if: a push job may be skipped only on a proven commit,
   # a sweep-only job runs on the sweep, and a job whose if: it does not know is red.
   gate:
-    needs: [release-proven, client-guards-8, client-guards-9, client-guards-10, in-page-24, in-page-19, in-page-2, db-replay-14, in-page-74, in-page-42, client-guards-7, in-page-70, economy-selftests, in-page-13, db-replay-8, in-page-43, in-page-10, in-page-41, in-page-57, in-page-63, in-page-11, in-page-3, in-page-55, in-page-45, in-page-77, artisan-selftest-2, db-replay-4, in-page-73, db-replay-16, in-page-51, db-replay-2, in-page-52, db-replay-10, in-page-71, in-page-40, client-guards-5, in-page-56, in-page-59, perf, client-guards-4, utc-midnight-replay-2, in-page-12, economy-selftests-4, in-page-21, client-guards, in-page-53, in-page-46, economy-selftests-2, utc-midnight-replay, in-page-54, db-replay-18, in-page-58, in-page-75, db-replay-7, in-page-15, in-page-69, perf-3, perf-5, in-page-60, artisan-selftest, client-guards-2, perf-2, in-page-44, in-page-22, in-page-68, pg17, in-page-76, client-guards-3, in-page-72, pg17-lt, perf-4, in-page-67, db-replay, db-replay-9, settle-properties, db-replay-12, in-page-20, economy-selftests-5, db-replay-11, in-page-61, in-page, in-page-25, economy-selftests-6, in-page-14, in-page-4, in-page-5, in-page-47, in-page-62, in-page-39, in-page-17, in-page-26, in-page-8, in-page-48, in-page-9, economy-selftests-3, pg17-load, db-replay-3, db-replay-17, in-page-7, in-page-23, in-page-6, db-replay-6, db-replay-15, economy-selftests-8, in-page-64, db-replay-5, economy-selftests-7, db-replay-13, edge, client-guards-6]
+    needs: [release-proven, client-guards-8, client-guards-9, client-guards-10, in-page-24, in-page-19, in-page-2, db-replay-14, in-page-74, in-page-42, client-guards-7, in-page-70, economy-selftests, in-page-13, db-replay-8, in-page-43, in-page-10, in-page-41, in-page-57, in-page-63, in-page-11, in-page-3, in-page-55, in-page-45, in-page-77, artisan-selftest-2, db-replay-4, in-page-73, db-replay-16, in-page-51, db-replay-2, in-page-52, db-replay-10, in-page-71, in-page-40, client-guards-5, in-page-56, in-page-59, perf, client-guards-4, utc-midnight-replay-2, in-page-12, economy-selftests-4, in-page-21, client-guards, in-page-53, in-page-46, economy-selftests-2, utc-midnight-replay, in-page-54, db-replay-18, in-page-58, in-page-75, db-replay-7, in-page-15, in-page-69, perf-3, perf-5, in-page-60, artisan-selftest, client-guards-2, perf-2, in-page-44, in-page-22, in-page-68, pg17, in-page-76, in-page, client-guards-3, in-page-72, pg17-lt, perf-4, in-page-67, db-replay, db-replay-9, settle-properties, db-replay-12, in-page-20, economy-selftests-5, db-replay-11, in-page-61, in-page-25, economy-selftests-6, in-page-14, in-page-4, in-page-5, in-page-47, in-page-62, in-page-39, in-page-17, in-page-26, in-page-8, in-page-48, in-page-9, economy-selftests-3, pg17-load, db-replay-3, db-replay-17, in-page-7, in-page-23, in-page-6, db-replay-6, db-replay-15, economy-selftests-8, in-page-64, db-replay-5, economy-selftests-7, db-replay-13, edge, client-guards-6]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10

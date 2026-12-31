@@ -322,6 +322,8 @@ declare
     'hr_clan_boss_rule', 'hr_clan_boss_attacks',
     /* Boss Trials' bosses and the titles each gives (3281-boss-trials.sql) */
     'hr_trial_bosses',
+    /* the Arena's titles and the rating each asks (3693-arena-titles.sql) */
+    'hr_arena_titles',
     /* the Temper kit a band (1069-gear-phase-b-flame-temper-catalogue.generated.sql, lane/tp-server-1): one item a band, no player in it */
     'hr_temper_kits',
     /* the flame, Temper, imbuement, loot-pity and carry-over catalogues (1063-flame-temper-catalogue.generated.sql) */

@@ -4,6 +4,7 @@
 //   node tools/arena/table.mjs --mirror         each party against itself: the left side must win 45 to 55% of the fights
 //   node tools/arena/table.mjs --weapons        every pair of damage weapons beside a shield and a healer, against every other pair: what each weapon wins
 //   node tools/arena/table.mjs --best           the best of a wide sample in the mode (the audit of 2026-12-27), against each other
+//   node tools/arena/table.mjs --house          the house parties against each other: what their ratings follow (src/data/arena.js)
 //   node tools/arena/table.mjs --trees          a shield, two damage weapons and a healer, each on a Talent Tree drawn by lot: what each tree and weapon wins
 //   options: --mode duel|deathmatch|flag  --n 20 (fights a pairing, half from each side)  --jobs 4  --fights 1200 --from 0 (--trees)  --only a,b (parties by name)
 //
@@ -12,6 +13,7 @@ import { createHash } from 'node:crypto';
 import { fork } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { isMain } from '../../tests/_is-main.mjs';
+import { ARENA_HOUSE } from '../../src/data/arena.js';
 import { ROADS } from '../../src/data/roads.js';
 import { arenaFight } from '../../src/core/arena/fight.js';
 
@@ -71,12 +73,13 @@ const BEST = Object.freeze({
     'javelin club destruction restoration',],
 });
 const MODE = arg('mode', 'duel');
-const FIELD = process.argv.includes('--weapons') ? PAIRS : process.argv.includes('--best') ? Object.fromEntries(BEST[MODE].map((k) => [k, P(k)])) : PARTIES;
+const HOUSE = Object.fromEntries(ARENA_HOUSE.map((h) => [h.id, h.heroes])), AFTER = Object.fromEntries(ARENA_HOUSE.map((h) => [h.id, h.after]));
+const FIELD = process.argv.includes('--house') ? HOUSE : process.argv.includes('--weapons') ? PAIRS : process.argv.includes('--best') ? Object.fromEntries(BEST[MODE].map((k) => [k, P(k)])) : PARTIES;
 
 function pairing(a, b, n) {
   const out = { a, b, n, a_won: 0, left: 0, ms: 0, time: 0 };
   for (let i = 0; i < n; i++) {
-    const flip = a !== b && i % 2 === 1, r = arenaFight({ mode: MODE, parties: [{ heroes: FIELD[flip ? b : a] }, { heroes: FIELD[flip ? a : b] }], seed: a + '|' + b + '|' + i });
+    const flip = a !== b && i % 2 === 1, r = arenaFight({ mode: MODE, parties: (flip ? [b, a] : [a, b]).map((k) => ({ heroes: FIELD[k], after: AFTER[k] })), seed: a + '|' + b + '|' + i });
     if (r.winner === 0) out.left++;
     if (r.winner === (flip ? 1 : 0)) out.a_won++;
     out.ms += r.ms / n; if (r.why === 'time') out.time++;
@@ -119,7 +122,7 @@ async function main() {
   } else {
     const rate = (a, b) => { const r = done.find((x) => (x.a === a && x.b === b) || (x.a === b && x.b === a)); return r.a === a ? r.a_won / r.n : 1 - r.a_won / r.n; };
     const all = names.map((a) => [a, names.filter((b) => b !== a).map((b) => rate(a, b)).reduce((x, y) => x + y, 0) / (names.length - 1)]).sort((x, y) => y[1] - x[1]);
-    for (const [a, v] of all) console.log(a.padEnd(FIELD === PARTIES ? 14 : 78), pct(v), ' ', FIELD !== PARTIES ? '' : all.map(([b]) => (a === b ? '   .' : (100 * rate(a, b)).toFixed(0).padStart(4))).join(''));
+    for (const [a, v] of all) console.log(a.padEnd(FIELD === PARTIES || FIELD === HOUSE ? 14 : 78), pct(v), ' ', FIELD !== PARTIES && FIELD !== HOUSE ? '' : all.map(([b]) => (a === b ? '   .' : (100 * rate(a, b)).toFixed(0).padStart(4))).join(''));
   }
   const total = done.reduce((s, r) => s + r.n, 0);
   console.log('left side', pct(done.reduce((s, r) => s + r.left, 0) / total), 'of', total, 'fights, mean', Math.round(done.reduce((s, r) => s + r.ms * r.n, 0) / total / 1000) + ' s');

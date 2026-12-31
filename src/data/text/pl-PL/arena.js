@@ -66,7 +66,7 @@ export const ARENA = {
   house_chandlers: 'Świecarze',
   house_woodcutters: 'Drwale',
   house_bellringers: 'Dzwonnicy',
-  house_icecutters: 'Lodorąby',
+  house_haymakers: 'Kosiarze',
   house_gravediggers: 'Grabarze',
   fight: 'Walcz',
   fighting: 'Trwa walka…',

@@ -72,7 +72,7 @@ export const ARENA_TEXT = Object.freeze({
   house_chandlers: 'The Chandlers',
   house_woodcutters: 'The Woodcutters',
   house_bellringers: 'The Bellringers',
-  house_icecutters: 'The Icecutters',
+  house_haymakers: 'The Haymakers',
   house_gravediggers: 'The Gravediggers',
   fight: 'Fight',
   fighting: 'Fighting…',

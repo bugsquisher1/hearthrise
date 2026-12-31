@@ -11,7 +11,7 @@
 -- ── WHAT ────────────────────────────────────────────────────────────────────
 -- §1 hr_arena_titles: three titles and the rating each takes. Their words are three rows of hr_titles from order 10020 up, which no catalogue refill touches.
 -- §2 hr_arena_ranked_put (3201's body): a WON ranked fight that leaves the account at a title's rating gives it to the four heroes that fought, for good, and says
---    the highest new one. The house parties it accepts go up to 1500 (three stronger ones, src/data/arena.js).
+--    the highest new one.
 -- §3 hr_arena_ranked (3201's body) also answers the three titles, their ratings and whether the caller holds each.
 --
 -- ── WHAT A PLAYER CAN REACH ─────────────────────────────────────────────────
@@ -72,7 +72,7 @@ begin
     if v_other.id is null or exists (select 1 from (select g.foe_id from public.arena_rank_log g where g.user_id = p_user order by g.id desc limit c_again) l where l.foe_id = v_other.user_id) then
       return jsonb_build_object('ok', false, 'error', 'no_opponent'); end if;
     v_met := coalesce(v_other.guard, v_other.rating);
-  elsif p_foe->>'house' is not null and (p_foe->>'rating')::int between 0 and 1500 then v_met := (p_foe->>'rating')::int;
+  elsif p_foe->>'house' is not null and (p_foe->>'rating')::int between 0 and 1300 then v_met := (p_foe->>'rating')::int;
   else return jsonb_build_object('ok', false, 'error', 'no_opponent'); end if;
   insert into public.arena_ranks (season, user_id, rating, day, heroes, after) values (v_season, p_user, public.hr_arena_start_rating(p_user), v_today, p_party->'heroes', p_party->>'after')
     on conflict (season, user_id) do nothing;
@@ -95,7 +95,7 @@ begin
   -- ARENA TITLES (3693-arena-titles.sql): the rating it left with earns every title up to it, for the four that fought; the highest new one is told
   with given as (
     insert into public.player_titles (user_id, slot, title_id, paid)
-      select p_user, (h->>'slot')::int, t.title_id, 0 from public.hr_arena_titles t, jsonb_array_elements(p_party->'heroes') h where v_score = 1 and t.rating <= v_now
+      select p_user, (h->>'slot')::int, t.title_id, 0 from public.hr_arena_titles t, jsonb_array_elements(p_party->'heroes') h where v_score = 1 and t.rating <= v_now and public.hr_arena_shown(p_user)
       on conflict do nothing returning title_id)
   select w.words into v_title from given g join public.hr_arena_titles t using (title_id) join public.hr_titles w using (title_id) order by t.rating desc limit 1;
   return jsonb_build_object('ok', true, 'was', v_mine.rating, 'now', v_now, 'foe', v_met) || case when v_title is null then '{}'::jsonb else jsonb_build_object('title', v_title) end;
@@ -154,9 +154,9 @@ begin
     if v->'ok' <> 'true' or v->'ranked' ? 'title' or exists (select 1 from public.player_titles p where p.user_id = v_u) then raise exception '3693 (b): a first win says %', left(v::text, 300); end if;
     -- (c) a loss that leaves it above gives nothing; the win does, to the four, once
     update public.arena_ranks x set rating = 1250 where x.user_id = v_u;
-    v := public.hr_arena_put(v_u, c_party, '{"mode":"ranked","seed":"b","winner":1,"ranked":{"house":"weighhouse","rating":1500}}');
+    v := public.hr_arena_put(v_u, c_party, '{"mode":"ranked","seed":"b","winner":1,"ranked":{"house":"weighhouse","rating":1300}}');
     if v->'ok' <> 'true' or exists (select 1 from public.player_titles p where p.user_id = v_u) then raise exception '3693 (c): a loss gave a title: %', left(v::text, 300); end if;
-    v := public.hr_arena_put(v_u, c_party, '{"mode":"ranked","seed":"c","winner":0,"ranked":{"house":"weighhouse","rating":1500}}');
+    v := public.hr_arena_put(v_u, c_party, '{"mode":"ranked","seed":"c","winner":0,"ranked":{"house":"weighhouse","rating":1300}}');
     select count(*) into v_n from public.player_titles p where p.user_id = v_u;
     if v#>>'{ranked,title}' is distinct from 'the Crowd''s Choice' or v_n <> 8 then raise exception '3693 (c): the win says % and gave % rows', left(v::text, 300), v_n; end if;
     v := public.hr_arena_put(v_u, c_party, '{"mode":"ranked","seed":"d","winner":0,"ranked":{"house":"weighhouse","rating":1000}}');
@@ -164,8 +164,8 @@ begin
     -- (d) the read
     v := public.hr_arena_ranked();
     if (select string_agg((x->>'rating') || (x->>'held'), ' ' order by (x->>'rating')::int) from jsonb_array_elements(v->'titles') x) is distinct from '1100true 1250true 1400false' then raise exception '3693 (d): the read says %', left((v->'titles')::text, 300); end if;
-    -- (e) no house party above 1500
-    if public.hr_arena_put(v_u, c_party, '{"mode":"ranked","seed":"e","winner":0,"ranked":{"house":"weighhouse","rating":1501}}')->>'error' is distinct from 'no_opponent' then raise exception '3693 (e): a house party of 1501'; end if;
+    -- (e) no house party above 1300
+    if public.hr_arena_put(v_u, c_party, '{"mode":"ranked","seed":"e","winner":0,"ranked":{"house":"weighhouse","rating":1301}}')->>'error' is distinct from 'no_opponent' then raise exception '3693 (e): a house party of 1301'; end if;
     raise exception 'ARENA-TITLES-PROBE-ROLLBACK';
   exception when raise_exception then
     if sqlerrm <> 'ARENA-TITLES-PROBE-ROLLBACK' then raise; end if;

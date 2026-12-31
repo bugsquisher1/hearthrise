@@ -29,6 +29,8 @@ const SIDE = 1.9, OVER = 4, UNDER = 0.75, SLACK = 0.6;
 const TILE = 32, STEP = 0.5;
 /* on a phone: the tiles kept over the sand for a hero's head and numbers, and the share of the way the picture slides a frame */
 const HEAD = 1.5, EASE = 0.06;
+/* the closer picture: the tiles kept round the heroes, and the frames they must fit it (or not) before it is cut to */
+const ROOM = 1.6, HOLD = 40;
 
 /** "1:12" of a fight's length */
 export const lengthWords = (ms) => { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -41,17 +43,35 @@ export function outcomeOf(m, n) {
 /** The picture of a weapon type: what the hero holds, the shield for the one that carries it. */
 export const weaponIcon = (glyphs, w) => itemIconHtml(glyphs, w === 'shield' ? ARENA_KITS.shield.equipment.shield : ARENA_KITS[w].equipment.weapon);
 
-/* THE PICTURE: the whole pit in the middle, at the largest step it fits in. On a phone, and in a window too low for the pit at full size (at half its names cover
+/* THE PICTURE: the whole pit in the middle, at the largest step it fits in, until the heroes stand close enough for a closer one. On a phone, and in a window too low for the pit at full size (at half its names cover
    the heroes, fourth party audit 73), it is the sand at full size, as much of it as the screen holds, sliding after the heroes still standing. */
 const small = () => window.matchMedia(MOBILE_QUERY).matches;
 export function arenaCamera(mode) {
   const [x0, y0, x1, y1] = ARENA_FIELDS[ARENA_MODES[mode].field].room, x = (x0 + x1) / 2;
-  let at = null, across = null;
+  let at = null, across = null, near = null, held = 0;
+  /* THE CLOSER PICTURE: once every hero still up fits it, the next whole step in, sliding after them; back out where they part. A cut each way, never a
+     zoom between steps, and only after they have stood so for HOLD frames. */
+  const closer = (up, wide, tw, th) => {
+    const zoom = Math.floor(wide.zoom) + 1, hw = tw / zoom / 2, hh = th / zoom / 2, xs = up.map((u) => u.x), ys = up.map((u) => u.y), mid = (l) => (Math.min(...l) + Math.max(...l)) / 2, far = (l) => (Math.max(...l) - Math.min(...l)) / 2;
+    const fits = up.length > 1 ? far(xs) + ROOM <= hw && far(ys) + ROOM <= hh : near !== null;
+    held = fits === (near !== null) ? 0 : held + 1;
+    const inside = (v, low, high) => (low > high ? (low + high) / 2 : Math.min(high, Math.max(low, v)));   // no more of the dark round the pit than there must be
+    const go = up.length ? { x: inside(mid(xs), x0 - 0.8 + hw, x1 + 1.8 - hw), y: inside(mid(ys) - HEAD / 2, y0 - OVER + hh, y1 + 1.2 - hh) } : near;
+    if (held > HOLD) { near = near ? null : go; held = 0; }
+    if (!near) return wide;
+    near = { zoom, x: near.x + (go.x - near.x) * EASE, y: near.y + (go.y - near.y) * EASE };
+    return near;
+  };
   return (stage, cast) => {
     const w = stage.clientWidth, h = stage.clientHeight;
     const z = Math.min(w / ((x1 - x0 + 1 + 2 * SIDE - SLACK) * TILE), h / ((y1 - y0 + 1 + OVER + UNDER - SLACK) * TILE));
-    if (z >= 1 && !small()) return { zoom: Math.floor(z / STEP) * STEP, x, y: (y0 - OVER + y1 + UNDER) / 2 };
-    const up = cast ? cast.units.filter((u) => u.plate && !u.under) : [], half = h / TILE / 2, low = y0 - HEAD + half, high = y1 + 1 - half;
+    const up = cast ? cast.units.filter((u) => u.plate && !u.under) : [];
+    if (z >= 1 && !small()) {
+      const zoom = Math.floor(z / STEP) * STEP, wide = { zoom, x, y: (y0 - OVER + y1 + UNDER) / 2 };
+      if (!cast) return near || wide;
+      return closer(up, wide, w / TILE, h / TILE);
+    }
+    const half = h / TILE / 2, low = y0 - HEAD + half, high = y1 + 1 - half;
     const want = low > high ? (y0 + y1) / 2 : Math.min(high, Math.max(low, up.length ? up.reduce((n, u) => n + u.y, 0) / up.length : (y0 + y1) / 2));
     /* (a yard wider than the screen slides across too) */
     const side = w / TILE / 2, left = x0 - 1 + side, right = x1 + 2 - side, goal = left > right ? x : Math.min(right, Math.max(left, up.length ? up.reduce((n, u) => n + u.x, 0) / up.length : x));

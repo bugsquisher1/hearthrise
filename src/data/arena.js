@@ -44,6 +44,8 @@ const row = (when, begins) => Object.freeze({ when, ...(begins ? { begins: Objec
 export const ARENA_ULTIMATES = Object.freeze({
   battering_ram: row(hits(1)), give_it_back: row(near(1)), one_for_each: row(near(1)), topple: row(near(1)), all_together: row(near(1)), dead_center: row(near(1)), turned_to_a_toad: row(near(1)), thrown_back: row(near(1)),
   every_blade: row(near(1)), twice_the_size: row(near(1)), dont_let_go: row(near(1)), dead_weight: row(near(1)), let_fly: row(near(1)),
+  /* it drinks the blood an enemy is losing: one enemy with two Bleeds on it is enough */
+  bleed_them_dry: row(Object.freeze([...hits(1), Object.freeze({ metric: 'target_stacks', op: 'gte', value: 2, subject: 'bleed' })])),
   /* one enemy down fills the supper; what a healer has saved is half its most */
   harvest_supper: row(near(1), { '~full': 4 }), nothing_wasted: row(near(1), { '~saved': 1500 }),
 });
@@ -122,9 +124,9 @@ export const ARENA_KITS = Object.freeze({
     each has its own, and each mode its own row (where the fallen come back a Bow never stops shooting; where flags are carried a melee hero meets every carrier).
     Set by tools/arena/table.mjs --trees with each mode: every tree wins about half its fights. The page shows it beside the weapon. */
 const DEALT = Object.freeze({
-  duel: Object.freeze({ gatehouse: 895, vanguard: 2114, shieldwall: 529, pinwheel: 1289, true_flight: 1063, near_at_hand: 971, siege: 1111, landslide: 957, anvil: 1451, bloodletting: 1442, thresher: 1382, old_scars: 1329, long_shot: 776, arrow_storm: 946, pathfinder: 793, breach: 904, firing_line: 803, long_watch: 844, long_throw: 1030, pinned_down: 859, rear_guard: 1575, harvest: 1093, short_chain: 995, full_barn: 1258, hearthkeeper: 470, reckoning: 488, withering: 545, wildfire: 785, deep_frost: 707, still_water: 843, spreading_ink: 784, broken_seals: 952, red_ledger: 730 }),
-  deathmatch: Object.freeze({ gatehouse: 895, vanguard: 2114, shieldwall: 529, pinwheel: 1484, true_flight: 1224, near_at_hand: 1118, siege: 1225, landslide: 1056, anvil: 1600, bloodletting: 1413, thresher: 1355, old_scars: 1303, long_shot: 840, arrow_storm: 1024, pathfinder: 858, breach: 904, firing_line: 803, long_watch: 844, long_throw: 1014, pinned_down: 846, rear_guard: 1551, harvest: 999, short_chain: 909, full_barn: 1150, hearthkeeper: 470, reckoning: 488, withering: 545, wildfire: 717, deep_frost: 646, still_water: 771, spreading_ink: 769, broken_seals: 934, red_ledger: 717 }),
-  flag: Object.freeze({ gatehouse: 895, vanguard: 2114, shieldwall: 529, pinwheel: 1271, true_flight: 1049, near_at_hand: 958, siege: 1149, landslide: 990, anvil: 1501, bloodletting: 1146, thresher: 1099, old_scars: 1057, long_shot: 981, arrow_storm: 1195, pathfinder: 1002, breach: 974, firing_line: 865, long_watch: 909, long_throw: 1033, pinned_down: 861, rear_guard: 1579, harvest: 955, short_chain: 869, full_barn: 1099, hearthkeeper: 470, reckoning: 488, withering: 545, wildfire: 799, deep_frost: 719, still_water: 858, spreading_ink: 825, broken_seals: 1002, red_ledger: 769 }),
+  duel: Object.freeze({ gatehouse: 910, vanguard: 2122, shieldwall: 521, pinwheel: 1242, true_flight: 1053, near_at_hand: 944, siege: 1096, landslide: 923, anvil: 1392, bloodletting: 1400, thresher: 1387, old_scars: 1313, long_shot: 781, arrow_storm: 940, pathfinder: 797, breach: 934, firing_line: 811, long_watch: 843, long_throw: 1041, pinned_down: 861, rear_guard: 1586, harvest: 1044, short_chain: 997, full_barn: 1245, hearthkeeper: 472, reckoning: 484, withering: 547, wildfire: 815, deep_frost: 716, still_water: 873, spreading_ink: 794, broken_seals: 934, red_ledger: 750 }),
+  deathmatch: Object.freeze({ gatehouse: 914, vanguard: 2031, shieldwall: 542, pinwheel: 1297, true_flight: 1272, near_at_hand: 1041, siege: 1325, landslide: 1013, anvil: 1360, bloodletting: 1312, thresher: 1343, old_scars: 1209, long_shot: 829, arrow_storm: 962, pathfinder: 884, breach: 944, firing_line: 869, long_watch: 820, long_throw: 1005, pinned_down: 881, rear_guard: 1595, harvest: 1055, short_chain: 922, full_barn: 1144, hearthkeeper: 467, reckoning: 510, withering: 524, wildfire: 780, deep_frost: 687, still_water: 831, spreading_ink: 728, broken_seals: 993, red_ledger: 698 }),
+  flag: Object.freeze({ gatehouse: 734, vanguard: 2300, shieldwall: 523, pinwheel: 879, true_flight: 688, near_at_hand: 761, siege: 748, landslide: 696, anvil: 1020, bloodletting: 986, thresher: 974, old_scars: 879, long_shot: 923, arrow_storm: 1355, pathfinder: 1050, breach: 1189, firing_line: 1078, long_watch: 1184, long_throw: 1280, pinned_down: 1074, rear_guard: 1920, harvest: 970, short_chain: 863, full_barn: 1024, hearthkeeper: 469, reckoning: 508, withering: 528, wildfire: 1027, deep_frost: 942, still_water: 1082, spreading_ink: 939, broken_seals: 1137, red_ledger: 894 }),
 });
 /** THREE OR FOUR OF ONE WEAPON deal less, permille by how many the party brings: four Bows won nine deathmatches in ten. */
 const ALIKE = Object.freeze([1000, 1000, 1000, 950, 850]);
@@ -147,15 +149,19 @@ const title = (id, rating, words) => Object.freeze({ id, rating, words });
 /** THE TITLES a won ranked fight gives at a rating, for good, to the four that fought. The server's own rows give them (3693-arena-titles.sql); the page is told them. */
 export const ARENA_TITLES = Object.freeze([title('arena_sand', 1100, 'the Sand-Scarred'), title('arena_crowd', 1250, 'the Crowd\'s Choice'), title('arena_last', 1400, 'the Unburied')]);
 
-const foe = (id, rating, list, after = 'nearest') => Object.freeze({ id, rating, after, heroes: Object.freeze(list.map(([weapon, name, target = 'leader']) => Object.freeze({ weapon, name, target }))) });
+const foe = (id, rating, list, after = 'nearest') => Object.freeze({ id, rating, after, heroes: Object.freeze(list.map(([weapon, road, name, target = 'leader']) => Object.freeze({ weapon, road, name, target }))) });
 /** THE HOUSE PARTIES: opponents that are always there, whoever else has saved a party. Their names are the page's (arena.house_<id>), their heroes' are here. `rating` is what beating one
-    is worth on the ladder: it never moves. */
+    is worth on the ladder: it never moves. It follows how often the party wins (tools/arena/table.mjs --house), so none is worth more than it is hard. */
 export const ARENA_HOUSE = Object.freeze([
   /* no healer: the one to beat first */
-  foe('tollkeepers', 800, [['shield', 'Stannard'], ['club', 'Merrick'], ['crossbow', 'Isolt', 'weakest'], ['destruction', 'Quill']], 'weakest'),
-  foe('weighhouse', 950, [['shield', 'Osk'], [SWORD_ALONE.archived ? SPIRIT_BLADES.key : 'sword', 'Pell'], ['crossbow', 'Dorrit'], ['restoration', 'Wynn']]),
-  foe('fletchers', 1000, [['shield', 'Garrow'], ['ranged', 'Linnet', 'healer'], ['ranged', 'Tamsel', 'healer'], ['restoration', 'Hob']]),
-  foe('ferrymen', 1050, [['javelin', 'Marl'], ['club', 'Bracken'], ['javelin', 'Reed'], ['restoration', 'Sedge']], 'weakest'),
-  foe('chandlers', 1150, [['shield', 'Tallow'], ['destruction', 'Wick'], ['grimoire', 'Ashby'], ['restoration', 'Cerys']]),
-  foe('woodcutters', 1100, [['shield', 'Birk'], ['dual_axe', 'Hollin', 'weakest'], ['scythe', 'Corrow'], ['restoration', 'Fenn']]),
+  foe('tollkeepers', 850, [['shield', 'gatehouse', 'Stannard'], ['club', 'siege', 'Merrick'], ['crossbow', 'breach', 'Isolt', 'weakest'], ['destruction', 'wildfire', 'Quill']], 'weakest'),
+  foe('woodcutters', 900, [['shield', 'vanguard', 'Birk'], ['dual_axe', 'thresher', 'Hollin', 'weakest'], ['scythe', 'harvest', 'Corrow'], ['restoration', 'hearthkeeper', 'Fenn']]),
+  foe('weighhouse', 950, [['shield', 'gatehouse', 'Osk'], ['spirit_blades', 'pinwheel', 'Pell'], ['crossbow', 'long_watch', 'Dorrit'], ['restoration', 'hearthkeeper', 'Wynn']]),
+  foe('ferrymen', 975, [['javelin', 'long_throw', 'Marl'], ['club', 'landslide', 'Bracken'], ['javelin', 'rear_guard', 'Reed'], ['restoration', 'reckoning', 'Sedge']], 'weakest'),
+  foe('chandlers', 1000, [['shield', 'gatehouse', 'Tallow'], ['destruction', 'wildfire', 'Wick'], ['grimoire', 'broken_seals', 'Ashby'], ['restoration', 'withering', 'Cerys']]),
+  foe('haymakers', 1050, [['shield', 'shieldwall', 'Runa'], ['scythe', 'full_barn', 'Eskil'], ['destruction', 'deep_frost', 'Sigge'], ['restoration', 'hearthkeeper', 'Inga']]),
+  foe('fletchers', 1075, [['shield', 'shieldwall', 'Garrow'], ['ranged', 'long_shot', 'Linnet', 'healer'], ['ranged', 'arrow_storm', 'Tamsel', 'healer'], ['restoration', 'hearthkeeper', 'Hob']]),
+  /* the two to beat last: each still loses more than half its fights to a party the live game already has */
+  foe('gravediggers', 1200, [['shield', 'shieldwall', 'Mortimer'], ['dual_axe', 'bloodletting', 'Spade'], ['grimoire', 'spreading_ink', 'Lettice'], ['restoration', 'withering', 'Yew']]),
+  foe('bellringers', 1250, [['shield', 'vanguard', 'Toller'], ['club', 'landslide', 'Clapp'], ['crossbow', 'firing_line', 'Maud'], ['restoration', 'reckoning', 'Prior']]),
 ]);

@@ -171,7 +171,8 @@ const cases = {
       if (!used.length) return r.id + ' never used ' + big(r.id) + ' in 40 fights';
       if (used.some((u) => u.id !== big(r.id))) return r.id + ' used ' + used.map((u) => u.id);
       if (used[0].ms < D.ARENA_FIGHT.ultimateMs) return big(r.id) + ' was used at ' + used[0].ms + ' ms';
-      if (used.length > 1) return big(r.id) + ' was used ' + used.length + ' times';
+      /* a long duel may see it again, never before its cooldown (a Talent shortens some) */
+      if (used.some((x, i) => i && x.ms - used[i - 1].ms < 0.7 * A.ABILITIES[big(r.id)].cdMs)) return big(r.id) + ' was used at ' + used.map((x) => x.ms) + ' ms';
     }
     if (JSON.stringify(F.arenaRoads({ weapon: 'club', road: 'pathfinder' })) !== JSON.stringify(F.arenaRoads({ weapon: 'club' }))) return 'a hammer walks a Bow’s tree';
     const most = D.ARENA_FIGHT.heldMs, u = { statuses: [{ s: 'toad', left: 14000 }, { s: 'chill', left: 14000 }] };

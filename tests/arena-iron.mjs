@@ -14,6 +14,7 @@
 //   AI-SIZE    a fight is drawn at full size or more in every window a computer has, the pit whole where it fits, the sand's near edge on screen where not
 //   AI-WEAPON  a hero starts on the weapon in its hands, whatever its role
 //   AI-RUNNER  with nobody set to take the flag, the window names the hero that does and shows its job
+//   AI-CLOSE   heroes standing together are shown a whole step closer, every one of them in the picture, and the whole pit again when they part
 //   AI-FITS    at 1366x641 nothing of the party's side is under the edge, in a duel and with the flags' extra row, and Fight covers none of it
 //   AI-MET     a ranked fight somebody brought to this account's party says so, with the result and the opponent from this side, here and in its results
 //   AI-AGAIN   the window opened again, and its Ranked Duel and Recent Fights tabs pressed, read the server again and show its newest numbers; the pick stays
@@ -39,6 +40,11 @@ async function pure(root = ROOT) {
     if (at.y - half > y0 + 1.5 && at.y + half < y1 - 0.5) fails.push('AI-SIZE ' + mode + ' in ' + w + 'x' + h + ' shows neither edge of the sand');
     if (Math.abs(at.x - (x0 + x1) / 2) > 0.01) fails.push('AI-SIZE ' + mode + ' stands off the middle');
   }
+  /* heroes in a knot get a closer picture with all of them in it, and the whole pit again once they part */
+  const cam = arenaCamera('duel'), stage = { clientWidth: 1300, clientHeight: 730 }, cast = (...spots) => ({ units: spots.map(([x, y]) => ({ plate: {}, x, y })) }), knot = [[17, 12], [22, 14], [20, 17]];
+  const run = (c, n) => { let at; for (let i = 0; i < n; i++) at = cam(stage, c); return at; }, wide = run(cast([12, 9], [28, 17]), 90), close = run(cast(...knot), 200), hw = 1300 / 32 / close.zoom / 2, hh = 730 / 32 / close.zoom / 2;
+  if (!(close.zoom > wide.zoom) || !Number.isInteger(close.zoom) || knot.some(([x, y]) => Math.abs(x - close.x) > hw - 1 || Math.abs(y - close.y) > hh - 1)) fails.push('AI-CLOSE a knot of heroes is drawn at ' + JSON.stringify(close) + ', the whole pit at ' + wide.zoom);
+  if (run(cast([12, 9], [28, 17]), 90).zoom !== wide.zoom) fails.push('AI-CLOSE heroes that part are drawn at ' + run(cast([12, 9], [28, 17]), 1).zoom);
   return fails;
 }
 
@@ -111,14 +117,16 @@ async function checks(overrides, shots, opts = {}) {
 
 const WIN = 'src/shell/windows/arena.js', CSS = 'src/styles/arena.css';
 const MUTANTS = [
-  ['AI-SIZE a low window draws the pit at half', 'src/shell/arena-watch.js', 'if (z >= 1 && !small()) return { zoom: Math.floor(z / STEP) * STEP', 'if (!small()) return { zoom: Math.max(STEP, Math.floor(z / STEP) * STEP)'],
+  ['AI-SIZE a low window draws the pit at half', 'src/shell/arena-watch.js', 'if (z >= 1 && !small()) {\n      const zoom = Math.floor(z / STEP) * STEP', 'if (!small()) {\n      const zoom = Math.max(STEP, Math.floor(z / STEP) * STEP)'],
   ['AI-WEAPON every hero starts on Spirit Blades', WIN, "return w && ARENA_WEAPONS.includes(w) ? w : 'spirit_blades';", "return 'spirit_blades';"],
-  ['AI-FITS the target is under the edge', CSS, '  :root[data-ui="iron"] .ar-mine { margin-bottom: -44px; }', '  :root[data-ui="iron"] .ar-mine { margin-bottom: 0; }'],
+  ['AI-FITS the target is under the edge', CSS, '@media (max-height: 749px) {', '@media (max-height: 1px) {'],
+  ['AI-CLOSE the picture never comes closer', 'src/shell/arena-watch.js', 'if (held > HOLD) { near =', 'if (held > Infinity) { near ='],
+  ['AI-CLOSE it stays close as they part', 'src/shell/arena-watch.js', 'near = near ? null : go;', 'near = go;'],
   ['AI-MET a challenge reads as the challenger’s', WIN, 'outcomeOf(m, m.side), others = m.parties.filter((_, n) => n !== m.side)', 'outcomeOf(m, 0), others = m.parties.slice(1)'],
   ['AI-RUNNER a hero reads its own job, not what it does', WIN, "'arena.job_' + arenaJobs(mine)[i]", "'arena.job_' + h.job"],
   ['AI-AGAIN the window keeps its first numbers', WIN, 'p.root = root; p.asked = false; p.rankAsked = false;', 'p.root = root;'],
   ['AI-AGAIN the tab keeps its first numbers', WIN, 'else if (ARENA_MODES[id].ranked) p.rankAsked = false;', ''],
   ['AI-AGAIN Recent Fights keeps its first list', WIN, "if (id === 'fights') p.asked = false;", "if (id === 'fights' && !p.data) p.asked = false;"],
 ];
-const G = { guard: 'tests/arena-iron.mjs', green: 'the Arena fits a low screen, starts on the weapons worn and reads its numbers again', pure: () => pure(), checks, mutants: MUTANTS, companion: {}, judges: { 'AI-SIZE': planted } };
+const G = { guard: 'tests/arena-iron.mjs', green: 'the Arena fits a low screen, starts on the weapons worn and reads its numbers again', pure: () => pure(), checks, mutants: MUTANTS, companion: {}, judges: { 'AI-SIZE': planted, 'AI-CLOSE': planted } };
 process.exit(process.argv.includes('--mutate') ? await mutate(G) : await plain(G));

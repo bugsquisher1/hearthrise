@@ -1,0 +1,31 @@
+{
+ "tail": "Full body game hero sprite standing still, facing straight toward the viewer, feet at the bottom of the picture. A grim veteran for a dark fantasy medieval game, serious, weathered, never cute and never a toy. High three quarter view from above, light from the upper left, crisp hard pixels, one dark outline, clear flat shades with hard edges, high contrast, a strong clear shape at tiny size. Plain empty background, no glow, no ground, no ground shadow, no text.",
+ "jobs": {
+  "knight_e": {
+   "description": "A battle worn knight in heavy steel plate armor, broad shoulders with layered dented pauldrons, a closed steel great helm with a narrow dark eye slit and a short swept crest of deep red horsehair, chain mail at the neck and hips, a short torn blue cloth over the plate at the waist, thick leather belt, armored boots. In one hand a straight steel longsword held low with the point down, on the other arm a large kite shield painted deep blue with a gold rim and one gold flame in the middle.",
+   "w": 52,
+   "h": 52,
+   "seed": 4101,
+   "est": 6,
+   "style": {
+    "file": "styles/santa_sword.png",
+    "w": 48,
+    "h": 48,
+    "use": "Match only the pixel art style: the body size in pixels, the amount of detail, the clean dark single outline, hard flat shades and the camera angle. Do not copy the character, its clothes or its weapons."
+   }
+  },
+  "knight_f": {
+   "description": "A battle worn knight in heavy steel plate armor, broad shoulders with layered dented pauldrons, a closed steel great helm with a narrow dark eye slit and a short swept crest of deep red horsehair, chain mail at the neck and hips, a short torn blue cloth over the plate at the waist, thick leather belt, armored boots. In one hand a straight steel longsword held low with the point down, on the other arm a large kite shield painted deep blue with a gold rim and one gold flame in the middle.",
+   "w": 52,
+   "h": 52,
+   "seed": 4105,
+   "est": 6,
+   "style": {
+    "file": "round/knight_a.png",
+    "w": 64,
+    "h": 64,
+    "use": "The same knight in the same pixel art style: the same steel, crest, shield with its gold flame, blue cloth and sword, the same dark single outline and flat hard shades. Draw that knight again smaller, with a slightly bigger head and shorter legs, so the whole figure fits this picture."
+   }
+  }
+ }
+}

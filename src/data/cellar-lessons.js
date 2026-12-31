@@ -1,5 +1,5 @@
 // ============================================================
-// src/data/cellar-lessons.js — THE ABILITIES A NEW HERO'S ACTION BAR IS TAUGHT, a weapon at a time (hunt-tutorial.js crowd_ability, king_ahead).
+// src/data/cellar-lessons.js — THE ABILITIES A NEW HERO'S ACTION BAR IS TAUGHT, a weapon at a time.
 //   crowd      the weapon's crowd ability on the bar (3 monsters or more), taught in town
 //   interrupt  the weapon's interrupt on the bar, waiting for a wind-up, taught before the Rat King
 // WEAPON_LESSONS names each discipline's three abilities: `start` is on a new hero's bar, `crowd` and `stop` are the ones it adds.
@@ -24,13 +24,3 @@ export const WEAPON_LESSONS = Object.freeze({
   restoration: row('greater_mend', 'green_sickness', 'green_sickness'),
 });
 
-const isOn = (s) => !!s && s.enabled !== false && !!s.action;
-const CROWD = new Set(Object.values(WEAPON_LESSONS).map((r) => r.crowd)), STOP = new Set(Object.values(WEAPON_LESSONS).map((r) => r.stop));
-/* `slots` the bar's rules in either shape: the engine's rows' slots or the server's stored ones */
-const MET = Object.freeze({
-  crowd: (slots) => slots.some((s) => isOn(s) && s.action.type === 'ability' && CROWD.has(s.action.id)),
-  interrupt: (slots) => slots.some((s) => isOn(s) && s.action.type === 'ability' && STOP.has(s.action.id)
-    && (s.conditions || []).some((c) => c.metric === 'target_winding_up')),
-});
-/** Does the bar `slots` answer `lesson`? */
-export const lessonMet = (lesson, slots) => (MET[lesson] ? MET[lesson](slots || []) : true);

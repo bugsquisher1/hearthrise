@@ -1607,9 +1607,6 @@ async function runTests(mods) {
     eq(AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000)), 's-1'), STAMINA_NEXT, 'the stamina end');
     eq(AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000), 'died'), 's-1'),
       PT.t('away.next_died'), 'a death names the safer Risk (QA pass 6)');
-    /* QA pass 6: the summary's coach press read "Next: Defeated", a word and no step; the death card's title is the step */
-    const card = /step\('first_death', '([^']*)'/.exec(readFileSync(new URL('../src/data/hunt-tutorial.js', import.meta.url), 'utf8'));
-    ok(!!card && card[1] !== 'Defeated' && /Bless/.test(card[1]), 'the death card names its step: ' + (card && card[1]));
     ok(PT.t('away.next_gather').includes(PT.t('away.when_ends')), 'the tip names the hunt page\'s own control: ' + PT.t('away.next_gather'));
   });
   /* R3p (post-140 audit C1): a party end the party's rule chose (1093-party-rule.sql: the leader's "Out of stamina or supplies") fell to the

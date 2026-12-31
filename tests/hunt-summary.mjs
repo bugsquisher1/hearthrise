@@ -1462,8 +1462,8 @@ async function runTests(M) {
     eq([alone.verb, alone.town, plain.verb, !!plain.town], ['Go', true, 'Show', false], 'Go on alone walks through town, Next ground is a Show');
     const tut = await import(pathToFileURL(join(M.ROOT, 'src/data/hunt-tutorial.js')).href);
     const cardOf = (id) => tut.HUNT_TUTORIAL.find((r) => r.id === id);
-    eq(['tamsins_task', 'sell_loot', 'into_the_thicket'].map((id) => TN.aloneWay(cardOf(id))).concat(TN.aloneWay(null)), ['town', 'town', 'hunts', 'hunts'],
-      'a town card (Tamsin\'s wolves, Sell junk) keeps the hero in town; the Thicket\'s Enter, or no card, opens Hunts');
+    eq(['sewer_task', 'bless', 'into_the_thicket'].map((id) => TN.aloneWay(cardOf(id))).concat(TN.aloneWay(null)), ['town', 'town', 'hunts', 'hunts'],
+      'a town card (the Rat King task, Bless) keeps the hero in town; the Thicket\'s Enter, or no card, opens Hunts');
     /* audit 2026-11-29 R-12: a one-hero account hunting in a full party of four still has the server's recruit offer, and its card said
        "Recruit your party" and "Go on alone to The Sewer". A hero in a party of two or more is offered neither */
     const inCrew = TN.townSteps({ plan: null, bag: [], rules: null, bids: null, blessings: null, purse: 0, did: new Map(), buy: null, free: false, outgrown: true,

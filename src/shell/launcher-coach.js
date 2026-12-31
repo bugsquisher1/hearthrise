@@ -10,10 +10,10 @@ import { escapeHtml as esc } from '../utils/dom.js';
 import { drawnHud, ironHud, phoneStand } from './widgets/iron-door.js';
 import { phoneLook } from '../render/phone-look.js';
 import { pointerCardOf, goalHideOf } from '../session/tutorial-sections.js';
-import { HUNT_TUTORIAL, coachIcon, coachWindow, nextActionOf } from '../data/hunt-tutorial.js';
+import { HUNT_TUTORIAL, coachIcon, nextActionOf } from '../data/hunt-tutorial.js';
 import { tallyOf } from '../session/tally-sections.js';
-import { bagOf, rulesOf, shopOf, equipmentOf, nameOf } from '../session/item-sections.js';
-import { gmOf, levelOf } from '../session/character-sections.js';
+import { bagOf, equipmentOf } from '../session/item-sections.js';
+import { gmOf } from '../session/character-sections.js';
 import { huntOf, serverNowOf } from '../session/hunt-sections.js';
 import { COACH_HID_MAX } from '../session/residue.js';
 import { coachOf, taughtElsewhere } from '../session/account-coach.js';
@@ -22,17 +22,12 @@ import { switchOn, setSwitch } from '../session/player-switch.js';
 import { uiIron } from '../render/ui-skin.js';
 import { t } from '../render/player-text.js';
 import { keepLastWords } from '../render/format.js';
-import { lootSale, upgradeNeeds } from './bag-model.js';
-import { homeOf, chestsOf } from '../session/home-sections.js';
 import { upgradeOf } from './widgets/upgrade-line.js';
 import { revealInWindow, underFloor } from './widgets/bits.js';
 import { draftOf, serverBar } from './bar-draft.js';
 import { trackOnce } from '../net/observability.js';
 import { SHELL_WINDOWS } from '../data/shell-windows.js';
 import { advisedHunt } from './hunt-list.js';
-import { seatedWithFriend } from '../session/party-sections.js';
-import { companyPlanOf } from '../session/company-sections.js';
-import { PARTY } from '../data/party.js';
 import { offerCardHtml, actTimeOffer, offerShown } from './time-offer-card.js';
 import { keylessOn, coachWords } from './key-words.js';
 import { pathShows } from '../session/path-sections.js';
@@ -108,7 +103,6 @@ export function coachReadOf(cs) {
 }
 /* what the account's coach holds, so a fact read on one hero is read again when another hero is taught or reads a card */
 const coachKey = (cs) => { const c = coachOf(cs); return c ? c.v + ':' + c.read.size + ':' + c.taught.size : ''; };
-const huntOpenOf = (c) => { const h = huntOf(c); return !!h && !h.ended; };
 /** The shell's facts for `cs` (pointerCardOf's second argument). `account`: the AccountSession, or null. */
 export function coachFactsOf(cs, account) {
   if (!cs) return {};
@@ -117,19 +111,8 @@ export function coachFactsOf(cs, account) {
   if (memo && cs.record && memo.record === cs.record && memo.account === account && memo.coach === coachKey(cs) && memo.open.length === open.length
     && memo.open.every((x, i) => x.cs === open[i] && x.record === open[i].record)) return memo.sh;
   const rows = account && typeof account.lastRoster === 'function' ? account.lastRoster() : null;
-  let roster = null;
-  if (rows || open.length) {
-    const by = new Map();
-    for (const r of rows || []) if (r.exists) by.set(r.slot, { slot: r.slot, level: r.level, name: r.name, open: false, hunting: null });
-    for (const c of open) {
-      const lv = levelOf(c);
-      by.set(c.slot, { slot: c.slot, level: lv ? lv.level : (by.get(c.slot) || {}).level ?? null, name: nameOf(c) || (by.get(c.slot) || {}).name || null,
-        /* `joins`: the own hero it is planned to join once both are free (the server's `company` section), a seat already promised */
-        open: true, hunting: huntOpenOf(c), huntId: huntOpenOf(c) ? (huntOf(c) || {}).huntId || null : null, joins: ((companyPlanOf(c) || {}).joins || {}).slot ?? null, withFriend: seatedWithFriend(c) });
-    }
-    roster = Array.from(by.values()).sort((a, b) => a.slot - b.slot);
-  }
-  const bag = bagOf(cs), shop = shopOf(cs), eq = equipmentOf(cs);
+  const roster = rows || open.length ? [...new Set([...(rows || []).filter((r) => r.exists).map((r) => r.slot), ...open.map((c) => c.slot)])].map((slot) => ({ slot })) : null;
+  const bag = bagOf(cs), eq = equipmentOf(cs);
   const sh = {
     read: coachReadOf(cs),
     /* the cards hidden with Got it are passed by in the chain, so the next card shows (hunt-tutorial.js currentCard) */
@@ -137,15 +120,10 @@ export function coachFactsOf(cs, account) {
     /* the cards another hero of this account was taught: passed by too (an account lesson is taught once, chapter 08 section 2.6) */
     taught: taughtElsewhere(cs, HUNT_TUTORIAL),
     roster,
-    slotsOwned: rows && !rows.some((r) => r.unknown) ? rows.length : null,   // a slot the server did not answer for may hold a hero
-    playLimit: account && typeof account.statedLimit === 'function' ? account.statedLimit() : null,
-    sellable: bag && shop ? lootSale(bag, rulesOf(cs), shop, upgradeNeeds(homeOf(cs), chestsOf(cs))).lines.length : null,
     upgrades: bag && eq ? upgradeOf(cs).picks.map((p) => p.id) : null,
     outfit: outfitFact(cs, open, () => FACTS.delete(cs)),
-    back: (cs.record && cs.record.residue && cs.record.residue.coach && cs.record.residue.coach.back) || null,
     lesson: tripLesson(cs, open),   // one lesson a trip to town (coach-trips.js)
     advised: advisedHunt(cs),   // the ground the Hunts window recommends this hero or its party, or null
-    grouped: drawnHud()?.barSays,   // ?ui=iron: how a tip names that bar
     /* the windows the Path shows the account (lane/ux-reveal): no card points at a window the top bar does not show yet */
     shown: pathShows(open.length ? (open.includes(cs) ? open : open.concat(cs)) : [cs]),
   };

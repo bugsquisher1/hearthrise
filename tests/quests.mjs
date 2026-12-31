@@ -499,7 +499,7 @@ function run(x) {
   ok('Q-11', at(Q(S, open('sewer')), { tips: false }) === null && !!at(Q(ids, open('fish')), { tips: false, followed: 'fish' }), 'with the tips away the followed quest is silent, or another speaks');
   const out = (claimed) => x.put(hero({ level: 6, quests: Q(claimed, open('sewer')), hunt: { session_id: 'a', hunt_id: 'millrace_sewer', ended: false } }));
   const put = out(['mill_cellar']);
-  ok('Q-11', !!put && put.has('king_ahead') && put.has('sewer_target') && put.has('goal') && !put.has('stamina_low') && !put.has('load_shot_hunt') && out([]) === null, 'a hunt is broken into by lessons, or its warnings are gone');
+  ok('Q-11', !!put && put.has('cook_first') && put.has('talent_point') && put.has('goal') && !put.has('stamina_low') && !put.has('load_shot_hunt') && out([]) === null, 'a hunt is broken into by lessons, or its warnings are gone');
   /* Q-34: an account older than the quests */
   { const older = (...rows) => ({ claimed: [], open: rows, led: false }), side1 = QUESTS.filter((q) => !q.first), did = side1.map((q) => open(q.id, true)), of1 = (level, ...rows) => questsOf(hero({ level, quests: older(...rows) }));
     ok('Q-34', x.sql.includes('then 1 else 9 end') && SERVER_ORDER.slice(0, 8).join() === ids.join() && x.sql.includes('v_q.ord < v_from') && x.sql.includes("'led', v_from = 1"), 'the server gives an older account a First Step');

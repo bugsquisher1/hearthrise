@@ -5,9 +5,8 @@
 // The real modules, no browser and no database. Each arm is a place where a newcomer was lost:
 //   FD-HOME    the Hunt Report after the Cellar leads home (cooking, Talents and the first task stand there), never straight to The Sewer; not with
 //              the tips off, not while it still offers recruits, not once the Sewer was hunted; the report then hides its own way to a ground
-//   FD-ROOMS   every weapon a hero can start with has its two lessons (Tyler 2026-12-26: "one per trip to town"): a second ability, asked for in town once
-//              the first ground is behind the party, and the interrupt, before the Rat King. Each names an ability that weapon has at Level 1, the
-//              interrupt interrupts, the card rings a slot, and it goes once the bar answers
+//   FD-ROOMS   every weapon a hero can start with has a second ability and an interrupt it can use at Level 1, and the interrupt interrupts. Quest `bar` and
+//              the first boss's card name them (tests/quests.mjs Q-47)
 //   FD-STEPS   the tutorial's card goes straight to its own button, in the middle of the screen. The Mill Cellar is the tutorial's: Hunts tags it and never
 //              recommends it (what a thing is before the first press on it: tests/quests.mjs)
 //   FD-REPLAY  past the Mill Cellar's Levels its row reads First Steps again in the quests' own words, first to last, all eight, and ends (Tyler 2026-12-25)
@@ -22,9 +21,9 @@
 //   FD-BOSS    a boss whose death ends the hunt: the browser looks for that end at once, his loot is seen before the report, and no tip stands over it
 //   FD-TASK    Hunts opens on the ground of a task that is held and unfinished, inside its Levels; the player's coach and a death come before it
 //   FD-UNLOCK  the next ground or the Tower, and the next ability, are the nearest ones ahead, and what opened is what the hunt's Levels opened
-//   FD-AWAY    a party's first real hunt says early that it runs on with the game closed, and the Hunt Analyzer says until when: the first hero out of stamina
+//   FD-AWAY    the Hunt Analyzer says until when a hunt runs on with the game closed: the first hero out of stamina
 //              when all come home together, and nothing in the Mill Cellar, on the way home, in the Tower or in town (2026-12-27)
-//   FD-CARDS   Mana, party gear, the Rat King's call, Bold and what a Seal is: each at its own moment and not a moment before
+//   FD-SEAL    what a Seal is, said by the Hunt Report with the first ones and never after
 //
 //   node tests/first-day.mjs            the guard
 //   node tests/first-day.mjs --mutate   each planted defect must turn its own arm red
@@ -81,9 +80,6 @@ export async function rules(base) {
       return [set, [...new Set(ids.map((id) => ITEMS[id]).filter((x) => x.slot === 'weapon').map((x) => disciplineOf(roleKeyOf(x, off))))]];
     }));
     is('FD-ROOMS', 'CONTROL: the ways to start', [starts.size, [...starts.values()].flat()], [10, ['shield', 'dual_axe', 'club', 'destruction', 'ranged', 'crossbow', 'restoration', 'javelin', 'scythe', 'grimoire', 'spirit_blades']]);
-    const slot = (id, conditions = []) => ({ type: 'ability', id, conditions, enabled: true, usable: true, count: null });
-    const food = { type: 'consume', id: 'cooked_shrimp', conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 60 }], enabled: true, usable: true, count: 150 };
-    const wind = { metric: 'target_winding_up', op: 'eq', value: true };
     for (const [set, ds] of starts) for (const d of ds) {
       const row = WEAPON_LESSONS[d], who = set + ' (' + d + ')';
       if (!row) { fails.push('FD-ROOMS ' + who + ' has no lessons'); continue; }
@@ -93,19 +89,6 @@ export async function rules(base) {
         else if ((a.unlock || 1) > 1) fails.push('FD-ROOMS ' + who + ' is asked for ' + a.n + ' at Level 1, locked until ' + a.unlock);
       }
       if (ABILITIES[row.stop] && !(ABILITIES[row.stop].interrupts === true)) fails.push('FD-ROOMS ' + who + ' is told ' + ABILITIES[row.stop].n + ' can interrupt the Gnawler, and it cannot');
-      const n = (id) => ABILITIES[id].n, base0 = { sessionId: 'fd', inParty: true, name: 'Wren', self: 0, discipline: d, skillXp: {}, upgrades: [], read: new Set(), visited: new Set(['mill_cellar', 'millrace_sewer']) };
-      const town = (more) => ({ ...base0, charLevel: 7, levelXp: 9000, huntId: null, slots: [slot(row.start), food, null], ...more });
-      const crowd = only('crowd_ability', town());
-      if (!crowd || !crowd.text.includes(n(row.crowd)) || crowd.barSlot !== 2) fails.push('FD-ROOMS ' + who + ': the second ability\'s card reads ' + JSON.stringify(crowd && [crowd.text, crowd.barSlot]));
-      if (only('crowd_ability', town({ slots: [slot(row.start), food, slot(row.crowd)] }))) fails.push('FD-ROOMS ' + who + ': the second ability\'s card stands over a bar that answers it');
-      if (only('crowd_ability', town({ visited: new Set(['mill_cellar']) })) || only('crowd_ability', town({ huntId: 'millrace_sewer' }))) fails.push('FD-ROOMS ' + who + ': a second ability is asked for before The Sewer, or in a hunt');
-      const full = [slot(row.start), food, slot(row.crowd), ...(row.stop === row.crowd ? [] : [null])];
-      const king = (more) => ({ ...base0, charLevel: 6, levelXp: 6000, huntId: 'millrace_sewer', huntMs: 300000, unitKinds: new Set(['rat_king']), slots: full, tally: { held: 0, paid: 0, weight: true, tasks: {}, paidTasks: [] }, ...more }), stop = only('king_ahead', king());
-      if (!stop || !stop.text.includes(n(row.stop)) || !Number.isInteger(stop.barSlot) || stop.needs !== 'target_winding_up')
-        fails.push('FD-ROOMS ' + who + ': the Rat King\'s card reads ' + JSON.stringify(stop && [stop.text, stop.textIn, stop.barSlot]));
-      if (only('king_ahead', king({ kingCall: { ok: false, need: 10, won: 1 } })) || !only('king_ahead', king({ kingCall: { ok: false, need: 10, won: 0 } }))) fails.push('FD-ROOMS ' + who + ': the Rat King\'s card comes back once he is beaten, or not before');
-      const ready = only('king_ahead', king({ slots: [slot(row.start), food, slot(row.crowd), slot(row.stop, [wind])] }));
-      if (!ready || ready.needs) fails.push('FD-ROOMS ' + who + ': the Rat King\'s card asks for an interrupt that waits for the wind-up already');
     }
   }
 
@@ -273,38 +256,18 @@ export async function rules(base) {
     is('FD-AWAY', 'the party comes home together with its first hero out', until({}, 12 * H, true, [2 * H, 9 * H]), 2);
     is('FD-AWAY', 'the Mill Cellar, a hunt over, one on its way home, a Tower wing, no stamina left', [until({ hunt_id: 'mill_cellar' }, 12 * H, false), until({ ended: true }, 12 * H, false),
       until({ session: { leave_at: new Date(T0 + 5000).toISOString() } }, 12 * H, false), until({ hunt_id: 'unmarked_bone_wing' }, 12 * H, false), until({}, 0, false)], [null, null, null, null, null]);
-    const at = (s, read) => (T.currentCard({ charLevel: 5, levelXp: 5000, huntId: 'millrace_sewer', sessionId: 'fd', inParty: true, self: 0, slots: [], huntMs: s * 1000, visited: new Set(['mill_cellar']), read: new Set(read) }) || {}).id;
-    is('FD-AWAY', 'the second thing the first real hunt says', at(40, ['help_page', 'sewer_party']), 'sewer_away');
   }
 
-  /* FD-CARDS */
+  /* FD-SEAL */
   {
-    const drink = { type: 'consume', id: 'thin_turnip_juice', store: null, conditions: [{ metric: 'self_mana_pct', op: 'lt', value: 30 }], enabled: true, usable: true, count: null };
-    const hunt = { charLevel: 5, huntId: 'millrace_sewer', sessionId: 'fd', inParty: false, discipline: 'destruction', slots: [drink, null], store: [{ id: 'thin_turnip_juice', price: 3 }] };
-    const drank = (n) => ({ ...hunt, supplies: n ? [{ item: 'thin_turnip_juice', source: 'store', count: n }] : [] });
-    const mana = only('first_drink', drank(1));
-    if (!mana || !/\bmana\b/i.test(mana.text)) fails.push('FD-CARDS Mana, with a drink just drunk, reads ' + JSON.stringify(mana && mana.text));
-    if (only('first_drink', drank(0))) fails.push('FD-CARDS Mana is told before the hero drank');
-    const town = { charLevel: 20, huntId: null, inParty: true, self: 0, slots: [], visited: new Set(['mill_cellar', 'millrace_sewer']) };
-    const row = (id, on, offs) => {
-      const c = only(id, { ...town, ...on });
-      if (!c || !c.text || c.text === c.title) fails.push('FD-CARDS ' + id + ' at its moment reads ' + JSON.stringify(c && c.text));
-      for (const [why, off] of offs) if (only(id, { ...town, ...on, ...off })) fails.push('FD-CARDS ' + id + ' shows ' + why);
-    };
-    row('party_outfit', { outfit: { pieces: 3, total: 900 } }, [['for two pieces', { outfit: { pieces: 2, total: 900 } }], ['with nothing priced', { outfit: null }], ['during a hunt', { huntId: 'millrace_sewer' }]]);
-    row('king_call', { kingCall: { ok: true, need: 10 } }, [['before his wins open it', { kingCall: { ok: false, need: 10 } }], ['with the server silent', { kingCall: null }], ['at Level 17', { charLevel: 17 }],
-      ['to a lone hero', { inParty: false }], ['during a hunt', { huntId: 'millrace_sewer' }]]);
-    row('bold_choice', { charLevel: 24, floored: 'millrace_sewer', danger: { limit: 25 } }, [['before the last safe Depth was held', { floored: '' }], ['with the server silent', { floored: null }],
-      ['to a party already past the safe Depths', { danger: { limit: 26 } }], ['at Level 20', { charLevel: 20 }], ['to a lone hero', { inParty: false }]]);
     const { sealsSaid } = await imp('src/shell/windows/report-side.js'), sec = (n) => ({ pieces: Array.from({ length: n }, () => ({})) });
-    is('FD-CARDS', 'what a Seal is, said with one waiting, none waiting, three opened, four opened, no section', [sealsSaid(1, sec(0)), sealsSaid(0, sec(0)), sealsSaid(1, sec(3)), sealsSaid(1, sec(4)), sealsSaid(1, null)], [true, false, true, false, false]);
+    is('FD-SEAL', 'what a Seal is, said with one waiting, none waiting, three opened, four opened, no section', [sealsSaid(1, sec(0)), sealsSaid(0, sec(0)), sealsSaid(1, sec(3)), sealsSaid(1, sec(4)), sealsSaid(1, null)], [true, false, true, false, false]);
   }
   return fails;
 }
 
 const MUTANTS = [
   ['the report leads home over the recruits it offers', 'src/shell/iron-steps.js', ' || !reportWaits(ctx)) return null;', ') return null;', 'FD-HOME'],
-  ['a second ability is asked for before The Sewer', 'src/data/hunt-tutorial.js', "lesson: 'abilities', hooks: ABILITY_HOOKS, when: [IN_TOWN, { kind: 'in_party' }, FIRST_WEEK, FIRST_BEHIND]", "lesson: 'abilities', hooks: ABILITY_HOOKS, when: [IN_TOWN, { kind: 'in_party' }, FIRST_WEEK]", 'FD-ROOMS'],
   ['the first hunt pays the four too little for Level 5', 'src/data/ground-rates.js', 'xpPm: 2000', 'xpPm: 700', 'FD-FOUR'],
   ['the first screen opens over a hero who has hunted', 'src/session/recruit-sections.js', 'lv && lv.xp === 0', 'lv', 'FD-FIRST'],
   ['the Game Master gets the first screen', 'src/session/recruit-sections.js', ' && !gmOf(cs) ? o', ' ? o', 'FD-GM'],
@@ -337,13 +300,7 @@ const MUTANTS = [
   ['the Tower is no unlock', 'src/shell/next-unlock.js', "  .concat([{ hunt: null, name: () => t('coach.tower_title'), level: TOWER_RULES.minLevel }])", '  ', 'FD-UNLOCK'],
   ['the hour is the hero\'s own, though all come home together', 'src/shell/widgets/iron-stamina.js', 'party.leaveTogether === true', 'party.leaveTogether === null', 'FD-AWAY'],
   ['the Mill Cellar is said to hunt all night', 'src/shell/widgets/iron-stamina.js', ' || Number.isInteger(ground.endsAtLevel)', '', 'FD-AWAY'],
-  ['Offline Hunting waits for minute twelve', 'src/data/hunt-tutorial.js', 'when: SEWER_AT(15)', 'when: SEWER_AT(720)', 'FD-AWAY'],
-  ['Mana is told before the first drink', 'src/data/hunt-tutorial.js', "when: [HUNTING, { kind: 'drank' }]", 'when: [HUNTING]', 'FD-CARDS'],
-  ['the Rat King\'s card comes back with him beaten', 'src/data/hunt-tutorial.js', '!f.kingCall || !(f.kingCall.won > 0)', 'true', 'FD-ROOMS'],
-  ['the Rat King is called out before his wins open it', 'src/data/hunt-tutorial.js', '!!f.kingCall && f.kingCall.ok === true', '!!f.kingCall', 'FD-CARDS'],
-  ['a higher Depth Limit is offered to a party that has one', 'src/data/hunt-tutorial.js', " && !!f.danger && !(f.danger.limit > SAFE_DEPTH)", '', 'FD-CARDS'],
-  ['party gear is offered for one piece', 'src/data/hunt-tutorial.js', "{ kind: 'outfit_ready', n: 3 }", "{ kind: 'outfit_ready', n: 1 }", 'FD-CARDS'],
-  ['what a Seal is, said for good', 'src/shell/windows/report-side.js', ' && sec.pieces.length <= FIRST_SEALS;', ';', 'FD-CARDS'],
+  ['what a Seal is, said for good', 'src/shell/windows/report-side.js', ' && sec.pieces.length <= FIRST_SEALS;', ';', 'FD-SEAL'],
 ];
 
 async function main() {

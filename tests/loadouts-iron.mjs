@@ -19,7 +19,7 @@
 //   LD-7  a tile dragged onto another trades places, an ability across the two ability groups too, and on an empty tile it is the last; a supply
 //         never lands among the abilities
 //   LD-8  the switch off: today's Hunt Preparation, the new page, its sheet and its words never asked for
-//   LD-9  one name everywhere: the window, the Action Bar's press, Settings and the coach say Loadouts, and Hunts opens it from its own Loadout list
+//   LD-9  one name everywhere: the window, the Action Bar's press and Settings say Loadouts, and Hunts opens it from its own Loadout list
 //   LD-11 a hero's name of twenty letters stands whole in Party Readiness beside the longest reason, in three languages
 //   LD-12 every press of the bar and the rules says what it does: Chase, the two steps and their number, Gold Reserve, Sort and Clear
 //   LD-13 equipping a weapon of another role says the new role, and no loadout: none takes it (1794-setup-keeps-gear.sql)
@@ -373,8 +373,6 @@ async function names(open, shot, fails) {
     await page.locator(go).first().click();
     if (!await wait(page, (w) => !!document.querySelector(w + '.ld-stand'), W)) fails.push('LD-9 Edit Loadouts in Hunts does not open Loadouts');
   }
-  const card = await page.evaluate(async () => { const at = document.querySelector('script[type="module"][src*="?v="]'), v = at ? new URL(at.src).search : ''; const k = await import(new URL('./src/shell/key-words.js' + v, document.baseURI).href); return k.coachWords({ id: 'save_setup', title: 'Save a Setup', text: 'x' }, false, false, true); });
-  if (!/Loadout/.test(card.title) || !/Loadout/.test(card.text) || /[Ss]etup/.test(card.title + card.text)) fails.push('LD-9 the coach still says setup: ' + JSON.stringify(card));
   await close(r, fails, 'LD-9');
 }
 
@@ -787,7 +785,6 @@ const MUTANTS = [
   ['LD-16 Add Abilities does nothing', DIR + 'loadouts.js', "if (to) runIntent(sc, repaint, () => addWeaponMoves(to)", "if (to) runIntent(sc, repaint, async () => ({ ok: true })"],
   ['LD-16 the hero reads Ready', 'src/shell/readiness.js', 'bar = s && barLine(cs, s);', 'bar = null;'],
   ['LD-16 the small heal alone makes a bar fit the weapon', 'src/shell/bar-draft.js', " && !isMove(id, 'mend'));", ');'],
-  ['LD-9 the coach says setup', 'src/shell/key-words.js', "if (card.id === 'save_setup') return", "if (card.id === 'never') return"],
 ];
 async function main() {
   const g = { guard: 'tests/loadouts-iron.mjs', green: 'Loadouts stands whole at every size in town and in a hunt, each press sends its one intent, nothing not saved is lost unasked; the switch off is today\'s Hunt Preparation',

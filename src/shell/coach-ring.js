@@ -25,7 +25,7 @@ export function placeInWindows(ctx, card, layer) {
 }
 
 /* What a press inside the opened panel does, said beside it: never the button's name alone (Tyler 2026-12-25: "it's just telling me to add food not explaining anything") */
-const PRESSES = Object.freeze([['.hi-supwin [data-x="add"]', 'coach.press_add_supply'], ['.hi-supwin [data-x="pick"][data-id="roast_rat"]', 'coach.press_pick_meal'], ['.hi-supwin [data-x="pick"]', 'coach.press_pick_food'], ['.hi-supwin [data-hs-act="hi-sup-save"]', 'coach.press_save_food']]);
+const PRESSES = Object.freeze([['.hi-supwin [data-x="add"]', 'coach.press_add_supply'], ['.hi-supwin [data-x="pick"]', 'coach.press_pick_food'], ['.hi-supwin [data-hs-act="hi-sup-save"]', 'coach.press_save_food']]);
 /* A DOOR'S CARD NAMES ONE PRESS AT A TIME: over the bar its own words, and inside the panel that opened, the ringed control's name ("Press Add Supply."). */
 export function doorWords(roots, card, ring) {
   /* a phone's bar is in the hero's sheet: with the ring on the hero's face the card says that press, and its own words once the bar is up */
@@ -37,9 +37,7 @@ export function doorWords(roots, card, ring) {
     el.toggleAttribute('data-press', !door && inPanel);
     /* ...and inside Configure Action the button that is next (Add Condition, Save), or what to pick there: never the words that led in (played with a Staff, 2026-12-25) */
     const win = !!el.closest('[data-hs-win]'), b = ring && ring.closest(win ? '[data-x="add"], [data-x="save"]' : '.hi-supwin, .hi-menu') ? ring.querySelector('b') || ring : null, press = b ? b.textContent.replace(/^[+\s]+/, '').trim() : '';
-    /* the panel's own words are said once: the second meal's card names the button (Tyler 2026-12-25: "we already mentioned") */
-    const said = PRESSES.filter(([, key]) => card.id !== 'first_roast' || key === 'coach.press_pick_meal');
-    const words = face && !win ? face : press ? t((said.find(([q]) => ring.matches(q)) || [null, 'coach.cellar_press'])[1], { press }) : (win && card.textIn) || card.text;
+    const words = face && !win ? face : press ? t((PRESSES.find(([q]) => ring.matches(q)) || [null, 'coach.cellar_press'])[1], { press }) : (win && card.textIn) || card.text;
     sayMarked(el, words);
   }
 }

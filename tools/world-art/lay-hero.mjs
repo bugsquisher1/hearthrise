@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { ROOT } from './build.mjs';
 import { decodePNG, createImage } from './png.mjs';
 import { holdLegs } from './idle-legs.mjs';
+import { FIGURE_BODY } from '../../src/render/outfit-sprite.js';
 
 const F = 64, GROUND = 57, MID = 32, HELM = 9;
 const NAME = { s: 'south', e: 'east', n: 'north', w: 'west', se: 'south-east', sw: 'south-west', ne: 'north-east', nw: 'north-west' };
@@ -78,6 +79,13 @@ function ringed(im) {
   return o;
 }
 
+/** A standing picture inside the box a window's niche is measured for (outfit-sprite.js FIGURE_BODY): a sword's tip or a plume a px past it ends on its edge, in outline. */
+function boxed(im, up) {
+  const [x0, y0, w, h] = FIGURE_BODY, inside = (x, y) => x >= x0 && x < x0 + w && y >= y0 - up && y < y0 + h, o = createImage(F, F);
+  each(im, (x, y, c) => { if (inside(x, y)) put(o, x, y, [[0, 1], [1, 0], [0, -1], [-1, 0]].some(([a, b]) => on(im, x + a, y + b) && !inside(x + a, y + b)) ? '#0b0a0c' : c); });
+  return o;
+}
+
 /** One hero's sheet and sidecar.
  *  @param {{ id: string, src: string, who: string, canvas: number, picks: object, fix?: object, tint?: Function, spare?: number[], slim?: object }} hero
  *    `canvas` the moved pictures' size · `spare` rows and `slim` columns a body too tall or too wide gives up (THE HEIGHT EVERY HERO HAS, import-heroes) */
@@ -138,7 +146,7 @@ export function layHero({ id, src, who, canvas, picks, fix = {}, tint = null, sp
       const fs = FACINGS.filter((f) => dirs[f]), t = TIMING[name], from = name === 'corpse' ? 'death' : name;
       anims.push({ name, fps: t[0], loop: t[1], ...(t[2] === undefined ? {} : { hit: t[2] }), dirs: Object.fromEntries(fs.map((f) => [f, dirs[f].length])) });
       picked[name] = Object.fromEntries(fs.map((f) => [f, dirs[f].join(' ')]));
-      for (const f of fs) rows.push(dirs[f].map((ref) => { cut = 0; const im = level(ringed(shorter(frame(f, from, ref), f))); if (cut > 3) console.log(`  ${name} ${f} ${ref}: ${cut} px outside the frame`); return im; }));
+      for (const f of fs) rows.push(dirs[f].map((ref) => { cut = 0; const laid = level(ringed(shorter(frame(f, from, ref), f))), im = name === 'idle' ? boxed(laid, ref === 'breath' ? 1 : 0) : laid; if (cut > 3) console.log(`  ${name} ${f} ${ref}: ${cut} px outside the frame`); return im; }));
     }
     const W = Math.max(...rows.map((r) => r.length)), sheet = createImage(W * F, rows.length * F);
     rows.forEach((r, j) => r.forEach((im, i) => { for (let y = 0; y < F; y++) sheet.data.set(im.data.subarray(y * F * 4, (y + 1) * F * 4), ((j * F + y) * W * F + i * F) * 4); }));

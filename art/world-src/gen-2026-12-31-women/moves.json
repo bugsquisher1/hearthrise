@@ -24,6 +24,72 @@
    "seed": 4720,
    "canvas": 80,
    "words": "A battle worn woman knight, a grown woman with a stern weathered face and no helmet, bright copper red hair pulled back tight into one thick red braid hanging down over the front of her shoulder, heavy steel plate armor with layered pauldrons and a plain breastplate, a torn blue cloth hanging at the waist, a brown leather belt, armored boots, a straight steel longsword in the right hand held low, a large deep blue kite shield with a gold rim and one gold flame on the left arm."
+  },
+  "berserker": {
+   "still": "berserker.png",
+   "seed": 4900,
+   "canvas": 80,
+   "words": "A fierce berserker woman, a grown woman with a hard face and no helmet, long pale ash blonde hair falling loose over the front of both shoulders and braided at the ends, a heavy gray wolf fur mantle over the shoulders with gray chain mail sleeves, a dark red war tunic down to the thighs, a brown belt with an iron buckle, brown leather bracers, dark trousers and heavy brown boots. In each hand one short axe with a brown wooden handle and a gray steel head, held low and out at the sides.",
+   "keep": "It keeps facing exactly the same direction the whole time and never turns. The feet stay on the same ground line. Same size, same colors, same dark outline in every frame. No glow, no sparks, no light, no white arc, no motion lines, no trail, no blur, nothing new appears in the picture. The face, the long pale blonde hair, the gray fur mantle, the dark red tunic, the brown boots and the two gray steel axes, one in each hand, stay the same.",
+   "act": {
+    "walk": "walks in place at a steady heavy pace, the left and right legs stepping one after the other, each foot lifting in turn, one axe held low and still in each hand, a seamless loop.",
+    "attack": "chops with one axe: raises the axe in the right hand up and back over the shoulder, then brings it down and forward in one hard chop, the axe head always solid gray steel and fully in view, then returns to the stance. The other axe stays low in the other hand.",
+    "death": "is slain: drops to the knees, falls over and lies flat and low on the ground, limp, both axes fallen flat beside the body, and lies completely still."
+   },
+   "clips": {
+    "skill": {
+     "n": 8,
+     "action": "strikes with both axes together: raises both axes high over the head, one in each hand, then slams both down and forward together in one brutal double chop, both axe heads always solid gray steel and fully in view, then returns to the stance."
+    }
+   }
+  },
+  "ranger": {
+   "still": "ranger.png",
+   "seed": 4910,
+   "canvas": 80,
+   "words": "A seasoned ranger woman, a grown woman with a sharp weathered face, golden blonde hair in one long braid hanging down over the front of her shoulder, a deep blue hood pushed back around the neck, a worn brown leather jerkin over a pale cream linen shirt, brown leather bracers, a deep blue cloth panel hanging from the belt over brown leather leggings, tall brown boots, a brown leather quiver of white feathered arrows on her back. In one hand a tall curved wooden longbow held upright at her side.",
+   "keep": "It keeps facing exactly the same direction the whole time and never turns. The feet stay on the same ground line. Same size, same colors, same dark outline in every frame. No glow, no sparks, no light, no white arc, no motion lines, no trail, no blur, nothing new appears in the picture. The face, the long golden braid, the blue hood, the brown leather, the blue cloth panel, the quiver of white feathered arrows and the one tall wooden bow stay the same.",
+   "act": {
+    "walk": "walks in place at a steady pace, the left and right legs stepping one after the other, each foot lifting in turn, the bow held upright and still at the side in the same hand, a seamless loop.",
+    "attack": "shoots one arrow with the bow: lifts the bow straight out in front at shoulder height with one arm, pulls the string back to the cheek with the other hand, holds the full draw, lets the string go so the bow springs straight, then lowers the bow back to the side. The whole bow stays in view.",
+    "death": "is slain: drops to the knees, falls over and lies flat and low on the ground, limp, the bow fallen flat beside the body, and lies completely still."
+   }
+  },
+  "sorcerer": {
+   "still": "sorcerer.png",
+   "seed": 4920,
+   "canvas": 80,
+   "words": "A stern sorceress, a grown woman with a sharp cold face, long straight black hair falling down both sides of the face to the chest with one white lock, a tall bent pointed slate blue wizard hat with a wide brim, a long heavy slate blue robe down to the dark boots with wide sleeves and pale gray trim down the front, a brown belt with one bright blue stone. In one hand a tall brown wooden staff standing upright on the ground with one bright blue crystal at its top.",
+   "keep": "It keeps facing exactly the same direction the whole time and never turns. The feet stay on the same ground line. Same size, same colors, same dark outline in every frame. No glow, no sparks, no light, no white arc, no motion lines, no trail, no blur, nothing new appears in the picture. The face, the black hair with one white lock, the bent pointed slate blue hat, the slate blue robe with pale gray trim and the one tall wooden staff with its small blue crystal stay the same.",
+   "act": {
+    "walk": "walks in place at a steady pace, the hem of the long robe swaying and the boots stepping one after the other under it, the staff held upright in the same hand and lifting a little with each step, a seamless loop.",
+    "attack": "strikes a spell with the staff: lifts the staff off the ground and draws it back, then thrusts the top of the staff with its crystal forward and holds it pointing at the enemy, then returns to the stance. The whole staff stays in view.",
+    "death": "is slain: drops to the knees, falls over and lies flat and low on the ground, limp, the staff fallen flat beside the body, and lies completely still."
+   },
+   "clips": {
+    "skill": {
+     "n": 8,
+     "action": "works a great spell: raises the staff high overhead in both hands, holds it there with the head thrown back, then brings its foot down hard on the ground in front, then returns to the stance. The whole staff stays in view."
+    }
+   }
+  },
+  "druid": {
+   "still": "druid.png",
+   "seed": 4930,
+   "canvas": 80,
+   "words": "A wary druid woman, a grown woman with a calm weathered face, long wild brown hair loose over both shoulders, a heavy moss green robe down to the brown boots with lighter green trim down the front, a green shoulder cape, brown leather straps crossed over the chest, a brown belt with small pouches. In one hand a tall brown gnarled wooden staff standing upright on the ground with a wooden ring and small bright green leaves at its top.",
+   "keep": "It keeps facing exactly the same direction the whole time and never turns. The feet stay on the same ground line. Same size, same colors, same dark outline in every frame. No glow, no sparks, no light, no white arc, no motion lines, no trail, no blur, nothing new appears in the picture. The face, the long brown hair, the moss green robe with lighter green trim, the brown straps and pouches and the one tall wooden staff with a few small green leaves at its top stay the same.",
+   "act": {
+    "walk": "walks in place at a steady pace, the hem of the long robe swaying and the boots stepping one after the other under it, the staff held upright in the same hand and lifting a little with each step, a seamless loop.",
+    "attack": "strikes a spell with the staff: lifts the staff off the ground and draws it back, then thrusts the top of the staff with its leaves forward and holds it pointing at the enemy, then returns to the stance. The whole staff stays in view.",
+    "death": "is slain: drops to the knees, falls over and lies flat and low on the ground, limp, the staff fallen flat beside the body, and lies completely still."
+   },
+   "clips": {
+    "skill": {
+     "n": 8,
+     "action": "calls on the wild to heal: raises the staff high in one hand and opens the other hand to the sky, the face lifted, holds still, then lowers both slowly back to the stance. The whole staff stays in view."
+    }
+   }
   }
  }
 }

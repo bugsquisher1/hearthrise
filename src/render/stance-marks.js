@@ -70,13 +70,15 @@ export const coalPixels = (x, y, age, life, half, alpha) => sheet(alpha, (put) =
 
 /** Blood thrown out of a body whose middle is (x, y - 16), falling to the ground round its feet, at `age` of `life` ms. */
 export const dropPixels = (x, y, age, life, half, alpha) => sheet(alpha, (put) => {
-  for (let i = 0; i < 26; i++) {
-    const a = spot(i) * TAU, dy = Math.sin(a);
+  for (let i = 0; i < 22; i++) {
+    const a = (i / 22) * TAU + spot(i) * 0.3, dy = Math.sin(a);
     if (!inHalf(dy, half)) continue;
-    const q = age / (300 + spot(i + 9) * 160), far = 14 + spot(i + 40) * 16, land = Math.min(1, q), up = 16 * (1 - land) + 44 * (0.6 + 0.4 * spot(i + 61)) * land * (1 - land);
-    const px = x + Math.cos(a) * far * land, py = y + dy * far * 0.5 * land - up, n = 16 * clamp((life - age) / 260), tone = i % 4 ? 'blood' : 'flame-deep';
-    if (land < 1) { for (let r = 0; r < 4; r++) put(px - Math.cos(a) * r * 0.6, py - r * (land > 0.5 ? 1 : -1) * 0.8, r > 1 ? 'blood' : tone, n); put(px + 1, py, tone, n); put(px, py, 'flame', n); }
-    else for (let u = -2; u <= 2; u++) { put(px + u, py, 'blood', n); if (Math.abs(u) < 2) put(px + u, py + 1, tone, n); }
+    const q = age / (330 + spot(i + 9) * 150), far = 16 + spot(i + 40) * 14, land = Math.min(1, q), n = 16 * clamp((life - age) / 260), big = i % 3 ? 1 : 2;
+    const at = (k) => [x + Math.cos(a) * far * k, y + dy * far * 0.5 * k - 20 * (1 - k) - 52 * (0.6 + 0.4 * spot(i + 61)) * k * (1 - k)];
+    if (land < 1) for (let r = 5; r >= 0; r--) {   // a drop and the thread behind it
+      const [px, py] = at(Math.max(0, land - r * 0.035)), wide = r > 3 ? 0 : big;
+      for (let u = 0; u <= wide; u++) for (let v = 0; v <= wide; v++) put(px + u, py + v, r > 2 ? 'blood' : !r && !u && !v ? 'flame' : 'flame-deep', n);
+    } else { const [px, py] = at(1), w = 2 + big; for (let u = -w; u <= w; u++) for (let v = 0; v < 3; v++) if (Math.abs(u) + Math.abs(v - 1) <= w) put(px + u, py + v, v || Math.abs(u) === w ? 'blood' : 'flame-deep', n); }
   }
 });
 

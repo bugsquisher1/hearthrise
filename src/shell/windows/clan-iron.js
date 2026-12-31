@@ -22,6 +22,7 @@ import { goldOf } from '../../session/item-sections.js';
 import { trainingPhrase } from '../../session/training-sections.js';
 import { answerAsk, askJoin, claim, decline, found, foundCheck, foundFault, invite, join, kick, leave, rank, revoke, setPolicy, withdrawAsk } from '../../session/clan-intents.js';
 import { dropAsk } from '../armed-ask.js';
+import { marksFor } from '../ready-marks.js';
 import { entriesFor, markPlayer, playerTargetOf } from '../context-menu.js';
 import { menuProvidersOf } from '../menu-providers.js';
 import { actBoss, hasBoss, patchBossIron } from './clan-boss-pane.js';
@@ -161,6 +162,7 @@ function patchMine(root, ctx, st, r, admin) {
   if (admin) { if (c.policy === 'invite' || r.requests.length) tabs.push(['requests', t('clan.requests_head'), r.requests.length]); tabs.push(['sent', t('crew.sent_invitations'), r.invited.length]); }
   const want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('clan') : null;   // an alert or the hunt bar opens the Clan Boss himself
   if (want) st.tab = want;
+  else if (st.tab === undefined && marksFor(ctx).some((r) => r.win === 'clan')) st.tab = 'boss';   // what its ! stands for
   const tab = tabs.some(([id]) => id === st.tab) ? st.tab : 'members';
   draw($('.so-tabs'), tabsHtml(tabs, tab, 'cl-tab'));
   if (tab === 'boss') { patchBossTab(root, ctx, st, chatBtn(ctx)); return; }

@@ -19,15 +19,17 @@
 //   BC-8  Lord Krell, who waits in his own hall behind a key: his win has the card, his title is claimed on it for nothing and then worn, and a hall left early has none
 //   BC-9  Don't Show Again closes it and turns off Settings' own switch, so no boss's card comes again (Tyler 2026-12-30). Before that, a first Rare on it
 //         that is still to equip keeps it up, with no timer
+//   BC-10 the Clan Boss's fall (src/shell/windows/clan-win.js): his banner for a member in town, by who dealt what, the win sounded once, its alert gone, and its press opens the Clan Boss tab
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-45 | A boss's first fall - his banner, the gear he dropped, the victory sound once, then the report
 // ci-run: node tests/boss-card.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/boss-card.mjs --mutate
-// mutant-anchors: src/shell/windows/boss-card.js src/shell/boss-reports.js src/styles/boss-card.css
+// mutant-anchors: src/shell/windows/boss-card.js src/shell/windows/clan-win.js src/shell/boss-reports.js src/styles/boss-card.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, pageRun, plain, mutate, pushEnvelope } from './_alpha-windows.mjs';
 import { waitWin } from './_client-harness.mjs';
 import { MONSTERS } from '../src/data/monsters.js';
+import { clanBoss, roster } from './_social-scenes.mjs';
 
 const CARD = 'src/shell/windows/boss-card.js', REPORTS = 'src/shell/boss-reports.js';
 
@@ -72,6 +74,19 @@ const reportUp = (page) => waitWin(page, 'hunt-summary', 20000).then((x) => x !=
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, () => pure(), async ({ fails, open, shot, runs }) => {
     const ok = (c, m) => { if (!c) fails.push(m); };
+    if (runs('BC-10')) {
+      const at = await open({ viewport: { width: 1366, height: 768 }, shippedFonts: true, before: IRON, mutateEnv: clanBoss('open'), answer: { hr_clan_roster: () => roster('leader') } });
+      ok(await wait(at.page, () => !!document.querySelector('.bc.is-clan')), 'BC-10 the clan felled him and no card stands');
+      await at.page.waitForTimeout(1200);
+      const l = await at.page.evaluate(() => { const c = document.querySelector('.bc.is-clan'), b = (e) => e.getBoundingClientRect(); if (!c) return { rows: [] };
+        return { name: c.querySelector('h3').textContent, rows: [...c.querySelectorAll('dl > div')].map((d) => d.innerText.replace(/\s+/g, ' ').trim()), out: b(c.querySelector('.bc-body')).bottom > innerHeight || b(c).top < 0, cues: window.__cues, alert: [...document.querySelectorAll('.hw-alert')].some((a) => a.getClientRects().length && /Rat King/.test(a.textContent)) }; });
+      await shot(at.page, 'boss-card-clan');
+      ok(l.name === 'Rat King' && l.rows.join() === 'Wren 61%,Maela 29%,Hesk 10%,Claims Open In 1d 7h' && !l.out, 'BC-10 the card reads ' + JSON.stringify(l));
+      ok(JSON.stringify(l.cues) === '["victory"]' && !l.alert, 'BC-10 the win sounded ' + JSON.stringify(l.cues) + ', his alert beside it: ' + l.alert);
+      if (l.name) await at.page.click('[data-cw="open"]');
+      ok(await wait(at.page, () => /Rat King/.test((document.querySelector('.so-cb') || {}).innerText || '')) && !(await at.page.$('.bc.is-clan')), 'BC-10 its press leaves the card up, or opens another tab');
+      await at.ctx.close();
+    }
     if (runs('BC-3', 'BC-4')) for (const viewport of [{ width: 1440, height: 810 }, { width: 1366, height: 768 }]) {
       const tag = viewport.width + 'x' + viewport.height, at = await open({ viewport, shippedFonts: true, before: IRON, mutateEnv: hunting('mill_rat', 'mill_cellar') });
       cellarDone(at.s.env); await pushEnvelope(at.page, at.s);
@@ -205,6 +220,8 @@ const MUTANTS = [
   ['BC-7 Escape opens Settings behind the card', REPORTS, 'if (!esc || e.defaultPrevented', 'if (true || e.defaultPrevented'],
   ['BC-7 Escape takes the card from under the report', REPORTS, "|| [...ctx.doc.querySelectorAll('.hs-win:not(.is-home):not(.is-leaving)')].some((w) => w.getClientRects().length)", ''],
   ['BC-6 the card covers the fight until it is closed', REPORTS, 'if (shown >= STAYS_MS) close(ctx);', ''],
+  ['BC-10 the alert stays beside the card', 'src/shell/windows/clan-win.js', 'ctx.alerts.dismiss(said.key);', ''],
+  ['BC-10 its press opens nothing', 'src/shell/windows/clan-win.js', "if (act === 'open') ctx.wm.openTab('clan', 'boss');", ''],
   ['BC-6 it closes under the pointer', REPORTS, " && !el.matches(':hover')", ''],
   ['BC-7 a report read beside the card comes back', REPORTS, 'if (!seen || !summaryDone(ctx.character, seen.run.id)) open();', 'open();'],
   ['BC-5 a closed card comes back', REPORTS, "cs.setResidue('bossesTold'", "void ('bossesTold'"],

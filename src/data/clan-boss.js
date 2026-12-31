@@ -34,6 +34,9 @@ export const CLAN_BOSS = freeze({
   partyWeight: freeze([400, 1300, 2700, 4000]),
   /* ...and builds up over that member's first so many minutes of fighting, so a party that enters and leaves adds next to nothing */
   weighMinutes: 60,
+  /* ...and never under the clan that called him: this much, in thousandths of a hero, for each member beside the caller with a hero of his Level that hunted in the
+     last week. So the first party of the week can't empty him before the rest have come; one full party still can, inside its eight hours, for a clan of eleven */
+  rosterEach: 1000,
   /* the most one member may fight; the time that earns a claim on the Spoils, and one sealed cache each time it passes again (with claimFalls more falls) */
   capHours: 8, rewardHours: 2,
   /* a claim also needs this many falls of him by the member's own party, before the clan's fall or after it: a hero alone makes about 12 in the two hours */

@@ -3,7 +3,7 @@
 // line of Clan chat alone, and in the room nothing said the clan's boss was losing Health).
 //
 //   clanBossNews(cs, told)   one line for the alerts, or null: he was called and this account has not fought, an attack is Broken, he fell, the Spoils are
-//                            open to claim. The newest standing alone, each told once an account. Pure
+//                            open to claim, a piece won. The newest standing alone, each told once an account. Pure
 //   clanFightLeft(cs, h)     his shared Health as the hunt bar says it while `h` is the fight's room: "87%", or Defeated. '' anywhere else. Pure
 //   spoilsToClaim(cs)        may this account claim a piece now and has not chosen? The ready mark's (ready-marks.js). Pure
 //
@@ -14,7 +14,8 @@ import { levelOf } from '../session/character-sections.js';
 import { serverNowOf } from '../session/hunt-sections.js';
 import { CLAN_BOSS } from '../data/clan-boss.js';
 import { FOE_ATTACK_SPELLS } from '../data/foe-attacks.js';
-import { pct } from '../render/format.js';
+import { pct, whole } from '../render/format.js';
+import { itemName } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
 
 const nowOf = (cs) => { const n = serverNowOf(cs); return Number.isFinite(n) ? n : NaN; };
@@ -30,7 +31,9 @@ export function clanBossNews(cs, told) {
   const line = (what, text, also = []) => ({ id: 'clanboss:' + f.id + ':' + what, also: also.map((w) => 'clanboss:' + f.id + ':' + w), kind: 'clanboss', session: null, text });
   const broken = b.mine ? f.attacks.filter((a) => a.by).map((a) => a.id) : [], said = (id) => (FOE_ATTACK_SPELLS[id] || { n: id }).n;
   const now = nowOf(cs), lv = levelOf(cs);
+  const me = f.members.find((m) => m.me), won = me && b.mine ? f.spoils.find((s) => s.winner === me.name) : null;
   const all = [
+    won ? line('won', won.roll ? t('shell.clan_boss_won_roll', { item: itemName(won.base), n: whole(won.roll) }) : t('shell.clan_boss_won', { item: itemName(won.base) }), ['fell', 'spoils']) : null,
     spoilsToClaim(cs) ? line('spoils', t('shell.clan_boss_spoils'), ['fell']) : null,
     b.mine && f.fellMs !== null && !f.closed && f.claimsMs === null ? line('fell', t('shell.clan_boss_fell')) : null,
     ...(f.live ? broken.map((id) => line(id, t('shell.clan_boss_broken', { attack: said(id) }))) : []),

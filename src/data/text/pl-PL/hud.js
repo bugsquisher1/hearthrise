@@ -184,7 +184,7 @@ export const HUD = {
   ir_next: 'Następny Poziom: {time}',
   ir_duration: 'Czas trwania sesji',
   clan_boss: 'Zdrowie bossa klanu',
-  clan_boss_open: 'Otwórz bossa klanu',
+  clan_boss_open: 'Pokaż bossa klanu',
   ir_runs_out: 'Gdy skończy się wigor lub zapasy',
   ir_goes_down: 'Gdy bohater polegnie lub zapełni torbę',
   ir_set_by: 'Ustawia: {name}',

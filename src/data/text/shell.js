@@ -31,6 +31,8 @@ export const SHELL_TEXT = Object.freeze({
   clan_boss_broken: '{attack} is Broken. The Rat King cannot use it against the clan again.',
   clan_boss_fell: 'The clan defeated the Rat King.',
   clan_boss_spoils: 'The Rat King\'s Spoils are open to claim.',
+  clan_boss_won: '{item} won from the Rat King\'s Spoils.',
+  clan_boss_won_roll: '{item} won from the Rat King\'s Spoils with a roll of {n}.',
   clan_boss_defeated: 'Defeated',
   ready_pieces: { one: '{count} Outfit Piece to Claim', other: '{count} Outfit Pieces to Claim' },
   ready_titles: { one: '{count} Title to Claim', other: '{count} Titles to Claim' },

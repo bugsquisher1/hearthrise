@@ -143,7 +143,7 @@ function spoilHtml(ctx, s, off) {
     + (s.press ? IK.btn(pressWords(s), { act: 'cb-claim', off, attrs: s.press === 'claim' ? { 'data-n': s.n } : { 'data-n': 'none', title: t('clanboss.auto_tip') } }) : '') + '</span></div>';
 }
 const rewardHtml = (ctx, [label, says, item, rarity, tip]) => '<div class="so-at is-pay"' + (tip ? ' title="' + esc(tip) + '"' : '') + '>' + IK.sock({ icon: srcOf(ctx, item), rarity, v: 0 }) + '<div><b>' + esc(label) + '</b><small>' + esc(says) + '</small></div></div>';
-const rewardRow = (c, bare) => (bare ? '' : IK.sec(t('clanboss.your_reward'))) + IK.row(itemName(c.item), '×' + whole(c.qty), { tone: 'gold' });
+const rewardRow = (ctx, c) => IK.sec(t('clanboss.your_reward')) + rewardHtml(ctx, [itemName(c.item), '×' + whole(c.qty), c.item, null]);
 
 /** The page into its host; `foot(own, idle)` draws the window's foot with this page's presses. */
 export function patchBossIron(host, ctx, st, foot, chatBtn) {
@@ -156,9 +156,9 @@ export function patchBossIron(host, ctx, st, foot, chatBtn) {
   const attacks = m.attacks.length ? IK.sec(t('clanboss.attacks'), { attrs: { title: t('clanboss.attack_tip') } }) + m.attacks.map(attackHtml).join('') : '';
   const members = m.stand === 'idle' ? '' : IK.sec(t('clanboss.members')) + (m.members.map(fighterHtml).join('') || '<p class="so-none">' + esc(t('clanboss.no_members')) + '</p>');
   const spoils = m.spoils ? IK.sec(t('clanboss.spoils'), { attrs: { title: claimTip() } }) + (m.spoils.map((s) => spoilHtml(ctx, s, st.pending)).join('') || '<p class="so-none">' + esc(t('clanboss.no_spoils')) + '</p>') + (m.claims.length ? IK.sec(t('clanboss.claims')) + rowsHtml(m.claims) : '') : '';
-  const reward = m.collect ? rewardRow(m.collect, m.rewards.length > 0) : '';
+  const reward = m.collect ? rewardRow(ctx, m.collect) : '';
   const pays = m.rewards.length ? IK.sec(t('clanboss.rewards')) + m.rewards.map((r) => rewardHtml(ctx, r)).join('') : '';
-  draw(host.querySelector('.so-cb-list'), m.stand === 'idle' ? pays + reward : pays + reward + spoils + (m.spoils ? '' : attacks) + members);
+  draw(host.querySelector('.so-cb-list'), reward + pays + spoils + (m.stand === 'idle' || m.spoils ? '' : attacks) + members);
   const press = (label, act, off, primary) => IK.btn(label, { act, off: off || st.pending, primary });
   foot(chatBtn + (m.pass ? IK.btn(t('clanboss.pass'), { act: 'cb-claim', off: st.pending, attrs: { 'data-n': 'none', title: t('clanboss.auto_tip') } }) : '') + (m.collect ? press(t('clanboss.collect'), 'cb-collect', false, !m.send) : '') + (m.call ? press(t('clanboss.call'), 'cb-call', false, !m.collect) : '')
     + (m.send ? m.send.stops.map((x) => press(x.press, 'cb-' + x.act, false)).join('') : '') + (m.send ? press(t(m.send.party ? 'clanboss.send_party' : 'clanboss.send_hero'), 'cb-enter', m.send.off, true) : ''), m.send && m.send.why ? '<span class="so-say">' + esc(m.send.why) + '</span>' : '');
@@ -189,6 +189,8 @@ export function patchBoss(host, ctx, st, callWords) {
 
 /* ── the presses ── */
 
+/* the call is no news to who made it or answered it (../clan-boss-news.js) */
+function heard(ctx) { for (const a of ctx.alerts ? ctx.alerts.list() : []) if (a.kind === 'clanboss' && a.id.endsWith(':called')) ctx.alerts.dismiss(a.key); return ''; }
 /** `run(promise, words)`: ./clan.js's settle; `wait(key, words, verb, go)`: the window's own way to ask. True when the press was this page's. */
 export function actBoss(ctx, action, ev, el, wait, run, pending) {
   if (!action.startsWith('cb-')) return false;
@@ -200,9 +202,9 @@ export function actBoss(ctx, action, ev, el, wait, run, pending) {
   }
   if (ev.type !== 'click') return false;
   if (pending || !b) return true;
-  if (action === 'cb-call') return wait('boss-call', t('clanboss.call_ask'), t('clanboss.call_yes'), () => run(callClanBoss(account, cs), ''));
+  if (action === 'cb-call') return wait('boss-call', t('clanboss.call_ask'), t('clanboss.call_yes'), () => run(callClanBoss(account, cs), () => heard(ctx)));
   if (action === 'cb-stop-training' || action === 'cb-stop-jobs') stopAtDoor(ctx, action.slice('cb-'.length), (send, busy, done) => run(send(), done));
-  else if (action === 'cb-enter') run(enterClanBoss(account, goerOf(cs, typeof ctx.peers === 'function' ? ctx.peers() : [])), () => { ctx.wm.close('clan'); return ''; });   // the fight is in view, not behind the window
+  else if (action === 'cb-enter') run(enterClanBoss(account, goerOf(cs, typeof ctx.peers === 'function' ? ctx.peers() : [])), () => { ctx.wm.close('clan'); return heard(ctx); });   // the fight is in view, not behind the window
   else if (action === 'cb-claim') { const n = Number(el.getAttribute('data-n')); run(claimSpoil(account, cs, Number.isInteger(n) && n > 0 ? n : null), ''); }
   else if (action === 'cb-collect') run(collectCaches(account, cs), (r) => (r && r.paid ? t('clanboss.got', { item: itemName(r.paid.item), n: whole(r.paid.qty) }) : ''));
   else return false;

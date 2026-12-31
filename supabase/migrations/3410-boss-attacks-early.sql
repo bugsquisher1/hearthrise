@@ -13,6 +13,8 @@
 -- MOVES NO PLAYER VALUE by itself: what a hunt pays is still the engine's, and with its attacks on a boss ground pays a little less.
 -- EXPLOIT SURFACE: none added. No client writes the switch or the word; a friend who joins such a hunt plays the same fight as its other heroes.
 -- COST: one more keyed read a settle; the heroes are looked at only while the switch is not off.
+-- RESTATEMENT-DEBT-ACK: hr_hunt_instance_read is three splices deep; this is a fourth, one keyed line over a pinned image. The whole body belongs to the code clean-up the
+--   owner ordered on 2026-12-31, which gives every function one readable source: restating it here too would leave two lanes writing it.
 -- REVERSIBLE: set the switch off (the next save plays without them); or restate 2785's hr_hunt_instance_read.
 -- ════════════════════════════════════════════════════════════════════════
 

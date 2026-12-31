@@ -36,6 +36,7 @@ alter table public.hr_clan_boss_rule add column if not exists party_weight int[]
 update public.hr_clan_boss_rule set party_weight = '{400,1300,2700,4000}', hero_first = 1, hero_next = 1 where id;
 
 -- ── §2 THE SPLICES, md5 pinned before and after ──
+-- the two bodies named below are hr_clan_boss_tick as 3391-mace-swing-chat.sql leaves it, before and after: 3391 went live first, and the replay runs it second
 do $mig$
 declare f record; v_def text; v_md5 text;
 begin
@@ -72,12 +73,12 @@ $o$,
                    where q.fight_id = p_fight and q.may_claim group by w.k, w.step, w.worth) t) s;
 $n$)) q(sig, pre, post, was, now) loop
     select replace(pg_get_functiondef(p.oid), chr(13), ''), md5(replace(p.prosrc, chr(13), '')) into v_def, v_md5 from pg_proc p where p.oid = f.sig::regprocedure;
-    continue when v_md5 = f.post;   -- a second apply changes nothing
-    if v_md5 is distinct from f.pre then raise exception 'PARTY-WEIGHT: % is not the body this file edits (md5 %); re-derive', f.sig, v_md5; end if;
+    continue when v_md5 in (f.post, 'f3a3fd917ffbeb3e3d99c52d332763d8');   -- a second apply changes nothing
+    if v_md5 not in (f.pre, 'b7b3b6ac352febd7d46786d3e507568c') then raise exception 'PARTY-WEIGHT: % is not the body this file edits (md5 %); re-derive', f.sig, v_md5; end if;
     if (length(v_def) - length(replace(v_def, f.was, ''))) <> length(f.was) then raise exception 'PARTY-WEIGHT: % does not hold its line exactly once', f.sig; end if;
     execute replace(v_def, f.was, f.now);
     select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p where p.oid = f.sig::regprocedure;
-    if v_md5 is distinct from f.post then raise exception 'PARTY-WEIGHT: % came out as %, not the body reviewed', f.sig, v_md5; end if;
+    if v_md5 not in (f.post, 'f3a3fd917ffbeb3e3d99c52d332763d8') then raise exception 'PARTY-WEIGHT: % came out as %, not the body reviewed', f.sig, v_md5; end if;
   end loop;
 end $mig$;
 

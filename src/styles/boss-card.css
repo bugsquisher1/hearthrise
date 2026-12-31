@@ -28,6 +28,7 @@
 :root[data-ui="iron"] .bc dl { display: grid; gap: 3px; margin: 0; }
 :root[data-ui="iron"] .bc dl > div { display: flex; justify-content: space-between; gap: 10px; }
 :root[data-ui="iron"] .bc dt { color: var(--k-label); }
+:root[data-ui="iron"] .bc.is-clan .is-me :is(dt, b) { color: var(--k-lamp-1); }
 :root[data-ui="iron"] .bc dd { display: flex; gap: 8px; margin: 0; }
 :root[data-ui="iron"] .bc dd > b { font-weight: 700; font-variant-numeric: tabular-nums; }
 :root[data-ui="iron"] .bc .hh-intent-msg:empty { display: none; }

@@ -5,8 +5,13 @@
 //   node tests/hunt-scene-live.mjs            the rules (node + headless Chrome)
 //   node tests/hunt-scene-live.mjs --node     the node rules only
 //   node tests/hunt-scene-live.mjs --mutate   every planted defect must turn its rule RED
+//   node tests/hunt-scene-live.mjs --mutate --shard=K/N   every Nth of them from the Kth (tests/_mutant-shard.mjs; tests/page-mutant-shards.mjs books each job)
 //   node tests/hunt-scene-live.mjs --mutate --only LV-22   just the mutants whose name holds that text
 //
+// ci-step: client-guards-7 | Hunt scene, live envelope - planted defects, part 1 of 2
+// ci-run: node tools/mutant-gate.mjs node tests/hunt-scene-live.mjs --mutate --shard=1/2
+// ci-step: client-guards-11 | Hunt scene, live envelope - planted defects, part 2 of 2
+// ci-run: node tools/mutant-gate.mjs node tests/hunt-scene-live.mjs --mutate --shard=2/2
 // mutant-anchors: src/hunt-view/hud-ledger.js src/shell/hud-predict.js src/shell/widgets/boss-bar.js src/session/character-session.js src/session/hunt-poll.js src/session/live-link.js src/session/config.js src/session/hunt-sections.js src/shell/widgets/vitals-hub.js src/shell/widgets/party-panel.js src/session/character-sections.js src/hunt-view/scene.js src/hunt-view/live-scene.js src/hunt-view/timeline.js src/hunt-view/live-engine.js src/core/combat-sim.js
 // mutant-writes-tree: no — mutants are planted into a temp copy of src/
 //
@@ -135,6 +140,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { HARNESS as LIVE_H } from './hunt-live.mjs';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { judgeMutants } from './_mutant-batch.mjs';
+import { mutantShard } from './_mutant-shard.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
@@ -2735,8 +2741,12 @@ async function mutate() {
   let escaped = 0;
   /* `--only <text>`: just the mutants whose name holds <text> (a lane proves its own rule without the whole sweep) */
   const at = process.argv.indexOf('--only');
+  /* In two parts, each a job of its own: whole, it took 62 to over 90 minutes of a machine and held up all that waited behind it (52992301153). */
+  const shard = mutantShard('tests/hunt-scene-live.mjs', MUTANTS);
+  if (shard.harness) { console.log('  ' + shard.harness); process.exit(2); }
+  if (shard.line) console.log(shard.line);
   /* A gated push proves only the mutants its diff touches (tools/lib/mutant-scope.mjs); the nightly proves them all. */
-  const MINE = scopedMutants('tests/hunt-scene-live.mjs', MUTANTS);
+  const MINE = scopedMutants('tests/hunt-scene-live.mjs', shard.list, { tag: shard.tag });
   if (!MINE.length) process.exit(0);
   const list = at > 0 ? MINE.filter(([name]) => name.includes(String(process.argv[at + 1] || ''))) : MINE;
   /* TEN A PROCESS (tests/_mutant-batch.mjs): each planted copy of src is a module graph that never unloads, ~30 MB here, and one
@@ -2766,7 +2776,7 @@ async function mutate() {
     console.log(`  ${hit ? 'caught ' : 'ESCAPED'} ${name}${hit ? '' : ' (' + a.fails.join(' | ').slice(0, 200) + ')'}`);
     if (!hit) escaped++;
   });
-  console.log(harness ? `hunt-scene-live --mutate: ${harness} HARNESS (not catches), ${escaped} ESCAPED` : escaped ? `hunt-scene-live --mutate: ${escaped} mutant(s) ESCAPED` : `hunt-scene-live --mutate: ${list.length}/${list.length} caught`);
+  console.log(harness ? `hunt-scene-live --mutate${shard.tag}: ${harness} HARNESS (not catches), ${escaped} ESCAPED` : escaped ? `hunt-scene-live --mutate${shard.tag}: ${escaped} mutant(s) ESCAPED` : `hunt-scene-live --mutate${shard.tag}: ${list.length}/${list.length} caught`);
   process.exit(harness ? 2 : escaped ? 1 : 0);
 }
 

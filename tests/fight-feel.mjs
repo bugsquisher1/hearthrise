@@ -16,9 +16,11 @@
 //   FT-10 the hero on screen falls slowly after a held blow and the fight dims round the body; a party member falls at the art's own speed
 //   FT-11 a called boss's pack runs from his body once he has landed, and is gone; on an open ground nothing runs
 //   FT-12 a ground's leader: the blow that kills it holds whoever struck it, a plain monster killed by a party member holds nothing; its dust comes as it lands
+//   FT-13 (stance-fx.js ST-1 to ST-3) every ability that strikes nobody has a picture shared with no other; it stands round the hero, its back half under the units, on
+//         whoever the ability is for
 //   FT-9  every mark is whole art px in the palette's own tones, and is gone by its end
 //   node tests/fight-feel.mjs [--mutate]
-// mutant-anchors: src/hunt-view/fight-feel.js src/data/fight-feel.js src/render/boss-fall-marks.js src/hunt-view/combat-juice.js src/world/core/plates.js src/hunt-view/scene-pose.js
+// mutant-anchors: src/hunt-view/fight-feel.js src/data/fight-feel.js src/render/boss-fall-marks.js src/hunt-view/combat-juice.js src/world/core/plates.js src/hunt-view/scene-pose.js src/hunt-view/stance-fx.js src/render/stance-marks.js
 // mutant-writes-tree: no — mutants are planted into a temp copy of src/
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
@@ -29,11 +31,11 @@ import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const V = sourceQuery(ROOT);
+const VQ = sourceQuery(ROOT);
 
 async function rules(base) {
-  const u = (p) => import(pathToFileURL(join(base, p)).href + V);
-  const [F, D, R, J, P, S, T] = await Promise.all(['src/hunt-view/fight-feel.js', 'src/data/fight-feel.js', 'src/render/boss-fall-marks.js', 'src/hunt-view/combat-juice.js', 'src/world/core/plates.js', 'src/hunt-view/scene-pose.js', 'src/data/fx-tier.js'].map(u));
+  const u = (p) => import(pathToFileURL(join(base, p)).href + VQ);
+  const [F, D, R, J, P, S, T, ST, A, V] = await Promise.all(['src/hunt-view/fight-feel.js', 'src/data/fight-feel.js', 'src/render/boss-fall-marks.js', 'src/hunt-view/combat-juice.js', 'src/world/core/plates.js', 'src/hunt-view/scene-pose.js', 'src/data/fx-tier.js', 'src/hunt-view/stance-fx.js', 'src/data/abilities.js', 'src/data/hunt-vfx.js'].map(u));
   const fails = [], ok = (id, is, said) => { if (!is && !fails.some((f) => f.startsWith(id))) fails.push(id + ' ' + said); };
   const { FX_TIER } = T, me = 1, mate = 2, rat = 101, at = 1000, on = true;
   const blow = (more, by = {}) => { const f = F.createFightFeel(); f.blow({ u: me, t: rat, amount: 9, ...more }, at, { own: true, tier: FX_TIER.basic, on, ...by }); return f; };
@@ -89,8 +91,22 @@ async function rules(base) {
   }
   ok('FT-10', P.staysLit({ unit: me, kind: 'hurt' }, [me]) && !P.staysLit({ unit: me, kind: 'ability' }, [me]) && !P.staysLit({ unit: mate, kind: 'hurt' }, [me]) && P.staysLit({ big: true, kind: 'xp' }, []), 'the blow that felled him goes dim with the rest, or the rest stays bright');
 
-  const css = readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8');
-  for (const [name, paint, life] of [['lastBlowPixels', R.lastBlowPixels, D.BOSS_DOWN.blowMs], ['motePixels', R.motePixels, D.BOSS_DOWN.motesMs], ['roarPixels', R.roarPixels, D.BOSS_MEET.roarMs]]) {
+  const css = readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8'), clean = (px) => px.every((q) => Number.isInteger(q.x) && Number.isInteger(q.y) && q.n >= 1 && q.n <= 16 && css.includes('--world-chip-' + q.tone + ':'));
+  { // FT-13. Not asked for one: a heal (its size says it, HEAL_FX), and what is told another way (`TOLD`)
+    const TOLD = { challenge: 'EVENT_FX.challenge', hunters_mark: 'EVENT_FX.mark', shackle: 'STATUS_FX.shackled', arcane_barrier: 'the bubble itself, EVENT_FX.shield' };
+    const still = Object.values(A.ABILITIES).filter((a) => !a.tree && (a.disciplines || []).length && !a.healPm && !a.healHpPm && !V.HIT_FX.ability[a.id] && !V.CAST_FX.ability[a.id] && !a.disciplines.includes('spirit_blades') && !TOLD[a.id]).map((a) => a.id);
+    const bare = still.filter((id) => !ST.STANCE_FX[id]), seen = new Map(), key = (px) => px.map((q) => [q.x, q.y, q.tone]).sort().join(';');
+    ok('FT-13', still.length >= 10 && !bare.length, 'only a name shows for ' + bare.join(', '));
+    for (const id of Object.keys(ST.STANCE_FX)) {
+      const fx = ST.stanceFx({ ability: id, u: me, t: mate }, at) || [], all = fx.flatMap((e) => e.paint([100, 100], 300, 1)), k = key(all);
+      ok('FT-13', fx.length === 2 && fx[0].low === true && !fx[1].low && fx.every((e) => e.start === at && e.lift === 0 && e.by === me), id + ' is drawn over its hero, late, or as nobody\'s');
+      ok('FT-13', all.length > 60 && clean(all) && fx[0].paint([100, 100], 300, 1).every((q) => q.y <= 102), id + ' draws ' + all.length + ' px, one off the grid or the palette, or its back half before the hero');
+      ok('FT-13', !fx.some((e) => e.paint([100, 100], e.life, 1).length || e.paint([100, 100], 300, 0).length), id + ' is still there at its end, or with its owner\'s effects off');
+      ok('FT-13', !seen.has(k), id + ' looks just like ' + seen.get(k)); seen.set(k, id);
+    }
+    ok('FT-13', ST.stanceFx({ ability: 'thorn_ward', u: me, t: mate }, at)[0].follow === mate && ST.stanceFx({ ability: 'grudge', u: me, t: me }, at)[0].follow === me && ST.stanceFx({ ability: 'fireball', u: me, t: rat }, at) === null, 'a ward stands round its caster and not the hero it guards, or a blow has a stance');
+  }
+    for (const [name, paint, life] of [['lastBlowPixels', R.lastBlowPixels, D.BOSS_DOWN.blowMs], ['motePixels', R.motePixels, D.BOSS_DOWN.motesMs], ['roarPixels', R.roarPixels, D.BOSS_MEET.roarMs]]) {
     const mid = paint(100, 100, life * 0.4, 1);
     ok('FT-9', mid.length > 20 && mid.every((q) => Number.isInteger(q.x) && Number.isInteger(q.y) && q.n >= 1 && q.n <= 16 && css.includes('--world-chip-' + q.tone + ':')), name + ' draws ' + mid.length + ' px, or one off the grid or the palette');
     ok('FT-9', !paint(100, 100, life, 1).length && !paint(100, 100, life * 0.4, 0).length, name + ' is still there at its end, or with its owner\'s effects off');
@@ -99,6 +115,10 @@ async function rules(base) {
 }
 
 const FF = 'src/hunt-view/fight-feel.js', MUTANTS = [
+  ['a stance is only a name (FT-13)', 'src/hunt-view/stance-fx.js', "  bristle: pieces('spike'),\n", ''],
+  ['two stances look alike (FT-13)', 'src/hunt-view/stance-fx.js', "bristle: pieces('spike')", "bristle: pieces('plank')"],
+  ['a ward stands round its caster (FT-13)', 'src/hunt-view/stance-fx.js', "S && S.on === 't'", 'false'],
+  ['a stance hides its hero (FT-13)', 'src/hunt-view/stance-fx.js', "low: half === 'back'", 'low: false'],
   ['a leader drops like its pack (FT-12)', FF, 'if (boss || big || by', 'if (boss || by'],
   ['a leader\'s dust comes before it lands (FT-12)', 'src/data/fight-feel.js', 'stopMs: 180, landAt: 0.7', 'stopMs: 180, landAt: 0'],
   ['a plain blow bites (FT-1)', FF, 'if (on && own && hard && !ev.burst)', 'if (on && own && !ev.burst)'],

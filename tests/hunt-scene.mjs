@@ -116,6 +116,7 @@
 //         setting hidden; only the viewed one is `own` (the chime, the big words)
 //   SC-37 EVERY BOSS'S FALL IS SAID: "Rat King defeated!" big where he stood for 3 s, for all of the bestiary's bosses and no one else
 //   SC-48 A BOSS'S LAST BLOW HOLDS, he falls after it, and his body lies solid as long as the hunt is held for him (src/hunt-view/fight-feel.js); every boss without a death of his own
+//   SC-50 A STANCE HAS A PICTURE (stance-fx.js ST-1, ST-3): its two halves, and not its class's glint beside them
 //   SC-49 A GROUND'S LEADER LANDS WITH DUST AND A THUD (fight-feel.js FF-9), and a plain monster does not
 //   SC-46 CAPTAIN HASK'S DEATH (Tyler 2026-12-27, src/data/boss-look.js): under his enrage line he burns; as he dies he kneels facing you, drawn among the living and
 //         never faded, breaks up, and is gone; no puff hides him, his name and his drops come when he has broken up, the drops of a rat at once
@@ -370,6 +371,13 @@ async function rules(M) {
       if (MONSTERS[kind].boss && !own && drawn) { clock.t = died + late + 5900; const q = unitOf(v.at(clock.t), 103); if (!q || q.alpha !== 1) slow.push(kind + ' gone'); }
       if (got !== (MONSTERS[kind].boss ? 'true,true,false' : 'false,false,false')) bad.push(kind + ' ' + got);
     }
+    const cast = async (ability) => {   // SC-50
+      const clock = { t: C0 }, cs = session(M, clock, [envelope(7, S0)]); await cs.load();
+      const v = viewer(M, cs), now = clock.t = C0 + DELAY + 60000; v.at(now);
+      v.scene.onEvent({ key: 'i:sc50', id: 'sc50', type: 'cast', atMs: S0 + 60000, u: 1, t: 1, ability }, now); clock.t = now + 200;
+      return v.at(clock.t).fx.map((e) => (e.pixels ? (e.low ? 'under' : 'over') : e.id)).join();
+    }, stands = [await cast('bristle'), await cast('grudge'), await cast('hold_ground')].join(' ');
+    ok('SC-50', stands === 'under,over under,over fx_hold_ground', 'a stance cast on screen draws ' + stands);
     ok('SC-49', lands.grayjaw === '0,1:1' && lands.rat === '0,0:0', 'a leader lands like any rat, or a rat lands like a leader: ' + JSON.stringify(lands));
     ok('SC-48', seen >= 8 && !slow.length, 'a boss drops like a rat, or his body is gone while his loot lies there: ' + slow.join('; '));
     ok('SC-37', !bad.length, 'a boss falls unsaid, or a rat is announced (at 0.6, 2.8 and 3.6 s): ' + bad.join('; '));
@@ -1730,6 +1738,7 @@ const MUTANTS = [
   ['two monsters stand aside onto each other (SC-36)', 'src/hunt-view/stand-aside.js', '        if (d > best) { best = d; to = c; }', '        if (best < 0) { best = d; to = c; }'],
   ['two monsters on one tile are drawn as one (SC-36)', 'src/hunt-view/stand-aside.js', '[0, edge * MIN_GAP, -edge * MIN_GAP]', '[0]'],
   ['the floor shows through a body (SC-36)', 'src/hunt-view/scene.js', 'alpha = (hero ? 1 - dim : 1) *', 'alpha = (1 - dim) *'],
+  ['a stance is only a name (SC-50)', 'src/hunt-view/scene.js', 'const own = stanceFx(ev, start), r = own', 'const own = null, r = own'],
   ['a leader lands like any rat (SC-49)', 'src/hunt-view/scene.js', 'else if (!own && falls && feels() && BIG_BODIES', 'else if (false && BIG_BODIES'],
   ['a boss lands without a sound (SC-48)', 'src/hunt-view/scene.js', "sound: 'slam', t: ev.t }, { start: land + after", "sound: 'none', t: ev.t }, { start: land + after"],
   ['a leader lands without a sound (SC-49)', 'src/hunt-view/scene.js', "sound: 'slam', t: ev.t }, { start: e.start", "sound: 'none', t: ev.t }, { start: e.start"],

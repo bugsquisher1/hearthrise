@@ -242,7 +242,6 @@ async function pure(base) {
       const pressed = card(rows.map((r) => (r.slot === 0 ? { ...r, recruits: { ready: true, at: 5, level: 5, first: 0, slots: [2, 3], sets: ['healer', 'ranger'] } } : r)));
       if (/Heroes:|Room for/.test(pressed)) fails.push('B-9u ' + what + ': the card counts heroes over an unanswered slot: ' + pressed);
       if (acct.notOpen().map((r) => r.name).join() !== 'Tester,Fennick') fails.push('B-9u ' + what + ': the strip dropped the hero: ' + JSON.stringify(acct.notOpen()));
-      if (M.LC.coachFactsOf({ record: null, read: () => undefined, slot: 0 }, acct).slotsOwned !== null) fails.push('B-9u ' + what + ': the coach counts a slot it does not know');
       /* reached again: asked at once, not at the end of the wait */
       down = () => false;
       const before = waits.length;
@@ -367,7 +366,6 @@ const MUTANTS = [
   ['an unanswered roster is never asked again (B-9u)', 'src/session/account-session.js', '    if (this._rosterWaits || this._ending) return;', '    if (this) return;'],
   ['the card says nothing of a read the server did not answer (B-9u)', 'src/app/character-list.js', "    + (unsure ? line(t('slots.no_answer'), true) + WAIT_BAR : '')", ''],
   ['the heroes still to make are counted over an unanswered slot (B-9u)', 'src/app/character-list.js', 'const play = !unsure && shown', 'const play = shown'],
-  ['the coach counts an unanswered slot as one to fill (B-9u)', 'src/shell/launcher-coach.js', 'rows && !rows.some((r) => r.unknown) ? rows.length : null', 'rows ? rows.length : null'],
   ['a reload while the heroes open forgets the ones on their way (B-9k)', 'src/session/account-session.js', '.concat(this._coming)', ''],
   ['a hero that never opened stays in the record (B-9k)', 'src/session/account-session.js', 'this.comes([]); this._keepOpen(); return', 'return'],
   ['one lost first read fails the open (B-9u)', 'src/session/account-session.js', 'for (let n = 0; n < FIRST_READ_TRIES && ', 'for (let n = 0; n < 0 && '],

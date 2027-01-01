@@ -314,30 +314,26 @@ async function checks(overrides, shots, opts) {
       }
     }
 
-    if (runs('AW-99')) { // AW-99 THE FIRST DEPTH LIMIT (re-aimed from the first Dangerous run, which left with the tiers: lane/retire-tier-chain 2026-11-26,
-      /* 12-targets 8.4 item 4; hunt-tutorial.js risk_pick). A Level 10 hero home from the Sewer with no Risk picked, every other card read, meets the
-         one card in town; Hunts opens on the first ground of the scale at its Level (the Thicket, band 8 to 14: at 10 the Sewer is outgrown), the
-         card's and never the advice's (beta audit 2026-12-18), its ring on that page's Enter; another ground pressed, the ring moves to the Thicket's
-         line. (Level 10: the advice is a ground of its own there.) */
+    if (runs('AW-99')) { // AW-99 HUNTS OPENS ON THE GROUND THE COACH NAMES (re-aimed from the Depth Limit card, which left with the old tips: repair 4, 2026-12-31)
+      /* A Level 10 hero home from the Sewer, every card read: the What Next line names a ground, Hunts opens on that ground's page with the ring on its
+         press, and another ground picked by hand stays open with the ring gone from the first (beta audit 2026-12-18). */
       const TUT = (await import(pathToFileURL(join(ROOT, 'src/data/hunt-tutorial.js')).href)).HUNT_TUTORIAL;
       const L8 = (await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href)).charXpForLevel(10);
       const dressed = (e) => {
         e.state = Object.assign({}, e.state, { level_xp: L8, active_kind: 'idle', active_id: null });
         e.equipment = Object.assign({}, e.equipment, { helmet: 'bronze_helm', body: 'bronze_platebody' });
         e.hunt = Object.assign({}, e.hunt, { hunt_id: 'millrace_sewer', ended: true, session: { end_reason: 'left', ended_at: '2026-10-25T00:20:00Z', phase: 'ended' } });
-        /* the server's Risk section: no stance picked yet (the card's done is the server's pick, risk_set) */
-        e.danger = { risk: null, held: {}, playing: null };
-        /* one hero on the account: a second past the first hour would already know (the card is `knowledge`, and the stub answers every slot with this hero) */
         e.hero_slots = [0];
       };
-      const { ctx, page, errors, up } = await open({ mutateEnv: dressed, residue: { coach: { read: TUT.map((r) => r.id).filter((id) => id !== 'risk_pick') } } });
+      const { ctx, page, errors, up } = await open({ mutateEnv: dressed, residue: { coach: { read: TUT.map((r) => r.id) } } });
       if (!up) fails.push('AW-99 the page did not mount');
       else {
         for (let i = 0; i < 4 && await page.evaluate(() => document.querySelectorAll('[data-hs-win]:not(.is-leaving):not([data-hs-win="chat"])').length > 0); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(150); }
         await page.waitForTimeout(300);
         const card = await page.evaluate(() => { const p = document.querySelector('.hs-pointer[data-tutorial]'); return p ? { id: p.getAttribute('data-tutorial'), text: (p.querySelector('.hs-coach-text') || {}).textContent || null } : null; });
-        if (!card || card.id !== 'risk_pick' || !/Depth Limit/.test(card.text)) fails.push('AW-99 in town the coach shows ' + JSON.stringify(card));
-        if (shots) await shot(page, 'alpha-1440x900-first-risk');
+        const named = (/^goal_hunt_([a-z_]+)/.exec((card && card.id) || '') || [])[1];
+        if (!named || !/^Open Hunts and start /.test(card.text)) fails.push('AW-99 in town the coach shows ' + JSON.stringify(card));
+        if (shots) await shot(page, 'alpha-1440x900-first-goal');
         if (!(await openWin(page, 'h', 'hunts'))) fails.push('AW-99 Hunts did not open');
         else {
           await page.waitForTimeout(400);
@@ -348,9 +344,9 @@ async function checks(overrides, shots, opts) {
               on: Array.from(document.querySelectorAll('[data-hs-win="hunts"] [data-coach-ring]')).map((e) => (e.classList.contains('hw-hunt-enter') ? 'enter:' : e.classList.contains('hw-hunt') ? 'line:' : e.className + ':') + (e.getAttribute('data-hunt') || '')) };
           });
           const first = await ringed();
-          if (JSON.stringify(first.on) !== '["enter:meadowbrook_thicket"]' || first.page !== 'meadowbrook_thicket') fails.push('AW-99 in Hunts the ring stands on ' + JSON.stringify(first) + ', want the Thicket\'s page, the ring on its Enter');
-          if (shots) await shot(page, 'alpha-1440x900-first-risk-hunts');
-          const other = 'wickstead';
+          if (JSON.stringify(first.on) !== JSON.stringify(['enter:' + named]) || first.page !== named) fails.push('AW-99 in Hunts the ring stands on ' + JSON.stringify(first) + ', want ' + named + '\'s page, the ring on its press');
+          if (shots) await shot(page, 'alpha-1440x900-first-goal-hunts');
+          const other = named === 'wickstead' ? 'meadowbrook_thicket' : 'wickstead';
           await page.click('[data-hs-win="hunts"] .hw-hunt[data-hunt="' + other + '"]');
           await page.waitForTimeout(500);
           const picked = await ringed();
@@ -360,6 +356,7 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+
 
     if (runs('AW-74')) { // AW-74 a seed says what the server still needs before it sells it, and its Buy is off (1089-shop-seed-gate.sql, audit 2026-11-29 R-14)
       const seeds = (e) => {

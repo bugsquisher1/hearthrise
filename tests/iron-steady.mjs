@@ -80,9 +80,7 @@ const go = async (page, q, o) => { await page.click(q, Object.assign({ timeout: 
 const PACE = { settleMs: 9000, watchMs: 3000, most: 32 };
 
 function pure() {
-  const bad = [], card = { id: 'loot_rules', text: 'today', textIn: 'today in' }, say = (c, ...a) => coachWords(c, ...a).text;
-  if (say(card, false, false, false) !== 'today' || say(card, true, false, false) !== 'today in') bad.push('IY-0 today\'s tip changed its words');
-  if (!/More.*Loot Rules/.test(say(card, false, false, true)) || !/More.*Loot Rules/.test(say(card, true, false, true))) bad.push('IY-0 the new UI\'s tip reads ' + JSON.stringify(say(card, true, false, true)));
+  const bad = [], say = (c, ...a) => coachWords(c, ...a).text;
   if (say({ id: 'x', text: 'a' }, true, false, true) !== 'a') bad.push('IY-0 another tip changed its words');
   const [on, off] = ['steps(12)', 'ease-in-out'].map((easing) => [0, 1].map((computedOffset) => ({ computedOffset, easing }))), pace = (duration, frames, iterations = Infinity) => pictureMs({ duration, iterations }, frames);
   const held = [pace(1800, on), pace(17000, off), pace(900, off), pace(2000, on, 1), pace(1200, [0, 0.5, 1].map((computedOffset) => ({ computedOffset, easing: 'steps(1)' }))), pace(300, on)].join();

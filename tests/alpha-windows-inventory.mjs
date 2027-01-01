@@ -290,14 +290,10 @@ async function armourWordRules(base) {
     const mp = Math.floor(((VITALS.manaBase + VITALS.manaPerLevel * 99) * (1000 + Math.floor((VITALS.lightManaPermille * n) / ARMOUR_SLOTS.length))) / 1000);
     if (maxHpFor(100, n) !== hp || maxManaFor(100, n) !== mp) { fails.push('AW-34 vitals.js no longer adds the share the armor words say (' + n + ' pieces)'); break; }
   }
-  const { HUNT_TUTORIAL, cardFor } = await imp('src/data/hunt-tutorial.js');
   const { HELP_NOTES } = await imp('src/data/how-to-play.js');
-  const tamStep = HUNT_TUTORIAL.find((st) => st.id === 'tamsins_task') || {};
-  /* both the card as written and as the coach says it to a hero (cardFor: the role's advice) */
   /* What each weight gives is said beside the picker: her window's line and each button's title, off the same sentences (the card is the way, in three lines). */
   const tallySrc = readFileSync(join(base, 'src/shell/windows/tally.js'), 'utf8');
   if (!tallySrc.includes("WEIGHT_ORDER.map(weightSentence).join(' ')") || !tallySrc.includes('title="\' + esc(weightSentence(w))')) fails.push('AW-34 her window no longer says what each weight gives');
-  if (!/armor weight/.test((await imp('src/data/text/coach.js')).COACH_TEXT.tamsins_task_in_any || '') || !/ armor, then press Take/.test(JSON.stringify(cardFor(tamStep, { role: 'mage' }) || {}))) fails.push('AW-34 the tally card no longer asks for a weight');
   const help = (HELP_NOTES.find((n) => n.id === 'armour') || {}).text || '';
   for (const w of AW.WEIGHT_ORDER) {
     if (!help.includes(AW.weightSentence(w))) fails.push('AW-34 the Help note does not say what ' + w + ' armor gives');

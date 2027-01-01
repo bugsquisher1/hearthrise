@@ -38,14 +38,13 @@ import { rows, text, attr, prop, cls, element } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { actionIconHtml, itemNameFor } from '../widgets/bits.js';
 import { spendable } from '../widgets/vitals-hub.js';
-import { SLOTS, draftOf, openSlot, cancelOpen, keepInHost, conditionFor, valueIds, blankCondition, lessonRule, saveOpen, emptyOpen, moveSlot, editBar, editSet, hosted, opWords, unitWords, countNoun, pickerKey, conditionsAfterPick, valueName } from '../bar-draft.js';
+import { SLOTS, draftOf, openSlot, cancelOpen, keepInHost, conditionFor, valueIds, blankCondition, saveOpen, emptyOpen, moveSlot, editBar, editSet, hosted, opWords, unitWords, countNoun, pickerKey, conditionsAfterPick, valueName } from '../bar-draft.js';
 import { startSupply } from '../rune-supply.js';
 import { runesHtml, patchRunes, runesEdit } from './configure-runes.js';
 import { TABS, tabOf, factsOf, carried, healWarning, weaponWarning, sharedCooldownOf } from '../action-facts.js';
 import { whyFacts, slotWhy, setupNote } from '../slot-waits.js';
 import { rangeFor, subjectsFor, testsFor } from '../action-tests.js';
 import { glyphSvg } from '../launcher.js';
-import { heldCard } from '../launcher-coach.js';
 import { tableOf, rowIn, cellsOf, sentenceOf, compareLines, wasteLine, effectLine, pickHint } from '../action-table.js';
 import { carryFor, carryWords, askCarry } from '../carry-in.js';
 import { whole, sepHtml } from '../../render/format.js';
@@ -409,7 +408,7 @@ renderConfigureAction.act = function actConfigureAction(ctx, body, action, ev, h
       /* A slot with no condition yet, or still holding the last pick's own untouched, starts with its action's own, written
          on it: food at HP below 50%, drink at mana below 30%, a heal or a shield under its threshold, an area at two monsters
          (nothing hidden behind it). Conditions the player changed are theirs and stay (bar-draft.js conditionsAfterPick). */
-      d.conditions = lessonRule((heldCard(ctx) || {}).id === 'king_ahead', d.action) || conditionsAfterPick(d.conditions, was, d.action);
+      d.conditions = conditionsAfterPick(d.conditions, was, d.action);
     }
     else if (x === 'all') v.all = true;
     else if (x === 'find') {

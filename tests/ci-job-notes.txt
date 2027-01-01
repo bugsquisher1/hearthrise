@@ -1319,6 +1319,10 @@ pace 0.75 + Party pay 3.35 + Start food 0.25 + Storage first 0.68 = 5.0 min, + t
 with its 22 inline mutants and its generator's check and selftest, the DB guard 17 s and its --mutate 79 s (the chain restored from
 the job's own build) = 2.2 min, x1.5 for the runner = 3.3. The full sweep: 16.0 + 3.3 = 19.3 min; x2 = 39, under 48.
 
+## in-page-91
+in-page-91, 92, 93: THE FIRST STEPS, PLAYED WITH EVERY STARTING WEAPON (Tyler's tutorial faults, 2026-12-31). tests/first-steps-world.mjs, about 140 s a weapon
+in a cloud container (4 cores), so three or four weapons a job, on Node 26 as in-page-63. Its proof, 29 planted faults, runs in 94 and 95. Re-budget from the first run.
+
 ## perf
 ── perf ── THE HUNT PAGE'S FRAME, HEAP AND DOM BUDGET (2026-10-21, Andy in
 Firefox: "the page is slowing down", "the analyser seems to have slowed

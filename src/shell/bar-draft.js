@@ -19,7 +19,6 @@ import { BASIC_INDEX, CHARGE_SHEAF } from '../data/supply-basics.js';
 import { isRune } from '../data/supplies.js';
 import { runeTierOf, versionLevel } from '../data/runes.js';
 import { ITEMS } from '../data/items.js';
-import { WEAPON_LESSONS } from '../data/cellar-lessons.js';
 import { suggestedConditions, aimsAtMonsters } from '../core/hunt/conditions.js';
 import { ROLE_RULES } from '../data/rule-subjects.js';
 import { fitConditions, subjectsFor } from './action-tests.js';
@@ -158,12 +157,6 @@ export function conditionsAfterPick(conds, was, next) {
 }
 /* every slot a default bar writes (rule-subjects.js ROLE_RULES) */
 const DEFAULT_SLOTS = Object.values(ROLE_RULES).flat();
-
-/** The rule a pick takes while the tutorial teaches the interrupt (cellar-lessons.js `interrupt`): the weapon's interrupt waits for a wind-up and
-    nothing else. Null at any other time, or for any other action. `taught`: the tip up now is that lesson's. */
-export function lessonRule(taught, a) {
-  return taught && !!a && a.type === 'ability' && Object.values(WEAPON_LESSONS).some((r) => r.stop === a.id) ? [{ metric: 'target_winding_up', op: 'eq', value: true }] : null;
-}
 
 /** A fresh condition on the registry's first test. */
 export function blankCondition() {

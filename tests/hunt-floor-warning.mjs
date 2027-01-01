@@ -187,12 +187,6 @@ async function run(base) {
   const faraway = [{ hunt: 'muster_barrows', band: [55, 75] }];
   ok('G8', STEP.gearStep(faraway, 49, 'hasks_ford') === null && STEP.gearStep(faraway, 50, 'hasks_ford') === faraway[0] && STEP.gearStep(faraway, 4, 'mill_cellar') === null, 'better gear is named more than five Levels up, or in the first Levels');
   ok('G8', !goal(20, null, true).some((l) => /^Open Hunts/.test(l)), 'a company with no advice is told ' + JSON.stringify(goal(20, null, true)));
-  const risk = STEP.HUNT_TUTORIAL.find((r) => r.id === 'risk_pick'), riskSays = (inParty, advised, charLevel = 5) => (STEP.cardFor(risk, { charLevel, inParty, advised }) || {}).text;
-  ok('G8', riskSays(true, 'millrace_sewer') === 'Open Hunts, pick The Sewer and check the Depth Limit.' && riskSays(false, 'millrace_sewer') === 'Open Hunts, pick The Sewer and check the Depth Limit.', 'the Depth Limit card sends a four at 5 to ' + riskSays(true, 'millrace_sewer') + ' and a hero alone to ' + riskSays(false, 'millrace_sewer'));
-  /* at 9 two grounds hold the hero (2026-12-22's bands): the card names the one the list recommends, the lower with nothing recommended */
-  ok('G8', riskSays(true, 'meadowbrook_thicket', 9) === 'Open Hunts, pick Meadowbrook Thicket and check the Depth Limit.' && riskSays(true, null, 9) === 'Open Hunts, pick The Sewer and check the Depth Limit.', 'the Depth Limit card at 9 sends a four to ' + riskSays(true, 'meadowbrook_thicket', 9) + ', with nothing recommended to ' + riskSays(true, null, 9));
-  /* ...and for a leader whose heroes are not in the party yet (the 50-party audit, 2026-12-26: Mosslight Glade over the recommended Bellstone Cut at Level 29) */
-  ok('G8', riskSays(false, 'bellstone_cut', 29) === 'Open Hunts, pick Bellstone Cut and check the Depth Limit.', 'the Depth Limit card at 29 sends a leader with no party yet to ' + riskSays(false, 'bellstone_cut', 29));
   /* G5 (first principle, played 11-04): the window opens on the harder ground this hero last hunted and came home from; never on one that killed it, and never on one below the advice. */
   const rec22 = { row: rows.find((r) => r.hunt === 'mosslight_glade') };
   const open = (last) => HL.openingPick(rec22, rows, last).hunt;
@@ -210,13 +204,7 @@ async function run(base) {
   const coached = (card, lv, near = lv) => HL.openingPick({ row: exitRows[0], levels: [near] }, exitRows, null, LC.coachGround(card), lv).hunt;
   const back = { anchor: 'hunt_picker', done: { kind: 'in_hunt', hunt: 'exit' } };
   ok('G5', coached(back, 5) === 'exit' && coached(back, 5, 6) === 'exit' && coached(back, 6) === 'low' && coached({ ...back, anchor: 'tally' }, 5) === 'low' && coached(null, 5) === 'low', 'under a card that names a ground Hunts opens on ' + [coached(back, 5), coached(back, 6), coached({ ...back, anchor: 'tally' }, 5), coached(null, 5)].join());
-  /* THE TIP OF A BOSS OR OF THE RISK NEVER MOVES THE PICK (the 50-party audit, 2026-12-26: "Call Out the Rat King" opened a Level 29 party on The Sewer, Levels 5 to 9,
-     and Start Hunt took it there): Hunts opens on the recommended ground, the ring leads to the boss on The Sewer's own line, its Boss tab and his fight, never to Start Hunt */
-  const raised = (id, f) => STEP.cardFor(STEP.HUNT_TUTORIAL.find((r) => r.id === id), f), king = raised('king_call', { charLevel: 29, inParty: true, kingCall: { ok: true, need: 10 } }), pickRisk = raised('risk_pick', { charLevel: 29, inParty: true, advised: null });
-  const bell = { row: rows.find((r) => r.hunt === 'bellstone_cut'), levels: [29], said: true }, opens = (card) => HL.openingPick(bell, rows, null, LC.sentGround(card), 29).hunt, ways = (card) => LC.ringPlan(card, { open: (id) => id === 'hunts' });
-  ok('G5', LC.coachGround(king) === 'millrace_sewer' && LC.coachGround(pickRisk) === 'mosslight_glade' && opens(king) === 'bellstone_cut' && opens(pickRisk) === 'bellstone_cut' && LC.sentGround(back) === 'exit', 'under the Rat King\'s tip and the Risk\'s Hunts opens on ' + [opens(king), opens(pickRisk)].join());
-  ok('G5', !ways(king).some((q) => q.includes('.hw-hunt-enter:not(')) && ways(king)[0].endsWith('.bf-go:not([disabled])') && ways(king).some((q) => q.includes('[data-tab="boss"]')) && ways(king).some((q) => q.endsWith('.hw-hunt[data-hunt="millrace_sewer"]')), 'the Rat King\'s tip rings ' + ways(king).join(' | '));
-  ok('G5', ways(pickRisk)[0] === '[data-hs-win="hunts"] .hw-hunt-enter:not([disabled])', 'the Risk\'s tip rings ' + ways(pickRisk)[0]);
+  const ways = (card) => LC.ringPlan(card, { open: (id) => id === 'hunts' });
   { const w = ways(back), stop = w.findIndex((q) => q.includes('stop-jobs')); ok('G5', stop === 1 && w[0].includes('.hw-hunt-enter:not(') && stop < w.findIndex((q) => q.endsWith('.hw-hunt[data-hunt="exit"]')), 'a hero at a job shuts Start Hunt, and the ring stands on ' + w.join(' | ')); }
   /* G6: the list's two tags, on the advice and the ground whose gear beats it. */
   /* the lines below are the BASE world's advice (the literal anchor); a ground pack (src/data/grounds) is read without, so a new
@@ -711,10 +699,7 @@ const MUTANTS = [
   ['a hero minutes from its next Level is sent to the ground that ends at it (G10, newcomer audit 2026-12-05)', 'src/shell/hunt-list.js', 'return soon === lv.level ? now : at(soon);', 'return now;'],
   ['Hunts opens on a last ground the company has outgrown (G5, QA pass 15)', 'src/shell/hunt-list.js', 'r.hunt === hunt && !(at !== null && Number.isInteger(r.endsAt) && at >= r.endsAt))', 'r.hunt === hunt)'],
   ['a Level minutes away shuts the ground the coach names (G5, beta audit 2026-12-18)', 'src/shell/hunt-list.js', 'open(coach, level) : null', 'open(coach) : null'],
-  ['the Rat King\'s tip opens Hunts on The Sewer (G5, 2026-12-26)', 'src/shell/launcher-coach.js', '(card.ring.boss || card.ring.any) ? null', 'false ? null'],
   ['a hero at a job shuts Start Hunt and nothing is rung (G5, 2026-12-30)', 'src/shell/launcher-coach.js', "[data-hs-act=\"stop-jobs\"]:not([disabled])'].concat(line)", "[data-hs-act=\"stop-none\"]:not([disabled])'].concat(line)"],
-  ['the Rat King\'s tip rings Start Hunt (G5, 2026-12-26)', 'src/shell/launcher-coach.js', 'if (g.boss) return', 'if (false) return'],
-  ['a leader with no party yet is sent to the lowest ground (G8, 2026-12-26)', 'src/data/hunt-tutorial.js', 'Number(b.id === f.advised) - Number(a.id === f.advised) || a', '(f.inParty ? Number(b.id === f.advised) - Number(a.id === f.advised) : 0) || a'],
   ['Hunts opens on another ground than the coach names (G5, beta audit 2026-12-18)', 'src/shell/hunt-list.js', '  if (named) return named;\n', ''],
   ['the death line shows on a safe stance (F4)', 'src/shell/hunt-list.js', "safe ? '' : die]", 'die]'],
   /* G9 (blind playthrough 2026-11-19, P1): an outgrown ground offered to a party with Enter on, its refusal blaming the wrong reason */
@@ -787,7 +772,6 @@ const MUTANTS = [
   ['better gear reaches past its dare', 'src/data/hunt-tutorial.js', 'r.band[0] - level <= STEP_UP.mostUnder', 'r.band[0] - level <= 99'],
   ['the coach says better gear with no advice', 'src/data/hunt-tutorial.js', 'if (!advised || !Number.isInteger(level)', 'if (!Number.isInteger(level)'],
   ['the coach names another ground than the list recommends', 'src/data/hunt-tutorial.js', 'to = better ? step.hunt : facts.advised;', "to = better ? step.hunt : 'millrace_sewer';"],
-  ['the Risk card names a ground the list does not recommend the party', 'src/data/hunt-tutorial.js', 'Number(b.id === f.advised) - Number(a.id === f.advised) || ', ''],
   /* G11: a ground never hunted */
   ['its own hunts never move the pick (G12)', 'src/shell/hunt-list.js', '  return pool.length > 1 ? first : null;', '  return null;'],
   ['gold outweighs Level XP between two hunted grounds (G12)', 'src/shell/hunt-list.js', 'x.xp * 1000 >= most * (1000 - TIE_PM)', 'x.xp >= 0'],

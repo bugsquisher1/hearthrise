@@ -313,7 +313,7 @@ async function checks(overrides, shots, opts) {
     if (runs('HU-13')) await Promise.all(SIZES.map(async (viewport) => {
       const size = ' at ' + viewport.width + 'x' + viewport.height, tops = [];
       for (const risk of ['steady', 'bold']) {
-        const it = await show(viewport, { risk, read: ['risk_pick'] }), { page } = it;
+        const it = await show(viewport, { risk, read: [] }), { page } = it;
         if (!it.ok || !(await pick(page, 'mosslight_glade'))) { fails.push('HU-13 CONTROL: the window did not open' + size); await it.ctx.close(); return; }
         await page.waitForTimeout(500);
         await shot(page, 'hunts-iron-' + viewport.width + '-' + risk);

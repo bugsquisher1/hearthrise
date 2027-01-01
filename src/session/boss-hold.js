@@ -9,7 +9,7 @@
 //                                    is later, once a session, and only for an end the World was drawing within WATCH_MS. A hunt the player left waits for nothing, a death has its own
 //                                    hold (fall-hold.js)
 //   noteBossCard(cs, up)             the card of his first fall stands over the World, or is closed (src/shell/boss-reports.js)
-//   bossEnding(cs, at)               is it held, his card up, or its report about to open: the first steps say nothing then (coach-pages.js)
+//   bossEnding(cs, at)               is it held, his card up, or its report about to open: the first steps say nothing then (coach-foot.js)
 // ════════════════════════════════════════════════════════════════════════
 import { LEAVES_ALONE } from '../data/hunt-sessions.js';
 import { huntOf } from './hunt-sections.js';

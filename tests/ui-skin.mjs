@@ -145,7 +145,6 @@ const NAMES = [
   ['away.card_summary', [SHELL_WINDOWS.find((w) => w.id === 'hunt-summary').label]],
   ['hunts.plan_saved', ['away.carry_press']], ['hunts.plan_tip', ['away.carry_press']], ['hunts.ir_plan_saved', ['summary.rp_start_next']], ['hunts.ir_plan_tip', ['summary.rp_start_next']],
   ['shop.market_closed_body', ['market.my_listings']], ['widgets.more_fight_settings', ['bar.tip_more']],
-  [card('loot_rules').text, ['satchel.this_hunt']], [card('loot_rules').inWindow, ['satchel.this_hunt']],
   [help.text, ['shop.sell_junk', 'stall.sell_spare_none', 'controls.dispatch_loot']],
 ];
 const isId = (s) => /^[a-z]+\.[a-z_]+$/.test(s), hashed = (s) => s.replace(/\d+(?:[.,]\d+)*/g, '#');

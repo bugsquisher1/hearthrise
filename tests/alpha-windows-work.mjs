@@ -60,7 +60,6 @@ async function jobsRules(base) {
   const JQ = await imp('src/session/job-quotes.js');
   const TU = await imp('src/session/tutorial-sections.js');
   const BU = await imp('src/shell/windows/inventory/bury.js');
-  const LC = await imp('src/shell/launcher-coach.js');
   const SK = await imp('src/shell/windows/skills.js');
   const TP = await imp('src/session/town-poll.js');
   const { tradeXpTable } = await imp('src/core/trades.js');
@@ -180,12 +179,11 @@ async function jobsRules(base) {
   /* the coach: the company's trade XP and best Level are the section's, unknown while it is dark; a card's ring.job is the row's Start */
   const facts = (sections) => TU.tutorialFactsOf(at({ level: { level: 3, xp: 900, into: 0, need: 1 }, ...sections }));
   const f1 = facts({ trade_jobs: sec }), f0 = facts({});
-  if (!f1 || !f1.tradeXp || f1.tradeXp.smithing !== 0 || f1.benchLevel !== 5 || !f0 || f0.tradeXp !== null || f0.benchLevel !== null) fails.push('AW-J1 the coach reads the trades as ' + JSON.stringify([f1 && f1.tradeXp, f1 && f1.benchLevel, f0 && f0.tradeXp]));
-  /* a gathering trade never opens the Weighhouse card: the server's door reads the making trades */
-  const mined = facts({ trade_jobs: tradeJobsFixture(now, { mining: 40 }) });
-  if (!mined || mined.benchLevel !== 1) fails.push('AW-J1 Mining 40 reads as a bench Level of ' + (mined && mined.benchLevel));
-  const ring = LC.ringPlan({ anchor: 'crafting', ring: { job: 'meal_b0' } }, { open: (id) => id === 'skills-trade', configuring: null });
-  if (!(ring[0] || '').includes('.hw-work-row[data-id="meal_b0"] [data-hs-act="work-go"]')) fails.push('AW-J1 ring.job rings ' + JSON.stringify(ring));
+  const benches = [TS.benchLevelOf(at({ trade_jobs: sec })), TS.benchLevelOf(at({}))];
+  if (!f1 || !f1.tradeXp || f1.tradeXp.smithing !== 0 || benches[0] !== 5 || !f0 || f0.tradeXp !== null || benches[1] !== null) fails.push('AW-J1 the coach reads the trades as ' + JSON.stringify([f1 && f1.tradeXp, benches, f0 && f0.tradeXp]));
+  /* a gathering trade never opens the Weighhouse: the server's door reads the making trades */
+  const mined = TS.benchLevelOf(at({ trade_jobs: tradeJobsFixture(now, { mining: 40 }) }));
+  if (mined !== 1) fails.push('AW-J1 Mining 40 reads as a bench Level of ' + mined);
   /* (A COUNTED FUEL RUN's own count and spent instant left with the fuel runs, 2026-12-05: a retired pointer gets no bag line) */
   if (BU.buryLine(at({ state: { active_kind: 'artisan', active_id: 'fuel_bones', accrued_to: now }, inventory: { bones: 2529 }, bench_run: { left: 1 } })) !== '') fails.push('AW-J1 a retired fuel pointer gets a bag line');
   /* the work day: the server's cap and what is left, nothing worked out here */
@@ -1467,8 +1465,7 @@ const MUTANTS = [
   ['jobs: a refused start keeps the old quote', 'src/session/trade-intents.js', '    if (recipe && b.quote) replaceQuote(cs, recipe, b.quote);\n', ''],
   ['jobs: a job\'s length is the browser\'s', 'src/session/job-quotes.js', 'Math.max(0, ends - at) + rule : count(q.spent_ms)', 'Math.max(0, ends - Date.now()) + rule : count(q.spent_ms)'],
   ['jobs: the coach reads no trade XP', 'src/session/tutorial-sections.js', '    tradeXp: tradeXpOf(cs),\n', ''],
-  ['jobs: a gathering trade opens the Weighhouse card', 'src/session/tutorial-sections.js', "Object.hasOwn(TRADES, id) && TRADES[id].stage === 'make'", 'Object.hasOwn(TRADES, id)'],
-  ['jobs: the coach rings no job', 'src/shell/launcher-coach.js', "typeof g.job !== 'string' ? [] : [inWin(", "true ? [] : [inWin("],
+  ['jobs: a gathering trade opens the Weighhouse', 'src/session/trade-sections.js', "Object.hasOwn(TRADES, id) && TRADES[id].stage === 'make'", 'Object.hasOwn(TRADES, id)'],
   ['jobs: an idle hero on a job is not counted', 'src/session/trade-sections.js', 'const from = job ? job.startedAt :', "const from = job && isWorkKind(st.active_kind) ? job.startedAt :"],
   ['jobs: a job counts from the old watermark', 'src/session/trade-sections.js', 'const from = job ? job.startedAt :', 'const from = job ? ms(st.accrued_to) :'],
   ['jobs: a job ended before the reset spends the new day', 'src/session/trade-sections.js', 'spent && spent.dayMs === utcDayStart(nowMs) ? spent.leftMs : null', 'spent ? spent.leftMs : null'],

@@ -728,7 +728,7 @@ function longCoach(env) {
   env.inventory = Object.assign({}, env.inventory, Object.fromEntries(materials.map((id) => [id, 1500])));
   /* the reactive cards a Level 29 hero has long since read (residue coach.read), and no better gear in its bag, so
      the coach is the long "What next" line, not "Your hero just ate" or "Wear what you found" */
-  env.client_state = Object.assign({}, env.client_state, { coach: { read: ['first_eat', 'first_drink', 'fight_settings', 'storage', 'stamina_low'] } });
+  env.client_state = Object.assign({}, env.client_state, { coach: { read: ['first_eat', 'storage', 'stamina_low'] } });
   if (env.inventory) for (const id of ['bronze_sword', 'steel_sword', 'iron_helm', 'iron_platebody', 'shortbow']) delete env.inventory[id];
 }
 const COACH = `(() => { const p = document.querySelector('.hs-widget .hs-pointer:not(.is-min)'); if (!p) return null;
@@ -3374,9 +3374,9 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
     }
     for (const [vp, town, sheet, hunt] of run('cards') ? [[SMALL_PHONES[0], 999, 290, 185], [SMALL_PHONES[1], 200, 200, 160]] : []) { // PH-27
       const tag = tagOf(vp);
-      const o = await open(vp, ALPHA, (env) => reading(env, 'styles', 5000));   // Level 5, past the tutorial: its cards stand in the middle, at a width of their own (2026-12-25)
+      const o = await open(vp, ALPHA, (env) => reading(env, 'plant_land', 5000));   // Level 5, past the tutorial: its cards stand in the middle, at a width of their own (2026-12-25)
       if (o.up) { await wordsFit(o.page, '.hs-launchers > .hs-pointer:not(.is-min)', 'text', town, tag, 'town', fails); await shot(o.page, 'card-town-' + tag); await done(o, tag); } else fails.push('PH-27 [' + tag + '] the town did not mount');
-      const m = await open(vp, ALPHA, (env) => reading(env, 'styles', 0));
+      const m = await open(vp, ALPHA, (env) => reading(env, 'to_the_cellar', 0));
       if (m.up) { await middleFits(m.page, tag, fails); await shot(m.page, 'card-middle-' + tag); await done(m, tag); } else fails.push('PH-27 [' + tag + '] the town did not mount');
       const w = await open(vp, ALPHA, (env) => reading(env, 'to_the_cellar', 0));
       if (w.up) {

@@ -91,14 +91,24 @@ function fresh(e) {
   for (const k of Object.keys(e.skills)) if (['melee', 'defense', 'inner_flame', 'magic', 'ranged'].includes(k)) e.skills[k] = { xp: 0, level: 1 };
   e.tally = { held: [], paid_today: 0, per_day: 10, held_max: 3, weight: null, order: [], recent: [], day_ends_at: '2099-01-01T00:00:00Z' };
 }
-/* a hero at the Thicket's door with no task taken: the one tip left is Tamsin's (tamsins_task), whose control stands inside a group's menu (TB-5). The new hero's
+/* a party home from the Sewer with no task taken: the one tip left is the party's Rat King task (sewer_task), whose control stands inside a group's menu (TB-5). The new hero's
    own first tip is the Mill Cellar's since 2026-12-26 */
-const TASK_CARD = 'tamsins_task';
+const TASK_CARD = 'sewer_task';
+/* the first hunt's own card is behind this account */
+const PAST = { coach: { hid: ['to_the_cellar'] } };
 const OTHER_CARDS = (await import(pathToFileURL(join(ROOT, 'src/data/hunt-tutorial.js')).href)).HUNT_TUTORIAL.map((c) => c.id).filter((id) => id !== TASK_CARD);
-function taskWaits(e) { fresh(e); e.state = Object.assign({}, e.state, { level_xp: 60000 }); if (e.level) delete e.level; e.inventory = {}; }
+const beenBelow = (e) => {
+  e.party = { id: '00000000-0000-4000-8000-0000000000b5', self_seat: 0, leader_seat: 0, hunt: null, max: 4, members: [{ seat: 0, name: 'Wren', weapon: 'club', level: 9 }, { seat: 1, name: 'Cade', weapon: 'shield', level: 9 }] };
+  e.hunt_bests = { min_ms: 600000, grounds: { mill_cellar: {}, millrace_sewer: {} }, latest: null };
+};
+function taskWaits(e) { fresh(e); e.state = Object.assign({}, e.state, { level_xp: 60000 }); if (e.level) delete e.level; e.inventory = {};
+  beenBelow(e);
+}
 function town(e) {
   for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events']) delete e[k];
   e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null });
+  e.tally = { held: [], paid_today: 0, per_day: 3, held_max: 3, weight: null, order: [], recent: [], day_ends_at: '2099-01-01T00:00:00Z' };
+  beenBelow(e);
 }
 /* ...with three of Tamsin's tasks held: her Tally fills the top of the World's right column, so on a short desktop World the coach card has no
    room under it and hangs under the icon row instead (TB-7). */
@@ -287,7 +297,7 @@ async function checks(overrides, shots, firstRed = false) {
       await ctx.close();
     }
     { // TB-4
-      const { ctx, page, up, s } = await open(SIZES[0], town);
+      const { ctx, page, up, s } = await open(SIZES[0], town, PAST);
       if (!up) fails.push('TB-4 the World never came up');
       else {
         const menu = () => page.evaluate(() => { const m = document.querySelector('.hs-launch-menu'); const g = document.querySelector('[data-hs-group][aria-expanded="true"]');
@@ -443,7 +453,7 @@ async function checks(overrides, shots, firstRed = false) {
       if (firstRed && fails.length) return fails;
     }
     for (const size of TB7) { // TB-7
-      const { ctx, page, up } = await open(size, size.prep);
+      const { ctx, page, up } = await open(size, size.prep, PAST);
       if (!up) { fails.push('TB-7 [' + tag(size) + '] the World never came up'); await ctx.close(); continue; }
       await page.waitForTimeout(400);
       const presses = () => page.evaluate(() => Array.from(document.querySelectorAll('.hs-pointer button')).filter((b) => b.getClientRects().length && !b.closest('[hidden]')).length);

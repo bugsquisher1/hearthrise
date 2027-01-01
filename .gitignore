@@ -145,3 +145,4 @@ tools/qa/coverage/out/
 art/review/
 supabase/.temp/
 __pycache__/
+tests/first-steps-shots/

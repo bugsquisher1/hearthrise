@@ -13,15 +13,13 @@
 // opens is always shown (the Menu's rows, the Book). The Settings switch Show every window (SHOW_EVERY_WINDOW) shows them all.
 // Display only: a hidden window's icon and key are quiet, and the server still decides every press. Nothing here gates a capability.
 // ════════════════════════════════════════════════════════════════════════
-import { THE_PATH, levelsOf, SHOW_EVERY_WINDOW } from '../data/the-path.js';
+import { THE_PATH, levelsOf, marketOpenFor, SHOW_EVERY_WINDOW, WEIGHHOUSE_LEVEL } from '../data/the-path.js';
 import { HUNTS } from '../data/hunts.js';
 import { levelOf } from './character-sections.js';
 import { huntOf, huntBestsOf } from './hunt-sections.js';
 import { partyMembershipOf, invitesOf } from './party-sections.js';
-import { tradeJobsOf } from './trade-sections.js';
+import { benchLevelOf, tradeJobsOf } from './trade-sections.js';
 import { switchOn } from './player-switch.js';
-import { benchLevelOf } from './tutorial-sections.js';
-import { marketOpenFor, WEIGHHOUSE_LEVEL } from '../data/hunt-tutorial.js';
 import { stepShuts } from './quest-sections.js';
 
 /* The data a level row may read here. A row whose file is not listed has no Level (levelsOf answers []), so it counts as reached. */

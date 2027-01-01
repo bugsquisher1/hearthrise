@@ -26,6 +26,7 @@ export const BAR_TEXT = Object.freeze({
   tip_more: 'More Fight Settings',
   tip_more_line: 'Gold Reserve and effects',
   tip_target_line: 'Which monster to attack first',
+  tip_target_rule: 'Which monster to attack first. Follow hits whatever the tank is fighting.',
   tip_chase_melee: 'Chase on: the hero walks up to its target.',
   tip_chase_ranged: 'Chase on: the hero moves within the set Distance of the target.',
   tip_chase_away: 'Chase off: the hero steps back when a monster gets close.',

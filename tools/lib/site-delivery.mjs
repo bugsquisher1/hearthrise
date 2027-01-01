@@ -221,6 +221,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/boss-card.js': 'src/shell/boss-reports.js imports the card by URL the first time a boss falls',
   'src/shell/equip-across.js': 'src/shell/company-chores.js imports Equip All across the heroes by URL on the first Equip pressed',
   'src/shell/quest-card.js': 'src/shell/quest-door.js imports the tutorial\'s card by URL once the town stands and the account has an open quest',
+  'src/shell/replay-cards.js': 'src/shell/coach-replay.js imports Replay Tutorial\'s cards by URL on its press in Hunts',
   'src/shell/windows/party-guide.js': 'src/shell/windows/party-guide-door.js imports the party guide by URL the first time the Party window shows a party of two or more (lane/trait-reroll)',
   'src/shell/windows/configure-action.js': 'src/shell/windows/configure-action-door.js imports Configure action by URL the first time a bar slot opens it (lane/boot-path-cut-2)',
   'src/app/in-language.js': 'src/app/boot.js imports the tables in another language by URL, before the game half, in that language only (lane/pt-br)',

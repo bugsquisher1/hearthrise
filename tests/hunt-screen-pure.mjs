@@ -114,6 +114,7 @@ async function modulesOf(base) {
     BD: await imp('src/shell/bar-draft.js'),
     PD: await imp('src/shell/prep-draft.js'),
     FT: await imp('src/shell/widgets/fight-tips.js'),
+    SI: await imp('src/shell/widgets/settings-intent.js'),
     TS: await imp('src/session/tutorial-sections.js'),
     HR: await imp('src/data/hunt-roles.js'),
     PT: await imp('src/data/player-text.js'),
@@ -189,6 +190,12 @@ async function pure(base) {
       if (got !== want) fails.push('HS-34 ' + role + ': shown, most, farther, closer, saved = ' + got + ' (want ' + want + ')');
     }
     if (M.HR.heldDistance('tank', null) !== null) fails.push('HS-34 a Distance the server never sent reads as a number');
+  }
+
+  { // HS-35 EVERY TARGET CHOICE SAYS WHAT TARGET DOES (2026-12-31: the removed tip was the only place it was said on the new action bar, whose presses had no hover)
+    const presses = M.SI.targetButtonsHtml().match(/<button[^>]*>/g) || [], tip = M.FT.fightTip('target', 'nearest', null);
+    if (presses.length < 2 || presses.some((b) => !b.includes('data-tip-for="target"'))) fails.push('HS-35 a Target choice has no hover: ' + JSON.stringify(presses));
+    if (tip.name !== M.PT.t('prep.target') || tip.line !== M.PT.t('bar.tip_target_rule')) fails.push('HS-35 the Target hover reads ' + JSON.stringify(tip));
   }
 
   /* HS-4 ITS BUTTON IS NAMED AS THE PANEL IT OPENS, in every language (Tyler 2026-12-19: "hunt details" hid where the analyzer was) */
@@ -556,6 +563,7 @@ const MUTANTS = [
   ['the abilities tab says spells in Portuguese (HS-7)', 'src/data/text/pt-BR/bar.js', "tab_spells: 'Habilidades'", "tab_spells: 'Feitiços'"],
   ['a melee weapon\'s Distance steps up to 8 (HS-34)', 'src/shell/prep-draft.js', 'const at = heldDistance(role, d.distance), to = Math.max(HERO_DISTANCE.min, Math.min(maxDistance(role), at + by));', 'const at = d.distance, to = Math.max(HERO_DISTANCE.min, Math.min(HERO_DISTANCE.max, at + by));'],
   ['Chase off says a melee hero backs away at a Bow\'s Distance (HS-34)', 'src/shell/widgets/fight-tips.js', 'heldDistance(s.role, s.distance) > 1', 's.distance > 1'],
+  ['a Target choice has no hover (HS-35)', 'src/shell/widgets/settings-intent.js', ' data-tip-for="target"', ''],
   ['the analyzer\'s button is named Hunt details again (HS-4)', 'src/data/text/hud.js', "top_details_word: 'Analyzer'", "top_details_word: 'Details'"],
   /* Tyler 10-25: ammo on its own tab (HS-27, HS-7). */
   ['ammo mixed back into Food & drink (HS-27, HS-7)', 'src/shell/action-table.js', [["    return { runs, empty: runs.length ? null : t('bar.no_food') };\n", ''], ["  if (tab !== 'ammo') return { runs, empty: null };\n", '']]],

@@ -52,7 +52,7 @@ export const DEPTH = Object.freeze({
   threat_gap_one: 'Bohaterowi brakuje do zalecanego minimum: {count} [Poziom|Poziomy|Poziomów].',
   threat_slow: 'Zabójstwa będą wolniejsze, a schodzenie na kolejne Głębie trudniejsze.',
   threat_weak: 'Sprzęt i umiejętności drużyny są za słabe na to łowisko. Zabójstwa i schodzenie na kolejne Głębie będą wolniejsze.',
-  threat_ready: 'Sprzęt i umiejętności wystarczą, by walczyć tu z pełną siłą.',
+  threat_ready: 'Sprzęt i umiejętności to nadrabiają: obrażenia i leczenie mają pełną siłę.',
   damage_healing: 'Obrażenia i leczenie',
   damage_healing_sub: 'W porównaniu z pełną siłą',
   minus: '−{pct}%',

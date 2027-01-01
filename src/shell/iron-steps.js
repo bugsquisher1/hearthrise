@@ -77,6 +77,7 @@ export function stepCard(ctx, card) {
     const d = draftOf(ctx.character).draft, tests = ((d && d.conditions) || []).map((c) => c.metric);
     if (d && d.action && d.action.id === card.spell && !tests.includes(card.needs)) return { ...card, textIn: t('coach.interrupt_rule') };
   }
+  if (card.id === 'first_spell' && topOf(ctx.wm) === CFG) return { ...card, win: CFG, whole: true, holdOpen: true };   // its words were gone once the window it sends to was open (reviewed 2026-12-31)
   const id = RULES[card.id], step = STEPS[card.id];
   if (id) {
     const pop = '.hi-pop.is-' + id;

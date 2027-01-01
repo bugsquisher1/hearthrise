@@ -38,7 +38,7 @@ import { buildOf, talentsOf } from '../../session/talent-sections.js';
 import { heldOn, labelOf, tallyOf } from '../../session/tally-sections.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { serverBar } from '../bar-draft.js';
-import { abilityName, itemIconHtml, itemNameFor, monsterName } from '../widgets/bits.js';
+import { abilityName, itemIconHtml, monsterName } from '../widgets/bits.js';
 import { offlineUntil } from '../widgets/iron-stamina.js';
 import { momentOf } from './action-iron/when.js';
 import { heroFrames, lookOf, mountRoom } from './boss-room.js';
@@ -75,7 +75,7 @@ export function finaleOf(ctx) {
   const armed = heroes.filter((p) => { const e = equipmentOf(p) || {}; return e.weapon && e.body; }).length;
   const done = [told.size ? [t('early.fs_bosses', { count: told.size }), [...told].map(monsterName).join(', ')] : null,
     levels.length ? [t('early.fs_level'), t('early.fs_from_to', { from: 1, to: low === high ? high : low + '–' + high }), 'gain'] : null,
-    [t('early.fs_armed'), armed + ' / ' + heroes.length], quests && quests.claimed.has('meal') ? [t('early.fs_meal'), itemNameFor('cooked_shrimp', 2)] : null].filter(Boolean);
+    [t('early.fs_armed'), armed + ' / ' + heroes.length], quests && quests.claimed.has('meal') ? [t('early.fs_meal'), t('quests.finished')] : null].filter(Boolean);
   const limit = danger && danger.playing && danger.playing.limit, tl = talentsOf(cs), road = tl && tl.hand ? roadOf(buildOf(tl, tl.hand).follow) : null, rule = ruleOf(cs), task = on ? heldOn(tallyOf(cs), hunt).find((x) => !x.done) || null : null, row = task ? tallyTask(task.task) : null;
   const orders = [Number.isInteger(limit) && deep ? [t('depth.limit'), limit + ' · ' + limitSays(limit), deadly(limit) ? 'loss' : 'gain'] : null,
     road ? [t('early.fs_tree', { name: nameOf(cs) || '' }), road.n] : null, rule, task ? [labelOf(task.task), task.kills + ' / ' + task.target] : null].filter(Boolean);

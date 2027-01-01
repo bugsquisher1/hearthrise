@@ -152,8 +152,8 @@ const ledCard = (q, leader) => ({ ...base(q), part: 'led', text: t('hunts.off_fo
 
 const tabOfHero = (cs) => ['.char-tab[data-slot="' + cs.slot + '"] .char-tab-main', '.char-tab[data-slot="' + cs.slot + '"]'];
 
-/* an older phone cooks and shops from lists of its own: those two cards name its presses (played on one, 2026-12-30) */
-export const olderText = (q, text) => (['meal', 'gear'].includes(q.id) ? say(q, '_list') : text);
+/* an older phone cooks and shops from lists of its own, and keeps Talents in Character: those cards name its presses (played on one, 2026-12-30 and 31) */
+export const olderText = (q, text) => (['meal', 'gear', 'talents'].includes(q.id) ? say(q, '_list') : text);
 
 function openCard(ctx, q, top, stand) {
   const def = QUEST_BY_ID[q.id], row = def.card && ROWS[def.card], here = top === def.win;
@@ -173,7 +173,7 @@ function openCard(ctx, q, top, stand) {
     return was && (was.win === top || (ALSO_IN[was.id] || []).includes(top)) ? { ...base(q), id: 'quest_' + q.id, part: 'shut', text: t('quests.shut'), win: top, near: false, rings: shutRing(ctx, top) } : null;
   }
   /* on today's phone sheets a row's own way was made for them (Character's Talents tab, the Jobs list) */
-  if (row && led && !uiIron(ctx.doc) && !(here && (q.id === 'talents' || q.id === 'tower' || q.id === 'meal'))) return { ...led, ...base(q, here), text: here ? olderText(q, base(q, here).text) : base(q).text, id: row.id, part: here ? 'in' : top === coachWindow(led) ? 'way' : undefined };
+  if (row && led && !uiIron(ctx.doc) && !(here && (q.id === 'talents' || q.id === 'tower' || q.id === 'meal'))) return { ...led, ...base(q, here), text: here || q.id === 'talents' ? olderText(q, base(q, here).text) : base(q).text, id: row.id, part: here ? 'in' : top === coachWindow(led) ? 'way' : undefined };
   /* the hero on screen has two already (a healer starts with three): the way starts at one who has not */
   const short = q.id === 'bar' && !here && (barAbilities(ctx.character) || []).length > 1 ? ctx.peers().find((p) => (barAbilities(p) || []).length < 2) : null;
   if (short) return { ...base(q), part: 'hero', rings: tabOfHero(short) };
@@ -277,17 +277,21 @@ function cardNow(ctx, quests, o, usual) {
     /* the party is made and a friend leads it: the first hunt is the friend's to start (with heroes still to recruit, the card leads to them) */
     const leader = !out && q && ctx.peers().length > 1 ? leaderOf(ctx) : '';
     if (leader) return topOf(ctx.wm) ? null : ledCard(q, leader);
-    const c = usual();
+    /* another ground was picked first: the cards ran there as if it were the cellar, then fell silent (reviewed 2026-12-31). Back in town a hunt on record has done the step, and
+       without one the card leads to the cellar */
+    const astray = out && !!q && o.tips && h.huntId !== q.id && !seatedWithFriend(cs);
+    if (astray) return topOf(ctx.wm) ? null : { ...base(q), id: 'quest_home', title: t('quests.home_t'), text: t(bossUp(h) ? 'quests.home_boss' : phoneLook(ctx.doc) ? 'quests.astray_phone' : 'quests.astray'), rings: bossUp(h) ? [] : LEAVE };
+    let c = usual();
+    /* home from a hunt that didn't do the step (the lesson on weapons came up instead, and nothing named the cellar again: played 2026-12-31) */
+    if (q && !out && h && o.tips && !(c && ['to_the_cellar', 'recruit_town', 'load_shot'].includes(c.id))) c = topOf(ctx.wm) && !uiIron(ctx.doc) ? null : ROWS.back_down;
     /* THE FIRST HUNT IS PICKED ON THE MAP (Tyler 2026-12-30: "why don't we choose the mill cellar from the map so they get a feel for that portion of the game"):
        Hunts, its place on the map, Start Hunt. A phone's list has no map and keeps the card's own Start */
-    if (c && q && !out && c.id === 'to_the_cellar' && o.tips && uiIron(ctx.doc) && !phoneLook(ctx.doc)) {
+    if (c && q && !out && (c.id === 'to_the_cellar' || c.id === 'back_down') && o.tips && uiIron(ctx.doc) && !phoneLook(ctx.doc)) {
       if (ctx.peers().some(firstPartyOf)) return { ...c, text: say(q, '_party'), go: t('coach.next_recruit_town'), skips: t('quests.skip') };
       const at = topOf(ctx.wm), here = at === 'hunts';
-      const map = here && ctx.doc.querySelector(inWin('hunts', '.hmap-map'));
-      return !at || here ? { ...base(q, here), ...(map && !map.getClientRects().length ? { text: say(q, '_list') } : {}), part: here ? 'in' : undefined, win: here ? at : undefined, near: here, rings: here ? CELLAR_WAY : wayTo(ctx, 'hunts', q.id) } : null;
+      const map = here && ctx.doc.querySelector(inWin('hunts', '.hmap-map')), other = here && ctx.doc.querySelector(inWin('hunts', '.hw-hunt[data-hunt][aria-selected="true"]:not([data-hunt="' + q.id + '"])')), ground = other && HUNT_INDEX[other.getAttribute('data-hunt')];
+      return !at || here ? { ...base(q, here), ...(ground ? { text: say(q, '_other', { ground: ground.name }) } : map && !map.getClientRects().length ? { text: say(q, '_list') } : {}), part: here ? 'in' : undefined, win: here ? at : undefined, near: here, rings: here ? CELLAR_WAY : wayTo(ctx, 'hunts', q.id) } : null;
     }
-    /* someone who went to a harder ground instead is never sent back to the cellar (reviewed 2026-12-28) */
-    if (c && c.id === 'back_down' && ctx.peers().some((p) => { const o2 = huntOf(p); return o2 && o2.huntId !== 'mill_cellar'; })) return null;
     /* nothing said that heroes fight on their own, and an ability was tapped to use it (reviewed 2026-12-29) */
     if (!c && q && o.tips && out && h.huntId === FIRST_STEPS[0].id && !topOf(ctx.wm)) return { ...base(q), id: 'quest_watch', text: t('quests.watch'), rings: [] };
     return c && { ...c, skips: t('quests.skip') };

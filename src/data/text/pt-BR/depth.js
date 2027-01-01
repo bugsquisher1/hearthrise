@@ -52,7 +52,7 @@ export const DEPTH = Object.freeze({
   threat_gap_one: { one: 'Seu herói está {count} Nível abaixo do mínimo recomendado.', other: 'Seu herói está {count} Níveis abaixo do mínimo recomendado.' },
   threat_slow: 'Os abates serão mais lentos e será difícil avançar pelas Profundidades.',
   threat_weak: 'O equipamento e as habilidades do seu grupo são fracos para esta área. Os abates e o avanço de Profundidade serão mais lentos.',
-  threat_ready: 'O equipamento e as habilidades bastam para lutar com força total aqui.',
+  threat_ready: 'O equipamento e as habilidades compensam isso: dano e cura ficam com força total.',
   damage_healing: 'Dano e Cura',
   damage_healing_sub: 'Em comparação com a força total',
   minus: '−{pct}%',

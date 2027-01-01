@@ -59,7 +59,7 @@ export const DEPTH_TEXT = Object.freeze({
   threat_gap_one: { one: 'Your hero is {count} Level below the recommended minimum.', other: 'Your hero is {count} Levels below the recommended minimum.' },
   threat_slow: 'Expect slower kills and difficulty advancing through Hunting Depths.',
   threat_weak: 'Your party\'s equipment and skills are weak for this ground. Kills and Depth progress will be slower.',
-  threat_ready: 'Equipment and skills are strong enough to fight at full power here.',
+  threat_ready: 'Equipment and skills make up for it, so damage and healing stay at full power.',
   damage_healing: 'Damage and Healing',
   damage_healing_sub: 'Compared with full power',
   minus: '−{pct}%',

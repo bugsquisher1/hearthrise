@@ -586,8 +586,8 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('first_spell', 'Add a Spell',
     'Press an empty slot, then Abilities.',
     'action_bar', { kind: 'any', of: [READ, { kind: 'rune_spell_on' }] }, { gotIt: true, when: [HUNTING, FIRST_BEHIND, { kind: 'rune_spell_none' }],
-      /* deepest first: the first on screen is ringed (launcher.js ringPlan), so the ring walks tab -> spell -> rune */
-      hooks: ['[data-hs-win="configure-action"] [data-store="{store}"]', '[data-hs-win="configure-action"] [data-x="pick"][data-id="{spell}"]',
+      /* deepest first: the first on screen is ringed (launcher.js ringPlan), so the ring walks tab -> spell -> Save: a picked spell has its store rune on already */
+      hooks: ['[data-hs-win="configure-action"] [data-x="save"]:not([disabled])', '[data-hs-win="configure-action"] [data-store="{store}"]', '[data-hs-win="configure-action"] [data-x="pick"][data-id="{spell}"]',
         '[data-hs-win="configure-action"] [data-x="tab"][data-tab="spells"]'] }),
   /* THE HELP PAGE, POINTED AT (the panel: "the best thing you've written, buried behind a gear icon"). */
   step('help_page', 'Help',
@@ -1281,7 +1281,7 @@ const SAY = Object.freeze({
     const fam = a && ITEMS[a.rune] ? RUNE_FAMILIES[ITEMS[a.rune].family] : null;
     if (!a || !st || !name(st.id) || !fam || free < 0 || !Number.isInteger(st.price)) return null;
     /* the tab's own name (Configure action's Abilities tab: a rune spell is a spell), never a tab that isn't there (designer re-read 2026-11-11) */
-    return { text: t('coach.first_spell', { slot: spot(f, free), tab: f.grouped ? f.grouped.tab() : BAR_TEXT.tab_spells, spell: a.n, rune: name(st.id) }), barSlot: free, store: st.id, spell: a.id };
+    return { text: t('coach.first_spell', { slot: spot(f, free), tab: f.grouped ? f.grouped.tab() : BAR_TEXT.tab_spells, spell: a.n }), textIn: t('coach.first_spell_in', { spell: a.n }), barSlot: free, store: st.id, spell: a.id };
   },
   /* In a party a leaver takes the others home (Tyler 10-22: every ticked box, on by default): the card says so before the press (party panel 11-03). */
   leave_cellar: (f) => ({ text: f.inParty === true ? t('coach.leave_party') : t('coach.leave_cellar') }),

@@ -353,7 +353,8 @@ const cases = {
     const bow = one('ranger', [atk('coarse_whetstone'), atk('iron_arrows')], null, { coarse_whetstone: { loaded: 5 }, iron_arrows: { loaded: 5 } });
     if (JSON.stringify(bow) !== JSON.stringify({ shots: ['iron_arrows'], swings: 1, left: { coarse_whetstone: 5, iron_arrows: 4 } })) return 'a bow with a whetstone slot ahead of its arrows: ' + JSON.stringify(bow);
     const worn = one('ranger', [], 'coarse_whetstone', { coarse_whetstone: { loaded: 5 } });
-    if (worn.swings !== 0 || worn.left.coarse_whetstone !== 5) return 'a bow wearing a whetstone shot it: ' + JSON.stringify(worn);
+    /* (it looses its free arrows: free-shot.mjs) */
+    if (worn.swings !== 1 || worn.left.coarse_whetstone !== 5) return 'a bow wearing a whetstone shot it: ' + JSON.stringify(worn);
     const staff = one('mage', [atk('iron_arrows')], 'chalked_fire_rune', { iron_arrows: { loaded: 5 }, chalked_fire_rune: { loaded: 5 } }, { mana: 50, maxMana: 100 });
     return staff.swings === 1 && staff.left.iron_arrows === 5 && staff.left.chalked_fire_rune === 5 ? null : 'a staff with an arrow slot: ' + JSON.stringify(staff);
   },

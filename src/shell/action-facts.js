@@ -444,21 +444,6 @@ export function conflictsOf(wires) {
   return out;
 }
 
-/* A SHOT SPELL'S SHOTS (Andy #62: Precision Shot and Flame Volley looked ready and never fired). A cast looses what
-   the attack lane would (abilities.js castShotOf): the worn ammo, or the item of an ammo slot on the bar, that the worn
-   weapon shoots and the hero's skill allows, carried, or bought from its store row while the store is on. With none the engine never casts it. */
-export function hasShot(set, bag, worn, skills) {
-  const storeOn = set.supplySource === 'store' || set.onEmpty === 'switch';
-  const ids = new Set([worn]);
-  for (const s of set.slots || []) if (s && !s.empty && s.enabled !== false && s.action.type === 'attack_with_item') ids.add(own(ATTACK_KINDS, s.action.id) ? worn : s.action.id);
-  for (const id of ids) {
-    if (!id || !shootsItem(set.role, ITEMS[id], set.arm) || shortOf(id, skills, null)) continue;
-    if ((bag || []).some((l) => l && l.id === id && l.qty > 0)) return true;
-    if (storeOn && storeOf({ type: 'attack_with_item', id }, set.store)) return true;
-  }
-  return false;
-}
-
 /* A food or drink slot after `sl` on its bar, of its kind, that the server would fire. */
 function laterOfKind(sl, set) {
   const slots = (set && set.slots) || [], kind = CONSUMABLES[sl.action.id] && CONSUMABLES[sl.action.id].kind;
@@ -475,7 +460,7 @@ function laterOfKind(sl, set) {
  *   { code, text, glyph, strike, cap? }   or null when nothing stops it (`cap`: the skill level a locked slot prints on itself).
  * `strike` = the server would not fire it at all; a reason without strike
  * (mana short) only waits. Order: the first rule that fails is the one named.
- * `worn` is the worn ammo (the equipment's `ammo`): the attack lane's default shot (hasShot). `skills` is the server's skills section.
+ * `worn` is the worn ammo (the equipment's `ammo`), read by no rule since a shot spell always has its free shot. `skills` is the server's skills section.
  * `pack` is what a running hunt could carry in from the bag (carry-in.js carryRows: [{ id, have }]), or null: a
  * stock the hunt is out of but the bag holds says so, and that a press on the slot carries it in (Andy, 2026-11-02).
  * A shot under its skill reads its level wait first: stock could not make it fire, so it never offers a carry as the fix.
@@ -511,9 +496,7 @@ export function reasonOf(sl, set, bag, hero, worn, skills, pack) {
       const an = /^[aeiou]/i.test(rune) ? 'an' : 'a';
       return { code: 'rune', text: packed ? t('bar.rune_needs_' + an + '_packed', { rune, waiting: packed }) : t('bar.rune_needs_' + an, { rune }), glyph: 'uiChest', strike: true };
     }
-    if (r.ammo > 0 && set && !hasShot(set, bag, worn, skills)) {
-      return { code: 'ammo', text: t('bar.no_shot'), glyph: 'uiChest', strike: true };
-    }
+    /* (a shot spell always has a shot: with nothing carried or bought it looses the weapon's free one, conditions.js freeAmmoOf) */
     if (sl.usable === false && sl.why === 'rune_level') {
       return { code: 'rune_level', text: t('bar.rune_level', { runes: runeWords(r.rune, 2) }), glyph: 'uiLock', strike: true };
     }

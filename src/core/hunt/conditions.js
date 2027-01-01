@@ -66,7 +66,7 @@ import { isBossRow } from '../../data/bosses.js';
 import { ROLE_RULES } from '../../data/rule-subjects.js';
 import { cheb, dist2, los } from './grid.js';
 import { makeEvent } from './events.js';
-import { BASIC_INDEX } from '../../data/supply-basics.js';
+import { BASIC_INDEX, FREE_RUNGS } from '../../data/supply-basics.js';
 import { startBarAt } from '../store-food.js';
 import { HUNT_ROLES, shootsItem } from '../../data/hunt-roles.js';
 import { footprint, inFootprint, place, covers, tilesMax } from './shapes.js';
@@ -478,6 +478,10 @@ export { footprint, inFootprint };
 
 /** The item row an id names: the injected catalogue (the server's), else the static one. */
 export const itemRow = (h, id) => (h && h.items && h.items[id]) || ITEMS[id] || null;
+/** THE FREE ARROWS OR BOLTS of hero `h`'s weapon (2027-01-01: a bow put on after its free arrows went to Storage dealt nothing for the whole hunt).
+ *  A bow or crossbow always has them, in the bag or not: the LAST resort of a swing (damage.js pickShot) and a cast (abilities.js castShotOf), once nothing
+ *  worn or on the bar can shoot, so a carried or bought shot always goes first. Null for a weapon that shoots nothing. */
+export const freeAmmoOf = (role, h) => (h && FREE_RUNGS.find((id) => shootsItem(role, itemRow(h, id), h.arm))) || null;
 
 /* A slot action's footprint side: an area ability is 3 (the aim and its ring), an
    attack item its row's `area` (1 = one target), everything else 1. */

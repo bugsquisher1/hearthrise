@@ -928,7 +928,7 @@ const cases = {
   /* A SHOT ABILITY LOOSES THE BAR'S ARROWS (Andy 2026-10-23, Fremulon): a Ranger with NO ammo worn, his arrows
      picked on the bar behind a Copper Whetstone slot, never cast Precision Shot (it read only the worn ammo). The
      cast spends one of the arrows his basic would loose (the first attack slot that can shoot), never a whetstone;
-     with arrows in no slot it waits. */
+     with arrows in no slot it looses the bow's free ones (free-shot.mjs), and the Iron in the bag stays. */
   'shot-ability-looses-the-bar-arrows': (M) => {
     const atk = (id) => ({ action: { type: 'attack_with_item', id }, conditions: [], join: 'and' });
     const play = (bar) => {
@@ -941,7 +941,7 @@ const cases = {
     const got = play(['precision_shot', atk('coarse_whetstone'), atk('iron_arrows')]);
     if (JSON.stringify(got) !== JSON.stringify({ casts: ['precision_shot'], arrows: 1, stones: 5 })) return 'with arrows on the bar and none worn: ' + JSON.stringify(got) + ', want one Precision Shot on one Iron Arrow, no whetstone';
     const none = play(['precision_shot', atk('coarse_whetstone')]);
-    return none.casts.length === 0 && none.stones === 5 ? null : 'with only a whetstone on the bar Precision Shot cast on ' + JSON.stringify(none);
+    return none.casts.length === 1 && none.stones === 5 && none.arrows === 2 ? null : 'with only a whetstone on the bar: ' + JSON.stringify(none) + ', want one Precision Shot on a free arrow, nothing spent';
   },
   /* AB-09: a heal is capped at the missing HP (food no longer waits on it: consumables.js ALWAYS FIRES). */
   'heal-capped': (M) => {

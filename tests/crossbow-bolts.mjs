@@ -6,7 +6,7 @@
 //   CB-ROWS   every Ranged ammo row says which weapon looses it (items.js firedBy); each arrow rung has its bolt: the same requirement, the
 //             same price in the store and in worth, the same wear; every ranged weapon is one of the two, or a javelin, which spends none
 //   CB-FIRE   ★ BOTH PATHS, the real settle: the hunt viewed (16 s saves) and closed (2 min windows). A crossbow with Iron Bolts looses
-//             bolts; with Iron Arrows it looses none and kills nothing; a bow the mirror of it. (What a swing rolls is keyed by
+//             bolts; with Iron Arrows it looses none of them and fights on its free bolts; a bow the mirror of it. (What a swing rolls is keyed by
 //             the hunt's id, so two hunts differ by a few shots; one hunt cut both ways is tests/hunt-sessions-settle.mjs's)
 //   CB-SWAP   ★ BOTH PATHS: a hero out hunting with a crossbow and Iron Arrows when the update lands (the migration's own hr_bolt_swap, before
 //             the engine's rule): the bolts go on at once, with as many as it had arrows left, it shoots on, and its arrows come
@@ -105,7 +105,8 @@ export function fireRed(x) {
   for (const arm of Object.keys(FIRE)) for (const [path, r] of Object.entries(x[arm])) {
     const fits = arm === 'bolts' || arm === 'arrows';
     if (fits && !(r.shot > 20 && r.kills > 0)) out.push(`CB-FIRE ${path}: ${FIRE[arm].join(' with ')} loosed ${r.shot} and killed ${r.kills}, want it shooting`);
-    if (!fits && (r.shot !== 0 || r.kills !== 0)) out.push(`CB-FIRE ${path}: ${FIRE[arm].join(' with ')} loosed ${r.shot} and killed ${r.kills}, want none`);
+    if (!fits && r.shot !== 0) out.push(`CB-FIRE ${path}: ${FIRE[arm].join(' with ')} loosed ${r.shot}, want none`);
+    if (!fits && !(r.kills > 0)) out.push(`CB-FIRE ${path}: ${FIRE[arm].join(' with ')} killed ${r.kills}, want it on its free shots`);
   }
   return out;
 }
@@ -221,7 +222,8 @@ export async function movesReading(db, M, { sql = moverSql(), only = Object.keys
     if (m.coming) await db.query(`insert into public.hunt_bag_pending (session_id, user_id, slot, item_id, qty, lands_at, intent_id) values ($1, $2, 0, 'iron_arrows', $3, to_timestamp($4::double precision / 1000), gen_random_uuid())`, [h.sid, U, m.coming, h.from + 40000]);
     const before = { bolts: await held(db, 'iron_bolts'), arrows: await held(db, 'iron_arrows') };
     try { await one(db, 'select public.hr_bolt_swap($1, 0)', [U]); } catch (e) { return { err: 'the swap: ' + String(e && e.message) }; }
-    const r = { how: await how(), made: await held(db, 'iron_bolts') - before.bolts, arrows: await held(db, 'iron_arrows') - before.arrows };
+    const r = { how: await how(), made: await held(db, 'iron_bolts') - before.bolts, arrows: await held(db, 'iron_arrows') - before.arrows,
+      left: await one(db, `select coalesce(sum(b.qty_left), 0)::int from public.hunt_bag b where b.session_id = $1 and b.item_id = 'bronze_bolts'`, [h.sid]) };
     const cuts = H.ticksOf(16000, 8 * MIN)(h.from), late = h.from + 150000;
     try {
       await H.run(db, M, h.from, () => cuts.filter((t) => t <= late), { clock: pinNow(db) });
@@ -240,6 +242,8 @@ export function movesRed(x) {
     if (r.err) { out.push(`${at} the settle failed: ${r.err}`); continue; }
     if (r.how !== m.how || r.worn !== m.worn) out.push(`${at} moved as ${r.how} and wears ${r.worn}, want ${m.how} and ${m.worn}`);
     if (r.end || !(r.kills > r.early)) out.push(`${at} it stopped killing once the swap landed: ${r.early} kills at 2 min 30 s, ${r.kills} at 8 min, ended ${r.end}`);
+    /* (read from the bag: with none in it the hero now looses its free bolts all the same, tests/hunt-core/free-shot.mjs) */
+    if (m.how === 'free' && !(r.left > 0)) out.push(`${at} the swap left ${r.left} free bolts in the hunt bag, want one`);
     if (r.made !== made) out.push(`${at} the swap made ${r.made} Iron Bolts, want ${made}`);
     if (r.arrows !== (m.how === 'line' ? -400 : -(m.coming || 0))) out.push(`${at} the swap moved the hero's Iron Arrows by ${r.arrows}`);
     if (r.lines > 10) out.push(`${at} the hunt bag holds ${r.lines} lines`);

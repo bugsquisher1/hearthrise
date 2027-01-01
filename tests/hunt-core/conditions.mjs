@@ -472,7 +472,7 @@ const cases = {
     const dry = (n) => {
       const u = hero(M, 1, 12, 3, { role: 'ranger', target: 10 }), foe = mon(M, 10, 0, 14, 3, { target: 1 }), x = instOf(M, world(M, [u, foe], { phase: 'fight' }));
       let asked = 0;
-      const shots = Array.from({ length: n }, () => ab('precision_shot')), hr = heroRow(M, { range: 6, ammo: null, slots: rows(shots).map((r) => (r.rule === 'd_attack'
+      const shots = Array.from({ length: n }, () => ab('precision_shot')), hr = heroRow(M, { range: 6, ammo: null, arm: 'nothing fits it', slots: rows(shots).map((r) => (r.rule === 'd_attack'
         ? { rule: r.rule, slot: Object.defineProperty({ action: r.slot.action, join: 'and' }, 'conditions', { get: () => { asked++; return []; } }) } : r)) });
       x.grid = openGrid(M); x.heroes = { 1: hr }; u.mana = u.maxMana = 500;
       M.abilities.firstUsable(x, u, { atMs: T0, emit() {} });

@@ -168,7 +168,6 @@ export const BAR = {
   rune_needs_an_packed: 'Sem {rune} nesta caçada. {waiting}',
   rune_leaves: 'Você está sem runas para este feitiço. Seu herói sai da caçada quando precisar conjurá-lo.',
   rune_leaves_packed: 'Nenhuma das runas escolhidas está nesta caçada. {waiting}',
-  no_shot: 'Você está sem munição. Ponha flechas ou virotes na barra.',
   rune_level: 'Você ainda não pode conjurar com {runes}. Leve runas de uma categoria menor.',
   store_level: 'Seu nível de habilidade é baixo demais para a runa da loja. Escolha uma runa de nível mais baixo.',
   store_level_named: '{name} requer {needs}. Escolha uma runa menor.',

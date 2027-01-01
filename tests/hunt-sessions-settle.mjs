@@ -386,6 +386,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHmac } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { SHIM_CRYPTO, SHIM_VAULT, SHIM_NET } from './world-tick-token-shims.mjs';
+import { NO_FREE_SHOT } from './_no-free-shot.mjs';
 import { isMain } from './_is-main.mjs';
 import { setGold } from './_gold.mjs';
 import { loadApplyOrder } from '../tools/lib/apply-order.mjs';
@@ -452,6 +453,17 @@ async function loadEdge(root) {
     MB: await import(u('src/core/member.js')),
     root,
   };
+}
+
+/* The engine of `root` with a bow's free arrows taken away: a hero who can't fight (_no-free-shot.mjs). Answers { M, done }. */
+async function bareOf(root) {
+  const dir = mkdtempSync(join(tmpdir(), 'hr-s1-bare-')), [file, from, to] = NO_FREE_SHOT;
+  for (const d of ['src/core', 'src/data', FN]) cpSync(join(root, d), join(dir, d), { recursive: true });
+  cpSync(join(root, 'src/build-info.js'), join(dir, 'src/build-info.js'));
+  const src = readFileSync(join(dir, file), 'utf8');
+  if (src.split(from).length !== 2) throw new Error('HARNESS: the free shot is not written as ' + JSON.stringify(from));
+  writeFileSync(join(dir, file), src.replace(from, to));
+  return { M: await loadEdge(dir), done: () => rmSync(dir, { recursive: true, force: true }) };
 }
 
 const canon = (v) => {
@@ -3974,8 +3986,10 @@ const DB_ARMS = {
     }
     return problems;
   },
-  'NO-FIGHT': async (db, M) => inTx(db, async () => {
+  'NO-FIGHT': async (db, real) => inTx(db, async () => {
     const problems = [];
+    const { M, done } = await bareOf(real.root);
+    try {
     const SPAN = M.HSD.NO_FIGHT_END_MIN * 60000;
     const bare = { ...STRONG, minutesAgo: M.HSD.NO_FIGHT_END_MIN + 4, level: 30, gold: 700, inv: { practice_bow: 1 }, bag: [], options: { supply_source: 'mine', on_empty: 'end', slots: [] },
       beforeEnter: () => admin(db, UID, { equip: { weapon: 'practice_bow', shield: null, ammo: null } }) };
@@ -4024,6 +4038,7 @@ const DB_ARMS = {
     if (!(killsInWindow > 0)) problems.push('CONTROL: the fighting hunter killed nothing in the forged window');
     if (!x.res || x.res.error !== 'end_not_proven') problems.push(`a no_fight end with ${killsInWindow} kill(s) in its window answered ${JSON.stringify(x.res).slice(0, 200)}, want end_not_proven`);
     return problems;
+    } finally { done(); }
   }),
   'NO-KILLS': async (db, M) => inTx(db, async () => {
     const problems = [];
@@ -4031,10 +4046,12 @@ const DB_ARMS = {
     /* BEFORE THE MINUTES: a bare bow claims the end two minutes in, no kill to count against it: refused on the minutes alone. */
     const bare = { ...STRONG, minutesAgo: M.HSD.NO_KILL_END_MIN + 4, level: 30, gold: 700, inv: { practice_bow: 1 }, bag: [], options: { supply_source: 'mine', on_empty: 'end', slots: [] },
       beforeEnter: () => admin(db, UID, { equip: { weapon: 'practice_bow', shield: null, ammo: null } }) };
-    const e = await hunter(db, M, bare);
-    await settleTo(db, M, e.from + 60000);
+    const { M: N, done } = await bareOf(M.root);
+    const e = await hunter(db, N, bare);
+    await settleTo(db, N, e.from + 60000);
     let killsEarly = -1;
-    const early = await settleTo(db, M, e.from + 120000, { tamper: (c) => { killsEarly = c.members[0].delta.journal.meta.kills; c.members[0].hunt.ended = { reason: 'no_kills', at: c.members[0].hunt.to }; } });
+    const early = await settleTo(db, N, e.from + 120000, { tamper: (c) => { killsEarly = c.members[0].delta.journal.meta.kills; c.members[0].hunt.ended = { reason: 'no_kills', at: c.members[0].hunt.to }; } });
+    done();
     if (killsEarly !== 0) problems.push('CONTROL: the bare bow\'s forged window counts ' + killsEarly + ' kill(s)');
     if (!early.res || early.res.error !== 'end_not_proven') problems.push(`a no_kills end two minutes in answered ${JSON.stringify(early.res).slice(0, 200)}, want end_not_proven`);
     /* AFTER THE MINUTES, A KILL IN THE WINDOW: a hunter who fights claims the end: refused, nothing moved. */

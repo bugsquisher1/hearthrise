@@ -92,6 +92,8 @@
 //         was before NK-1 (M.STALL: DANGER.woundsMs planted to 0), since a fall back that keeps the wounds lets that tank kill.
 //   LV-WOUNDS A FALL BACK KEEPS THE PACK'S WOUNDS (the designer's NK-1): the same tank on the shipped rule falls back, the pack walks home
 //         hurt for DANGER.woundsMs and it comes back to kill; on 16 s commits and on one long one alike; viewed, every commit matches.
+//   LV-FREE-SHOT A BOW ALWAYS HAS ITS FREE ARROWS, A CROSSBOW ITS BOLTS (2027-01-01): with none in the bag, or nothing loaded, the hero fights:
+//         on the server's commits (browser closed), and viewed, every commit matching.
 //   LV-YARD THE YARD NEVER ENDS FOR NO BLOWS (Tyler 2026-11-16: a yard session ended no_fight at ten minutes): a bare bow (nothing
 //         loaded, an empty bag and bar, the store shut) at the Ranged yard and a Mage with no runes at the Magic yard play past the
 //         no-fight span. Browser closed: no end, the hero's blows land on the dummy, the skill keeps paying. Viewed: every commit matches.
@@ -183,6 +185,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { restateSkills } from '../tools/balance-sim/skill-lines.mjs';
+import { NO_FREE_SHOT } from './_no-free-shot.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FN = 'supabase/functions/hr-accrue';
@@ -2049,7 +2052,8 @@ function rules(M) {
     ok('LV-SHOT-SKILL', JSON.stringify(shots(viewedEvs)) === JSON.stringify(shots(closedEvs)), 'viewed: the browser predicted ' + shots(viewedEvs).length + ' shots of ' + JSON.stringify([...new Set(shots(viewedEvs))]));
     ok('LV-SHOT-SKILL', bad.length === 0, bad.length + ' commit(s) did not match the prediction');
   }
-  { /* LV-NOFIGHT a hero who can't fight goes home, viewed and with the browser closed */
+  /* (M.BARE: the engine without a bow's free arrows, _no-free-shot.mjs; absent only in a --mutate run of another arm) */
+  if (M.BARE) ((M) => { /* LV-NOFIGHT a hero who can't fight goes home, viewed and with the browser closed */
     const SPAN = M.HSD.NO_FIGHT_END_MIN * 60000;
     const mi = memberOf(M, 'a', 0, 'ranger', 30);
     /* it stands ten minutes under the Cellar's blows: on the to-hit ratio (2026-11-20) a Level alone no longer turns them aside (a bare Level 30 bow
@@ -2074,6 +2078,22 @@ function rules(M) {
     console.log('  LV-NOFIGHT: browser closed, ' + JSON.stringify(end) + '; viewed, ' + verdicts.length + ' commits before it, ' + off.length + ' off');
     ok('LV-NOFIGHT', !!end && end.reason === 'no_fight' && Date.parse(end.at) === T0 + SPAN, 'browser closed: a bare bow ended ' + JSON.stringify(end) + ', want no_fight at +' + SPAN + ' ms');
     ok('LV-NOFIGHT', verdicts.length > 30 && off.length === 0, 'viewed: ' + off.length + ' of ' + verdicts.length + ' commits did not match the prediction');
+  })(M.BARE);
+  { /* LV-FREE-SHOT A BOW ALWAYS HAS ITS FREE ARROWS (2027-01-01: put in Storage, then a bow put on, the hero dealt nothing all hunt), viewed and
+       with the browser closed: the bow and the crossbow, the free shot loaded with none in the bag and nothing loaded at all, the store shut. */
+    for (const [weapon, ammo] of [['shortbow', 'bronze_arrows'], ['shortbow', null], ['oak_crossbow', 'bronze_bolts'], ['oak_crossbow', null]]) {
+      const mi = memberOf(M, 'a', 0, 'ranger', 4);
+      mi.equipment = ammo ? { weapon, ammo } : { weapon };
+      mi.huntSession = Object.assign({}, mi.huntSession, { supplySource: 'mine', onEmpty: 'end' });
+      mi.hero = M.SPAWN.heroSetup({ weaponType: M.HR.wornRoleKey(mi.equipment, M.ITEMS), options: {}, partyRoles: ['ranger'], bar: [] });
+      const r = run(M, [mi], 96000), said = weapon + ' with ' + (ammo ? 'its ' + ammo + ' in Storage' : 'nothing loaded');
+      const blows = (evs) => evs.filter((e) => e.type === 'dmg' && e.u === mi.unitId).length;
+      const closed = blows(r.verdicts.flatMap((x) => x.tl.hunt_events)), viewed = blows(r.fed.events.filter((e) => e.atMs < r.srv.inst.settled_to_ms));
+      const off = r.verdicts.filter((x) => x.v !== 'match').length;
+      console.log('  LV-FREE-SHOT: ' + said + ': ' + closed + ' blows with the browser closed, ' + viewed + ' viewed, ' + off + ' of ' + r.verdicts.length + ' commits off');
+      ok('LV-FREE-SHOT', closed >= 5, 'browser closed: a ' + said + ' landed ' + closed + ' blows in 96 s');
+      ok('LV-FREE-SHOT', viewed === closed && r.verdicts.length > 3 && off === 0, 'viewed: a ' + said + ' landed ' + viewed + ' blows, ' + closed + ' on the server, ' + off + ' of ' + r.verdicts.length + ' commits off');
+    }
   }
   /* (M.STALL: absent only in a --mutate run of another arm, which never reads LV-NOKILLS) */
   if (M.STALL) ((M) => { /* LV-NOKILLS A HUNT THAT LANDS BLOWS BUT NEVER KILLS GOES HOME, viewed and with the browser closed (the game designer's B-08,
@@ -2648,6 +2668,7 @@ const MUTANTS = [
   ['a frame step stalls 60 ms every 100 frames (LV-E budget)', 'src/session/live-link.js', '  advance(clientNow) {\n',
     '  advance(clientNow) {\n    this.__n = (this.__n || 0) + 1;\n    if (this.__n % 100 === 0) { const t = performance.now(); while (performance.now() - t < 60); }\n', /^LV-E: a frame step took/],
   ['the yard\'s bow waits for arrows (LV-YARD)', 'src/core/hunt/damage.js', '      if (yard) return yard;\n', '', /^LV-YARD/],
+  ['a bow with no arrows in the bag never fires (LV-FREE-SHOT)', NO_FREE_SHOT[0], NO_FREE_SHOT[1], NO_FREE_SHOT[2], /LV-FREE-SHOT: browser closed/],
   ['the no_fight end never fires (LV-NOFIGHT)', 'src/core/action-rules.js', '  no_fight: (hs, t) => Number.isInteger(hs.fightAtMs) && t - Math.max(hs.fightAtMs, Number(hs.huntFromMs) || 0) >= NO_FIGHT_END_MIN * 60000,', '  no_fight: () => false,', /^LV-NOFIGHT/],
   ['the no_kills end never fires (LV-NOKILLS)', 'src/core/action-rules.js', '  no_kills: (hs, t) => Number.isInteger(hs.killAtMs) && t - Math.max(hs.killAtMs, Number(hs.huntFromMs) || 0) >= NO_KILL_END_MIN * 60000,', '  no_kills: () => false,', /^LV-NOKILLS/],
   ['a fall back heals the pack at once (LV-WOUNDS)', 'src/core/hunt/pull-cycle.js', '  for (let p = 0; p < w.packs.length; p++) if (w.packs[p].aggro) resetPack(inst, p, sc, sc.atMs + DANGER.woundsMs);',
@@ -2793,6 +2814,7 @@ async function mutate() {
         const M = await load(base);
         /* (the stall copy, of this mutant's tree, only for an arm LV-NOKILLS judges: every other arm never reads it) */
         if (arm.test('LV-NOKILLS')) { st = await stallOf(base); M.STALL = st.M; }
+        if (arm.test('LV-NOFIGHT')) { st = await copyOf(base, ...NO_FREE_SHOT); M.BARE = st.M; }
         if (arm.test('LV-FIRST-FIGHT')) { ships = practiceTree(true, base); M.SHIPS = await load(ships); }
         if (arm.test('LV-RING: browser closed')) { rings = await ringsOf(base); M.RINGS = rings.M; }
         fails = rules(M);
@@ -2808,14 +2830,16 @@ async function mutate() {
 
 /* THE STALL AS IT PLAYED BEFORE NK-1 (LV-NOKILLS): a copy of `base` (src and the edge) whose fall back heals the pack at once
    (src/data/danger.js DANGER.woundsMs planted to 0, leash.js resetPack's reset as it was). Answers { M, done }. */
-async function stallOf(base) {
+const stallOf = (base) => copyOf(base, 'src/data/danger.js', '  woundsMs: 60000,', '  woundsMs: 0,');
+/* A copy of `base` (src and the edge) with one edit, loaded: { M, done }. */
+async function copyOf(base, file, anchor, to) {
   const b = mkdtempSync(join(tmpdir(), 'hr-live-stall-'));
   cpSync(join(base, 'src'), join(b, 'src'), { recursive: true });
   cpSync(join(base, 'supabase', 'functions'), join(b, 'supabase', 'functions'), { recursive: true });
-  const f = join(b, 'src/data/danger.js'), anchor = '  woundsMs: 60000,';
+  const f = join(b, file);
   const src = readFileSync(f, 'utf8');
-  if (src.split(anchor).length !== 2) { rmSync(b, { recursive: true, force: true }); throw new Error('HARNESS: DANGER.woundsMs is not written as ' + JSON.stringify(anchor)); }
-  writeFileSync(f, src.replace(anchor, '  woundsMs: 0,'));
+  if (src.split(anchor).length !== 2) { rmSync(b, { recursive: true, force: true }); throw new Error('HARNESS: ' + file + ' does not hold ' + JSON.stringify(anchor) + ' once'); }
+  writeFileSync(f, src.replace(anchor, to));
   return { M: await load(b), done: () => rmSync(b, { recursive: true, force: true }) };
 }
 
@@ -2837,12 +2861,14 @@ async function main() {
   const base = practiceTree(), M = await load(base);
   const st = await stallOf(base);
   M.STALL = st.M;
+  const bare = await copyOf(base, ...NO_FREE_SHOT);
+  M.BARE = bare.M;
   const rings = await ringsOf(base);
   M.RINGS = rings.M;
   const ships = practiceTree(true, base);
   M.SHIPS = await load(ships);
   let fails;
-  try { fails = rules(M); } finally { st.done(); rings.done(); rmSync(ships, { recursive: true, force: true }); rmSync(base, { recursive: true, force: true }); }
+  try { fails = rules(M); } finally { st.done(); bare.done(); rings.done(); rmSync(ships, { recursive: true, force: true }); rmSync(base, { recursive: true, force: true }); }
   for (const f of fails) console.log('  ✗ ' + f);
   console.log(fails.length ? `hunt-live: ${fails.length} rule(s) RED` : 'hunt-live: the browser\'s swings are the server\'s, loot is not foreseeable, a divergence eases back');
   process.exit(fails.length ? 1 : 0);

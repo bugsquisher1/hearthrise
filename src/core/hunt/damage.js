@@ -38,8 +38,8 @@ import { makeEvent } from './events.js';
 import { roleOf, elementOn, bared, inRange, peel, engaged } from './targeting.js';
 import { fallen } from './pull-cycle.js';
 import { shareKillXp } from './xp-share.js';
-import { payBasic, shotLine } from './abilities.js';
-import { slotsFor, shotPasses, attackOrder, bestAim, footprintOf, inFootprint, itemRow, DEFAULT_ATTACK_ROW } from './conditions.js';
+import { payBasic, shotLine, pickedLine } from './abilities.js';
+import { slotsFor, shotPasses, attackOrder, bestAim, footprintOf, inFootprint, itemRow, DEFAULT_ATTACK_ROW, freeAmmoOf } from './conditions.js';
 import { shootsItem } from '../../data/hunt-roles.js';
 import { mitigate, mitigationOf, NO_MITIGATION } from '../mitigation.js';
 import { BASIC_EFFECT_SHARE } from '../../data/supply-basics.js';
@@ -662,7 +662,7 @@ function edgeOf(inst, sc, u, t) {
 function spareShot(inst, sc, u, h, pick, hits) {
   const a = actOf(u, 'repeat');
   if (!a.n || !countTo(u, 'repeat', a.n) || !pick.aim.alive || u.alive !== true) return;
-  const line = h ? shotLine(h, pick.ammo) : null;
+  const line = h ? pickedLine(h, pick.ammo) : null;
   if (!line || !line.id || line.why) return;
   const paid = payBasic(inst, u, { ammo: pick.ammo }, sc);
   if (!paid) return;
@@ -738,13 +738,13 @@ function pickShot(inst, u, h, t, sc) {
       const shoots = !!h && u.role === 'ranger';
       /* Loaded ammo the worn weapon cannot shoot (hunt-roles.js shootsItem: a whetstone on a bow, arrows on a crossbow) is no shot. */
       const fits = !!h && !!h.ammo && shootsItem(u.role, itemRow(h, h.ammo), h.arm);
-      /* A bow or crossbow with nothing it can loose loaded has no shot: no swing (the lane waits, no_stock). */
-      if (shoots && !fits) return { why: 'no_stock' };
-      /* The worn ammo's own shot, else its store partner; neither: the next row. */
-      const w = shoots ? shotLine(h, h.ammo) : null;
+      /* The worn ammo's own shot, else its store partner; neither: the lane's LAST row looses the weapon's free ammo
+         (freeAmmoOf), so a bow or crossbow always shoots. A store shot the purse can't pay still ends the hunt. */
+      const w = !shoots ? null : fits ? shotLine(h, h.ammo) : { why: 'none' };
       if (w && (!w.id || w.why)) {
         if (w.why === 'gold_short') wornShort = true;
-        return { why: shotWait(w) };
+        const free = w.why !== 'gold_short' && slot.id === DEFAULT_ATTACK_ROW.rule ? freeAmmoOf(u.role, h) : null;
+        return free ? { ammo: free, price: free, size: 1, aim: t } : { why: shotWait(w) };
       }
       return { ammo: shoots ? h.ammo : null, price: shoots ? h.ammo : undefined, size: 1, aim: t };
     }

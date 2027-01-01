@@ -48,7 +48,7 @@
 import { ABILITIES, ABILITY_LANES, ABILITY_RULES, ACTION_SET_SKIPS, abilitySkill, versionOf, AREA_TARGETS, areaSpec, hitRange, landsBlow, heals, shells, castAmount, partyOnly, castsNow, alonePmOf, isMove, rivalsOf } from '../../data/abilities.js';
 import { resolveLine, storeLine, takeLine, canAfford, shopShotFor, basicOf, usePrices } from '../action-rules.js';
 import { runeTierOf, versionLevel } from '../../data/runes.js';
-import { BASIC_EFFECT_SHARE } from '../../data/supply-basics.js';
+import { BASIC_EFFECT_SHARE, FREE_RUNGS } from '../../data/supply-basics.js';
 import { SURGE_MULT_PM } from '../../data/jewelry.js';
 import { cheb, dist2, los } from './grid.js';
 import { makeEvent } from './events.js';
@@ -74,7 +74,7 @@ import { castCostOf } from './signature-costs.js';
 import { castRaiseOf } from './signature-casts.js';
 import { auraPm } from './signature-auras.js';
 import { isRune } from '../../data/supplies.js';
-import { slotsFor, pickSlot, bestAim, itemRow, ignores, DEFAULT_ATTACK_ROW, attackOrder, runeSupplyOf, shapedAim, spreadAim } from './conditions.js';
+import { slotsFor, pickSlot, bestAim, itemRow, ignores, DEFAULT_ATTACK_ROW, attackOrder, freeAmmoOf, runeSupplyOf, shapedAim, spreadAim } from './conditions.js';
 import { place, covers } from './shapes.js';
 import { castsCovering } from './marks.js';
 import { HELP, shootsItem } from '../../data/hunt-roles.js';
@@ -314,18 +314,21 @@ function runeFor(h, row, action) {
  * (Tyler 2026-10-21), so a cast looses what the hero's basic attack would: the first ATTACK row, in
  * the engine's order (conditions.js attackOrder: ruled slots, the bar's other ammo, then the worn ammo),
  * whose conditions pass and that has a shot of an item the worn weapon can loose (own first, then the
- * store's partner: shotLine). Null = no shot. Pure, and it reports no wait (pickSlot with no lane).
+ * store's partner: shotLine), else the weapon's free ammo (conditions.js freeAmmoOf). Null = no shot. Pure, and it reports no wait (pickSlot with no lane).
  */
 function castShotOf(inst, hero, h, atMs) {
   const rows = slotsFor(h, 'attack');
   const order = attackOrder(rows.length ? rows : [DEFAULT_ATTACK_ROW]);
+  let short = false;
   const got = pickSlot(inst, hero, h, order, (slot) => {
     const id = slot.action.id === 'loaded' ? h.ammo : slot.action.id;
     if (!id || !shootsItem(hero.role, itemRow(h, id), h.arm)) return null;
     const l = shotLine(h, id);
+    if (l.why === 'gold_short' && slot.action.id === 'loaded') short = true;
     return l.id && !l.why ? { id } : null;
   }, null, undefined, atMs);
-  return got ? got.pick.id : null;
+  /* (worn ammo the purse can't buy ends the hunt at the swing, damage.js pickShot: never swapped for a free one) */
+  return got ? got.pick.id : short ? null : freeAmmoOf(hero.role, h);
 }
 
 /* The supply lines one cast needs and the version it casts ({ lines, version, pm: the store's share
@@ -339,8 +342,8 @@ function suppliesFor(h, row, action, ammo) {
     if (r.why) return r;
     lines.push(r.line); version = r.version; pm = r.pm;
   }
-  /* The free rung (ammoPerShot 0): a carried stack of it never depletes, so a cast needs no shot lines. */
-  const freeShot = !!ammo && ammoPerShot(itemRow(h, ammo)) === 0 && int(h.hs.bag && h.hs.bag[ammo] && h.hs.bag[ammo].left) > 0;
+  /* The free rung (ammoPerShot 0) never depletes and needs no stack (freeAmmoOf), so a cast needs no shot lines. */
+  const freeShot = !!ammo && ammoPerShot(itemRow(h, ammo)) === 0 && (FREE_RUNGS.includes(ammo) || int(h.hs.bag && h.hs.bag[ammo] && h.hs.bag[ammo].left) > 0);
   if (row.ammo > 0 && !freeShot) {
     if (!ammo) return { why: 'no_ammo' };
     /* Own shots first, the rest from the store shot behind the line (one resolver). */
@@ -1121,6 +1124,11 @@ function regenMana(u, dtMs, atMs, inst) {
 export function shotLine(h, id) {
   return isRune(itemRow(h, id)) ? { why: 'none' } : shotLocked(h, id) ? { why: 'level' } : resolveLine(h && h.hs, id, undefined);
 }
+/** The line a shot already picked is paid from: shotLine's, or the free ammo's with none in the bag. */
+export function pickedLine(h, id) {
+  const l = shotLine(h, id);
+  return l.why === 'none' && FREE_RUNGS.includes(id) ? { id, source: 'own', price: 0 } : l;
+}
 /* A SHOT THE HERO CAN'T USE YET (supplies keep their skill requirement, Tyler 2026-10-24: the ammo slot's equip gate held it and a bar slot walked round it, a Ranged 42 hero
    on Mithril Arrows, Ranged 45). Neither shot nor bought, and the next row fires. The slot is kept, never refused (designer 2026-11-03): a bar set up ahead wakes at the level
    with nothing to press again, and the bar says why (action-facts.js reasonOf). A hero whose entry carries no skills is not gated here (a bare fixture, a peer the browser draws), as runeFor. */
@@ -1146,7 +1154,7 @@ export function payBasic(inst, hero, cost, sc) {
     const h = inst.heroes && inst.heroes[hero.id];
     /* `ammo`: true = the loaded ammo; an id = the attack item a slot chose (one unit a shot). */
     const id = typeof c.ammo === 'string' ? c.ammo : (h && h.ammo);
-    const l = h && id ? shotLine(h, id) : { why: 'none' };
+    const l = h && id ? pickedLine(h, id) : { why: 'none' };
     /* OUT OF GOLD FOR A BASIC SUPPLY ENDS THE HUNT (Tyler 10-14): the shot the hero takes cannot be paid. */
     if (!l.id || l.why) { if (l.why === 'gold_short') h.hs.goldOut = true; return false; }
     /* THE FREE RUNG (src/core/ammo.js ammoPerShot 0, the tier-1 rung of every

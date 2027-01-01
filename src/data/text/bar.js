@@ -236,7 +236,6 @@ export const BAR_TEXT = Object.freeze({
   rune_needs_an_packed: 'No {rune} in this hunt. {waiting}',
   rune_leaves: 'You are out of runes for this spell. Your hero leaves the hunt when it is next cast.',
   rune_leaves_packed: 'None of the runes you picked are in this hunt. {waiting}',
-  no_shot: 'You have no ammo. Put arrows or bolts on the bar.',
   rune_level: 'You can\'t cast {runes} yet. Carry a lower tier.',
   store_level: 'Your skill level is too low for this store rune. Choose a rune with a lower requirement.',
   store_level_named: '{name} requires {needs}. Pick a lower rune.',

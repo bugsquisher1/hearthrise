@@ -4,6 +4,8 @@
 // (the browser's engine reaches the same end, every commit matching) is tests/hunt-live.mjs LV-NOFIGHT; the database's
 // proof of the end is tests/hunt-sessions-settle.mjs NO-FIGHT.
 //
+// Since 2027-01-01 a bow always has its free arrows, so the bow with nothing to shoot is played on an engine without them (_no-free-shot.mjs).
+//
 //   trapped       a bow with nothing to shoot, store off: no kill, no blow, and the hunt ends no_fight exactly at its
 //                 hunt start + NO_FIGHT_END_MIN, not a swing earlier, however the settles are cut (four cuts).
 //   dried-up      the same trap met mid-hunt: 30 arrows, then none. The clock runs from the last blow, not the hunt's start.
@@ -18,6 +20,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { makeReport, ROOT, plant } from './fixtures/h1.js';
 import { casesDone } from '../_mutant-batch.mjs';
+import { NO_FREE_SHOT } from '../_no-free-shot.mjs';
 
 const { loadPlay, PLAY_TREES, loopCellar } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
 const imp = (root, p) => import(pathToFileURL(join(root, p)).href);
@@ -147,6 +150,7 @@ const G = await imp(ROOT, 'src/data/hunt-grounds.js');
 const HUNTS = await imp(ROOT, 'src/data/hunts.js');
 const SPAN = H.NO_FIGHT_END_MIN;
 const P = await loadPlay(ROOT);
+const BARE = plant([NO_FREE_SHOT], PLAY_TREES);
 MON = P.MONSTERS;
 /* THE CELLAR'S QUIET ROOM AS A STAGE (play-ground.mjs loopCellar): these arms stand Level 5 to 30 heroes there, past its Level 5 exit (hunt-grounds.js
    endsAtLevel), and their subject is the no-fight end, not that exit. */
@@ -162,7 +166,8 @@ async function allCases(root, p) {
   return out;
 }
 
-for (const w of await allCases(ROOT, P)) R.ok(false, w);
+for (const w of await allCases(BARE.root, await loadPlay(BARE.root))) R.ok(false, w);
+BARE.done();
 const gapGrounds = Object.keys(G.OPEN_GROUNDS).filter((id) => G.HUNT_GROUNDS[id].rooms !== true).map((id) => ({ id, band: (HUNTS.HUNT_INDEX[id] && HUNTS.HUNT_INDEX[id].band && HUNTS.HUNT_INDEX[id].band[0]) || 5 }));
 let gaps = null;
 try { gaps = quietGaps(P, gapGrounds, SPAN); } catch (e) { gaps = 'threw ' + (e && e.stack || e); }
@@ -179,7 +184,7 @@ const MUTANTS = [
   { name: 'a hero with no clock ends at once', edits: [['src/core/combat-sim.js', "    for (const m of members) m.hs.fightAtMs = world && m.unitId !== null ? world.fightAt : null;\n", '    for (const m of members) m.hs.fightAtMs = 0;\n']], arm: /^(restart|trapped|party-fights)/ },
 ];
 for (const mu of MUTANTS) {
-  const p = plant(mu.edits, PLAY_TREES);
+  const p = plant([NO_FREE_SHOT, ...mu.edits], PLAY_TREES);
   try {
     const w = await allCases(p.root, await loadPlay(p.root));
     R.ok(w.some((x) => mu.arm.test(x)), 'mutant "' + mu.name + '" was NOT caught (' + JSON.stringify(w).slice(0, 300) + ')');

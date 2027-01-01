@@ -29,7 +29,7 @@ import { shotArmOf } from '../data/hunt-roles.js';
 import { isRune } from '../data/runes.js';
 import { ABILITIES, abilitySkill } from '../data/abilities.js';
 import { BASIC_EFFECT_SHARE } from '../data/supply-basics.js';
-import { LANE_OF } from './hunt/conditions.js';
+import { LANE_OF, freeAmmoOf } from './hunt/conditions.js';
 import { SPIRIT_BLADES } from '../data/spirit-blades.js';
 import { wornPartsOf, liveEffects, carriedOf } from './worn-effects.js';
 import { strengthPartPm } from './strength-part.js';
@@ -519,6 +519,8 @@ function shotItemsOf(hero) {
     if (a && LANE_OF[a.type] === 'attack' && typeof a.id === 'string') out.add(a.id === 'loaded' ? hero.ammo : a.id);
   }
   if (hero.ammo) out.add(hero.ammo);
+  /* (the free arrows or bolts its weapon falls back on: conditions.js freeAmmoOf) */
+  out.add(freeAmmoOf(hero.role, hero));
   out.delete(null); out.delete(undefined);
   return Array.from(out).sort();
 }

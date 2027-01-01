@@ -12,10 +12,11 @@
 //                   4.17) took the Copper Whetstone and the Barbed Arrows out of the game: the setup plays their kept
 //                   peers, the Coarse Whetstone (the start kit's) and Iron Arrows (the next arrow rung), same slots.
 //   client-words   the bar and Configure action say why such a slot never fires (the engine's rule, in words).
-//   shot-spell-words a shot spell the engine never casts is struck on the bar with its reason (Andy #62, v0.2.34:
+//   shot-spell-words the bar and the engine agree on a shot spell (Andy #62, v0.2.34:
 //                   Precision Shot and Flame Volley read ready and never fired): eleven Ranger setups on the real settle,
-//                   the bar's reason (action-facts.js reasonOf) strikes the shot spell exactly when the engine casts it 0 times;
-//                   then every arrow and bolt rung on a bow and on a crossbow, each with its own free shot.
+//                   the engine casts it in every one, on the weapon's free shot when nothing else can fire (2027-01-01), and
+//                   the bar (action-facts.js reasonOf) strikes none; then every arrow and bolt rung on a bow and on a crossbow,
+//                   the wrong one never spent.
 //   under-skill     a slot's ammo the hero's skill can't use yet (Mithril Arrows at its Ranged gate; a hero three under it was on them):
 //                   carried, it is not shot; from the store, it is not bought; a shot spell passes it over; the next
 //                   slot flies, the wait is said (rule_wait level), and at the level the same bar fires it, nothing pressed.
@@ -28,6 +29,7 @@ import { pathToFileURL } from 'node:url';
 import { makeReport, ROOT, plant } from './fixtures/h1.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { casesDone } from '../_mutant-batch.mjs';
+import { NO_FREE_SHOT } from '../_no-free-shot.mjs';
 
 const { loadPlay, PLAY_TREES } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
 
@@ -118,8 +120,9 @@ function underSkillRun(P, L, bar, bag, start) {
   return { x, shots, uses, buys, casts, waits };
 }
 const countOf = (list, id) => list.filter((x) => x === id).length;
-async function underSkill(root) {
-  const P = await loadPlay(root);
+/* `bare`: the same engine without a bow's free arrows (_no-free-shot.mjs), where the wait and the no_fight end can be seen. */
+async function underSkill(root, bare) {
+  const P = await loadPlay(root), B = await loadPlay(bare);
   const XP = await import(pathToFileURL(join(root, 'src/core/xp.js')).href + V);
   /* Mithril's gate read off the row (core-model.js SUPPLY_GATES, Ranged 39 since the designer's ruling 29 section 7 item 10), and a hero three under it */
   const { ITEMS } = await import(pathToFileURL(join(root, 'src/data/items.js')).href + V);
@@ -139,7 +142,10 @@ async function underSkill(root) {
   /* (the hero stands twelve minutes under the Glade's blows and must outlast the no-fight clock: since the to-hit ratio, 2026-11-20, a Level
      alone no longer turns those blows aside, so this one carries a Defense the Glade's aims mostly miss) */
   const sturdy = () => ({ skills: Object.fromEntries(['melee', 'ranged', 'magic', 'defense', 'inner_flame'].map((k) => [k, XP.skillXpForLevel(k, k === 'defense' ? 150 : U)])) });
-  const store = underSkillRun(P, U, [{ ...atk('mithril_arrows'), conditions: [{ metric: 'self_hp_pct', op: 'lte', value: 100 }] }], {}, sturdy);
+  const only = [{ ...atk('mithril_arrows'), conditions: [{ metric: 'self_hp_pct', op: 'lte', value: 100 }] }];
+  const free = underSkillRun(P, U, only, {}, sturdy);
+  if (free.buys.plain_mithril_arrows || free.shots.length || !(free.x.kills > 20)) return 'Ranged ' + U + ' with only Mithril on its bar: bought ' + JSON.stringify(free.buys) + ', shot it ' + free.shots.length + ' time(s), ' + free.x.kills + ' kills on its free arrows';
+  const store = underSkillRun(B, U, only, {}, sturdy);
   if (store.buys.plain_mithril_arrows) return 'Ranged ' + U + ' bought ' + store.buys.plain_mithril_arrows + ' store Mithril Arrows';
   if (store.shots.length) return 'Ranged ' + U + ' with only Mithril on its bar shot ' + store.shots.length + ' time(s)';
   if (!store.waits.includes('mithril_arrows')) return 'the wait was not said (rule_wait level): ' + JSON.stringify(store.waits);
@@ -200,10 +206,10 @@ async function clientWords(root) {
     : 'the Ammo run for a bow: Iron Arrows ' + JSON.stringify(row('iron_arrows')) + ', Iron Bolts ' + JSON.stringify(row('iron_bolts'));
 }
 
-/* A SHOT SPELL THE ENGINE NEVER CASTS IS STRUCK, WITH ITS REASON (Andy #62). Each setup plays five minutes of the Sewer
+/* THE BAR AND THE ENGINE AGREE ON A SHOT SPELL (Andy #62). Each setup plays five minutes of the Sewer
    with a tank on the real settle (nobody watching) and asks the bar's reason for Precision Shot as the action bar does
-   (the worn ammo passed: action-bar.js). Struck exactly when the engine cast it 0 times: no shot anywhere, a worn or
-   slotted arrow with none carried and the store off, a whetstone, an arrow carried but neither worn nor on the bar. */
+   (the worn ammo passed: action-bar.js). Since 2027-01-01 a bow or crossbow always has its free shot, so every setup casts
+   and none is struck, whatever is worn, slotted or carried. */
 async function shotSpellWords(root) {
   const P = await loadPlay(root);
   const imp = (p) => import(pathToFileURL(join(root, p)).href + V);
@@ -223,8 +229,8 @@ async function shotSpellWords(root) {
     ['an Iron Bolts slot on a bow, carried', null, { iron_bolts: { loaded: 50 } }, [atk('iron_bolts')], {}],
     ['a Mithril slot, carried, under its Ranged', null, { mithril_arrows: { loaded: 50 } }, [atk('mithril_arrows')], {}],
   ].map((c) => [...c, null, 'precision_shot', 20]);
-  /* A BOW LOOSES ARROWS, A CROSSBOW BOLTS (shotArmOf, 2026-12-23): every rung of both on each weapon, with that weapon's own free shot. The
-     right one casts it all hunt, the wrong one never does. Level 125 is over every rung's gate. */
+  /* A BOW LOOSES ARROWS, A CROSSBOW BOLTS (shotArmOf, 2026-12-23): every rung of both on each weapon, with that weapon's own free shot. Both
+     cast it all hunt; the wrong one is never spent (the free shot flies). Level 125 is over every rung's gate. */
   const RUNGS = ['bronze', 'iron', 'steel', 'mithril', 'rune', 'emberhead', 'dawnpoint'];
   const PAIRS = new Map();
   for (const [weapon, move, right] of [['longbow', 'precision_shot', 'arrows'], ['oak_crossbow', 'siege_bolt', 'bolts']]) {
@@ -235,9 +241,9 @@ async function shotSpellWords(root) {
     }
   }
   const bad = [];
-  let cast = 0, struck = 0;
+  let cast = 0;
   for (const [label, ammo, bag, extra, sess, weapon, move, level] of CASES) {
-    let n = 0, unit = null, arm = null;
+    let n = 0, unit = null, arm = null, spent = 0;
     P.run('millrace_sewer', level, ['ranger', 'tank'], {
       spanMs: weapon ? 60000 : 300000, session: { ...sess },
       equipment: (role, seat, L) => {
@@ -250,6 +256,7 @@ async function shotSpellWords(root) {
       onWindow: (out) => {
         const r = out.members.find((p) => p.key === P.memberKey('ranger', 0));
         unit = r.hunt.unit_id ?? unit;
+        spent += Object.values(r.hunt.uses || {}).reduce((a, k) => a + k, 0);
         for (const e of out.events || []) if (e.u === unit && e.type === 'cast' && e.ability === move) n++;
       },
     });
@@ -257,11 +264,12 @@ async function shotSpellWords(root) {
       slots: [ab(move), ...extra].map((x) => ({ empty: false, enabled: true, usable: true, ...x })) };
     const why = F.reasonOf(set.slots[0], set, Object.entries(bag).map(([id, l]) => ({ id, qty: l.loaded })), null, ammo, { ranged: { xp: 0, level } });
     const off2 = !!why && why.strike;
-    if (n > 0) cast++; else struck++;
-    if ((n > 0) === off2 || (off2 && why.code !== 'ammo')) bad.push(label + ': the engine cast ' + move + ' ' + n + ' times, the bar reads ' + JSON.stringify(why));
-    if (PAIRS.has(label) && (n >= 3) !== PAIRS.get(label)) bad.push(label + ': ' + move + ' cast ' + n + ' times in a minute (want ' + (PAIRS.get(label) ? '3+' : 'none') + ')');
+    if (n > 0) cast++;
+    if (!n || off2) bad.push(label + ': the engine cast ' + move + ' ' + n + ' times, the bar reads ' + JSON.stringify(why));
+    if (PAIRS.has(label) && n < 3) bad.push(label + ': ' + move + ' cast ' + n + ' times in a minute (want 3+)');
+    if (PAIRS.has(label) && !/bronze/.test(label) && (spent > 0) !== PAIRS.get(label)) bad.push(label + ': spent ' + spent + ' of the stack, want ' + (PAIRS.get(label) ? 'some' : 'none'));
   }
-  if (!cast || !struck) return 'CONTROL: ' + cast + ' setup(s) cast and ' + struck + ' never did (want both)';
+  if (!bad.length && cast !== CASES.length) return 'CONTROL: ' + cast + ' of ' + CASES.length + ' setups cast';
   return bad.length ? bad.join(' | ') : null;
 }
 
@@ -276,7 +284,8 @@ let shots = null;
 try { shots = await shotSpellWords(ROOT); } catch (e) { shots = 'threw ' + (e && e.stack || e); }
 R.ok(!shots, 'shot-spell-words: ' + shots);
 let locked = null;
-try { locked = await underSkill(ROOT); } catch (e) { locked = 'threw ' + (e && e.stack || e); }
+const BARE = plant([NO_FREE_SHOT], PLAY_TREES);
+try { locked = await underSkill(ROOT, BARE.root); } catch (e) { locked = 'threw ' + (e && e.stack || e); } finally { BARE.done(); }
 R.ok(!locked, 'under-skill: ' + locked);
 casesDone(R);
 const SKILL_MUTANTS = [
@@ -285,18 +294,17 @@ const SKILL_MUTANTS = [
   { name: 'a shot under its skill reads as out of stock', edits: [['src/core/hunt/damage.js', "(l.why === 'gold_short' || l.why === 'level' ? l.why : 'no_stock')", "(l.why === 'gold_short' ? l.why : 'no_stock')"]] },
 ];
 for (const mu of SKILL_MUTANTS) {
-  const p = plant(mu.edits, PLAY_TREES);
+  const p = plant(mu.edits, PLAY_TREES), b = plant([NO_FREE_SHOT, ...mu.edits], PLAY_TREES);
   try {
     let w = null;
-    try { w = await underSkill(p.root); } catch (e) { w = 'threw ' + e.message; }
+    try { w = await underSkill(p.root, b.root); } catch (e) { w = 'threw ' + e.message; }
     R.ok(!!w && !w.startsWith('CONTROL') && !w.startsWith('threw'), 'mutant "' + mu.name + '" was NOT caught by under-skill (' + w + ')');
   } finally { p.done(); }
 }
 const SHOT_MUTANTS = [
-  { name: 'the bar reads a shot spell with no shot as ready (Andy #62)', edits: [['src/shell/action-facts.js', '    if (r.ammo > 0 && set && !hasShot(set, bag, worn, skills)) {', '    if (false) {']] },
-  { name: 'the bar counts the store behind an arrow while the store is off', edits: [['src/shell/action-facts.js', '    if (storeOn && storeOf({ type: \'attack_with_item\', id }, set.store)) return true;', '    if (storeOf({ type: \'attack_with_item\', id }, set.store)) return true;']] },
-  { name: 'the bar forgets the worn ammo', edits: [['src/shell/action-facts.js', '  const ids = new Set([worn]);', '  const ids = new Set();']] },
-  { name: 'the bar counts a shot under its skill for a shot spell', edits: [['src/shell/action-facts.js', 'if (!id || !shootsItem(set.role, ITEMS[id], set.arm) || shortOf(id, skills, null)) continue;', 'if (!id || !shootsItem(set.role, ITEMS[id], set.arm)) continue;']] },
+  { name: 'the bar strikes a shot spell with no shot carried (the words before 2027-01-01)', edits: [['src/shell/action-facts.js', "    if (sl.usable === false && sl.why === 'rune_level') {", "    if (r.ammo > 0 && !(bag || []).length) return { code: 'ammo', text: '', strike: true };\n    if (sl.usable === false && sl.why === 'rune_level') {"]] },
+  { name: 'the engine has no free shot for a shot spell', edits: [NO_FREE_SHOT] },
+  { name: 'a bow looses bolts', edits: [['src/data/hunt-roles.js', ' && (!arm || !item.firedBy || item.firedBy === arm)', '']] },
 ];
 for (const mu of SHOT_MUTANTS) {
   const p = plant(mu.edits, ['src', ...PLAY_TREES]);
@@ -327,12 +335,11 @@ for (const mu of CLIENT_MUTANTS) {
   } finally { p.done(); }
 }
 
-/* The rule's own proof: each half of the live bug, planted back, turns it red (live v0.2.35 is both at once). */
+/* The rule's own proof: the live bug, planted back, turns it red. (Its other half, a shot ability that reads only the worn ammo, now casts
+   on the free shot: abilities.mjs shot-ability-looses-the-bar-arrows counts the arrow it must spend and catches it.) */
 const MUTANTS = [
   { name: 'a bow shoots the whetstone an attack slot names (1,012 spent live)',
     edits: [['src/core/hunt/damage.js', '    if (!shootsItem(u.role, itemRow(h, id), h.arm)) return null;\n', ''], ['src/core/hunt/conditions.js', 'SHOOTERS.some((r) => shootsItem(r, ITEMS[id]))', "!!ITEMS[id] && ITEMS[id].reqSkill !== 'magic'"]] },
-  { name: 'a shot ability reads only the worn ammo (Precision Shot never cast live)',
-    edits: [['src/core/hunt/abilities.js', "    const id = slot.action.id === 'loaded' ? h.ammo : slot.action.id;", '    const id = h.ammo;']] },
 ];
 for (const mu of MUTANTS) {
   const p = plant(mu.edits, PLAY_TREES);

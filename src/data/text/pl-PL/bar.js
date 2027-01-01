@@ -168,7 +168,6 @@ export const BAR = {
   rune_needs_an_packed: 'Brak na tym polowaniu: {rune}. {waiting}',
   rune_leaves: 'Nie masz run do tego zaklęcia. Twój bohater opuści polowanie, gdy przyjdzie pora je rzucić.',
   rune_leaves_packed: 'Na tym polowaniu nie ma wybranych run. {waiting}',
-  no_shot: 'Nie masz amunicji. Umieść strzały lub bełty na pasku.',
   rune_level: 'Jeszcze nie możesz używać: {runes}. Weź niższy poziom',
   store_level: 'Masz za niski poziom umiejętności na runę ze Sklepu. Wybierz słabszą.',
   store_level_named: '{name} wymaga: {needs}. Wybierz niższą runę.',

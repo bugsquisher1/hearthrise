@@ -26,7 +26,7 @@ export const STALL = {
   gold_reserved: 'Reservado',
   gold_available: 'Disponível',
   tip_upgrades: 'Custo das Melhorias do Grupo acima',
-  tip_reserved: 'Nunca gasto por Comprar e Equipar Tudo',
+  tip_reserved: 'Reserva de Ouro: nunca é usada por Comprar e Equipar Tudo',
   tip_available: 'Ouro que sobra após descontar Melhorias e Reservado',
   sec_goals: 'Metas de Economia',
   goal_piece: '{item} para {name}',

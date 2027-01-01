@@ -102,7 +102,7 @@ const hero = (town, o = {}) => (e) => {
 const FIVE = (e) => {
   hero(true)(e);
   const on = [['weapon', 'mithril_sword', 'barrow_knights_blade'], ['shield', 'coppercap_shield', 'bannermans_pavise'], ['boots', 'steel_boots', 'slake_waders'], ['gloves', 'mithril_gauntlets', 'pikemans_gauntlets'], ['ring2', 'seam_jasper_band', 'drowned_signet']];
-  const rares = [['necklace', 'warlords_torc', 'rare', [['ash_collar', 2]]], ['belt', 'steel_belt', 'very_rare', [['numbed', 1], ['splitting_wedge', 2]]], ['cape', 'warband_bulwark', 'rare', [['captains_due', 1]]]];
+  const rares = [['necklace', 'warlords_torc', 'rare', [['ash_collar', 2], ['captains_due', 1]]], ['belt', 'steel_belt', 'very_rare', [['numbed', 1], ['splitting_wedge', 2]]], ['cape', 'warband_bulwark', 'rare', [['captains_due', 1]]]];
   const row = (n, slot, base, rarity, more, worn) => ({ id: '00000000-0000-4000-8000-0000000000' + (10 + n), base, slot, rarity, traits: [], il: 60, sell: 100, ...more, worn: { slot: 0, equip_slot: slot, ...worn } });
   for (const [slot, base] of [...on, ...rares]) e.equipment[slot] = base;
   delete e.equipment.ring1;
@@ -207,7 +207,8 @@ async function checks(overrides, shots, opts) {
         await shot(page, 'character-iron-' + width + '-five-signatures');
         const rows = await page.$$eval(W + '.ic-trait', (l) => l.map((e) => ({ off: e.classList.contains('is-off'), says: [...e.querySelectorAll('b, .ic-trait-does')].filter((x) => !x.parentElement.closest('.ic-trait-does')).map((x) => x.textContent.trim()).join(' ') })));
         const off = rows.filter((r) => r.off), on = rows.filter((r) => !r.off), say = (w) => fails.push('CI-12 at ' + width + ' ' + w + ': ' + JSON.stringify(rows));
-        if (rows.length !== 9) say('nine effects are worn');
+        if (rows.length !== 9) say('nine effects are worn, one of them twice');
+        if (rows.filter((r) => /×/.test(r.says)).length !== 1 || !rows.some((r) => /^[^.]* ×2 /.test(r.says))) say('the Trait two pieces carry is not one line and ×2');
         if (on.length !== 5 || !on.some((r) => /^Slake Waders Each kill heals you for 4%/i.test(r.says))) say('the Signature that works is not among what works');
         if (rows.slice(0, 5).some((r) => r.off) || off.map((r) => r.says).sort().join() !== ["Bannerman's Pavise", "Barrow Knight's Blade", 'Drowned Signet', "Pikeman's Gauntlets"].map((n) => n + ' Inactive Signature Effect').join()) say('four Signatures do not work');
         await page.hover(W + '.ic-trait.is-off');
@@ -606,6 +607,7 @@ async function checks(overrides, shots, opts) {
 
 const DIR = 'src/shell/windows/character/';
 const MUTANTS = [
+  ['CI-12 a Trait on two pieces is said twice', DIR + 'iron-overview.js', 'oncePer(wornTraitLines(cs))', 'wornTraitLines(cs).map((x) => Object.assign(x, { worn: [x.from] }))'],
   ['CI-12 the list stops at five', DIR + 'iron-overview.js', "+ list.map((x, i) => {", "+ list.slice(0, 5).map((x, i) => {"],
   ['CI-12 every Signature reads as at work', DIR + 'iron-facts.js', 'piece.worn.active === false });', 'false });'],
   ['CI-12 the server\'s word is dropped', 'src/session/piece-sections.js', "typeof r.worn.active === 'boolean'", 'false'],

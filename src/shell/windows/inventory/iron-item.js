@@ -299,7 +299,9 @@ export function patchItem(root, st, ctx) {
   markup(pane.querySelector('.it-heroes'), rows.length && !sc.ask ? heroesHtml(st, rows, wide, at.slim, at.short, itemOf(sub.piece || sub.id), sub.piece ? sub.piece.id : sub.id, lead) + (sub.piece ? '' : madeRows(rows.map((r) => r.hero.cs), sub.id).map(([k, v]) => IK.row(k, v, { tone: 'gain', cls: 'is-wide it-made' })).join('')) : '');
   markup(pane.querySelector('.it-acts'), actsHtml(s, ctx, sub, { rows, mine, price, slim: at.slim, brief: wide && at.short, short: at.short, tiny: at.tiny }));
   const said = sc.msg && (sc.msgAt === 'item' || sc.msgAt === 'pick:' + sub.id);
-  text(pane.querySelector('.hw-pick-why'), said ? sc.msg : '');
+  const line = pane.querySelector('.hw-pick-why');
+  text(line, said ? sc.msg : '');
+  cls(line, 'is-refused', !!said && !!sc.refused && sc.refused.said === sc.msg);
   patchParts(pane.querySelector('.hw-pick-ways'), gear ? [] : usePlaces(sub.id).concat(wherePlaces(sub.id)).flatMap((p, i) => (i ? [', ', placeLink(p)] : [placeLink(p)])));
   versus(root, st, !sub.slot && mine && mine.worn ? { slot: mine.hero.slot, eq: mine.slot, x: sub.piece ? sub.piece.id : sub.id } : null);
   seatItem(root, pane, sub.key);

@@ -5,8 +5,9 @@
 // and bought the wrong weapon among five like buttons. The Buy tab's first goal row names the next pieces of EVERY hero of the account and
 // what they cost together; its one button buys them and puts them on.
 //
-//   outfitPlan(heroes, purse)   what one press buys: each hero's own upgrade picks (next-buy.js gearPicksOf, the plan every Equip press
+//   outfitPlan(heroes, purse, keep)   what one press buys: each hero's own upgrade picks (next-buy.js gearPicksOf, the plan every Equip press
 //                               uses), weapons first, then bare slots, then the cheapest, while the purse lasts. Pure
+//                               `keep` is the account's Gold Reserve (hunt-sections.js goldFloorOf), never spent: one reserve, no second of the Shop's own
 //                               A piece that lies in Storage or another hero's bag is put on, never bought again (equip-across.js)
 //   outfitPress(...)            each hero's own `shop_buy` intents, one after another at the price the Shop showed, then its Equip
 //   outfitWear(cs, bought)      that Equip: the hero's upgrades, and every piece the press paid for, a tie with a piece of the bag's or not. Pure
@@ -29,25 +30,23 @@ import { t } from '../render/player-text.js';
 /* The server takes 30 shop calls a minute from one account (hr_rate_limit 'shop'): one press stays under it, the next press buys on.
    28 is a full Shop set for four, seven pieces each: at 24 three necklaces waited for a second press (the third party audit, 2026-12-27) */
 export const BUYS_PER_PRESS = 28;
-/* What it leaves in the purse: a hunt buys its food, drink and runes from the same gold */
-export const KEEP_GP = 500;
 
 /**
- * What one press buys for `heroes` ([{ slot, name, picks }], picks as next-buy.js gearPicks gives them) out of `purse`, or null when that is
- * fewer than two pieces (one piece is the Next buy row's).
+ * What one press buys for `heroes` ([{ slot, name, picks }], picks as next-buy.js gearPicks gives them) out of `purse` with the
+ * Gold Reserve `keep` left in it, or null when that is fewer than two pieces (one piece is the Next buy row's) or either number is unread.
  * @returns {{ buys: {slot:number, at:string, offer:string, id:string, gold:number}[], total: number, left: number, names: string[], title: string, full?: string[] } | null}
  */
-export function outfitPlan(heroes, purse) {
-  if (!Number.isSafeInteger(purse)) return null;
+export function outfitPlan(heroes, purse, keep) {
+  if (!Number.isSafeInteger(purse) || !Number.isSafeInteger(keep)) return null;
   const all = heroes.flatMap((h, i) => h.picks.map((p) => ({ i, h, p })));
   all.sort((a, b) => Number(b.p.slot === 'weapon') - Number(a.p.slot === 'weapon') || Number(!!a.p.replaces) - Number(!!b.p.replaces)
     || a.p.gold - b.p.gold || a.i - b.i || (a.p.id < b.p.id ? -1 : 1));
-  let left = purse - KEEP_GP;
+  let left = purse - keep;
   const took = [];
   for (const x of all) if (x.p.gold <= left && took.length < BUYS_PER_PRESS) { took.push(x); left -= x.p.gold; }
   if (took.length < 2) return null;
   const per = heroes.map((h) => ({ h, ids: took.filter((x) => x.h === h).map((x) => itemName(x.p.id)) })).filter((x) => x.ids.length);
-  return { buys: per.flatMap(({ h }) => took.filter((x) => x.h === h).map((x) => ({ slot: h.slot, at: x.p.slot, offer: x.p.offer, id: x.p.id, gold: x.p.gold }))), total: purse - KEEP_GP - left, left: left + KEEP_GP,
+  return { buys: per.flatMap(({ h }) => took.filter((x) => x.h === h).map((x) => ({ slot: h.slot, at: x.p.slot, offer: x.p.offer, id: x.p.id, gold: x.p.gold }))), total: purse - keep - left, left: left + keep,
     names: per.map((x) => x.h.name), title: per.map((x) => x.h.name + ': ' + x.ids.join(', ')).join('\n'), full: heroes.filter((h) => h.full).map((h) => h.name) };
 }
 

@@ -14,7 +14,8 @@ import { t } from '../../../render/player-text.js';
 import { IK } from '../../../render/iron-kit.js';
 import { phoneLook } from '../../../render/phone-look.js';
 
-const WANT = 484, TIGHT_UNDER = 440, SHORT_VIEW = 900, TINY_VIEW = 740, EDGE = 8, PLATE = 26, CARDS = 160, LAP = 40;
+export const SHORT_VIEW = 900;
+const WANT = 484, TIGHT_UNDER = 440, TINY_VIEW = 740, EDGE = 8, PLATE = 26, CARDS = 160, LAP = 40;
 const box = (e) => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height }; };
 const CHAT = '[data-hs-win="chat"]:not(.is-leaving)';
 const drawn = (b) => b.width > 0 && b.height > 0;

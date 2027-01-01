@@ -793,7 +793,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await one('chase', () => page.click(P + ' [data-opt="chase"]'), JSON.stringify({ chase: !chase0 }), { chase: !chase0 });
         const d0 = FIXTURE.hunt_settings.distance;
         await one('distance', () => page.click(P + ' [data-opt="distance"][data-val="1"]'), JSON.stringify({ distance: d0 + 1 }), { distance: d0 + 1 });
-        /* The Gold Reserve, the account's own line (4000-account-gold-reserve.sql): typed, sent once on change; in flight the field shows the server's 300, then the confirmed 500. */
+        /* The Gold Reserve, the account's own line (4032-account-gold-reserve.sql): typed, sent once on change; in flight the field shows the server's 300, then the confirmed 500. */
         const G = P + ' [data-opt="gold_floor"]';
         await unfold();
         const g0 = await page.evaluate((g) => document.querySelector(g) && document.querySelector(g).value, G);

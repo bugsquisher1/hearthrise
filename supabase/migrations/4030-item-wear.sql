@@ -1,7 +1,7 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/3760-item-wear.sql — A PIECE ONE HERO CARRIES GOES ON ANOTHER OF YOUR HEROES IN ONE CALL, ALL OF IT OR NONE
+-- supabase/migrations/4030-item-wear.sql — A PIECE ONE HERO CARRIES GOES ON ANOTHER OF YOUR HEROES IN ONE CALL, ALL OF IT OR NONE
 --
--- STATUS: supabase/migration-notes/3760-item-wear.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/4030-item-wear.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base.
 -- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md, by this file's name.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
@@ -27,7 +27,7 @@
 
 create or replace function public.hr_item_wear(p_slot integer, p_from_slot integer, p_item text, p_ops jsonb, p_idem uuid)
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_catalog as $fn$
--- ITEM-WEAR (3760-item-wear.sql)
+-- ITEM-WEAR (4030-item-wear.sql)
 declare
   c_verb constant text := 'item_wear';
   v_uid uuid := auth.uid(); v_verb text; v_r jsonb; v_s public.hunt_sessions%rowtype; v_st public.player_state%rowtype;
@@ -122,7 +122,7 @@ revoke all on function public.hr_item_wear(integer, integer, text, jsonb, uuid) 
 grant execute on function public.hr_item_wear(integer, integer, text, jsonb, uuid) to authenticated;
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
   ('hr_item_wear', 'p_slot integer, p_from_slot integer, p_item text, p_ops jsonb, p_idem uuid', 'authenticated',
-   'added 3760-item-wear.sql: one unit in one of the caller''s heroes'' bags onto another of the caller''s heroes, what came off to that hero''s bag or Storage; no gold, no new unit, no other account')
+   'added 4030-item-wear.sql: one unit in one of the caller''s heroes'' bags onto another of the caller''s heroes, what came off to that hero''s bag or Storage; no gold, no new unit, no other account')
 on conflict (proname, identity_args, grantee) do update set note = excluded.note;
 
 -- ── §4 SELF-CHECK ── (played: tests/item-wear.mjs)

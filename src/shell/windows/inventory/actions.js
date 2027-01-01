@@ -41,7 +41,7 @@ import { cacheGroundOf } from '../../../data/ground-caches.js';
 import { assignToBar, barKind, barIndexOf, tidyBarAfterSwap } from '../../bar-assign.js';
 import { runIntent, refusalText } from '../../intent-words.js';
 import '../../../data/text/late/salvage.js'; import { t } from '../../../render/player-text.js';
-import { tw, ironOn, equipWords } from './iron-words.js';
+import { tw, ironOn, equipWords, atItem } from './iron-words.js';
 import { barAbilities } from '../../../session/hunt-sections.js';
 import { pressSelect, toggleSelect, rangeTo, selectKey, clearSelection, selectedIds, settleSelection, selectOutgrown } from './selection.js';
 import { allLocked, lockPicked, orderOf, pickCount, pickedRares, planStands, putAway, putWords, rarePlan, salvagePlan, sellPicked } from './rare-picks.js';
@@ -283,7 +283,7 @@ function doLock(st, id, repaint) {
   if (!st.rules) { say(st, repaint, t('bag.locks_reading')); return; }
   const on = !st.rules.locked.has(id);
   send(st, repaint, () => st.cs.lockItem(id, on), on ? t('satchel.locking') : t('satchel.unlocking'),
-    () => lockSaid(st.account, t(on ? 'bag.lock_saved' : 'bag.unlock_saved')));
+    () => lockSaid(st.account, t(on ? 'bag.lock_saved' : 'bag.unlock_saved')), atItem());
 }
 
 /* ONE bulk ask over the selection (storage-intents.js): all of it went, or none did. On ok the selection is done with
@@ -328,7 +328,7 @@ function doRule(st, id, rule, repaint) {
   const next = rule === 'ignore' && now === 'ignore' ? 'keep' : rule;
   if (next === now) { st.sc.menu = null; repaint(); return; }
   send(st, repaint, () => st.cs.setLootRule(id, next), next === 'ignore' ? tw('satchel.saving_dont_pick_it_up') : tw('satchel.saving_the_loot_plan'),
-    () => ruleSaid(st.account, t('bag.rule_saved'), now, next));
+    () => ruleSaid(st.account, t('bag.rule_saved'), now, next), atItem());
 }
 
 /* Dispatch loot: the server runs every plan on the bag; its one answer is the line. */

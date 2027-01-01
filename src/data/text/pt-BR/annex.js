@@ -287,7 +287,7 @@ export const ANNEX = {
   ld_loading: 'Carregando predefinição…',
   ld_all_loading: 'Carregando predefinições…',
   ld_requires: 'Requer {weapon}. Troque o equipamento na cidade.',
-  ld_town: 'O equipamento pode ser trocado na cidade.',
+  ld_town: 'O equipamento da predefinição pode ser trocado na cidade.',
   ld_supplies: 'Suprimentos da Caçada',
   ld_in_bag: 'Na Bolsa',
   ld_in_hunt: 'Na Caçada',

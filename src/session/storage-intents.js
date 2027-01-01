@@ -28,7 +28,7 @@ import { refusalOf } from './refusal.js';
 const ITEM = /^[a-z0-9_]{1,64}$/;
 /** The most one press names: the server's per-call cap (2027-04-13-bank-move-many.sql c_max_items). */
 export const MANY_MAX = 1000;
-/** ...and the most one lock press names (3761-account-item-rules.sql): a longer list goes in parts. */
+/** ...and the most one lock press names (4031-account-item-rules.sql): a longer list goes in parts. */
 const LOCK_MAX = 200;
 const CHEST = /^[a-z0-9_]{1,40}$/;
 const newIdem = () => globalThis.crypto.randomUUID();

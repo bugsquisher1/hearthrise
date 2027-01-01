@@ -3346,7 +3346,7 @@
   "hunt_rule_holds": {
    "class": "operational",
    "wiped_at_cutover": false,
-   "note": "THE LOCK AND LOOT RULE AN OPEN HUNT PLAYS UNTIL ITS SEED HORIZON — created 3761-account-item-rules.sql, ships EMPTY. One row a hunting hero and item whose lock or rule was changed mid-hunt, written only by hr_item_rule_put, read by hr_item_rule_hunt, pruned at the next change. No player value: the rule itself is player_item_rules. Coming back EMPTY costs that: a change made in the last half minute before the backup lands at the next window. RLS enabled, zero policies, zero grants."
+   "note": "THE LOCK AND LOOT RULE AN OPEN HUNT PLAYS UNTIL ITS SEED HORIZON — created 4031-account-item-rules.sql, ships EMPTY. One row a hunting hero and item whose lock or rule was changed mid-hunt, written only by hr_item_rule_put, read by hr_item_rule_hunt, pruned at the next change. No player value: the rule itself is player_item_rules. Coming back EMPTY costs that: a change made in the last half minute before the backup lands at the next window. RLS enabled, zero policies, zero grants."
   },
   "hunt_session_events": {
    "class": "restore_only",

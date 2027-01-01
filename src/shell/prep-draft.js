@@ -3,7 +3,7 @@
 //
 // PURE. The Hunt prep builder (windows/hunt-prep/builder.js) edits a COPY of one setup: its
 // twenty slots in the wire shape, its stance, target, distance and chase. The Gold Reserve is
-// the account's (4000-account-gold-reserve.sql), never a setup's.
+// the account's (4032-account-gold-reserve.sql), never a setup's.
 // The copy is built from the server's view of that setup (the envelope's `hunt_settings` for the
 // setup in use, the on-demand read for another: src/session/preset-read.js) and never from a
 // client default: an option the server did not send stays null and is not sent back. Save
@@ -117,10 +117,11 @@ export function stepDistance(d, by, role) {
   return to === at ? d.distance : to;
 }
 
-/** A typed gold reserve as the server takes it: rounded and held inside GOLD_FLOOR (QA pass 5: 150,000 silently went back to 300, so
-    the field now shows the server's cap instead); null for no number. Pure. */
+/** A typed gold reserve as the server takes it: rounded and held at the most it takes (QA pass 5: 150,000 silently went back to 300, so
+    the field now shows the server's cap instead), its thousands grouped or not ("9,000", "9.000", "9 000"); null for no number, a minus
+    among them: "-5" saved a reserve of 0 and the hunts spent the whole purse. Pure. */
 export function goldFloorFrom(raw) {
-  const n = Math.round(Number(raw));
-  if (raw === '' || raw === null || !Number.isFinite(n)) return null;
-  return Math.max(GOLD_FLOOR.min, Math.min(GOLD_FLOOR.max, n));
+  const s = String(raw === null || raw === undefined ? '' : raw).trim(), digits = /^\d{1,3}([.,\s]\d{3})+$/.test(s) ? s.replace(/\D/g, '') : s;
+  if (!/^\d+(\.\d+)?$/.test(digits)) return null;
+  return Math.max(GOLD_FLOOR.min, Math.min(GOLD_FLOOR.max, Math.round(Number(digits))));
 }

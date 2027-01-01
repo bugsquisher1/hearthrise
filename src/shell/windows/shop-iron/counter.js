@@ -3,7 +3,7 @@
 // the gold goes, what it is saved for) and with a ware picked (its numbers, what it is to each hero, how many, what is left after).
 //
 // THE PURCHASE IS THE SHOP'S OWN (../shop.js buyOffer): one `shop_buy` at the price shown, for the hero the comparison has lit. Party Upgrades is
-// ../../party-outfit.js outfitPlan, whose last 500 gp is never spent: the Gold bar shows that as Reserved. Every number is the server's.
+// ../../party-outfit.js outfitPlan, which never spends the account's Gold Reserve: the Gold bar shows that as Reserved. Every number is the server's.
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/stall.js';
 import { IK } from '../../../render/iron-kit.js';
@@ -11,6 +11,7 @@ import { ITEMS } from '../../../data/items.js';
 import { CROPS } from '../../../data/gathering.js';
 import { bagOf, huntBlockOf, nameOf } from '../../../session/item-sections.js';
 import { levelOf } from '../../../session/character-sections.js';
+import { goldFloorOf } from '../../../session/hunt-sections.js';
 import { gold, whole } from '../../../render/format.js';
 import { cls, markup } from '../../../render/paint.js';
 import { longWord } from '../../../render/name-fit.js';
@@ -20,7 +21,7 @@ import { statLines } from '../../bag-model.js';
 import { statTip } from '../../stat-names.js';
 import { toolEffect } from '../../item-lore.js';
 import { acrossOf, lessOwned } from '../../equip-across.js';
-import { fullWords, outfitHeroes, outfitPlan, KEEP_GP } from '../../party-outfit.js';
+import { fullWords, outfitHeroes, outfitPlan } from '../../party-outfit.js';
 import { gearPicksOf, savingsOf } from '../../next-buy.js';
 import { upgradeOf } from '../../widgets/upgrade-line.js';
 import { depthsHtml } from '../../step-panels.js';
@@ -53,7 +54,7 @@ export const headHtml = (name, type, back, cls = '') => '<header class="sp-hd"><
 
 /** What the shelves hold for the party: { plan (outfitPlan's), full (the heroes with no bag space for a piece they would wear), next: { name, slot, id, offer, gold } | null }, `next` the cheapest upgrade the plan leaves. */
 export function partyWants(ctx, st) {
-  const cs = ctx.character, heroes = heroesOf(ctx), read = outfitHeroes(cs, heroes.filter((h) => h !== cs)), plan = outfitPlan(read, st.gold);
+  const cs = ctx.character, heroes = heroesOf(ctx), read = outfitHeroes(cs, heroes.filter((h) => h !== cs)), plan = outfitPlan(read, st.gold, goldFloorOf(cs));
   const inPlan = new Set((plan ? plan.buys : []).map((b) => b.slot + ':' + b.id));
   const free = acrossOf(ctx), all = heroes.flatMap((h) => lessOwned(free, h, gearPicksOf(h, upgradeOf(h), Number.MAX_SAFE_INTEGER)).map((p) => ({ name: nameOf(h) || '', slot: h.slot, id: p.id, offer: p.offer, gold: p.gold })));
   return { plan, full: read.filter((h) => h.full).map((h) => h.name), next: all.filter((p) => !inPlan.has(p.slot + ':' + p.id)).sort((a, b) => a.gold - b.gold)[0] || null };
@@ -96,7 +97,7 @@ const onlyTrades = (ctx, o) => !fitsOf(heroesOf(ctx), o.item).some((f) => f.verd
     review T123: "Affordable" at 659 gp over a goal of 180 with 159 available). Pure. */
 export function restHtml(ctx, st, sc) {
   const { plan, full, next } = partyWants(ctx, st), purse = st.gold || 0, spent = plan ? plan.total : 0;
-  const kept = Math.min(KEEP_GP, purse - spent), free = Math.max(0, purse - spent - KEEP_GP);
+  const keep = goldFloorOf(ctx.character) || 0, kept = Math.min(keep, purse - spent), free = Math.max(0, purse - spent - keep);
   let html = IK.sec(t('stall.sec_party')) + (full.length ? '<p class="sp-full">' + esc(fullWords(full)) + '</p>' : '');
   const foot = saidHtml(sc.msg) + (plan ? '<div class="sp-acts">' + IK.btn(t('stall.buy_all', { price: gold(plan.total) }), { act: 'outfit', primary: true, off: sc.pending, cls: 'is-wide' }) + '</div>' : '');
   if (plan) {

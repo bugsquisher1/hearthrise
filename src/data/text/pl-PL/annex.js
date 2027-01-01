@@ -287,7 +287,7 @@ export const ANNEX = {
   ld_loading: 'Wczytywanie zestawu…',
   ld_all_loading: 'Wczytywanie zestawów…',
   ld_requires: 'Wymagane: {weapon}. Ekwipunek zmienisz w mieście.',
-  ld_town: 'Ekwipunek można zmienić w mieście.',
+  ld_town: 'Ekwipunek z zestawu można zmienić w mieście.',
   ld_supplies: 'Zapasy na polowanie',
   ld_in_bag: 'W torbie',
   ld_in_hunt: 'Na polowaniu',

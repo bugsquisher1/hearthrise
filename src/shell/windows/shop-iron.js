@@ -10,6 +10,7 @@
 import '../../data/text/late/stall.js';
 import { goldOf, bagOf, shopOf, rulesOf, skillLevelsOf } from '../../session/item-sections.js';
 import { levelOf } from '../../session/character-sections.js';
+import { goldFloorOf } from '../../session/hunt-sections.js';
 import { attr, cls, markup, text } from '../../render/paint.js';
 import { gold, whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -103,7 +104,7 @@ function askedFirst(ctx, sc, ask, repaint) {
 }
 
 function outfit(ctx, st, sc, view, repaint) {
-  const all = outfitPlan(outfitHeroes(st.cs, ctx.peers()), st.gold);
+  const all = outfitPlan(outfitHeroes(st.cs, ctx.peers()), st.gold, goldFloorOf(st.cs));
   if (!all) { repaint(); return; }
   outfitPress(ctx, st.cs, sc, repaint, all).then((r) => { if (r && r.ok) speak(view, 'party', repaint, new Set(all.buys.map((b) => b.slot)).size); });
 }

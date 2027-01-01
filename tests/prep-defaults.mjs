@@ -117,8 +117,8 @@ export async function rules(base) {
   /* QA pass 5: a reserve over the server's cap is held at the cap (it went back to 300 with no word), the cap said beside the field */
   await t('PD-GOLD-CAP', () => {
     const { GOLD_FLOOR } = DATA_HS;
-    const got = [D.goldFloorFrom('150000'), D.goldFloorFrom('-5'), D.goldFloorFrom('1234.4'), D.goldFloorFrom(''), D.goldFloorFrom('x')];
-    if (JSON.stringify(got) !== JSON.stringify([GOLD_FLOOR.max, GOLD_FLOOR.min, 1234, null, null])) return 'a typed reserve reads ' + JSON.stringify(got);
+    const got = [D.goldFloorFrom('150000'), D.goldFloorFrom('-5'), D.goldFloorFrom('1234.4'), D.goldFloorFrom(''), D.goldFloorFrom('x'), ...['9,000', '9.000', '9 000', '12,34', '--5', '1e3'].map(D.goldFloorFrom)];
+    if (JSON.stringify(got) !== JSON.stringify([GOLD_FLOOR.max, null, 1234, null, null, 9000, 9000, 9000, null, null, null])) return 'a typed reserve reads ' + JSON.stringify(got);
     return true;
   });
 

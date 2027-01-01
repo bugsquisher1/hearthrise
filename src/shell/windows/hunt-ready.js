@@ -164,3 +164,4 @@ renderHuntReady.act = function actHuntReady(shown, body, action, ev, el) {
   MINE[action](ctx, { sc, repaint, body, ev, el, h, hunt: body.querySelector('.hw-hunt-enter').getAttribute('data-hunt'), shown: shown.character });
   return true;
 };
+renderHuntReady.events = Object.freeze(['keydown']);   // Escape in the Gold Reserve box (hunt-after-pane.js keyAfter)

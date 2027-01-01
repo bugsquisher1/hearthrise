@@ -317,6 +317,7 @@ export const HUNTS_TEXT = Object.freeze({
   f_skill_loss_to: 'Up to {pct}% of skill level progress',
   f_price: '{price} gp {each}',
   f_gold_reserve: 'Gold Reserve',
+  f_gold_for: 'All Heroes',
   /* the new interface's own words for lines today's shares (the owner's language brief, 2026-12-22): today's keep theirs until it is on */
   enter_party: 'Start Hunt',
   not_slotted: 'Not on the Action Bar: {item} ×{qty}',

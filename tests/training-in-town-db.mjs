@@ -173,7 +173,7 @@ const rankQuote = async (db) => one(db, "select public.hr_temper_rank_quote('wea
 const kits = async (db) => put(db, 0, await one(db, 'select public.hr_temper_kit_at($1::int)', [await wornLevel(db)]), (await rankQuote(db)).kits);
 const ranked = (db) => db.query("insert into public.hero_temper (user_id, slot, equip_slot, rank, seated_tier) values ($1, 0, 'weapon', 1, 0)", [UID]);
 /** [verb, how it is asked]: each is pressed in a savepoint of its own. `soft`: it answers no refusal of its own, so what it leaves behind is the check. */
-/* a lock or a loot rule answers out hunting too: saved at once, and held from the hunt to its seed horizon (3761-account-item-rules.sql) */
+/* a lock or a loot rule answers out hunting too: saved at once, and held from the hunt to its seed horizon (4031-account-item-rules.sql) */
 const HELD = { hunt: (r) => r && r.ok === true, plans: true };
 const VERBS = [
   ['hr_bank_move_many', (db) => as(db, `select public.hr_bank_move_many(0, '[{"item": "cooked_shrimp", "dir": "deposit"}]', $1::uuid)`, [idem()])],

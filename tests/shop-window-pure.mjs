@@ -202,12 +202,15 @@ async function pure(base) {
   const piece = (id, slot, gold, replaces) => ({ id, slot, gold, offer: 'gear.' + id, replaces: replaces || null });
   const party = [{ slot: 2, name: 'Wrenna', picks: [piece('longbow', 'weapon', 21000, 'short_bow'), piece('copper_studs', 'earrings', 90)] },
     { slot: 0, name: 'Piet', picks: [piece('iron_sword', 'weapon', 21000, 'bronze_sword'), piece('leather_gloves', 'gloves', 120), piece('bronze_belt', 'belt', 165, 'rope_belt')] }];
-  const all = O.outfitPlan(party, 60000), tight = O.outfitPlan(party, 21700);
+  const all = O.outfitPlan(party, 60000, 500), tight = O.outfitPlan(party, 21700, 500);
   if (!all || all.total !== 42375 || all.left !== 17625 || all.buys.length !== 5 || all.names.join() !== 'Wrenna,Piet') fails.push('SH-8 the party\'s five pieces read ' + JSON.stringify(all));
   if (all && all.buys.map((b) => b.slot + ':' + b.id).join() !== '2:longbow,2:copper_studs,0:iron_sword,0:leather_gloves,0:bronze_belt') fails.push('SH-8 each hero\'s buys go to that hero: ' + JSON.stringify(all.buys));
   if (!tight || tight.buys.map((b) => b.id).join() !== 'longbow,copper_studs' || tight.left !== 610) fails.push('SH-8 a purse for one weapon buys ' + JSON.stringify(tight));
-  if (O.outfitPlan(party, 600) !== null || O.outfitPlan(party, null) !== null) fails.push('SH-8 one piece, or an unread purse, still offers a party buy');
-  const many = O.outfitPlan([{ slot: 0, name: 'A', picks: Array.from({ length: 40 }, (_, k) => piece('p' + k, 's' + k, 1)) }], 2000);
+  if (O.outfitPlan(party, 600, 500) !== null || O.outfitPlan(party, null, 500) !== null || O.outfitPlan(party, 60000, null) !== null) fails.push('SH-8 one piece, an unread purse or an unread Gold Reserve still offers a party buy');
+  /* the account's Gold Reserve is what stays, whatever it is: the Shop kept 500 gp of its own beside a reserve of 9,000 (studio screens check, 2027-01-01) */
+  const saver = O.outfitPlan(party, 31000, 9000), none = O.outfitPlan(party, 42375, 0);
+  if (!saver || saver.left < 9000 || saver.total !== 31000 - saver.left || !none || none.left !== 0 || none.buys.length !== 5) fails.push('SH-8 the Gold Reserve is not what the press leaves: ' + JSON.stringify([saver, none]));
+  const many = O.outfitPlan([{ slot: 0, name: 'A', picks: Array.from({ length: 40 }, (_, k) => piece('p' + k, 's' + k, 1)) }], 2000, 500);
   if (!many || many.buys.length !== 28) fails.push('SH-8 one press sends ' + (many && many.buys.length) + ' buys: a full Shop set for four is 28, and the server takes 30 a minute');
   /* ...the picks are the plan every Equip press uses, at the server's price and offer, never one the bag holds */
   const kit = { purse: 1000, level: 5, skills: {}, equipment: {}, prefer: 'medium', chosen: null, pieces: null, bag: [],
@@ -233,7 +236,7 @@ async function pure(base) {
       h.moveStorage = async (item, n, way) => { acts.push(way + ' ' + item); const bank = h.read('bank'), bag = h.read('inventory'); bank[item] -= n; if (!bank[item]) delete bank[item]; bag[item] = (bag[item] || 0) + n; return { ok: true }; };
       h.edgeIntent = async (verb, a) => { acts.push(verb + ' ' + (a.offer || Object.values(a.equip || {}).join())); for (const [at, id] of Object.entries(a.equip || {})) { h.read('equipment')[at] = id; delete h.read('inventory')[id]; } return { ok: true }; };
     }
-    const plan = O.outfitPlan(O.outfitHeroes(list[0], list).map((h) => Object.assign(h, { picks: h.picks.filter((p) => p.id !== 'iron_sword') })), 90000);
+    const plan = O.outfitPlan(O.outfitHeroes(list[0], list).map((h) => Object.assign(h, { picks: h.picks.filter((p) => p.id !== 'iron_sword') })), 90000, 500);
     await O.outfitPress({ account: null, character: list[0], peers: () => list }, list[0], said, () => {}, plan);
     if (acts.slice(0, 2).join('|') !== 'withdraw iron_sword|equip iron_sword' || acts.some((x) => x === 'shop_buy equip.iron_sword') || !/ Equipped 1 piece\.?$/.test(said.msg)) fails.push('SH-8 the press leaves the owned sword in Storage: ' + JSON.stringify([acts, said.msg]));
   }
@@ -271,7 +274,7 @@ async function pure(base) {
     await O.outfitPress({ account: null, peers: () => [shut, roomy] }, shut, sc, () => {}, all);
     const bought = [first, second].map((s) => sent.filter((x) => x === s + ' shop_buy').length);
     if (bought.join() !== '0,' + own(second) || own(second) < 2 || sc.msg !== 'Tansy: Bag full · Bought ' + own(second) + ' of 5') fails.push('SH-8 beside a full bag the others get ' + JSON.stringify([bought, own(second), sc.msg]));
-    const named = O.outfitPlan([{ slot: 1, name: 'Tansy', picks: [], full: true }, ...party], 60000);
+    const named = O.outfitPlan([{ slot: 1, name: 'Tansy', picks: [], full: true }, ...party], 60000, 500);
     if (!named || named.full.join() !== 'Tansy' || !/ · Tansy: Bag full$/.test(O.outfitWords(named)) || / Bag full/.test(O.outfitWords(all))) fails.push('SH-8 a full bag is not named before the press: ' + JSON.stringify(named && O.outfitWords(named)));
   }
   /* ...and a batch that stops says how far it got (final walkthrough 2026-12-22 #11) */
@@ -385,13 +388,13 @@ async function pure(base) {
   /* Extra Hunting Time was the one goal of a new player's first Shop, with 5,000 gp in hand (played 2026-12-30) */
   const extraAt = (level) => { const h = at(level), cs = { ...h, read: (k) => (k === 'time_blocks' ? { hunt: { available: true, price: 4600, bought: 0, per_day: 2, block_ms: 7200000 } } : k === 'shop' ? { offers: [] } : k === 'state' ? { gold: 5803 } : k === 'name' ? 'Hollis' : h.read(k)) }; return /data-svc="stam"/.test(restHtml({ character: cs, peers: () => [cs], account: { characters: () => [cs] }, glyphs: {} }, { gold: 5803, shop: { offers: [] } }, {}).pan); };
   if (extraAt(9) || !extraAt(10)) fails.push('SH-10 Extra Hunting Time as a Savings Goal at Levels 9 and 10: ' + [extraAt(9), extraAt(10)]);
-  const counted = [659, 690].map((purse) => {
-    const h = at(10), cs = { ...h, read: (k) => (k === 'shop' ? { offers: ring } : k === 'state' ? { gold: purse } : k === 'name' ? 'Hollis' : h.read(k)) };
+  const counted = [[659, 500], [690, 500], [690, 520]].map(([purse, keep]) => {
+    const h = at(10), cs = { ...h, read: (k) => (k === 'shop' ? { offers: ring } : k === 'state' ? { gold: purse } : k === 'hunt_settings' ? { gold_floor: keep } : k === 'name' ? 'Hollis' : h.read(k)) };
     const said = restHtml({ character: cs, peers: () => [cs], account: { characters: () => [cs] }, glyphs: {} }, { gold: purse, shop: { offers: ring } }, {}).pan.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
     const word = (rx) => (rx.exec(said) || [])[1] || 'nothing';
     return word(/Upgrades for Sale (None affordable|None|\d+) /) + ', ' + word(/Copper Ring for Hollis (180 gp|Affordable)/);
   }).join(' | ');
-  if (counted !== 'None affordable, 180 gp | 1, Affordable') fails.push('SH-10 a ring of 180 gp with 159 and 190 to spend reads ' + counted);
+  if (counted !== 'None affordable, 180 gp | 1, Affordable | None affordable, 180 gp') fails.push('SH-10 a ring of 180 gp with 159, 190 and, over a larger Gold Reserve, 170 to spend reads ' + counted);
   /* pieces that trade one stat for another are the player's to choose, so no press names them: the line counts the arrows on the shelves, never
      "None" beside them (T145); a ring for each finger is in one round of Buy and Equip All, not in two */
   {
@@ -465,7 +468,7 @@ async function pure(base) {
     const offers = [['bronze_helm', 9000], ['bronze_platebody', 9000], ['bronze_boots', 9000], ['bronze_belt', 9000]].map(([item, price]) => ({ offer: 'equip.' + item, item, kind: 'gear', price }));
     const skills = { defense: { level: 10, xp: 0 }, melee: { level: 10, xp: 0 } };
     const four = (gold) => [0, 1].map((slot) => ({ slot, status: 'ready', record: { residue: {} }, read: (k) => ({ name: ['Piet', 'Orla'][slot], skills, level: { xp: 1, level: 10, into: 0, need: 100 },
-      equipment: { weapon: 'practice_sword' }, inventory: {}, state: { gold }, shop: { offers, bids: {} },
+      equipment: { weapon: 'practice_sword' }, inventory: {}, state: { gold }, hunt_settings: { gold_floor: 300 }, shop: { offers, bids: {} },
       home: { tier: 0, tiers: [{ offer: 'property.house', tier: 1, name: 'House', need: 0, gold: 26000, items: {}, owned: false }], rooms: [] }, hall_works: { owned: 0, count: 5, open: false, next: null } })[k] }));
     const at = (gold) => { const p = four(gold); return buyOf(p[0], { ops: {}, wear: [] }, p) || {}; };
     const rich = at(400000), vast = at(40000000);
@@ -531,6 +534,8 @@ const MUTANTS = [
   ['the party\'s small change holds the line', 'src/shell/back-in-town.js', 'if (!all || !worthIt(purse)({ gold: all.total })) return buy;', 'if (!all) return buy;'],
   ['a Signature names no effect', 'src/shell/item-lore.js', "=> signatureRuleOf('', p, playOf(cs)) || traitRules(p)", "=> traitRules(p)"],
   /* SH-8 */
+  ['SH-8 the Shop keeps a reserve of its own', 'src/shell/party-outfit.js', 'let left = purse - keep;', 'let left = purse - 500;'],
+  ['SH-10 the counter keeps a reserve of its own', 'src/shell/windows/shop-iron/counter.js', 'const keep = goldFloorOf(ctx.character) || 0,', 'const keep = 500,'],
   ['the party buy spends past the purse', 'src/shell/party-outfit.js', 'if (x.p.gold <= left && took.length', 'if (took.length'],
   ['a full Shop set for four waits for a second press', 'src/shell/party-outfit.js', 'BUYS_PER_PRESS = 28', 'BUYS_PER_PRESS = 24'],
   ['one press sends more buys than the server takes', 'src/shell/party-outfit.js', 'BUYS_PER_PRESS = 28', 'BUYS_PER_PRESS = 99'],

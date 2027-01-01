@@ -61,6 +61,7 @@ export { actItem } from './item-acts.js';
 import { storeRowHtml, patchStoreRow } from './store-row.js';
 import { settleAtStore } from './store-side.js';
 import { roomOver } from '../../iron-place.js';
+import { SHORT_VIEW } from './item-place.js';
 import { phoneLook } from '../../../render/phone-look.js';
 import { outHunting } from '../../training-words.js';
 
@@ -277,7 +278,9 @@ function placeLow(root, low) {
   const put = (el, inside, home, before) => { if (el.parentElement !== (inside ? lows : home)) (inside ? lows : home).insertBefore(el, inside ? null : before); };
   /* beside Item Details in a hunt the one line has no room for it either: it ran 52 px past the frame (audit 88) */
   const tight = root.classList.contains('is-tight') && !store.classList.contains('is-town');
-  put(heroes, (low && twoLines) || tight, foot, foot.querySelector('.hw-bulk'));
+  /* on a laptop's height the longer languages' second line cost the bag two of its six rows in town, and left the room empty (studio screens check, 2027-01-01) */
+  const second = twoLines && !root.classList.contains('is-folded') && root.ownerDocument.defaultView.innerHeight < SHORT_VIEW;
+  put(heroes, (low && twoLines) || tight || second, foot, foot.querySelector('.hw-bulk'));
   put(store, low && !store.classList.contains('is-asked'), root, foot.nextSibling);
 }
 /* `past()`: how far the window runs past its room as it stands */

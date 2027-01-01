@@ -17,7 +17,7 @@
 // leave also": there was, behind the Party panel's gear): When Stamina or Supplies Run Out, and When a Hero Dies or a Bag Fills
 // (widgets/party-leave.js, 1093 and 1913), on a road ground's page in a party, where the hunt is planned. The leader's answers, the server's, open during a
 // hunt too; a leader of this account answers from any of its heroes' pages, another account's is read with its name.
-// THE GOLD RESERVE (Tyler 2026-12-31: "gold reserve should just be a single box since it's only one account"; 4000-account-gold-reserve.sql): the account's one
+// THE GOLD RESERVE (Tyler 2026-12-31: "gold reserve should just be a single box since it's only one account"; 4032-account-gold-reserve.sql): the account's one
 // number, in Hunt Preparation's Party Settings (`party` below). It was a box in each hero's column.
 // This module draws and sends; it holds no state.
 // ════════════════════════════════════════════════════════════════════════
@@ -67,8 +67,8 @@ export function afterHtml(party = '') {
 }
 
 /* the account's one Gold Reserve: its name, its number, its unit */
-const goldHtml = () => '<label class="hw-after-gold" title="' + esc(t('bar.tip_gold_line', { gold: whole(GOLD_FLOOR.max) })) + '" hidden><span class="hw-after-wear-name">' + esc(t('hunts.f_gold_reserve')) + '</span>'
-  + '<input type="number" class="hh-num" min="' + GOLD_FLOOR.min + '" max="' + GOLD_FLOOR.max + '" step="50" inputmode="numeric" data-hs-act="after-gold"><span>' + esc(t('prep.gold_word')) + '</span></label>';
+const goldHtml = () => '<label class="hw-after-gold" title="' + esc(t('bar.tip_gold_line', { gold: whole(GOLD_FLOOR.max) })) + '" hidden><span class="hw-after-wear-name">' + esc(t('hunts.f_gold_reserve')) + '<small>' + esc(t('hunts.f_gold_for')) + '</small></span>'
+  + '<input type="text" class="hh-num" maxlength="12" inputmode="numeric" autocomplete="off" data-hs-act="after-gold"><span>' + esc(t('prep.gold_word')) + '</span></label>';
 
 /* One company line's On and Off, as the server holds it (`on`: true, false, or null when the server has not said), off while a press is out. */
 function patchLine(row, act, on, off) {
@@ -127,7 +127,7 @@ export function patchAfter(det, ctx, v) {
   if (!gold) return;
   prop(gold, 'hidden', has === null);
   prop(box, 'disabled', !!v.off);
-  if (has !== null && (v.off || ctx.doc.activeElement !== box)) prop(box, 'value', String(has));   // the number being typed is left alone
+  if (has !== null && (v.off || ctx.doc.activeElement !== box)) prop(box, 'value', whole(has));   // the number being typed is left alone
 }
 
 /** The controls' presses: the choice the data lists, sent as it is; the party's two lines, sent for its leader; Wear upgrades and Keep going, ONE line each for the company. `send(fn)`
@@ -140,7 +140,7 @@ export function actAfter(ctx, action, ev, el, send) {
   if (action === 'after-gold') {
     if (ev.type !== 'change') return true;
     const now = goldFloorOf(ctx.character), typed = goldFloorFrom(el.value), n = typed === null ? now : typed;
-    el.value = n === null ? '' : String(n);   // past the most it takes, the most
+    el.value = n === null ? '' : whole(n);   // past the most it takes, the most
     if (n !== null && n !== now) send(() => setCompanyLine(ctx.account, ctx.character, 'gold_reserve', String(n)));
     return true;
   }
@@ -155,4 +155,10 @@ export function actAfter(ctx, action, ev, el, send) {
   const p = afterPick(el.value);
   if (p) send(() => setHuntAfter(ctx.account, ctx.character, p.choice, p.skill));
   return true;
+}
+
+/** Escape in the Gold Reserve box puts the saved number back, so leaving it (the shell's Escape takes the focus out) saves nothing. */
+export function keyAfter(ctx, action, ev, el) {
+  if (action === 'after-gold' && ev.key === 'Escape') { const was = goldFloorOf(ctx.character); el.value = was === null ? '' : whole(was); }
+  return false;
 }

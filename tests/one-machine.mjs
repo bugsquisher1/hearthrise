@@ -16,7 +16,7 @@
 // ============================================================================
 import { spawnSync } from 'node:child_process';
 import { createPublicKey, verify } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -56,6 +56,8 @@ try {
   ok('SIGNUP the game checks every new account', /^ +GOTRUE_HOOK_BEFORE_USER_CREATED_ENABLED: "true"$/m.test(compose) && /^ +GOTRUE_HOOK_BEFORE_USER_CREATED_URI: pg-functions:\/\/postgres\/public\/hr_signup_gate$/m.test(compose));
   const told = [...gate.matchAll(/X-Forwarded-For ([^;]+);/g)].map((m) => m[1]);
   ok('SIGNUP the address is the true one', told.length > 0 && told.every((v) => v === '$remote_addr'), told.join());
+  const blocks = gate.split('\n').reduce((all, l) => (/^ *location /.test(l) ? all.push(l) : (all[all.length - 1] += `\n${l}`), all), ['']), own = blocks.filter((b) => /proxy_set_header/.test(b)), bare = own.filter((b) => !/CF-Connecting-IP "";/.test(b));
+  ok('SIGNUP the address the game believes first never comes from a visitor', own.length >= 3 && bare.length === 0, bare.map((b) => b.trim().split('\n')[0]).join() || `${own.length} places`);
 
   const S = await lockedStore(), B = at('machine'); Object.assign(process.env, { BACKUP_AT: B, BACKUP_ENDPOINT: S.url, BACKUP_BUCKET: 'game', BACKUP_KEY: 'writer', BACKUP_SECRET: 'w', ALARM_URL: `${S.url}/alarm`, HEARTBEAT_URL: `${S.url}/beat`, MACHINE_ENV: at('env') });
   const m = await import(backup + '?here'), print = console.log, hush = async (f) => { console.log = () => {}; try { return await f(); } finally { console.log = print; } }, soon = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -119,6 +121,17 @@ try {
     const all = [5, 4, 2, 1].flatMap((d) => [o(`base/${day(d)}/base.tar.gz`, d), o(`base/${day(d)}/whole`, d), o(`wal/W${d}`, d - 0.5)]), gone = (...a) => m.nearOld(all, now, ...a).map((k) => k.split('/').slice(2).join('/')).join(' ');
     ok('NEAR what is past three days goes, and its changes with it', gone() === `base/${day(5)}/base.tar.gz base/${day(5)}/whole wal/W5 base/${day(4)}/base.tar.gz base/${day(4)}/whole wal/W4`, gone());
     ok('NEAR the newest two stay whatever their age, one when the disk is filling', m.nearOld(all.slice(0, 6), now).length === 0 && gone(3, true).includes(`base/${day(2)}`) && !gone(3, true).includes(`base/${day(1)}`) && m.nearOld(all.filter((x) => !x.key.endsWith('whole')), now).length === 0);
+
+    /* the sending program, alone with a store of its own: what can't be kept here must cost neither the good copy here nor the one that leaves */
+    const T = await lockedStore(), B = at('near-b'), N = at('near-n'), seg = '00000001000000000000002', base = (c) => { mkdirSync(join(B, 'base', c), { recursive: true }); writeFileSync(join(B, 'base', c, 'base.tar.gz'), 'game'); writeFileSync(join(B, 'base', c, 'ended'), c); }, was = { ...process.env };
+    try {
+      for (const d of ['wal', 'state', 'base']) mkdirSync(join(B, d), { recursive: true }); mkdirSync(N); Object.assign(process.env, { BACKUP_AT: B, BACKUP_NEAR_AT: N, BACKUP_ENDPOINT: T.url }); const x = await import(backup + '?near'), go = () => hush(() => x.send({ rounds: 1 }));
+      base('20270101-090000'); await go(); const line = readFileSync(join(B, 'state', 'line'), 'utf8'), L2 = join(N, 'line', line), names = (c) => (existsSync(join(L2, 'base', c)) ? readdirSync(join(L2, 'base', c)).sort().join(' ') : ''); const good = names('20270101-090000');
+      symlinkSync('/nowhere', join(L2, 'broken')); mkdirSync(join(L2, 'wal'), { recursive: true }); writeFileSync(join(L2, 'wal', `${seg}0.part`), 'half'); mkdirSync(join(L2, 'base', '20270102-090000', 'base.tar.gz'), { recursive: true });   // a name that leads nowhere, half a file, and a place that can't be written
+      writeFileSync(join(B, 'wal', `${seg}1`), 'changes'); base('20270102-090000'); await go();
+      ok('NEAR a name that can\'t be read stops nothing', T.files.has(`line/${line}/wal/${seg}1`) && existsSync(join(L2, 'wal', `${seg}1`))); ok('NEAR half a file is gone at the next start, and a failed one leaves none', !readdirSync(N, { recursive: true }).some((f) => String(f).endsWith('.part')));
+      ok('NEAR a copy that is not all here gets no list, so the good one stays', good.includes('whole') && names('20270101-090000') === good && !names('20270102-090000').includes('whole') && T.files.has(`line/${line}/base/20270102-090000/whole`), names('20270102-090000'));
+    } finally { T.close(); Object.assign(process.env, was); delete process.env.BACKUP_NEAR_AT; }
   }
 
   const text = "BACKUP_ENDPOINT='e'\nBACKUP_BUCKET='b'\nBACKUP_KEY='writes'\nBACKUP_SECRET='s1'\nBACKUP_PASSPHRASE='p'\nPOSTGRES_PASSWORD='pw'\n", made = recovery(`${text}RESTORE_KEY='reads'\nRESTORE_SECRET='s2'\n`);

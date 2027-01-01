@@ -40,7 +40,11 @@ const enc = (s) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => '%' + c.char
 
 /* the store when it is a folder (file:///near): the same questions, the same answers */
 const FOLDER = (E.BACKUP_ENDPOINT || '').startsWith('file://') ? fileURLToPath(E.BACKUP_ENDPOINT) : '', NEAR = E.BACKUP_NEAR_AT || '/near';
-const walk = (dir, at = '') => (existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name), `${at}${e.name}/`) : e.name.endsWith('.part') ? [] : [{ key: at + e.name, size: statSync(join(dir, e.name)).size, at: statSync(join(dir, e.name)).mtimeMs }])) : []);
+/* `odd` takes the names that can't be read, so one of them stops nothing; without it (a restore) the first one does */
+const walk = (dir, at = '', odd = null) => (existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+  if (e.name.endsWith('.part')) return [];
+  try { if (e.isDirectory()) return walk(join(dir, e.name), `${at}${e.name}/`, odd); const s = statSync(join(dir, e.name)); return [{ key: at + e.name, size: s.size, at: s.mtimeMs }]; } catch (x) { if (!odd) throw x; odd.push(at + e.name); return []; }
+}) : []);
 /** What of the near copy may go: full copies past `days`, but never the newest two (one when the disk is filling), and the changes from before the oldest that stays. */
 export function nearOld(all, now, days = 3, tight = false) {
   const copies = all.filter((o) => o.key.endsWith('/whole')).map((o) => ({ line: o.key.split('/')[1], copy: o.key.split('/')[3] })).sort((a, b) => (a.copy < b.copy ? -1 : 1));
@@ -93,7 +97,7 @@ export async function unlock(from, to, name) {
   catch (e) { rmSync(to + '.part', { force: true }); throw new Error(`${name} does not open: ${e.message}`); }
   renameSync(to + '.part', to);
 }
-const filled = (dir) => { const d = statfsSync(dir); return 100 * (d.blocks - d.bfree) / (d.blocks - d.bfree + d.bavail || 1); };
+const filled = (dir, more = 0) => { const d = statfsSync(dir); return 100 * (d.blocks - d.bfree + more / d.bsize) / (d.blocks - d.bfree + d.bavail || 1); };
 async function put(file, key, sent = null) {
   const tmp = join(B, 'sending'); await lock(file, tmp, key); const size = statSync(tmp).size;
   try { await store('PUT', key, { body: Readable.toWeb(createReadStream(tmp)), size }); }
@@ -119,10 +123,18 @@ export async function send({ rounds = Infinity, rest = 5000 } = {}) {
   let known = '', asked = 0, line = '', bad = 0, count = 0, bytes = 0, lastSaid = 0, swept = 0;
   const envHash = () => (E.MACHINE_ENV && existsSync(E.MACHINE_ENV) ? createHmac('sha256', E.BACKUP_PASSPHRASE).update(readFileSync(E.MACHINE_ENV)).digest('hex') : '');
   /* the copy that stays, before and apart from the one that leaves: a store that is away stops only the other */
-  const here = new Set(existsSync(NEAR) ? walk(NEAR).map((o) => o.key) : []);
+  const here = new Set(), odd = [];
+  try {
+    for (const o of walk(NEAR, '', odd)) here.add(o.key); if (odd.length) say('NOT_READ_HERE', { names: odd.slice(0, 5), all: odd.length });
+    if (existsSync(NEAR)) for (const f of readdirSync(NEAR, { recursive: true })) if (String(f).endsWith('.part')) rmSync(join(NEAR, String(f)), { recursive: true, force: true });   // half a file, from a stop while it was written
+  } catch (e) { say('NOT_KEPT_HERE', { why: e.message }); }
   const nearOne = async (file, key) => {
-    if (!existsSync(NEAR) || here.has(key) || filled(NEAR) >= 80) return;
-    try { const to = join(NEAR, key); mkdirSync(dirname(to), { recursive: true, mode: 0o700 }); await lock(file, to + '.part', key); renameSync(to + '.part', to); here.add(key); } catch (e) { say('NOT_KEPT_HERE', { why: e.message }); }
+    const to = join(NEAR, key);
+    try {
+      if (!existsSync(NEAR) || here.has(key) || filled(NEAR, statSync(file).size) >= 80) return;
+      if (key.endsWith('/whole') && !JSON.parse(readFileSync(file, 'utf8')).files.every((f) => here.has(`${dirname(key)}/${f}`))) return;   // the list says "this copy is good": an older one goes because of it
+      mkdirSync(dirname(to), { recursive: true, mode: 0o700 }); await lock(file, to + '.part', key); renameSync(to + '.part', to); here.add(key);
+    } catch (e) { say('NOT_KEPT_HERE', { why: e.message }); try { rmSync(to + '.part', { recursive: true, force: true }); } catch { /* the next start tries again */ } }
   };
   const ready = () => readdirSync(join(B, 'base')).filter((n) => COPY.test(n)).sort().map((b) => {   // its list is written last, and sent last: a copy without it is not finished
     const dir = join(B, 'base', b), hash = envHash(); if (hash) writeFileSync(join(dir, 'machine.env'), readFileSync(E.MACHINE_ENV), { mode: 0o600 });
@@ -154,7 +166,7 @@ export async function send({ rounds = Infinity, rest = 5000 } = {}) {
       writeFileSync(join(state, 'lock'), `${on ? 'on' : 'off'} ${Date.now()}`); say(on ? 'backups_are_locked' : 'BACKUPS_CAN_BE_DELETED');
     }
   };
-  const sweep = () => { if (Date.now() - swept < 10 * MIN || !existsSync(NEAR)) return; swept = Date.now(); const old = nearOld(walk(NEAR), Date.now(), Number(E.BACKUP_NEAR_DAYS || 3), filled(NEAR) >= 75); for (const k of old) { rmSync(join(NEAR, k), { force: true }); here.delete(k); } if (old.length) say('old_ones_here_removed', { files: old.length }); };
+  const sweep = () => { if (Date.now() - swept < 10 * MIN || !existsSync(NEAR)) return; swept = Date.now(); const old = nearOld(walk(NEAR, '', []), Date.now(), Number(E.BACKUP_NEAR_DAYS || 3), filled(NEAR) >= 75); for (const k of old) { rmSync(join(NEAR, k), { force: true }); here.delete(k); } if (old.length) say('old_ones_here_removed', { files: old.length }); };
   for (let n = 0; n < rounds; n += 1) {
     try { sweep(); } catch (e) { say('NOT_KEPT_HERE', { why: e.message }); }
     try { await pass(); bad = 0; } catch (e) { bad += 1; say('send_failed', { times: bad, why: String(e.cause?.code || e.message).slice(0, 200) }); }

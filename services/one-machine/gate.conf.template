@@ -27,11 +27,13 @@ server {
   client_header_timeout 10s;
   # the front (front.caddy) says who the visitor is; only this machine's own containers and itself can reach this port. The last address counts: the one the front wrote
   set_real_ip_from 172.16.0.0/12;
+  set_real_ip_from 192.168.0.0/16;   # where Docker goes on after about fifteen networks
   real_ip_header X-Forwarded-For;
   limit_conn open 60;
   proxy_http_version 1.1;
   proxy_set_header Host $host;
   proxy_set_header X-Forwarded-For $remote_addr;   # the caller's own claim is dropped. With another shield before the front (Cloudflare), front.caddy must trust ITS addresses first, or every player shares one and sign-ups stop at 10 a day
+  proxy_set_header CF-Connecting-IP "";   # the game believes this one first (hr_request_ip), and here only a visitor could have written it. A location with headers of its own needs this line again
   proxy_set_header X-Forwarded-Proto $how;
   proxy_set_header Authorization $pass;
   proxy_set_header Connection "";
@@ -71,13 +73,14 @@ server {
     if ($args ~ ^(.*)apikey=[^&]*(.*)$) { set $args "$1apikey=${ANON_JWT}$2"; }
     proxy_set_header Host realtime-dev.supabase-realtime;
     proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header CF-Connecting-IP "";
     proxy_set_header Upgrade $http_upgrade;
     proxy_set_header Connection $conn;
     proxy_read_timeout 120s;
     set $to realtime:4000; rewrite ^ /socket/websocket break; proxy_pass http://$to;
   }
   # the hunt program checks each player's pass itself
-  location = /functions/v1/hr-accrue { limit_req zone=page burst=60 nodelay; proxy_set_header Authorization $http_authorization; proxy_set_header X-HR-Tick-Auth ""; proxy_set_header Host $host; proxy_set_header X-Forwarded-For $remote_addr; proxy_set_header Connection ""; set $to hunts:8787; proxy_pass http://$to; }
+  location = /functions/v1/hr-accrue { limit_req zone=page burst=60 nodelay; proxy_set_header Authorization $http_authorization; proxy_set_header X-HR-Tick-Auth ""; proxy_set_header Host $host; proxy_set_header X-Forwarded-For $remote_addr; proxy_set_header CF-Connecting-IP ""; proxy_set_header Connection ""; set $to hunts:8787; proxy_pass http://$to; }
   location = /functions/v1/bug-report-bridge {
     if ($request_method = OPTIONS) { set $skip 1; }
     client_max_body_size 3m;

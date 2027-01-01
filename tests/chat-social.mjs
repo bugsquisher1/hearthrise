@@ -473,7 +473,10 @@ async function rejoins(M, fail) {
       if (net.tokens.length) fail('RJ-5 signed out, the page sent ' + net.tokens.join() + ' as its sign-in to ' + net.tokens.length + ' topics');
       for (const off of offs) off();
       await settle();
-      for (const [what, of] of net.waits) if (!(of(1) < 1500 && of(12) > 45000)) fail('RJ-5 ' + what + ' is tried again after ' + of(1) + ' ms, and after ' + of(12) + ' ms by the twelfth time');
+      // the page was shown long ago, so a lost line spreads its backoff (OL-6: first try 0.8-5.2 s, so pages don't all come back in one instant); a refused topic always does
+      const realNow = performance.now; performance.now = () => realNow.call(performance) + 11000;
+      for (const [what, of] of net.waits) { const firstMax = what === 'a lost line' ? 5500 : 1500; if (!(of(1) < firstMax && of(12) > 45000)) fail('RJ-5 ' + what + ' is tried again after ' + of(1) + ' ms, and after ' + of(12) + ' ms by the twelfth time'); }
+      performance.now = realNow;
       client.realtime.disconnect();
     } finally { console.error = was; }
   }
@@ -2774,7 +2777,7 @@ const PURE_MUTANTS = [
   ['[RJ-5] a dropped line is told as refused', 'src/net/push-line.js', '  if (!(why instanceof Error)) return;\n', ''],
   ['[RJ-5] a hero closed during the renewal joins', 'src/app/channel-for.js', 'if (left) return; if (t) leave =', 'if (t) leave ='],
   ['[RJ-5] back online waits its long wait', 'src/net/push-line.js', "addEventListener?.('online'", "addEventListener?.('offline'"],
-  ['[RJ-5] a refused topic is asked again every 10 s', 'src/net/push-line.js', ' = s.rejoinAfterMs = ', ' = '],
+  ['[RJ-5] a refused topic is asked again every 10 s', 'src/net/push-line.js', 's.rejoinAfterMs = reconnectDelay;', ''],
   ['[RJ-4] a new socket after sleep joins nothing', 'src/net/push-line.js', 'if (ch.isJoined()) ch.trigger(', 'if (false) ch.trigger('],
   ['[RJ-4] a topic still joining is joined twice', 'src/net/push-line.js', 'if (ch.isJoined()) ch.trigger', 'ch.trigger'],
   ['[RJ-1] a topic the server closed stays closed', 'src/social/realtime.js', " else if (status === 'CLOSED') again();", ''],

@@ -6,9 +6,10 @@
 // key, is ever in this repo (CLAUDE.md §2; tests/legacy-keys.mjs).
 //
 // createSupabaseClient builds the supabase-js client the account session uses
-// for auth and the push channel. Its session lives in the caller's store (src/platform/storage.js)
-// under one key. Its auth steps run under OUR lock (src/net/auth-lock.js): a session that
-// still lasts waits on no other tab.
+// for auth and the push channel. Its session lives in the storage the caller
+// hands it (src/platform/storage.js — the device store or the tab store), under
+// one key, so sign-out knows exactly what to clear. Its auth steps run under OUR lock
+// (authLockFor, src/net/auth-lock.js): a session that still lasts waits on no other tab.
 // ════════════════════════════════════════════════════════════════════════
 
 import { createAuthLock } from './auth-lock.js';
@@ -67,17 +68,6 @@ function timedHere(fetcher) {
   };
 }
 
-/* A TAB BACK FROM SLEEP (chat stayed silent until a reload). A socket that died while the page was frozen is replaced, its close never told
-   to the topics, so none is joined on the new one. A topic that reads as joined while a socket is only being opened is told so. */
-function rejoinOnNewSocket(client) {
-  const s = client.realtime?.socketAdapter?.socket, connect = s?.connect;
-  if (connect) s.connect = () => { if (!s.conn) s.channels.forEach((ch) => { if (ch.isJoined()) ch.trigger('phx_error'); }); connect.call(s); };
-}
-
-/* Pages dropped together come back spread out. One just shown again is alone in it: its dead line comes back at once, or as soon as its network does. */
-let shownAt = -Infinity;
-const reconnectAfterMs = (n) => (performance.now() - shownAt < 10000 ? (n === 1 ? 100 : 1000) : ([1, 2, 5][n - 1] || 10) * 1000 + Math.random() * 4000);
-
 /**
  * @param {object} sdk           the supabase-js namespace (window.supabase from the vendored UMD)
  * @param {object} store         a HearthriseStorage store
@@ -87,12 +77,8 @@ const reconnectAfterMs = (n) => (performance.now() - shownAt < 10000 ? (n === 1 
  */
 export function createSupabaseClient(sdk, store, storageKey, lock, cfg = SUPABASE_CONFIG) {
   if (!sdk || typeof sdk.createClient !== 'function') throw new Error('supabase-js did not load');
-  const client = sdk.createClient(cfg.url, cfg.publishableKey, {
+  return sdk.createClient(cfg.url, cfg.publishableKey, {
     auth: { storage: storageAdapter(store), storageKey, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, lock },
-    realtime: { reconnectAfterMs },
     global: { fetch: timedHere(globalThis.fetch.bind(globalThis)) },
   });
-  globalThis.document?.addEventListener?.('visibilitychange', () => { if (!document.hidden) shownAt = performance.now(); });
-  rejoinOnNewSocket(client);   // before any topic is joined
-  return client;
 }

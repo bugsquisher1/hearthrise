@@ -18,7 +18,7 @@
 //   OL-6 SPREAD OUT      pages dropped in one instant ask for the line back over at least three seconds, and later the longer it is gone; a tab just shown again asks at once
 //   OL-4 NO WAY AROUND    every full read in src/ is asked of an account's own link, and only the boot hands the bare link on
 //
-// mutant-anchors: src/session/quoted-ask.js src/session/party-intents.js src/session/one-load.js src/session/together.js src/net/supabase-bootstrap.js src/session/server.js src/session/account-session.js src/shell/desk-news.js
+// mutant-anchors: src/session/quoted-ask.js src/session/party-intents.js src/session/one-load.js src/session/together.js src/net/push-line.js src/session/server.js src/session/account-session.js src/shell/desk-news.js
 // ci-step: client-guards | A page asks for one full read at a time
 // ci-run: node tests/one-full-load.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/one-full-load.mjs --mutate
@@ -221,12 +221,13 @@ async function pure(base) {
       if (held() !== '24,24,24,24') fails.push('OL-9 on a hidden page the heroes a press waits for are at ' + held());
     }
   }
-  { // OL-6
-    const { createSupabaseClient } = await at('net/supabase-bootstrap.js');
-    let got = null; const shown = [], had = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  { // OL-6  (the spread lives in push-line.js's keepLine, not a createClient option)
+    const { keepLine } = await at('net/push-line.js');
+    const shown = [], had = Object.getOwnPropertyDescriptor(globalThis, 'document');
     Object.defineProperty(globalThis, 'document', { configurable: true, value: { hidden: false, addEventListener: (n, fn) => { if (n === 'visibilitychange') shown.push(fn); } } });
-    createSupabaseClient({ createClient: (u, k, o) => { got = o; return {}; } }, { get: () => null, set() {}, remove() {} }, 'k', null);
-    const wait = got && got.realtime && got.realtime.reconnectAfterMs, many = (n) => Array.from({ length: 200 }, () => (wait ? wait(n) : 0)), span = (a) => Math.max(...a) - Math.min(...a);
+    const socket = { connect: () => {}, reconnectTimer: {}, rejoinAfterMs: null };
+    keepLine({ realtime: { socketAdapter: { socket }, accessTokenValue: 'k' }, auth: { getSession: async () => ({ data: { session: null } }) } });
+    const wait = socket.reconnectTimer.timerCalc, many = (n) => Array.from({ length: 200 }, () => (wait ? wait(n) : 0)), span = (a) => Math.max(...a) - Math.min(...a);
     if (span(many(1)) < 3000 || Math.min(...many(1)) < 500 || Math.max(...many(1)) > 6000 || Math.min(...many(5)) < 8000) fails.push('OL-6 the first tries come back within ' + Math.round(span(many(1))) + ' ms of each other');
     // a tab back from sleep finds its line dead: its player is looking, and nobody else came back in that instant
     /** @type {any} */ (globalThis.document).hidden = true; for (const fn of shown) fn();
@@ -279,10 +280,10 @@ const MUTANTS = [
   ['a late answer goes over a newer one (OL-7)', 'src/session/together.js', 'cs.record !== had[i] && ', 'false && '],
   ['a read that landed before it left counts as newer (OL-7)', 'src/session/one-load.js', 'if (opt && opt.leaving) opt.leaving();', ''],
   ['nudged heroes read one by one (OL-5)', 'src/session/account-session.js', 'this._together.ask(told);', 'for (const cs of told) cs.load();'],
-  ['every page comes back in the same second (OL-6)', 'src/net/supabase-bootstrap.js', ' + Math.random() * 4000)', ')'],
-  ['a tab back from sleep waits with the crowd (OL-6)', 'src/net/supabase-bootstrap.js', 'performance.now() - shownAt < 10000', 'false'],
-  ['a tab back from sleep hammers the line (OL-6)', 'src/net/supabase-bootstrap.js', '(n === 1 ? 100 : 1000)', '100'],
-  ['a tab once shown never spreads out again (OL-6)', 'src/net/supabase-bootstrap.js', 'performance.now() - shownAt < 10000', 'shownAt > 0'],
+  ['every page comes back in the same second (OL-6)', 'src/net/push-line.js', ' + Math.round(Math.random() * 4000)', ''],
+  ['a tab back from sleep waits with the crowd (OL-6)', 'src/net/push-line.js', 'performance.now() - shownAt < 10000', 'false'],
+  ['a tab back from sleep hammers the line (OL-6)', 'src/net/push-line.js', '(n === 1 ? 100 : 1000)', '100'],
+  ['a tab once shown never spreads out again (OL-6)', 'src/net/push-line.js', 'performance.now() - shownAt < 10000', 'shownAt > 0'],
   ['a line that died in its sleep is each hero\'s own read (OL-7)', 'src/session/join-read.js', "  if (st === 'OFFLINE') { cs._lost = true; return true; }", '  '],
   ['a line back late after a sleep reads nobody (OL-7)', 'src/session/join-read.js', '{ cs._lost = true; return true; }', 'return true;'],
   ['a line back in time stays marked lost (OL-7)', 'src/session/join-read.js', 'cs._attempt = 0; cs._lost = false; cs._joinLanded', 'cs._attempt = 0; cs._joinLanded'],

@@ -5,6 +5,7 @@
 // (the server refuses it too). The lines are strangers' words: set as text, never as markup. The words: src/data/text/moderation.js.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/gmtools.js';
+import '../../data/text/late/moderation.js';
 import { attr, cls, element, prop, rows, text } from '../../render/paint.js';
 import { IK } from '../../render/iron-kit.js';
 import { t } from '../../render/player-text.js';

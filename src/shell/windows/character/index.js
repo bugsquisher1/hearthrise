@@ -47,6 +47,7 @@ import { bodyLoader } from '../../body-loader.js';
 import { lazySheet } from '../../lazy-sheet.js';
 import { t } from '../../../render/player-text.js';
 import { uiIron } from '../../../render/ui-skin.js';
+import '../../../data/text/late/sheet.js';
 
 /* the tabs loaded the first time they are shown (lane/boot-doors2; Titles lane/sound-fit: the town's boot path, SITE-10) */
 const OUTFIT = paneDoor(new URL('./outfit.js', import.meta.url).href + new URL(import.meta.url).search);

@@ -208,4 +208,9 @@ export const TOWN_TEXT = Object.freeze({
     /* the same fall for the others it brought home (party-end-lines.js cameHomeLine) */
     alert_home: 'Your party returned to town. {member} was knocked out and lost no XP.',
   }),
+  sheet: Object.freeze({
+    max_health: 'Max Health',
+    max_mana: 'Max Mana',
+    critical_chance: 'Critical Chance',
+  }),
 });

@@ -6,6 +6,7 @@
 // Pure.
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/details.js';
+import '../data/text/late/sheet.js';
 import { JEWEL_PERKS } from '../data/jewelry.js';
 import { dec } from '../data/lang.js';
 import { whole, MINUS } from '../render/format.js';

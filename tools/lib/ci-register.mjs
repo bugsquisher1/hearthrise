@@ -11,13 +11,12 @@
 //
 // `node tests/ci-shape.mjs --write` writes every such step into one region at the end of its job, above the uploads that end it:
 //
-//       # ── SELF-REGISTERED GUARDS … ──
-//       # tests/x.mjs
+//       # SELF-REGISTERED GUARDS: …
 //       - name: <step name>
 //         if: ${{ !cancelled() }}
 //         run: |
 //           <command>
-//       # ── END SELF-REGISTERED GUARDS ──
+//       # END SELF-REGISTERED GUARDS
 //
 // and CI-SHAPE-13 is red when the file is not what the headers generate: a header naming a job the workflow lacks,
 // a generated step whose guard no longer carries its header, a region edited by hand, or a header not written yet.
@@ -29,8 +28,12 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { oneByOne, sideBySide } from './side-by-side.mjs';
 
-export const REGION_OPEN = '      # ── SELF-REGISTERED GUARDS: generated from each guard\'s `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──';
-export const REGION_CLOSE = '      # ── END SELF-REGISTERED GUARDS ──';
+/* Short, and no line naming each step's file: GitHub refuses the whole workflow past a size (CI-SHAPE-15). A branch from before 2027-01-01
+   still holds the long marks, so a mark is known by its first words. */
+export const REGION_OPEN = '      # SELF-REGISTERED GUARDS: generated, never hand-edited';
+export const REGION_CLOSE = '      # END SELF-REGISTERED GUARDS';
+export const isOpen = (l) => /^ {6}# (?:── )?SELF-REGISTERED GUARDS\b/.test(l);
+export const isClose = (l) => /^ {6}# (?:── )?END SELF-REGISTERED GUARDS\b/.test(l);
 const STEP = /^\/\/ ci-step:\s*(.*?)\s*$/;
 const RUN = /^\/\/ ci-run:\s*(.*?)\s*$/;
 const JOB = /^ {2}([A-Za-z0-9_-]+):\s*$/;
@@ -85,16 +88,16 @@ export function readHeaders(root) {
   return { steps, errors };
 }
 
-const render = (s) => [`      # ${s.file}`, `      - name: ${s.name}`, '        if: ${{ !cancelled() }}', '        run: |', ...s.run.map((c) => `          ${c}`)];
+const render = (s) => [`      - name: ${s.name}`, '        if: ${{ !cancelled() }}', '        run: |', ...s.run.map((c) => `          ${c}`)];
 
 /** The text with every region removed (and the blank line written before it). LF in, LF out. */
 export function stripRegions(text) {
   const ls = text.split('\n');
   const out = [];
   for (let i = 0; i < ls.length; i++) {
-    if (ls[i] !== REGION_OPEN) { out.push(ls[i]); continue; }
+    if (!isOpen(ls[i])) { out.push(ls[i]); continue; }
     if (out.length && out[out.length - 1] === '') out.pop();
-    while (i < ls.length && ls[i] !== REGION_CLOSE) i++;
+    while (i < ls.length && !isClose(ls[i])) i++;
   }
   return out.join('\n');
 }
@@ -146,21 +149,15 @@ export function generate(workflowText, steps) {
   return { text: sideBySide(ls.join('\n')), problems };
 }
 
-/** The steps a region in `text` holds: [{ file, name, run }] (what CI-SHAPE-13 names when the file and the headers differ). */
+/** The steps a region in `text` holds: [{ name, run }] (what CI-SHAPE-13 names when the file and the headers differ). */
 export function regionSteps(text) {
   const out = [];
-  let inside = false, cur = null, inRun = false;
+  let inside = false, cur = null;
   for (const l of text.split('\r\n').join('\n').split('\n')) {
-    if (l === REGION_OPEN) { inside = true; continue; }
-    if (l === REGION_CLOSE) { inside = false; cur = null; continue; }
-    if (!inside) continue;
-    const f = /^ {6}# (\S+)$/.exec(l), n = /^ {6}- name: (.*)$/.exec(l);
-    if (f) { cur = { file: f[1], name: null, run: [] }; out.push(cur); inRun = false; } else if (n) {
-      if (!cur || cur.name !== null) { cur = { file: null, name: n[1], run: [] }; out.push(cur); } else cur.name = n[1];
-      inRun = false;
-    } else if (/^ {8}run: \|$/.test(l)) inRun = true;
-    else if (/^ {8}run: (.+)$/.test(l) && cur) cur.run.push(/^ {8}run: (.+)$/.exec(l)[1]);
-    else if (inRun && cur && /^ {10}\S/.test(l)) cur.run.push(l.trim());
+    if (isOpen(l)) { inside = true; continue; }
+    if (isClose(l)) { inside = false; cur = null; continue; }
+    const n = inside && /^ {6}- name: (.*)$/.exec(l);
+    if (n) { cur = { name: n[1], run: [] }; out.push(cur); } else if (cur && /^ {10}\S/.test(l)) cur.run.push(l.trim());
   }
   return out;
 }

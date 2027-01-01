@@ -416,6 +416,7 @@ is('a phone\'s own words for the meal', PL.phoneCard(sheet('skills-trade'), card
     is('a tip that closes a window stands beside its close button', [I.stepCard(cx('talents'), card('sewer_task')), I.stepCard(cx('skills-trade'), card('sewer_task'))].map((c) => [c.near, /\[data-hs-close\]/.test((c.rings || []).join())]), [[true, true], [true, true]]);
     is('Talents left open', say('sewer_task', 'talents'), ['Next: Tasks', 'Close Talents to continue.', 'talents', true]);
     is('Tasks', say('sewer_task'), ['Task: The Rat King', 'Open Tasks, then press Task Board.', null, true]);
+    is('no ammo in a hunt is the alert\'s, never an order to leave', I.stepCard(cx(), { id: 'load_shot_hunt', anchor: 'hunt_topbar' }), null);
     is('the board', I.stepCard(cx('tally'), card('sewer_task')), { ...card('sewer_task'), near: true, whole: true });
     is('the board left open', say('go_below', 'tally'), ['Next: The Sewer', 'Close Tamsin\'s Tally to continue.', 'tally', true]);
     is('a wrong window', [say('sewer_task', 'inventory')[2], say('go_below', 'inventory')[2]], [null, null]);
@@ -550,6 +551,7 @@ const MUTANTS = [
   ['Next Steps rings nothing (TO-18)', 'src/data/hunt-tutorial.js', '...goals[0].way, ', '', 'TO-18'],
   ['a Rare on the report hides the recruit press (TO-20)', 'src/shell/iron-steps.js', 'return doc.querySelector(panel) ?', 'return true ?', 'TO-20'],
   ['the first steps wait behind an open window (TO-20)', 'src/shell/iron-steps.js', 'if (step.after.includes(top) && (top !== REPORT || isFirst(ctx.character))) {', 'if (false) {', 'TO-20'],
+  ['no ammo says to leave the hunt (TO-20)', 'src/shell/iron-steps.js', "if (!card || card.id === 'load_shot_hunt') return null;", 'if (!card) return null;', 'TO-20'],
   ['a wrong window is told to close (TO-20)', 'src/shell/iron-steps.js', 'const top = topOf(ctx.wm);\n  if (step.after.includes(top)', 'const top = topOf(ctx.wm) && step.after.at(-1);\n  if (step.after.includes(top)', 'TO-20'],
   ['past the first days a Got it raises the next card at once (TO-13)', 'src/shell/launcher-coach.js', '(!live || live.id === card.id)) markCoachQuiet(cs, ctx.account);', '(!live || live.id === card.id)) void 0;', 'TO-13'],
   ['the talents are never explained (TO-20)', 'src/shell/iron-steps.js', "return top === 'talents' ? talentsCard(card) :", "return top === 'talents' ? card :", 'TO-20'],

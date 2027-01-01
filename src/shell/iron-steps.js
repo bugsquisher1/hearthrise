@@ -59,7 +59,8 @@ const recruitPress = (doc) => {
 
 
 export function stepCard(ctx, card) {
-  if (!card) return card;
+  /* a hero with no ammo is the alert's (widgets/alerts.js), whose Select Ammo works in the hunt: the tip said to leave it, with Leave Hunt ringing (played 2027-01-01) */
+  if (!card || card.id === 'load_shot_hunt') return null;
   const step = STEPS[card.id];
   /* under the title, never beside its button: there it hid the third hero's weapons (Tyler 2026-12-25) */
   if (card.id === 'recruit_town' && topOf(ctx.wm) === 'recruit') return { ...card, said: true, whole: true, holdOpen: true, near: false, door: true, win: 'recruit', part: 'pick', title: t('coach.recruit_pick_t'), text: t('coach.recruit_pick'), textIn: null,

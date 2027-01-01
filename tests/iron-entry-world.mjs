@@ -191,7 +191,7 @@ try {
     await page.fill('[name=hero]', 'x!');
     await page.click('[data-id-enter]');
     await says();
-    for (const set of ['tank', 'javelin', 'club', 'dual_axes', 'scythe', 'mage', 'grimoire', 'healer', 'ranger']) {
+    for (const set of ['tank', 'javelin', 'club', 'dual_axes', 'scythe', 'spirit_blades', 'mage', 'grimoire', 'healer', 'ranger']) {
       await page.click('[data-id-set="' + set + '"]');
       for (const c of await cut()) lost8.push(lang + ' ' + set + ': ' + c);
     }

@@ -143,6 +143,9 @@ async function checks(overrides, shots, opts) {
       {
         const { ctx, page } = await open({ mutateEnv: town(9), names, each: (e, slot) => { each(e, slot); if (slot) { gift(31)(e); delete e.level; withServerLevel(e); } }, before: iron });
         need('CG-3', await opens(page, 8000), 'a Level 9 hero shown keeps it from an account with a Level 31 one');
+        /* ...and its own ear for them, asked itself: a slow start asks the gift again by other ways too, and hid a lost one (run 53094682751) */
+        const heard = await page.evaluate(async () => { let n = 0, tell = null; (await import('/src/shell/gift-due.js')).onHeroOpened({ account: { subscribe: (fn) => { tell = fn; return () => {}; } } }, () => { n += 1; }); tell('opened'); tell('closed'); return n; });
+        need('CG-3', heard === 1, 'a hero that opens later asks for it ' + heard + ' times');
         await ctx.close();
       }
       const { ctx, page, s } = await open({ mutateEnv: town(31, []), before: iron });

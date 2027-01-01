@@ -1070,7 +1070,7 @@ async function townZoom(browser, base) {
   const fails = [];
   const zoomNow = (page) => page.evaluate(() => window.__world.stats().z);
   const shown = (page) => page.evaluate(() => { const b = document.querySelector('.world-zoom'); return !!b && !b.hidden && b.getBoundingClientRect().width > 0; });
-  const stands = async (page, tile) => { let q = null; for (let i = 0, was = ''; i < 30; i++, was = JSON.stringify(q)) { q = await page.evaluate(([x, y]) => window.__world.screenOf(x, y), tile); if (JSON.stringify(q) === was) break; await page.waitForTimeout(100); } return q; };
+  const stands = async (page, tile) => { let q = null; for (let i = 0, was = ''; i < 30; i++, was = JSON.stringify(q)) { q = await page.evaluate(([x, y]) => window.__world.screenOf(x, y), tile); if (JSON.stringify(q) === was) break; await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 100))))); } return q; };   // two reads with drawn frames between: with none drawn, a stalled runner's old zoom read as still
   async function hits(page, tag) {
     const at = TAP_AT[tag];
     const p = await stands(page, at);   // a press lands once the view has stopped: a busy runner's landed on the tile that was there before the zoom

@@ -173,7 +173,7 @@ export function findsOnce(lines) {
   });
 }
 
-/** A line as it is drawn: a found piece's link says its Traits, so the ones listed after it in brackets go ("[Leather Chaps · Sluice Rush I] (Sluice Rush I)",
+/** A line as it is drawn: a found piece's link says its Traits, so the ones listed after it in brackets go ("[Leather Chaps · its Trait I] (its Trait I)",
  *  a fresh player, 2026-12-31); a list the link does not hold whole stays. Pure. */
 export function drawnParts(parts) {
   const at = parts.findIndex((p) => p.piece && (p.piece.traits || []).length), traits = at < 0 ? 0 : parts[at].piece.traits.length;

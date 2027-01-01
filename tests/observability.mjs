@@ -557,6 +557,7 @@ async function nodeChecks(root) {
   const sentry = { init(o) { opts = o; }, setUser() {}, captureException() {}, captureMessage: (m, c) => messages.push([m, c]),
     captureConsoleIntegration: () => ({ name: 'CaptureConsole' }) };
   const win = {
+    HearthriseStorage: pageStore(new Map()),
     location: { hostname: 'hearthrise.net', search: '', href: 'https://hearthrise.net/play.html' },
     performance: { now: () => clock }, addEventListener() {}, removeEventListener() {},
     setInterval: (fn, ms) => { timers[ms] = fn; return 1; },
@@ -754,6 +755,9 @@ async function nodeChecks(root) {
   return fails;
 }
 
+/* the page's storage seam (src/platform/storage.js) over a Map the caller keeps between loads */
+const pageStore = (kept) => ({ getJSON: (k) => (kept.has(k) ? JSON.parse(kept.get(k)) : null), setJSON: (k, v) => { kept.set(k, JSON.stringify(v)); return true; } });
+
 /* OB-14 (node): EVERY LEVEL ONCE A HERO, over reloads and tabs (the checker's four loads of one Level sent it four times, 2026-12-31: Welcome Back held its stamp). Each
    `page` is a load of its own over one browser's storage; a page opened before stays open beside the next, as another tab does, so what all of them sent is counted. */
 async function levelChecks(root) {
@@ -765,7 +769,7 @@ async function levelChecks(root) {
     const sdk = { init: () => sdk, capture: (n, p) => { if (n === 'level_reached') sent.push(p.level + (p.away ? 'a' : '')); }, identify() {}, reset() {}, startSessionRecording() {}, stopSessionRecording() {} };
     const sentry = { init() {}, setUser() {}, captureException() {}, captureMessage() {}, captureConsoleIntegration: () => ({ name: 'CaptureConsole' }) };
     const win = { location: { hostname: 'hearthrise.net', search: '', href: 'https://hearthrise.net/play.html' }, performance: { now: () => 0 }, addEventListener() {}, removeEventListener() {}, setInterval: () => 1,
-      localStorage: { getItem: (k) => (kept.has(k) ? kept.get(k) : null), setItem: (k, v) => { kept.set(k, String(v)); } }, requestIdleCallback: (fn) => { idle.push(fn); return idle.length; },
+      HearthriseStorage: pageStore(kept), requestIdleCallback: (fn) => { idle.push(fn); return idle.length; },
       document: { visibilityState: 'visible', createElement: () => ({}), head: { appendChild(s) { if (/posthog/.test(s.src)) win.posthog = sdk; else win.Sentry = sentry; s.onload(); } } } };
     OBS.startObservability(win).identify(uid);
     for (const fn of idle.splice(0)) fn();
@@ -961,7 +965,7 @@ const MUTANTS = [
   ['first_town is never sent', 'src/net/observability.js', "if (!s) once('first_town', { slot }, 'town:' + slot);", "if (false) once('first_town', { slot }, 'town:' + slot);"],
   ['first_hunt_left is never sent', 'src/net/observability.js', "if (w.never) { w.never = false; send('first_hunt_left'", "if (false) { w.never = false; send('first_hunt_left'"],
   ['a Level gained with the page shut is not counted', 'src/net/observability.js', 'was && Number.isInteger(was.lv) ? was.lv : null, true);', 'null, true);'],
-  ['each reload counts the same Level again', 'src/net/hero-readers.js', 'win.localStorage.setItem(key, JSON.stringify(all));', ''],
+  ['each reload counts the same Level again', 'src/net/hero-readers.js', 'if (store) store.setJSON(key, all);', ''],
   ['only the last of three Levels gained away is counted', 'src/net/hero-readers.js', 'let n = Math.max(from, top) + 1;', 'let n = Math.max(from, top, level - 1) + 1;'],
   ['a new hero is held to the last one\'s Level', 'src/net/hero-readers.js', 'was[0] === name && !(level === 1 && was[1] > 2)', 'true'],
   ['level_reached is never sent', 'src/net/observability.js', 'if (w.level !== null && lv.level > w.level) reached(', 'if (false) reached('],

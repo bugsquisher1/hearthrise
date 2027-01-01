@@ -269,3 +269,9 @@
   :root[data-ui="iron"][data-upright] .id-fill > * { flex: none; }
   :root[data-ui="iron"][data-upright] .id-fill > .id-rule { order: 1; margin-top: 10px; }
 } }
+/* a tablet held upright: the same two rows of colors; its squares were 18 px wide under a finger (an outside checker, 2027-01-01) */
+@media (orientation: portrait) {
+  :root[data-ui="iron"][data-upright] .id-colors:has([role]) { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  :root[data-ui="iron"][data-upright] .id-colors > [role] { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; }
+  :root[data-ui="iron"][data-upright] .id-dye { width: auto; height: 32px; }
+}

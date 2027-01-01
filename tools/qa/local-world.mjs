@@ -1100,7 +1100,7 @@ async function play(world, { account, viewport = { width: 1280, height: 720 }, t
         e.message += ' (the creation screen says "' + await page.evaluate(() => (document.querySelector('.auth-message') || {}).textContent || '').catch(() => '') + '")';
         throw e;
       });
-      await page.waitForSelector('.hs-launchers');
+      await page.waitForSelector('.hs-launchers:visible, .ph-base');   // a phone keeps the computer's row, hidden, under its own
       if (!task) await page.unroute(FIRST, refuse);
       if (hunt) await this.enterHunt('mill_cellar');
     },

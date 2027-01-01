@@ -55,6 +55,14 @@
   :root[data-ph-page="hunts"] #app #panel-world .is-iron .hw-hunt-detail > .hw-hd-tabs { justify-content: flex-start; gap: 16px; }
   :root[data-ph-page="hunts"] #app #panel-world .is-iron .hw-hunt-detail > .hw-hd-foot { grid-area: 3 / 2; }
   :root[data-ph-page="hunts"] #app #panel-world .is-iron .hw-limit > .hw-limit-set { flex-wrap: wrap; }
+  /* the presses stand under what scrolls, never over it: Start Hunt covered the words of the three Depths (an outside checker, 2027-01-01) */
+  :root[data-ph-page="hunts"] #app #panel-world .is-iron .hw-hunt-detail:not(.is-boss) > .hw-hd-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-self: stretch; align-content: end; min-height: 0; overflow: hidden; }
+  :root[data-ph-page="hunts"] #app #panel-world .is-iron .hw-hunt-detail:not(.is-boss) > .hw-hd-foot > :is(.hw-stance, .hh-intent-msg, .hw-enter-holds) { grid-column: 1 / -1; position: static; }
+  :root[data-ph-page="hunts"] #app #panel-world .is-iron .hw-hunt-detail:not(.is-boss) > .hw-hd-foot > .hw-stance { align-self: stretch; display: flex; flex-direction: column; gap: 4px; min-height: 0; overflow: hidden auto; scrollbar-width: none; }
+  :root[data-ph-page="hunts"] #app #panel-world .is-iron .hw-hunt-detail:not(.is-boss) > .hw-hd-foot > .hw-stance > * { flex: none; }
+  :root[data-ph-page="hunts"] #app #panel-world .is-iron .hw-hunt-detail:not(.is-boss) > .hw-hd-foot > .hw-stance > .hf-pen { order: 9; }   /* what is picked first, what it may cost under it */
+  :root[data-ph-page="hunts"] #app #panel-world .is-iron .hw-hunt-detail:not(.is-boss) > .hw-hd-foot > button { position: static; align-self: stretch; padding-inline: 2px; font-size: var(--t-micro); letter-spacing: 0; }
+  :root[data-ph-page="hunts"] #app #panel-world .is-iron .hw-hunt-detail:not(.is-boss) > .hw-hd-foot:not(:has(> .hh-tool:not([hidden]))) > .hw-hunt-enter { grid-column: 1 / -1; }
   :root[data-ph-page="hunts"] #app #panel-world .is-iron .hf-risk-go { padding-inline: 0; }
   :root[data-ph-page="hunts"] #app #panel-world .is-iron .hf-risk-go b { margin-inline: -8px; font-size: var(--t-micro); letter-spacing: -.02em; }
   :root[data-ph-page="hunts"]:not(:lang(en)) #app #panel-world .hd-depth .ik-sec { display: none; }   /* its two words ran under Depth Guide, which says them */
@@ -73,6 +81,10 @@
   :root[data-ph-page="tower"] #app #panel-world .bt-side > .bt-plates { grid-template-columns: minmax(0, 1fr); }
   :root[data-ph-page="tower"] #app #panel-world .bt-plates > .bt-pl { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 8px; padding: 6px 8px 4px; text-align: left; }
   :root[data-ph-page="tower"] #app #panel-world .bt-plates > .bt-pl > em { flex: 1 0 100%; }
+  /* the next Keeper over its name and its pay: beside it they had 46 px, and were cut in every language (an outside checker, 2027-01-01) */
+  :root[data-ph-page="tower"] #app #panel-world .bt-keeper { flex-direction: column; gap: 4px; }
+  :root[data-ph-page="tower"] #app #panel-world .bt-keeper > .bt-nk-art { width: auto; height: 84px; }
+  :root[data-ph-page="tower"] #app #panel-world .bt-keeper .bt-rw b { white-space: normal; }
   :root[data-ph-page="character"] #app #panel-world .ic-over { grid-template-columns: 236px minmax(0, 1fr) minmax(0, 1.05fr); column-gap: 10px; }
   :root[data-ph-page="character"]:not(:lang(en)) #app #panel-world .ic-skill { grid-template-columns: 24px minmax(0, 1fr) auto; }
   :root[data-ph-page="character"]:not(:lang(en)) #app #panel-world .ic-skill > .ik-bar { display: none; }
@@ -104,6 +116,8 @@
   :root[data-ph-page="shop"]:not(:lang(en)) #app #panel-world .sp-counter .hw-primary { padding-inline: 2px; letter-spacing: 0; font-size: var(--t-micro); }
   :root[data-ph-page="storage"] #app #panel-world .stg-foot > .stg-grow { min-height: 40px; padding-inline: 2px; font-size: var(--t-micro); letter-spacing: 0; white-space: nowrap; }
   :root[data-ph-page="storage"] #app #panel-world .stg-find > .hh-tool { min-height: 36px; }
+  /* a board a thumb can pick: its rows were 18 px tall (an outside checker, 2027-01-01) */
+  :root[data-ph-page="honor"] #app #panel-world .so .so-lb-list > .so-lb-b { height: 40px; line-height: 40px; }
   /* an item: what it is at the left, its presses at the right (two lines of its numbers stood over 200 px of presses) */
   :root[data-ph-page="inventory"] #app #panel-world .iv-item > .it-body { display: grid; grid-template-columns: minmax(0, 1fr) 236px; align-items: start; column-gap: 14px; }
   :root[data-ph-page="inventory"] #app #panel-world .iv-item > .it-body > * { grid-column: 1; }

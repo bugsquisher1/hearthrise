@@ -22,6 +22,7 @@
 //   PF-16 Party, Friends, Clan and the Market with the phone on its side: nothing runs off the page
 //   PF-17 a hunt in Portuguese and Polish on the smallest phone: the words of the bottom, the ground, the box and the pages' presses stay inside their own boxes
 //   PF-18 a hero in the Hunt Report stands whole, a scythe over the head or not: alone, four of them, and the party to come of a first report
+//   PF-19 the Burning Tower on its side, in three languages: the next Keeper's name, its words and its pay stand whole in their box
 //   PF-7  every window of the menu, upright: the way out and its foot's presses stand on the page, nothing is wider than the window, and it fills
 //         the page; the Book opens on its list, a row's tap turns to one page that scrolls, and Back is the list again
 //   PF-12 Loadouts, Heroes and Configure Action, upright, in three languages: nothing cut at the right, no piece over another, an ability's name and what it replaces whole
@@ -43,6 +44,7 @@ import { TRAINING_SKILLS } from '../src/data/training.js';
 import { PROPERTY_TIERS, STORAGE_CHESTS } from '../src/data/homestead-tiers.js';
 import { tradeJobsFixture } from './_client-harness.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
+import { world } from './_tower-world.mjs';
 import { FRESH } from './_chrome.mjs';
 import { MEASURE, wearing } from './_heroes-whole.mjs';
 
@@ -167,10 +169,10 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
         const wide = await page.evaluate(WIDER, '.id-win');
         if (wide.length) fails.push('PF-6 Create Hero: wider than its window: ' + wide.join(', '));
         /* held sideways the name read EARTHRISE and the last colors stood past the edge (an outside checker, 2027-01-01) */
-        for (const v of [SIZES.upright, SIZES.sideways]) {
+        for (const v of [SIZES.upright, SIZES.sideways, { width: 820, height: 1080 }]) {   // and a tablet upright: its colors were 18 px wide
           await page.setViewportSize(v); await page.waitForTimeout(600); await shot(page, 'create-' + v.width);
-          const at = await page.evaluate(() => { const n = document.querySelector('.id-name').getBoundingClientRect(), sw = [...document.querySelectorAll('.id-create .id-dye')].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect()); return { name: getComputedStyle(document.querySelector('.id-name')).visibility === 'hidden' ? 0 : Math.round(n.left), colors: sw.length, off: sw.filter((r) => r.left < 0 || r.right > innerWidth).length }; });
-          if (at.name < 0 || !at.colors || at.off) fails.push('PF-6 Create Hero at ' + v.width + 'x' + v.height + ': ' + JSON.stringify(at));
+          const at = await page.evaluate(() => { const n = document.querySelector('.id-name').getBoundingClientRect(), sw = [...document.querySelectorAll('.id-create .id-dye')].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect()); return { name: getComputedStyle(document.querySelector('.id-name')).visibility === 'hidden' ? 0 : Math.round(n.left), colors: sw.length, off: sw.filter((r) => r.left < 0 || r.right > innerWidth).length, thin: sw.filter((r) => r.width < 28 || r.height < 28).length }; });
+          if (at.name < 0 || !at.colors || at.off || at.thin) fails.push('PF-6 Create Hero at ' + v.width + 'x' + v.height + ': ' + JSON.stringify(at));
         }
       }
     }
@@ -326,6 +328,12 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
         await page.setViewportSize(SIZES.sideways); await page.waitForTimeout(700); await shot(page, 'side-20-wiki');
         const part = await page.evaluate(() => document.querySelector('.bk-index').getBoundingClientRect().width / document.querySelector('.bk-pages').getBoundingClientRect().width);
         if (part < .7) fails.push('PF-7 on its side the Book\'s list takes ' + Math.round(part * 100) + '% of the page');
+        await page.setViewportSize(SIZES.upright); await page.waitForTimeout(500);
+      }
+      if (id === 'honor') {
+        await page.setViewportSize(SIZES.sideways); await page.waitForTimeout(700); await shot(page, 'side-20-' + id);
+        const low = await page.evaluate(() => [...document.querySelectorAll('.so-lb-b')].filter((e) => e.getClientRects().length && e.getBoundingClientRect().height < 36).map((e) => e.textContent));
+        if (low.length) fails.push('PF-7 on its side a board is too low for a thumb: ' + low.join(', '));
         await page.setViewportSize(SIZES.upright); await page.waitForTimeout(500);
       }
       await page.locator('.ph-hearth').tap(); await page.waitForTimeout(250);
@@ -614,6 +622,20 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     }
     await ctx.close();
   }
+  /* PF-19: beside its picture the next Keeper's name had 46 px, and was cut in every language (an outside checker, 2027-01-01) */
+  if (runs('PF-19')) for (const lang of ['en', 'pt-BR', 'pl-PL']) {
+    const { ctx, page } = await open({ viewport: SIZES.sideways, touch: true, shippedFonts: true, before: async (pg) => { await NEW(pg); if (lang !== 'en') await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, mutateEnv: world({ paid: 30 }), residue: { coach: { hidden: true } } });
+    await wait(page, () => !!document.querySelector('.ph-hearth .hi-medal'));
+    await page.locator('.ph-base [data-win="menu"]').tap(); await page.waitForTimeout(400);
+    await page.evaluate(() => { const b = document.querySelector('.ph-menu [data-hs-open="tower"]'); if (b) b.click(); });
+    if (!await wait(page, () => { const e = document.querySelector('.bt-nk > h3'); return !!e && e.getClientRects().length > 0; }, null, 9000)) fails.push('PF-19 ' + lang + ' CONTROL: the Tower shows no next Keeper');
+    else {
+      await page.evaluate(() => document.querySelector('.bt-keeper').scrollIntoView({ block: 'start' })); await page.waitForTimeout(400); await shot(page, 'side-21-tower-' + lang);
+      const cut = await page.evaluate(() => ['.bt-nk > h3', '.bt-nk > p', '.bt-rw b'].flatMap((q) => [...document.querySelectorAll(q)]).filter((e) => e.getClientRects().length && (e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > e.closest('.bt-keeper').getBoundingClientRect().right)).map((e) => e.textContent));
+      if (cut.length) fails.push('PF-19 ' + lang + ' is cut at the right: ' + cut.join(', '));
+    }
+    await ctx.close();
+  }
   /* PF-14: what the hunt found is opened one at a time: the seal and its press stand whole on the page, a roll opened says what it is, and the next is one press away */
   if (runs('PF-14')) for (const viewport of [SIZES.upright, { width: 375, height: 553 }]) {
     const at = 'PF-14 ' + viewport.width + 'x' + viewport.height, R = '[data-hs-win="hunt-summary"] ';
@@ -671,7 +693,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
   for (const [side, viewport] of Object.entries(SIZES)) {
     if (!runs('PF-2', 'PF-3', 'PF-4', 'PF-5')) break;
     const { ctx, page, errors } = await open({ viewport, touch: true, shippedFonts: true, before: NEW, residue: { coach: { hidden: true } },
-      mutateEnv: (e) => { e.hunt.hunt_id = 'millrace_sewer'; } });   // the Mill Cellar shows no Analyzer (iron-hud.css THE FIRST FIGHT)
+      mutateEnv: (e) => { e.hunt.hunt_id = 'millrace_sewer'; e.danger = { risk: 'bold', held: { millrace_sewer: 12 }, limit: 50, rooms: {}, playing: null }; } });   // Depth 50 says what a death costs as well; the Mill Cellar shows no Analyzer (iron-hud.css THE FIRST FIGHT)
     if (!await wait(page, () => !!document.querySelector('.ph-hearth .hi-medal'))) { fails.push('PF-2 ' + side + ': the heroes and the hearth never came'); await ctx.close(); continue; }
     await page.waitForTimeout(600);
     const tap = async (q) => { await page.locator(q).first().tap({ timeout: 15000 }); await page.waitForTimeout(700); };
@@ -725,6 +747,9 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
         await tap('[data-hs-win="hunts"] .hw-hunt:not([data-hunt="mill_cellar"])');   // the tutorial's own ground has no Depth Limit (Tyler 2026-12-25)
         await shot(page, side + '-6-ground');
         await say('PF-4', ['.hw-hunt-detail .hw-hd-foot > button', '.hw-hunt-detail .hf-risk-go', '.hw-hunt-detail .hw-hd-tab[aria-selected="true"]']);
+        /* the presses stand under the Depths, never over their words (an outside checker, 2027-01-01) */
+        const over = await page.evaluate(() => { const d = document.querySelector('.hw-hunt-detail'), f = d.querySelector('.hf-risks').getBoundingClientRect(); return [...d.querySelectorAll('.hw-hd-foot > button')].filter((b) => b.getClientRects().length).map((b) => b.getBoundingClientRect()).filter((b) => b.top < f.bottom - 1 && b.bottom > f.top + 1).length; });
+        if (over) fails.push('PF-4 ' + side + ': ' + over + ' of the foot\'s presses lie over the Depths');
         const wide = await page.evaluate(WIDER, '.hw-hunt-detail'), tip = await page.evaluate(() => !!document.querySelector('.hw-tip.is-on')), room = await page.evaluate(() => document.querySelector('.hw-hd-page').clientHeight);
         if (wide.length) fails.push('PF-4 ' + side + ': wider than the ground\'s page: ' + wide.join(', '));
         if (tip) fails.push('PF-4 ' + side + ': the ground\'s card lies over the page its tap opened');
@@ -811,6 +836,10 @@ const MUTANTS = [
   ['PF-2 sideways the box lies over half the fight', 'src/styles/phone-side.css', '.ph-strip { left: auto; width: var(--ph-box); padding: 0 6px 6px; }', '.ph-strip { left: auto; width: 420px; padding: 0 6px 6px; }'],
   ['PF-2 sideways the enemy\'s Health lies over the fight', 'src/styles/phone-side.css', 'width: calc(var(--ph-box) - 12px); margin: 0; }', 'width: 420px; margin: 0; }'],
   ['PF-4 sideways Start Hunt is pushed under the heroes', 'src/styles/phone-side.css', '> .hw-hd-foot { grid-area: 3 / 2; }', '> .hw-hd-foot { grid-area: 3 / 2; transform: translateY(300px); }'],
+  ['PF-4 sideways Start Hunt lies over the Depths', 'src/styles/phone-side.css', "> .hw-hd-foot > .hw-stance > .hf-pen { order: 9; }", "> .hw-hd-foot > .hw-stance > .hf-pen { order: 0; }"],
+  ['PF-7 on its side a board\'s row is 18 px tall', 'src/styles/phone-side.css', '.so-lb-b { height: 40px; line-height: 40px; }', '.so-lb-b { height: 18px; }'],
+  ['PF-19 the next Keeper\'s name stands beside its picture', 'src/styles/phone-side.css', '.bt-keeper { flex-direction: column; gap: 4px; }\n  :root[data-ph-page="tower"] #app #panel-world .bt-keeper > .bt-nk-art { width: auto; height: 84px; }', '.bt-keeper { gap: 4px; }'],
+  ['PF-6 a tablet\'s colors are 18 px wide', 'src/styles/iron-door.css', '@media (orientation: portrait) {\n  :root[data-ui="iron"][data-upright] .id-colors:has', '@media (orientation: landscape) {\n  :root[data-ui="iron"][data-upright] .id-colors:has'],
   ['PF-5 Equip All goes under Close', PAGE, '.rp-more:has(> [data-coach-ring]) { position: sticky;', '.rp-more:has(> [data-coach-ring]) { position: relative;'],
   ['PF-14 a find has no way back', 'src/shell/windows/report-stage.js', "prop(back, 'hidden', !page);", "prop(back, 'hidden', true);"],
   ['PF-14 a find that is no Rare has no press', PAGE, '> .rr-left > .rp-loot:not([hidden]) { display: contents; }', '> .rr-left > .rp-loot:not([hidden]) { display: none; }'],

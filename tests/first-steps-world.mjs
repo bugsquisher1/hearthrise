@@ -203,6 +203,7 @@ const PHONE_PLANTS = [
   ['sideways, Claim hangs out of the card', 'src/styles/phone.css', swap('.hs-coach-foot:has(> .hs-coach-claim) > .hs-quest-step { display: none; }', '.hs-coach-foot:has(> .hs-coach-claim) > .hs-quest-step { display: none; }\n  :root[data-phone] .app .hs-coach-foot > .hs-coach-claim.hs-coach-claim { position: relative; left: 300px; }'), 'FS-13|FS-2', 3, LOW],
   ['a reward claimed in Talents lands on the next lesson', 'src/shell/quest-card.js', swap('strip && phoneLook(ctx.doc) && shutsAfter(id)', 'false'), 'FS-13', 5],
   ['sideways, the three trees run under the bottom', LISTS, swap('.itl .itl-pop > .itl-three { max-height: calc(100dvh - var(--ph-foot) - 128px);', '.itl .itl-pop > .itl-three { max-height: none;'), 'FS-2', 4, LOW],
+  ['sideways, a list that moved by itself keeps the meal under its lesson', 'src/shell/launcher-coach.js', swap('landing(target, phoneLook(ctx.doc))', 'landing(target, false)'), 'FS-2', 6, LOW],
   ['sideways, the row of trades covers the meal', LISTS, swap('.wk:has(.wk-left [data-coach-ring]) > .wk-rack { display: none; }', '.wk:has(.wk-left [data-coach-ring]) > .wk-rack { color: inherit; }'), 'FS-2', 6, LOW],
 ];
 
@@ -242,6 +243,8 @@ async function play(world, set, { shots = SHOTS, until = 8, plant = null, accoun
   const red = async (why) => { await p.shot('red'); throw new Red(set + ': ' + why + (did.length ? ' (after ' + did.slice(-3).join(', ') + ')' : '')); };
   if (PHONE) await page.setViewportSize({ width: size[0], height: size[1] });   // the account is made sideways: today's sign-up page asks an upright phone to turn, until ?phone=new is on
   if (plant) await plant(page);
+  /* held sideways, the list under the meal's lesson moves by itself as the page settles: no finger did, so the lesson brings its job back (a slow machine, 2027-01-01) */
+  if (PHONE && size[0] > size[1]) await page.addInitScript(() => { let done = false; new MutationObserver(() => { const r = !done && document.querySelector('.wk-left [data-coach-ring]'); if (!r) return; done = true; setTimeout(() => { const l = r.closest('.wk-left'); if (l) l.scrollTop += 60; }, 1000); }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-coach-ring'] }); });
   await page.goto(world.url + (PHONE ? '?phone=new' : '?ui=iron'), { waitUntil: 'load' });
   await create(page, name, set);
   const most = new Map(), watches = watch && BOSS.includes(set) && locale === 'en-US'; let hunt0 = 0;
@@ -330,7 +333,9 @@ async function play(world, set, { shots = SHOTS, until = 8, plant = null, accoun
     /* what a Claim paid rises clear of the next card's words and of the control it names (played 2026-12-31: claimed on a page that shuts, it lay on both) */
     if (PHONE && /quest-claim/.test(press.tag) && await page.waitForSelector('.hs-quest-paid', { state: 'attached', timeout: 5000 }).catch(() => null)) {
       await page.waitForTimeout(800);
-      const on = await page.evaluate(() => { const p = document.querySelector('.hs-quest-paid'), r = p && p.getBoundingClientRect(); return !r ? '' : [...document.querySelectorAll('.hs-pointer, [data-coach-ring]')].filter((e) => { const b = e.getBoundingClientRect(); return b.width && b.left < r.right && b.right > r.left && b.top < r.bottom - 2 && b.bottom > r.top + 2; }).map((e) => e.innerText.trim().slice(0, 40)).join(' and '); });
+      const over = () => page.evaluate(() => { const p = document.querySelector('.hs-quest-paid'), r = p && p.getBoundingClientRect(); return !r ? '' : [...document.querySelectorAll('.hs-pointer, [data-coach-ring]')].filter((e) => { const b = e.getBoundingClientRect(); return b.width && b.left < r.right && b.right > r.left && b.top < r.bottom - 2 && b.bottom > r.top + 2; }).map((e) => e.innerText.trim().slice(0, 40)).join(' and '); });
+      /* read until it has gone: on a slow machine the page under it shuts late, and one look was too early. Twice in a row, or a page still on its way out counts */
+      let on = ''; for (let was = ''; !on && await page.$('.hs-quest-paid').catch(() => null);) { const now = await over(); if (now && was) on = now; was = now; await page.waitForTimeout(150); }
       if (on) await red('FS-13 at ' + step + ' the reward lies over ' + on);
     }
     /* a finger that taps twice: on what opens a page the second one goes nowhere; the pay after it says the tutorial still runs */

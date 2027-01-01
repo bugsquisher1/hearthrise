@@ -137,6 +137,20 @@ export function revealInWindow(el, air = 8) {
 }
 
 /**
+ * A ring has landed on `el`: until when its window keeps it in view, and how far that window stood scrolled. On a phone the page is still taking its
+ * shape then, and the browser moves the list itself, so `hand` is set: only a finger or a wheel gives the list up, never a scroll nobody made,
+ * and a slow machine gets LOOKS passes that moved nothing, however late they come (the meal to cook stayed under its lesson, 2027-01-01).
+ */
+export const LOOKS = 4;
+export function landing(el, phone, forMs = 1500) {
+  let at = 0;
+  for (let p = el.parentElement; p && !p.hasAttribute('data-hs-win'); p = p.parentElement) at += p.scrollTop;
+  const land = { ends: Date.now() + forMs, at, hand: phone, looks: phone ? LOOKS : 0 }, win = phone && el.closest('[data-hs-win]');
+  if (win) for (const type of ['touchmove', 'wheel']) win.addEventListener(type, () => { land.ends = land.looks = 0; }, { once: true, passive: true });
+  return land;
+}
+
+/**
  * Mount the press acknowledgement on a document for one account's ledger.
  * @param {Document} doc
  * @param {{subscribe: Function}} ledger      the account's intent ledger

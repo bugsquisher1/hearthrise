@@ -176,7 +176,7 @@ async function checks(overrides, shots, opts = {}) {
 }
 
 const MUTANTS = [
-  ['QR-SELL a tip\'s ring takes the list back to its button while the player scrolls', 'src/shell/launcher-coach.js', 'if (land && scrollOf(target) !== land.at) land.ends = 0;', ''],
+  ['QR-SELL a tip\'s ring takes the list back to its button while the player scrolls', 'src/shell/launcher-coach.js', 'if (land && !land.hand && scrollOf(target) !== land.at) land.ends = 0;', ''],
   ['QR-SELL the sale\'s question pushes the rows', 'src/styles/windows.css', ':is(.hw-sell-ask, .hw-services, .hw-work-blocks) > .hw-confirm:not(.hw-bless-confirm) { position: absolute;', '.hw-none-such { position: absolute;'],
   ['QR-SELL the sale\'s question stays at the list\'s top', 'src/styles/windows.css', '.hw-sell-ask { position: sticky; top: 32px;', '.hw-sell-ask { position: relative; top: 0;'],
   ['QR-SELL a phone\'s question lies under its tabs', 'src/styles/windows.css', '  .hw-sell-ask { top: 0; }\n', '  .hw-sell-ask { top: 40px; }\n'],

@@ -95,6 +95,8 @@ function scratchOf(character) {
   return SCRATCH.get(character);
 }
 
+const FIRST_FRAME_MS = 50;   // a mounted screen's first frame has been shown by then
+
 /**
  * @param {HTMLElement} host            where the pane goes (the app's main box)
  * @param {object} character            a CharacterSession (status 'ready')
@@ -235,9 +237,9 @@ export async function mountWorldPane(host, character, o) {
      in an alert burst). Every change of one task is painted once, as that task ends. */
   let queued = false, gone = false;
   const repaint = () => { queued = false; if (gone) return; if (runtime) runtime.sync(); shell.paint(); };
-  /* ...and never in the task that mounted it: the screen just drawn was drawn again in the same frame (a hero switch held 115 ms) */
-  let mounting = true; doc.defaultView.setTimeout(() => { mounting = false; });
-  const offChar = character.subscribe(() => { if (!queued) { queued = true; if (mounting) doc.defaultView.setTimeout(repaint); else queueMicrotask(repaint); } });
+  /* ...and never in the frame that mounted it: the screen just drawn was drawn again before anyone saw it (a hero switch held 117 ms). What changes till then is painted once, after it. */
+  let mounting = true; doc.defaultView.setTimeout(() => { mounting = false; if (queued) repaint(); }, FIRST_FRAME_MS);
+  const offChar = character.subscribe(() => { if (!queued) { queued = true; if (!mounting) queueMicrotask(repaint); } });
 
   return {
     runtime,

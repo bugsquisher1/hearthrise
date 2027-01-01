@@ -10,7 +10,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 /* a fade slower than this is stepped every STEP_MS; a quicker one with no steps of its own (a control being sent) is left smooth */
-const SLOW_MS = 3000, STEP_MS = 100;
+const SLOW_MS = 3000, STEP_MS = 100, AFTER_MOUNT_MS = 60;
 const STEPS = /^steps\((\d+)(?:, (?:jump-)?end)?\)$/;
 
 /** How many steps a loop's round takes, or 0 to leave it: `t` its timing, `frames` its keyframes ({ offset, easing }). Pure. */
@@ -31,7 +31,8 @@ function calm(a) {
 export function calmLoops(doc) {
   if (typeof doc.getAnimations !== 'function') return () => {};
   const started = (e) => { for (const a of e.target.getAnimations({ subtree: true })) if (a.animationName === e.animationName) calm(a); };
-  doc.getAnimations().forEach(calm);
+  /* the ones already running, once the screen has had its first frame: asking for them styles the whole page, half built (6 ms of a hero switch) */
+  const win = doc.defaultView, first = win.setTimeout(() => doc.getAnimations().forEach(calm), AFTER_MOUNT_MS);
   doc.addEventListener('animationstart', started);
-  return () => doc.removeEventListener('animationstart', started);
+  return () => { win.clearTimeout(first); doc.removeEventListener('animationstart', started); };
 }

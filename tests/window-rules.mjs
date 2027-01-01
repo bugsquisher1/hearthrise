@@ -69,6 +69,11 @@ const ALLOW = Object.freeze({
   'details-closed tower': 'the plan for when the hunt ends opens itself when it is more than waiting in town: a yard\'s fee is gold, never folded away (DESIGN_STANDARDS 3)',
 });
 
+/* ...and where a row is for one line of its window, that line: any other hit of its rule there is still one. */
+const ONLY_LINE = Object.freeze({ 'said-twice hunts/loot': /^\d+ times: "At Depth \d+ and \d+"$/ });
+/** The ALLOW row that excuses this hit, or undefined. Pure. */
+const excuse = (rule, view, what) => [rule + ' ' + view, rule + ' ' + view.split('/')[0]].find((k) => ALLOW[k] && (!ONLY_LINE[k] || ONLY_LINE[k].test(what)));
+
 /** The pages of the items with three uses or more, each of which must be said: { id, link, uses }. The older windows say an item's uses on its creature's own page
  *  (`old`), in monster-facts' words; the Book on the item's, a line for each job, house and tempering that spends it. */
 const longUses = (old) => {
@@ -149,7 +154,7 @@ function gate(walks) {
   const used = new Set(), out = new Map();
   let views = 0, pressed = 0;
   const hit = (size, view, rule, what) => {
-    const key = [rule + ' ' + view, rule + ' ' + view.split('/')[0]].find((k) => ALLOW[k]);
+    const key = excuse(rule, view, what);
     if (key) { used.add(key); return; }
     const line = rule.padEnd(15) + view + '  ' + what;
     out.set(line, [...(out.get(line) || []), size]);
@@ -215,6 +220,8 @@ async function mutate(read) {
   const [crier, other] = [await full('is-npc'), await full('is-system')];
   say(other - crier >= 50, 'density leaves out a town crier\'s line and counts any other: ' + crier + ' and ' + other);
   say(tooDense(200, 120) && !tooDense(125, 120) && tooDense(5, undefined), 'density: 120 to 200 is red, 120 to 125 is not, a window with no baseline is red');
+  say(!!excuse('said-twice', 'hunts/loot', '2 times: "At Depth 1 and 25"') && !excuse('said-twice', 'hunts/loot', '2 times: "Rats took over my mill last week."') && !!excuse('said-twice', 'credits', '2 times: "By the same hand as above."'),
+    'the Loot tab may say its odds\' label twice and nothing else');
   console.log(bad ? `window-rules --mutate: ${bad} FAILED` : `window-rules --mutate: every planted defect caught, ${took()}`);
   return bad ? 1 : 0;
 }

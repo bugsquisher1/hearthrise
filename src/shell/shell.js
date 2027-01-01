@@ -40,7 +40,7 @@
 // Mounted by src/app/world-pane.js over one character's World.
 // ════════════════════════════════════════════════════════════════════════
 import { MOBILE_QUERY } from '../render/mobile-query.js'; import { uiIron, ironSeen } from '../render/ui-skin.js'; import { phoneLook } from '../render/phone-look.js'; import { mountPhone, NO_PHONE } from './widgets/iron-door.js'; import { styleOffered } from '../render/ui-style.js';
-import { SHELL_WINDOWS } from '../data/shell-windows.js'; import { markup } from '../render/paint.js'; import { calmLoops } from './calm-loops.js';
+import { SHELL_WINDOWS } from '../data/shell-windows.js'; import { markup } from '../render/paint.js';
 import { createWindowManager, DOCK_EDGE, DOCK_GAP } from './window-manager.js';
 import { mountClickShield } from './click-shield.js';
 import { again, windowCovered, tabShown, pressDetails, createPressHold, createQuickPress } from './top-press.js';
@@ -57,7 +57,7 @@ import { fitDocked, dockedHeight, dropOf, trimEnds, onWindow } from './window-fi
 import { headFor, bodyOf, showPage, paintHead, pressHead, oneGold, fitTitle } from './window-head.js';
 import { actCoach, heldCard, noteCoachSight, coachOnScreen, noteCoachWindows } from './launcher-coach.js';
 import { WINDOW_RENDERERS, WIDGET_RENDERERS } from './renderers.js';
-import { mountContextMenu, menuWindow } from './context-menu.js'; import { itemMenus } from './watch-doors.js';
+import { mountContextMenu, menuWindow } from './context-menu.js'; import { itemMenus, mountCalmLoops } from './watch-doors.js';
 import { menuProvidersOf } from './menu-providers.js';
 import { followDeaths, deathPopupOf, deathSubject } from './death-popup.js';
 import { takeFresh, takeStarted, summaryDone, summaryClosedBy, summarySeen } from '../hunt-view/summary-recorder.js';
@@ -219,7 +219,8 @@ export function mountShell(root, o) {
   }
 
   /* ── Widgets: shown, faded and placed from the layout ── */
-  function paintWidgets() { const late = ctx.late = [];   // what a widget measures or draws from the laid-out page waits till all are written: one layout, not one each (a hero switch, 25 ms)
+  function paintWidgets(unplaced) { try { writeWidgets(unplaced); } finally { ctx.late = null; } }   // a widget that throws leaves no one waiting on it
+  function writeWidgets(unplaced) { const late = ctx.late = [];   // what a widget measures or draws from the laid-out page waits till all are written: one layout, not one each (a hero switch, 25 ms)
     /* The window opacity follows the character's residue on every repaint (a Settings drag included). */
     applyPlayPrefs(ctx);
     doc.documentElement.toggleAttribute('data-first-fight', inCellar(ctx.character)); if (firstScreen(ctx, fightOn(opts))) host.queueMicrotask(() => wm.openAtStart((row) => startShut(ctx, row)));   // First Steps is done: Chat
@@ -249,7 +250,7 @@ export function mountShell(root, o) {
       paintMove(el, L, hud.isMoved(row.id));
       if (sized && !sized.watched.has(el)) { sized.watched.add(el); sized.ro.observe(el, { box: 'border-box' }); for (const p of el.querySelectorAll(BAR_PANELS)) sized.ro.observe(p); }
     }
-    ctx.late = null; for (const read of late) read(); placeWidgets();
+    ctx.late = null; for (const read of late) read(); if (!unplaced) placeWidgets();
   }
 
   /* A widget sits where its anchor puts it AT ITS SIZE NOW: a bottom-docked stack (the phone alerts)
@@ -437,18 +438,18 @@ export function mountShell(root, o) {
     paintWindows();
     /* an open window asked to show another tab (R on an open Shop: window-manager.js openTab) shows it at once */
     for (const id of wm.openIds()) if (wm.wantsTab(id) || wm.wantsFind(id) || wm.wantsCaret(id)) refresh(id);   // ...and Enter on an open Chat takes the caret now, not a tick later
-    paintWidgets(); coach(); focus.took();
+    paintWidgets(true); coach(false, true); focus.took();   // placed once, after the coach's ring has landed: not before it and again beside it
   }
   /* The coach (launcher-coach.js heldCard) inside the window it points into, and its gold ring (coach-ring.js), after every
      paint and on the display tick; a card that gives way on the tick (a held card read) redraws the icon row too. */
-  function coach(tick) {
+  function coach(tick, unplaced) {
     const cs = ctx.character;
     const card = cs ? heldCard(ctx) : null;
     placeInWindows(ctx, card, layer);
     const id = cs ? (card ? card.id : '') + '|' + readyKey(ctx) : null;   // ...and so does a mark come or gone (ready-marks.js): another hero's record and the social stores paint nothing here
     if (tick && id !== coachShown) paintWidgets(); coachShown = id;
     const ring = ringAndStand(ctx, card, ringRoots, layer, !!card && card.near === true && uiIron(doc) && !phoneMq.matches);
-    if (card && ring !== doorRing) placeWidgets();   // the card stands beside its ring (hud-room.js tipBeside)
+    if (unplaced || (card && ring !== doorRing)) placeWidgets();   // the card stands beside its ring (hud-room.js tipBeside)
     doorRing = ring; if (noteIdle(ctx, card, ring)) paintWidgets();   // nothing lit and nobody out: Hunts glows (idle-ring.js)
     /* a card the player only has to read is marked read once it has been on screen, open or folded, its reading time */
     if (tick) noteCoachSight(ctx, card, coachOnScreen([shell, screen], card));
@@ -456,8 +457,7 @@ export function mountShell(root, o) {
   /* The ring's boxes: the World shell, the screen layer, then the whole screen around them (the character strip's
      Characters button and hero tabs, src/app/character-strip.js). */
   const ringRoots = [shell, screen, opts.screen || doc.body];
-  const offLoops = calmLoops(doc), offWm = wm.subscribe(onWm), offAsks = followAsks(wm, () => uiIron(doc));
-  wm.openAtStart((row) => !aside.asked(row) && (startShut(ctx, row) || aside.waits(row))); noteCoachWindows(ctx);   // Chat stands open at its home unless the player shut it (Tyler 2026-10-22, ./start-open.js); the coach's first window change is the player's
+  const loops = mountCalmLoops(doc), offWm = wm.subscribe(onWm), offAsks = followAsks(wm, () => uiIron(doc));
   /* A reset or a size-class reload moves every line of the HUD layout window too. */
   const offHud = hud.subscribe((id) => { paintWidgets(); if (id === null) for (const w of wm.openIds()) refresh(w); });
 
@@ -566,7 +566,8 @@ export function mountShell(root, o) {
   followSummary();
   /* A widget's title drags it (desktop) and its dash folds it (src/shell/widget-move.js). */
   const offMoves = mountWidgetMoves({ boxes: [worldHud, screenHud], hud, host, isPhone: () => phoneMq.matches, place: placeWidgets, refresh });
-  paintWidgets(); phoneHud = mountPhone(ctx, worldHud); if (phoneLook(doc)) placeWidgets();
+  if (!wm.openAtStart((row) => !aside.asked(row) && (startShut(ctx, row) || aside.waits(row))).length) paintWidgets(); noteCoachWindows(ctx);   // Chat stands open at its home unless the player shut it (Tyler 2026-10-22, ./start-open.js); the coach's first window change is the player's. A window that opens paints the widgets: never twice in the mount
+  phoneHud = mountPhone(ctx, worldHud); if (phoneLook(doc)) placeWidgets();
   coach();
   /* A death opens its popup (death-popup.js), on mount too: a death while away shows on return. The play cap's refusal opens its own,
      and the server's first offer of a side opens the join prompt (windows/faction-join.js). */
@@ -585,16 +586,15 @@ export function mountShell(root, o) {
     menu: ctx.menu,
     destroy() {
       /* a hero switch closes no summary, only Close does (summaryClosedBy, onWm): the hunt bar stays the way back (QA pass 9) */
-      offDeaths(); offPlayCap(); offFaction(); offAway(); offGift(); offLoops(); offWm(); offAsks(); offHud(); offMoves(); phoneHud.destroy(); host.clearTimeout(endOwed); moment.destroy();
+      offDeaths(); offPlayCap(); offFaction(); offAway(); offGift(); loops.destroy(); offWm(); offAsks(); offHud(); offMoves(); phoneHud.destroy(); host.clearTimeout(endOwed); moment.destroy();
       if (sized) sized.ro.disconnect();
       ctx.menu.destroy();
       host.clearInterval(ticker);
       doc.removeEventListener('keydown', onKey); offShield(); pressHold.destroy();
       phoneMq.removeEventListener('change', onSizeClass);
       host.removeEventListener('resize', onResize);
-      clearPlayPrefs(ctx.doc);
-      shell.remove();
-      screen.remove();
+      shell.remove(); screen.remove();
+      clearPlayPrefs(ctx.doc);   // after the page is gone: before it, the browser restyled the whole old page to throw it away (12 ms a hero switch)
     },
   };
 }

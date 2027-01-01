@@ -98,7 +98,7 @@
 :root[data-ph-more][data-ph-page="configure-action"] #app #panel-world .cfa-mid > .cfa-side { padding-bottom: calc(96px + var(--ph-safe)); }
 /* a lesson that says when to use it: Use When stands first in the sheet, not under the fold (an outside checker, 2027-01-01) */
 :root[data-ph-more][data-ph-page="configure-action"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .cfa-mid > .cfa-side { display: flex; flex-direction: column; }
-:root[data-ph-more][data-ph-page="configure-action"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .cfa-side > * { flex: none; }
+:root[data-ph-more][data-ph-page="configure-action"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .cfa-side > :is(.cfa-top, .cfa-facts, .cfa-runes, .cfa-carry, .cfa-when, .cfa-prio) { flex: none; }
 :root[data-ph-more][data-ph-page="configure-action"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .cfa-side > .cfa-when { order: -1; margin: 0 0 10px; }
 :root[data-ph-more][data-ph-page="configure-action"] #app #panel-world .cfa-foot { position: absolute; z-index: 10; inset: auto 0 calc(-1 * var(--ph-foot)); padding: 8px 14px calc(14px + var(--ph-safe)); background: var(--k-body); border-top: 1px solid var(--k-groove); }
 
@@ -246,7 +246,7 @@
   :root[data-ph-page="configure-action"] #app #panel-world .hs-win:has(.cfa-list [data-coach-ring]) .cfa-strip { display: none; }
   :root[data-ph-page="configure-action"] #app #panel-world .cfa-foot.cfa-foot { height: auto; flex-wrap: nowrap; align-items: center; }   /* its three presses in one row beside what it says: on a second row Save left the page */
   :root[data-ph-page="configure-action"] #app #panel-world .cfa-foot.cfa-foot > .cfa-say { flex: 1 1 0; }
-  :root[data-ph-page="talents"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .itl-pop:has(> .itl-three) > :not(.itl-three, .itl-act) { display: none; }
+  :root[data-ph-page="talents"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .itl-pop:has(> .itl-three) > :is(.itl-pop-t, .ik-sec, .ik-row, .itl-fx, .itl-none, .itl-gap, .itl-name) { display: none; }
   :root[data-ph-page="talents"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .itl .itl-pop > .itl-three { max-height: calc(100dvh - var(--ph-foot) - 128px); overflow: hidden auto; }   /* its gold frame stands whole, the trees move inside it */
   /* Hunts under a lesson, a hero at a job: why the hunt can't start and its Stop Job take the place of Start Hunt, off until then (they lay under it) */
   :root[data-ph-page="hunts"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .hw-hd-foot:has(.hw-enter-holds:not([hidden])) > .hw-hunt-enter:disabled { display: none; }
@@ -255,7 +255,6 @@
   :root[data-ph-page="skills-trade"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .wk-foot, :root[data-ph-page="skills-trade"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .wk:has(.wk-left [data-coach-ring]) > .wk-rack { display: none; }
   /* the three trees: their two presses beside them, so a lesson over them leaves each tree's name and numbers in sight */
   :root[data-ph-page="talents"] #app #panel-world .itl-over-foot > .itl-pop:has(> .itl-three) { display: grid; grid-template-columns: minmax(0, 1fr) 170px; align-content: start; column-gap: 12px; padding-top: 2px; }
-  :root[data-ph-page="talents"] #app #panel-world .itl-pop:has(> .itl-three) > * { grid-column: 1; }
   :root[data-ph-page="talents"] #app #panel-world .itl-pop:has(> .itl-three) > .itl-act { grid-area: 1 / 2 / span 9; position: sticky; top: 0; align-self: start; display: grid; gap: 6px; margin: 0; padding: 4px 0; }
 }
 
@@ -283,7 +282,6 @@
 :root[data-ph-page="market"] #app #panel-world .mk-foot { display: none; }
 :root[data-ph-page="shop"] #app #panel-world .sp-niche-b { min-height: 72px; }
 :root[data-ph-page="shop"] #app #panel-world .sp[data-tab="services"] > .sp-left { flex: 1 0 100%; max-width: none; }
-:root[data-ph-page="hunt-party"]:not(:lang(en)) #app #panel-world .so-seat-n { gap: 3px; font: 700 var(--t-micro)/1.2 var(--f-ui); }
 :root[data-ph-page="honor"] #app #panel-world .so-honor > .so-foot { margin-bottom: 16px; }
 }
 /* a small phone (iPhone SE): a page's picture gives its height to what stands under it */
@@ -302,7 +300,7 @@
   :root[data-ph-page] #app #panel-world .rdy :is(.rdy-foot, .hw-hd-foot) { display: contents; }
   :root[data-ph-page] #app #panel-world .rdy .rdy-ground { order: -3; margin-bottom: 8px; }
   :root[data-ph-page] #app #panel-world .rdy .hw-stance.hf-risk { order: -2; flex: none; margin-bottom: 12px; }
-  :root[data-ph-page] #app #panel-world .rdy .hw-hunt-enter { position: sticky; bottom: 8px; z-index: 2; flex: none; width: 100%; min-height: 46px; margin: auto 0 8px; box-shadow: 0 0 0 8px var(--k-body); }
+  :root[data-ph-page] #app #panel-world .rdy .hw-hunt-enter { position: sticky; bottom: 0; z-index: 2; flex: none; width: 100%; min-height: 46px; margin: auto 0 0; }
 }
 
 /* THE ARENA: every tab on the page, the party over one hero's weapon and target, and Fight a foot under them all (it lay over the weapons) */

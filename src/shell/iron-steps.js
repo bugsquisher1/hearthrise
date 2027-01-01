@@ -12,6 +12,7 @@
 import '../data/text/late/early.js';
 import '../data/text/late/roads.js';
 import '../data/text/late/ironhud.js';
+import '../data/text/late/phone.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { t } from '../render/player-text.js';
 import { groundsSeenOf } from '../session/hunt-sections.js';
@@ -36,7 +37,7 @@ const CLOSE = Object.freeze({ talents: 'early.gs_close_talents', tally: 'early.g
 const RULES = Object.freeze({ sewer_distance: 'move', sewer_aggro: 'move', sewer_target: 'target', fight_settings: 'stance' });
 const SETTING = Object.freeze({ move: 'widgets.distance', target: 'widgets.target', stance: 'prep.stance' });
 /* Tips that send the player to another hero (`who`): in a hunt the new UI's heroes stand in the Party list, where today's stand in tabs up top. */
-const HEROES = Object.freeze({ sewer_challenge: 'early.gs_tank', sewer_bars: 'early.gs_bars' });
+const HEROES = Object.freeze({ sewer_challenge: ['early.gs_tank', 'phone.tank'], sewer_bars: ['early.gs_bars', 'phone.bars'] });   // on a computer, on a phone
 /* THE FIRST PRIZE IS PUT ON BEFORE THE REPORT IS SHUT (Tyler 2026-12-25; the Gnawler always drops helmets): the find's own Equip, then Equip All, while one waits */
 const PRIZE = Object.freeze({ up: inWin(REPORT, '.rp-shelf [data-up]'), one: inWin(REPORT, '[data-hs-act="rare-don"]:not([hidden]):not([disabled])'), all: inWin(REPORT, '[data-hs-act="rare-don-all"]:not([hidden]):not([disabled])'),
   busy: inWin(REPORT, ':is([data-hs-act="rare-don"], [data-hs-act="rare-don-all"]:not(.is-worn)):not([hidden])[disabled]') });
@@ -83,7 +84,7 @@ export function stepCard(ctx, card) {
     return { ...card, text: card.text + ' ' + t('early.gs_rules', { setting: t(SETTING[id]) }), rings: [pop + '.is-open .hi-pop-list', '.hi-bar.has-controls ' + pop + ' .hi-pop-go', '.hi-key[data-x="hb.controls"]'] };
   }
   if (HEROES[card.id] && card.who) {
-    return { ...card, said: true, text: t(phoneLook(ctx.doc) ? 'phone.' + HEROES[card.id].slice(9) : HEROES[card.id], { name: card.who }), rings: ['.hp-m:has(.hp-name[title="' + card.who + '"])', '[data-hs-widget="party"] [data-hs-wfold][aria-expanded="false"]'] };
+    return { ...card, said: true, text: t(HEROES[card.id][phoneLook(ctx.doc) ? 1 : 0], { name: card.who }), rings: ['.hp-m:has(.hp-name[title="' + card.who + '"])', '[data-hs-widget="party"] [data-hs-wfold][aria-expanded="false"]'] };
   }
   /* under the title, never beside its button: there it hid the third hero's weapons (Tyler 2026-12-25) */
   if (card.id === 'recruit_town' && topOf(ctx.wm) === 'recruit') return { ...card, said: true, whole: true, holdOpen: true, near: false, door: true, win: 'recruit', part: 'pick', title: t('coach.recruit_pick_t'), text: t('coach.recruit_pick'), textIn: null,

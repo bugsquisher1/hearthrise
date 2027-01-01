@@ -492,7 +492,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
       if (id === 'hunt-party') for (const n of await page.evaluate(() => [...document.querySelectorAll('.so-seat-n > span:first-child')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent))) fails.push('PF-16 ' + lang + ' a hero\'s name is cut: ' + n);
       for (const l of await page.evaluate(LOST, qs.map((q) => win + q))) fails.push('PF-16 ' + l);
       const room = id === 'market' ? await page.evaluate(() => Math.round(document.querySelector('.mk-leaves').getBoundingClientRect().height)) : 200;
-      if (room < 100) fails.push('PF-16 the Market has ' + room + ' px for its goods');
+      if (room < 140) fails.push('PF-16 the Market has ' + room + ' px for its goods');
       await page.locator('.ph-hearth').tap(); await page.waitForTimeout(250);
     }
     await ctx.close();
@@ -795,7 +795,7 @@ const MUTANTS = [
   ['PF-9 Start Hunt is pushed under the heroes', LISTS, '.rdy :is(.rdy-foot, .hw-hd-foot) { display: contents; }', '.rdy :is(.rdy-foot, .hw-hd-foot) { }'],
   ['PF-2 sideways the box lies over half the fight', 'src/styles/phone-side.css', '.ph-strip { left: auto; width: var(--ph-box); padding: 0 6px 6px; }', '.ph-strip { left: auto; width: 420px; padding: 0 6px 6px; }'],
   ['PF-2 sideways the enemy\'s Health lies over the fight', 'src/styles/phone-side.css', 'width: calc(var(--ph-box) - 12px); margin: 0; }', 'width: 420px; margin: 0; }'],
-  ['PF-4 sideways Start Hunt is pushed under the heroes', CSS, 'margin: 0; max-height: 100%; overflow: hidden auto;', 'margin: 0;'],
+  ['PF-4 sideways Start Hunt is pushed under the heroes', 'src/styles/phone-side.css', '> .hw-hd-foot { grid-area: 3 / 2; }', '> .hw-hd-foot { grid-area: 3 / 2; transform: translateY(300px); }'],
   ['PF-9 Hunt Preparation has no margins', LISTS, '.rdy.is-iron { box-sizing: border-box; padding: 8px 14px; }', '.rdy.is-iron { }'],
   ['PF-9 Hunt Preparation puts four heroes on a line', CSS, '.rdy-four { grid-template-columns: repeat(2, minmax(0, 1fr));', '.rdy-four { grid-template-columns: repeat(4, minmax(0, 1fr));'],
   ['PF-9 Choose a Side keeps its three columns', CSS, '.ti-sides { flex: 0 1 auto; display: flex;', '.ti-sides { flex: 0 1 auto; display: grid;'],
@@ -836,9 +836,8 @@ const MUTANTS = [
   ['PF-15 Save and Discard under the details only put them away', HUD, "'.mk-pop, .cfa-foot, ", "'.mk-pop, "],
   ['PF-15 the Shop keeps its ware picked', MORE, 'if (back) back.click();', ''],
   ['PF-15 the lesson rings an X that is not drawn', 'src/shell/iron-steps.js', 'rings: phoneLook(ctx.doc) ? PHONE_HOME : [', 'rings: ['],
-  ['PF-16 the Party\'s tabs push its field off the page', LISTS, '.so-top > .so-tabs { flex: 1 1 auto;', '.so-top > .so-tabs { flex: 1 0 100%;'],
-  ['PF-16 a long word for Level cuts the names', LISTS, '.so-seat-n { gap: 3px; font: 700 var(--t-micro)/1.2 var(--f-ui); }', '.so-seat-n { font-size: var(--t-body); }'],
-  ['PF-17 the bottom\'s words run together', 'src/styles/phone-hud.css', 'letter-spacing: clamp(-1.2px, calc((100vw - 433px) * .0165), 0px);', 'letter-spacing: .02em;'],
+  ['PF-16 the Party\'s tabs push its field off the page', 'src/styles/phone-side.css', '.so-top { flex-wrap: wrap; height: auto; }', '.so-top { flex-wrap: nowrap; padding-left: 420px; }'],
+  ['PF-17 the bottom\'s words run together', 'src/styles/phone-hud.css', 'letter-spacing: clamp(-1.35px, calc((100vw - 433px) * .0185), 0px);', 'letter-spacing: .02em;'],
   ['PF-17 Storage\'s press runs off the page', LISTS, '.stg-foot > button { flex: 1 1 150px; min-width: 0; min-height: 44px; height: auto; white-space: normal;', '.stg-foot > button { min-height: 44px; white-space: nowrap;'],
   ['PF-17 Storage\'s tools run off the page', LISTS, '.stg-find > button { flex: 0 1 auto;', '.stg-find > button { flex: none;'],
   ['PF-17 Work keeps its jobs under the hunt\'s page', LISTS, '.wk.is-after > :is(.wk-rack, .wk-main) { display: none; }', '.wk.is-after > :is(.wk-rack, .wk-main) { }'],

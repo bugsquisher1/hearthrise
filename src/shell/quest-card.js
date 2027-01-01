@@ -12,6 +12,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/details.js';
 import '../data/text/late/quests.js';
+import '../data/text/late/phone.js';
 import { FIRST_STEPS, QUEST_BY_ID } from '../data/quests.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { levelOf } from '../session/character-sections.js';
@@ -164,7 +165,7 @@ const ledCard = (q, leader) => ({ ...base(q), part: 'led', text: t('hunts.off_fo
 
 const tabOfHero = (cs) => ['.ph-face[data-slot="' + cs.slot + '"]', '.char-tab[data-slot="' + cs.slot + '"] .char-tab-main', '.char-tab[data-slot="' + cs.slot + '"]'];
 /* on a phone the heroes stand at the bottom: the words say so, and the ring is on the face (an outside checker, 2027-01-01: "at the top of the screen", nothing ringed) */
-const toHero = (ctx, cs, key) => ({ text: t(phoneLook(ctx.doc) ? 'phone.' + key : 'quests.one_' + key, { name: nameOf(cs) || '' }), rings: tabOfHero(cs) });
+const toHero = (ctx, cs, key, onPhone) => ({ text: t(phoneLook(ctx.doc) ? onPhone : 'quests.one_' + key, { name: nameOf(cs) || '' }), rings: tabOfHero(cs) });
 
 /* an older phone cooks and shops from lists of its own: those two cards name its presses (played on one, 2026-12-30) */
 export const olderText = (q, text) => (['meal', 'gear'].includes(q.id) ? say(q, '_list') : text);
@@ -192,10 +193,10 @@ function openCard(ctx, q, top, stand) {
   if (row && led && !uiIron(ctx.doc) && !(here && (q.id === 'talents' || q.id === 'tower' || q.id === 'meal'))) return { ...led, ...base(q, here), text: here ? olderText(q, base(q, here).text) : base(q).text, id: row.id, part: here ? 'in' : top === coachWindow(led) ? 'way' : undefined };
   /* the hero on screen has two already (a healer starts with three): the way starts at one who has not */
   const short = q.id === 'bar' && !here && (barAbilities(ctx.character) || []).length > 1 ? ctx.peers().find((p) => (barAbilities(p) || []).length < 2) : null;
-  if (short) return { ...base(q), part: 'hero', ...toHero(ctx, short, 'bar_hero') };
+  if (short) return { ...base(q), part: 'hero', ...toHero(ctx, short, 'bar_hero', 'phone.bar_hero') };
   /* the hero on screen has no Talent Point and another has: Auto-Allocate would do nothing (reviewed 2026-12-29: a notice had switched the hero, and the ring stood on a dead button) */
   const rich = q.id === 'talents' && !spare(ctx.character) ? ctx.peers().find((p) => p.slot !== ctx.character.slot && spare(p) > 0) : null;
-  if (rich) return { ...base(q, here), part: 'hero', win: here ? top : undefined, near: here, ...toHero(ctx, rich, 'talents_hero') };
+  if (rich) return { ...base(q, here), part: 'hero', win: here ? top : undefined, near: here, ...toHero(ctx, rich, 'talents_hero', 'phone.talents_hero') };
   let way = here && !def.first && !INSIDE[q.id] && !row && q.id !== 'eat' ? [] : here ? INSIDE[q.id === 'eat' ? 'again' : q.id] || (led && led.rings) || undefined : wayTo(ctx, def.win, q.id);
   const words = base(q, here);
   if (here && !uiIron(ctx.doc)) words.text = olderText(q, words.text);

@@ -71,7 +71,7 @@
 :root[data-phone] .ph-pic > i[data-nav="work"] { background-image: url('../../assets/ui/iron/hud/nav-work.png'); }
 :root[data-phone] .ph-nav > span { position: relative; z-index: 1; max-width: 100%; white-space: nowrap; font: 700 var(--t-micro)/1.1 var(--f-label); letter-spacing: 0; color: var(--k-label); text-shadow: 0 1px 0 var(--k-void), 0 0 3px var(--k-void); }
 :root[data-phone]:lang(en) .ph-nav > span { letter-spacing: clamp(-.6px, calc((100vw - 393px) * .018), 0px); }   /* Character touched Inventory at 360 wide */
-:root[data-phone]:not(:lang(en)) .ph-nav > span { letter-spacing: clamp(-1.2px, calc((100vw - 433px) * .0165), 0px); }   /* Personagem ran into Inventário */
+:root[data-phone]:not(:lang(en)) .ph-nav > span { letter-spacing: clamp(-1.35px, calc((100vw - 433px) * .0185), 0px); }   /* Personagem ran into Inventário */
 :root[data-phone]:not(:lang(en)) .ph-place > b { font-size: var(--t-small); letter-spacing: 0; }   /* Os Túmulos da Companhia */
 :root[data-phone]:not(:lang(en)) .hi-target-name { letter-spacing: 0; }
 :root[data-phone] #panel-world .hi-pop > .hi-pop-go > small { display: block; margin: 0; letter-spacing: 0; }   /* the sheet has room for what each Combat Rule sets over what it is set to */

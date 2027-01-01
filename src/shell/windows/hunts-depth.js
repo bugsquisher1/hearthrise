@@ -17,7 +17,6 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { gold, whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { phoneLook } from '../../render/phone-look.js';
-import { asks } from '../../render/ui-skin.js';
 import { IK } from '../../render/iron-kit.js';
 import { LANG } from '../../data/lang.js';
 import { SAFE_DEPTH } from '../../data/danger.js';
@@ -192,7 +191,7 @@ export function actDepth(root, ctx, sc, action, el, repage) {
 
 /* A phone held upright has no room for a fixed foot that deep: the limit leads the Overview there, over what it changes, and the foot keeps its presses. Sideways it is the foot's again. */
 function limitPlace(det) {
-  const doc = det.ownerDocument, box = det.querySelector('.hf-risk'), top = phoneLook(doc) && asks(doc.defaultView, '(orientation: portrait)');
+  const doc = det.ownerDocument, box = det.querySelector('.hf-risk'), win = doc.defaultView, top = phoneLook(doc) && win.innerHeight > win.innerWidth;
   const home = det.querySelector(top ? '.hw-hd-pane[data-pane="overview"]' : '.hw-hd-foot');
   if (box && home && box.parentNode !== home) home.prepend(box);
 }

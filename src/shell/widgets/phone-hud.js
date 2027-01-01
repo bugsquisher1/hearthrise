@@ -137,6 +137,8 @@ function menuHtml(ctx) {
       + (e.group.account || []).map((p) => cell('data-app="' + esc(p.app) + '"', glyphSvg(ctx.glyphs, p.glyph), t(p.iron), '')).join('')).join('') + '</div>';
 }
 
+const SPOT_MS = 3000;   // how long a press keeps its spot clear of Skip Tutorial
+
 /** Mount the phone's HUD over the shell's windows. { patch(), foot(), destroy(), sheet(id) } */
 export function mountPhoneHud(ctx, worldHud) {
   const doc = ctx.doc, page = doc.documentElement;
@@ -255,7 +257,7 @@ export function mountPhoneHud(ctx, worldHud) {
     for (const b of root.querySelectorAll('.ph-nav')) { const id = b.getAttribute('data-win'); attr(b, 'aria-pressed', String(b === menuPress ? up() === 'menu' : open === id)); }
     const picks = upgradesFor(cs), marks = marksFor(ctx).filter((m) => m.win !== 'chat');
     mark('inventory', picks ? picks.picks.length : 0); mark('chat', unreadOf(ctx.account && ctx.account.social)); mark('menu', marks.reduce((n, m) => n + m.n, 0));
-    strip.patch();
+    strip.patch(); attr(page, 'data-ph-hunt', strip.el.querySelector('.ph-figs').hidden ? null : '');
     leadTo(doc);
     head(v);
     if (up() === 'menu') markup(menu.lastElementChild, menuHtml(ctx));
@@ -269,9 +271,12 @@ export function mountPhoneHud(ctx, worldHud) {
   /* A press outside the sheet that is up puts it away; a press that opens a window leaves nothing up behind it. */
   /* heard on the way down: a press on another hero's face mounts this HUD afresh before the page itself would hear it */
   let calm = 0;   // a double tap on Shop, or on a report's Return to Town, never lands on what came under the finger (Skip Tutorial ended the tutorial at once, played 2026-12-31)
+  let spot = { x: 0, y: 0, at: -Infinity };   // the last press: Skip Tutorial drawn under it takes nothing for a moment, however late the page drew it (a slow machine, 2027-01-01)
   function onPress(e) {
     const at = e.target.closest ? e.target : null;
     if (!at) return;
+    if (e.isTrusted && at.closest('[data-hs-act="quest-skip"]') && e.timeStamp - spot.at < SPOT_MS && Math.hypot(e.clientX - spot.x, e.clientY - spot.y) < 24) { e.stopPropagation(); e.preventDefault(); return; }
+    if (e.isTrusted) spot = { x: e.clientX, y: e.clientY, at: e.timeStamp };
     if (e.isTrusted && e.timeStamp < calm) { e.stopPropagation(); e.preventDefault(); return; }
     if (at.closest('.ph-menu .ph-cell, .ph-strip [data-ph="open"], .hsum-actions > button')) calm = e.timeStamp + 400;
     const side = more.up();
@@ -323,6 +328,6 @@ export function mountPhoneHud(ctx, worldHud) {
       const side = root.offsetWidth > root.offsetHeight, fights = strip.el.getAttribute('data-doing') === 'hunt';   // held sideways the heroes stand in a column at the left, a hunt's box in one at the right (phone-side.css)
       return [root.querySelector('.ph-base'), strip.el, q].filter(Boolean).map((el) => ({ r: el.getBoundingClientRect(), anchor: !side || el === q || (el === strip.el && !fights) ? 'bc' : el === strip.el ? 'mr' : 'ml' })).filter((f) => f.r.height > 0);
     },
-    destroy() { doc.removeEventListener('click', onPress, true); doc.removeEventListener('touchstart', down, true); doc.removeEventListener('touchend', lift, true); clearTimeout(settling); more.destroy(); cls(page, 'is-sheet-new', false); attr(page, 'data-ph-page', null); style(page, '--ph-strip', ''); root.remove(); },
+    destroy() { doc.removeEventListener('click', onPress, true); doc.removeEventListener('touchstart', down, true); doc.removeEventListener('touchend', lift, true); clearTimeout(settling); more.destroy(); cls(page, 'is-sheet-new', false); attr(page, 'data-ph-page', null); attr(page, 'data-ph-hunt', null); style(page, '--ph-strip', ''); root.remove(); },
   };
 }

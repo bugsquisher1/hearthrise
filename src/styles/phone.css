@@ -391,7 +391,6 @@
   :root[data-phone] #panel-world .is-iron .hw-hunt-detail > .hw-hd-more { grid-row: 3; align-self: end; }
   :root[data-phone] #panel-world .is-iron .hw-hunt-detail > .hw-hd-foot { grid-area: 1 / 2 / 4 / 3; align-self: end; margin: 0; max-height: 100%; overflow: hidden auto; scrollbar-width: none; }
   :root[data-phone] #panel-world .is-iron .hw-hunt-detail > .hw-hd-foot > :is(.hh-tool, .hw-primary) { position: sticky; bottom: 0; z-index: 1; }   /* the press stays while what stands over it scrolls */
-  :root[data-phone] #panel-world .is-iron .hw-hunt-detail > .hw-hd-foot > .hh-tool:not([data-coach-ring]) { box-shadow: -8px 0 0 var(--k-void); }   /* nor does it show between the two */
   :root[data-phone] #panel-world .is-iron .hf-risk-head { padding-right: 18px; }
   :root[data-phone] #panel-world .hsum > .hsum-card.is-on { display: grid; grid-template: minmax(0, 1fr) auto / 236px minmax(0, 1fr); gap: 6px 14px; }
   :root[data-phone] #panel-world .hsum-card > .rp-head { grid-area: 1 / 1; align-content: start; min-height: 0; margin: 0; border: 0; overflow: hidden auto; scrollbar-width: none; }

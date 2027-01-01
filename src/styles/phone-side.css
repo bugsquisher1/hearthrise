@@ -6,7 +6,7 @@
    ══════════════════════════════════════════════════════════════════════════ */
 @media (orientation: landscape) {
   :root[data-phone] body { --ph-foot: var(--ph-safe); --ph-side: calc(134px + env(safe-area-inset-left, 0px)); --ph-box: min(330px, 46vw); --ph-top: calc(40px + env(safe-area-inset-top, 0px)); }
-  :root[data-phone]:has(.ph-figs:not([hidden])) body { --ph-box: 190px; }
+  :root[data-phone][data-ph-hunt] body { --ph-box: 190px; }
 
   /* ── the column: two heroes beside two presses, the Hearth, and two more of each ── */
   :root[data-phone] .ph-base { inset: 0 auto 0 0; width: var(--ph-side); height: auto; grid-template: minmax(0, 1fr) 96px minmax(0, 1fr) / 58px minmax(0, 1fr); align-content: stretch; padding: 2px 2px var(--ph-safe) env(safe-area-inset-left, 0px); border-top: 0; border-right: 2px solid var(--k-bronze-dd); box-shadow: inset -2px 0 0 var(--k-void), 2px 0 0 var(--k-void); }
@@ -123,8 +123,9 @@
   :root[data-phone]:not([data-ph-page]):root[data-ui="iron"] body:has(.ph .ph-base):has(:is(.is-hunt-topbar, .hs-launchers) > .hs-pointer.is-min:not([hidden])) > .conn-line.conn-line.conn-line { bottom: calc(var(--ph-foot) + 62px); }
   /* what stops the hunt, over its press: beside it, the words were cut in Polish */
   :root[data-ph-page="hunts"] #app #panel-world .hw-enter-holds:not([hidden]) > div:not([hidden]) { display: grid; gap: 4px; }
-  /* the boss card's press closes it off with a strip of its own: the last rows showed beside it */
-  :root[data-phone][data-ui] .bc.bc .bc-next.bc-next:not([hidden]) { box-shadow: -190px 0 0 var(--k-void), -380px 0 0 var(--k-void), -570px 0 0 var(--k-void); }
+  /* the boss card's press stands on a strip of its own: the last rows showed beside it */
+  :root[data-phone][data-ui] .bc.bc > .bc-body:has(> .bc-next:not([hidden]))::after { content: ''; position: sticky; bottom: -10px; z-index: 0; height: 62px; margin: -68px -14px -10px; background: var(--k-body); pointer-events: none; }
+  :root[data-phone][data-ui] .bc.bc > .bc-body > .bc-off { position: relative; z-index: 1; }
   /* the end and its Depth each have a line: the dot between them was left at a line's start */
   :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rp-place > :is(.hsum-reason, .rp-depth) { flex: 1 0 100%; margin: 0; }
   :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rp-place .rp-dot { display: none; }

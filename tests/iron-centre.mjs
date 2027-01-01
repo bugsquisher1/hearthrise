@@ -364,10 +364,12 @@ const LIFTS = async (id) => {
   /* a step lasts until the page has drawn: a pass comes with a frame, and on a slow machine eight steps of 40 ms went by with none, so a fit under the wheel was never seen (53047251943) */
   await jig(4);
   const idle = await jig(8), row = document.createElement('p'); row.style.height = '400px';
+  /* (the hunt goes on: a count that changes draws the facts anew and took the row with them, so the page was as it was before and rightly not fitted: 53108725945) */
+  const keep = new MutationObserver(() => { if (!row.isConnected) page.append(row); }); keep.observe(page, { childList: true });
   turn(); page.append(row);
   /* the wheel turns at every step: one turn and eight steps took a slow machine past the wheel's rest (WHEEL_MS), and the fit after it read as one under it (52624335437) */
   const turning = await jig(8, true); n = 0; for (let i = 0; i < 40 && !n; i++) await wait(100);
-  const rested = n; row.remove(); by.style.minHeight = ''; eye.disconnect();
+  const rested = n; keep.disconnect(); row.remove(); by.style.minHeight = ''; eye.disconnect();
   return { held, idle, turning, rested };
 };
 async function wheelTurns({ fails, page, size, still }) {

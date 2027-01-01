@@ -146,6 +146,9 @@ const PROBES = [
     '  _take(body, why) { return window.__perf.time(\'envelope\', () => this.__take(body, why)); }\n  __take(body, why) {\n'],
   ['src/shell/widgets/analyzer.js', 'renderAnalyzer.patch = function patchAnalyzer(el, ctx) {\n',
     'renderAnalyzer.patch = function patchAnalyzer(el, ctx) {\n  window.__perf.count(\'analyzer\');\n'],
+  /* the length it is about to write, before "7m" rounds it: a clock half a minute late reads right in words until the minute turns */
+  ['src/shell/widgets/analyzer.js', '  text(panel.querySelector(\'[data-clock="session"]\'), ',
+    '  window.__perf.sessionMs = sessionMs;\n  text(panel.querySelector(\'[data-clock="session"]\'), '],
   /* every sheet handed out over the whole run (boot and the town after the death), by kind */
   ['src/render/images.js', '  HELD.set(url, ready);\n',
     '  HELD.set(url, ready);\n  ready.then((s) => { window.__perf.sheets[s instanceof ImageBitmap ? \'bitmap\' : \'img\']++; }, () => {});\n'],
@@ -313,7 +316,7 @@ const INIT = `(() => {
   if (document.documentElement) watch(); else document.addEventListener('DOMContentLoaded', watch);
   setInterval(() => { if (P.stopped) return;
     const q = (s) => { const e = document.querySelector(s); return e ? e.textContent : null; };
-    P.samples.push([Date.now(), performance.now(), q('.ha-analyzer [data-clock="session"]'), q('.ha-analyzer [data-sec="totals"] [data-stat="kills"]'), q('.ht-clock'), (document.querySelector('[data-live]') || { dataset: {} }).dataset.live || null]);
+    P.samples.push([Date.now(), performance.now(), q('.ha-analyzer [data-clock="session"]'), q('.ha-analyzer [data-sec="totals"] [data-stat="kills"]'), q('.ht-clock'), (document.querySelector('[data-live]') || { dataset: {} }).dataset.live || null, P.sessionMs]);
   }, 250);
   setInterval(() => P.stopped || P.dom.push([performance.now(), document.getElementsByTagName('*').length, P.added, document.querySelectorAll('.hc-log.is-combat .hc-line').length]), 2000);
 })();`;
@@ -978,7 +981,7 @@ function analyse(out, w0, o, srv) {
   /* the analyzer: its session clock vs the hunt's real elapsed (the page and this process share the wall clock) */
   /* "7:05", or the new interface's own words: "45s" under a minute, then whole minutes ("7m", "1h 7m"), which stand still for a minute and are right to be up to one behind (`step`) */
   const UNIT = { d: 86400, h: 3600, m: 60, s: 1 };
-  let step = 1000, told = 0;
+  let step = 1000, told = 0, exact = 0;
   const parse = (s) => {
     if (!s || !/\d/.test(s)) return null;
     const w = [...s.matchAll(/(\d+)\s*([dhms])(?![a-z])/g)];
@@ -989,12 +992,14 @@ function analyse(out, w0, o, srv) {
   };
   let behind = 0, backMs = 0, backs = 0, prev = null, stillMax = 0, stillFrom = null, lastKills = null;
   const deathWall = srv.S.endedAt;
-  for (const [wall, perf, clk, kills] of out.samples) {
+  for (const [wall, perf, clk, kills, , , length] of out.samples) {
     if (perf < w0.t || (hid !== null && perf >= hid && perf <= shown + 3000)) { prev = null; continue; }
     if (deathWall !== null && wall >= deathWall - 15000) break;
     const c = parse(clk);
     if (c === null) { prev = null; continue; }
     behind = Math.max(behind, (wall - srv.start) - c - (step - 1000));
+    /* ...and the length behind the words, held to the second as "7:05" was */
+    if (Number.isFinite(length)) { exact++; behind = Math.max(behind, (wall - srv.start) - Math.floor(length / 1000) * 1000); }
     if (c !== prev) told++;
     if (prev !== null && c < prev - 250) { backs++; backMs = Math.max(backMs, prev - c); }
     prev = c;
@@ -1033,7 +1038,7 @@ function analyse(out, w0, o, srv) {
     logLines: Math.max(0, ...out.dom.map((d) => d[3])), addedPerMin: Math.round(out.added / minutes),
     groundInFrame: out.c.groundInFrame || 0, groundRemade: out.c.groundRemade || 0, ground: per('ground'), groundSlice: per('groundSlice'), tokenReadsInDraw: out.c.tokenReadsInDraw || 0,
     paintsInAnswers: out.c.shellPaintInEnvelope || 0, drawsInAnswers: out.c.drawInEnvelope || 0, drawsOffLoop: out.c.drawOffLoop || 0,
-    analyzerPerMin: Math.round((out.c.analyzer || 0) / minutes), analyzerTold: told, analyzerBehindMs: Math.round(behind), analyzerBackMs: Math.round(backMs), analyzerBacks: backs, analyzerStillMs: stillMax,
+    analyzerPerMin: Math.round((out.c.analyzer || 0) / minutes), analyzerTold: told, analyzerExact: exact, analyzerBehindMs: Math.round(behind), analyzerBackMs: Math.round(backMs), analyzerBacks: backs, analyzerStillMs: stillMax,
     held: held.map(([a, g, page]) => { const m = out.marks.filter((x) => x[0] <= a).pop();
       return { at: Math.round(a - w0.t), after: m ? m[1] + ' +' + Math.round(a - m[0]) : 'start', gap: Math.round(g), page: Math.round(page),
         loaf: (out.loaf || []).filter((l) => l[0] < a + g && l[0] + l[1] > a),
@@ -1084,6 +1089,7 @@ function budgetFails(m) {
   if (!(m.logLines <= LOG_MAX_LINES)) f.push(`dom: the combat log shows ${m.logLines} lines (its cap is ${LOG_MAX_LINES})`);
   if (!(m.addedPerMin <= b.addedPerMin)) f.push(`dom churn: ${m.addedPerMin} nodes added per minute (budget ${b.addedPerMin})`);
   if (!(m.analyzerTold >= 2)) f.push(`analyzer: CONTROL: its session clock was read at ${m.analyzerTold} time(s), so nothing was held to the hunt's own`);
+  if (!(m.analyzerExact >= 2)) f.push(`analyzer: CONTROL: the length it writes was read at ${m.analyzerExact} time(s)`);
   if (!(m.analyzerBehindMs <= b.analyzerBehindMs)) f.push(`analyzer clock up to ${m.analyzerBehindMs} ms behind the hunt (budget ${b.analyzerBehindMs})`);
   if (!(m.analyzerBackMs <= b.analyzerBackMs)) f.push(`analyzer clock ran back ${m.analyzerBackMs} ms (${m.analyzerBacks}x; budget ${b.analyzerBackMs})`);
   if (!(m.paintsInAnswers <= b.paintsInAnswers)) f.push(`repaint: ${m.paintsInAnswers} shell repaints inside server answers (budget ${b.paintsInAnswers})`);

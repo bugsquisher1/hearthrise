@@ -564,6 +564,9 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       const said = { grounds: ['mill_cellar'], latest: 'wickstead', kills: { knotcutter: 0, ratcatcher: 40 } };
       const { ctx, page, errors, up, s } = await open({ width: 1440, height: 900 }, (e) => chronicleEnv(e, said));
       const want = 'havora,cellar,wickstead';
+      /* the hunt that ended is told once, in its report, as the hero arrives; a key pressed in the same moment opens the Book under it
+         and the report takes its place (run 53125140693). The report first, then the key, as a player would press it. */
+      if (up && !(await wait(page, () => document.querySelector('.hs-win[data-hs-win="hunt-summary"]')))) fails.push('WK-6 CONTROL: the ended hunt has no report');
       if (!up || !(await openWiki(page, 'key'))) fails.push('WK-6 the Book did not open');
       else {
         await page.waitForTimeout(300);

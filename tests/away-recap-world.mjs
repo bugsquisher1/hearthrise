@@ -147,7 +147,8 @@ async function hiddenTabWorld(account) {
   const exe = launchOptions({ headless: false }).executablePath || chromium.executablePath();
   const home = mkdtempSync(join(tmpdir(), 'ar13-'));
   const chrome = spawn(exe, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + home, '--no-first-run',
-    '--no-default-browser-check', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : []), WALL, '--window-size=1440,900', 'about:blank'], { stdio: 'ignore' });
+    '--no-default-browser-check', '--no-sandbox', WALL, '--window-size=1440,900', 'about:blank'], { stdio: 'ignore' });
+  /* no sandbox, as Playwright starts its own: GitHub's machines refuse Chrome one and it stops at once (run 53125140693) */
   /* it picks a free port itself and writes it in its own folder: a port picked here could be another test's */
   let browser = null, dev = '', why = 'it named no port', gone = '';
   chrome.on('exit', (code, sig) => { gone = ' (it closed: ' + (sig || code) + ')'; });

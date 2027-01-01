@@ -143,8 +143,11 @@ async function checks(overrides, shots, opts) {
       const l = await at.page.evaluate((s) => { const e = document.querySelector(s), b = e && e.getBoundingClientRect(); return e && { x: b.left, y: b.top, w: b.width, h: b.height, font: parseFloat(getComputedStyle(e).fontSize), text: e.textContent, top: e.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)), on: b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight }; }, q);
       const seen = l && l.on ? await inkOf(at.page, l) : 0; await shot(at.page, tag.trim().replace(/ /g, '-'));
       ok(!!l && l.on && l.top && l.w >= 44 && l.h >= 24 && l.font >= 12 && l.text.length > 2 && seen >= 4.5, tag + 'the Claim can\'t be read: ' + JSON.stringify({ ...l, contrast: seen }));
-      await at.page.click(q, { timeout: 5000 }).catch(() => null);
-      ok(await wait(at.page, () => true) && asked.length === 1 && asked[0].p_quest === STEPS[0], tag + 'the press sent ' + JSON.stringify(asked).slice(0, 300));
+      /* a busy machine takes its time over the press: wait for what it sends, then a moment more for a second one */
+      const why = await at.page.click(q, { timeout: 20000 }).then(() => '', (e) => ' (the press: ' + String(e.message).split('\n')[0] + ')');
+      for (let i = 0; i < 40 && !asked.length && !why; i++) await at.page.waitForTimeout(250);
+      await at.page.waitForTimeout(500);
+      ok(asked.length === 1 && asked[0].p_quest === STEPS[0], tag + 'the press sent ' + JSON.stringify(asked).slice(0, 300) + why);
       await at.ctx.close();
     }
     if (runs('FR-C8')) {

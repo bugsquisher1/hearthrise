@@ -47,6 +47,7 @@ import { placesOpened } from '../next-unlock.js';
 import { runsOn } from '../party-end-lines.js';
 import { trainFigures } from './report-ends.js';
 import { kindOf } from './report-kind.js';
+import { isGearLoot, lootLook, worthOf } from '../../session/find-worth.js';
 import { assignmentOf } from '../../session/party-sections.js';
 import { lastLines } from './report-last.js';
 import { backHtml, patchBack } from './report-back.js';
@@ -340,8 +341,15 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   /* a new player's first find waits for its press, so the press is what shows the upgrade (Tyler 2026-12-25) */
   if (plans.size && !st.loot && !st.looked && isFirst(ctx.character)) st.loot = null;
   else lootPick(st, kept, (r) => here && holds(r).length > 0);
-  const cells = [...kept.map((r) => Object.assign({ k: r.it }, r))];
-  while (cells.length < (first ? SHELF : LOOT_SOCKETS) || cells.length % SHELF) cells.push({ k: 'e' + cells.length, it: '', n: 0, use: [], slots: [] });
+  /* FINDS FIRST (?loot=): the shelf holds what is worth a look, the others stand under it as two counts, each opening its own squares */
+  const look = lootLook(), isFind = (r) => plans.has(r.it) || !!worthOf(r.it) || wentTo(r)?.how === 'worn', plain = look ? kept.filter((r) => !isFind(r)) : [];
+  const shown = !look ? kept : st.restOf ? plain.filter((r) => isGearLoot(r.it) === (st.restOf === 'gear')) : kept.filter(isFind);
+  if (look && !shown.some((r) => r.it === st.loot)) st.loot = st.lootLed = (shown[0] || { it: null }).it;
+  let host = sec2.querySelector('.rp-rest-of');
+  if (look && !host) { host = element(doc, '<div class="rp-rest-of">' + ['gear', 'parts'].map((k) => '<button type="button" class="rp-rest-b" data-hs-act="rare-rest" data-x="' + k + '"><span>' + t('hud.loot_' + k) + '</span><b></b></button>').join('') + '</div>'); sec2.querySelector('.rp-act').after(host); }
+  if (host) for (const b of host.children) { const n = plain.filter((r) => isGearLoot(r.it) === (b.getAttribute('data-x') === 'gear')).reduce((a, r) => a + r.n, 0); text(b.lastElementChild, '×' + whole(n)); prop(b, 'hidden', !n); attr(b, 'aria-pressed', String(st.restOf === b.getAttribute('data-x'))); }
+  const cells = [...shown.map((r) => Object.assign({ k: r.it }, r))];
+  while (cells.length < (first || look ? SHELF : LOOT_SOCKETS) || cells.length % SHELF) cells.push({ k: 'e' + cells.length, it: '', n: 0, use: [], slots: [] });
   rows(sec2.querySelector('.rp-shelf'), cells, { key: (r) => r.k,
     build: (r) => element(doc, '<li>' + (r.it ? '<button type="button" class="ik-sock" data-hs-act="rare-loot" data-it="' + r.it + '">' + itemIconHtml(ctx.glyphs, r.it) + '<span class="rp-went"></span><span class="ik-q"></span></button>' : IK.sock()) + '</li>'),
     patch: (li, r) => {
@@ -351,8 +359,8 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
       attr(b, 'title', [itemName(r.it) + (n > 1 ? ' ×' + whole(n) : ''), ...(gone ? [gone.words] : plans.has(r.it) ? [t('summary.for_upgrade', { name: nameOf(plans.get(r.it).hero) || '' })] : [...r.use, holderOf(r)])].filter(Boolean).join('\n'));
       if (attr(b, 'data-went', (gone && gone.how) || null)) b.querySelector('.rp-went').innerHTML = gone && gone.how ? glyphSvg(ctx.glyphs, FATE[gone.how]) : '';
       text(b.querySelector('.ik-q'), countWords(isGear(r.it), n > 1 ? whole(n) : ''));
-      const has = here && holds(r)[0] || null, to = plans.get(r.it);
-      if (!town || !town.waits) markSquare(b, ctx, has, { id: r.it, eq: !!gone }, to && !gone ? { use: to.hero === has ? 'up' : 'who', hero: to.hero } : null);   // a piece that went is no upgrade here, nor spare
+      const has = here && holds(r)[0] || null, to = plans.get(r.it), up = look && !gone ? worthOf(r.it) : null, found = up && up.hero ? account.find((o) => o.slot === up.hero.slot) || null : null;
+      if (!town || !town.waits) markSquare(b, ctx, has, { id: r.it, eq: !!gone }, to && !gone ? { use: to.hero === has ? 'up' : 'who', hero: to.hero } : found ? { use: found === ctx.character ? 'up' : 'who', hero: found } : null);   // a piece that went is no upgrade here, nor spare
     } });
   cls(sec2, 'is-cached', kept.some((r) => !!cacheGroundOf(r.it))); cls(sec2, 'is-long', kept.some((r) => itemName(r.it).length > NAME_CHARS || (r.use[0] || '').length > USE_CHARS));
   const pick = kept.find((r) => r.it === st.loot), act = sec2.querySelector('.rp-act'), stow = act.querySelector('[data-hs-act="rare-stow"]'), own = pick ? holds(pick) : [], mine = here ? own : [], many = pick ? (pick.sent ? pick.n : count(pick)) : 0, sent = kept.filter((r) => r.sent);

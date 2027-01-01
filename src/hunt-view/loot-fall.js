@@ -22,6 +22,7 @@ import { LOOT_FALL, SEAL_FALL } from '../data/hunt-vfx.js';
 import { ITEMS } from '../data/items.js';
 import { MONSTERS } from '../data/monsters.js';
 import { itemKey } from '../session/find-hold.js';
+import { lootLook, worthOf } from '../session/find-worth.js';
 
 const LIFE = LOOT_FALL.liesMs + LOOT_FALL.goneMs;
 
@@ -91,7 +92,9 @@ export function createLootFall() {
 
 /** @param {string[]} items  @param {number} start  @param {{ x: number, y: number }} spot  the body's tile */
 export function dropsOf(items, start, spot) {
-  return items.map((drop, i) => ({ drop, rare: sealOf(drop) ? SEAL_FALL.tone[sealOf(drop)] : isRareItem(drop) ? 'rare' : '', beam: !!sealOf(drop) || isRareItem(drop), x: spot.x + (i - (items.length - 1) / 2) * LOOT_FALL.gapTiles, y: spot.y + LOOT_FALL.frontTiles, start: start + i * LOOT_FALL.gapMs, life: LIFE + (sealOf(drop) ? SEAL_FALL.longerMs : 0), lies: LOOT_FALL.liesMs + (sealOf(drop) ? SEAL_FALL.longerMs : 0) }));
+  /* the light is a Seal's alone: a plain Steel Helm stood in a Rare's gold pillar, and a Steel Platebody in none. An upgrade wears green, with no light */
+  const now = lootLook() === '', lit = (d) => !!sealOf(d) || (now && isRareItem(d)), toneOf = (d) => (sealOf(d) ? SEAL_FALL.tone[sealOf(d)] : now ? (isRareItem(d) ? 'rare' : '') : worthOf(d)?.kind === 'up' ? 'up' : '');
+  return items.map((drop, i) => ({ drop, rare: toneOf(drop), beam: lit(drop), x: spot.x + (i - (items.length - 1) / 2) * LOOT_FALL.gapTiles, y: spot.y + LOOT_FALL.frontTiles, start: start + i * LOOT_FALL.gapMs, life: LIFE + (sealOf(drop) ? SEAL_FALL.longerMs : 0), lies: LOOT_FALL.liesMs + (sealOf(drop) ? SEAL_FALL.longerMs : 0) }));
 }
 
 /** @param {number} age  ms since it popped @param {number} [liesMs]  how long it lies @returns {{ up: number, alpha: number, turn: number }} */

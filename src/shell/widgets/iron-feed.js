@@ -19,7 +19,9 @@ import { logFor } from '../../hunt-view/combat-log.js';
 import { CHAT_TABS } from '../../data/chat-channels.js';
 import { GROUND_LOOT } from '../../session/residue.js';
 import { isRareOnly } from '../bag-model.js';
-import { heroNow } from '../hud-predict.js';
+import { heroNow, partyNow } from '../hud-predict.js';
+import { lootLook } from '../../session/find-worth.js';
+import { patchFinds } from './loot-finds.js';
 import { trainingOf } from '../../data/training.js';
 import { itemIconHtml, itemName } from './bits.js';
 import { hudSheet } from './iron-hud-sheet.js';
@@ -56,6 +58,17 @@ function lootLines(cs) {
   if (!seen) SEEN.set(cs, seen = { counts: new Map(), kept: {} });
   const now = heroNow(cs, a.hero), loot = fallenLoot(seen.kept, (huntOf(cs) || {}).sessionId, now.loot || [], (key, since, at) => findHeld(cs, key, since, at), Date.now()), by = new Map(loot.map((l) => [l.item, l]));
   return withGold(lootOrder(seen.counts, loot).map((id) => by.get(id)), now.gold);
+}
+
+/* the whole party's loot, each item counted as it falls (?loot=) */
+const PARTY = new WeakMap();
+function partyLoot(cs) {
+  const a = analyzerOf(cs);
+  if (!a) return { loot: [], gold: 0 };
+  let kept = PARTY.get(cs);
+  if (!kept) PARTY.set(cs, kept = {});
+  const now = a.party ? partyNow(cs, a.party) : heroNow(cs, a.hero);
+  return { loot: fallenLoot(kept, (huntOf(cs) || {}).sessionId, now.loot || [], (key, since, at) => findHeld(cs, key, since, at), Date.now()), gold: now.gold };
 }
 
 /** The loot's lines, oldest first: the hunt's `coins` over its newest `items` (the line with no item), FEED_LINES in all. Pure. */
@@ -96,16 +109,21 @@ export function patchIronFeed(el, ctx, ground) {
   const chat = box.querySelector('.hi-feed-chat'), n = open ? 0 : unreadOf(ctx.account && ctx.account.social);
   attr(chat, 'aria-expanded', String(open));
   text(chat.querySelector('.hk-n'), n > 99 ? '99+' : n > 0 ? String(n) : '');
-  const loot = lootLines(cs);   // kept in order whichever tab shows
+  const look = lootLook(), all = look && hunting ? partyLoot(cs) : null, loot = all ? all.loot : lootLines(cs);   // kept in order whichever tab shows
   prop(box.querySelector('.hi-feed-none'), 'hidden', !hunting || tab !== 'loot' || loot.length > 0);
   if (!hunting) return;
-  if (tab === 'loot') {
+  if (tab === 'loot' && look) {
+    patchFinds(ctx, box.querySelector('.is-loot'), look, loot, all.gold);
+  } else if (tab === 'loot') {
     rows(box.querySelector('.is-loot'), loot, {
       key: (l) => l.item,
       build: (l) => element(ctx.doc, '<li class="hi-feed-i">' + (l.item ? itemIconHtml(ctx.glyphs, l.item) : '<i class="hi-feed-coin"></i>') + '<span><i class="hi-feed-n"></i> <small></small></span><b></b></li>'),
       patch: (li, l) => { const name = l.item ? itemName(l.item) : t('hud.purse'); cls(li, 'is-rare', isRareOnly(l.item)); cls(li, 'is-one', l.count === 1); attr(li, 'title', name); text(li.querySelector('.hi-feed-n'), name); text(li.querySelector('small'), l.item ? '×' + whole(l.count) : ''); text(li.querySelector('b'), l.value === null ? '' : gold(l.value)); },
     });
+  }
+  if (tab === 'loot') {
     const pick = box.querySelector('.hi-feed-ground button');
+    cls(pick.parentElement, 'is-off', !!look && look !== 'sorted');   // two of the three ways ask nothing
     text(pick, t('hud.ground_' + ground.of(cs)));
     attr(pick, 'title', groundTip((levelOf(cs) || {}).level));
   } else {

@@ -751,6 +751,23 @@
 :root[data-ui="iron"] .hi-feed-l.is-combat { box-sizing: border-box; display: flex; flex-flow: column-reverse wrap; align-content: flex-start; height: 126px; overflow: hidden; }   /* newest first in the DOM, at the foot; a line that has no room wraps out whole; the tabs over it never move */
 :root[data-ui="iron"] .hi-feed-l.is-combat:empty { background: none; }
 :root[data-ui="iron"] .hi-feed-l.is-combat > li { flex: none; box-sizing: border-box; width: 100%; padding: 2px 6px 2px 14px; text-indent: -8px; overflow-wrap: anywhere; }
+:root[data-ui="iron"] .hi-feed-ground.is-off { display: none; }
+/* THE FEED AS FINDS (widgets/loot-finds.js, ?loot=): a find's line wears its kind, the rest is one quiet line */
+:root[data-ui="iron"] .is-finds > li { box-shadow: none; }
+:root[data-ui="iron"] .is-finds > li[data-kind="up"] > :is(span, b) { color: var(--k-gain); font-weight: 700; }
+:root[data-ui="iron"] .is-finds > li[data-seal="rare"] > :is(span, b) { color: var(--rar-rare); font-weight: 700; }
+:root[data-ui="iron"] .is-finds > li[data-seal="epic"] > :is(span, b) { color: var(--rar-epic); font-weight: 700; }
+:root[data-ui="iron"] .is-finds > li[data-seal="unique"] > :is(span, b) { color: var(--rar-unique); font-weight: 700; }
+:root[data-ui="iron"] .is-finds > li[data-kind="cache"] > b { color: var(--k-ink); }
+:root[data-ui="iron"] .is-finds > li:is([data-kind="rest"], .is-none) > :is(span, b) { color: var(--k-label); font-weight: 500; }
+:root[data-ui="iron"] .is-finds > li.is-none > :first-child { opacity: .35; }
+:root[data-ui="iron"] .is-finds > li[data-hs-act] { cursor: pointer; }
+:root[data-ui="iron"] .lf-seal { background: url('../../assets/ui/iron/report/seal-rare.png') center / contain no-repeat; }
+:root[data-ui="iron"] .lf-seal.is-epic { background-image: url('../../assets/ui/iron/report/seal-epic.png'); }
+:root[data-ui="iron"] .lf-seal.is-unique { background-image: url('../../assets/ui/iron/report/seal-unique.png'); }
+:root[data-ui="iron"] .lf-arrow { background: url('../../assets/ui/iron/shop/v-up.png') center / 14px 14px no-repeat; }
+@keyframes lf-new { from { background: color-mix(in srgb, var(--k-gold) 45%, transparent); } to { background: transparent; } }
+:root[data-ui="iron"] .is-finds > li.is-new { animation: lf-new 1.6s ease-out; }
 :root[data-ui="iron"] .hi-feed-none { margin: 0; padding: 3px 6px; color: var(--k-label); }
 :root[data-ui="iron"] .hi-feed-none[hidden] { display: none; }
 :root[data-ui="iron"] .hi-feed-ground { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; color: var(--k-title); white-space: nowrap; }

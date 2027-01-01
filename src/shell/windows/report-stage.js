@@ -506,7 +506,7 @@ export function actStage(ctx, el, action, target, repaint, pressed = null, sc = 
   if (action === 'rare-hero') { st.hero = slot; repaint(); return true; }
   if (action === 'rare-tab') { st.tab = target.getAttribute('data-id') === 'res' ? 'res' : 'gear'; repaint(); return true; }
   if (action === 'rare-shut') { pick(() => { st.side = 'none'; st.loot = null; }); return true; }
-  if (action === 'rare-loot') { pick(() => pickFind(st, target.getAttribute('data-it'))); return true; }
+  if (action === 'rare-rest') { const k = target.getAttribute('data-x'); pick(() => { st.restOf = st.restOf === k ? null : k; }); return true; } if (action === 'rare-loot') { pick(() => pickFind(st, target.getAttribute('data-it'))); return true; }
   if (actSide(ctx, foot, action, repaint) || actGear(ctx, action, foot, repaint)) return true;
   if (action === 'rare-on') { ctx.wm.close('hunt-summary'); return true; }
   if (action === 'rare-auto') {

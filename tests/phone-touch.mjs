@@ -1060,8 +1060,15 @@ async function gotItRests(page, tag, fails) {
   await page.waitForTimeout(500);
   const next = await shown();
   if (next && next.id === first) fails.push('PH-18 [' + tag + '] CONTROL: Got it on ' + first + ' left it standing');
-  /* in the first days (under Level 25) the next step stands at once, no taller than the sheet spares it; past them it waits (tests/tutorial-once.mjs TO-13) */
-  else if (!next || next.min || next.h > 90) fails.push('PH-18 [' + tag + '] after Got it a new hero\'s next step reads ' + JSON.stringify(next));
+  /* in the first days (under Level 25) the next step stands at once; past them it waits (tests/tutorial-once.mjs TO-13). Blessings is the last card of the Shop's (repair 4,
+     2026-12-31), so the sheet is given back whole and the next step, the Thicket's, stands in town */
+  else if (next) fails.push('PH-18 [' + tag + '] after Got it the Shop still holds ' + JSON.stringify(next));
+  else {
+    await page.keyboard.press('Escape');
+    await wait(page, () => document.querySelector('.hs-pointer:not(.is-min)[data-tutorial="into_the_thicket"]'), null, 4000);
+    const town = await page.evaluate(() => { const p = Array.from(document.querySelectorAll('.hs-pointer[data-tutorial]')).find((e) => e.getClientRects().length); return p && { id: p.getAttribute('data-tutorial'), min: p.classList.contains('is-min') }; });
+    if (!town || town.id !== 'into_the_thicket' || town.min) fails.push('PH-18 [' + tag + '] after Got it a new hero\'s next step reads ' + JSON.stringify(town));
+  }
 }
 /* ── PH-19 ── Summary and Leave apart; the fold's tab off the Details panel's close. */
 async function huntBarApart(page, tag, fails) {
@@ -1501,7 +1508,7 @@ async function titlesBalance(page, sel, tag, fails) {
   }, [sel, titles]);
   if (out === null) { fails.push('PH-27 [' + tag + '] CONTROL: no open card'); return; }
   if (out.control) { fails.push('PH-27 [' + tag + '] CONTROL: ' + out.control); return; }
-  if (out.n < 20 || out.wrapped < 3) { fails.push('PH-27 [' + tag + '] CONTROL: ' + out.n + ' titles, ' + out.wrapped + ' wrap, so the rule proves nothing'); return; }
+  if (out.n < 8 || out.wrapped < 3) { fails.push('PH-27 [' + tag + '] CONTROL: ' + out.n + ' titles, ' + out.wrapped + ' wrap, so the rule proves nothing'); return; }
   if (out.bad.length) fails.push('PH-27 [' + tag + '] a title ends on one word: ' + out.bad.join('; '));
 }
 /* `hunting`: the card under the hunt bar. It shows only the cards a hunt can show (none gated on being in town: those are held to the
@@ -1514,7 +1521,9 @@ async function titlesBalance(page, sel, tag, fails) {
    back to the length each room holds, the guard for a longer line (a translation, a longer name): the layout reads the words the page draws.
    SAID ONCE, NO TIP IS EXCUSED (2026-12-23): the tips of two sentences (98 characters, 293 three times over) pass what a room holds, and a card
    past its room's length was left out of the rule. So every row of the tips, in English, Portuguese and Polish with a long name in each gap, is
-   also read once, whole, in every room, whatever its length. */
+   also read once, whole, in every room, whatever its length.
+   THE FLOORS below only prove that the lists were read: 58 of the 74 cards left with repair 4 (2026-12-31), so 7 cards a hunt can show, 10 titles of three words or more
+   and 149 rows of tips are all there is. */
 const GAPS = Object.freeze({ pct: '100', n: '100', mana: '100', gold: '100,000', level: '100', count: '100', hp: '100', slot: 'slot 10' });
 const TIP_ROWS = Object.entries({ en: COACH_TEXT, pt: COACH_PT, pl: COACH_PL }).flatMap(([lang, pack]) => Object.entries(pack)
   .filter(([k, v]) => typeof v === 'string' && !k.endsWith('_title') && v.length > 40).map(([k, v]) => ({ id: lang + ' ' + k, words: v.replace(/\{(\w+)\}/g, (m, g) => GAPS[g] || 'Meadowbrook Thicket') })));
@@ -1522,8 +1531,8 @@ async function wordsFit(page, sel, field, under, tag, where, fails, hunting = fa
   const inTown = (c) => (c.when || []).some((w) => w && w.kind === 'in_town');
   const thrice = (s) => Array(3).fill(s).join(' ');
   const rows = HUNT_TUTORIAL.filter((c) => typeof c.text === 'string' && !(hunting && inTown(c))).map((c) => ({ id: c.id, title: c.title, words: thrice((field === 'in' && (c.textIn || c.inWindow)) || c.text), lines: hunting }));
-  if (hunting && rows.length < 20) { fails.push('PH-27 [' + tag + ' ' + where + '] CONTROL: only ' + rows.length + ' cards a hunt can show'); return; }
-  if (TIP_ROWS.length < 150) { fails.push('PH-27 [' + tag + ' ' + where + '] CONTROL: only ' + TIP_ROWS.length + ' rows of tips'); return; }
+  if (hunting && rows.length < 6) { fails.push('PH-27 [' + tag + ' ' + where + '] CONTROL: only ' + rows.length + ' cards a hunt can show'); return; }
+  if (TIP_ROWS.length < 120) { fails.push('PH-27 [' + tag + ' ' + where + '] CONTROL: only ' + TIP_ROWS.length + ' rows of tips'); return; }
   const out = await page.evaluate(([q, list, cap, once]) => {
     const p = document.querySelector(q); if (!p) return null;
     if (p.classList.contains('is-middle')) return ['CONTROL: the card in the middle of the screen, not the one that stands here'];
@@ -3257,7 +3266,7 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       const o = await open(SMALLEST, ALPHA, (env) => reading(env, 'to_the_cellar', 0));
       if (o.up) { await coachSheet(o.page, tag, fails); await shot(o.page, 'coach-in-hunts-' + tag); await done(o, tag); } else fails.push('PH-18 [' + tag + '] the town did not mount');
       /* the Blessing card comes only where a hero can die (RD-Q3 a, lane/first-hour-rewrite): this hero's plan is Bold */
-      const c = await open(SMALLEST, ALPHA, (env) => { reading(env, 'bless', charXpForLevel(5)); longBag(env); env.danger = { risk: 'bold', limit: 35, held: {}, playing: null };
+      const c = await open(SMALLEST, ALPHA, (env) => { reading(env, 'bless', charXpForLevel(8)); longBag(env); env.danger = { risk: 'bold', limit: 35, held: {}, playing: null };
         env.blessings = { tiers: [1, 2, 3].map((tier) => ({ tier, permille: 320, price: 0, held: false })), permille: 0, free_until: 30 }; });
       if (c.up) { await gotItRests(c.page, tag, fails); await done(c, tag); } else fails.push('PH-18 [' + tag + '] the town did not mount');
       const h = await open(SMALLEST, HUNT);
@@ -3374,7 +3383,7 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
     }
     for (const [vp, town, sheet, hunt] of run('cards') ? [[SMALL_PHONES[0], 999, 290, 185], [SMALL_PHONES[1], 200, 200, 160]] : []) { // PH-27
       const tag = tagOf(vp);
-      const o = await open(vp, ALPHA, (env) => reading(env, 'plant_land', 5000));   // Level 5, past the tutorial: its cards stand in the middle, at a width of their own (2026-12-25)
+      const o = await open(vp, ALPHA, (env) => reading(env, 'into_the_thicket', charXpForLevel(8)));   // past the tutorial, whose cards stand in the middle at a width of their own (2026-12-25)
       if (o.up) { await wordsFit(o.page, '.hs-launchers > .hs-pointer:not(.is-min)', 'text', town, tag, 'town', fails); await shot(o.page, 'card-town-' + tag); await done(o, tag); } else fails.push('PH-27 [' + tag + '] the town did not mount');
       const m = await open(vp, ALPHA, (env) => reading(env, 'to_the_cellar', 0));
       if (m.up) { await middleFits(m.page, tag, fails); await shot(m.page, 'card-middle-' + tag); await done(m, tag); } else fails.push('PH-27 [' + tag + '] the town did not mount');

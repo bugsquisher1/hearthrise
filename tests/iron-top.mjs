@@ -85,11 +85,14 @@ import { WIDGETS as PT } from '../src/data/text/pt-BR/widgets.js';
 import { WIDGETS as PL } from '../src/data/text/pl-PL/widgets.js';
 import { shortDoing } from '../src/shell/widgets/iron-top.js';
 import { LONG_ARM } from '../src/shell/widgets/iron-slots.js';
+import { charXpForLevel } from '../src/core/xp.js';
 import { NARROW, WORDS_AT } from './_narrow.mjs';
 
 const VIEW = { viewport: { width: 1366, height: 768 } };
 const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
 const inTown = (e) => { e.stamina = { ms: 20880000, max_ms: 43200000, at: new Date().toISOString(), hunting: false }; for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null }); };
+/* a hero at Level 8 in town, whose next step (Meadowbrook Thicket) is the town's tip since repair 4 cut the Level 7 one (2026-12-31); with no tip the new hero's idle Start Hunt label stands where the count does */
+const toldInTown = (e) => { inTown(e); const xp = charXpForLevel(8); e.state.level_xp = xp; e.level = { xp, level: 8, into: 0, need: charXpForLevel(9) - xp }; };
 const TALLY = { held: [], paid_today: 0, per_day: 3, held_max: 3, order: [], recent: [], day_ends_at: '2030-01-01T00:00:00Z' };
 const RECRUITS = { ready: true, at: 5, level: 5, first: 0, slots: [1, 2, 3], sets: ['tank', 'healer', 'ranger'] };
 const GO = '.hs-launchers > .it-go';
@@ -179,7 +182,10 @@ async function townRule({ fails, open, shot, runs }) {
 }
 
 const FOUR = (e) => { e.tally = TALLY; e.hunt.hunt_id = 'millrace_sewer';   // the Mill Cellar shows no Analyzer (iron-hud.css THE FIRST FIGHT)
+  e.hunt_analyzer.hunt_ms = 2016000; e.hunt_analyzer.hero.supplies = { own: { cooked_trout: 60 } };   // the food runs low: Low Food is the tip that names a slot of the bar (repair 4, 2026-12-31)
   const m = e.party.members; for (const n of [3, 4]) m.push({ ...m[1], unit: n, name: n === 4 ? 'Bartholomew Ashgrove' : 'Hero ' + n, seat: n - 1 }); for (const x of m) Object.assign(x, { hunting: true, hero_slot: x.seat }); Object.assign(e.party, { id: '00000000-0000-4000-8000-0000000000aa', hunt: 'millrace_sewer', max: 4, hold_seat: null, invited: [], leader_seat: 1, leave_together: true }); };
+/* a reminder comes folded to its title: a press on it opens it */
+const unfold = async (page) => { const tab = await page.$('.is-hunt-topbar > .hs-pointer.is-min > .hs-coach-tab'); if (tab) { await tab.click(); await wait(page, () => !!document.querySelector('.is-hunt-topbar > .hs-pointer > .hs-coach-text'), null, 4000); } };
 async function huntRule({ fails, open, shot, runs }) {
   const o = await open({ ...VIEW, before: iron, oneHero: true, shippedFonts: true, mutateEnv: FOUR });
   if (!o.up || !(await wait(o.page, (go) => !!document.querySelector('.hi-analyzer .ha-tabs') && !!document.querySelector(go) && !!document.querySelector('.ht-bar'), GO, 8000))) { fails.push('IT-3 no hunt on screen'); await o.ctx.close(); return; }
@@ -219,6 +225,7 @@ async function huntRule({ fails, open, shot, runs }) {
       const e = await o.page.$eval('.is-hunt-topbar > .hs-pointer', (x) => { const w = x.querySelector('.hs-coach-text'), ring = document.querySelector('[data-coach-ring]'); return { rows: [...document.querySelectorAll('.hi-feed-l.is-loot > li')].filter((l) => l.offsetHeight).length, seen: getComputedStyle(x).visibility, cut: w.scrollHeight - w.clientHeight, ring: ring ? getComputedStyle(ring).outlineStyle : 'none' }; });
       const hit = ['party', 'feed', 'stats', 'bar', 'dock', 'plate', 'notice'].filter((k) => over(q.tip, q[k])), side = q.tip.r <= 340 ? 'left' : q.tip.l >= 1060 ? 'right' : 'the fight';
       return (e.seen === 'hidden' ? (e.ring === 'none' ? 'waits' : 'waits, its ring shows') : side + (hit.length ? ' over ' + hit.join() : '') + (e.cut > 1 ? ', cut by ' + e.cut : '')) + ' ' + e.rows; };
+    await unfold(o.page);
     /* its More starts under the goal's first letter: it stood alone in the middle of the card */
     const more = await o.page.$eval('.is-hunt-topbar > .hs-pointer > .hs-coach-text', (e) => { const at = (x) => { const r = document.createRange(); r.selectNodeContents(x); return r.getBoundingClientRect().left; };
       const b = document.createElement('button'); b.className = 'hs-coach-more'; b.textContent = 'More'; e.after(b); const off = Math.round(at(b) - at(e)); b.remove(); return off; });
@@ -337,7 +344,7 @@ const NO_RING = () => { const E = Element.prototype, was = E.setAttribute; E.set
 /* a tip in town waits while a window stands in its place, and a slot that comes under a pointer nobody moved opens no tooltip */
 async function tipRule({ fails, open }) {
   /* 1280 wide: Supplies stands in the middle of the screen, and from 1366 up it is clear of the tip */
-  const o = await open({ ...VIEW, viewport: { width: 1280, height: 768 }, before: iron, oneHero: true, mutateEnv: inTown });
+  const o = await open({ ...VIEW, viewport: { width: 1280, height: 768 }, before: iron, oneHero: true, mutateEnv: toldInTown });
   const tip = () => o.page.$eval('.hs-launchers > .hs-pointer', (e) => getComputedStyle(e).visibility + ', arrow ' + getComputedStyle(e, '::before').display).catch(() => 'none');
   const slot = () => o.page.$eval('.hb-tip', (e) => e.classList.contains('is-on'));
   /* what the page rings, and how far the card's point is from its middle, px */
@@ -404,8 +411,12 @@ const LOOTED = (e) => { FOUR(e); for (const v of ['hero', 'party']) if (e.hunt_a
    screen, and none of them moves again (hunting review 2026-12-23 H148: each gave way to the other, and the list's foot stopped 32 px under the screen). */
 async function settleRule({ fails, open, shot }) {
   const o = await open({ ...VIEW, before: iron, oneHero: true, shippedFonts: true, mutateEnv: LOOTED }), p = o.page;
+  if (o.up) { await wait(p, () => !!document.querySelector('.is-hunt-topbar > .hs-pointer'), null, 8000); await unfold(p); }
+  /* two lines of words: a tip that fits under this Party once the list gives it two rows (a longer one waits, IT-11) */
+  const say = () => p.$eval('.is-hunt-topbar > .hs-pointer > .hs-coach-text', (e) => { e.textContent = 'One Tank, one Healer, and two heroes who deal damage.'; }).catch(() => {});
   if (o.up) await p.click('.hi-feed-chat', { timeout: 6000 }).catch(() => {});
   if (!o.up || !(await wait(p, () => !!document.querySelector('[data-hs-win="chat"]:not(.is-leaving)') && !!document.querySelector('.is-hunt-topbar > .hs-pointer') && document.querySelectorAll('.hi-feed-l.is-loot > li').length === 6, null, 8000))) { fails.push('IT-20 no hunt with Chat, a tip and six kinds of loot'); await o.ctx.close(); return; }
+  await say();
   await p.evaluate(NO_RING);   // beside its slot over the bar it asks the list for no room (Tyler 2026-12-25)
   await p.addStyleTag({ content: '.hi-analyzer { min-height: 470px !important; } [data-hs-widget="party"] { padding-bottom: 80px; }' });
   const seen = [];
@@ -662,7 +673,7 @@ async function bossRule({ fails, open, shot }) {
   await shot(o.page, 'boss-fell');
   if (dead !== 'framed rat_king.png Rat King | Defeated | Wins: 4 | Dropped: Kingsgrate') fails.push('IT-13 killed he reads ' + dead);
   const called = [await next('millrace_sewer_called', 'rat_king_called', 560), await next('millrace_sewer_called', 'rat_king_called', 280)].join(' // '), lv = 'framed rat_king.png The Rat King | Boss · Level ' + shownLevelOf(MONSTERS.rat_king) + ' | ';
-  if (called !== lv + '560 / 1,400 | Minions incoming | 2 lines // ' + lv + '280 / 1,400 | Enraged | 2 lines') fails.push('IT-13 past his lines he reads ' + called);
+  if (called !== lv + '560 / 1,400 | Adds incoming | 2 lines // ' + lv + '280 / 1,400 | Enraged | 2 lines') fails.push('IT-13 past his lines he reads ' + called);
   if (o.errors.length) fails.push('IT-13 console errors: ' + o.errors.slice(0, 2).join(' | '));
   await o.ctx.close();
   const off = await open({ tablet: true, ...VIEW, mutateEnv: (e) => KING(e, 'millrace_sewer', 'rat_king', 1120) });
@@ -1213,7 +1224,7 @@ async function onlineRule({ fails, open, shot }) {
   const by = { hunting: 8, tower: 0, gathering: 3, crafting: 4, training: 0, hearth: 0, town: 8 };
   for (const where of ['town', 'hunt']) {
     const o = await open({ ...VIEW, shippedFonts: true, before: iron, answer: { hr_social_poll: () => ({ ok: true, friends: [], incoming: [], outgoing: [], blocks: [], online: 23, online_players: 6, online_by: by }) },
-      mutateEnv: (e) => { if (where === 'town') inTown(e); else e.hunt.hunt_id = 'millrace_sewer'; } });   // (the first fight in the Mill Cellar shows no count: iron-hud.css)
+      mutateEnv: (e) => { if (where === 'town') toldInTown(e); else e.hunt.hunt_id = 'millrace_sewer'; } });   // (the first fight in the Mill Cellar shows no count: iron-hud.css)
     /* a day ahead by the clock this page counts from (a hunt's is its own timeline's) */
     const now = o.up && await wait(o.page, () => !!window.__viewed) ? await o.page.evaluate(() => window.__viewed.serverNow()) : 0, at = (h) => new Date(now + h * 3600000).toISOString();
     o.s.env.live_events = [{ id: 'christmas', type: 'xp_bonus', dial: 'xpPm', pm: 1250, scope: [], starts: at(16), ends: at(112), live: false }];

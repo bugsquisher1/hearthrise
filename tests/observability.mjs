@@ -98,6 +98,7 @@ const BUILD_SRC = await readFile(join(ROOT, 'src/build-info.js'), 'utf8');
 const VERSION = /version:\s*'([^']+)'/.exec(BUILD_SRC)[1];
 const V = sourceQuery(ROOT);
 const HUNT = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/hunt-envelope.json'), 'utf8'));
+HUNT.hunt.hunt_id = 'millrace_sewer';   // the Mill Cellar shows no card of the coach's (hunt-tutorial.js currentCard)
 const SENTRY = /\.ingest\.us\.sentry\.io\//;
 /* What the project's own /flags/?config=true and /array/<key>/config answer (read from the live endpoints 2026-10-31): the SDK's
    autocapture, and with it rage clicks, starts only once the server has said `autocapture_opt_out` (false = allowed); elements
@@ -111,7 +112,8 @@ function envelope(version) {
 }
 /* The fixture hunt, open or (after the leave) ended with its reason and server timestamps. */
 function huntBody(version, ended) {
-  const b = Object.assign({}, HUNT, { version });
+  /* low on Stamina: the card a fight still brings a hero who has read none (OB-14's tutorial_card; repair 4, 2026-12-31) */
+  const b = Object.assign({}, HUNT, { version, stamina: Object.assign({}, HUNT.stamina, { ms: 20 * 60000 }) });
   if (ended) b.hunt = Object.assign({}, HUNT.hunt, { ended: true, session: { id: HUNT.hunt.session_id, hunt: HUNT.hunt.hunt_id, end_reason: 'left',
     entered_at: '2026-10-17T00:00:00Z', ended_at: '2026-10-17T00:05:00Z' } });
   return b;

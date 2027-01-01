@@ -311,7 +311,9 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     await ctx.close();
   }
   if (runs('PF-8')) {
-    const { ctx, page, errors } = await open({ viewport: SIZES.upright, touch: true, before: NEW, mutateEnv: (e) => { e.hunt.hunt_id = 'millrace_sewer'; } });
+    const { ctx, page, errors } = await open({ viewport: SIZES.upright, touch: true, before: NEW, mutateEnv: (e) => { e.hunt.hunt_id = 'millrace_sewer';
+      /* the lesson a fight still brings (repair 4, 2026-12-31): Low Stamina, which stays until its Got It */
+      e.stamina = { ms: 20 * 60000, max_ms: 43200000, at: new Date().toISOString(), hunting: true }; } });
     const say = async (what, qs) => { for (const l of await page.evaluate(LOST, qs)) fails.push('PF-8 ' + what + ': ' + l); };
     const tap = async (q) => { await page.locator(q).first().tap({ timeout: 15000 }); await page.waitForTimeout(700); };
     if (!await wait(page, () => !!document.querySelector('.ph-hearth .hi-medal') && !!document.querySelector('.hs-pointer:not(.is-min)'))) fails.push('PF-8 no lesson came with the fight');

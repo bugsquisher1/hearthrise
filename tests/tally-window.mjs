@@ -250,8 +250,7 @@ const DANGLING_DOTS = ({ root, px }) => {
 };
 /* TW-19 (page side): each coach body as the town draws it (a .hs-pointer: its title, then the words), at every card width from a
    phone's to the desktop's: [] when the last line always holds two words or more. */
-const COACH_BODIES = [COACH_TEXT.tamsins_task.replace('{label}', 'Giant Rats').replace('{count}', '25'),
-  COACH_TEXT.tamsins_task_in.replace('{label}', 'Giant Rats').replace('{weight}', 'medium')];
+const COACH_BODIES = [COACH_TEXT.tamsins_task_party.replace('{label}', 'The Rat King'), COACH_TEXT.tamsins_task_party_in];
 const LONE_LAST_WORD = (bodies) => {
   const out = [];
   for (const body of bodies) {
@@ -759,8 +758,11 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
     }
     { // TW-18 THE COACH CARD HAS ITS OWN SLOT (UI audit 2026-11-18 UI-6: hung under the icon row it lay over the Tally and reached Town and Home)
       /* in town at 1440x900 with her two tasks held: the coach's card stands under the Tally in the World's right column, on neither the Tally
-         nor the Town and Home tabs, and the Tally stands at its own place (its row's corner, dx 12 / dy 12), nothing moved for the card */
-      const { ctx, page, up } = await open(clone(TOWN));
+         nor the Town and Home tabs, and the Tally stands at its own place (its row's corner, dx 12 / dy 12), nothing moved for the card. At Level 8, where the
+         Thicket's card is the one that waits (repair 4, 2026-12-31: no tip of the old guide is left to stand here) */
+      const body = clone(TOWN);
+      body.state = Object.assign({}, body.state, { level_xp: charXpForLevel(8) }); body.level = { xp: charXpForLevel(8), level: 8, into: 0, need: 100 };
+      const { ctx, page, up } = await open(body);
       const shown = up && await wait(page, () => document.querySelectorAll('[data-hs-widget="tally"] .hs-tally-row').length === 2, null, 6000);
       if (!shown) fails.push('TW-18 the town Tally never showed');
       else {

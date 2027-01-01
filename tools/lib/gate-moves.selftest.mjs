@@ -669,7 +669,7 @@ const mut = (id, label, file, from, to) => MUTANTS.push([id, label, file, from, 
 const R = String.raw;
 
 // tools/lib/workflow-delta.mjs: the reader
-const CMDS = R`(?: --[a-z][a-z-]*(?:=[\w./:,-]+)?)*$/;`; const PATHS = R`(?:node (?:tests|tools)(?:\/\w[\w.-]*)+\.m?js`;
+const CMDS = R`(?: --part \d+\/\d+| --[a-z][a-z-]*(?:=[\w./:,-]+)?)*$/;`; const PATHS = R`(?:node (?:tests|tools)(?:\/\w[\w.-]*)+\.m?js`;
 mut('F-prefix', 'an env prefix on a command is accepted', D, R`const PLAIN_CMD = /^(?:node tools`, R`const PLAIN_CMD = /^(?:[A-Z_]+=\S+ )*(?:node tools`);
 mut('SP-pdot', 'a path segment may be a dot', D, PATHS, R`(?:node (?:tests|tools)(?:\/[\w.-]+)+\.m?js`);
 mut('SP-pup', 'a path segment may be two dots', D, PATHS, R`(?:node (?:tests|tools)(?:\/(?:\w[\w.-]*|\.\.))+\.m?js`);
@@ -679,7 +679,7 @@ mut('SP-ext', 'a guard needs no extension', D, R`)+\.m?js|bash`, R`)+(?:\.m?js)?
 mut('SP-sh', 'a second command is an argument (a wrapper)', D, CMDS, R`(?: (?:node|bash)? ?[\w./=:,@%+-]+)*$/;`);
 mut('SP-mjs', 'a bare word is an argument', D, CMDS, R`(?: [\w./=:,@%+-]+)*$/;`);
 mut('SP-word', 'a bare word is an argument (one word)', D, CMDS, R`(?: (?:--)?[a-z][a-z-]*(?:=[\w./:,-]+)?)*$/;`);
-mut('SP-shortflag', 'a one-dash flag is an argument', D, R`(?: --[a-z][a-z-]*(?:=`, R`(?: --?[a-z][a-z-]*(?:=`);
+mut('SP-shortflag', 'a one-dash flag is an argument', D, R`| --[a-z][a-z-]*(?:=`, R`| --?[a-z][a-z-]*(?:=`);
 mut('SP-flagword', 'a flag\'s value may hold shell syntax', D, R`(?:=[\w./:,-]+)?)*$/;`, R`(?:=\S+)?)*$/;`);
 mut('SP-lead', 'a path may start with ./', D, R`(?:node (?:tests|tools)(?:`, R`(?:node (?:\.\/)?(?:tests|tools)(?:`);
 mut('SP-flags', 'node may carry flags before the guard', D, R`)?(?:node (?:tests|tools)`, R`)?(?:node (?:-\S+ )?(?:tests|tools)`);

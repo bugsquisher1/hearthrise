@@ -10,6 +10,8 @@
 //        spellbook in the bag, in the Shop and as a free Rare of every Trait seat, the kind of weapon, the kind of off-hand and the role stay. Empty hands stay empty.
 //   KR-2 WHAT A SCREEN RECOMMENDS: no weapon of another kind is Recommended for anyone or lights its press; that player's own party is led to nothing by a spare wand.
 //   KR-3 THE PLAYER'S OWN PICK ASKS ONCE when it changes the role, in Item Details, its menu and the Hunt Report, naming the role; a piece that keeps it goes on at once.
+//   KR-4 THE QUIVER: for a bow and a crossbow, over every ammo worn (none and the other weapon's too) and every ammo in the bag, Equip Upgrades loads the one that
+//        adds more damage steps, and never over crafted ammo, whose own effect would go (a Level 20 archer's crafted Iron Arrows went off for weaker Steel).
 //
 // ci-step: client-guards | Equip presses - none changes a hero's weapon kind or role by itself, and a pick that does asks first
 // ci-run: node tests/keep-the-role.mjs
@@ -59,6 +61,27 @@ async function pure(base) {
   }
   must(Object.keys(picked).length === 4 && Object.values(picked).every((n) => n >= 4), 'KR-1 the presses picked ' + JSON.stringify(picked) + ': the check looks at nothing');
   must(!C.pickUpgrades({ bag: hands.map((id) => ({ id, qty: 1 })), equipment: { body: 'iron_platebody' }, skills: SKILLS, level: 80, pieces: {}, free }).picks.some((p) => ['weapon', 'shield'].includes(p.slot)), 'KR-1 empty hands were filled');
+
+  /* KR-4 */
+  const { AMOUNT } = await u('src/data/amount.js'), { CHARGE_PERKS } = await u('src/data/supply-perks.js'), steps = (id) => AMOUNT.ammoSteps[id] || 0;
+  const load = (weapon, ammo, bag, level) => C.pickUpgrades({ bag: bag.map((id) => ({ id, qty: 50 })), equipment: ammo ? { weapon, ammo } : { weapon }, skills: { ranged: { xp: 1, level } }, level, pieces: {} }).ops.ammo || null;
+  const lvl20 = ['bronze_arrows', 'iron_arrows', null].map((worn) => load('longbow', worn, ['steel_arrows', 'mithril_arrows'], 20));
+  must(lvl20.join() === 'steel_arrows,,steel_arrows', 'KR-4 a Level 20 archer on Bronze, crafted Iron and none, with Steel and Mithril in the bag, loads ' + JSON.stringify(lvl20));
+  let pairs = 0;
+  for (const [weapon, arm] of [['longbow', 'bow'], ['willow_crossbow', 'crossbow']]) {
+    const shots = Object.keys(ITEMS).filter((id) => ITEMS[id].slot === 'ammo' && ITEMS[id].reqSkill === 'ranged'), mine = shots.filter((id) => ITEMS[id].firedBy === arm);
+    must(mine.length === 7, 'KR-4 a ' + arm + ' has ' + mine.length + ' kinds of ammo');
+    for (const worn of [null, ...shots]) for (const id of mine) {
+      if (id === worn) continue;
+      const fits = mine.includes(worn), want = !fits || (!CHARGE_PERKS[worn] && steps(id) > steps(worn)) ? id : null, got = load(weapon, worn, [id], 140);
+      pairs++;
+      must(got === want, 'KR-4 a ' + arm + ' with ' + worn + ' loaded and ' + id + ' in the bag loads ' + got + ', not ' + want);
+      const bag = load(weapon, worn, mine, 140), top = mine.reduce((a, b) => (steps(b) > steps(a) ? b : a));
+      must(bag === (fits && CHARGE_PERKS[worn] ? null : top), 'KR-4 a ' + arm + ' with ' + worn + ' loaded and every kind in the bag loads ' + bag);
+    }
+  }
+  must([C.ammoSwap(null, 'bronze_arrows'), C.ammoSwap('bronze_bolts', 'bronze_arrows'), C.ammoSwap('steel_bolts', 'iron_bolts')].join() === 'same,same,downgrade', 'KR-4 ammo that adds no more damage reads as an Upgrade');
+  must(pairs === 2 * (15 * 7 - 7), 'KR-4 looked at ' + pairs + ' pairs');
 
   /* KR-2 */
   const hero = (slot, eq) => ({ cs: { slot }, slot, name: 'H' + slot, level: 80, skills: SKILLS, eq, bag: [], pieces: {}, role: B.roleOfSet(eq) });
@@ -110,6 +133,11 @@ const W = 'src/shell/', PICK = 'src/core/upgrade-pick.js';
 const MUTANTS = [
   ['KR-1 a pick takes any weapon', PICK, "!(slot === 'weapon' && !sameHands(id, cur, worn))", 'true'],
   ['KR-1 a pick takes any off-hand', PICK, '!(STYLE_SLOTS.has(slot) && !sameOffhand(id, cur, worn))', 'true'],
+  ['KR-4 crafted ammo goes off for harder hitting ammo', PICK, "supplyPerkOf(now) ? 'tradeoff'", "false ? 'tradeoff'"],
+  ['KR-4 ammo is ranked by Required Level alone', PICK, "ammoSwap(worn.ammo, shot) === 'upgrade'", 'ITEMS[shot].reqLv > ITEMS[worn.ammo].reqLv'],
+  ['KR-4 the first ammo in the bag is loaded', PICK, 'ammoStepsOf(id) > ammoStepsOf(a)', 'false'],
+  ['KR-4 ammo of no more damage goes on', PICK, "!more ? 'same' : more < 0 ? 'downgrade'", "more < 0 ? 'downgrade'"],
+  ['KR-4 the other weapon\'s ammo stays loaded', PICK, '!shootsItem(role, ITEMS[worn.ammo], arm) ||', '!worn.ammo ||'],
   ['KR-2 another kind of weapon reads as an Upgrade', W + 'item-verdicts.js', "row.offRole || row.otherArm) ? 'tradeoff'", "row.offRole) ? 'tradeoff'"],
   ['KR-2 another kind of weapon lights its press', W + 'item-verdicts.js', ' && !row.otherArm', ''],
   ['KR-2 another role lights its press', W + 'item-verdicts.js', " && row.verdict !== 'build'", ''],

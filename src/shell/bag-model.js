@@ -48,7 +48,7 @@ import { itemName } from './widgets/bits.js';
 import { HERO_RESIST_KEYS } from '../data/elements.js';
 import { baneIndex, baneMultFor, MONSTER_CLASSES as BANE_CLASSES } from '../core/bane.js';
 import { MONSTER_CLASSES } from '../data/monster-classes.js'; import { t } from '../render/player-text.js'; import { ironStat, defenseOf, levelSwap } from './iron-stats.js';
-import { weightOf, banePctOf } from '../core/upgrade-pick.js'; import { itemLevelOf } from '../core/hunt/danger.js'; import { baseOfCut } from '../data/gear-cuts.js';
+import { weightOf, banePctOf, bestAmmo } from '../core/upgrade-pick.js'; import { itemLevelOf } from '../core/hunt/danger.js'; import { baseOfCut } from '../data/gear-cuts.js';
 import { armourWeights, maxHpFor, maxManaFor } from '../core/vitals.js';
 import { isRareRow, isRareItem } from '../core/rare-items.js'; import { dec, fold } from '../data/lang.js';
 import { perkSwaps } from '../render/source-names.js';
@@ -582,19 +582,16 @@ export const weaponOfSet = (gear) => (gear && gear.weapon && ITEMS[gear.weapon] 
 
 /**
  * The ammo to load for the worn set `gear`, or null: nothing when its role does not shoot or what is loaded can be shot.
- * Of what `bag` ([{ id, qty }]) holds that the role can loose, the highest requirement the hero's `skills` meet (a stack
+ * Of what `bag` ([{ id, qty }]) holds that the role can loose and the hero's `skills` meet, the hardest hitting (upgrade-pick.js bestAmmo; a stack
  * the server would refuse is never named). Display and intent only: the server checks the delta.
  */
 function shotToLoad(gear, bag, skills) {
   const role = roleOfSet(gear), arm = shotArmOf(gear && ITEMS[gear.weapon]);
   if (!role || (gear.ammo && shootsItem(role, ITEMS[gear.ammo], arm))) return null;
-  let best = null;
-  for (const r of bag || []) {
+  return bestAmmo((bag || []).filter((r) => {
     const it = r && r.qty > 0 ? ITEMS[r.id] : null;
-    if (!it || !shootsItem(role, it, arm)) continue;
+    if (!it || !shootsItem(role, it, arm)) return false;
     const have = skills && skills[it.reqSkill] ? skills[it.reqSkill].level : 1;
-    const need = Number(it.reqLv) || 1;
-    if (need <= have && (!best || need > best.need)) best = { id: r.id, need };
-  }
-  return best ? best.id : null;
+    return (Number(it.reqLv) || 1) <= have;
+  }).map((r) => r.id));
 }

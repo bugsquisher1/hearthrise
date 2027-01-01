@@ -152,8 +152,8 @@ async function checks(overrides, shots, opts) {
           });
           await p.route('**/rpc/hr_load', async (r) => { if ((r.request().postDataJSON() || {}).p_slot) { late++; await new Promise((ok) => setTimeout(ok, 3000)); } return r.fallback().catch(() => undefined); });
         } });
-        need('CG-3', late > 0, 'CONTROL: no other hero was read late');
         need('CG-3', await opens(page, 8000), 'a Level 9 hero shown keeps it from an account with a Level 31 one');
+        need('CG-3', late > 0, 'CONTROL: no other hero was read late');
         await ctx.close();
       }
       const { ctx, page, s } = await open({ mutateEnv: town(31, []), before: iron });

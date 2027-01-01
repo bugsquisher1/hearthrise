@@ -38,8 +38,9 @@ export function lookOf(map, at, looks = GROUND_LOOKS) {
   return map;
 }
 
-/** Map row `row` as each of its looks: { '<map>:<look>': row }. Its grid, monsters and paths are the row's own. */
+/** Map row `row` as each of its looks: { '<map>:<look>': row }. Its grid, monsters and paths are the row's own, and its props still wait to be read (dressing/index.js). */
 export function lookRows(row, looks = GROUND_LOOKS) {
-  return Object.fromEntries((looks[row.id] || []).map((l) => [row.id + ':' + l.id, Object.freeze({ ...row, look: row.id + ':' + l.id,
-    patches: l.paint ? [{ terrain: l.paint, rect: LOOK_BOX[row.id] }] : [] })]));
+  return Object.fromEntries((looks[row.id] || []).map((l) => [row.id + ':' + l.id, Object.freeze(Object.defineProperties({}, {
+    ...Object.getOwnPropertyDescriptors(row), look: { value: row.id + ':' + l.id, enumerable: true },
+    patches: { value: l.paint ? [{ terrain: l.paint, rect: LOOK_BOX[row.id] }] : [], enumerable: true } }))]));
 }

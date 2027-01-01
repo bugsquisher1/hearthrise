@@ -45,6 +45,9 @@ import { actAtStore } from './store-side.js';
 import { asksMenu, openThingMenu } from './thing-menu.js';
 import { toFoot } from './item-place.js';
 import { outHunting } from '../../training-words.js';
+import { rankTemper, seatTemper } from '../../../session/temper-intents.js';
+import { temperOf } from './improve.js';
+import { EQUIP_SLOT_META } from '../../../data/gathering.js';
 
 /* what came off and went to Storage, in words, or '' */
 const storedWords = (r) => (r && r.stored && r.stored.length ? t('details.said_stored', { item: r.stored.map(itemName).join(', ') }) : '');
@@ -106,6 +109,7 @@ export function actItem(ctx, action, ev, el, repaint) {
     case 'primary': return primary(st, sub, repaint);
     case 'it-wide': sc.wide = !sc.wide; repaint(); return true;
     case 'it-rest': case 'it-rework': {
+      if (sub.slot && action === 'it-rework') { const k = sub.key + ':shut'; sc.itMore = sc.itMore === k ? null : k; repaint(); return true; }   // a worn item's list starts open
       const key = sub.key + (sub.piece && !sub.slot ? (action === 'it-rework' ? ':rework' : ':more') : '');   // a Rare has two groups (item-presses.js foldOf)
       sc.itMore = sc.itMore === key ? null : key; repaint(); return true;
     }
@@ -164,7 +168,7 @@ function keyItem(ctx, st, ev, el, repaint) {
   /* a slot's list shuts before the window, with an item open or none (H13) */
   if (ev.key === 'Escape' && sc.slot && !(sc.menu || sc.confirm || sc.cache || sc.carry || (typing && sc.query))) { Object.assign(sc, { slot: null, reroll: null }); repaint(); return true; }
   if (typing || !sub || sc.menu || sc.confirm) return false;
-  if (ev.key === 'Escape') { if (sc.cache) sc.cache = null; else if (sc.slot) return false; else if (sc.ask) sc.ask = null; else if (sc.itMore && sc.itMore.startsWith(sub.key)) sc.itMore = null; else open(sc, {}); repaint(); return true; }
+  if (ev.key === 'Escape') { if (sc.cache) sc.cache = null; else if (sc.slot) return false; else if (sc.ask) sc.ask = null; else if (sc.itMore && !sub.slot && sc.itMore.startsWith(sub.key)) sc.itMore = null; else open(sc, {}); repaint(); return true; }
   if (/^Arrow/.test(ev.key)) { if (sc.piece || sc.worn) shut(sc); return false; }
   const cell = el && el.classList && (el.classList.contains('hw-pocket') || el.classList.contains('hw-inv'));
   return ev.key === 'Enter' && cell && !sub.slot && !sub.piece && !sc.pending ? primary(st, sub, repaint) : false;
@@ -251,7 +255,9 @@ function ask(st, sub, el) {
   const kind = el.getAttribute('data-ask'), to = el.getAttribute('data-to');
   const seat = kind === 'friend' ? friendSeats(st, sub.piece).find((x) => x.user + ':' + x.slot === to) : null;
   if (kind === 'friend' && !seat) return;
-  st.sc.ask = { kind, key: sub.key, to, name: seat ? seat.name : '' };
+  const step = kind === 'temper' ? temperOf(st, sub) : null;
+  if (kind === 'temper' && (!step || step.fee === null)) return;
+  st.sc.ask = { kind, key: sub.key, to, name: seat ? seat.name : '', fee: step ? step.fee : null };
 }
 
 /* the yes: the question's own act, on the item it was asked about; a sale whose total moved asks again */
@@ -267,6 +273,13 @@ function sayYes(st, sub, repaint, send, all = 0) {
   sc.ask = null;
   if (a.kind === 'burn') { itemDoors.doNamed(st, sub.id, repaint); return; }
   if (a.kind === 'outfit') { afterIt(st, sub); itemDoors.unlock(st, sub.id, repaint); return; }
+  if (a.kind === 'temper') {
+    const r = temperOf(st, sub), slot = r && EQUIP_SLOT_META[r.slot].label;
+    if (!r || r.fee !== a.fee || r.why) { repaint(); return; }   // a price that moved asks again
+    const seat = r.kind === 'seat';
+    send(() => (seat ? seatTemper : rankTemper)(st.account, st.cs, r.slot, r.fee), t(seat ? 'shop.temper_seat_busy' : 'shop.temper_busy'), () => t(seat ? 'shop.temper_seat_done' : 'shop.temper_done', { slot, rank: r.rank + 1 }), 'item');
+    return;
+  }
   if (!p) { repaint(); return; }
   if (a.kind === 'sell' && p.sell !== a.total) { sell(st, sub, repaint); return; }
   /* one of several: a copy goes, so the window stays on the cell. `all`: as many as the press said, the cell's own Rare last. What a refusal cut short is said after what was done */

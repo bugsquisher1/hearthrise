@@ -5,7 +5,7 @@
 //     st   the bag's state with `level` and `away` (the hero is out hunting)      sub   item-facts.js subjectOf
 //     o    { rows, mine: the viewed hero's row, price: one's shop price or null, slim: two columns, brief: only Equip (the whole table is open),
 //          menu: the presses as a right-click menu's entries (thing-menu.js), each with why it is off under it,
-//          a Rare in the bag: Equip, then Sell, Rework (what changes it) and More (where it can go), each opening its own presses under the row;
+//          a Rare in the bag: Equip, then Sell, Improve (improve.js) and More (where it can go), each opening its own presses under the row;
 //          tiny: a screen under TINY_VIEW: Equip and Sell stand on one line with More, which holds the rest }
 // One press is lit: Equip on the hero it does most for, else what the stack is for, else Sell. The rest stand in columns under it. A press that is off
 // keeps its words, and why it is off is a label and value row under them all: the server's own rule, never a guess.
@@ -42,6 +42,7 @@ import { carriesOver, rerolls } from './doll.js';
 import { upgrades } from '../../../core/signature-upgrade.js';
 import { friendsOf } from './piece-give.js';
 import { huntHold, skillWord, wornName } from './item-facts.js';
+import { improveHtml, improveRows, temperOf, temperRows } from './improve.js';
 import { roleName } from '../../role-name.js';
 import { itemOf, ledTo, ringsOf } from '../../item-verdicts.js';
 
@@ -68,6 +69,7 @@ export function actsHtml(st, ctx, sub, o) {
   if (sub.piece && sub.piece.forge) return chooseHtml(st, sub);
   if (st.sc.ask && !o.menu) return askHtml(st, sub, o);
   const { sc } = st, busy = sc.pending, why = new Map(), first = [], rest = [], under = [], folds = !o.menu && !!sub.piece && !sub.slot, open = folds ? foldOf(sc, sub) : 'all';
+  let list = '';   // the Improve list (improve.js), under the presses
   const off = (label, reason) => { why.set(label + reason, [label, reason]); return reason; };
   /* `no`: why it is off, or '' */
   const btn = (list, label, act, no, attrs = {}, lit = false) => list.push(o.menu ? entryHtml(label, act, busy, no, attrs) : IK.btn(label, { act, primary: lit && !no, off: busy || !!no, attrs: Object.assign({ 'data-off-why': no || null }, attrs) }));
@@ -85,7 +87,7 @@ export function actsHtml(st, ctx, sub, o) {
     const h = huntHold({ hero: { cs: st.cs }, slot: sub.slot }, null, null);
     btn(first, t('controls.unequip'), 'it-unequip', h ? off(t('controls.unequip'), h.why || town) : '');
     btn(first, t('details.change'), 'it-slot', '', { 'data-slot': sub.slot });
-    if (imbuesFor(st.cs, sub.slot)) btn(first, t('bag.imbue_plain'), 'it-slot', st.away ? off(t('bag.imbue_plain'), town) : '', { 'data-slot': sub.slot });
+    if (o.menu && imbuesFor(st.cs, sub.slot)) btn(first, t('bag.imbue_plain'), 'it-slot', st.away ? off(t('bag.imbue_plain'), town) : '', { 'data-slot': sub.slot });
   } else if (rows.length) {
     /* any hero's Rare or piece goes on any hero in one press (4030-item-wear.sql); a piece in a bag needs both heroes in town. Ammunition is a stack: it is given */
     const hold = other && !sub.piece ? (st.away ? town : outHunting(other.hero.cs) ? t('details.why_hunting', { hero: other.hero.name }) : '') : '';
@@ -106,11 +108,12 @@ export function actsHtml(st, ctx, sub, o) {
   const held = new Set(why.keys());
   if (!o.brief) {
     if (!sub.slot && !sub.piece) stackPresses(st, sub, o, { btn, rest, off, town, lead: !first.length, gave: !!other });
-    else if (!sub.slot) rarePresses(st, sub, o, { btn, rest, off, town, lead: !first.length, open, under: folds ? under : rest, folds });
-    else if (rerolls(sub.piece)) {
-      btn(rest, t('bag.reroll'), 'it-reroll', st.away ? off(t('bag.reroll'), town) : sub.piece.locked ? off(t('bag.reroll'), t('details.why_locked')) : '');
+    else if (!sub.slot) list = rarePresses(st, sub, o, { btn, rest, off, town, lead: !first.length, open, under: folds ? under : rest, folds });
+    else {
+      if (!o.menu) list = improveOf(st, sub, { btn, rest, off, town }, wornOpen(sc, sub));
+      if (o.menu && rerolls(sub.piece)) btn(rest, t('bag.reroll'), 'it-reroll', st.away ? off(t('bag.reroll'), town) : sub.piece.locked ? off(t('bag.reroll'), t('details.why_locked')) : '');
       if (o.menu && raises(st.cs, sub.piece)) btn(rest, t('salvage.add'), 'it-ask', off(t('salvage.add'), raiseWhy(st.cs, sub.piece)), { 'data-ask': 'raise' });
-      if (sub.piece.locked) btn(rest, t('details.unlock'), 'm-lock', '');
+      if (sub.piece && sub.piece.locked) btn(rest, t('details.unlock'), 'm-lock', '');
     }
   }
   if (o.menu) return first.concat(rest).join('');
@@ -125,14 +128,14 @@ export function actsHtml(st, ctx, sub, o) {
   if (o.short && st.away) for (let i = rest.length; i--;) if (rest[i].includes('data-off-why="' + town + '"')) rest.splice(i, 1);
   if (folds && under.length % 2) under.push(under.pop().replace('class="', 'style="grid-column:span 2" class="'));
   if (folds) return (first.length ? '<div class="it-first">' + first.join('') + '</div>' : '') + (rest.length ? '<div class="it-rest is-' + (rest.length === 3 ? 3 : 2) + '">' + rest.join('') + '</div>' : '')
-    + (under.length ? '<div class="it-rest is-2 is-under' + (under.some((x) => x.includes('data-ask="friend"')) ? ' is-flow' : '') + '">' + under.join('') + '</div>' : '') + whysHtml(why);
+    + (under.length ? '<div class="it-rest is-2 is-under' + (under.some((x) => x.includes('data-ask="friend"')) ? ' is-flow' : '') + '">' + under.join('') + '</div>' : '') + list + whysHtml(why);
   const n = rest.length, long = o.price !== null && t('details.sell_for', { gold: gold(o.price * sub.qty) }).length > 18, three = !o.slim && rows.length && n !== 4 && n !== 2;
   const cols = three && !(long && n % 3 === 0) ? 3 : 2, span = n % cols ? 1 + cols - (n % cols) : 0, wide = long && cols === 3 ? 0 : n - 1;
   /* a friend's name in a press can be longer than a third of the row: each is then as wide as its words (audit 89) */
   const named = rest.some((x) => x.includes('data-ask="friend"'));
   if (span) rest[wide] = rest[wide].replace('class="', 'style="grid-column:span ' + span + '" class="');
   return (first.length ? '<div class="it-first">' + first.join('') + '</div>' : '') + (n ? '<div class="it-rest is-' + cols + (named ? ' is-flow' : '') + '">' + rest.join('') + '</div>' : '')
-    + whysHtml(why);
+    + list + whysHtml(why);
 }
 
 /* does the account hold an imbuement for equip slot `slot` (bag or Storage, where hr_imbue_apply takes it from), its saved hours, or boss pieces that add hours to the worn one? Its list is the slot's own, as Change Equipment's is */
@@ -179,6 +182,17 @@ function stackPresses(st, sub, o, k) {
 export const foldOf = (sc, sub) => ['rework', 'more'].find((g) => sc.itMore === sub.key + ':' + g) || null;
 const whysHtml = (why) => (why.size ? '<div class="it-why">' + whyRows([...why.values()]).map(([a, b]) => IK.row(a, b, { sub: true })).join('') + '</div>' : '');
 
+/** A worn item's list stands open until it is shut. */
+const wornOpen = (sc, sub) => sc.itMore !== sub.key + ':shut';
+/* The Improve press among the rest, and its list when it stands open. What holds every press off (locked, or the hunt) is one reason under them. */
+function improveOf(st, sub, k, on) {
+  const held = sub.piece && sub.piece.locked ? t('details.why_locked') : st.away ? k.town : '', rows = improveRows(st, sub, held, sub.slot && imbuesFor(st.cs, sub.slot));
+  if (!rows.length) return '';
+  k.rest.push(IK.btn(t('details.improve'), { act: 'it-rework', attrs: { 'aria-expanded': String(on) } }));
+  if (on && held && rows.some((r) => r.act)) k.off(t('details.improve'), held);
+  return on ? improveHtml(rows, st.sc.pending, held) : '';
+}
+
 /* `k.open`: 'all' in a right-click menu, else the group that stands open. A press not drawn is never named in a reason */
 function rarePresses(st, sub, o, k) {
   const p = sub.piece, sec = piecesOf(st.cs), left = sec ? sec.giveLeft : 0, held = p.locked ? t('details.why_locked') : '', shut = tradingShut(st.cs);
@@ -186,7 +200,7 @@ function rarePresses(st, sub, o, k) {
   const adds = !k.folds && raises(st.cs, p);   // the window's own stands beside its Traits (iron-item.js)
   const makes = [rerolls(p) && t('bag.reroll'), adds && t('salvage.add'), carriesOver(p) && t('details.carry'), upgrades(p) && t('bag.sig_upgrade')];
   /* locked (2950-rare-lock.sql): what would take or change it is off, one row says why, and Unlock Item stands with them */
-  const named = works ? makes : [];
+  const named = works && !k.folds ? makes : [];
   if (held) k.off([t('controls.sell'), isSalvage(st.cs, [p]) && t('salvage.salvage'), goes && !shut && t('bag.iv_market'), ...named].filter(Boolean).join(', '), held);
   const waits = [goes && t('controls.deposit'), ...(held ? [] : named)].filter(Boolean).join(', ');
   if (st.away && waits) k.off(waits, k.town);
@@ -194,14 +208,16 @@ function rarePresses(st, sub, o, k) {
   sellPress(st, sub, o, k, p.locked);
   if (isSalvage(st.cs, [p])) k.btn(k.rest, forWords(st.cs, [p]), 'it-ask', held, { 'data-ask': 'salvage' });   // gold or parts, one or the other (Tyler 2026-12-30)
   const under = { ...k, rest: k.under }, group = (label, act, on) => k.rest.push(IK.btn(label, { act, attrs: { 'aria-expanded': String(on) } }));
-  if (k.folds) { if (makes.some(Boolean)) group(t('details.rework'), 'it-rework', works); group(t('bag.iv_more'), 'it-rest', goes); }
+  const list = k.folds ? improveOf(st, sub, k, works) : '';
+  if (k.folds) group(t('bag.iv_more'), 'it-rest', goes);
   if (goes) market(st, under, { 'data-piece': p.id }, p.locked);
   if (held) k.btn(k.rest, t('details.unlock'), 'm-lock', '');
-  if (works && (carriesOver(p) || upgrades(p))) k.btn(k.under, t(upgrades(p) ? 'bag.sig_upgrade' : 'details.carry'), 'it-carry', held || away);
-  if (works && rerolls(p)) k.btn(k.under, t('bag.reroll'), 'it-reroll', held || away);
+  if (!k.folds && works && (carriesOver(p) || upgrades(p))) k.btn(k.under, t(upgrades(p) ? 'bag.sig_upgrade' : 'details.carry'), 'it-carry', held || away);
+  if (!k.folds && works && rerolls(p)) k.btn(k.under, t('bag.reroll'), 'it-reroll', held || away);
   if (works && adds) { const no = held || away || raiseWhy(st.cs, p); k.btn(k.under, t('salvage.add'), 'it-ask', no && !(held || away) ? k.off(t('salvage.add'), no) : no, { 'data-ask': 'raise' }); }
   if (goes) k.btn(k.under, sub.same.length > 1 ? t('details.deposit_all', { n: sub.same.length }) : t('controls.deposit'), 'it-store', away);
   if (goes) for (const x of friendSeats(st, p)) k.btn(k.under, t('details.give_to', { hero: x.name }), 'it-ask', held || (left > 0 ? '' : k.off(t('details.give_to', { hero: x.name }), t('details.why_gives'))), { 'data-ask': 'friend', 'data-to': x.user + ':' + x.slot });
+  return list;
 }
 
 /* ── A RARE THAT HOLDS TWO TRAITS TO CHOOSE FROM: the choice is all it can do, and it waits through any reload ── */
@@ -235,6 +251,9 @@ function askHtml(st, sub, o) {
   } else if (ask.kind === 'raise') {
     q = t('salvage.add_ask', { item }); foot = yes(t('salvage.add_for', { gold: gold(sub.piece.forgeFee) }));
     for (const r of raiseRows(st.cs, sub.piece)) row(...r);
+  } else if (ask.kind === 'temper') {
+    const r = temperOf(st, sub); q = t(r && r.kind === 'seat' ? 'details.restore_q' : 'details.temper_q', { item }); foot = yes(t(r && r.kind === 'seat' ? 'details.restore' : 'item.temper'));
+    if (r && r.fee !== null) for (const x of temperRows(st.cs, r)) row(...x);
   } else if (ask.kind === 'hands') {
     q = t('details.ask_hands', { item }); foot = yes(t('controls.equip'));
     row(t('details.hero'), ask.hero); if (ask.move) row(t('details.why_role'), roleName(ask.move.from) + ' → ' + roleName(ask.move.to)); if (ask.off) row(t('details.removes_k'), ask.off);

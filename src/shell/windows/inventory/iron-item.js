@@ -50,8 +50,6 @@ import { perkFacts } from '../../supply-says.js';
 import { subjectOf, settleNext, typeWords, skillWord, statsOf, statName, statText, effectsOf, isWorn, heroRows, roleWords, wornName } from './item-facts.js';
 import { actsHtml, bestOf } from './item-presses.js';
 import '../../../data/text/late/salvage.js';
-import { raises, raiseWhy } from '../../salvage-words.js';
-import { partKind, salvageOf } from '../../../session/salvage.js';
 import { madeRows } from '../../made-better.js';
 import { demandOf, pieceDemandOf, demandWords } from '../../market-demand.js';
 import { partTypeOf } from './mold-door.js';
@@ -112,13 +110,6 @@ function stackHtml(tr, item, mine, rows, lean) {
     : brief ? IK.row(t('details.no_stack'), brief, { sub: true, cls: 'it-needs it-mates', attrs: { title: stackNames(tr.id) } }) : '';
 }
 const worksHtml = (cs, id) => { const w = worksOn(cs, id); return w ? IK.row(t('details.works_on'), w, { cls: 'it-needs' }) : ''; };
-/* A Rare's empty second Trait: how many parts there are for it, or the press that adds it at its price (3690-salvage.sql) */
-function secondHtml(st, p) {
-  if (!raises(st.cs, p)) return '';
-  const rule = salvageOf(st.cs), short = raiseWhy(st.cs, p), no = rule[partKind(p)].have < rule.need ? short : p.locked ? t('details.why_locked') : st.away ? t('details.why_town') : short;
-  const words = no || t('salvage.add_for', { gold: gold(p.forgeFee) });
-  return '<div title="' + esc(t('salvage.count_tip', { need: rule.need })) + '">' + sec(t('salvage.trait'), no ? esc(words) : '<button type="button" class="hh-tool is-link it-more it-second" data-hs-act="it-ask" data-ask="raise" aria-label="' + esc(t('salvage.add')) + '"' + (st.sc.pending ? ' disabled' : '') + '>' + esc(words) + '</button>') + '</div>';
-}
 export function traitsHtml(st, id, piece, mine, rows, lean = false) {
   const cs = lean && mine ? mine.hero.cs : st.cs, hero = { equipment: cs === st.cs ? st.eq : equipmentOf(cs) || {}, bar: barAbilities(cs) }, sig = signatureRuleOf(id, piece, hero), item = itemOf(piece || id), list = traitRules(piece || id), perks = Object.entries((ITEMS[id] || {}).jewelPerks || {}).filter(([p]) => JEWEL_PERKS[p]);
   /* a Trait's name on its own line in the piece's rarity, its effect under it (the owner's Rare rule); a perk's name, then a row a fact */
@@ -131,8 +122,7 @@ export function traitsHtml(st, id, piece, mine, rows, lean = false) {
     + (lean ? list.map((x, i) => sec(t('details.trait'), '<b class="it-by ' + pieceGem(piece) + '"' + (stackNames(item.traits[i].id) ? ' title="' + esc(t('details.no_stack') + ': ' + stackNames(item.traits[i].id)) + '"' : '') + '>' + esc(x.head) + '</b>') + line('', x.text, 'is-effect') + worksHtml(cs, item.traits[i].id) + stackHtml(item.traits[i], item, mine, rows, true)).join('')
       : list.length ? sec(t(list.length > 1 ? 'details.traits' : 'details.trait')) + list.map((x, i) => line(x.head, x.text) + worksHtml(cs, item.traits[i].id) + stackHtml(item.traits[i], item, mine, rows)).join('') : '')
     + (perks.length ? sec(t('panes.perks')) + perks.map(([p, pm]) => line(JEWEL_PERKS[p].name, '', 'is-named is-perk') + perkRows(p, pm).map(([k, v]) => IK.row(k, v)).join('')).join('') : '');
-  const all = html + (piece ? secondHtml(st, piece) : '');
-  return all && '<div class="it-traits">' + all + '</div>';   // before Attributes on a very short screen (iron-inventory.css; audit 89: the effect lay under the presses)
+  return html && '<div class="it-traits">' + html + '</div>';   // before Attributes on a very short screen (iron-inventory.css; audit 89: the effect lay under the presses)
 }
 const tone = (v) => (v > 0 ? 'is-gain' : v < 0 ? 'is-loss' : 'is-even');
 const hitWords = (h, gap = ' ') => esc(whole(h.basic[0]) + '–' + whole(h.basic[1])) + gap + '<i class="it-dx ' + tone(h.basicPm) + '">(' + changePct(h.basicPm) + ')</i>';

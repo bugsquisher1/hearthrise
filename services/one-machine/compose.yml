@@ -171,4 +171,14 @@ services:
       SITE_URL: ${SITE_URL}
       NGINX_ENVSUBST_FILTER: "PUBLISHABLE_KEY|ANON_JWT|SITE_URL"
 
-volumes: { data: {}, custom: {}, backup: {}, restore: {} }
+  front:   # the locked door to the world, once the machine has a name: PUBLIC_HOST='<name>' and COMPOSE_PROFILES='front' in the .env, and PUBLIC_URL='https://<name>'
+    <<: *every
+    image: caddy:2.11.9-alpine
+    depends_on: [gate]
+    # IPv4 alone: Docker hands every IPv6 visitor over under one address, and they would share one limit. So the name gets an A record and no AAAA.
+    ports: [ "${FRONT_AT:-0.0.0.0}:${FRONT_HTTP:-80}:80", "${FRONT_AT:-0.0.0.0}:${FRONT_HTTPS:-443}:443" ]
+    volumes: [ "./front.caddy:/etc/caddy/Caddyfile:ro", "certs:/data" ]
+    environment: { PUBLIC_HOST: "${PUBLIC_HOST:-}", FRONT_MORE: "${FRONT_MORE:-}" }
+    profiles: [front]
+
+volumes: { certs: {}, data: {}, custom: {}, backup: {}, restore: {} }

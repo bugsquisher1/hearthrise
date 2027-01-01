@@ -1,0 +1,21 @@
+# THE LOCK ON THE ONE DOOR. Caddy gets the certificate for PUBLIC_HOST by itself, renews it, and sends every visitor of port 80 to the locked address.
+# It writes the visitor's own address over whatever the visitor claims, and the gate counts floods by that one (gate.conf.template, real_ip).
+# No HTTP/3: it would need a second open port, and nothing here is slow for want of it.
+{
+	servers {
+		protocols h1 h2
+		max_header_size 32kb
+		timeouts {
+			read_header 10s
+			idle 2m
+		}
+	}
+	admin off
+	{$FRONT_MORE}
+}
+{$PUBLIC_HOST} {
+	header Strict-Transport-Security "max-age=31536000"
+	header -Server
+	header -Via
+	reverse_proxy gate:8080
+}

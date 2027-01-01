@@ -10,6 +10,7 @@ map $http_authorization $pass {
 }
 # only the game's own site may read an answer
 map $http_origin $site { default ""; "${SITE_URL}" $http_origin; }
+map $http_x_forwarded_proto $how { default $scheme; https https; }   # as the front says; nobody else gets here
 map $http_upgrade $conn { default upgrade; "" close; }
 limit_req_zone $binary_remote_addr zone=page:10m rate=30r/s;
 limit_req_zone $binary_remote_addr zone=signin:10m rate=2r/s;
@@ -24,11 +25,14 @@ server {
   client_max_body_size 300k;
   client_body_timeout 10s;
   client_header_timeout 10s;
+  # the front (front.caddy) says who the visitor is; only this machine's own containers and itself can reach this port. The last address counts: the one the front wrote
+  set_real_ip_from 172.16.0.0/12;
+  real_ip_header X-Forwarded-For;
   limit_conn open 60;
   proxy_http_version 1.1;
   proxy_set_header Host $host;
-  proxy_set_header X-Forwarded-For $remote_addr;   # the caller's own claim is dropped; with a flood shield in front, set real_ip first, or every player shares its address and sign-ups stop at 10 a day
-  proxy_set_header X-Forwarded-Proto $scheme;
+  proxy_set_header X-Forwarded-For $remote_addr;   # the caller's own claim is dropped. With another shield before the front (Cloudflare), front.caddy must trust ITS addresses first, or every player shares one and sign-ups stop at 10 a day
+  proxy_set_header X-Forwarded-Proto $how;
   proxy_set_header Authorization $pass;
   proxy_set_header Connection "";
   proxy_set_header X-HR-Tick-Auth "";   # the scheduler's signature never comes from outside

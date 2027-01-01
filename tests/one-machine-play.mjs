@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ============================================================================
 // tests/one-machine-play.mjs — THE FAULTS OF THE TWO DEC 31 REVIEWS, PLAYED ON REAL PARTS (Docker; not in CI: it takes a machine of its own, a few minutes).
-//   node tests/one-machine-play.mjs <a file that makes the game in an empty Supabase database> [RESTORE] [PLACE] [AWAY] [LOCK] [LINES] [UPDATE] [KEEP] [WORSE] [RUSH] [ALONE] [TABS] [BACK]
+//   node tests/one-machine-play.mjs <a file that makes the game in an empty Supabase database> [RESTORE] [PLACE] [AWAY] [LOCK] [LINES] [UPDATE] [KEEP] [WORSE] [RUSH] [FRONT] [SETUP] [ALONE] [TABS] [BACK]
 //   RESTORE  two full copies: back to a second before the newer one, and to one after it; a second with no copy is refused at once; one after the last change goes to the end; a failed one leaves nothing
 //   PLACE    the database lets go of the backup's place: it takes a new one by itself, a full copy follows, the alarm says so and then that it is over; the same when the reader hangs
 //   AWAY     the store is away: the disk stops filling at its limit, the alarm comes, nothing already read is lost, and it goes on by itself
@@ -12,6 +12,9 @@
 //   WORSE    a database paused, stopped, reading its changes back, falling over each time, and on a full disk (a data place of a set size): the first two are started again, the
 //            others told as what they are and never started again; with the disk full the game can still be read, and everything saved before is there after
 //   RUSH     100 pages asking at once for a minute, every page connection taken: the page's door is busy, never started again; frozen, it still is
+//   FRONT    the locked door: a certificate asked for and given the real way (PEBBLE=<the test certificate maker of Let's Encrypt, go install github.com/letsencrypt/pebble/v2/cmd/pebble@latest>), renewable, port 80
+//            sent on to it; each visitor is known by their own address and by no claim of theirs, so one who floods is stopped and the next one isn't
+//   SETUP    a fresh Ubuntu 24.04 with its own init: no key, nothing is touched; with one, sign-in by key alone although the host's file says otherwise, every port shut but three, twice over, and the keeper a service
 //   ALONE    the hunt program without its database here (hunts.yml), over a locked link to a database whose certificate it checks: gone, it is told and left alone; frozen, started again
 //   TABS     the real page, left open in town through a whole move (Chromium): it saves nothing more in the old place, and is in the new one by itself, still signed in; with a window open, after one press
 //   BACK     today's machine to an older Supabase that holds an older game: the wrong login, an open source and a break halfway each leave that game whole; then it arrives whole
@@ -20,7 +23,8 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
-import { existsSync, mkdtempSync, readFileSync, rmSync, rmdirSync, writeFileSync } from 'node:fs';
+import { connect } from 'node:net';
+import { chmodSync, copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, rmdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,7 +32,7 @@ import { lockedStore } from '../tools/lib/locked-store.mjs';
 import { makeKeys, recovery } from '../services/one-machine/machine.mjs';
 
 const HERE = fileURLToPath(new URL('../services/one-machine/', import.meta.url)), [game, ...only] = process.argv.slice(2);
-if (!game || !existsSync(game)) { console.error('one-machine-play.mjs <game.sql> [RESTORE PLACE AWAY LOCK LINES UPDATE KEEP WORSE RUSH ALONE TABS BACK]'); process.exit(2); }
+if (!game || !existsSync(game)) { console.error('one-machine-play.mjs <game.sql> [RESTORE PLACE AWAY LOCK LINES UPDATE KEEP WORSE RUSH FRONT SETUP ALONE TABS BACK]'); process.exit(2); }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms)), t0 = Date.now(); let bad = 0;
 const ok = (name, yes, why = '') => { console.log(`${((Date.now() - t0) / 1000).toFixed(0).padStart(4)} s ${yes ? '✓' : '✗'} ${name}${why !== '' ? `: ${why}` : ''}`); if (!yes) bad += 1; };
 const HOST = execFileSync('docker', ['network', 'inspect', 'bridge', '-f', '{{(index .IPAM.Config 0).Gateway}}']).toString().trim();
@@ -184,6 +188,50 @@ const parts = {
       await until('the door', async () => await ask() === 200, 60); from = S.alarms.length; const t = Date.now(); await must(run('docker', ['pause', box])); const back = await until('back', () => alarm(/"rest" answers again/, from), 150).catch(() => false);
       ok('RUSH a frozen one is', back && await since() !== start, `${((Date.now() - t) / 1000).toFixed(0)} s; ${S.alarms.slice(from).join(' | ')}`);
     } catch (x) { throw new Error(`${x.message}; the keeper said: ${told.slice(-900)}`); } finally { keeper.kill('SIGTERM'); }
+  },
+  async FRONT() {
+    const pebble = process.env.PEBBLE; if (!pebble || !existsSync(pebble)) { ok('FRONT needs PEBBLE=<path>', false); return; }
+    const n = '.env.playf', over = '.play-front.yml', dir = mkdtempSync(join(tmpdir(), 'hearthrise-front-')), f = (x) => join(dir, x), ssl = (...a) => execFileSync('openssl', a, { stdio: 'ignore' }), host = 'game.play.test';
+    ssl('req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=maker', '-keyout', f('ca.key'), '-out', f('ca.crt')); ssl('req', '-newkey', 'rsa:2048', '-nodes', '-subj', '/CN=pebble', '-keyout', f('p.key'), '-out', f('p.csr')); writeFileSync(f('ext'), 'subjectAltName=DNS:pebble');
+    ssl('x509', '-req', '-in', f('p.csr'), '-CA', f('ca.crt'), '-CAkey', f('ca.key'), '-CAcreateserial', '-days', '2', '-extfile', f('ext'), '-out', f('p.crt'));
+    writeFileSync(f('pebble.json'), JSON.stringify({ pebble: { listenAddress: '0.0.0.0:14000', managementListenAddress: '0.0.0.0:15000', certificate: '/p/p.crt', privateKey: '/p/p.key', httpPort: 80, tlsPort: 443, ocspResponderURL: '', externalAccountBindingRequired: false } })); copyFileSync(pebble, f('pebble')); chmodSync(f('pebble'), 0o755);
+    writeFileSync(HERE + over, `services:\n  front:\n    volumes: [ "${f('ca.crt')}:/maker.crt:ro" ]\n    networks: { default: { aliases: [ ${host} ] } }\n`); const files = ['compose.yml', over];
+    try {
+      const e = env(n, { ...store, GATE_PORT: '8031', PUBLIC_HOST: host, COMPOSE_PROFILES: 'front', FRONT_HTTP: '8032', FRONT_HTTPS: '8033', FRONT_MORE: 'acme_ca https://pebble:14000/dir\n\tacme_ca_root /maker.crt' }); await up(n); await make(n, e.POSTGRES_PASSWORD, 5); await arrive(n, e);
+      await sql(n, `create function public.play_who() returns text language sql volatile as $$ select current_setting('request.headers', true)::json ->> 'x-forwarded-for' $$; alter function public.play_who() owner to postgres; grant execute on function public.play_who() to anon; notify pgrst, 'reload schema'`);
+      await must(run('docker', ['run', '-d', '--name', 'playf-pebble', '--network', 'playf_default', '--network-alias', 'pebble', '-e', 'PEBBLE_VA_NOSLEEP=1', '-v', `${dir}:/p:ro`, 'node:24-bookworm-slim', '/p/pebble', '-config', '/p/pebble.json']));
+      await must(dc(n, ['--profile', 'front', 'up', '-d', 'rest', 'gate', 'hunts', 'mail', 'front'], { files })); for (const v of ['a', 'b']) await must(run('docker', ['run', '-d', '--name', `playf-${v}`, '--network', 'playf_default', '--entrypoint', 'sleep', 'nginx:1.30-alpine', '900']));
+      const root = await until('the maker answers', async () => { const r = await run('docker', ['exec', 'playf-a', 'curl', '-sk', 'https://pebble:15000/roots/0']); return /BEGIN CERT/.test(r.out) && r.out; }, 30); writeFileSync(f('root.crt'), root); for (const v of ['a', 'b']) await must(run('docker', ['cp', f('root.crt'), `playf-${v}:/root.crt`]));
+      const ask = (v, ...a) => run('docker', ['exec', `playf-${v}`, 'curl', '-s', '--cacert', '/root.crt', '-m', '8', ...a]).then((r) => r.out), at = `https://${host}`, code = ['-o', '/dev/null', '-w', '%{http_code}'], key = ['-H', `apikey: ${e.PUBLISHABLE_KEY}`], who = [...key, '-X', 'POST', '-H', 'content-type: application/json', '-d', '{}', `${at}/rest/v1/rpc/play_who`];
+      await until('the locked address', async () => await ask('a', ...code, `${at}/rest/v1/nothing_here`) === '401', 90); ok('FRONT it asked for a certificate, proved its name and has it', true, /issuer: (.*)/.exec(await ask('a', '-v', '--stderr', '-', '-o', '/dev/null', at))?.[1]);
+      const plain = await ask('a', '-o', '/dev/null', '-w', '%{http_code} %{redirect_url}', `http://${host}/rest/v1/x`); ok('FRONT port 80 is sent on to it', plain === `308 ${at}/rest/v1/x`, plain);
+      await until('the game behind it', async () => /^"/.test(await ask('a', ...who)), 60); const ip = async (v) => (await run('docker', ['inspect', `playf-${v}`, '-f', '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'])).out.trim(), a = await ip('a'), b = await ip('b');
+      const seen = [await ask('a', ...who), await ask('b', ...who), await ask('a', '-H', 'X-Forwarded-For: 203.0.113.9', '-H', 'X-Real-IP: 203.0.113.9', '-H', 'Forwarded: for=203.0.113.9', ...who)]; ok('FRONT the game sees each visitor\'s own address, whatever they claim', seen.join() === `"${a}","${b}","${a}"`, seen.join(' '));
+      const ws = await ask('a', '--http1.1', '-m', '4', ...code, '-H', 'Connection: Upgrade', '-H', 'Upgrade: websocket', '-H', 'Sec-WebSocket-Version: 13', '-H', 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==', `${at}/realtime/v1/websocket?apikey=${e.PUBLISHABLE_KEY}&vsn=1.0.0`); ok('FRONT live updates come through it', ws === '101', ws);
+      const flood = run('docker', ['exec', 'playf-a', 'sh', '-c', `for i in $(seq 1 12); do curl -s --cacert /root.crt -m 20 -o /dev/null -w '%{http_code}\\n' -H 'X-Forwarded-For: 203.0.113.'$i ${key.map((x) => `'${x}'`).join(' ')} '${at}/rest/v1/nothing_here?n=[1-400]' & done; wait`]); const calm = []; for (let i = 0; i < 25; i += 1) { calm.push(await ask('b', ...code, ...who)); await wait(40); }
+      const got = (await flood).out.trim().split('\n'), count = (x, c) => x.filter((y) => y === c).length; ok('FRONT one who floods is stopped, the next visitor isn\'t', count(got, '429') > got.length / 2 && count(calm, '200') === calm.length, `${count(got, '429')} of ${got.length} refused; the other: ${count(calm, '200')} of ${calm.length} answered`);
+      const keeper = () => run('sh', ['-c', `env_file=${n}; . ./answers.sh; answers front && echo yes || echo no`], { env: { FRONT_CA: f('root.crt') } }).then((r) => r.out.trim()); const up1 = await keeper(); await run('docker', ['pause', 'playf-front-1']); const down1 = await keeper(); await run('docker', ['unpause', 'playf-front-1']); ok('FRONT the keeper asks it, certificate and all', up1 === 'yes' && down1 === 'no', `${up1}, ${down1}`);
+    } catch (x) { throw new Error(`${x.message}; the front: ${(await run('docker', ['logs', '--tail', '12', 'playf-front-1'])).out.slice(-1200)}`); }
+    finally { await run('docker', ['rm', '-f', 'playf-pebble', 'playf-a', 'playf-b']); await dc(n, ['--profile', 'front', 'down', '-v', '-t', '2'], { files }); rmSync(HERE + over, { force: true }); rmSync(dir, { recursive: true, force: true }); }
+  },
+  async SETUP() {
+    const box = 'playg-box', dir = mkdtempSync(join(tmpdir(), 'hearthrise-setup-')), key = join(dir, 'k'), inside = (c, more) => run('docker', ['exec', box, 'sh', '-c', c], more), px = process.env.HTTPS_PROXY, ca = process.env.SSL_CERT_FILE || process.env.NODE_EXTRA_CA_CERTS;
+    try {
+      /* the packages come while the box still has the whole network; then it gets one of its own, and a stand-in that only writes down what was asked of apt */
+      await must(run('docker', ['run', '-d', '--name', 'playg-make', '--network', 'host', '--entrypoint', 'sleep', 'ubuntu:24.04', '900'])); if (px) { await must(run('docker', ['cp', '-L', ca, 'playg-make:/ca.crt'])); await must(run('docker', ['exec', 'playg-make', 'sh', '-c', `sed -i 's#http://#https://#' /etc/apt/sources.list.d/ubuntu.sources; printf 'Acquire::https::Proxy "${px}";\nAcquire::https::CAInfo "/ca.crt";\n' > /etc/apt/apt.conf.d/99proxy`])); }
+      await must(run('docker', ['exec', '-e', 'DEBIAN_FRONTEND=noninteractive', 'playg-make', 'sh', '-c', 'apt-get -qq update && apt-get -qqy install systemd systemd-sysv openssh-server sudo docker.io docker-compose-v2 ufw unattended-upgrades curl iproute2 python3 >/dev/null && mv /usr/bin/apt-get /usr/bin/apt-real && printf \'#!/bin/sh\\necho "$*" >> /asked\\n\' > /usr/bin/apt-get && chmod +x /usr/bin/apt-get'])); await must(run('docker', ['commit', 'playg-make', 'playg-image']));
+      await must(run('docker', ['run', '-d', '--name', box, '--privileged', '--cgroupns=private', '--tmpfs', '/run', '--tmpfs', '/tmp', '-v', '/var/lib/docker', '--entrypoint', '/sbin/init', 'playg-image'])); await until('its init', async () => /running|degraded/.test((await inside('systemctl is-system-running')).out), 60);
+      await must(inside(`mkdir -p /srv/game && useradd -m -s /bin/bash -G sudo ubuntu 2>/dev/null; echo 'ubuntu:made-up-word' | chpasswd; echo 'PasswordAuthentication yes' > /etc/ssh/sshd_config.d/50-cloud-init.conf; systemctl restart ssh.socket ssh 2>/dev/null; true`)); await must(run('docker', ['cp', `${HERE}.`, `${box}:/srv/game/`]));
+      let r = await inside('sh /srv/game/setup.sh lock'); ok('SETUP without a key nothing is touched', r.code === 1 && /Nothing was changed/.test(r.out) && (await inside('ls /asked /etc/ssh/sshd_config.d/00-hearthrise.conf 2>/dev/null')).out.trim() === '', r.out.trim());
+      execFileSync('ssh-keygen', ['-q', '-t', 'ed25519', '-N', '', '-f', key]); await must(inside('mkdir -p ~ubuntu/.ssh && cat > ~ubuntu/.ssh/authorized_keys && chown -R ubuntu: ~ubuntu/.ssh && chmod 700 ~ubuntu/.ssh', { input: '' })); await must(run('docker', ['cp', `${key}.pub`, `${box}:/home/ubuntu/.ssh/authorized_keys`])); await must(inside('chown -R ubuntu: /home/ubuntu/.ssh; chmod 600 /home/ubuntu/.ssh/authorized_keys'));
+      const ip = (await must(run('docker', ['inspect', box, '-f', '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}']))).trim(), enter = (...a) => run('ssh', ['-o', 'StrictHostKeyChecking=no', '-o', 'UserKnownHostsFile=/dev/null', '-o', 'ConnectTimeout=6', '-o', 'BatchMode=yes', ...a]);
+      const before = (await enter('-o', 'PubkeyAuthentication=no', `ubuntu@${ip}`, 'true')).out; await inside('(python3 -m http.server 5432 >/dev/null 2>&1 &) ; (python3 -m http.server 443 >/dev/null 2>&1 &)'); await wait(1500); const open = (p) => new Promise((res) => { const c = connect({ host: ip, port: p, timeout: 2500 }); c.on('connect', () => { c.destroy(); res('open'); }); c.on('timeout', () => { c.destroy(); res('silent'); }); c.on('error', () => res('no one there')); }); const wide = await open(5432);
+      r = await inside('sh /srv/game/setup.sh lock'); const again = await inside('sh /srv/game/setup.sh lock'); ok('SETUP locks it, and a second run finds nothing wrong', r.code === 0 && again.code === 0, r.out.trim().split('\n')[0] || r.out); const asked = (await inside('cat /asked')).out; ok('SETUP it asked for the updates and its parts', /upgrade/.test(asked) && /docker\.io docker-compose-v2 ufw unattended-upgrades/.test(asked));
+      const after = (await enter('-o', 'PubkeyAuthentication=no', `ubuntu@${ip}`, 'true')).out, mine = await enter('-i', key, `ubuntu@${ip}`, 'echo in'); await inside('mkdir -p /root/.ssh && cp /home/ubuntu/.ssh/authorized_keys /root/.ssh/'); const asRoot = await enter('-i', key, `root@${ip}`, 'echo in');
+      ok('SETUP passwords were taken before, and never after; the key opens it, and never as root', /password/.test(before) && !/password/.test(after) && /publickey/.test(after) && mine.code === 0 && /in/.test(mine.out) && asRoot.code !== 0, after.trim().split('\n').pop());
+      const shut = [await open(22), await open(443), await open(5432)]; ok('SETUP only its own ports answer', wide === 'open' && shut.join() === 'open,open,silent', `22 ${shut[0]}, 443 ${shut[1]}, 5432 ${wide} before and ${shut[2]} after`);
+      await must(inside(`printf "STACK='none'\\nALARM_URL='http://127.0.0.1:9'\\n" > /srv/game/.env.game`)); r = await inside('sh /srv/game/setup.sh keeper .env.game'); const pid = async () => (await inside('systemctl show -p MainPID --value hearthrise-keep')).out.trim(), one = await pid(); await inside(`kill -9 ${one}`); await wait(8000); const two = await pid(); ok('SETUP the keeper is a service, and comes back when it dies', r.code === 0 && Number(two) > 1 && two !== one, `${r.out.trim()}; ${one}, then ${two}`);
+    } finally { await run('docker', ['rm', '-fv', box, 'playg-make']); await run('docker', ['rmi', '-f', 'playg-image']); rmSync(dir, { recursive: true, force: true }); }
   },
   async ALONE() {
     const n = '.env.playx', h = '.env.playh', box = 'playh-hunts-1', dir = mkdtempSync(join(tmpdir(), 'hearthrise-link-')), f = (x) => join(dir, x), ssl = (...a) => execFileSync('openssl', a, { stdio: 'ignore' }); let keeper, told = '';

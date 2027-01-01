@@ -14,7 +14,7 @@
 set -u
 env_file=$1; cd "$(dirname "$0")"; export ENV_FILE="$env_file"; . ./answers.sh
 get() { sed -n "s/^$1='\(.*\)'$/\1/p" "$env_file" | tail -1; }
-ALARM=$(get ALARM_URL); BEAT=$(get KEEP_HEARTBEAT_URL); REST=${KEEP_REST:-10}; AGAIN=${KEEP_AGAIN:-180}; TELL=${KEEP_TELL:-1800}; PARTS=$(get KEEP_PARTS); PARTS=${PARTS:-db rest auth realtime hunts gate}
+ALARM=$(get ALARM_URL); BEAT=$(get KEEP_HEARTBEAT_URL); REST=${KEEP_REST:-10}; AGAIN=${KEEP_AGAIN:-180}; TELL=${KEEP_TELL:-1800}; PARTS=$(get KEEP_PARTS); PARTS=${PARTS:-db rest auth realtime hunts gate ${front:+front}}
 [ -n "$ALARM" ] || { echo "ALARM_URL is not set: a keeper that can tell nobody does not run"; exit 2; }
 say() { echo "$(date -u +%FT%TZ) $*"; }
 tell() { say "$1"; curl -s -m 15 -o /dev/null -H 'content-type: application/json' -d "{\"content\":\"$1\"}" "$ALARM" || say "ALARM NOT SENT"; }
@@ -42,7 +42,7 @@ while true; do
       echo 0 > "$S/$p.told"; echo 0 > "$S/$p.no"; continue
     fi
     n=$(( $(num "$p.no") + 1 )); echo $n > "$S/$p.no"; say "no answer from $p ($n)"
-    case $p in db|rest|gate) up=0;; hunts) case $PARTS in *db*) ;; *) up=0;; esac;; esac
+    case $p in db|rest|gate|front) up=0;; hunts) case $PARTS in *db*) ;; *) up=0;; esac;; esac
     [ $n -ge 2 ] || falls "$(box "$p")" > "$S/$p.falls"
     if [ $n -ge 3 ]; then case $(why "$p") in
       reads) once "$p" reads "can be read but takes no save. It is not started again: that would close the game.$(full)";;

@@ -3,7 +3,8 @@
 stack=$(sed -n "s/^STACK='\(.*\)'$/\1/p" "$env_file" | tail -1); stack=${stack:-hearthrise}
 port=$(sed -n "s/^GATE_PORT='\(.*\)'$/\1/p" "$env_file" | tail -1); port=${port:-8000}
 SETUP=$(sed -n "s/^KEEP_SETUP='\(.*\)'$/\1/p" "$env_file" | tail -1); SETUP=${SETUP:-compose.yml}   # hunts.yml: the hunt program alone
-c() { f=$SETUP; if [ "$1" = -f ]; then f=$2; shift 2; fi; docker compose -f "$f" --env-file "$env_file" --profile backup "$@"; }
+front=; ! grep -q "^COMPOSE_PROFILES='front'" "$env_file" || front='--profile front'   # compose forgets that line as soon as a profile is named
+c() { f=$SETUP; if [ "$1" = -f ]; then f=$2; shift 2; fi; docker compose -f "$f" --env-file "$env_file" --profile backup $front "$@"; }
 sql() { c exec -T db psql -U supabase_admin -d postgres -qXAt "$@"; }
 # a part's container, by what it is and never by its name: an update cut off halfway leaves some under another one
 box() { for a in -q -aq; do b=$(docker ps $a --filter "label=com.docker.compose.project=$stack" --filter "label=com.docker.compose.service=$1" --filter label=com.docker.compose.oneoff=False | head -1); [ -z "$b" ] || break; done; echo "${b:-none}"; }
@@ -20,6 +21,8 @@ answers() {
     # it is busy serving, and starting it again would cut those pages off. So the question waits longer than that.
     rest)     timeout 16 docker exec "$(box gate)" wget -S -T 13 -O /dev/null http://rest:3000/ 2>&1 | grep -qE 'HTTP/1\.[01] ([1-4]|504)';;
     gate)     [ "$(curl -s --noproxy 127.0.0.1 -m 5 -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port/rest/v1/nothing_here")" = 401 ];;
+    front)    h=$(sed -n "s/^PUBLIC_HOST='\(.*\)'$/\1/p" "$env_file" | tail -1); s=$(sed -n "s/^FRONT_HTTPS='\(.*\)'$/\1/p" "$env_file" | tail -1); s=${s:-443}   # its certificate is checked too
+              [ "$(curl -s --noproxy '*' ${FRONT_CA:+--cacert "$FRONT_CA"} -m 8 -o /dev/null -w '%{http_code}' --resolve "$h:$s:127.0.0.1" "https://$h:$s/rest/v1/nothing_here")" = 401 ];;
     *)        [ "$(docker inspect "$(box "$1")" -f '{{.State.Status}}' 2>/dev/null)" = running ];;
   esac
 }

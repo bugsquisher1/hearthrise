@@ -1,0 +1,12 @@
+# The keeper, for as long as the machine runs (setup.sh puts it in place; DIR and ENV are filled in there).
+[Unit]
+Description=Hearthrise keeper: a part that hangs is told and started again
+After=docker.service
+Wants=docker.service
+StartLimitIntervalSec=0
+[Service]
+ExecStart=/bin/sh DIR/keep.sh ENV
+Restart=always
+RestartSec=5
+[Install]
+WantedBy=multi-user.target

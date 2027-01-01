@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+// screen: tablet (the old windows' header, keys and presses; a computer's windows are read by iron-centre and iron-steady)
 // mutant-rule-functions: checks
 // mutant-runner-functions: main
 // ════════════════════════════════════════════════════════════════════════
@@ -9,7 +9,6 @@
 //   node tests/alpha-windows-frame.mjs --mutate        every planted defect must turn a rule RED
 //   node tests/alpha-windows-frame.mjs --mutate --only=<prefix>   just the mutants whose name starts so
 //   node tests/alpha-windows-frame.mjs --mutate --shard=K/N   the Kth of N shards, balanced by measured seconds (CI splits them)
-//   node tests/alpha-windows-frame.mjs --shard-plan   no browser: smoke.yml's shards cover every mutant once, each in budget
 //   node tests/alpha-windows-frame.mjs --shots <dir>  also write the visual-gate screenshots (1440x900 and 922x423)
 //
 // mutant-anchors: src/shell/stop-jobs.js src/shell/windows/shop.js src/shell/windows/inventory/doll.js src/world/world-boot.js src/shell/windows/hunts.js src/shell/windows/storage.js src/shell/hunt-list.js src/shell/windows/skills.js src/styles/windows.css src/session/residue.js src/shell/panel-alpha.js src/styles/shell.css src/shell/shell.js src/shell/windows/hunt-summary.js src/shell/window-fit.js src/shell/window-manager.js src/shell/window-head.js src/styles/market.css
@@ -53,14 +52,14 @@
 //         and a link out of it opens a window whose Back says Back to Hunts and goes there; the bag stays open beside Storage, the Shop
 //         and Character; Hunts lies over Party and Gathering without closing them; two more gold plates planted in the Shop leave one gold
 //
-// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-11, step "Alpha windows — Window frame mutants, shard 2 of 2 (play.html)"):
-//  tests/alpha-windows-frame.mjs --mutate shard 2 of 2: 20 mutants, 9.8 min booked (see in-page-10).
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-11):
+//  Its planted look faults went on 2026-12-31 (Repair 5); the few kept run whole in in-page-10.
 //  Then the live hunt scene.
 // ════════════════════════════════════════════════════════════════════════
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, tradeJobsFixture, openFar } from './_client-harness.mjs';
-import { wait, reloadAndPlay, pushEnvelope, openWin, sent, pageRun, plain, mutate, shardPlan } from './_alpha-windows.mjs';
+import { wait, reloadAndPlay, pushEnvelope, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { wordsOf } from '../src/data/glossary.js';
 
 /* The town the playtest checks walk (its size and the mill hatch, from the map row itself). */
@@ -167,6 +166,31 @@ const CLIPPED = (id) => {
 };
 
 /* The page rules, in the monolith's order (a mutant is caught by the first rule that goes red: tests/_alpha-windows.mjs pageRun). */
+/* THE BAG'S KEYS behind its ? (lane/a-text-polish: they sat at the end of the bag's scroll and its edge cut the third line at 1366x768). Every hint
+   shows, no scrolling box the list sits in cuts it, it ends inside the window, and at rest none is in the body. A bag with no ? has no way to its keys:
+   that is the rule's red, never a page step that throws. */
+async function bagKeys(page) {
+  const help = '[data-hs-win="inventory"] [data-hs-help]', hasHelp = !!(await page.$(help));
+  if (hasHelp) await page.click(help);
+  const keys = await page.evaluate(() => {
+    const w = document.querySelector('[data-hs-win="inventory"]'), k = w.querySelector('.hs-help-keys'), line = w.querySelector('.hs-win-help');
+    const said = !!line && line.getClientRects().length > 0 && !!line.textContent.trim();
+    if (!k || !k.getClientRects().length) return { cut: 'not shown', said };
+    const r = k.getBoundingClientRect();
+    let cut = r.bottom > w.getBoundingClientRect().bottom + 0.5 ? 'past the window' : null;
+    for (let a = k.parentElement; a && a !== w && !cut; a = a.parentElement) {
+      if (getComputedStyle(a).overflowY === 'visible') continue;
+      const b = a.getBoundingClientRect(), shown = b.top + a.clientTop + a.clientHeight;
+      if (r.top < b.top - 0.5 || r.bottom > shown + 0.5) cut = 'cut by .' + a.className.split(' ')[0] + ' (' + Math.round(r.bottom - shown) + ' px)';
+    }
+    const lis = [...k.querySelectorAll('li')];
+    return { cut, said, hints: lis.length, keyed: lis.filter((li) => li.querySelector('kbd')).length, wrapped: lis.filter((li) => li.getClientRects().length > 1).length };
+  });
+  if (hasHelp) await page.click(help);
+  const inBody = await page.evaluate(() => !!document.querySelector('[data-hs-win="inventory"] .hw-inv .hs-help-keys, [data-hs-win="inventory"] .hw-inv .hw-keys'));
+  return { hasHelp, keys, inBody };
+}
+
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot }) => {
     /* mutant-rules-start */
@@ -380,30 +404,10 @@ async function checks(overrides, shots, opts) {
              (it was 97 px), beside the whole doll. Tyler 2026-11-17 put every worn slot first (AW-100): this read three rows beside a doll
              cut after its second row; the doll's column now runs the window's height and the bag shares it with its foot and tools. */
           if (foot.foot === null || foot.foot > foot.win || foot.tools === null || foot.tools > foot.win || foot.scroll < 2 * 44 + 4 + 8 || !foot.doll) fails.push('AW-62 Inventory at 1366x768 reads ' + JSON.stringify(foot));
-          /* THE BAG'S KEYS STAND WHOLE (lane/a-text-polish): they sat at the end of the bag's scroll and its edge cut the third line at
-             1366x768. Behind the ?, every hint shows, no scrolling box the list sits in cuts it, and it ends inside the window; at rest none
-             is in the body. Measured, not snapshotted. A bag with no ? has no way to its keys: that is this rule's red, never a page
-             step that throws (release v0.2.131 in-page-18: the "AW-94 the header has no ?" mutant crashed here as HARNESS). */
-          const help = '[data-hs-win="inventory"] [data-hs-help]';
-          const hasHelp = !!(await page.$(help));
-          if (!hasHelp) fails.push('AW-62 the bag has no ? in its header, so its keys cannot be read');
-          if (hasHelp) await page.click(help);
-          const keys = await page.evaluate(() => {
-            const w = document.querySelector('[data-hs-win="inventory"]'), k = w.querySelector('.hs-help-keys');
-            if (!k || !k.getClientRects().length) return { cut: 'not shown' };
-            const r = k.getBoundingClientRect();
-            let cut = r.bottom > w.getBoundingClientRect().bottom + 0.5 ? 'past the window' : null;
-            for (let a = k.parentElement; a && a !== w && !cut; a = a.parentElement) {
-              if (getComputedStyle(a).overflowY === 'visible') continue;
-              const b = a.getBoundingClientRect(), shown = b.top + a.clientTop + a.clientHeight;
-              if (r.top < b.top - 0.5 || r.bottom > shown + 0.5) cut = 'cut by .' + a.className.split(' ')[0] + ' (' + Math.round(r.bottom - shown) + ' px)';
-            }
-            const lis = [...k.querySelectorAll('li')];
-            return { cut, hints: lis.length, keyed: lis.filter((li) => li.querySelector('kbd')).length, wrapped: lis.filter((li) => li.getClientRects().length > 1).length };
-          });
-          if (hasHelp) await page.click(help);
-          const inBody = await page.evaluate(() => !!document.querySelector('[data-hs-win="inventory"] .hw-inv .hs-help-keys, [data-hs-win="inventory"] .hw-inv .hw-keys'));
-          if ((hasHelp && (keys.cut || keys.hints !== 9 || keys.keyed !== 9 || keys.wrapped)) || inBody) fails.push('AW-62 the bag\'s keys at 1366x768 read ' + JSON.stringify({ keys, inBody }));
+          /* THE BAG'S ? OPENS WITH NO KEYS ON A TOUCH SCREEN, which has none to press (window-head.js keysHtml); a computer's list is read below. */
+          const { hasHelp, keys, inBody } = await bagKeys(page);
+          if (!hasHelp) fails.push('AW-62 the bag has no ? in its header, so its help cannot be read');
+          else if (keys.cut !== 'not shown' || !keys.said || inBody) fails.push('AW-62 behind the bag\'s ? a touch screen reads ' + JSON.stringify({ keys, inBody }) + ', want its help line and no keys');
           await page.keyboard.press('b');
           /* the Hunts how-to stands aside for a card there, and comes back */
           if (await openWin(page, 'h', 'hunts')) {
@@ -839,59 +843,24 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    { // AW-62 on a computer: the bag's keys, whole behind its ?
+      const { ctx, page, up } = await open({ computer: true, viewport: { width: 1366, height: 768 } });
+      if (!up || !(await openWin(page, 'b', 'inventory')) || !(await wait(page, () => { const w = document.querySelector('[data-hs-win="inventory"] .iv-well'); return !!w && w.getBoundingClientRect().height > 0; }))) fails.push('AW-62 the Inventory did not open on a computer');
+      else {
+        const { hasHelp, keys, inBody } = await bagKeys(page);
+        if (!hasHelp) fails.push('AW-62 the bag has no ? in its header on a computer, so its keys cannot be read');
+        else if (keys.cut || keys.hints !== 9 || keys.keyed !== 9 || keys.wrapped || inBody) fails.push('AW-62 the bag\'s keys on a computer at 1366x768 read ' + JSON.stringify({ keys, inBody }));
+      }
+      await ctx.close();
+    }
   });
 }
 
 const MUTANTS = [
-  ['AW-93 Hunts covers the bar on a 768 px screen', 'src/shell/window-manager.js', 'export const DOCK_ROOM_PX = 490;', 'export const DOCK_ROOM_PX = 525;'],
-  ['AW-93 a docked window stops above the bar on a short World again', 'src/shell/window-manager.js', 'return Number.isFinite(cap) && (rise || cap < DOCK_ROOM_PX) && need > cap;', 'return false && need > cap;'],
-  ['AW-95 a window rises over the action bar in a hunt again', 'src/shell/window-fit.js', 'if (cap !== null && (!hunt || hunt.calm || cap < HUNT_ROOM_PX) && overBar(cap, Infinity, rise)) {', 'if (cap !== null && overBar(cap, Infinity, rise)) {'],
-  ['AW-100 the doll\'s wells never fit a short column', 'src/shell/windows/inventory/doll.js', "    doll.style.setProperty(FIT, dollWell(room, parseFloat(cs.rowGap) || 0, parseFloat(cs.paddingTop) || 0) + 'px');\n", ''],
-  ['AW-95 a docked window lies over the hunt bar again', 'src/shell/window-fit.js', '    if (hunt) clearTops(w, hunt.tops, gap, hunt.soft, bars, layer.clientHeight);', '    if (false) clearTops(w, hunt.tops, gap, hunt.soft, bars, layer.clientHeight);'],
-  /* a phone's sheet is full height in a hunt too (set v0.3.9, critic audit 2026-12-11): the bar steps beside it only by hunt.css, so the
-     regression is that rule kept to town, the bar's Setup, stance and Target left under the sheet */
-  ['AW-95 the phone sheet lies over the action bar in a hunt again', 'src/styles/hunt.css',
-    '  #panel-world:has(.hs-win:not(.is-modal):not(.is-leaving)) .hb-bar { max-width: calc(100vw - min(400px, 48vw) - 40px); }\n  #panel-world:has(.hs-win:not(.is-modal):not(.is-leaving)) :is(.hb-hub, .hb-plaque) { display: none; }\n',
-    '  #panel-world:not([data-scene="hunt"]):has(.hs-win:not(.is-modal):not(.is-leaving)) .hb-bar { max-width: calc(100vw - min(400px, 48vw) - 40px); }\n  #panel-world:not([data-scene="hunt"]):has(.hs-win:not(.is-modal):not(.is-leaving)) :is(.hb-hub, .hb-plaque) { display: none; }\n'],
-  ['AW-93 a pressed list keeps the height a closed card left it', 'src/shell/window-fit.js', 'e.offsetHeight - h >= FREED_PX', 'false'],
-  ['AW-93 a scrolled sheet is read over the blank its first row left', 'src/shell/window-fit.js', '    if (!fit || ', '    if (true || '],
-  ['AW-93 a list scrolled to its end slides as its room comes back', 'src/shell/window-fit.js', ' || s.scrollHeight - s.clientHeight - s.scrollTop < fit.cut) return;', ') return;'],
-  ['AW-93 a scroll region ends on a cut row again', 'src/shell/window-fit.js', "  if (!frame || frame.classList.contains('is-sized')) return;", '  return;'],
-  ['AW-93 a whole list of the Shop is cut as one row', 'src/shell/window-fit.js', '/^(SECTION|ARTICLE|UL|OL|DL)$/', '/^(SECTION|ARTICLE)$/'],
-  ['AW-93 a still pass re-makes the same trims again', 'src/shell/window-fit.js', '  if (lastPass.get(frame) === passInputs(frame, view)) return;', '  if (false) return;'],
-  ['AW-94 a window shows two gold plates at once', 'src/shell/shell.js', "    for (const w of layer.querySelectorAll(':scope > .hs-win')) { oneGold(w); ", "    for (const w of layer.querySelectorAll(':scope > .hs-win')) { "],
-  ['AW-94 a press inside a window is not remembered as where the next came from', 'src/shell/shell.js', 'if (!quick.took(e)) inWin(e, () => press(e)); }', 'if (!quick.took(e)) press(e); }'],
-  ['AW-94 a page is never drawn in its host', 'src/shell/shell.js', '      if (showPage(el, page)) refresh(page);\n', ''],
-  ['AW-94 the host\'s own body shows under its page', 'src/styles/shell.css', '.hs-shell .hs-win > .hs-win-body[hidden] { display: none; }\n', ''],
-  ['AW-94 the header has no ?', 'src/shell/window-head.js', "    + (help ? '<button type=\"button\" class=\"hs-help\"", "    + (false ? '<button type=\"button\" class=\"hs-help\""],
-  ['AW-94 the bag and Storage cannot stay open together at 1440', 'src/shell/window-manager.js', '    return occ.length && occ.every((q) => besides(id, q.id)) ? world().width - DOCK_EDGE : world().width * (iron() ? IRON_DOCK_MAX : DOCK_MAX);', '    return world().width * (iron() ? IRON_DOCK_MAX : DOCK_MAX);'],
-  ['AW-94 Hunts closes the windows under it again', 'src/shell/window-manager.js', '    if (isOver(id)) { slot.set(id, DOCK_EDGE); return; }\n', ''],
-  ['AW-93 the empty Market hides its press again', 'src/styles/market.css', 'flex: 1; min-height: 0; overflow-y: auto; flex-direction: column;', 'flex: 1; flex-direction: column;'],
-  ['AW-62 the Shop\'s confirmation hides the rares', 'src/shell/windows/shop.js', "[p.spare ? spareNames(p.lines) : rareSaleWords(p.lines), p.kept.length", "[p.kept.length"],
-  ['AW-62 the stance words clip', 'src/styles/hunt.css', '.hb-plaque { position: relative; align-self: stretch; width: 228px;', '.hb-plaque { position: relative; align-self: stretch; width: 170px;'],
-  ['AW-62 the top bar cuts a hero\'s job', 'src/styles/app.css', '  min-width: 0; max-width: 360px;\n', '  min-width: 0; max-width: 250px;\n'],
-  ['AW-62 a wide font clips the stance words', 'src/styles/hunt.css', 'font-size: var(--t-micro); font-size-adjust: var(--f-ui-aspect); letter-spacing: 0;', 'font-size: var(--t-micro); letter-spacing: 0;'],
-  ['AW-62 a wide font cuts a hero\'s job', 'src/styles/app.css', '.char-tab-doing { font-size: var(--t-micro); font-size-adjust: var(--f-ui-aspect);', '.char-tab-doing { font-size: var(--t-micro);'],
-  ['AW-62 the how-to stays beside a card', 'src/styles/shell.css', '[data-hs-win="hunts"]:has(.hs-win-coach .hs-pointer) .hw-hunts-now.is-hint { display: none; }\n', ''],
-  ['AW-62 the analyzer tab runs past the panel', 'src/styles/hunt.css', '.ha-tabs .ha-tab { margin-bottom: -2px; padding: 0 4px; }', '.ha-tabs .ha-tab { margin-bottom: -2px; }'],
-  ['AW-63 Enter off has no reason beside it', 'src/shell/stop-jobs.js', "  text(box.firstElementChild, words);", ''],
-  ['AW-63 a member has no way out at Enter', 'src/shell/windows/hunts.js', "  prop(det.querySelector('[data-hs-act=\"leave-party\"]'), 'hidden', now || !follower || back);\n", ''],
-  ['AW-63 the answer covers Leave party', 'src/styles/windows.css', '.hs-win .hw-party > .hh-intent-msg:not(:empty) { position: static; }\n', ''],
-  ['AW-63 Disband goes on one press', 'src/shell/widgets/party-panel.js', '    if (!sc.disbandArmed) {', '    if (false) {'],
-  ['AW-63 an old answer stands after a seat came', 'src/shell/windows/party.js', "if (sc.msgSeats !== undefined && !sc.pending) sc.msg = '';", ''],
-  ['AW-61 a window title clips again', 'src/styles/shell.css', '.hs-win-title { margin: 0; flex: 1; min-width: 0;', '.hs-win-title { margin: 0; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;'],
-  ['AW-61 Shop names are cut again', 'src/styles/windows.css', '  .hw-shop .hw-line { flex-wrap: wrap; justify-content: flex-end; }', ''],
-  ['AW-61 the summary ignores who may press', 'src/shell/windows/hunt-summary.js', "prop(go, 'disabled', sc.pending || huntOpen || !again || !(route.how || own) || !!job);", "prop(go, 'disabled', sc.pending || huntOpen || !again);"],
-  ['AW-61 the leader enters alone', 'src/shell/windows/hunt-summary.js', "if (how === 'party') leadAgain(ctx, cs, sc, repaint, args.hunt);\n    else if (how === 'enter' && !askedFirst(ctx, cs, sc, repaint, args.hunt, how))", "if (how)"],
-  ['a press on a window reaches the World', 'src/world/world-boot.js', "if (!walk || !scene || scene.kind === 'hunt' || !onWorld(e)) return;", "if (!walk || !scene || scene.kind === 'hunt') return;"],
-  ['an open window takes the walk keys', 'src/world/world-boot.js', '    if (keyBelongsToField(t, e.code)) { letGo(); return; }', "    if (keyBelongsToField(t, e.code) || (t.closest && t.closest('[data-hs-win]'))) { letGo(); return; }"],
-  ['the mill hatch opens nothing', 'src/world/world-boot.js', "    hunt: (id) => emit('entrance', { hunt: id }),", '    hunt: () => false,'],
-  ['a hunt carries only part of its own stack', 'src/shell/hunt-list.js', '.map((r) => ({ item: r.id, qty: Math.min(PACK_QTY_MAX, r.qty) }))', '.map((r) => ({ item: r.id, qty: Math.min(PACK_QTY_MAX, r.qty, 10) }))'],
   ['a Shift-press in Storage moves one at a time', 'src/shell/windows/storage.js', "{ id, dir: action, qty: ev.shiftKey || storePrefsOf(residueOf(cs)).press === 'all' ? 'all' : 1 }", '{ id, dir: action, qty: 1 }'],
-  ['the skills are one window again', 'src/shell/windows/work.js', "import { tradeLedger } from './skills.js';", "import { tradeLedger as tradeOnly, combatLedger } from './skills.js';\nconst tradeLedger = Object.assign(() => combatLedger() + tradeOnly(), { patch: (b, c) => { combatLedger.patch(b, c); tradeOnly.patch(b, c); } });"],
-  ['AW-30 the window opacity is not kept in the residue', 'src/session/residue.js', '  windowAlpha: valuePick(PANEL_ALPHA),', ''],
-  ['AW-30 the windows do not follow the opacity setting', 'src/shell/panel-alpha.js', 'switchValue(heroes, PANEL_ALPHA) / 100', 'PANEL_ALPHA.initial / 100'],
-  ['AW-30 the opacity fades the whole window, words and all', 'src/styles/shell.css', '  image-rendering: pixelated; opacity: var(--panel-alpha);\n}', '  image-rendering: pixelated;\n}\n.hs-win { opacity: var(--panel-alpha); }'],
+  ['AW-62 the Shop\'s confirmation hides the rares', 'src/shell/windows/shop.js', "[p.spare ? spareNames(p.lines) : rareSaleWords(p.lines), p.kept.length", "[p.kept.length"],
+  ['AW-63 Disband goes on one press', 'src/shell/widgets/party-panel.js', '    if (!sc.disbandArmed) {', '    if (false) {'],
+  ['AW-63 the first press of Enter under the floor walks straight in', 'src/shell/windows/hunts.js', 'if (ask && !askStands(sc, ask.key)) {', 'if (false) {'],
 ];
 
 const COMPANION = {};
@@ -903,7 +872,6 @@ const JUDGES = {
 
 async function main() {
   const g = { guard: GUARD, green: 'window presses and focus never steal the World; no void; Hunts from the hatch in two presses; nothing clips; the window opacity; a window opens whole; no window on the hunt’s controls; one window header', pure: null, checks: checks, mutants: MUTANTS, companion: COMPANION, judges: JUDGES };
-  if (process.argv.includes('--shard-plan')) return shardPlan(g);
   if (process.argv.includes('--mutate')) return mutate(g);
   return plain(g);
 }

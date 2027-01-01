@@ -43,10 +43,13 @@ export const DRESSING = Object.freeze({
   the_slake, the_tanyards, wickstead, wyvern_roost,
 });
 
-/** `row` with its dressing laid among its objects (the same row when it has none); `laid` names the pieces it added. */
+/** `row` with its dressing laid among its objects (the same row when it has none); `laid` names the pieces it added. Laid the first time either is
+    read: every ground's at once held the page 70 ms as the maps arrived, for the one a hero stands on. */
 export function dressed(row) {
   const rules = DRESSING[row.id];
   if (!rules) return row;
-  const laid = Object.freeze(dressObjects(row, rules));
-  return Object.freeze({ ...row, objects: Object.freeze([...row.objects, ...laid]), laid });
+  let all = null;
+  const lay = () => { if (!all) { const laid = Object.freeze(dressObjects(row, rules)); all = { laid, objects: Object.freeze([...row.objects, ...laid]) }; } return all; };
+  return Object.freeze(Object.defineProperties({ ...row }, {
+    objects: { get: () => lay().objects, enumerable: true }, laid: { get: () => lay().laid, enumerable: true } }));
 }

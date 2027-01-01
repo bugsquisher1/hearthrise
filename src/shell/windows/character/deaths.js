@@ -18,6 +18,7 @@ import { slainBy } from '../../widgets/bits.js';
 import { deathXp, anySkill } from '../../../hunt-view/death-explain.js';
 import { t } from '../../../render/player-text.js';
 import { whenLocale } from '../../../data/lang.js';
+import '../../../data/text/late/sheet.js';
 
 /** Where a death happened, by the place's own name: a called room, a hall and every other hunt no list shows among them (QA pass 11 B: "Died in
     millrace_sewer_called"). Pure. */

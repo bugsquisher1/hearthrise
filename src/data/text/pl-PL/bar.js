@@ -252,6 +252,7 @@ export const BAR = {
   tip_more: 'Więcej ustawień walki',
   tip_more_line: 'Rezerwa złota i efekty',
   tip_target_line: 'Którego potwora atakować najpierw',
+  tip_target_rule: 'Którego potwora atakować najpierw. Przy ustawieniu „Podążaj” bohater atakuje cel tanka.',
   tip_chase_melee: 'Pościg włączony: bohater podchodzi do celu.',
   tip_chase_ranged: 'Pościg włączony: bohater podchodzi do celu na ustawiony Dystans.',
   tip_chase_away: 'Pościg wyłączony: bohater odsuwa się, gdy potwór podejdzie blisko.',

@@ -35,7 +35,7 @@ export function targetOptionsHtml() {
 
 /** The same modes as presses, one a row (the new action bar's Target list); their pressed state and Follow's words are patchControls'. */
 export function targetButtonsHtml() {
-  return Object.entries(TARGET_MODES).map(([id, m]) => '<button type="button" class="hh-seg" data-opt="target_mode" data-val="' + esc(id) + '" data-hs-act="opt" aria-pressed="false">' + esc(m.label) + '</button>').join('');
+  return Object.entries(TARGET_MODES).map(([id, m]) => '<button type="button" class="hh-seg" data-opt="target_mode" data-val="' + esc(id) + '" data-hs-act="opt" data-tip-for="target" aria-pressed="false">' + esc(m.label) + '</button>').join('');
 }
 
 /** The fight setting's buttons; with `group` (a class), inside their group named "Fighting style" (prep.stance: never "stance" to a

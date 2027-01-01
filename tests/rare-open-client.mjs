@@ -42,6 +42,8 @@
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
+import { getHeapStatistics } from 'node:v8';
+import { spawnSync } from 'node:child_process';
 import { runPureGuard } from './_pure-guard.mjs';
 
 const ID = (n) => '1111111' + n + '-1111-4111-8111-111111111111';
@@ -418,5 +420,8 @@ const MUTANTS = [
   ['RC-5 the search is not heard', SR, ' && (!q ||', ' && (true ||'],
 ];
 
+/* every mutant loads the windows again and a process never lets a module go, so the whole list needs more than Node's 2 GB (it ran out on GitHub, 2027-01-01) */
+const roomy = getHeapStatistics().heap_size_limit > 3e9;
+if (process.argv.includes('--mutate') && !roomy) process.exit(spawnSync(process.execPath, ['--max-old-space-size=6144', ...process.argv.slice(1)], { stdio: 'inherit' }).status ?? 2);
 process.exitCode = await runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/rare-open-client.mjs', pure, mutants: MUTANTS,
   green: 'unopened Rares in the browser: a sealed one is a rarity and a count, never among what can be worn or sold, one ask a press' });

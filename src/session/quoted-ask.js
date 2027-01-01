@@ -23,7 +23,16 @@ export async function afterRefusal(cs, ans) {
 /** Re-read the account's other open heroes, after a press that changed what they all share. */
 export function rereadOthers(account, cs) {
   const all = account && typeof account.characters === 'function' ? account.characters() : [];
-  return Promise.all(all.filter((o) => o !== cs && o && o.status !== 'closed' && typeof o.load === 'function').map((o) => o.load()));
+  return rereadAll(all.filter((o) => o !== cs));
+}
+
+/** Re-read these heroes and wait for it: several on screen's account are ONE read (together.js), so a press never waits on one read after
+    another (one-load.js). A hero of a hidden page, or of no account, reads itself. @param {Iterable<any>} list */
+export function rereadAll(list) {
+  const all = Array.from(new Set(list)).filter((o) => o && o.status !== 'closed' && typeof o.load === 'function');
+  const one = all.filter((o) => typeof o.readAll === 'function' && !o._away);
+  const own = one.length > 1 ? all.filter((o) => !one.includes(o)) : all;
+  return Promise.all(own.map((o) => o.load()).concat(one.length > 1 ? one[0].readAll(one) : []));
 }
 
 /** `send` (one priced rpc) wrapped so a refusal the server answered re-reads `cs` before it resolves. */

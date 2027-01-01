@@ -41,8 +41,11 @@ export const FONT_CSS = `*,*::before,*::after{text-rendering:geometricPrecision}
 /** tokens.css's self-hosted faces, opening comment to closing comment. */
 export const WEB_FONTS = /\/\* WEB FONTS \([\s\S]*?\/\* \/WEB FONTS \*\//;
 
-/** tokens.css as a guard is served it: its WEB FONTS block replaced by `pin` (appended when the block is gone). */
-export const pinSheet = (css, pin = FONT_CSS) => (WEB_FONTS.test(css) ? css.replace(WEB_FONTS, () => pin) : css + '\n' + pin);
+/** tokens.css as a guard is served it: `pin` in place of its WEB FONTS block, or after it all when the sheet came without comments (a test's server hands it
+    out as the site build writes it, css-narrow.mjs). None of the sheet's own faces stay: a 500 face left beside the pin's 400 and 700 drew the narrow
+    real font in half of every page (2027-01-01, test-fonts TF-7). */
+const OWN_FACE = /@font-face\s*\{[^}]*\}/g;
+export const pinSheet = (css, pin = FONT_CSS) => (WEB_FONTS.test(css) ? css.replace(WEB_FONTS, () => pin) : css.replace(OWN_FACE, '') + '\n' + pin);
 
 const bytes = new Map();
 function fileOf(name) {

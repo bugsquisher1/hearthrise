@@ -31,7 +31,8 @@ import { anyoneWears, pieceSeats, wearsWeight, wields } from '../piece-suits.js'
 import { pieceLevel, pieceName, pieceTier, titleOf, traitRules } from '../piece-words.js';
 import { upgradePlan } from '../upgrade-plan.js';
 import { itemIconHtml } from '../widgets/bits.js';
-import { liveTraits, wearInput } from '../widgets/upgrade-line.js';
+import { liveTraits } from '../free-rares.js';
+import { wearInput } from '../widgets/upgrade-line.js';
 import { heroFrames, lookOf } from './boss-room.js';
 import { statName, statText, statsOf, typeWords } from './inventory/item-facts.js';
 import { putOn } from './inventory/piece-acts.js';

@@ -14,8 +14,8 @@
 //         longer than STATUS_MAX_MS or with an unknown kind is refused; status.json is published by the site build
 //   SS-6  the new interface's switch for everyone (`ui`): read as said, null where the file could not be read; a notice set or cleared leaves it
 //         and it leaves a notice; the page is handed every answer (src/app/site-notice.js startWith)
-//   SS-7  a test's site and a guard's world answer their own status.json (testStatus), so the switch turned on for players reddens no test of today's
-//         interface; HR_SITE_UI=iron plays the suite as a computer meets it, but for a test that says it reads today's windows (`// site-ui: today`)
+//   SS-7  a test's site and a guard's world answer their own status.json (testStatus): the new interface, as every computer draws it. A test of the
+//         windows a tablet still draws says so (`// screen: tablet`), and its pages are a touch screen's (tests/_chrome.mjs leaseBrowser)
 // --mutate: each rule is shown to bite on a broken copy of its source.
 // ci-step: client-guards | The deploy and outage notice says what is true (status.json)
 // ci-run: node tests/site-status.mjs
@@ -201,10 +201,17 @@ async function check(root) {
     });
     await fam('SS-7', async () => {
       const { testStatus } = await import(pathToFileURL(join(root, 'tools/site-status.mjs')).href + '?t=' + Math.random());
-      ok('SS-7', testStatus({}) === '{}' && testStatus({ HR_SITE_UI: '' }) === '{}' && testStatus({ HR_SITE_UI: 'new' }) === '{}' && testStatus({ HR_SITE_UI: 'iron' }) === '{"ui":"iron"}', 'a test\'s site must say nothing unless told: ' + testStatus({}));
-      const at = mkdtempSync(join(tmpdir(), 'hr-status-')), ofToday = join(at, 'a.mjs'), ofBoth = join(at, 'b.mjs');
-      writeFileSync(ofToday, '// a.mjs\n// site-ui: today\n'); writeFileSync(ofBoth, '// b.mjs\nconst s = "// site-ui: today";\n');
-      ok('SS-7', testStatus({ HR_SITE_UI: 'iron' }, ofToday) === '{}' && testStatus({ HR_SITE_UI: 'iron' }, ofBoth) === '{"ui":"iron"}', 'a test that reads today\'s windows must be played in them, and only that one');
+      ok('SS-7', testStatus() === '{"ui":"iron"}', 'a test\'s site must draw what a computer draws: ' + testStatus());
+      const { leaseBrowser, ofTablet } = await import(pathToFileURL(join(root, 'tests/_chrome.mjs')).href + '?t=' + Math.random());
+      const at = mkdtempSync(join(tmpdir(), 'hr-status-')), touched = join(at, 'a.mjs'), mouse = join(at, 'b.mjs'), asked = [], args = process.argv, was = args[1];
+      writeFileSync(touched, '// a.mjs\n// screen: tablet\n'); writeFileSync(mouse, '// b.mjs\nconst s = "// screen: tablet";\n');
+      ok('SS-7', ofTablet(touched) && !ofTablet(mouse), 'a header alone says what screen a test reads');
+      try {
+        args[1] = touched;
+        const b = await leaseBrowser({ launch: async () => ({ isConnected: () => true, newContext: async (o) => { asked.push(o); return { close: async () => {} }; } }) });
+        await b.newContext({ viewport: null });
+        ok('SS-7', asked[0].hasTouch === true && asked[0].viewport === null, 'a test of the tablet\'s windows opens a page with a mouse: ' + JSON.stringify(asked[0]));
+      } finally { args[1] = was; rmSync(at, { recursive: true, force: true }); }
       for (const [f, line] of [['tests/_client-harness.mjs', "rel === 'status.json' ? testStatus()"], ['tools/qa/local-world.mjs', "held && rel === 'status.json' ? testStatus()"]]) ok('SS-7', readFileSync(join(root, f), 'utf8').includes(line), f + ' serves the live switch to its tests');
     });
     ok('SS-5', /\n  'status\.json',/.test(readFileSync(join(root, 'tools/build-site.mjs'), 'utf8')), 'the site build does not publish status.json');
@@ -224,8 +231,8 @@ const MUTANTS = [
   ['clear leaves the notice up (SS-5)', 'tools/site-status.mjs', "  const file = uiKept(root);\n", "  const file = JSON.parse(readFileSync(join(root, STATUS_FILE), 'utf8'));\n"],
   ['a notice turns the new interface off (SS-6)', 'tools/site-status.mjs', '  Object.assign(file, uiKept(root));\n', ''],
   ['a page of errors reads as the switch let go (SS-6)', 'src/net/site-status.js', "try { s = JSON.parse(text); } catch (e) { return null; }\n  return s &&", "try { s = JSON.parse(text); } catch (e) { return ''; }\n  return s &&"],
-  ['a test\'s site serves the live switch (SS-7)', 'tools/site-status.mjs', 'STATUS_UI.includes(env.HR_SITE_UI) && !ofToday(test) ? { ui: env.HR_SITE_UI } : {}', "{ ui: 'iron' }"],
-  ['a test of today\'s windows is played in the new interface (SS-7)', 'tools/site-status.mjs', ' && !ofToday(test)', ''],
+  ['a test\'s site serves the live switch (SS-7)', 'tools/site-status.mjs', "export const testStatus = () => JSON.stringify({ ui: 'iron' });", "export const testStatus = () => '{}';"],
+  ['the tablet\'s windows are asked of a computer (SS-7)', 'tests/_chrome.mjs', '(tablet ??= ofTablet()) ? { ...TABLET, ...o } : o', 'o'],
   ['a guard\'s world serves the live switch (SS-7)', 'tools/qa/local-world.mjs', "held && rel === 'status.json' ? testStatus() : ", ''],
   ['a slow first visit draws today\'s interface (SS-6)', 'src/app/site-notice.js', 'heardBefore(win) ? TEAM_WAIT_MS : FIRST_WAIT_MS', 'TEAM_WAIT_MS'],
   ['a first visit no answer reached draws today\'s interface (SS-6)', 'src/app/site-notice.js', "    if (!heard && !heardBefore(win)) heardTeam(win, 'iron');\n", ''],
@@ -233,9 +240,10 @@ const MUTANTS = [
 ];
 
 if (process.argv.includes('--mutate')) {
-  const files = ['src/net/site-status.js', 'src/net/connection.js', 'src/app/site-notice.js', 'src/app/boot.js', 'src/session', 'src/net', 'tools/site-status.mjs', 'tests/_client-harness.mjs', 'tools/qa/local-world.mjs', 'tools/build-site.mjs', 'sw.js', 'status.json', 'src/build-info.js', 'src/data', 'src/utils', 'src/core', 'package.json'];
+  const files = ['src/net/site-status.js', 'src/net/connection.js', 'src/app', 'src/session', 'src/net', 'src/render', 'src/utils', 'src/data', 'tools/site-status.mjs', 'tests/_client-harness.mjs', 'tests/_chrome.mjs', 'tests/_no-live.mjs', 'tests/_is-main.mjs', 'tools/qa/local-world.mjs', 'tools/build-site.mjs', 'sw.js', 'status.json', 'src/build-info.js', 'src/data', 'src/utils', 'src/core', 'package.json'];
   let caught = 0;
-  for (const [what, file, from, to] of MUTANTS) {
+  /* the copy itself is played first: one that could not load was red on every plant and proved none of them (2026-12-31) */
+  for (const [what, file, from, to] of [['the copy untouched', 'tools/site-status.mjs', '', ''], ...MUTANTS]) {
     const dir = mkdtempSync(join(tmpdir(), 'site-status-mut-'));
     try {
       for (const f of files) { mkdirSync(dirname(join(dir, f)), { recursive: true }); cpSync(join(ROOT, f), join(dir, f), { recursive: true }); }
@@ -243,7 +251,9 @@ if (process.argv.includes('--mutate')) {
       if (!src.includes(from)) { console.error('site-status --mutate: the anchor for "' + what + '" is gone from ' + file); process.exit(1); }
       writeFileSync(join(dir, file), src.replace(from, to));
       const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--root', dir], { encoding: 'utf8' });
-      if (r.status === 0) { console.error('site-status --mutate: NOT CAUGHT: ' + what); process.exit(1); }
+      const rule = (/\((SS-\d+)\)$/.exec(what) || [])[1], said = r.stdout + r.stderr;
+      if (!rule) { if (r.status !== 0) { console.error('site-status --mutate: ' + what + ' is red, so no plant proves anything:\n' + said); process.exit(1); } continue; }
+      if (r.status === 0 || !said.includes('  ' + rule + '  ')) { console.error('site-status --mutate: NOT CAUGHT by ' + rule + ': ' + what + '\n' + said); process.exit(1); }
       caught++;
     } finally { rmSync(dir, { recursive: true, force: true }); }
   }

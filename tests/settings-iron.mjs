@@ -30,7 +30,6 @@
 //         the picture and cut away, and Portuguese "Sangramento ×3" ran over the "38", 2026-12-31)
 //   ST-7  the switch off: the live window as it was, and the new sheet and body never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-77 | Settings under the new interface - every setting has a home and does what it says, presets, restore and undo
 // ci-run: node tests/settings-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/settings-iron.mjs --mutate
@@ -217,7 +216,8 @@ async function checks(overrides, shots, opts) {
         const on = await calm();
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await pick('motion.reduced', 'off');
-        const off = await calm();
+        let off = await calm();
+        for (let i = 0; i < 10 && off.on; i++) { await page.waitForTimeout(200); off = await calm(); }   // a sheet is answered as it loads: read between its coming and that, its rule still asks the device
         await pick('motion.reduced', 'auto');
         const auto = await calm();
         await page.emulateMedia({ reducedMotion: null });
@@ -558,7 +558,7 @@ async function checks(overrides, shots, opts) {
     }
 
     if (runs('ST-7')) {
-      const { ctx, page, up } = await open({ viewport: SIZES[0], mutateEnv: town });
+      const { ctx, page, up } = await open({ tablet: true, viewport: SIZES[0], mutateEnv: town });
       if (!up || !(await openWin(page, 'Escape', 'settings'))) fails.push('ST-7 CONTROL: the live Settings did not open');
       const r = await page.evaluate((w) => ({ si: document.querySelectorAll('.si').length, live: document.querySelectorAll(w + '[role="switch"], ' + w + 'input, ' + w + 'select').length, asked: performance.getEntriesByType('resource').map((e) => e.name).filter((u) => /iron-settings|settings-iron/.test(u)) }), W);
       if (r.si || !r.live || r.asked.length) fails.push('ST-7 with the switch off the window is not the live one: ' + JSON.stringify(r));

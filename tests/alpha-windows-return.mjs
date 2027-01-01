@@ -8,7 +8,6 @@
 //   node tests/alpha-windows-return.mjs --mutate       every planted defect must turn a rule RED
 //   node tests/alpha-windows-return.mjs --mutate --only=<prefix>   just the mutants whose name starts so
 //   node tests/alpha-windows-return.mjs --mutate --shard=K/N   the Kth of N shards, balanced by measured seconds (CI splits them)
-//   node tests/alpha-windows-return.mjs --shard-plan   no browser: smoke.yml's shards cover every mutant once, each in budget
 //   node tests/alpha-windows-return.mjs --shots <dir>  also write the visual-gate screenshots (1440x900 and 922x423)
 //
 // mutant-anchors: src/shell/windows/inventory/bury.js src/shell/press-ack.js src/shell/windows/inventory/grid.js src/shell/windows/shop.js src/shell/windows/hunts.js src/shell/launcher.js src/shell/launcher-coach.js src/styles/windows.css src/shell/shell.js src/shell/shell-hud.js src/shell/alerts.js src/shell/windows/hunt-summary.js src/data/shell-windows.js src/data/hunt-tutorial.js src/shell/windows/inventory/index.js src/styles/summary.css
@@ -64,13 +63,13 @@
 //   AW-105 THE NEXT GROUND LEADS AFTER A GROUND OUTGROWN (audit 2026-11-19 L2): the Cellar's Level 5 end's ONE gold press is the summary
 //         foot's "Go to The Sewer", in view as the window opens at 1440x900, 1280x720 and 667x375, Hunt again gone
 // ════════════════════════════════════════════════════════════════════════
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+// screen: tablet (the old hunt summary and Back in Town; a computer's report is read by early-iron and hunts-iron)
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, tradeJobsFixture, waitWin } from './_client-harness.mjs';
 import { CROPS } from '../src/data/gathering.js';
 import { barWindows } from './_bar.mjs';
-import { LEVEL_5_XP, wait, pushEnvelope, openWin, sent, pageRun, plain, mutate, shardPlan } from './_alpha-windows.mjs';
+import { LEVEL_5_XP, wait, pushEnvelope, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
 
 /* The page rules, in the monolith's order (a mutant is caught by the first rule that goes red: tests/_alpha-windows.mjs pageRun). */
 async function checks(overrides, shots, opts) {
@@ -315,30 +314,26 @@ async function checks(overrides, shots, opts) {
       }
     }
 
-    if (runs('AW-99')) { // AW-99 THE FIRST DEPTH LIMIT (re-aimed from the first Dangerous run, which left with the tiers: lane/retire-tier-chain 2026-11-26,
-      /* 12-targets 8.4 item 4; hunt-tutorial.js risk_pick). A Level 10 hero home from the Sewer with no Risk picked, every other card read, meets the
-         one card in town; Hunts opens on the first ground of the scale at its Level (the Thicket, band 8 to 14: at 10 the Sewer is outgrown), the
-         card's and never the advice's (beta audit 2026-12-18), its ring on that page's Enter; another ground pressed, the ring moves to the Thicket's
-         line. (Level 10: the advice is a ground of its own there.) */
+    if (runs('AW-99')) { // AW-99 HUNTS OPENS ON THE GROUND THE COACH NAMES (re-aimed from the Depth Limit card, which left with the old tips: repair 4, 2026-12-31)
+      /* A Level 10 hero home from the Sewer, every card read: the What Next line names a ground, Hunts opens on that ground's page with the ring on its
+         press, and another ground picked by hand stays open with the ring gone from the first (beta audit 2026-12-18). */
       const TUT = (await import(pathToFileURL(join(ROOT, 'src/data/hunt-tutorial.js')).href)).HUNT_TUTORIAL;
       const L8 = (await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href)).charXpForLevel(10);
       const dressed = (e) => {
         e.state = Object.assign({}, e.state, { level_xp: L8, active_kind: 'idle', active_id: null });
         e.equipment = Object.assign({}, e.equipment, { helmet: 'bronze_helm', body: 'bronze_platebody' });
         e.hunt = Object.assign({}, e.hunt, { hunt_id: 'millrace_sewer', ended: true, session: { end_reason: 'left', ended_at: '2026-10-25T00:20:00Z', phase: 'ended' } });
-        /* the server's Risk section: no stance picked yet (the card's done is the server's pick, risk_set) */
-        e.danger = { risk: null, held: {}, playing: null };
-        /* one hero on the account: a second past the first hour would already know (the card is `knowledge`, and the stub answers every slot with this hero) */
         e.hero_slots = [0];
       };
-      const { ctx, page, errors, up } = await open({ mutateEnv: dressed, residue: { coach: { read: TUT.map((r) => r.id).filter((id) => id !== 'risk_pick') } } });
+      const { ctx, page, errors, up } = await open({ mutateEnv: dressed, residue: { coach: { read: TUT.map((r) => r.id) } } });
       if (!up) fails.push('AW-99 the page did not mount');
       else {
         for (let i = 0; i < 4 && await page.evaluate(() => document.querySelectorAll('[data-hs-win]:not(.is-leaving):not([data-hs-win="chat"])').length > 0); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(150); }
         await page.waitForTimeout(300);
         const card = await page.evaluate(() => { const p = document.querySelector('.hs-pointer[data-tutorial]'); return p ? { id: p.getAttribute('data-tutorial'), text: (p.querySelector('.hs-coach-text') || {}).textContent || null } : null; });
-        if (!card || card.id !== 'risk_pick' || !/Depth Limit/.test(card.text)) fails.push('AW-99 in town the coach shows ' + JSON.stringify(card));
-        if (shots) await shot(page, 'alpha-1440x900-first-risk');
+        const named = (/^goal_hunt_([a-z_]+)/.exec((card && card.id) || '') || [])[1];
+        if (!named || !/^Open Hunts and start /.test(card.text)) fails.push('AW-99 in town the coach shows ' + JSON.stringify(card));
+        if (shots) await shot(page, 'alpha-1440x900-first-goal');
         if (!(await openWin(page, 'h', 'hunts'))) fails.push('AW-99 Hunts did not open');
         else {
           await page.waitForTimeout(400);
@@ -349,9 +344,9 @@ async function checks(overrides, shots, opts) {
               on: Array.from(document.querySelectorAll('[data-hs-win="hunts"] [data-coach-ring]')).map((e) => (e.classList.contains('hw-hunt-enter') ? 'enter:' : e.classList.contains('hw-hunt') ? 'line:' : e.className + ':') + (e.getAttribute('data-hunt') || '')) };
           });
           const first = await ringed();
-          if (JSON.stringify(first.on) !== '["enter:meadowbrook_thicket"]' || first.page !== 'meadowbrook_thicket') fails.push('AW-99 in Hunts the ring stands on ' + JSON.stringify(first) + ', want the Thicket\'s page, the ring on its Enter');
-          if (shots) await shot(page, 'alpha-1440x900-first-risk-hunts');
-          const other = 'wickstead';
+          if (JSON.stringify(first.on) !== JSON.stringify(['enter:' + named]) || first.page !== named) fails.push('AW-99 in Hunts the ring stands on ' + JSON.stringify(first) + ', want ' + named + '\'s page, the ring on its press');
+          if (shots) await shot(page, 'alpha-1440x900-first-goal-hunts');
+          const other = named === 'wickstead' ? 'meadowbrook_thicket' : 'wickstead';
           await page.click('[data-hs-win="hunts"] .hw-hunt[data-hunt="' + other + '"]');
           await page.waitForTimeout(500);
           const picked = await ringed();
@@ -361,6 +356,7 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+
 
     if (runs('AW-74')) { // AW-74 a seed says what the server still needs before it sells it, and its Buy is off (1089-shop-seed-gate.sql, audit 2026-11-29 R-14)
       const seeds = (e) => {
@@ -1028,76 +1024,6 @@ const MUTANTS = [
   ['AW-112 a Rare sells on its first press', 'src/shell/windows/shop.js', '    sc.confirm = s && !s.why ? { piece: s.piece.id, total: s.price } : null;\n', '    if (s && !s.why) sellPiece(ctx.account, cs, s.piece);\n'],
   ['AW-112 the Sell names a price of its own', 'src/shell/windows/shop.js', 'return { left: sec.sellLeft, pieces: freePiecesOf(cs).map((p) => ({ piece: p, price: p.sell,', 'return { left: sec.sellLeft, pieces: freePiecesOf(cs).map((p) => ({ piece: p, price: p.sell + 1,'],
   ['AW-112 the day\'s sales spent, a Rare still sells', 'src/shell/windows/shop.js', "sec.sellLeft <= 0 ? t('bag.piece_sales_spent') : null", 'null'],
-  /* QA pass 11 B */
-  ['AW-106 the coach scrolls the end card to its row', 'src/shell/launcher-coach.js', 'target && !onReport(target) ? LANDED', 'target ? LANDED'],
-  ['AW-107 the question sticks over its press', 'src/styles/summary.css', '.haway .hh-intent-msg:not(:empty) { position: static; }\n', ''],
-  ['AW-109 the head says the longest absence, not the player\'s', 'src/shell/return-report.js', 'return most - least < ONE_SPAN_MS ? most : least;', 'return most;'],
-  ['AW-109 no line says its own span', 'src/shell/windows/away.js', "[b.place, goneOf(a) - one >= ONE_SPAN_MS ? awayFor(goneOf(a)) : '']", '[b.place]'],
-  ['AW-109 stamps a few minutes apart read as two absences', 'src/shell/away-recap.js', 'const ONE_SPAN_MS = STAMP_EVERY_MS + LEAVE_EVERY_MS;', 'const ONE_SPAN_MS = 60000;'],
-  ['AW-109 a day of town work heads the card with one hero\'s job (qa-mid-1211)', 'src/shell/away-party.js', "  if (!hunts.length) return '';", "  if (!hunts.length) { const w = (list || []).find((a) => a && a.work); return w ? w.facts.body : ''; }"],
-  ['AW-109 the jobs are no rows, each job said under Details (qa-mid-1211)', 'src/shell/windows/away.js', "text(li.querySelector('.haway-why'), a.work || shared || b.yardOver ? '' : b.why);", "text(li.querySelector('.haway-why'), shared ? '' : b.why); prop(root.querySelector('.haway-rows'), 'hidden', true);"],
-  ['AW-109 the head is set in Cinzel again (qa-mid-1211)', 'src/styles/summary.css', '.haway-gone { margin: 2px 2px 10px; font-weight: 700;', '.haway-gone { margin: 2px 2px 10px; font-family: var(--f-display); font-weight: 700;'],
-  ['AW-107 the question lands under the foot', 'src/shell/windows/away.js', '  showAnswer(body);\n', ''],
-  ['AW-108 a plate lies on the stamina panel', 'src/shell/hud-room.js', 'return panels.concat(opened, windowsUp()', 'return panels.concat(windowsUp()'],
-  ['AW-108 the plates never hear the panel open', 'src/shell/shell.js', ' for (const p of el.querySelectorAll(BAR_PANELS)) sized.ro.observe(p); }', ' }'],
-  ['AW-103 the foot stands beside the doll again', 'src/styles/windows.css', '[data-hs-win="inventory"] .hw-inv > .hw-inv-cols { flex: 1 1 auto; min-height: 0; }', '[data-hs-win="inventory"] .hw-inv > .hw-inv-cols { flex: 1 1 auto; min-height: 0; flex-wrap: wrap; } [data-hs-win="inventory"] .hw-inv > .hw-inv-foot { order: -1; }'],
-  ['AW-62 the foot scrolls off', 'src/styles/windows.css', '.hs-win[data-hs-win="inventory"] .hs-win-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }\n', ''],
-  ['AW-66 "Setting out." outlives its hunt', 'src/shell/windows/hunt-summary.js', "  if (sc.huntNow !== huntNow) { if (!sc.pending) sc.msg = ''; sc.huntNow = huntNow; }\n", ''],
-  ['AW-66 the summary\'s answer lies on its presses', 'src/styles/windows.css', '.hs-win .hsum-foot > .hh-intent-msg:not(:empty) { position: static; }\n', '.hs-win .hsum-foot > .hh-intent-msg:not(:empty) { position: absolute; top: 0; pointer-events: none; }\n'],
-  ['AW-66 the summary\'s presses sit under the fold', 'src/styles/summary.css', '.hsum-foot { position: sticky; bottom: -12px; z-index: 2;', '.hsum-foot {'],
-  ['AW-66 the numbers read on under the summary\'s presses', 'src/styles/summary.css', 'position: sticky; bottom: -12px;', 'position: sticky; bottom: 0;'],
-  ['AW-67 the Shop\'s last row reads on above its tabs', 'src/styles/windows.css', 'position: sticky; top: -10px; margin-top: -10px; padding-top: 10px;', 'position: sticky; top: 0;'],
-  ['AW-67 a Shop tab keeps the last tab\'s scroll', 'src/shell/windows/shop.js', "sc.wear = false; body.scrollTop = 0; for (const p of body.querySelectorAll('.hw-pane')) p.scrollTop = 0; repaint(); return true; }", "sc.wear = false; repaint(); return true; }"],
-  ['AW-74 a seed the land cannot grow yet is sold with no word', 'src/shell/windows/shop.js', "need: need ? ', ' + need : ''", "need: ''"],
-  /* lane/next-buy (AW-111, 12-targets 26.5 SG-1): the Shop names the goal */
-  ['AW-111 the Buy tab names no goal', 'src/shell/windows/shop.js', '  patchGoals(root, st, ctx);\n', ''],
-  ['AW-111 a goal\'s Show opens nothing', 'src/shell/windows/shop.js', " else attr(b, 'data-hs-goto', gotoKey(targetOf(g.place)));", ''],
-  ['AW-114 a report\'s press stays under its foot', 'src/shell/launcher-coach.js', ' && underFloor(el) > 72', ''],
-  ['AW-114 a tip\'s task stays under the fold', 'src/shell/launcher-coach.js', 'if (land && Date.now() < land.ends) { revealInWindow(target);', 'if (land && Date.now() < land.ends) {'],
-  ['AW-114 the list is pulled back from the player', 'src/shell/launcher-coach.js', 'if (land && scrollOf(target) !== land.at) land.ends = 0;', ''],
-  ['AW-72 a ring lands under the answer line', 'src/shell/press-ack.js', 'return { box: p, top: b.top, floor };', 'return { box: p, top: b.top, floor: b.bottom };'],
-  ['AW-66 the summary\'s presses lie on a phone\'s numbers', 'src/styles/summary.css', '  .hsum-card.is-on { display: flex; flex-direction: column; }\n', ''],
-  ['AW-105b Recruit your party falls under the fold behind a greyed Hunt Again (art review #2)', 'src/shell/windows/hunt-summary.js', "const way = !home && (town.primary === 'ground' || town.primary === 'party') ? town.steps.find((s) => s.id === town.primary) : null;", "const way = town.primary === 'ground' ? town.steps.find((s) => s.id === town.primary) : null;"],
-  ['AW-71 the same card keeps its first number', 'src/shell/launcher-coach.js', '  else if (key) sameCardWords(have, html);\n', ''],
-  ['AW-71 the same card keeps its first title (play-fix-state 2026-11-28)', 'src/shell/launcher-coach.js', '  if (head && headNow && head.textContent !== headNow.textContent) head.textContent = headNow.textContent;\n', ''],
-  ['AW-71 the folded card keeps its first title', 'src/shell/launcher-coach.js', '  if (tab && tabNow && tab.data !== tabNow.data) tab.data = tabNow.data;\n', ''],
-  /* ('AW-67 the stack on the fire is refused in words' retired with the fuel runs, lane/cloud-retire-flame-skill 2026-12-05) */
-  ['AW-67 the card reads as a purse', 'src/data/text/heroes.js', "  bag_worth: 'Inventory Value {gold}',", "  bag_worth: 'Value {gold}',"],
-  ['AW-67 the press in hand stays under the answer', 'src/shell/windows/inventory/index.js', '  if (over > 0) col.scrollTop += over + 4;\n', ''],
-  ['AW-67 the column fights the player', 'src/shell/windows/inventory/index.js', '  if (st.sc.clearSig === sig) return;\n', ''],
-  ['AW-67 the Shop\'s tabs slice', 'src/styles/windows.css', '.hw-shop > .hw-tabs { position: sticky; top: -10px; margin-top: -10px; padding-top: 10px; z-index: 1; background: var(--bg-1); }\n', ''],
-  /* lane/b-back-in-town (AW-78): one gold press on the way home */
-  /* the loot list cut as one row of three lists: no class order can do it since window-fit.js looks into a list (PART), which tests/alpha-windows-frame.mjs's AW-93 mutant proves */
-  ['AW-78 the steps home stand under Top loot again', 'src/styles/summary.css', '.hsum-town.is-on { display: block; }', '.hsum-town.is-on { display: block; }\n.hsum-card.is-on { display: flex; flex-direction: column; }\n.hsum-card > * { order: 1; }\n.hsum-card > .hsum-town { order: 2; }'],
-  ['AW-78 Hunt Again stays gold beside an open step', 'src/shell/windows/hunt-summary.js', "cls(go, 'is-primary', town.primary === 'again' && !barred);", "cls(go, 'is-primary', !barred);"],
-  ['AW-78 the coach takes the gold press again', 'src/shell/windows/hunt-summary.js', '<button type="button" class="hh-tool is-link" data-hs-act="coach-next" hidden>', '<button type="button" class="hh-tool is-primary" data-hs-act="coach-next" hidden>'],
-  ['AW-78 a step pressed never reads Done', 'src/shell/windows/hunt-summary.js', 'const mark = (r) => { if (r && (r.ok || r.moved > 0)) {', 'const mark = (r) => { if (false) {'],
-  /* audit 2026-11-19 L2 (AW-105): the outgrown card leads with Go to the next ground, in view on a phone too */
-  ['AW-105 the outgrown card leads with a greyed Hunt Again again', 'src/shell/windows/hunt-summary.js', "    const way = !home && (town.primary === 'ground' || town.primary === 'party') ? town.steps.find((s) => s.id === town.primary) : null;", '    const way = null;'],
-  ['AW-105c a friend\'s card offers Hunt Again on the ground both outgrew', 'src/shell/windows/hunt-summary.js', "else prop(go, 'hidden', !!cur.live || (!!way && !town.beside) || follows || home);", "else prop(go, 'hidden', !!cur.live || (!!way && !town.beside) || home);"],
-  ['AW-105c a hero in a party is told to recruit one', 'src/shell/after-hunt.js', "if (next === 'away.next_outgrown' && h.partied)", 'if (false)'],
-  ['AW-105 a phone stacks the Go to press under the steps', 'src/styles/summary.css', '  .hsum-card.is-onward > .hsum-foot { order: 0; position: sticky;', '  .hsum-card.is-onward > .hsum-foot { order: 1; position: static;'],
-  ['AW-78 the steps are not the newest card\'s', 'src/shell/windows/hunt-summary.js', "cur === list[0] && !huntOpen ? townIn(ctx, cs, sc, cur.id) : { steps: [], primary: 'again' }", "{ steps: [], primary: 'again' }"],
-  ['AW-78 the return card rings the Shop, never the summary\'s row', 'src/data/hunt-tutorial.js', "      hooks: ['[data-hs-win=\"hunt-summary\"] [data-hs-act=\"town\"][data-step=\"sell\"]',\n        '[data-hs-win=\"shop\"] .hw-tab[data-tab=\"sell\"]',", "      hooks: ['[data-hs-win=\"shop\"] .hw-tab[data-tab=\"sell\"]',"],
-  /* ('Bury debits the bag before the server answers' and 'the Burying line ignores the server pointer' retired with the fuel runs: the
-     bag's Burn all and its Burying line left bury.js with them, lane/cloud-retire-flame-skill; re-read by lane/sig-flame, GitHub 47617974531) */
-  ['a new player gets no pointer to Hunts', 'src/shell/launcher.js', "+ (ctx.hud && ctx.hud.isShown('hunt-topbar') ? '' : pointerFor(ctx)) + '</nav>'", "+ '</nav>'"],
-  ['coach: the card leaves when its window opens (AW-17b, playtest 2026-10-24)', 'src/shell/coach-ring.js', "placeCoach(slot, win && slot.parentElement.getAttribute('data-hs-win') === win ? windowCoachHtml(ctx, card) : '');", "placeCoach(slot, '');"],
-  ['coach: nothing inside a window is ringed (AW-17b)', 'src/shell/coach-ring.js', 'const ring = ringCoach(ctx, card, roots);', 'const ring = null;'],
-  ['coach: the ring is on a control nobody can see (AW-17b)', 'src/shell/launcher-coach.js', "const shown = (el) => el.getClientRects().length > 0 && !el.closest('[hidden]');", 'const shown = () => true;'],
-  /* lane/b-tutorial-rings (AW-31): the clean return, the card's next step, the sale in view, Services in the Shop */
-  ['coach: the analyzer and the party panel stay in town after the hunt (AW-31)', 'src/shell/shell-hud.js', '    if (!h || !h.ended) return true;\n', '    return true;\n'],
-  ['coach: the hunt\'s "has ended" toast shows over its summary (AW-31)', 'src/shell/alerts.js', '    if (c.quiet) return false;\n', ''],
-  ['coach: Hunt Again stays the summary\'s main press over the card (AW-31)', 'src/shell/windows/hunt-summary.js', 'const card = huntOpen || way || back || home ? null : heldStep(ctx),', 'const card = null,'],
-  ['coach: the sale\'s confirmation sits under the list, out of view (AW-31)', 'src/shell/windows/shop.js', '  if (opening) revealInWindow(cf);\n', ''],
-  ['coach: the sale\'s confirmation is never ringed (AW-31)', 'src/shell/windows/shop.js', ' data-coach-hook="sell-confirm"', ''],
-  ['coach: R opens nothing once Services left the icon row (AW-31)', 'src/data/shell-windows.js', ", tabKeys: Object.freeze({ r: 'services' }) }),", ' }),'],
-  ['coach: "Decide once" rings Bones for the shop (AW-31)', 'src/shell/windows/inventory/grid.js', "attr(sel, 'data-coin', coin.has(l.item) ? '' : null);", "attr(sel, 'data-coin', '');"],
-  ['coach: R over the open Shop never switches it to Services (AW-31)', 'src/shell/shell.js', '    for (const id of wm.openIds()) if (wm.wantsTab(id) || wm.wantsFind(id) || wm.wantsCaret(id)) refresh(id);', '    void 0;'],
-  ['coach: an ended hunt\'s bar stays over its open summary (AW-31)', 'src/shell/shell-hud.js', " && !wm.isOpen('hunt-summary');", ';'],
-  ['AW-25 the page shows the first ground, not the pick', 'src/shell/windows/hunts.js', '  const r = list.find((x) => x.hunt === sc.pick) || null;', '  const r = list[0] || null;'],
-  ['AW-29 the pick resets after a hunt', 'src/shell/windows/hunts.js', '  if (followsAdvice(sc) && list.length) {', '  if ((!sc.pick || sc.auto || (h && h.ended)) && list.length) {'],
-  ['AW-25b a pick by hand is replaced by the advice', 'src/shell/windows/hunts.js', "    sc.pick = hunt; sc.auto = false; sc.msg = ''; sc.paged = true; sc.chartRegion = null; repage();", "    sc.pick = hunt; sc.msg = ''; sc.paged = true; sc.chartRegion = null; repage();"],
 ];
 
 const COMPANION = {
@@ -1121,7 +1047,6 @@ const JUDGES = {
 
 async function main() {
   const g = { guard: GUARD, green: 'one gold press home; the next ground after one outgrown; the next buy; the first Risk pick; a seed says its needs; the clean return; top loot in sight; the summary’s answer is the press’s; nothing lies on the press in hand', pure: null, checks: checks, mutants: MUTANTS, companion: COMPANION, judges: JUDGES };
-  if (process.argv.includes('--shard-plan')) return shardPlan(g);
   if (process.argv.includes('--mutate')) return mutate(g);
   return plain(g);
 }

@@ -93,6 +93,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { createContext, runInContext } from 'node:vm';
 import { readBuild, stampFile, stampKind } from '../lib/version-stamp.mjs';
+import { narrowSheet, narrowable } from '../lib/css-narrow.mjs';
 import { testStatus } from '../site-status.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..', '..'));
@@ -531,7 +532,7 @@ function createRest({ db, ipOf, verify }) {
       return await db.transaction(async (tx) => {
         await tx.query(`select set_config('request.jwt.claim.sub', $1, true), set_config('request.jwt.claims', $2, true),
                                set_config('request.headers', $3, true), set_config('request.method', 'POST', true), set_config('role', $4, true), set_config('request.path', $5, true)`,
-        [uid || '', JSON.stringify(uid ? { sub: uid, role, amr, aal, session_id } : { role }), JSON.stringify({ 'cf-connecting-ip': uid ? ipOf(uid) : '198.51.100.1' }), role, '/rpc/' + name]);
+        [uid || '', JSON.stringify(uid ? { sub: uid, role, amr, aal, session_id } : { role }), JSON.stringify({ 'cf-connecting-ip': uid ? ipOf(uid) : '198.51.100.1', 'content-length': String(Buffer.byteLength(JSON.stringify(body || {}))) }), role, '/rpc/' + name]);
         await tx.query('set local role ' + role);
         await tx.query('select public.hr_access_check()');   // the pre-request hook (pgrst.db_pre_request)
         const out = (await tx.query(sql, call.params)).rows[0];
@@ -676,7 +677,7 @@ async function serveStatic(res, urlPath, origin, held, site, asked) {
     const text = await readFile(f, 'utf8');
     const served = stamped ? stampFile(rel, text, readBuild(ROOT).version) : text;
     body = rewritten ? rewriteServed(rel, served, origin) : served;
-  } else body = held && rel === 'status.json' ? testStatus() : await readFile(f);   // a guard's world; `serve` (no held files) plays the live switch
+  } else body = held && rel === 'status.json' ? testStatus() : site === ROOT && narrowable(rel) ? narrowSheet(await readFile(f, 'utf8')) : await readFile(f);   // a guard's world; `serve` (no held files) plays the live switch
   /* a guard's page waits for status.json however busy the machine, as tests/_client-harness.mjs does, so it is played in the one interface it asked for
      (gm-lock-world never found today's sign-in beside two other tests, 2026-12-25) */
   if (held && rel === 'src/app/site-notice.js') body = String(body).replace('FIRST_WAIT_MS = 2500', 'FIRST_WAIT_MS = 60000');
@@ -983,6 +984,58 @@ function scaledBrowserOf(scale, viewport) {
   return driver.scaled.get(key);
 }
 
+/** The sign-in form, and what the page draws once it is past it (the hero list, hero creation, the game or the closed notice), in either interface. */
+export const SIGN_IN = 'form[data-auth="sign-in"], [data-id-screen="sign-in"] form';
+export const HEROES = '.char-row, .id-heroes, .id-create, .hs-launchers, [data-closed-notice]';
+/** Does this page draw the new interface? */
+export const isIron = (page) => page.evaluate(() => document.documentElement.getAttribute('data-ui') === 'iron');
+
+/** A large window on a computer covers the row of window buttons: put away what lies over Hunts by its X, as a player does. */
+export async function clearHunts(page) {
+  const shut = page.locator('.hs-win:not([hidden], .is-leaving) [data-hs-close]:visible');
+  for (let i = 0; i < 4 && !await page.isVisible('[data-hs-open="hunts"]') && await shut.count(); i++) {
+    if (process.env.HR_WALK_SHOTS) await page.screenshot({ path: process.env.HR_WALK_SHOTS + '/covers-' + Date.now() + '.png' });
+    await shut.last().click();
+    await page.waitForTimeout(400);
+  }
+}
+/** Sign `email` in from the screen the page stands on, by a player's own presses: the account is made first, once a run. */
+export async function enterAccount(page, email) {
+  await page.waitForSelector(SIGN_IN);
+  /* a computer's screens (src/app/iron/), and the ones a phone or a tablet still draws */
+  const iron = await isIron(page), F = iron ? '.id-win ' : '', to = iron ? 'data-id-go' : 'data-auth-go', send = iron ? '.id-main' : '.auth-submit';
+  const fill = async (o) => { for (const [k, v] of Object.entries(o)) await page.fill(F + 'input[name=' + k + ']', v); await page.click(send); };
+  if (!known.has(email)) {
+    await page.click('[' + to + '="create"]');
+    await page.waitForSelector(F + 'input[name=confirm]');
+    await fill({ email, password: PASSWORD, confirm: PASSWORD });
+    if (iron) await page.waitForSelector('[data-id-resend]');
+    else await page.waitForFunction(() => /Check your email|seu e-mail|Sprawdź pocztę/.test(document.querySelector('.auth-message')?.textContent || ''));
+    await page.click('[' + to + '="sign-in"]');
+    await page.waitForSelector(SIGN_IN);
+    known.add(email);
+  }
+  await fill({ email, password: PASSWORD });
+  await page.waitForSelector(HEROES);
+}
+
+/** Make a hero in an empty slot from the hero list, or from hero creation, where a computer's new player lands. */
+export async function makeHero(page, name, slot = 0, set = 'club') {
+  if (!await isIron(page)) {
+    await page.click('[data-app="create"][data-slot="' + slot + '"]');
+    await page.fill('.hero-name', name);
+    await page.click('.hero-way[data-hero-set="' + set + '"]');   // the pick at creation (GR-24): nothing is picked for the player
+    return page.click('.hero-confirm');
+  }
+  if (!await page.$('.id-create')) {
+    await page.click('[data-id-hero="' + slot + '"]');
+    await page.click('[data-app="create"][data-slot="' + slot + '"]');
+  }
+  await page.click('[data-id-set="' + set + '"]');
+  await page.fill('.id-create [name=hero]', name);
+  await page.click('[data-id-enter]');
+}
+
 async function play(world, { account, viewport = { width: 1280, height: 720 }, touch = false, shots = null, scale = 1, locale = 'en-US', engine = 'chromium', device = null } = {}) {
   if (!/^[a-z0-9_-]{1,40}$/i.test(String(account || ''))) throw new Error('local-world: play({ account }) wants a plain name');
   /* scale: the display's devicePixelRatio (Windows laptops run 125-150 %: viewport 1536x864 at scale 1.25 is a 1920x1080
@@ -991,7 +1044,9 @@ async function play(world, { account, viewport = { width: 1280, height: 720 }, t
   const real = dpr !== 1 && !touch;
   const browser = engine !== 'chromium' ? await engineOf(engine) : real ? await scaledBrowserOf(dpr, viewport) : await browserOf();
   /* device: one of Playwright's own descriptors (a phone's or a tablet's size, scale, touch and browser name), in place of the three above */
-  const ctx = await browser.newContext(device ? { viewport: device.viewport, deviceScaleFactor: device.deviceScaleFactor, hasTouch: device.hasTouch, isMobile: device.isMobile, userAgent: device.userAgent, locale } : real ? { viewport: null, locale } : { viewport, deviceScaleFactor: dpr, hasTouch: !!touch, isMobile: !!touch, locale });
+  /* a walk of the old windows (`// screen: tablet`, tests/_chrome.mjs): a touch screen with no mouse, which still draws them */
+  const tablet = !touch && !device && (await import(pathToFileURL(join(ROOT, 'tests/_chrome.mjs')).href)).ofTablet();
+  const ctx = await browser.newContext(device ? { viewport: device.viewport, deviceScaleFactor: device.deviceScaleFactor, hasTouch: device.hasTouch, isMobile: device.isMobile, userAgent: device.userAgent, locale } : real ? { viewport: null, locale } : { viewport, deviceScaleFactor: dpr, hasTouch: !!touch || tablet, isMobile: !!touch, locale });
   driver.contexts.add(ctx);
   const errors = [], offsite = [];
   const local = new URL(world.origin).host;
@@ -1003,26 +1058,17 @@ async function play(world, { account, viewport = { width: 1280, height: 720 }, t
   page.setDefaultNavigationTimeout(180000);
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+  /* the most full reads the page ever had out together (src/session/one-load.js: one) */
+  const full = { out: new Set(), peak: 0 };
+  page.on('request', (r) => { if (/\/rpc\/hr_(load|boot)$/.test(r.url())) { full.out.add(r); full.peak = Math.max(full.peak, full.out.size); } });
+  for (const e of ['requestfinished', 'requestfailed']) page.on(e, (r) => full.out.delete(r));
+  page.on('framenavigated', () => full.out.clear());
   await page.goto(world.url, { waitUntil: 'load' });
-  await page.waitForSelector('form[data-auth="sign-in"]');
   const email = account.toLowerCase() + '@local-world.test';
-  if (!known.has(email)) {
-    await page.click('[data-auth-go="create"]');
-    await page.fill('input[name=email]', email);
-    await page.fill('input[name=password]', PASSWORD);
-    await page.fill('input[name=confirm]', PASSWORD);
-    await page.click('.auth-submit');
-    await page.waitForFunction(() => /Check your email|seu e-mail|Sprawdź pocztę/.test(document.querySelector('.auth-message')?.textContent || ''));
-    await page.click('[data-auth-go="sign-in"]');
-    known.add(email);
-  }
-  await page.fill('input[name=email]', email);
-  await page.fill('input[name=password]', PASSWORD);
-  await page.click('.auth-submit');
-  await page.waitForSelector('.char-row, .hs-launchers, [data-closed-notice]');
+  await enterAccount(page, email);
   let n = 0;
   return {
-    page, errors, offsite, email,
+    page, errors, offsite, email, full,
     text: () => page.evaluate(() => document.body.innerText),
     async shot(name) {
       if (!shots) return null;
@@ -1043,14 +1089,30 @@ async function play(world, { account, viewport = { width: 1280, height: 720 }, t
       const FIRST = /\/rest\/v1\/rpc\/hr_tally_accept(\?|$)/;
       const refuse = (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'harness_town' }) });
       if (!task) await page.route(FIRST, refuse);
-      await page.click('[data-app="create"][data-slot="' + slot + '"]');
-      await page.fill('.hero-name', name);
-      await page.click('.hero-way[data-hero-set="' + set + '"]');   // the pick at creation (GR-24): nothing is picked for the player
-      await page.click('.hero-confirm');
+      await makeHero(page, name, slot, set);
       await page.waitForSelector('#panel-world[data-slot="' + slot + '"] .world-stage canvas');
       await page.waitForSelector('.hs-launchers');
       if (!task) await page.unroute(FIRST, refuse);
       if (hunt) await this.enterHunt('mill_cellar');
+    },
+    /** Work by its key, and job `id` started: the bench of its trade on a computer, the jobs board on a touch screen. The window is left open. */
+    async startJob(id) {
+      const W = '[data-hs-win="skills-trade"]:not(.is-leaving) ';
+      /* Work and its key open at Level 5 (key-locked.js), and a new hero has only ever worked */
+      if (!await page.$('.hs-launchers :is([data-hs-too="skills-trade"], [data-hs-open="skills-trade"])')) await this.showEveryWindow();
+      if (!await page.$(W)) await page.keyboard.press('g');
+      if (await isIron(page)) {
+        const line = W + '.wk-job[data-id="' + id + '"]';
+        await page.waitForSelector(W + '.wk-tool');   // its code comes with the first press
+        for (const b of await page.$$(W + '.wk-tool')) { if (await page.isVisible(line)) break; await b.click(); await page.waitForTimeout(150); }   // the bench that makes it
+        await page.click(line);
+        await page.click(W + '.wk-start:not([disabled])');
+        return page.waitForSelector(W + '.wk-run:not([hidden])');
+      }
+      await page.click(W + '.hw-jobs-cat[data-jobs~="' + id + '"]');
+      await page.click(W + '.hw-jobs-line[data-id="' + id + '"] .hw-jpick');
+      await page.click(W + '.hw-job[data-id="' + id + '"] [data-hs-act="work-go"]:not([disabled])');
+      return page.waitForSelector(W + '.hw-jobs-now.is-on');
     },
     /** Settings -> Show every window, as a player turns it on: a window the Path opens later (Work, at Level 5) then answers its key at once. */
     async showEveryWindow() {
@@ -1073,6 +1135,7 @@ async function play(world, { account, viewport = { width: 1280, height: 720 }, t
       const { HUNT_INDEX } = await import('../../src/data/hunts.js');
       if (here && (await page.evaluate(() => document.querySelector('.ht-name')?.textContent || '')) === (HUNT_INDEX[huntId] || {}).name) return;
       await this.shutFirstScreen();
+      await clearHunts(page);
       await page.click('[data-hs-open="hunts"]');
       await page.click('.hw-hunt[data-hunt="' + huntId + '"]');
       await page.click('.hw-hunt-enter');
@@ -1094,10 +1157,16 @@ async function play(world, { account, viewport = { width: 1280, height: 720 }, t
     /** The four's first hunt, played to its own end: about two minutes, home at Level 5. */
     async firstHunt() {
       await this.enterHunt('mill_cellar');
-      for (let i = 0; i < 6 && !await page.$('.hsum-card .hsum-title'); i++) { await world.skip(2); await page.waitForSelector('[data-hs-win="hunt-summary"]', { timeout: 15000 }).catch(() => null); }
+      /* on a computer the Gnawler's own card comes first, and its press opens the report */
+      const report = page.locator('button:visible', { hasText: /^View Report$/ }).first(), summary = page.locator('[data-hs-win="hunt-summary"]').first();
+      for (let i = 0; i < 6 && !await page.$('.hsum-card .hsum-title'); i++) {
+        await world.skip(2);
+        await report.or(summary).first().waitFor({ timeout: 15000 }).catch(() => null);
+        if (await report.isVisible()) await report.click();
+      }
       await page.waitForSelector('[data-hs-win="hunt-summary"] .hsum-card.is-on');
     },
-    async reload() { await page.reload({ waitUntil: 'load' }); await page.waitForSelector('.char-row, .hs-launchers, [data-closed-notice]'); },
+    async reload() { await page.reload({ waitUntil: 'load' }); await page.waitForSelector(HEROES); },
     close: async () => { driver.contexts.delete(ctx); await ctx.close(); },
   };
 }
@@ -1135,7 +1204,11 @@ async function smoke({ shots, viewport, touch, site }) {
     let closed = await sql(last);
     for (let i = 0; i < 8 && !closed.ended_at; i++) { await world.skip(5); closed = await sql(last); }
     step('the Cellar ends its own hunt at Level 5 (outgrown)', closed.end_reason === 'outgrown' && Number(closed.lv) >= 5, JSON.stringify(closed));
-    const ended = await p.page.waitForFunction(() => /Mill Cellar/.test(document.querySelector('.hsum-card .hsum-title')?.textContent || ''), null, { timeout: 60000 }).then(() => true, () => false);
+    /* on a computer the Gnawler's own card comes first, and its View Report opens the end card (as firstHunt) */
+    const report = p.page.locator('button:visible', { hasText: /^View Report$/ }).first();
+    await report.or(p.page.locator('.hsum-card .hsum-title')).first().waitFor({ timeout: 60000 }).catch(() => null);
+    if (await report.isVisible()) await report.click();
+    const ended = await p.page.waitForFunction(() => /Mill Cellar/.test(document.querySelector('.hsum-card')?.textContent || ''), null, { timeout: 60000 }).then(() => true, () => false);
     await p.shot('summary-outgrown');
     const summary = await p.page.evaluate(() => document.querySelector('.hsum-card')?.innerText.replace(/\s+/g, ' ') || '');
     const againOff = await p.page.evaluate(() => { const b = document.querySelector('[data-hs-win="hunt-summary"] [data-hs-act="again"]'); return !b || b.disabled; });
@@ -1144,33 +1217,49 @@ async function smoke({ shots, viewport, touch, site }) {
     const four = await sql(`select count(*)::int as n, min(public.hr_level_of(h.user_id, h.slot))::int as lv from public.hunt_sessions h where h.hunt_id = 'mill_cellar' and h.end_reason = 'outgrown'`);
     const five = (summary.match(/\b1 → 5 \+/g) || []).length;
     const lead = await p.page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="hunt-summary"] button.is-primary')).filter((b) => b.offsetParent !== null).map((b) => b.textContent));
-    /* the next ground is the one the Hunts advice names for this hero (the Thicket or the Sewer, by way), not a fixed row */
-    const nextId = { 'Meadowbrook Thicket': 'meadowbrook_thicket', 'The Sewer': 'millrace_sewer' }[(/Next Hunting Ground (Meadowbrook Thicket|The Sewer)/.exec(summary) || [])[1]];
-    /* why, in the card's own words (src/data/text/summary.js end_outgrown, summary-model.js), at the Cellar's Level */
-    const why = (await import('../../src/data/text/summary.js')).SUMMARY_TEXT.end_outgrown.replace('{level}', '5');
-    step('the end card opens by itself: why, the four at Level 5, the next ground, nobody to recruit, no Hunt Again',
-      ended && /Level XP/.test(summary) && summary.includes(why) && !!nextId
-      && !lead.includes('Recruit Party') && five === 4 && four.n === 4 && four.lv >= 5 && againOff,
-      JSON.stringify({ againOff, lead, five, four, summary: summary.slice(0, 400) }));
-    /* this walk goes on alone. Go on alone walks through town (back-in-town.js aloneWay, the designer's 2026-12-10 re-read): while the coach
-       holds a town card the summary closes into town with that card up, and the player opens Hunts from the top bar as any town visit does;
-       with no town card left it opens Hunts on that ground (a link, goto.js). Either way the second hunt goes there (on a phone the ground's
-       page stands over the list, so its row is attached, not shown) */
-    await p.page.click('[data-hs-win="hunt-summary"] .hsum-step[data-step="ground"] [data-hs-act="town"]');
-    const picked = () => p.page.waitForSelector(`.hw-hunt.is-picked[data-hunt="${nextId}"]`, { state: 'attached', timeout: 15000 }).then(() => true, () => false);
-    let shown = await picked();
-    const town = shown ? null : await p.page.evaluate(() => ({
-      summaryClosed: !document.querySelector('[data-hs-win="hunt-summary"] .hsum-card')?.offsetParent,
-      coach: (document.querySelector('.hs-pointer')?.innerText || '').replace(/\s+/g, ' ').slice(0, 120),
-    }));
-    await p.shot('next-ground');
-    if (town && town.summaryClosed) {
+    const iron = await p.page.evaluate(() => document.documentElement.getAttribute('data-ui') === 'iron');
+    let nextId;
+    if (iron) {
+      /* a computer's Hunt Report: the boss beaten, the four from Level 1 to 5, Close its one way out (no Hunt Again, nobody to recruit); then Hunts recommends the next ground */
+      step('the Hunt Report: The Gnawler beaten in the Mill Cellar, the four at Level 5, nobody to recruit, no Hunt Again',
+        ended && /The Gnawler Defeated/i.test(summary) && !lead.includes('Recruit Party') && (summary.match(/\b1 → 5\b/g) || []).length >= 4 && four.n === 4 && four.lv >= 5 && againOff,
+        JSON.stringify({ againOff, lead, four, summary: summary.slice(0, 400) }));
+      await p.page.locator('[data-hs-win="hunt-summary"] button:visible', { hasText: /^Close$/ }).first().click();
       await p.page.click('[data-hs-open="hunts"]');
+      nextId = await p.page.waitForFunction(() => { const li = Array.from(document.querySelectorAll('.hw-hunt[data-hunt]')).find((x) => /Recommended/.test(x.textContent)); return li && li.dataset.hunt; }, null, { timeout: 20000 })
+        .then((h) => h.jsonValue(), () => null);
+      step('Hunts recommends the next ground: the Sewer or the Thicket', ['millrace_sewer', 'meadowbrook_thicket'].includes(nextId), String(nextId));
       await p.page.click(`.hw-hunt[data-hunt="${nextId}"]`);
-      shown = await picked();
+      await p.shot('next-ground');
+    } else {
+      /* the next ground is the one the Hunts advice names for this hero (the Thicket or the Sewer, by way), not a fixed row */
+      nextId = { 'Meadowbrook Thicket': 'meadowbrook_thicket', 'The Sewer': 'millrace_sewer' }[(/Next Hunting Ground (Meadowbrook Thicket|The Sewer)/.exec(summary) || [])[1]];
+      /* why, in the card's own words (src/data/text/summary.js end_outgrown, summary-model.js), at the Cellar's Level */
+      const why = (await import('../../src/data/text/summary.js')).SUMMARY_TEXT.end_outgrown.replace('{level}', '5');
+      step('the end card opens by itself: why, the four at Level 5, the next ground, nobody to recruit, no Hunt Again',
+        ended && /Level XP/.test(summary) && summary.includes(why) && !!nextId
+        && !lead.includes('Recruit Party') && five === 4 && four.n === 4 && four.lv >= 5 && againOff,
+        JSON.stringify({ againOff, lead, five, four, summary: summary.slice(0, 400) }));
+      /* this walk goes on alone. Go on alone walks through town (back-in-town.js aloneWay, the designer's 2026-12-10 re-read): while the coach
+         holds a town card the summary closes into town with that card up, and the player opens Hunts from the top bar as any town visit does;
+         with no town card left it opens Hunts on that ground (a link, goto.js). Either way the second hunt goes there (on a phone the ground's
+         page stands over the list, so its row is attached, not shown) */
+      await p.page.click('[data-hs-win="hunt-summary"] .hsum-step[data-step="ground"] [data-hs-act="town"]');
+      const picked = () => p.page.waitForSelector(`.hw-hunt.is-picked[data-hunt="${nextId}"]`, { state: 'attached', timeout: 15000 }).then(() => true, () => false);
+      let shown = await picked();
+      const town = shown ? null : await p.page.evaluate(() => ({
+        summaryClosed: !document.querySelector('[data-hs-win="hunt-summary"] .hsum-card')?.offsetParent,
+        coach: (document.querySelector('.hs-pointer')?.innerText || '').replace(/\s+/g, ' ').slice(0, 120),
+      }));
+      await p.shot('next-ground');
+      if (town && town.summaryClosed) {
+        await p.page.click('[data-hs-open="hunts"]');
+        await p.page.click(`.hw-hunt[data-hunt="${nextId}"]`);
+        shown = await picked();
+      }
+      step('Go on alone: into town while a coach card waits, then Hunts on that ground', shown && (!town || town.summaryClosed),
+        JSON.stringify({ town, picked: await p.page.evaluate(() => Array.from(document.querySelectorAll('.hw-hunt.is-picked')).map((li) => li.dataset.hunt).join()) }));
     }
-    step('Go on alone: into town while a coach card waits, then Hunts on that ground', shown && (!town || town.summaryClosed),
-      JSON.stringify({ town, picked: await p.page.evaluate(() => Array.from(document.querySelectorAll('.hw-hunt.is-picked')).map((li) => li.dataset.hunt).join()) }));
     /* A second hunt, on that ground, skipped further than the first one lasted: still the newest, so the analyzer reads IT (the skip moves
        ended sessions too; without that the open hunt's entered_at fell behind the ended one's and read "Hunt Ended"). */
     await p.page.click('.hw-hunt-enter');
@@ -1199,10 +1288,11 @@ async function smoke({ shots, viewport, touch, site }) {
     step('a skip keeps history in order: the open hunt is still the newest session', newest && newest.open === true, JSON.stringify(newest));
     for (let ask = 0; ask < 2; ask++) await p.page.click('[data-hs-act="leave"]');
     const nextName = nextId === 'millrace_sewer' ? 'The Sewer' : 'Meadowbrook Thicket';
-    const left = await p.page.waitForFunction((name) => (document.querySelector('.hsum-card .hsum-title')?.textContent || '').includes(name), nextName, { timeout: 60000 }).then(() => true, () => false);
+    const left = await p.page.waitForFunction((name) => (document.querySelector('.hsum-card')?.textContent || '').includes(name), nextName, { timeout: 60000 }).then(() => true, () => false);
     await p.shot('summary');
     const closed2 = await sql(`select end_reason from public.hunt_sessions order by entered_at desc limit 1`);
     step('leave -> the summary opens, and the server ended the hunt (left)', left && closed2.end_reason === 'left', JSON.stringify(closed2));
+    if (iron) await p.page.click('[data-hs-win="hunt-summary"] [data-hs-close]');   // the report stands alone: the dock is back once it closes
     const bagOf = async () => {
       await p.page.click('[data-hs-open="inventory"]');
       await p.page.waitForSelector('.hw-pocket[data-item]');
@@ -1226,6 +1316,7 @@ async function smoke({ shots, viewport, touch, site }) {
     step('no console errors', p.errors.length === 0, p.errors.slice(0, 5).join(' | '));
     step('every client file the page asked for was served (' + world.asked.served.size + ' files' + (site ? ' from ' + site : '') + ', ' + world.asked.missed.length + ' answered 404)',
       world.asked.served.size > 100 && world.asked.missed.length === 0, Array.from(new Set(world.asked.missed)).slice(0, 8).join(' | '));
+    step('one full read at a time', p.full.peak === 1, p.full.peak + ' out together');
     step('nothing left the machine', p.offsite.length === 0 && world.offsite.length === 0, [...p.offsite, ...world.offsite].slice(0, 5).join(' | '));
   } catch (e) {
     step('the walk finished', false, e && e.stack || e);

@@ -14,7 +14,7 @@
 // server's `danger` section.
 // ════════════════════════════════════════════════════════════════════════
 import { askVia } from './intent-ledger.js';
-import { afterRefusal } from './quoted-ask.js';
+import { afterRefusal, rereadAll } from './quoted-ask.js';
 import { partyPeersOf } from './party-intents.js';
 import { depthLimitOk } from '../data/danger.js';
 import { dangerOf, limitOn } from './danger-sections.js';
@@ -48,7 +48,7 @@ function planAsk(account, cs, verb, good, send) {
       return { ok: false, error: (b && typeof b.error === 'string' && b.error) || (ans && ans.error) || 'refused', verb };
     }
     await cs.load(isObj(b.envelope) ? b.envelope : null);
-    await Promise.all(partyPeersOf(account, cs).filter((o) => o && o !== cs && o.status !== 'closed' && typeof o.load === 'function').map((o) => o.load()));
+    await rereadAll(partyPeersOf(account, cs).filter((o) => o !== cs));
     return { ok: true, verb };
   });
 }

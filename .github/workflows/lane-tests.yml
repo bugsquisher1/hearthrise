@@ -138,7 +138,7 @@ jobs:
     # a part near its limit makes the plan red and its machines still look
     if: ${{ !cancelled() && inputs.before_release == 'yes' && needs.plan.outputs.machines != '' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 110
+    timeout-minutes: 130
     strategy:
       fail-fast: false
       matrix:

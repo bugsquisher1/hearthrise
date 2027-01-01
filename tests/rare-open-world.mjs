@@ -1,13 +1,14 @@
 #!/usr/bin/env node
+// ci-step: in-page-80 | Rares opened by hand, played - in town and in a hunt, and Auto Open
+// ci-run: node tools/mutant-gate.mjs node tests/rare-open-world.mjs
 // ════════════════════════════════════════════════════════════════════════
 // tests/rare-open-world.mjs — RARES OPENED BY HAND, PLAYED: THE REAL GAME UNDER ?ui=iron, NO PRODUCTION.
-// site-ui: today (each page picks its interface by itself)
 //
 //   node tests/rare-open-world.mjs [--shots DIR] [--viewport 1366x768]     exit 0 green, 1 red, 2 harness
 //
 // Owner 2026-12-22: Rares open by hand by default, wait in one square with their count, or Auto Open. tools/qa/local-world.mjs plays the real
 // play.html and engine on the replayed chain, in this process's own database. The finds are planted there (a Rare is one in 15 hours), in the
-// words 1510-rare-open.sql's trigger gives a hunt's own. A manual tool as end-card-world.mjs is (tests/guards-unregistered.json); the rules
+// words 1510-rare-open.sql's trigger gives a hunt's own. A walk as end-card-world.mjs is, played by night (in-page-80); the rules
 // are proven in CI by tests/rare-open-db.mjs (the server) and tests/rare-open-client.mjs.
 //   RW-1  the first page that draws the seal writes the default: this account opens by hand
 //   RW-2  the Hunt Report stands on the seal, the square counts what waits, and no word on the page names an unopened Rare
@@ -21,7 +22,7 @@
 //         and comes out from the Storage window
 //   RW-11 several opened in a running hunt and put on one after another: each leaves the Seals row, the next is picked, Found This Hunt keeps them all
 //   RW-7  no console error, nothing left the machine
-// mutant-anchors: none — a manual walk of the real game; the rules are mutation-proven in tests/rare-open-db.mjs
+// mutant-anchors: none — a walk of the real game; the rules are mutation-proven in tests/rare-open-db.mjs
 // ════════════════════════════════════════════════════════════════════════
 import { resolve as resolvePath } from 'node:path';
 import { openWorld } from '../tools/qa/local-world.mjs';
@@ -53,12 +54,10 @@ try {
   const open = async () => { if (!(await p.page.$(WIN))) await p.page.keyboard.press('l'); await p.page.waitForSelector(WIN + ' .hsum-card.is-on', { timeout: 20000 }); await p.page.waitForTimeout(1200); };
   const press = (sel) => p.page.click(WIN + ' ' + sel);
 
-  await p.enterHunt('mill_cellar');
+  await p.firstHunt();   // the four hunted it together, so the stage holds four
   const last = 'select id, instance_id, end_reason, ended_at from public.hunt_sessions where user_id = $1 and slot = 0 order by entered_at desc limit 1';   // the party's four each have one: a find is its finder's own
   let s = (await sql(last, [uid]))[0];
-  for (let i = 0; i < 12 && !s.ended_at; i++) { await world.skip(5); s = (await sql(last, [uid]))[0]; }
   step('CONTROL the first hunt ended', !!s.ended_at, JSON.stringify(s));
-  await p.page.waitForSelector(WIN + ' .hsum-card.is-on', { timeout: 60000 });   // the four hunted it together, so the stage holds four
 
   await enter('?ui=iron');
   step('RW-1 the default is written: this account opens by hand', (await section()).auto_open === false, JSON.stringify(await section()));
@@ -103,11 +102,13 @@ try {
   await open();
   await p.shot('rare-none-waiting');
   await sql('update public.trait_pieces set unopened = true where user_id = $1 and base = $2', [uid, FINDS[2][0]]);
-  await enter('?ui=off');
+  await p.page.setViewportSize({ width: 922, height: 423 });   // a phone, which draws the old report
+  await enter('?ui=auto');
   await p.page.waitForTimeout(1500);
   await open();
-  step('RW-6 with the switch off what waits is opened, and the card names every Rare, and has no seal', /Bronze Sword/i.test(await text()) && !(await p.page.$('.rr')), await text());
-  await p.shot('rare-switch-off');
+  step('RW-6 on a phone what waits is opened, and the card names every Rare, and has no seal', /Bronze Sword/i.test(await text()) && !(await p.page.$('.rr')), await text());
+  await p.shot('rare-phone');
+  await p.page.setViewportSize({ width, height });
   /* a hunt open, by hand again: what waits opens there as it does in town */
   await enter('?ui=iron');
   await open();

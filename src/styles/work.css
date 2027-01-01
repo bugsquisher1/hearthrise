@@ -89,6 +89,12 @@
 .hw-job-why-row > dd { margin: 0; color: var(--ink); font-weight: 700; }
 .hw-job-why-facts:empty { display: none; }
 
+/* a tablet 720 px high: what the trade is steps aside (the Skills tab says it), or Start stands under the card's edge (work-board-world WB-FIT) */
+@media (max-height: 760px) {
+  :root:not([data-ui="iron"]) .hw-jobs-detail .hw-job-about { display: none; }
+  :root:not([data-ui="iron"]) .hw-jobs-detail > .hw-work-row { row-gap: 4px; padding-bottom: 4px; }
+}
+
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   /* the sheet keeps a whole job under the card (PH-42); the Skills guide says what a trade is */
   .hs-win .hw-jobs-detail .hw-job-about { display: none; }

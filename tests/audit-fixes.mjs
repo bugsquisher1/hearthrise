@@ -9,7 +9,7 @@
 // ci-step: client-guards | What the week and sense audits found (friends' invites, plans, loot, Work, Farm, the report)
 // ci-run: node tests/audit-fixes.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/audit-fixes.mjs --mutate
-//
+// src/shell/windows/town-iron/strip.js
 // mutant-anchors: src/app/sign-in.js src/data/text/coach.js src/data/text/roads.js src/platform/language.js src/session/join-read.js src/session/party-sections.js src/shell/alert-goes.js src/shell/alerts.js src/shell/back-in-town.js src/shell/fallen.js src/shell/go-ask.js src/shell/iron-tip.js src/shell/menu-providers.js src/shell/next-unlock.js src/shell/party-end-lines.js src/shell/release-news.js src/shell/shell.js src/shell/window-fit.js src/shell/windows/farm-iron.js src/shell/windows/float-menu.js src/shell/windows/house-iron.js src/shell/windows/hunt-summary-lines.js src/shell/windows/hunts.js src/shell/windows/inventory/carry-bits.js src/shell/windows/inventory/item-place.js src/shell/windows/inventory/item-presses.js src/shell/windows/market/iron-browse.js src/shell/windows/market/iron-parts.js src/shell/windows/report-live.js src/shell/windows/report-side.js src/shell/windows/report-stage.js src/shell/windows/report-wear.js src/shell/windows/shop-iron/counter.js src/shell/windows/shop-iron/services.js src/shell/windows/shop-iron/shelves.js src/shell/windows/talents/pops.js src/shell/windows/talents/presses.js src/shell/windows/work-bench.js src/shell/windows/work-iron/body.js src/styles/hunts-iron.css src/styles/iron-hud.css src/styles/iron-inventory.css src/styles/iron-market.css src/styles/iron-social.css src/styles/iron-talents.css src/styles/iron-tower.css src/styles/iron.css src/styles/report.css
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
@@ -41,6 +41,7 @@
 //   AF-21 A LINE THAT IS OVER GOES: the walk home to join a party, and a clan's invitation (19, 20)
 //   AF-22 A LEVEL REACHED never calls a hunting ground Unlocked, nor names one already hunted (25)
 //   AF-23 THE BOOK'S XP FOR A DEPTH is a whole Depth's, not one of its steps (22)
+//   AF-30 A TOWN SCENE'S CLOCK ends with its picture, and with one that landed after its scene was drawn again
 // ════════════════════════════════════════════════════════════════════════
 import { spawnSync } from 'node:child_process';
 import { getHeapStatistics } from 'node:v8';
@@ -301,6 +302,19 @@ async function pure(base) {
 
   ok('AF-22', ['', 'pt-BR/', 'pl-PL/'].every((l) => { const say = (f, k) => new RegExp(k + ": '([^']*)'").exec(src('data/text/' + l + f))[1]; return ![say('early.js', 'nu_ground'), say('early.js', 'nu_reached')].includes(say('summary.js', 'ground_up')); }), 'the advice alone is the Next Hunting Ground');
 
+  /* AF-30: a town scene's clock ends with its picture: once it has left the page, or half a minute after nobody put it there */
+  const { beat } = await mod('shell/windows/town-iron/strip.js'), clocks = [];
+  const view = { matchMedia: () => ({ matches: false }), setInterval: (fn) => clocks.push({ fn, on: true }), clearInterval: (n) => { clocks[n - 1].on = false; } };
+  const pic = (isConnected) => ({ isConnected, ownerDocument: { defaultView: view } }), shown = pic(true), never = pic(false), turns = [0, 0];
+  beat(shown, 1000, () => { turns[0]++; return true; });
+  beat(never, 1000, () => { turns[1]++; return true; });
+  const run = (n) => { for (let k = 0; k < n; k++) for (const c of clocks) if (c.on) c.fn(); };
+  run(60);
+  const during = clocks.map((c) => c.on);
+  shown.isConnected = false;
+  run(1);
+  ok('AF-30', turns[0] === 60 && turns[1] === 0 && during.join() === 'true,false' && !clocks[0].on, 'a picture nobody shows keeps no clock', JSON.stringify([turns, during, clocks.map((c) => c.on)]));
+
   /* AF-23: the Book's XP for a Depth is what a Depth pays, on the ground's own rule */
   const danger = await mod('core/hunt/danger.js'), { DANGER_GROUNDS, DEEP } = await mod('data/danger.js'), wiki = src('shell/wiki-model.js');
   const g = DANGER_GROUNDS.hasks_ford, paid = danger.levelShareXp(g.refLevel, g.topStep + DEEP.stepsPerDepth, { id: 'hasks_ford' }) / danger.levelShareXp(g.refLevel, g.topStep, { id: 'hasks_ford' }) - 1;
@@ -417,6 +431,7 @@ const MUTANTS = [
   ['the low Analyzer keeps its Next lines', 'src/styles/iron-hud.css', '.is-analyzer.is-low-room .hi-an-next { display: none; }', ''],
   ['two scroll bars in Loot Kept', 'src/styles/report.css', '.rp-loot > .rp-shelf { max-height: none; overflow: hidden; }', '.rp-loot > .rp-shelf { overflow-y: auto; }'],
   ['the switch stands over the note', 'src/styles/iron-tower.css', 'grid-area: 1 / 3 / 3 / 4;', 'grid-area: 1 / 2;'],
+  ['a picture nobody shows keeps its clock', 'src/shell/windows/town-iron/strip.js', 'seen || waited > UNSEEN_MS', 'seen'],
   ['two Alls in the Market', 'src/shell/windows/market/iron-browse.js', "id === 'all' ? t('market.mi_all_goods') : ", ''],
 ];
 

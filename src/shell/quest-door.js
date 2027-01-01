@@ -8,13 +8,13 @@
 //   followedQuest()        a quest's View in the Tasks list: its card shows even with the tips put away
 //   showQuest(ctx, id)     that View: it is followed, and its window opens on its tab
 //   atOnce(q, heroes)      can Claim All take it: finished, no choice to make, nothing that waits for town
-//   lessonsPut(cs)         the tutorial's cards a hunt passes by, or null
+//   lessonsPut(cs, heroes) the tutorial's cards to pass by: a hunt's, and a shut window's, or null
 //   actQuest(ctx, action, ev)  its Claim, Skip Tutorial, or the dash of a followed quest; true when handled
 // ════════════════════════════════════════════════════════════════════════
 import { HUNT_TUTORIAL } from '../data/hunt-tutorial.js';
 import { QUEST_BY_ID, SKIP_STEPS } from '../data/quests.js';
 import { levelOf } from '../session/character-sections.js';
-import { choicesOf, ledBy, questsOf } from '../session/quest-sections.js';
+import { choicesOf, ledBy, questsOf, stepShuts } from '../session/quest-sections.js';
 import { huntOf, serverNowOf } from '../session/hunt-sections.js';
 import { setSwitch } from '../session/player-switch.js';
 import { TIPS } from '../data/tips.js';
@@ -62,9 +62,13 @@ export function showQuest(ctx, id) {
    quests, and only what needs an answer now still speaks. The set of cards passed by, or null. */
 const WARNS = new Set(['load_shot', 'load_shot_hunt', 'first_eat', 'stamina_low', 'storage']);
 const LESSONS = new Set(HUNT_TUTORIAL.map((r) => r.id).filter((id) => !WARNS.has(id)).concat('goal'));
-export function lessonsPut(cs) {
-  const quests = questsOf(cs), h = ledBy(quests) && quests.claimed.size ? huntOf(cs) : null;
-  return h && !h.ended ? LESSONS : null;
+/* ...and those that name a window a later quest still keeps shut: home early from the Mill Cellar, a new player was told to open Talents, which has no button yet (an outside
+   checker, 2027-01-01) */
+const SHUT_IN = [['talent_point', 'talents'], ['cook_first', 'skills-trade'], ['sewer_task', 'tally']];
+export function lessonsPut(cs, heroes) {
+  const quests = questsOf(cs), h = ledBy(quests) && quests.claimed.size ? huntOf(cs) : null, shut = stepShuts(heroes), put = new Set(h && !h.ended ? LESSONS : []);
+  if (shut) for (const [id, win] of SHUT_IN) if (shut(win)) put.add(id);
+  return put.size ? put : null;
 }
 
 /* the first quest is also done at Level 5, which a hero can reach on a harder ground; a hunt's answers carry the Level and not the quests, so they are read once

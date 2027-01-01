@@ -21,7 +21,6 @@
 //   CG-7  it stands still at every height, scrollbars drawn as a player's browser draws them: over a second the picture and the window keep one size, and
 //         a press on a skin picks it (a player, 2026-12-27: it moved up and down and no skin could be clicked)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// site-ui: today (each page picks its interface by itself)
 // ci-step: in-page-73 | The Christmas gift - opens once in town, one pick asked about first, never on a hunt
 // ci-run: node tests/christmas-gift.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/christmas-gift.mjs --mutate
@@ -141,8 +140,20 @@ async function checks(overrides, shots, opts) {
         await ctx.close();
       }
       {
-        const { ctx, page } = await open({ mutateEnv: town(9), names, each: (e, slot) => { each(e, slot); if (slot) { gift(31)(e); delete e.level; withServerLevel(e); } }, before: iron });
+        let late = 0;
+        const { ctx, page } = await open({ mutateEnv: town(9), names, each: (e, slot) => { each(e, slot); if (slot) { gift(31)(e); delete e.level; withServerLevel(e); } }, before: async (p) => {
+          await iron(p);
+          /* the others are read three seconds after the one shown, so the town already stands: read at once, they were there before anything listened */
+          await p.addInitScript(() => {   // ...by its own read: a player who stood on the hero list longer than the start read is good for
+            const now = Date.now.bind(Date), mono = performance.now.bind(performance);
+            let stood = 0;
+            Date.now = () => now() + stood; performance.now = () => mono() + stood;
+            window.addEventListener('click', (e) => { if (/** @type {Element} */ (e.target).closest('[data-app="play"]')) stood = 60000; }, true);
+          });
+          await p.route('**/rpc/hr_load', async (r) => { if ((r.request().postDataJSON() || {}).p_slot) { late++; await new Promise((ok) => setTimeout(ok, 3000)); } return r.fallback().catch(() => undefined); });
+        } });
         need('CG-3', await opens(page, 8000), 'a Level 9 hero shown keeps it from an account with a Level 31 one');
+        need('CG-3', late > 0, 'CONTROL: no other hero was read late');
         await ctx.close();
       }
       const { ctx, page, s } = await open({ mutateEnv: town(31, []), before: iron });
@@ -207,7 +218,7 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
       for (const [w, h, skin] of [[1366, 641, 'iron'], [922, 423, 'today']]) {
-        const o = await open({ mutateEnv: mine, names, each, viewport: { width: w, height: h }, shippedFonts: true, before: skin === 'iron' ? iron : undefined }), at = w + 'x' + h;
+        const o = await open({ tablet: skin !== 'iron', mutateEnv: mine, names, each, viewport: { width: w, height: h }, shippedFonts: true, before: skin === 'iron' ? iron : undefined }), at = w + 'x' + h;
         if (await opens(o.page)) {
           await o.page.waitForTimeout(900);
           await shot(o.page, 'all-' + at);
@@ -237,7 +248,7 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('CG-5')) {
       for (const [w, h, skin] of [[1440, 900, 'iron'], [1366, 641, 'iron'], [1280, 720, 'today'], [922, 423, 'today']]) {
-        const { ctx, page } = await open({ mutateEnv: town(), names, each, viewport: { width: w, height: h }, shippedFonts: true, before: skin === 'iron' ? iron : undefined });
+        const { ctx, page } = await open({ tablet: skin !== 'iron', mutateEnv: town(), names, each, viewport: { width: w, height: h }, shippedFonts: true, before: skin === 'iron' ? iron : undefined });
         const at = w + 'x' + h + ' ' + skin;
         if (await opens(page)) {
           await wait(page, (q) => document.querySelectorAll(q + ' .gf-heroes button').length === 4, W);

@@ -88,7 +88,7 @@ export class AccountCoach {
     return true;
   }
 
-  _changed() { for (const fn of this._subs) { try { fn(this); } catch { /* a reader's fault is its own */ } } }
+  _changed() { for (const fn of Array.from(this._subs)) { try { fn(this); } catch (e) { console.error('[coach] a listener failed', e); } } }
 }
 
 /** The account's coach for this CharacterSession (AccountSession hands it over), or null when this client records none. */

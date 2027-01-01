@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// ci-step: in-page-79 | The Roll of Honor, played - two accounts
+// ci-run: node tools/mutant-gate.mjs node tests/honor-roll-world.mjs
 // ════════════════════════════════════════════════════════════════════════
 // tests/honor-roll-world.mjs — THE ROLL OF HONOR, PLAYED: TWO ACCOUNTS, THE REAL GAME, NO PRODUCTION.
 //
@@ -6,8 +8,8 @@
 //
 // tools/qa/local-world.mjs: the real play.html and engine on the replayed chain (2027-02-12-leaderboard-heroes.sql
 // included), brand-new accounts made from the sign-in screen. Needs Node 23.6+ (the engine is type-stripped) and,
-// on a machine's first run, about 6 min to replay the chain; so it is a manual tool, like `local-world smoke`
-// (tests/guards-unregistered.json), and the server half is guarded in CI by tests/leaderboard-server-source.mjs.
+// on a machine's first run, about 6 min to replay the chain; so it runs every night,
+// and the server half is guarded in CI by tests/leaderboard-server-source.mjs.
 //
 //   HW-1  two accounts each make a hero and hunt the Mill Cellar; a 10-minute skip settles both on the server
 //   HW-2  Z opens the Roll of Honor with zero console errors; the Level board lists BOTH heroes by their own
@@ -20,7 +22,8 @@
 //   HW-6  a hidden account (hr_lb_hidden 'test', the cron's refresh) holds no place: the roll shows one hero
 //   HW-7  nothing left the machine
 // Screenshots (--shots): the roll at 1440x900 and at 922x423, and the empty board.
-// mutant-anchors: none — a manual walk of the real game; the server rules are mutation-proven in leaderboard-server-source.mjs
+// screen: tablet (it reads the old Leaderboards' lines; a computer's are tests/social-iron.mjs)
+// mutant-anchors: none — a walk of the real game; the server rules are mutation-proven in leaderboard-server-source.mjs
 // ════════════════════════════════════════════════════════════════════════
 import { resolve as resolvePath } from 'node:path';
 import { openWorld } from '../tools/qa/local-world.mjs';

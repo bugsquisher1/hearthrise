@@ -95,7 +95,7 @@ export function offerCardHtml(cs) {
     : wp ? t(iron ? 'coach.io_works_price' : 'coach.offer_works_price', { price: gold(wp) }) : '';
   const work = workFirst(cs, o);
   const title = t(works ? 'coach.offer_works_title' : !work ? 'coach.offer_title' : work.out ? 'coach.stamina_out_title' : 'coach.stamina_low_title');
-  const sub = work ? t('coach.pg_work_time_t') + ': ' + shortTime(work.leftMs) : block;
+  const sub = work ? t('coach.work_time') + ': ' + shortTime(work.leftMs) : block;
   /* THE PRICE IS NEVER A SCROLL AWAY (fast-forward QA 2026-12-11, 750x342 under the hunt bar: the block's price line sat in the words'
      46 px scroll box, under the offer's sentence): it stands under the title, outside the box that scrolls (shell.css .hs-coach-price). */
   return '<p class="hs-pointer is-offer" role="note" data-tutorial="' + OFFER_CARD + '" data-coach="' + OFFER_CARD + (sc.pending ? ':wait' : work ? ':work' : '') + '">'

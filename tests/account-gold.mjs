@@ -401,6 +401,16 @@ const addBuys = (m, n, row = SHRIMP) => { m.hunt.buys = Object.assign({}, m.hunt
    bill is refused too_many_uses, not gold_short), so a window that earned more coins than 49 Shrimp (the Cellar on the Danger scale since
    1072-retire-tier-chain.sql) sizes its bill at the lane's top or in a dearer row. */
 const LANE_USES = 49;
+/* The uses this member's own window still has room for, counted as hr_hunt_apply_member counts them: one a lane beat of the window and one more, less what
+   the engine ate and bought in it. The engine may cut a window short (104 s on release run 53148924126, where 49 bought and 5 eaten were too many). */
+async function roomOf(d, p, m) {
+  const beat = Number(await d.one("select ms::int from public.hr_hunt_lanes where lane = 'consumable' and active"));
+  const from = Number(await d.one('select floor(extract(epoch from settled_to) * 1000)::bigint::text from public.hunt_instances where id = $1', [p.commit.instanceId]));
+  const had = [m.hunt.uses, m.hunt.buys].flatMap((x) => Object.values(x || {})).reduce((a, n) => a + Number(n), 0);
+  const room = Math.floor((Date.parse(p.commit.settle.to) - from) / beat) + 1 - had;
+  if (!Number.isFinite(room)) throw harness('the room of a window is ' + room);
+  return Math.max(0, Math.min(LANE_USES, room));
+}
 function billBetween(lo, hi, room = LANE_USES) {
   const rows = BASIC_SUPPLIES.filter((b) => (b.kind === 'heal' || b.kind === 'mana') && b.price > 0)
     .sort((a, b) => a.price - b.price || (a.id < b.id ? -1 : 1));
@@ -720,7 +730,7 @@ async function huntArms(mutate, M) {
     const p = await propose(M, d, u, 0, from + 6 * 60000);
     const m0 = memberOf(p, u, 0), m1 = memberOf(p, u, 1);
     const c0 = await netOf(d, m0), c1 = await netOf(d, m1);
-    const bill = billBetween(c0, c0 + c1);
+    const bill = billBetween(c0, c0 + c1, await roomOf(d, p, m0));
     if (ok(m0 && m1 && bill, `G5: the window's coins (${c0} + ${c1}) cannot make a bill slot 0 pays only with slot 1's coins`)) {
       addBuys(m0, bill.n, bill.row);                              // slot 0 (applied first) spends both heroes' coins
       const res = await commit(M, d, p);
@@ -751,7 +761,7 @@ async function huntArms(mutate, M) {
     let c0 = await netOf(d, m);
     /* a bill that would leave the purse under 80 but not under 0, inside the lane's 49 uses (billBetween: a slow runner's window earns
        more coins, and a Salted Shrimp count past 49 was refused too_many_uses before the floor, release run 49571493964) */
-    const over = billBetween(100 + c0 - 80, 100 + c0);
+    const over = billBetween(100 + c0 - 80, 100 + c0, await roomOf(d, p, m));
     ok(!!over, `G6 CONTROL: no food-lane bill lands between ${100 + c0 - 80} and ${100 + c0} gold`);
     if (over) addBuys(m, over.n, over.row);
     let res = await commit(M, d, p);
@@ -759,7 +769,7 @@ async function huntArms(mutate, M) {
       `G6: a bill under the floor answered ${JSON.stringify(res).slice(0, 300)}`)) {
       p = await propose(M, d, u, 0);
       m = memberOf(p, u, 0); c0 = await netOf(d, m);
-      const keep = billBetween(0, 100 + c0 - 80);
+      const keep = billBetween(0, 100 + c0 - 80, await roomOf(d, p, m));
       if (keep) addBuys(m, keep.n, keep.row);
       res = await commit(M, d, p);
       say(`G6: coins ${c0}; a bill of ${keep ? keep.gold : 0} keeping 80 of 100 -> ${res && (res.ok ? 'landed' : res.error + ' ' + JSON.stringify(res.detail))}; purse ${await d.purse(u)}`);

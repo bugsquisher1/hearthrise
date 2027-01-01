@@ -175,7 +175,7 @@ async function rules(M) {
     const f = stack.pop();
     if (seen.has(f)) continue;
     seen.add(f);
-    for (const m of readFileSync(join(M.base, f), 'utf8').matchAll(/(?:from|import)\s*\(?\s*'([^']+)'/g)) stack.push(posix.normalize(posix.join(posix.dirname(f), m[1].replace(/\?.*$/, ''))));
+    for (const m of readFileSync(join(M.base, f), 'utf8').matchAll(/(?:from|import)\s*\(?\s*'(\.[^']+)'/g)) stack.push(posix.normalize(posix.join(posix.dirname(f), m[1].replace(/\?.*$/, ''))));
   }
   const reach = [...seen].filter((f) => /^src\/(core\/(hunt|combat)|hunt-view\/|session\/|net\/)/.test(f));
   ok('SB-7', seen.size > 3 && !reach.length, 'the sandbox must not load the hunt engine, the hunt view or the session: ' + reach.join(', '));
@@ -254,7 +254,7 @@ async function main() {
     try {
       plant(dir, file, from, to);
       let f;
-      try { f = await rules(await load(dir)); } catch (e) { f = [id + ' threw: ' + e.message]; }
+      try { f = await rules(await load(dir)); } catch (e) { console.log('  ✗ ' + id + ' HARNESS, not a catch: ' + why + ': it threw ' + String(e.message).split('\n')[0]); bad++; continue; }
       if (f.some((x) => x.startsWith(id))) console.log('  ✓ ' + id + ' caught: ' + why);
       else { console.log('  ✗ ' + id + ' NOT caught: ' + why + (f.length ? ' (red elsewhere: ' + f[0] + ')' : '')); bad++; }
     } catch (e) { console.log('  ✗ ' + why + ': ' + e.message); bad++; } finally { rmSync(dir, { recursive: true, force: true }); }

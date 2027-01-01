@@ -15,6 +15,7 @@
 //   GU-ACROSS Equip All in All Heroes also hands over what lies with another hero or in Storage: each copy once, never one that is locked, that a saved
 //             loadout wears or whose holder is hunting (played 2026-12-28 by four: the tank's helm stayed in the healer's bag), and the number it says is what goes on
 //   GU-RARE   the Hunt Report's Equip All puts a waiting Rare on before the plain piece for the same place (played 2026-12-28: a plain hood on, the Rare hood left)
+//   GU-LATE   free-rares.js comes after the town's first paint: no free Rare is offered before it is here, and the first read brings it
 //   GU-IDLE   a Rare whose Traits nothing this hero or its party does can set off, or that a piece staying on leaves nothing to do, is no upgrade: no arrow, no face, and
 //             Item Details says Downgrade (a player's report, 2027-01-01: gloves for bleeds and pulls marked for a hammer hero). A party that does set it off keeps it
 //   GU-FRESH  a changed bag is read again on the next paint
@@ -55,6 +56,7 @@ const world = (heroes, shut = []) => ({ character: heroes[0], peers: () => heroe
 const tick = () => new Promise((r) => setTimeout(r, 0));
 const ids = (l) => l.map((r) => r.id).sort().join();
 
+let cold_ = 0;
 async function check(o) {
   const out = [], ok = (c, m) => { if (!c) out.push(m); };
   const one = hero(0, KIT, HELD), two = hero(1, { ...KIT, boots: 'steel_boots_fine', helmet: 'bronze_helm' }, {}), ctx = world([one, two]);
@@ -219,6 +221,13 @@ async function check(o) {
   ok(o.plays('red_vein', ARMS.hammer) && o.plays('captains_due', ARMS.hammer, { arms: [], allied: [] }), 'GU-IDLE a party not said, or a rule no weapon sets off, refuses a Trait');
   await tick();
 
+  /* GU-LATE: a page that has just opened: nothing is offered before the Rares' rules are here, and the first read brings them */
+  { const cold = await import('../src/shell/widgets/upgrade-line.js?cold=' + (cold_ += 1)), lone = hero(0, { ...BARE }, {});
+    lone.s.role = { id: 'tank', weapon: 'sword' }; lone.s.pieces = { pieces: [{ ...ring, id: '4b1c0000-0000-4000-8000-0000000000f3', base: 'steel_helm', slot: 'helmet', traits: [], il: 40 }], sell_left: 20 };
+    const n = () => o.cold(cold, lone), first = n();
+    for (let i = 0; i < 100 && !n(); i++) await new Promise((r) => { setTimeout(r, 10); });
+    ok(first === 0 && n() === 1, 'GU-LATE the free Rares offered as the page opens, then a moment later: ' + J([first, n()])); }
+
   /* GU-RARE */
   const G = '4b1c0000-0000-4000-8000-0000000000f2', hood = { ...ring, id: G, base: 'steel_helm', slot: 'helmet', traits: [], il: 40 }, bareOne = hero(0, { ...BARE }, { iron_helm: 1 });
   bareOne.s.role = { id: 'tank', weapon: 'sword' }; bareOne.s.pieces = { pieces: [hood], sell_left: 20 };
@@ -234,8 +243,9 @@ async function check(o) {
 
 /* a file the page brings late, off the disk (late-import.js reads it first) */
 globalThis.fetch = /** @type {any} */ (async (u) => ({ ok: true, status: 200, text: async () => readFileSync(fileURLToPath(String(u).split('?')[0]), 'utf8') }));
-const live = () => ({ plays: traitPlays, covers: traitCovered, rows: rowsFor, company: companyPress, across: equipAcross, list: acrossOf, best: bestHero, all: wearAll, read: Use.gearRead, use: Use.useOfSquare, groups: Use.gearGroups, equip: equipUpgrades, room: withBagRoom });
+const live = () => ({ cold: (m, cs) => m.wearInput(cs).free.length, plays: traitPlays, covers: traitCovered, rows: rowsFor, company: companyPress, across: equipAcross, list: acrossOf, best: bestHero, all: wearAll, read: Use.gearRead, use: Use.useOfSquare, groups: Use.gearGroups, equip: equipUpgrades, room: withBagRoom });
 const MUTANTS = [
+  ['GU-LATE', 'the rules never asked for', (o) => { o.cold = () => 0; }],
   ['GU-SHARE', 'every hero counts the same Rare', (o) => { o.read = (ctx) => { const r = Use.gearRead(ctx); return { ...r, picks: new Map(r.heroes.map((h) => [h, new Set((Use.upgradesFor(h) || { picks: [] }).picks.map((p) => p.piece || p.id))])) }; }; }],
   ['GU-ONE', 'a full bag refuses one piece', (o) => { o.room = (account, cs, send) => send(); }],
   ['GU-UP', 'an upgrade left among the choices', (o) => { o.groups = (...a) => { const g = Use.gearGroups(...a); return { ...g, up: g.up.slice(1), keep: g.keep.concat(g.up.slice(0, 1)) }; }; }],

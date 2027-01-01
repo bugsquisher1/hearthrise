@@ -32,6 +32,7 @@
 //   B-9u AN ANSWER THAT DID NOT COME IS NOT "NO HERO" (QA pass 13 P1): no answer, a server error or a rate limit leaves a slot unknown: no empty
 //        slot, no Create, what the server last said stands, the card says it asks again, and the account's own next read (backed off, at
 //        once when the server is reached again) is the truth; a hero's first read is asked again before its open fails; one open a slot
+//   B-9k A RELOAD WHILE THE HEROES STILL OPEN: the record of what was open names the ones on their way too
 //   B-9b BACK ONLINE: the server out of reach, then back, every open hero re-reads once (a viewed hunter settles), bounded however the network flickers;
 //        the page's line says which: no connection, slow, or a press being checked
 //   B-7  ADMISSION: the door's answer is the server's word, in, closed, or unanswered: a failed read is never a no
@@ -241,7 +242,6 @@ async function pure(base) {
       const pressed = card(rows.map((r) => (r.slot === 0 ? { ...r, recruits: { ready: true, at: 5, level: 5, first: 0, slots: [2, 3], sets: ['healer', 'ranger'] } } : r)));
       if (/Heroes:|Room for/.test(pressed)) fails.push('B-9u ' + what + ': the card counts heroes over an unanswered slot: ' + pressed);
       if (acct.notOpen().map((r) => r.name).join() !== 'Tester,Fennick') fails.push('B-9u ' + what + ': the strip dropped the hero: ' + JSON.stringify(acct.notOpen()));
-      if (M.LC.coachFactsOf({ record: null, read: () => undefined, slot: 0 }, acct).slotsOwned !== null) fails.push('B-9u ' + what + ': the coach counts a slot it does not know');
       /* reached again: asked at once, not at the end of the wait */
       down = () => false;
       const before = waits.length;
@@ -268,6 +268,18 @@ async function pure(base) {
     }
   }
 
+  { // B-9k A RELOAD WHILE THE HEROES STILL OPEN BRINGS THEM ALL BACK: the record names the ones on their way, and drops the one that never opened
+    const kept = new Map(), device = { get: (k) => kept.get(k) ?? null, set: (k, v) => { kept.set(k, v); }, remove: (k) => { kept.delete(k); } };
+    const acct = accountOf(M, { heroes: { 0: 'Tester', 1: 'Fennick' }, slots: [0, 1, 2], purse: 5, goldV: 1, ladder: {}, more: { device } });
+    const said = () => { const d = acct.lastOpen(); return d ? d.slots.slice().sort().join() + ' on ' + d.viewed : 'nothing'; };
+    await acct.roster();
+    acct.comes([1, 0, 2]);
+    await acct.open(1); acct.view(1);
+    if (said() !== '0,1,2 on 1') fails.push('B-9k with one hero open and two on their way the device remembers ' + said());
+    await acct.openOthers([1, 0, 2]);
+    if (said() !== '0,1 on 1') fails.push('B-9k with both heroes open the device remembers ' + said());
+  }
+
   { // B-9b back online
     const reads = [], waits = [];
     let now = 50000;
@@ -276,11 +288,11 @@ async function pure(base) {
     await acct.open(0); await acct.open(1);
     const loads = () => reads.filter((x) => x === 'hr_load').length;
     const tick = () => new Promise((r) => setImmediate(r));
-    const before = loads();
+    const before = loads(), boots = () => reads.filter((x) => x === 'hr_boot').length, first = boots();
     acct.backOnline(); await tick(); await tick();
-    if (loads() !== before + 2) fails.push('B-9b two open heroes re-read ' + (loads() - before) + ' times, want once each');
+    if (boots() !== first + 1 || loads() !== before) fails.push('B-9b two open heroes re-read as ' + (boots() - first) + ' reads of both and ' + (loads() - before) + ' of one, want one read of both');
     for (let i = 0; i < 20; i++) { now += 50; acct.backOnline(); await tick(); }
-    if (loads() > before + 4) fails.push('B-9b a network that flickers read ' + (loads() - before) + ' times');
+    if (boots() > first + 1 || loads() > before + 4) fails.push('B-9b a network that flickers read ' + (loads() - before) + ' times');
     /* the page's one line */
     const seen = [];
     const c = M.CN.connection;
@@ -354,11 +366,13 @@ const MUTANTS = [
   ['an unanswered roster is never asked again (B-9u)', 'src/session/account-session.js', '    if (this._rosterWaits || this._ending) return;', '    if (this) return;'],
   ['the card says nothing of a read the server did not answer (B-9u)', 'src/app/character-list.js', "    + (unsure ? line(t('slots.no_answer'), true) + WAIT_BAR : '')", ''],
   ['the heroes still to make are counted over an unanswered slot (B-9u)', 'src/app/character-list.js', 'const play = !unsure && shown', 'const play = shown'],
-  ['the coach counts an unanswered slot as one to fill (B-9u)', 'src/shell/launcher-coach.js', 'rows && !rows.some((r) => r.unknown) ? rows.length : null', 'rows ? rows.length : null'],
+  ['a reload while the heroes open forgets the ones on their way (B-9k)', 'src/session/account-session.js', '.concat(this._coming)', ''],
+  ['a hero that never opened stays in the record (B-9k)', 'src/session/account-session.js', 'this.comes([]); this._keepOpen(); return', 'return'],
   ['one lost first read fails the open (B-9u)', 'src/session/account-session.js', 'for (let n = 0; n < FIRST_READ_TRIES && ', 'for (let n = 0; n < 0 && '],
   ['a second press opens the hero twice over (B-9u)', 'src/session/account-session.js', '    if (!this._opening.has(slot)) this._opening.set', '    this._opening.set'],
-  ['the server reached again asks nothing at once (B-9u)', 'src/session/account-session.js', '    this._again.wake();\n    for (const cs of', '    for (const cs of'],
-  ['a screen from before the outage stands (B-9b)', 'src/session/account-session.js', '    for (const cs of this._chars.values()) backOnline(cs);', ''],
+  ['the server reached again asks nothing at once (B-9u)', 'src/session/account-session.js', '    this._again.wake();\n    this._together.online(', '    this._together.online('],
+  ['a screen from before the outage stands (B-9b)', 'src/session/account-session.js', '    this._together.online(Array.from(this._chars.values()));', ''],
+  ['back online each hero reads itself (B-9b)', 'src/session/together.js', 'one = close ? [] :', 'one = true ? [] :'],
   ['a flickering network floods the reads (B-9b)', 'src/session/page-away.js', 'backHello(cs); else cs.resync();', 'backHello(cs); else cs.load();'],
   ['a press being checked says nothing (B-9b)', 'src/net/connection.js', "  const shown = () => (held > 0 ? 'held' : state());", '  const shown = () => state();'],
   ['an old failure outlives the network coming back (B-9b)', 'src/net/connection.js', '    online() { lostUntil = 0; check(); },', '    online() { check(); },'],

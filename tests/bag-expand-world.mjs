@@ -1,11 +1,13 @@
 #!/usr/bin/env node
+// ci-step: in-page-78 | Expand the bag, played - short of gold, one rung bought, a reload
+// ci-run: node tools/mutant-gate.mjs node tests/bag-expand-world.mjs
 // ════════════════════════════════════════════════════════════════════════
 // tests/bag-expand-world.mjs — EXPAND THE BAG, PLAYED: A FRESH ACCOUNT, THE REAL GAME, NO PRODUCTION.
 //
 //   node tests/bag-expand-world.mjs [--shots DIR] [--viewport 1440x900]     exit 0 green, 1 red, 2 harness
 //
 // tools/qa/local-world.mjs: the real play.html and engine on the replayed chain (with 2027-04-15-bag-expand-view.sql). Only this
-// process's in-memory database moves (a local purse, to reach the price). A manual walk (tests/guards-unregistered.json); the section's
+// process's in-memory database moves (a local purse, to reach the price). A walk, played by night (in-page-78); the section's
 // numbers are pinned in CI by tests/envelope-contract.mjs `bag_expand` and the migration's §4.
 //
 //   BE-1  the Storage bag's head reads "N of 100 stacks" and Expand shows the SERVER's price (hr_bag_expand_view = hr_unlock_offers bank.0)
@@ -13,7 +15,8 @@
 //   BE-3  with the gold, the first press asks its price (QA pass 16: gold for a thing kept asks once) and sends nothing, the next sends unlock_buy; the head reads "of 120 stacks" and the button the server's bank.1 price
 //   BE-4  a reload keeps the 120 (the server's cap, player_state.bank_cap), the purse moved by exactly the price
 //   BE-5  no console errors, nothing left the machine
-// mutant-anchors: none — a manual walk of the real game
+// screen: tablet (Expand under the store is the old Storage window's; a computer buys room in the Inventory window)
+// mutant-anchors: none — a walk of the real game
 // ════════════════════════════════════════════════════════════════════════
 import { mkdirSync } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';

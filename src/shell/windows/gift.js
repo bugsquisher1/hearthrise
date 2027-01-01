@@ -13,6 +13,7 @@
 //   renderGift · renderGift.follow   the window, and the shell's mount that opens it
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/gift.js';
+import '../../data/text/late/sheet.js';
 import { OUTFIT_ROWS } from '../../data/outfits.js';
 import { OUTFITS, outfitSprite } from '../../data/hunt-outfits.js';
 import { outfitOf } from '../../session/character-sections.js';

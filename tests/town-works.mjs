@@ -45,6 +45,7 @@ import { plantFuelRuns } from './_fuel-runs.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { TOWN_WORKS as TOWN_WORKS_DATA } from '../src/data/town-works.js';
 import { openManifest } from '../src/data/world/art-budget.js';
+import { dbRefused, planting } from './_mutant-verdict.mjs';
 /* THE WEIGHHOUSE'S DAY, read from the row (78,000 since lane/a29-sinks): every cap the DB arms walk is this, never a typed number */
 const CAP = TOWN_WORKS_DATA.weighhouse.perDay;
 
@@ -225,7 +226,7 @@ const claims = (db, uid) => db.query(`select set_config('request.jwt.claim.sub',
 async function as(db, uid, sql, params) {
   await claims(db, uid);
   await db.exec('set local role authenticated');
-  try { return await one(db, sql, params); } finally { await db.exec('reset role'); await claims(db, null); }
+  try { return await one(db, sql, params); } finally { await db.exec('reset role').catch(() => {}); /* the verb's own error is the one to read */ await claims(db, null).catch(() => {}); }
 }
 async function hero(db, uid, slot, name) {
   await db.query('insert into auth.users (id) values ($1) on conflict (id) do nothing', [uid]);
@@ -520,6 +521,7 @@ const ARMS = {
     if ((await said()).length !== 1) out.push('a gift past the stage spoke again: ' + (await said()));
     /* AS THE TOWN: no giver's id, slot or name, whoever pressed */
     const [row] = await lines(db);
+    if (!row) return out.concat('no line speaks as the town: ' + JSON.stringify(await q(db, "select from_id, from_name, body from public.chat_messages where channel = 'system'")));
     if (row.from_id !== null || row.from_slot !== null || row.from_name !== 'The Weighhouse Hall') out.push('the line is stamped ' + JSON.stringify(row));
     const shown = X.CL.lineOf(await one(db, "select public.hr_chat_row(m) from public.chat_messages m where channel = 'system' and from_name = 'The Weighhouse Hall' limit 1"));
     const words = shown && shown.parts.map((p) => p.text).join('');
@@ -961,7 +963,10 @@ const ARMS = {
     const view = await as(db, A, 'select public.hr_town_works_view(0)');
     const w = X.TI.parseWorks(view);
     if (!w || w.total !== 2000 || w.goal !== GOAL || w.stage !== 0 || w.leftToday !== CAP - 2000 || w.maxGift !== CAP - 2000 || w.lastGift !== 2000 || w.place !== 1 || w.gold !== 2000 || w.plaque[0].name !== 'Marlow' || !w.plaque[0].mine) out.push('the window parses ' + JSON.stringify(w));
-    if (X.TI.parseWorks({ ok: true }) !== null || X.TI.parseWorks({ ok: false }) !== null || X.TI.parseWorks(null) !== null) out.push('a broken answer parsed');
+    for (const v of [{ ok: true }, { ok: false }, null]) {
+      let got; try { got = X.TI.parseWorks(v); } catch (e) { got = 'a crash: ' + e.message; }
+      if (got !== null) out.push('a broken answer, ' + JSON.stringify(v) + ', read ' + JSON.stringify(got));
+    }
     if (w && X.TI.parseWorks({ ...view, stage_at: ['x'] }) !== null) out.push('a broken stage list parsed');
     const row = X.TWD.TOWN_WORKS.weighhouse;
     if (w) {
@@ -1116,9 +1121,9 @@ async function runArm(db, X, id, mutant) {
         if (def.split(pairs[i]).length !== 2) throw Object.assign(new Error(`mutant anchor not found once in ${fn}: ${pairs[i].slice(0, 80)}`), { harness: true });
         def = def.replace(pairs[i], () => pairs[i + 1]);
       }
-      await db.exec(def);
+      await planting(() => db.exec(def));
     }
-    if (mutant && mutant.ddl) await db.exec(mutant.ddl);
+    if (mutant && mutant.ddl) await planting(() => db.exec(mutant.ddl));
     return await ARMS[id](db, X, mutant);
   } finally { await db.query('rollback'); await claims(db, null).catch(() => {}); }
 }
@@ -1166,8 +1171,8 @@ async function main() {
         } finally { rmSync(dir, { recursive: true, force: true }); }
       } else p = await runArm(db, X, m.arm, m);
     } catch (e) {
-      if (e && e.harness) { console.error(`✗ ${id}: harness: ${e.message}`); missed++; continue; }
-      p = ['threw: ' + String(e && e.message || e).slice(0, 200)];
+      if (!dbRefused(e)) { console.error(`✗ ${id}: HARNESS, not a catch: ${e && e.harness ? '' : 'it threw '}${String(e && e.message || e).slice(0, 300)}`); missed++; continue; }
+      p = ['the database refused: ' + e.message];
     }
     if (p.length) console.log(`✓ ${m.arm} goes red on ${id}: ${m.why}`);
     else { console.error(`✗ ${m.arm} stayed GREEN on ${id}: ${m.why}`); missed++; }

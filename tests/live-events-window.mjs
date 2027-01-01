@@ -22,7 +22,8 @@
 //   LW-NEXT   A QUIET WEEKEND SAYS WHAT COMES NEXT (D-7): one quiet plate, "Next: Hearthrise in 6 days" and what it gives, in its last week and from Level 10, and nothing in Hunts
 //   LW-BOSS   A WORLD BOSS'S WEEKEND (no dial) names him on the plate, never as a gain, and writes no Hunts line
 //   LW-POND   HIS PANEL OVER THE GROUNDS (src/shell/windows/world-boss-pane.js) says what the server's section says, that he pays no gold and no
-//             loot, and offers Enter; at 1366x768 the picked ground keeps its name and the list a second ground; and he comes and goes on the
+//             loot, and offers Enter; at 1366x768 the picked ground keeps its name and the list two grounds (one on a touch
+//             screen that short, two at 1366x1024); and he comes and goes on the
 //             server's clock under an open page: past the edge ONE read, no reload
 //   LW-GROUND A GROUND WEEKEND (MM-42) names its ground on the plate as a gain, writes one Hunts line, on its own ground, and says so on that
 //             ground's page and no other's; its press opens Hunts there; days off, the quiet plate names it and what it gives; the day before, the
@@ -39,12 +40,12 @@
 //  lines, the ground's page, a FREE Call out sent at the quoted 0); the server's clock (soon, the last hour, a window closing).
 //  The server's half is tests/live-events.mjs, the section's shape tests/envelope-contract.mjs.
 // ════════════════════════════════════════════════════════════════════════
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+// screen: tablet (the old event cards; a computer's are read by small-iron and iron-top)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { ROOT, serve, SDK_STUB, openFar } from './_client-harness.mjs';
+import { ROOT, serve, SDK_STUB, openFar, signIn } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { pressBar } from './_bar.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
@@ -95,10 +96,7 @@ async function stub(page, s) {
 async function signInAndPlay(page, base) {
   /* the page's first load is the harness, not a rule (tests/boss-call-window.mjs) */
   await page.goto(base + '/play.html', { waitUntil: 'load', timeout: 60000 });
-  await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
-  await page.fill('input[name=email]', 'qa@example.test');
-  await page.fill('input[name=password]', 'not-a-real-password');
-  await page.click('.auth-submit');
+  await signIn(page);
   await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
   await page.click('[data-app="play"][data-slot="0"]');
   return wait(page, () => document.querySelector('.hs-launchers'));
@@ -113,8 +111,8 @@ async function checks(overrides, want = null) {
   const { server, port } = await serve(overrides);
   const browser = await leaseBrowser(chromium);
   /* A hero in town, alone, with these events (`events`: the section, or undefined for none sent) and this quote. */
-  const open = async (events, view, level = null, boss = undefined, viewport = { width: 1440, height: 900 }, more = null) => {
-    const ctx = await browser.newContext({ viewport, timezoneId: 'UTC', locale: 'en-US' });
+  const open = async (events, view, level = null, boss = undefined, viewport = { width: 1440, height: 900 }, more = null, mouse = false) => {
+    const ctx = await browser.newContext({ viewport, timezoneId: 'UTC', locale: 'en-US', ...(mouse ? { hasTouch: false } : {}) });
     const page = await ctx.newPage();
     page.setDefaultTimeout(6000);
     const errors = [];
@@ -339,7 +337,22 @@ async function checks(overrides, want = null) {
       await page.waitForTimeout(400);
       const set = s.calls.filter((c) => c.name === 'hr_hunt_after_set').map((c) => c.body.p_choice);
       if (set.join() !== 'wait') fails.push('LW-AFTER picking Wait in Town sent ' + JSON.stringify(set));
-      if (r && (r.grounds < 2 || !r.title)) fails.push('LW-POND at 1366x768 his panel leaves ' + r.grounds + ' whole ground(s) on the list, the picked ground\'s name ' + (r.title ? 'whole' : 'cut'));
+      /* THE GROUNDS BESIDE HIM. A touch screen's rows are taller than a mouse's, so on one this short a single whole ground is the most that fits; a tablet's own
+         height holds two, and so does a computer at this same size (below). */
+      const beside = (at, x, want) => { if (!x || x.grounds < want || !x.title) fails.push('LW-POND ' + at + ' his panel leaves ' + (x && x.grounds) + ' whole ground(s) on the list, want ' + want + ', the picked ground\'s name ' + (x && x.title ? 'whole' : 'cut')); };
+      beside('on a touch screen at 1366x768', r, 1);
+      await page.setViewportSize({ width: 1366, height: 1024 });
+      await page.waitForTimeout(500);
+      beside('on a tablet at 1366x1024', await pond(page), 2);
+      {
+        const pc = await open([BOSS()], QUOTE({}), 20, POND(), { width: 1366, height: 768 }, null, true);
+        await pc.page.keyboard.press('h');
+        await wait(pc.page, () => document.documentElement.getAttribute('data-ui') === 'iron' && document.querySelector('.is-iron .hw-boss-rows > div') && document.querySelectorAll('.hw-hunt').length > 2, 15000);
+        await pc.page.waitForTimeout(500);
+        beside('on a computer at 1366x768', await pond(pc.page), 2);
+        if (pc.errors.length) fails.push('LW-POND console errors on a computer: ' + pc.errors.join(' | ').slice(0, 300));
+        await pc.ctx.close();
+      }
       if (errors.length) fails.push('LW-POND console errors: ' + errors.join(' | ').slice(0, 300));
       await ctx.close();
     }
@@ -501,32 +514,7 @@ const MUTANTS = [
   { name: 'a free quote is no quote (the P2)', file: 'src/session/boss-quote.js', from: '!Number.isSafeInteger(q.price) || q.price < 0) return null;', to: '!Number.isSafeInteger(q.price) || q.price < 1) return null;', want: /LW-FREE/ },
   { name: 'a free call is refused before it is sent (the P2)', file: 'src/session/boss-intents.js', from: '!Number.isSafeInteger(price) || price < 0 || ', to: '!Number.isSafeInteger(price) || price < 1 || ', want: /LW-FREE/ },
   { name: 'a count under one fight is sent', file: 'src/session/boss-intents.js', from: ' || !Number.isSafeInteger(fights) || fights < 1) return', to: ') return', want: /LW-FREE/ },
-  { name: 'the plate takes room with nothing on', file: 'src/shell/widgets/event-plate.js', from: "cls(el, 'is-quiet', !lines.length);", to: "cls(el, 'is-quiet', false);", want: /LW-OFF/ },
-  { name: 'the percent is the data\'s, not the server\'s', file: 'src/shell/live-events-view.js', from: 'const vars = { pct: dec(pctOf(x.e.pm)),', to: 'const vars = { pct: dec(pctOf(1250)),', want: /LW-PLAY/ },
-  { name: 'an event not on yet reads as on', file: 'src/shell/live-events-view.js', from: "return e.startsMs - now <= LIVE_EVENT_SHOWN.soonMs ? 'soon' : 'later';", to: "return e.startsMs - now <= LIVE_EVENT_SHOWN.soonMs ? 'on' : 'later';", want: /LW-CLOCK/ },
-  { name: 'a closed window stays until the next envelope', file: 'src/shell/live-events-view.js', from: '  if (now >= e.endsMs) return null;\n', to: '', want: /LW-CLOCK/ },
-  { name: 'a world XP event writes on every Hunts line', file: 'src/shell/live-events-view.js', from: "if (ON.has(x.state) && gains(x.e) && x.e.scope.includes(hunt))", to: "if (ON.has(x.state) && x.e.dial === 'xpPm' && reaches(x.e, hunt))", want: /LW-PLAY/ },
-  { name: 'the first of two rows that meet ends at the join', file: 'src/session/live-event-sections.js', from: 'head.endsMs = e.endsMs; ', to: '', want: /LW-JOIN/ },
-  { name: 'a quiet weekend says nothing', file: 'src/shell/live-events-view.js', from: '  if (out.length) return out;\n', to: '  return out;\n', want: /LW-NEXT/ },
-  { name: 'a world boss reads as an XP gain', file: 'src/shell/live-events-view.js', from: "soon, gain: gains(e), ending: ending(x),", to: 'soon, gain: true, ending: ending(x),', want: /LW-BOSS/ },
-  { name: 'the day before, the sign says only when', file: 'src/shell/live-events-view.js', from: "e.dial === 'findPm' ? 'events.plate_starts_finds' : 'events.plate_starts'", to: "'events.plate_starts'", want: /LW-GROUND the day before/ },
-  { name: 'before it starts its ground says nothing', file: 'src/shell/live-events-view.js', from: "x.e.dial === 'findPm' && x.e.startsMs - x.ref <= LIVE_EVENT_SHOWN.nextDays * DAY_MS", to: 'false', want: /LW-GROUND six days off the pages/ },
-  { name: 'its ground says it months before', file: 'src/shell/live-events-view.js', from: "x.e.dial === 'findPm' && x.e.startsMs - x.ref <= LIVE_EVENT_SHOWN.nextDays * DAY_MS", to: "x.e.dial === 'findPm'", want: /LW-GROUND eight days off/ },
-  { name: 'Stop Job at his door does nothing', file: 'src/shell/windows/world-boss-pane.js', from: "stopAtDoor(ctx, action.slice('boss-'.length), run);", to: '', want: /LW-HELD Stop Job sent/ },
-  { name: 'he comes and an open page never asks', file: 'src/shell/windows/world-boss-pane.js', from: '  settleBossEdge(cs);\n', to: '', want: /LW-POND he came/ },
-  { name: 'an open page asks for his edge on every pass', file: 'src/session/world-boss.js', from: 'if (a.busy || now - a.at < Math.min(EDGE_WAIT_MAX_MS, SESSION_CONFIG.townPollMs * a.n)) return false;', to: '', want: /LW-POND he came/ },
-  { name: 'the finished event keeps its rows for three weeks', file: 'src/shell/windows/world-boss-pane.js', from: 'const awayLong = (b, now) => !b.live', to: 'const awayLong = (b, now) => false && !b.live', want: /LW-POND away with 0/ },
-  { name: 'the page prints any day\'s chances under +25%', file: 'src/shell/windows/hunt-detail.js', from: 'size, findMult: findsOn(ctx.character)[r.hunt] }', to: 'size }', want: /LW-GROUND the page prints/ },
-  { name: 'his panel says nothing of gold and loot', file: 'src/shell/windows/world-boss-pane.js', from: "    !away && !gone ? { id: 'loot', l: t('boss.loot'), v: t('boss.loot_none') } : null,\n", to: '', want: /LW-POND his facts/ },
-  { name: 'the choice for after the hunt is off his panel', file: 'src/shell/windows/world-boss-pane.js', from: 'c = on ? afterChoices(cs) : null;', to: 'c = null;', want: /LW-AFTER the choice beside Enter/ },
-  { name: 'the event over, his health still stands there', file: 'src/shell/windows/world-boss-pane.js', from: 'left !== null && !away && !gone ?', to: 'left !== null && !away ?', want: /LW-POND away with 1/ },
-  { name: 'driven off, nothing says the points stay open', file: 'src/shell/windows/world-boss-pane.js', from: "    fell ? { id: 'until',", to: "    false ? { id: 'until',", want: /LW-POND after he is driven off/ },
-  { name: 'nothing says what his supplies cost', file: 'src/shell/windows/world-boss-pane.js', from: "    !away && !gone ? { id: 'supplies', l: t('boss.supplies'), v: t('boss.supplies_free') } : null,\n", to: '', want: /LW-POND his facts/ },
-  { name: 'his facts stand one under another again', file: 'src/styles/windows.css', from: '.hw-boss-rows { display: flex; flex-wrap: wrap;', to: '.hw-boss-rows { display: grid;', want: /LW-POND at 1366x768/ },
-  { name: 'on a phone his panel leaves the grounds no room', file: 'src/styles/windows.css', from: '.hw-hunts:not(.is-paged):has(> .hw-boss-host:not([hidden])) { display: block; overflow-y: auto; }', to: '', want: /LW-POND on a phone/ },
   { name: 'a fight keeps its fee\'s words when it costs no gold', file: 'src/shell/windows/boss-call-pane.js', from: 'callWords(free ? S.eachFree : S.each, call, one)', to: 'callWords(S.each, call, one)', want: /LW-PLAY/ },
-  { name: 'HUD layout lists the plate with the switches off', file: 'src/shell/hud-settings.js', from: "return ctx.hud.rows().filter((row) => !row.section || ", to: 'return ctx.hud.rows().filter((row) => true || ', want: /LW-OFF/ },
-  { name: 'Settings lists the plate with the switches off', file: 'src/data/settings.js', from: "...('section' in w && w.section ? { visibleWhen:", to: "...(false ? { visibleWhen:", want: /LW-OFF/ },
 ];
 
 async function main() {

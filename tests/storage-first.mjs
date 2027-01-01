@@ -264,7 +264,7 @@ async function lastHunts(db, uid, per, use) {
       [sid, JSON.stringify(use.own ? { [use.own]: per[slot] } : {}), JSON.stringify(use.bought ? { [use.bought]: per[slot] } : {})]);
   }
 }
-/* A hero whose bar drinks nothing: its own bar saved with the drink slot off (hr_action_set_put, the Setup in use). */
+/* A hero whose bar drinks nothing: its own bar saved with the drink slot off (hr_action_set_options, the Setup in use). */
 async function noDrink(db, uid, slot) {
   /* the juice's place shows only while the account holds Turnip Juice (1180-starter-bar-usable.sql), so the hero holds one while its bar is
      read and saved: the saved bar keeps the drink slot, turned OFF, the case the draw must skip (a bar saved with that place empty names no
@@ -279,8 +279,8 @@ async function noDrink(db, uid, slot) {
   const off = saved.map((s) => (s && s.action && s.action.type === 'consume' && s.action.id === 'turnip_juice' ? { ...s, enabled: false } : s));
   if (JSON.stringify(off) === JSON.stringify(saved)) throw harness('hero ' + slot + '\'s bar names no Turnip Juice to turn off: ' + JSON.stringify(slots).slice(0, 300));
   await free(db, uid);
-  const r = await one(db, 'select public.hr_action_set_put($1, public.hr_hunt_active_set($2, $1), $3, $4::jsonb, gen_random_uuid())', [slot, uid, 'No drink', JSON.stringify(off)]);
-  if (!r || r.ok !== true) throw harness('hr_action_set_put refused: ' + JSON.stringify(r));
+  const r = await one(db, 'select public.hr_action_set_options($1, public.hr_hunt_active_set($2, $1), $3::jsonb, gen_random_uuid())', [slot, uid, JSON.stringify({ slots: off })]);
+  if (!r || r.ok !== true) throw harness('hr_action_set_options refused: ' + JSON.stringify(r));
   await db.query(`delete from public.player_inventory where user_id = $1 and slot = $2 and item_id = 'turnip_juice' and qty = 1`, [uid, slot]);
   await db.query(`update public.player_inventory set qty = qty - 1 where user_id = $1 and slot = $2 and item_id = 'turnip_juice' and qty > 1`, [uid, slot]);
 }

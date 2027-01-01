@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// ci-step: in-page-79 | Announce, played - and a player beside it in Polish
+// ci-run: node tools/mutant-gate.mjs node tests/gm-notices-world.mjs
 // ════════════════════════════════════════════════════════════════════════
 // tests/gm-notices-world.mjs — ANNOUNCE, PLAYED: the Game Master's page, the real engine, and a player beside it who plays in Polish (tools/qa/local-world.mjs).
 //

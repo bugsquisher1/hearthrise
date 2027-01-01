@@ -25,6 +25,7 @@ import { freePiecesOf, pieceById, storedPiecesOf, wornPieceOf } from '../session
 import { levelOf } from '../session/character-sections.js';
 import { huntOf, settingsOf } from '../session/hunt-sections.js';
 import { huntGear } from './gear-gate.js';
+import './free-rares.js';
 import { upgradeOf } from './widgets/upgrade-line.js';
 import { bestHero, itemOf, rowsFor } from './item-verdicts.js';
 import { plusOf, shownLevel } from './iron-stats.js';

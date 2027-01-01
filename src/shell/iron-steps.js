@@ -10,16 +10,14 @@
 //   reportStep(ctx, card) { title, text } while the Hunt Report should be closed for a step, else null (windows/report-foot.js, report-next.js)
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/early.js';
-import '../data/text/late/roads.js';
 import '../data/text/late/ironhud.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { t } from '../render/player-text.js';
 import { groundsSeenOf } from '../session/hunt-sections.js';
 import { recruitsOf } from '../session/recruit-sections.js';
 import { phoneLook } from '../render/phone-look.js';
-import { draftOf } from './bar-draft.js';
 import { gotoKey, targetOf } from './goto.js';
-import { CFG, inWin, otherSlot, talentsCard, topOf } from './step-cards.js';
+import { inWin, talentsCard, topOf } from './step-cards.js';
 
 const SEWER = 'millrace_sewer', REPORT = 'hunt-summary';
 /* Each step's own window, the windows a step before it left open, and what a line to close one says comes next. */
@@ -27,16 +25,9 @@ const STEPS = Object.freeze({
   talent_point: { win: 'talents', after: [REPORT], next: 'early.gs_next_talents', report: 'early.gs_report_talents' },
   cook_first: { win: 'skills-trade', after: ['talents'], next: 'coach.cook_first_title' },
   sewer_task: { win: 'tally', after: ['talents', 'skills-trade'], next: 'early.gs_next_tasks' },
-  roast_wait: { after: ['tally'], next: 'coach.cook_first_title' },
-  first_roast: { after: ['tally', 'skills-trade'], next: 'coach.first_roast_title' },
   go_below: { win: 'hunts', after: ['tally', 'talents', 'skills-trade'], next: 'early.gs_next_hunt' },
 });
 const CLOSE = Object.freeze({ talents: 'early.gs_close_talents', tally: 'early.gs_close_tally', 'skills-trade': 'early.gs_close_work' });
-/* The fight settings a tip names: each stands under Combat Rules on the new bar, so the way starts at that button (owner 2026-12-23: "highlight the combat rules button"). */
-const RULES = Object.freeze({ sewer_distance: 'move', sewer_aggro: 'move', sewer_target: 'target', fight_settings: 'stance' });
-const SETTING = Object.freeze({ move: 'widgets.distance', target: 'widgets.target', stance: 'prep.stance' });
-/* Tips that send the player to another hero (`who`): in a hunt the new UI's heroes stand in the Party list, where today's stand in tabs up top. */
-const HEROES = Object.freeze({ sewer_challenge: 'early.gs_tank', sewer_bars: 'early.gs_bars' });
 /* THE FIRST PRIZE IS PUT ON BEFORE THE REPORT IS SHUT (Tyler 2026-12-25; the Gnawler always drops helmets): the find's own Equip, then Equip All, while one waits */
 const PRIZE = Object.freeze({ up: inWin(REPORT, '.rp-shelf [data-up]'), one: inWin(REPORT, '[data-hs-act="rare-don"]:not([hidden]):not([disabled])'), all: inWin(REPORT, '[data-hs-act="rare-don-all"]:not([hidden]):not([disabled])'),
   busy: inWin(REPORT, ':is([data-hs-act="rare-don"], [data-hs-act="rare-don-all"]:not(.is-worn)):not([hidden])[disabled]') });
@@ -67,24 +58,9 @@ const recruitPress = (doc) => {
 
 
 export function stepCard(ctx, card) {
-  if (!card) return card;
-  /* a Sewer note about something else waits until the action being set is saved (played 2026-12-26: Challenge's stood cut in half over the interrupt) */
-  if (card.id === 'sewer_challenge' && topOf(ctx.wm) === CFG) return null;
-  const other = otherSlot(ctx, card);
-  if (other) return other;
-  /* the interrupt is picked and its condition is not set: the words name the list the ring stands on, no longer the pick */
-  if (card.needs && ctx.wm.isOpen(CFG)) {
-    const d = draftOf(ctx.character).draft, tests = ((d && d.conditions) || []).map((c) => c.metric);
-    if (d && d.action && d.action.id === card.spell && !tests.includes(card.needs)) return { ...card, textIn: t('coach.interrupt_rule') };
-  }
-  const id = RULES[card.id], step = STEPS[card.id];
-  if (id) {
-    const pop = '.hi-pop.is-' + id;
-    return { ...card, text: card.text + ' ' + t('early.gs_rules', { setting: t(SETTING[id]) }), rings: [pop + '.is-open .hi-pop-list', '.hi-bar.has-controls ' + pop + ' .hi-pop-go', '.hi-key[data-x="hb.controls"]'] };
-  }
-  if (HEROES[card.id] && card.who) {
-    return { ...card, said: true, text: t(HEROES[card.id], { name: card.who }), rings: ['.hp-m:has(.hp-name[title="' + card.who + '"])', '[data-hs-widget="party"] [data-hs-wfold][aria-expanded="false"]'] };
-  }
+  /* a hero with no ammo is the alert's (widgets/alerts.js), whose Select Ammo works in the hunt: the tip said to leave it, with Leave Hunt ringing (played 2027-01-01) */
+  if (!card || card.id === 'load_shot_hunt') return null;
+  const step = STEPS[card.id];
   /* under the title, never beside its button: there it hid the third hero's weapons (Tyler 2026-12-25) */
   if (card.id === 'recruit_town' && topOf(ctx.wm) === 'recruit') return { ...card, said: true, whole: true, holdOpen: true, near: false, door: true, win: 'recruit', part: 'pick', title: t('coach.recruit_pick_t'), text: t('coach.recruit_pick'), textIn: null,
     rings: [inWin('recruit', '[data-hs-act="recruit-send"]:not([disabled])')] };

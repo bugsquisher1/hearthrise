@@ -1,19 +1,20 @@
 #!/usr/bin/env node
+// ci-step: in-page-78 | The declared wipe, played - a browser from before it, then a new hero's first time
+// ci-run: node tools/mutant-gate.mjs node tests/char-wipe-world.mjs
 // ════════════════════════════════════════════════════════════════════════
 // tests/char-wipe-world.mjs — THE DECLARED WIPE, PLAYED: A BROWSER THAT PLAYED BEFORE IT RELOADS AFTER IT, AND A NEW HERO IN SLOT 0 GETS THE FIRST-TIME FLOW.
 //
 //   node tests/char-wipe-world.mjs [--shots DIR] [--tail]     exit 0 green, 1 red, 2 harness
 //
 // tools/qa/local-world.mjs: the real play.html and the real engine on the replayed chain, closed as production is, the whole procedure in
-// order through the real files, with the real tick. A manual walk (tests/guards-unregistered.json); the rules are mutation-proven in CI
+// order through the real files, with the real tick. A walk, played by night (in-page-78); the rules are mutation-proven in CI
 // by tests/char-wipe.mjs.
 //
 //   WW-1   a veteran plays: a hero, a hunt, a summary, cards read, an open hunt, a market listing, a party; its residue is on the server
 //   WW-2   the procedure in order, with that page still open and a hunt running: every file applies
 //   WW-3   the real tick and every scheduled job on the empty world: no error, nothing resurrected
 //   WW-4   a tab left open through it: it stops with the way back to the characters screen, not a dead game
-//   WW-5   the reload: the characters screen as a new account's, its first slot empty and no other (ONE HERO FIRST, RD-Q6 a:
-//          src/app/slot-offer.js rowsShown shows a heroless account only its first slot), the bought one gone, no error
+//   WW-5   the reload: hero creation, as a new account sees it, the bought slot gone, no error
 // THE SLOTS are read, never written here: a new account owns hr_hero_slots_of(an unknown id), the starter rows of hr_hero_slots
 // (one since 2027-03-25-hero-slots-one, Tyler 2026-11-09; two before). WW-1 wants that set plus the bought slot 2, WW-2 and WW-5 that set.
 //   WW-6   a new hero in slot 0, the old name free: the same first card as a brand-new account's, no summary, no death popup, no away line
@@ -21,14 +22,13 @@
 //   WW-8   the real engine plays it: a first hunt fights, settles and comes home to a summary of the new hero's first kills
 //   WW-9   the closed door holds: an account on no list lands on the closed notice with its id; the allowlist is unmoved
 //   WW-10  the boards are empty, no page says anything about what happened, no console errors, nothing left the machine
-// mutant-anchors: none — a manual walk of the real game; the server rules are mutation-proven in tests/char-wipe.mjs
+// mutant-anchors: none — a walk of the real game; the server rules are mutation-proven in tests/char-wipe.mjs
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { mkdirSync } from 'node:fs';
 import { join, resolve as resolvePath, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { openWorld } from '../tools/qa/local-world.mjs';
-import { rowsShown } from '../src/app/slot-offer.js';
+import { openWorld, makeHero, HEROES } from '../tools/qa/local-world.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -63,8 +63,8 @@ async function main() {
   };
   const first = (page) => page.evaluate(() => {
     /* the first screen: the recruits over the new hero (src/app/first-entry.js) */
-    const c = document.querySelector('[data-hs-win="characters"]:not([hidden]) .hw-recruits:not([hidden])');
-    return c ? { press: c.querySelector('[data-hs-act="recruit-go"]').textContent, text: c.innerText.replace(/\s+/g, ' ').trim() } : null;
+    const c = document.querySelector('[data-hs-win="recruit"]:not([hidden], .is-leaving)');
+    return c ? { press: c.querySelector('[data-hs-act="recruit-send"]').textContent.trim(), text: c.innerText.replace(/\s+/g, ' ').trim() } : null;
   });
   try {
     /* WW-1: the game opened for the walk, then closed below, as the procedure wants it */
@@ -108,9 +108,11 @@ async function main() {
     const tab2 = await page.context().newPage();
     tab2.on('pageerror', (e) => p.errors.push('tab2 pageerror: ' + e.message));
     await tab2.goto(world.url, { waitUntil: 'load' });
-    await tab2.waitForSelector('.char-row, .hs-launchers');
+    await tab2.waitForSelector(HEROES);
     if (await tab2.$('[data-app="play"]')) await tab2.click('[data-app="play"]');
     await tab2.waitForSelector('.hs-launchers');
+
+    const shown0 = await page.evaluate(() => Object.keys(sessionStorage).map((k) => [k, sessionStorage.getItem(k)]).filter((r) => /"viewed":0/.test(r[1])));
 
     /* WW-2: closed, as production is; the allowlist as the five accounts are */
     await db.query(`insert into public.hr_access_allowlist (user_id, note) values ($1, 'char-wipe-world: played')`, [me]);
@@ -125,15 +127,15 @@ async function main() {
       JSON.stringify({ ...after, fresh }));
 
     /* WW-5, first: the reload with the tab's own record still saying "hero 0, shown". */
-    const record = await page.evaluate(() => Object.keys(sessionStorage).map((k) => k + '=' + sessionStorage.getItem(k)).filter((s) => /"viewed":0/.test(s)).length);
+    await page.evaluate((rows) => { for (const [k, v] of rows) sessionStorage.setItem(k, v); }, shown0);   // a slow machine's page has seen the wipe and dropped it by now
+    const record = shown0.length;
     await p.reload();
-    await page.waitForSelector('.char-row');
-    const rows = await page.evaluate(() => Array.from(document.querySelectorAll('.char-row')).map((r) => r.innerText.replace(/\s+/g, ' ').trim()));
+    await page.waitForSelector('.id-create');
     await shot(page, 'characters-after');
     const screenText = await p.text();
-    /* what a new account's screen shows: rowsShown over its owned slots, all empty (one row since RD-Q6 a; it was every owned slot) */
-    const shownFresh = rowsShown(fresh.map((slot) => ({ slot, exists: false }))).length;
-    step('WW-5 the reload with the old "hero 0" record: the characters screen a new account sees, its first slot empty, nothing of Marlow, nothing said about it', record === 1 && shownFresh >= 1 && rows.length === shownFresh && rows.every((r) => /Create Hero/.test(r)) && !/Marlow/.test(screenText) && !SAYS_WHAT_HAPPENED.test(screenText), JSON.stringify({ record, rows, screenText: screenText.slice(0, 300) }));
+    /* what a new account's screen shows: hero creation at once, with no list of heroes behind it */
+    const list = await page.$$eval('[data-id-hero]', (e) => e.length);
+    step('WW-5 the reload with the old "hero 0" record: hero creation, as a new account sees it, nothing of Marlow, nothing said about it', record === 1 && list === 0 && !/Marlow/.test(screenText) && !SAYS_WHAT_HAPPENED.test(screenText), JSON.stringify({ record, list, screenText: screenText.slice(0, 300) }));
 
     /* WW-3: the 10 s tick and every job */
     const answers = [];
@@ -145,7 +147,7 @@ async function main() {
     step('WW-3 the real tick and every scheduled job answer on the empty world; nothing came back', answers.every((a) => a.status === 200) && !jobBad.length && ghost.heroes === 0 && ghost.sessions === 0 && ghost.instances === 0, JSON.stringify({ answers: answers.slice(0, 3), jobBad, ghost }));
 
     /* WW-4: the tab that stayed open, once it has asked */
-    const landed = await tab2.waitForSelector('.char-row, [data-app="create"]', { timeout: 90000 }).then(() => true, () => false);
+    const landed = await tab2.waitForSelector('.id-create, .id-heroes, .char-row', { timeout: 90000 }).then(() => true, () => false);
     const tabText = await tab2.evaluate(() => document.body.innerText.slice(0, 200));
     await shot(tab2, 'stale-tab');
     step('WW-4 a tab left open through it comes to the characters screen on its own', landed, tabText);
@@ -160,10 +162,7 @@ async function main() {
     const newcomerId = (await sql(`select id from auth.users where email like 'newcomer@%'`)).id;
     await db.query(`insert into public.hr_access_allowlist (user_id, note) values ($1, 'char-wipe-world: newcomer') on conflict do nothing`, [newcomerId]);
     await db.query(`update public.hr_flags set enabled = true where key = 'closed_mode'`);
-    await page.click('[data-app="create"][data-slot="0"]');
-    await page.fill('.hero-name', 'Marlow');
-    await page.click('.hero-way[data-hero-set="club"]');   // the pick at creation (GR-24): nothing is picked for the player, as local-world's createHero
-    await page.click('.hero-confirm');
+    await makeHero(page, 'Marlow');
     await page.waitForSelector('#panel-world[data-slot="0"] .world-stage canvas');
     await page.waitForSelector('.hs-launchers');
     await page.waitForTimeout(1500);
@@ -171,7 +170,7 @@ async function main() {
     await shot(page, 'new-hero');
     const screen = await page.evaluate(() => ({ summary: !!document.querySelector('[data-hs-win="hunt-summary"]'), death: !!document.querySelector('[data-hs-win="death"]'), text: document.body.innerText }));
     const moved = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="chat"]'); return w ? w.style.transform || '' : ''; });
-    step('WW-6 the old name is free and a new hero in slot 0 gets the first screen a brand-new account gets; no summary, no death, no away line, nothing said', control && mine && mine.press === 'Start Hunt' && mine.text === control.text && !screen.summary && !screen.death && !/Offline Progress/.test(screen.text) && !SAYS_WHAT_HAPPENED.test(screen.text),
+    step('WW-6 the old name is free and a new hero in slot 0 gets the first screen a brand-new account gets; no summary, no death, no away line, nothing said', control && mine && mine.press === 'Recruit 3 Heroes' && mine.text === control.text && !screen.summary && !screen.death && !/Offline Progress/.test(screen.text) && !SAYS_WHAT_HAPPENED.test(screen.text),
       JSON.stringify({ control, mine, screen: { ...screen, text: screen.text.slice(0, 300) }, moved }));
 
     /* WW-7 */

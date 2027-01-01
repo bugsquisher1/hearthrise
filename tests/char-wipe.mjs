@@ -80,7 +80,7 @@ async function scenario(db, wipeSql) {
   const arm = (id, ok, good, bad) => { if (!MUTATE) console.log(ok ? `  ✓ ${id} — ${good}` : `  ✗ ${id} — ${bad}`); if (!ok) red.set(id, bad); };
   const one = async (sql, params) => { const r = (await db.query(sql, params)).rows[0]; return r ? Object.values(r)[0] : undefined; };
   const claims = (u) => db.query(`select set_config('request.jwt.claim.sub', $1, true), set_config('request.jwt.claims', $2, true), set_config('request.headers', $3, true), set_config('request.path', '', true)`,
-    [u || '', u ? JSON.stringify({ sub: u, role: 'authenticated' }) : '', JSON.stringify({ 'cf-connecting-ip': '198.51.100.' + (u ? parseInt(u.slice(-2), 16) % 200 + 10 : 1) })]);
+    [u || '', u ? JSON.stringify({ sub: u, role: 'authenticated' }) : '', JSON.stringify({ 'cf-connecting-ip': '198.51.100.' + (u ? parseInt(u.slice(-2), 16) % 200 + 10 : 1), 'content-length': '64' })]);
   const attempt = async (fn) => {
     await db.exec('savepoint cw');
     try { const r = await fn(); await db.exec('release savepoint cw'); return { r }; }

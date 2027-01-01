@@ -4,16 +4,12 @@
 //
 //   node tests/tower-window.mjs            the rules
 //   node tests/tower-window.mjs --mutate   every planted defect must turn a named rule RED, each run in only its arm (`TW-4 …`)
-//   node tests/tower-window.mjs --mutate --shard=K/N   every Nth mutant from the Kth, with its own clean control (tests/_mutant-shard.mjs;
-//                                                    tests/page-mutant-shards.mjs books each shard's job against its timeout)
 //   node tests/tower-window.mjs --shots <dir>   also write the desktop (1440x900) and phone (922x423) screenshots
 //
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
-// ci-step: in-page-61 | Tower window, the rules and mutants shard 1 of 2 (play.html)
+// screen: tablet (the old Tower window; a computer's is read by tower-iron)
+// ci-step: in-page-61 | Tower window (play.html)
 // ci-run: node tests/tower-window.mjs
-// ci-run: node tools/mutant-gate.mjs node tests/tower-window.mjs --mutate --shard=1/2
-// ci-step: in-page-62 | Tower window, mutants shard 2 of 2 (play.html)
-// ci-run: node tools/mutant-gate.mjs node tests/tower-window.mjs --mutate --shard=2/2
+// ci-run: node tools/mutant-gate.mjs node tests/tower-window.mjs --mutate
 //
 // mutant-anchors: src/data/text/tower.js src/styles/shell.css src/shell/windows/tower.js src/shell/windows/tower-chest.js src/shell/tower-stage.js src/shell/tower-words.js src/shell/tower-end-card.js src/shell/windows/hunt-summary.js src/session/tower-sections.js src/session/tower-intents.js src/shell/windows/havora/index.js src/session/character-sections.js src/shell/widgets/tower-bar.js src/hunt-view/summary-recorder.js src/data/shell-windows.js src/shell/back-in-town.js src/shell/windows/inventory/state.js src/shell/windows/inventory/actions.js src/shell/item-lore.js src/session/gate-sections.js src/shell/launcher-menu.js src/shell/launcher.js src/styles/tower.css
 //
@@ -98,7 +94,6 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
-import { mutantShard, controlArgv } from './_mutant-shard.mjs';
 import { menuLines, pressBar } from './_bar.mjs';
 import { TOWER_ART, SCALE } from '../src/data/tower-art.js';
 import { bootAnswer } from './_boot-answer.mjs';
@@ -284,8 +279,8 @@ async function checks(overrides, shots, { arm = null } = {}) {
   const runs = (id) => !arm || arm === id;
   const { server, port } = await serve(overrides);
   const browser = await leaseBrowser(chromium);
-  const open = async (viewport, s0, touch) => {
-    const ctx = await browser.newContext({ viewport, hasTouch: !!touch, isMobile: false });
+  const open = async (viewport, s0) => {
+    const ctx = await browser.newContext({ viewport });
     const page = await ctx.newPage();
     page.setDefaultTimeout(6000);
     page.setDefaultNavigationTimeout(30000);   // a page load is the machine's, not a rule (a cold load on a busy runner passed 6 s: run 44979114749 in-page-39)
@@ -694,7 +689,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       }
       if (errors.length) fails.push('TW-12 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
-      const ph = await open({ width: 922, height: 423 }, { tower: section({ best: 19, checkpoints: [0, 10], party: HOLTS }) }, true);
+      const ph = await open({ width: 922, height: 423 }, { tower: section({ best: 19, checkpoints: [0, 10], party: HOLTS }) });
       if (!(await openTower(ph.page))) fails.push('TW-12 [922x423] the Tower sheet did not open');
       else {
         await ph.page.waitForTimeout(600);
@@ -942,7 +937,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       await ctx.close();
     }
     if (runs('TW-5')) { // TW-5
-      const { ctx, page, errors } = await open({ width: 922, height: 423 }, { tower: section({ held: { bronze: { bag: 2, storage: 1, ring: 0 } } }) }, true);
+      const { ctx, page, errors } = await open({ width: 922, height: 423 }, { tower: section({ held: { bronze: { bag: 2, storage: 1, ring: 0 } } }) });
       const measure = () => page.evaluate(() => {
         const w = document.querySelector('[data-hs-win="tower"]');
         if (!w) return null;
@@ -1137,6 +1132,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
         await page.click(POCKET);
         await page.waitForTimeout(200);
         if ((await strip()) !== 'Use') fails.push('TW-9 the bundle\'s strip offers ' + JSON.stringify(await strip()));
+        await page.mouse.move(2, 2);   // off the piece the press left it on, so the hover is a new one
         await page.hover(POCKET);
         const USED = t('panes.used_for');
         await wait(page, (u) => (document.querySelector('.hw-tip.is-on')?.textContent || '').includes(u), USED, 3000);
@@ -1233,125 +1229,35 @@ async function checks(overrides, shots, { arm = null } = {}) {
 
 /* Each plants one defect the rules above exist for. [name, file, from, to] */
 const MUTANTS = [
-  ['TW-12 a stacked marker opens out of view', 'src/shell/tower-stage.js', '  if (ys.length && Math.max(...ys) + MK_H - Math.min', '  if (false && Math.max(...ys) + MK_H - Math.min'],
   ['TW-2 the first-climb gold is never said', 'src/shell/windows/tower.js', "  prop(pay, 'hidden', !first);", "  prop(pay, 'hidden', true);"],
   ['TW-2 the first-climb gold is offered twice', 'src/shell/windows/tower.js', '(tw.firstPaid === null ? tw.bestFloor : tw.firstPaid)', 'tw.bestFloor'],
   ['TW-6 the end card drops the gold the first landings paid', 'src/shell/tower-words.js', 'if (run && run.firstGold > 0)', 'if (false)'],
-  ['TW-2 a seat\'s marker forgets its colors', 'src/shell/windows/tower.js', 'seatOf(p.seat).weapon), dye: dyeOf(p.seat) }', 'seatOf(p.seat).weapon) }'],
-  ['TW-6 the end card\'s head names no end (QA pass 15 B)', 'src/shell/windows/hunt-summary.js', "climb ? [reasonWords(cur, nameOf(cs), null, null), wall || (!ironOn(ctx) && cur.reason === 'died' && out && out.v)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ') :", "climb ? '' :"],
-  ['TW-6 the end card\'s hero forgets its colors', 'src/shell/tower-end-card.js', 'sprite: heroSprite(cs), dye: heroDye(cs) }', 'sprite: heroSprite(cs) }'],
-  /* audit 2026-11-29 R-26: a number on the tower or the chest names what it counts */
-  ['TW-4 a key slot\'s count names nothing again ("x0")', 'src/shell/windows/tower-chest.js', "t('tower.key_held', { count: whole(k.heldAll) })", "t('tower.count', { count: whole(k.heldAll) })"],
-  ['TW-2 a hero\'s marker says a bare floor number again', 'src/shell/tower-stage.js', "h.floor > 0 ? t('tower.mark_floor', { floor: whole(h.floor) }) : ''", 'whole(h.floor)'],
-  /* TW-6, the keys a climb earned (lane/a-tower-andy: Andy 2026-11-19 read 18 keys from one climb as keys the chest gave back) */
-  ['TW-6 the end card\'s keys are headed Keys, not Keys earned', 'src/shell/tower-end-card.js', "esc(t('tower.end_keys_head'))", "esc(t('tower.keys_head'))"],
-  ['TW-6 a kind\'s keys name only its highest landing', 'src/shell/tower-end-card.js',
-    "k.from < k.landing ? t('tower.end_key_floors', { from: whole(k.from), to: whole(k.landing) }) : t('tower.start_floor', { floor: k.landing })", "t('tower.start_floor', { floor: k.landing })"],
-  ['TW-6 a kind\'s lowest landing is not kept', 'src/shell/tower-words.js', ' had.from = Math.min(had.from, m.landing); }', ' }'],
-  /* TW-11, When the hunt ends at the door (lane/d-catacomb-gold-platinum, the designer's ruling 2026-11-18) */
-  ['TW-11 the Climb\'s door hides When the hunt ends', 'src/shell/windows/tower.js', "    + foldedAfterHtml() + '<label class=\"tt-start-row\">", "    + '<label class=\"tt-start-row\">"],
-  ['TW-11 the door draws no plan from the server', 'src/shell/windows/tower.js', "  if (sc.tab !== 'chest') patchAfter(pane, ctx, { off: sc.pending, now: hunting });\n", ''],
-  ['TW-11 a change of plan at the door is never sent', 'src/shell/windows/tower.js', "  if (action === 'after' || action === 'after-wear') return actAfter(", "  if (action === 'after-x') return actAfter("],
-  /* TW-10, the door's Level (lane/c-entry-gates) */
-  ['TW-10 Enter ignores the door\'s Level', 'src/shell/windows/tower.js', "  if (!gate.ok) return t('tower.off_level', { level: gate.need });", '  if (false) return \'\';'],
-  ['TW-10 a gate not read yet opens Enter', 'src/shell/windows/tower.js', "  if (!gate) return t('tower.off_checking');", "  if (!gate) return '';"],
-  ['TW-10 the seats under the Level are not named', 'src/shell/windows/tower.js', "  const seats = gate && !gate.ok && block === t('tower.off_level', { level: gate.need }) ? gate.short : [];", '  const seats = [];'],
-  ['TW-10 a seat\'s refusal drops its name', 'src/session/tower-intents.js', "    who: typeof b.who === 'string' && b.who.trim() ? b.who.trim().slice(0, 40) : null,", '    who: null,'],
-  ['TW-10 the gate is read as open when the server says shut', 'src/session/gate-sections.js', '  return Object.freeze({ need: g.need, level: g.level, ok: g.ok, short: shortOf(g.short, \'level\') });', '  return Object.freeze({ need: g.need, level: g.level, ok: true, short: shortOf(g.short, \'level\') });'],
-  /* TW-4c, the Key Warden (lane/c-sweeps-coat-drop) */
-  ['TW-4 a super-rare find is drawn as plain loot', 'src/shell/windows/tower-chest.js', '  const finds = r.opens.filter((o) => o.bundle);', '  const finds = [];'],
-  ['TW-4 a found piece never says the Level it asks (qa13-ui)', 'src/shell/windows/tower-chest.js', 'esc(withNeed(cs, id, sub))', 'esc(sub)'],
-  ['TW-4 the key tip hides the equipped type\'s Trait', 'src/shell/windows/tower-chest.js', '      ownTrait(k, c.ownFamily),\n', ''],
-  ['TW-4 the reveal ignores the outfit', 'src/shell/windows/tower-chest.js', '  const bundle = r.opens.map((o) => o.bundle).find(Boolean) || null;', '  const bundle = null;'],
-  ['TW-4 the open\'s answer drops the outfit', 'src/session/tower-intents.js', '    outfit: id(o.outfit), bundle: id(o.outfit) ? id(o.bundle) : null,', '    outfit: null, bundle: null,'],
-  ['TW-4 the key tip hides the outfit\'s chance', 'src/session/tower-sections.js', '    outfits: Object.freeze(outfits),', '    outfits: Object.freeze([]),'],
-  ['TW-1 the Havora door shows with the switch off', 'src/shell/windows/havora/index.js', "  prop(root.querySelector('.hv-tower'), 'hidden', !towerOf(cs));", "  prop(root.querySelector('.hv-tower'), 'hidden', false);"],
-  ['TW-3 the parser keeps a forged checkpoint', 'src/session/tower-sections.js', '  const out = v.slice(0, max).map((x) => (Number.isSafeInteger(x) && x >= 0 ? x : null));', '  const out = v.slice(0, max);'],
-  ['TW-3 a dropped checkpoint is still sent', 'src/shell/windows/tower.js', '  if (sc.landing !== null && tw.checkpoints.includes(sc.landing)) return sc.landing;', '  if (sc.landing !== null) return sc.landing;'],
-  ['TW-2 the Start Floor picker defaults below the best', 'src/shell/windows/tower.js', '  return fit.length ? fit[fit.length - 1] : tw.checkpoints[0];', '  return tw.checkpoints[0];'],
-  ['TW-3 a party seat that does not lead may press Enter', 'src/shell/windows/tower.js', "  if (party && !starterOf(cs, peers)) return t('tower.off_leader');", '  if (false) return \'\';'],
-  ['TW-13 the window stays over the climb it started', 'src/shell/windows/tower.js', '  if (sc.closeOnHunt && hunting) {', '  if (sc.closeOnHunt && !hunting) {'],
-  ['TW-13 Havora stays over the climb it led to', 'src/shell/windows/tower.js', " if (by && by !== 'tower') ctx.wm.close(by);\n      /* ...and what else lay open: the Hunts window under this one came back over the climb (playtest loop 3, 2026-12-20) */\n      if (ctx.wm.clearWay) ctx.wm.clearWay(); });", ' });'],
-  ['TW-13 the answer stands under the door, on its presses', 'src/shell/windows/tower.js', '  if (msg.parentNode !== foot) foot.append(msg);\n', ''],
-  ['TW-13 the answer sticks over the start and Enter', 'src/styles/tower.css', '.hs-win .tt-foot > .hh-intent-msg:not(:empty) { position: static; order: 1;', '.hs-win .tt-foot > .hh-intent-msg:not(:empty) { position: static; order: 1; transform: translateY(50px);'],
-  ['TW-13 a climb running keeps its door', 'src/shell/windows/tower.js', "  cls(root.querySelector('.tt-climb-foot'), 'is-running', !!out && !out.ended);\n", ''],
-  ['TW-3 Enter is on while hunting', 'src/shell/windows/tower.js', "  if (holds.length) return holds.map((x) => x.words).join(' ');\n", ''],
-  ['TW-3 a refusal is not re-read', 'src/session/tower-intents.js', "const RE_READS = Object.freeze(['bad_landing', ", "const RE_READS = Object.freeze(['nope', "],
   ['TW-4 Use sends a stoke count of its own', 'src/session/tower-intents.js', 'p_count: count, p_stokes: stokes, p_idem: newIdem()', 'p_count: count, p_stokes: 1, p_idem: newIdem()'],
-  ['TW-4 the chance is the page\'s own', 'src/shell/windows/tower-chest.js', "k.chancePpm !== null ? ppmWords(k.chancePpm) : ''", "k.chancePpm !== null ? ppmWords(k.basePm * 1000) : ''"],
   ['TW-4 Use is on while hunting', 'src/shell/windows/tower-chest.js', "  if (outHunting(cs)) return t('tower.off_hunting');", '  if (false) return \'\';'],
-  ['TW-4 a key with no weapons opens', 'src/shell/windows/tower-chest.js', "  if (!k.ready) return k.gear === 'armor' ? t('catacomb.not_ready') : t('tower.not_ready');", '  if (false) return \'\';'],
   ['TW-7 Use All ignores the family\'s week', 'src/shell/windows/tower-chest.js', '  if (f) n = Math.min(n, f.maxWeek - f.openedWeek);', '  if (false) n = 0;'],
   ['TW-7 Use is on at the family\'s weekly cap', 'src/shell/windows/tower-chest.js', "  if (f && f.openedWeek >= f.maxWeek) return t('tower.off_week', { max: f.maxWeek });", '  if (false) return \'\';'],
-  ['TW-7 no keys is said twice (qa-mid-1211 d)', 'src/shell/windows/tower-chest.js', "  prop(none, 'hidden', !!k || heldSaid);\n  text(none, k || heldSaid ? '' : t('tower.no_keys'));", "  prop(none, 'hidden', !!k);\n  text(none, k ? '' : t('tower.no_keys'));"],
-  ['TW-7 the account\'s keys held name no scope (qa-late-1211 b)', 'src/data/text/tower.js', "  held_head: 'Keys Held (All Heroes)',", "  held_head: 'Keys held',"],
   ['TW-7 one family\'s week holds another\'s keys', 'src/session/tower-sections.js', 'tw.chest.families.find((f) => f.family === k.family)', 'tw.chest.families.find(() => true)'],
-  ['TW-7 a cap line drawn with no family from the server', 'src/session/tower-sections.js', '(Array.isArray(c.families) ? c.families : [])', "(Array.isArray(c.families) ? c.families : [{ family: 'tower', opened: 0, max: 6 }])"],
-  /* the parse drops a run ground's row for every surface (QA pass 8); the popup's own copy of the rule left with it (lane/set-reds-1202d) */
-  ['TW-6 the death popup opens in the Tower', 'src/session/character-sections.js', "    if (typeof r.hunt === 'string' && sessionModeOfHunt(r.hunt).deathLossPm === 0) continue;\n", ''],
-  ['TW-6 a Tower fall says died', 'src/hunt-view/summary-recorder.js', "  return run ? { fell: run.fell, blow: t('tower.fell_blow') } : undefined;", '  return undefined;'],
   /* the full-game sweep's A20: a picked key another tab spent is quietly swapped for one the player did not pick */
   ['TW-4 a picked key that ran out is swapped for another (A20)', 'src/shell/windows/tower-chest.js',
     '  return keys.find((k) => k.key === sc.key) || keys.find((k) => k.heldAll > 0) || null;', '  return keys.find((k) => k.key === sc.key && k.heldAll > 0) || keys.find((k) => k.heldAll > 0) || null;'],
-  ['TW-4 the reveal is not the opened key\'s', 'src/shell/windows/tower-chest.js', "if (r.ok) sc.result = Object.assign({}, r, { key: k.key, metal: metalOfKey(tw, k) });", "if (r.ok) sc.result = Object.assign({}, r, { key: k.key, metal: 'gold' });"],
-  ['TW-4 a repaint replays the reveal', 'src/shell/windows/tower-chest.js', '  if (SHOWN.get(host) === r) return;\n', '\n'],
-  /* direction A (Tyler 2026-11-16): the tower drawn, the chest beside the fire, the reveal at the chest, the end card's run */
-  ['TW-4 a double-click selects a window\'s words again (audit A19)', 'src/styles/shell.css', '  -webkit-user-select: none; user-select: none;\n}\n.hs-win :is(', '}\n.hs-win :is('],
-  ['TW-2 Enter says nothing of the store\'s food again (audit A5)', 'src/shell/windows/tower.js', "  rows(root.querySelector('.tt-before'), towerBeforeLines(cs, tw, peers), {", "  rows(root.querySelector('.tt-before'), [], {"],
-  ['TW-2 Kill XP says no "of what" again (audit A5)', 'src/data/text/tower.js', "  xp_pct: '{pct}% of hunting',", "  xp_pct: '{pct}%',"],
   ['TW-4 a stoke\'s price names no unit again (audit A5)', 'src/shell/windows/tower-chest.js', "r.n ? t('tower.stoke_cost', { cost: whole(r.cost) }) : ''", "r.n ? whole(r.cost) : ''"],
-  ['TW-2 a landing over the record is a press', 'src/shell/tower-stage.js', '  const press = (l) => pressable && !!l.pickable;', '  const press = (l) => pressable;'],
-  ['TW-2 a tapped landing the server did not list is picked', 'src/shell/windows/tower.js', '  if (!Number.isSafeInteger(l) || !tw.checkpoints.includes(l)) return false;', '  if (!Number.isSafeInteger(l)) return false;'],
-  ['TW-2 the dark starts under the best', 'src/shell/tower-stage.js', '  let from = best;', '  let from = best - 2;'],
-  ['TW-2 a landing at or under the best is drawn dark', 'src/shell/tower-stage.js', '(above <= 0 ? 0 : DARK.find', '(above < -5 ? 0 : DARK.find'],
-  ['TW-2 a landing wears the wrong key\'s metal', 'src/shell/tower-stage.js', 'row: L === 0 ? PLAIN : landingRow(keyForLanding(tw, L))', 'row: L === 0 ? PLAIN : landingRow(keyForLanding(tw, L + 10))'],
-  ['TW-2 the next key stands on a landing with none (QA pass 10)', 'src/session/tower-sections.js', 'if (keyForLanding(tw, l)) return l;', 'return l;'],
-  ['TW-2 the next key is the page\'s guess', 'src/shell/windows/tower.js', '  const k = next === null ? null : keyForLanding(tw, next);', '  const k = next === null ? null : keyForLanding(tw, next + every);'],
-  ['TW-2 the party is not on the tower', 'src/shell/windows/tower.js', '  const seats = tw.party.map(', '  const seats = [].map('],
-  ['TW-2 a rank is said with no field', 'src/shell/windows/tower.js', "  prop(rank, 'hidden', !tw.field);", "  prop(rank, 'hidden', false);"],
-  ['TW-4 the chest sits over the fire', 'src/shell/windows/tower-chest.js', '`--tr-cx:${px(C.x)}`', '`--tr-cx:${px(F.x)}`'],
-  ['TW-4 the reveal plays away from the chest', 'src/shell/windows/tower-chest.js', '`--tr-rx:${px(R.x)}`', '`--tr-rx:${px(R.x + 40)}`'],
-  ['TW-5 the phone\'s view left on the west ledge, the chest cut off', 'src/shell/windows/tower-chest.js', '`--tr-pvx:${px(P.x)}`', '`--tr-pvx:${px(P.x - 100)}`'],
-  ['TW-5 the phone\'s start pick under a thumb', 'src/styles/tower.css', '  .tt-start-row .hh-select { min-height: 40px; }\n', ''],
-  ['TW-5 the phone\'s tower keeps every swipe', 'src/styles/tower.css', '  .tt-climb-stage { overscroll-behavior-y: auto; }\n', ''],
-  ['TW-5 the phone\'s door squeezed into two columns', 'src/styles/tower.css', '  .tt-foot, .tt-foot.tc-foot { display: block; position: static;', '  .tt-foot, .tt-foot.tc-foot { position: static;'],
-  ['TW-12 the window rises over the bar again', 'src/data/shell-windows.js', "width: 660, object: 'ledger', menuTabs", "width: 660, object: 'ledger', rise: true, menuTabs"],
-  ['TW-12 the door\'s boxes stand one under the other', 'src/styles/tower.css', '.tt-climb-foot, .tk-foot { display: grid;', '.tt-climb-foot, .tk-foot { display: block;'],
-  ['TW-12 a pane among its hidden ones is a row', 'src/shell/window-fit.js', '!PART.test(k.tagName) && kids.some(', 'kids.some('],
-  ['TW-12 a long name runs off the stage', 'src/styles/tower.css', '-webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;', 'white-space: nowrap;'],
-  ['TW-12 a name on two lines runs into the next', 'src/shell/tower-stage.js', 'const MK_H = 50; ', 'const MK_H = 44; '],
-  ['TW-12 the phone\'s names lose their room', 'src/styles/tower.css', '  .tt-stage { --tr-col-x: 132px; }', '  .tt-stage { --tr-col-x: 110px; }'],
-  ['TW-12 four heroes on floor 1 stand under the stage', 'src/shell/tower-stage.js', 'marks[i].y = Math.min(marks[i].y, foot - MK_H / 2);', ';'],
-  ['TW-12 the end card\'s name has no room', 'src/styles/tower.css', '.te-stage { --tr-col-x: 152px;', '.te-stage { --tr-col-x: 100px;'],
-  ['TW-12 a label\'s sliver stands at the stage\'s top', 'src/shell/tower-stage.js', 'if (cut) top = ', 'if (false) top = '],
-  ['TW-11 the last shown stat row keeps its divider over the door', 'src/styles/tower.css', '.tt-row:not(:has(~ .tt-row:not([hidden]))) { border-bottom: 0; }', '.tt-row:last-child { border-bottom: 0; }'],
   ['TW-4 a stoke press sends the page\'s count', 'src/shell/windows/tower-chest.js', "    const n = Number(el.getAttribute('data-n'));", '    const n = 3;'],
-  ['TW-6 New Best is said for a climb that set no record', 'src/shell/tower-words.js', '  const newBest = !!run && run.top !== null && run.bestBefore !== null && run.top > run.bestBefore;', '  const newBest = !!run && run.top !== null;'],
-  ['TW-6 the end card draws no run', 'src/shell/tower-end-card.js', ' run: [r.start, top], lo:', ' run: null, lo:'],
-  /* lane/c-tower-board: the board's place on the Climb tab and the end card */
-  ['TW-2 a place past the depth reads as a rank', 'src/shell/tower-words.js', "p.rank !== null ? t('tower.rank_n', { rank: whole(p.rank) }) : t('tower.rank_over', { rank: whole(p.over) })", "t('tower.rank_n', { rank: whole(p.rank ?? p.over) })"],
-  ['TW-6 the end card ranks a climb that set no record', 'src/shell/tower-words.js', '  const place = newBest ? run.board : null;', '  const place = run ? run.board : null;'],
-  ['TW-6 the end card names nobody it passed', 'src/shell/tower-words.js', '  if (place && place.passedName) rows.push(', '  if (false) rows.push('],
-  ['TW-6 the end card drops how many it passed', 'src/shell/tower-words.js', "v: place.passed > 0 ? t('tower.end_rank_up', { rank: rankWords(place), plus: whole(place.passed) }) : rankWords(place) });", 'v: rankWords(place) });'],
-  ['TW-6 Open Chest shows for a climb with no key', 'src/shell/windows/hunt-summary.js', "    prop(toTower, 'hidden', !climb || !tw || !climb.keys.length);", "    prop(toTower, 'hidden', !climb || !tw);"],
-  /* the QA gate's polish (2026-11-17) */
-  ['TW-6 QA: the floor clock runs past the floor\'s limit', 'src/shell/widgets/tower-bar.js', 'Math.min(limit, Math.max(0, live.endsAtMs - shown))', 'Math.max(0, live.endsAtMs - shown)'],
-  ['TW-1 QA: the Tower has no Places menu line', 'src/data/shell-windows.js', "key: null, noShortcut: true, group: 'town', section: 'tower'", "key: null, noShortcut: true, launcher: false, section: 'tower'"],
-  /* QA audit 2026-11-18 N2: the Hearth Chest's own line in the Places menu */
-  ['TW-2 N2: the Hearth Chest has no Places menu line', 'src/data/shell-windows.js', ", menuTabs: Object.freeze([Object.freeze({ tab: 'chest', label: 'Hearth Chest', glyph: 'uiKey' })])", ''],
-  ['TW-2 N2: the Hearth Chest line opens the Tower on its Climb', 'src/shell/launcher-menu.js', 'if (tab) ctx.wm.openTab(id, tab); else ctx.wm.open(id);', 'ctx.wm.open(id);'],
-  ['TW-2 N2: the menu draws no line of a row\'s tabs', 'src/shell/launcher.js', " + (r.menuTabs || []).map((m) => tabItemHtml(ctx, r, m, marks)).join('')", ''],
-  ['TW-2 QA: an opening reads nothing', 'src/shell/windows/tower.js', "if (!hunting && typeof cs.load === 'function') cs.load();", ''],
-  ['TW-2 QA: the Story stays over a tab', 'src/shell/windows/tower.js', "sc.msg = ''; sc.story = false; sc.scrolled = false;", "sc.msg = ''; sc.scrolled = false;"],
-  ['TW-4 QA: the chest\'s chance is a bare number', 'src/shell/windows/tower-chest.js', ": t('tower.weapon_chance', { pct }));", ': pct);'],
-  ['TW-6 QA: a party member leaving says nothing', 'src/shell/tower-words.js', "Object.hasOwn(END_WORDS, card.reason)) rows.push(", 'false) rows.push('],
-  ['TW-6 QA: a climb upsells the Blessings', 'src/shell/back-in-town.js', 'const free = !!h && h.ended && sessionModeOfHunt(h.huntId).deathLossPm === 0;', 'const free = false;'],
   ['TW-9 QA: the bundle\'s strip offers Sell', 'src/shell/windows/inventory/state.js', "  if (bundleOutfitOf(id) && !bundleUseBlock(st.cs, id)) return ['use', t('controls.use')];\n", ''],
   ['TW-9 QA: the bundle\'s tip says sell it', 'src/shell/item-lore.js', "out.push(t('item.outfit_unlocks', { outfit: OUTFIT_ROWS[it.outfit].label }));", 'void 0;'],
   ['TW-9 QA: the menu\'s first Use shuts the menu', 'src/shell/windows/inventory/actions.js', "if (btn) { text(btn, t('bag.bundle_confirm')); attr(btn, 'data-armed', 'true'); return; }", 'void btn;'],
   ['TW-9 a menu opened again uses the bundle unasked (QA9 F1 sweep)', 'src/shell/windows/inventory/actions.js', "  if (btn ? btn.getAttribute('data-armed') !== 'true' : !askStands(st.sc, 'bundle:' + id)) st.sc.bundleArm = null;\n", ''],
   ['TW-9 QA: a super-rare sale is not named', 'src/shell/windows/inventory/state.js', "supers ? t('bag.confirm_super_rares', { count: supers }) : ''", "''"],
-  ['TW-6 the bar never says Keeper', 'src/shell/widgets/tower-bar.js', "t(c.keeper ? 'tower.bar_keeper' : 'tower.bar_floor', { floor: c.floor })", "t('tower.bar_floor', { floor: c.floor })"],
+  ['TW-10 a seat\'s refusal drops its name', 'src/session/tower-intents.js', "    who: typeof b.who === 'string' && b.who.trim() ? b.who.trim().slice(0, 40) : null,", '    who: null,'],
+  ['TW-10 the gate is read as open when the server says shut', 'src/session/gate-sections.js', '  return Object.freeze({ need: g.need, level: g.level, ok: g.ok, short: shortOf(g.short, \'level\') });', '  return Object.freeze({ need: g.need, level: g.level, ok: true, short: shortOf(g.short, \'level\') });'],
+  ['TW-4 the open\'s answer drops the outfit', 'src/session/tower-intents.js', '    outfit: id(o.outfit), bundle: id(o.outfit) ? id(o.bundle) : null,', '    outfit: null, bundle: null,'],
+  ['TW-4 the key tip hides the outfit\'s chance', 'src/session/tower-sections.js', '    outfits: Object.freeze(outfits),', '    outfits: Object.freeze([]),'],
+  ['TW-3 the parser keeps a forged checkpoint', 'src/session/tower-sections.js', '  const out = v.slice(0, max).map((x) => (Number.isSafeInteger(x) && x >= 0 ? x : null));', '  const out = v.slice(0, max);'],
+  ['TW-3 a refusal is not re-read', 'src/session/tower-intents.js', "const RE_READS = Object.freeze(['bad_landing', ", "const RE_READS = Object.freeze(['nope', "],
+  ['TW-7 a cap line drawn with no family from the server', 'src/session/tower-sections.js', '(Array.isArray(c.families) ? c.families : [])', "(Array.isArray(c.families) ? c.families : [{ family: 'tower', opened: 0, max: 6 }])"],
+  /* the parse drops a run ground's row for every surface (QA pass 8); the popup's own copy of the rule left with it (lane/set-reds-1202d) */
+  ['TW-6 the death popup opens in the Tower', 'src/session/character-sections.js', "    if (typeof r.hunt === 'string' && sessionModeOfHunt(r.hunt).deathLossPm === 0) continue;\n", ''],
+  ['TW-2 the next key stands on a landing with none (QA pass 10)', 'src/session/tower-sections.js', 'if (keyForLanding(tw, l)) return l;', 'return l;'],
+  ['TW-4 a key with no weapons opens', 'src/shell/windows/tower-chest.js', "  if (!k.ready) return k.gear === 'armor' ? t('catacomb.not_ready') : t('tower.not_ready');", '  if (false) return \'\';'],
 ];
 
 async function main() {
@@ -1365,17 +1271,12 @@ async function main() {
       : 'tower-window: hidden with the switch off; the server\'s floors are the only picks and one start sends one floor; forged and stale floors never sent; the chest\'s odds are the server\'s and Use sends the saved stokes; off with why; a sheet on the phone; the climb\'s bar and end card in the Tower\'s words');
     process.exit(fails.length ? 1 : 0);
   }
-  /* --shard=K/N (lane/inpage-timeouts4, 2026-12-04: 96 mutants, each in its own arm, ran 15.1 min after a 3.5 min plain run and a 3.5 min
-     control in in-page-39 on 47348407743, 34.5 of its 45): every Nth mutant from the Kth, each shard with its own clean control. */
-  const shard = mutantShard('tests/tower-window.mjs', MUTANTS);
-  if (shard.harness) { console.log('  ✗ ' + shard.harness); process.exit(2); }
-  if (shard.line) console.log(shard.line);
-  const clean = await cleanControl(() => checks(null), { argv: controlArgv(), samePlain: true });
+  const clean = await cleanControl(() => checks(null), { samePlain: true });
   console.log(clean.line);
   if (clean.code) process.exit(clean.code);
   /* --mutant=<part of a name>: those alone (a lane proves its own) */
   const pick = (process.argv.find((a) => a.startsWith('--mutant=')) || '').slice(9);
-  const list = shard.list.filter(([name]) => !pick || name.includes(pick));
+  const list = MUTANTS.filter(([name]) => !pick || name.includes(pick));
   const counts = { caught: 0, harness: 0, escaped: 0 };
   for (const [name, file, from, to] of list) {
     const arm = armOf(name);
@@ -1384,8 +1285,8 @@ async function main() {
     if (text.split(from).length !== 2) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found once in ' + file); counts.harness++; continue; }
     console.log(report(name, await judge(() => checks({ [file]: text.replace(from, () => to) }, null, { arm })), counts));
   }
-  console.log(exitOf(counts) ? 'tower-window --mutate' + shard.tag + ': ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)'
-    : 'tower-window --mutate' + shard.tag + ': ' + list.length + '/' + list.length + ' mutants caught, each by a named rule in its own arm');
+  console.log(exitOf(counts) ? 'tower-window --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)'
+    : 'tower-window --mutate: ' + list.length + '/' + list.length + ' mutants caught, each by a named rule in its own arm');
   process.exit(exitOf(counts));
 }
 

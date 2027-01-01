@@ -20,20 +20,17 @@ const KEY = new RegExp(' \\([' + LETTERS + '](?:, [' + LETTERS + '])*\\)', 'g');
 export const withoutKeys = (text) => String(text).replace(KEY, '').replace(t('coach.press_mouse'), t('coach.press_touch'));
 
 /** A tip card with the words it says where it stands: `inWin` inside the window it points into, `keyless` on a screen with no keys, `iron` under
- *  the new UI (?ui=iron), whose Inventory keeps the loot rules behind More in town and whose Hunts press reads Start Hunt. Pure. */
+ *  the new UI (?ui=iron), whose Hunts press reads Start Hunt. Pure. */
 /* The cards that send a hero into a hunt from the Hunts window: under the new UI its button reads Start Hunt, never Enter (copy-tonight QA #1). */
 const START = ['coach.iron_start', 'coach.iron_start_in'];   // out of the window, inside it
 const IRON_START = Object.freeze({ into_the_thicket: START, go_below: ['coach.go_below', 'coach.iron_start_party_in'] });
 const ironText = (card, inWin) => {
-  if (card.id === 'loot_rules') return t('coach.loot_rules_iv');
   if (card.id === 'talent_point') return t('coach.iron_talents');   // Talents is a window of its own there, not a tab of Character
-  if (card.id === 'save_setup') return t(inWin ? 'coach.iron_loadout_in' : 'coach.iron_loadout');
   const key = IRON_START[card.id], hunt = card.done && card.done.hunt;
   return key && HUNT_INDEX[hunt] ? t(key[inWin ? 1 : 0], { ground: HUNT_INDEX[hunt].name }) : null;
 };
 
 export function coachWords(card, inWin, keyless, iron) {
-  if (iron && card.id === 'save_setup' && card.title !== t('coach.iron_loadout_head')) return coachWords({ ...card, title: t('coach.iron_loadout_head') }, inWin, keyless, iron);
   const text = (!card.said && ((iron && ironText(card, inWin)) || (inWin && card.textIn))) || card.text;
   if (!keyless) { const said = withKeys(text); return said === card.text && !(Array.isArray(card.also) && card.also.some((l) => withKeys(l) !== l)) ? card : { ...card, text: said, also: Array.isArray(card.also) ? card.also.map(withKeys) : card.also }; }
   return { ...card, text: withoutKeys(text), also: Array.isArray(card.also) ? card.also.map(withoutKeys) : card.also };

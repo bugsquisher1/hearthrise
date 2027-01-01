@@ -318,7 +318,8 @@ function snapRows(el, panel) {
 renderAnalyzer.patch = function patchAnalyzer(el, ctx) {
   patchNumbers(el, ctx);
   if (el.querySelector('.hi-analyzer')) drawnHud().patchIronAnalyzer(el, ctx);
-  if (analyzerOf(ctx.character)) snapRows(el, el.querySelector('.ha-analyzer'));
+  const snap = () => snapRows(el, el.querySelector('.ha-analyzer'));
+  if (analyzerOf(ctx.character)) { if (ctx.late) ctx.late.push(snap); else snap(); }   // measured once every widget is written (shell.js paintWidgets)
 };
 
 function patchNumbers(el, ctx) {

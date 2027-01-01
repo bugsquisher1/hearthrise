@@ -38,6 +38,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { marketKey } from './market-gesture.js';
+import { rereadOthers } from './quoted-ask.js';
 
 const usable = (cs) => !!cs && cs.status !== 'closed' && typeof cs.edgeIntent === 'function';
 const refuse = () => Promise.resolve({ ok: false, error: 'bad_intent' });
@@ -46,12 +47,6 @@ const refuse = () => Promise.resolve({ ok: false, error: 'bad_intent' });
 const QUIET = new Set(['version_conflict', 'settle_first']);
 const QUIET_TRIES = 2;
 const QUIET_WAIT_MS = 400;
-
-/* The account's other open heroes re-read: Storage and the purse are theirs too. */
-function rereadOthers(account, cs) {
-  const all = account && typeof account.characters === 'function' ? account.characters() : [];
-  return Promise.all(all.filter((o) => o !== cs && o && o.status !== 'closed' && typeof o.load === 'function').map((o) => o.load()));
-}
 
 async function written(account, cs, send) {
   let r = await send();

@@ -453,7 +453,8 @@ export function composeFrame(map, book, state, view, tables, T) {
   let seq = 0;
   /* THE MAP'S LIFE (core/ambient.js): water light under everything standing, smoke and sparks over the roofs; state.lifeTint is the Great
      Hearth's smoke under the flame the server names (src/world/hearth-burn.js: its pour and the chest's puff) */
-  const life = lifeDraws(map, book, state.t || 0, view, T, state.lifeTint || null);
+  const idleT = state.stillIdle === true ? 0 : state.t || 0;   // the idle clock: what loops on its own stands at one moment with the switch off
+  const life = lifeDraws(map, book, idleT, view, T, state.lifeTint || null);
   for (const d of life.ground) { d.seq = seq++; stand.push(d); }
   for (const d of life.air) { d.seq = seq++; raised.push(d); }
 
@@ -543,14 +544,14 @@ export function composeFrame(map, book, state, view, tables, T) {
     const alpha = state.seeThrough ? state.seeThrough[i] : undefined;
     /* townsfolk breathe and fires flicker through place() as an idle unit does, on the state's clock, so the Idle animations switch holds them too */
     /* ...and a keeper looks about her (core/ambient.js glanceOf: Tamsin to her board and back, the smith to his forge) */
-    if (!swap && standing.folk[i]) place(o.id, o.x, o.y, { alpha, fp: [o.fw, o.fh], anim: 'idle', dir: glanceOf(o.id, o.x, o.y, state.t || 0), i: clipFrame(book, o.id, 'idle', 's', state.t || 0) });
+    if (!swap && standing.folk[i]) place(o.id, o.x, o.y, { alpha, fp: [o.fw, o.fh], anim: 'idle', dir: glanceOf(o.id, o.x, o.y, idleT), i: clipFrame(book, o.id, 'idle', 's', state.t || 0) });
     else {
       /* ...and cloth moves on the breeze: a banner or an awning drawn as its twin (core/ambient.js swayOf), an idle the switch holds */
       /* ...and a training dummy shakes when it is struck (state.struck, src/world/at-work.js) */
       const shake = !swap && state.struck ? state.struck[o.x + ',' + o.y] : undefined;
       if (shake !== undefined && book.sprite(o.id).anims.hit) { place(o.id, o.x, o.y, { alpha, fp: [o.fw, o.fh], anim: 'hit', dir: 's', i: clipFrame(book, o.id, 'hit', 's', shake) }); continue; }
       if (shake !== undefined) { place(o.id, o.x, o.y, { alpha, fp: [o.fw, o.fh], dx: shake < 240 ? (Math.floor(shake / 60) % 2 ? -1 : 1) : 0 }); continue; }   // a rock or a tree shivers
-      const sway = !swap && swayOf(book, o.id, o.x, o.y, state.t || 0);
+      const sway = !swap && swayOf(book, o.id, o.x, o.y, idleT);
       if (sway) place(sway.id, o.x, o.y, { alpha, fp: [o.fw, o.fh], anim: 'idle', dir: 's', i: sway.i });
       else place(swap || o.id, o.x, o.y, { alpha, fp: [o.fw, o.fh] });
     }
@@ -707,7 +708,7 @@ export function composeFrame(map, book, state, view, tables, T) {
     const name = s.anims && (s.anims.idle ? 'idle' : s.anims.play ? 'play' : null);
     if (!name) continue;
     const n = book.frames(id, name, 's');
-    const i = Math.floor((Math.max(0, state.t || 0) * (s.anims[name].fps || 0)) / 1000) % n;
+    const i = Math.floor((Math.max(0, idleT) * (s.anims[name].fps || 0)) / 1000) % n;
     /* ...or a ONE-SHOT the server set off (state.ambientPlay, src/world/hearth-burn.js: the Hearth Chest's locks flash gold when its window
        opens), `age` ms in, in place of the loop and of any bump; a row whose sprite has no such clip keeps its loop, unbumped, meanwhile */
     const play = (state.ambientPlay && state.ambientPlay[a.id]) || null;

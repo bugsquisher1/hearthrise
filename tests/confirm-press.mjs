@@ -6,7 +6,7 @@
 //   node tests/confirm-press.mjs --mutate [--only=<name>] every planted defect must turn a NAMED rule red (stopping at the first; tests/_mutant-verdict.mjs),
 //                                                         each over the blocks that read the rule its name starts with (tests/_alpha-windows.mjs runs)
 //
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+// screen: tablet (the questions of the old windows; a computer's are read with their windows (heroes-iron, shop-iron, small-iron))
 // ci-step: in-page-58 | Every way into a hunt asks by one rule, a confirm ends with its window and its price, a double-click answers nothing
 // ci-run: node tests/confirm-press.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/confirm-press.mjs --mutate
@@ -89,6 +89,8 @@ const HELD_BY = Object.freeze({
   'src/shell/windows/party-roster.js': 'src/shell/windows/party.js',
   /* an opened Rare's Sell asks on the Hunt Report's stage, held under hunt-summary */
   'src/shell/windows/report-sell.js': 'src/shell/windows/report-stage.js',
+  /* the report's Leave Hunt asks on the card's own scratch, or the stage's: both are held under hunt-summary */
+  'src/shell/windows/report-side.js': ['src/shell/windows/hunt-summary.js', 'src/shell/windows/report-stage.js'],
   /* the new interface's Heroes markup: its rename asks on the window's own scratch */
   'src/shell/windows/characters-iron.js': 'src/shell/windows/characters.js',
   /* the new interface's Shop: its sales and services ask on the Shop's own scratch */

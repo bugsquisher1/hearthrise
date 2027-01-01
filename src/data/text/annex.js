@@ -199,7 +199,6 @@ export const ANNEX_TEXT = Object.freeze({
   ac_daily: 'Daily Limit',
   ac_all: 'This Account and All Heroes',
   ac_after: 'Deleted after {days}. Recoverable until then.',
-  ac_days: Object.freeze({ one: '{count} day', other: '{count} days' }),
   ac_ask: 'Delete this account?',
   ac_deleted: 'Deleted',
   ac_everything: 'All',
@@ -231,19 +230,6 @@ export const ANNEX_TEXT = Object.freeze({
   ac_town: 'Heroes in Town',
   ac_town_out: '{n}/{all}, {name} is hunting',
   ac_need: 'Type {word} and enter the password',
-
-  /* AN ACCOUNT PENDING DELETION (src/app/iron/leaving.js) */
-  lv_when: 'Permanent Deletion',
-  lv_in: 'In {time}',
-  lv_date: 'Date',
-  lv_so_far: 'Deleted So Far',
-  lv_nothing: 'Nothing',
-  lv_heroes: 'Heroes',
-  lv_suspended: 'All suspended',
-  lv_after: 'After Keep Account',
-  lv_after_v: 'Every hero in town',
-  lv_started: 'Started',
-  lv_over: 'Recovery period over',
 
   /* LOADOUTS (src/shell/windows/hunt-prep/loadouts.js), today's Hunt Prep */
   ld_new: 'New Loadout',

@@ -16,6 +16,9 @@ import { outOf } from './fallen.js';
 import { heroIsAlone } from './widgets/party-panel.js';
 import { trainingOf } from '../data/training.js';
 
+/* the width the desktop's folds start below (tokens.css --hud-fold-below), read once a page: each new hero's shell restyled the whole page for it (8 ms) */
+let foldBelow = 0;
+
 /** A hunt is running on this shell's character (not over, its summary aside): its bar's controls are in play. Display only. */
 export function fightOn(opts) {
   const h = opts.inHunt && opts.inHunt() ? huntOf(opts.character) : null;
@@ -59,8 +62,6 @@ export function createShellHud({ host, opts, wm, phoneMq }) {
     const back = uiIron(host.document) && !!outOf(opts.account, opts.character);
     return id === 'hunt-topbar' && (back || !summaryDone(opts.character, h.sessionId)) && !wm.isOpen('hunt-summary');
   };
-  /* read once it has landed: asked inside a pass that writes, it restyled the whole page each time (4 ms, four times as a hunt ended) */
-  let foldBelow = 0;
   const foldWidth = () => foldBelow || (foldBelow = parseFloat(host.getComputedStyle(host.document.documentElement).getPropertyValue('--hud-fold-below')) || 0);
   return createHud({
     widgets: HUD_WIDGETS,

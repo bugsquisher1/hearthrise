@@ -32,16 +32,22 @@
 // ci-run: node tests/hunt-core/run-all.mjs
 // THE MUTANTS IN THREE JOBS (2026-12-23): v0.3.39's release run (51335892552) edited hunt-core tests, so one job played the cases (504 s) and then
 // their mutants (1,418 s): 33 of the run's 40 minutes. On that run's own times each third is 7 to 8 min of work.
-// The second third grew to 33 to 45 min and was cut off at its limit (52458328847), beside a first third of 8: its files are shards 2 and 5 of 6, and 5 plays there.
+// The second third grew to 33 to 45 min and was cut off at its limit (52458328847), beside a first third of 8: its files are every sixth from the second (2 and 8 of 12, two parts: one went past half an hour, 2027-01-01) and from the fifth, which plays there.
 // ci-step: economy-selftests-6 | Hunt core, mutants shard 1 of 3, and the second third's other half
-// ci-run: node tools/mutant-gate.mjs node tests/hunt-core/run-all.mjs --mutate --shard=1/6
-// ci-run: node tools/mutant-gate.mjs node tests/hunt-core/run-all.mjs --mutate --shard=4/6
-// ci-run: node tools/mutant-gate.mjs node tests/hunt-core/run-all.mjs --mutate --shard=5/6
+// ci-run: node tools/mutant-gate.mjs node tests/hunt-core/run-all.mjs --mutate --shard=1/12
+// ci-run: node tools/mutant-gate.mjs node tests/hunt-core/run-all.mjs --mutate --shard=7/12
+// ci-run: node tools/mutant-gate.mjs node tests/hunt-core/run-all.mjs --mutate --shard=4/12
+// ci-run: node tools/mutant-gate.mjs node tests/hunt-core/run-all.mjs --mutate --shard=10/12
+// ci-run: node tools/mutant-gate.mjs node tests/hunt-core/run-all.mjs --mutate --shard=5/12
+// ci-run: node tools/mutant-gate.mjs node tests/hunt-core/run-all.mjs --mutate --shard=11/12
 // ci-step: economy-selftests-7 | Hunt core, mutants shard 2 of 3, its first half
-// ci-run: node tools/mutant-gate.mjs node tests/hunt-core/run-all.mjs --mutate --shard=2/6
+// ci-run: node tools/mutant-gate.mjs node tests/hunt-core/run-all.mjs --mutate --shard=2/12
+// ci-run: node tools/mutant-gate.mjs node tests/hunt-core/run-all.mjs --mutate --shard=8/12
 // ci-step: economy-selftests-8 | Hunt core, mutants shard 3 of 3
-// ci-run: node tools/mutant-gate.mjs node tests/hunt-core/run-all.mjs --mutate --shard=3/6
-// ci-run: node tools/mutant-gate.mjs node tests/hunt-core/run-all.mjs --mutate --shard=6/6
+// ci-run: node tools/mutant-gate.mjs node tests/hunt-core/run-all.mjs --mutate --shard=3/12
+// ci-run: node tools/mutant-gate.mjs node tests/hunt-core/run-all.mjs --mutate --shard=9/12
+// ci-run: node tools/mutant-gate.mjs node tests/hunt-core/run-all.mjs --mutate --shard=6/12
+// ci-run: node tools/mutant-gate.mjs node tests/hunt-core/run-all.mjs --mutate --shard=12/12
 import { readdirSync, readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';

@@ -97,6 +97,19 @@ mutation proof, none by the suite itself:
 
 ---
 
+## Changing a database function (hr_apply and the rest)
+
+Nobody edits an installed function by find and replace any more. From migration 4000 on it is written whole, and `tests/patch-chain-guard.mjs` (PATCH-6) refuses anything else, with no waiver.
+
+1. Edit `supabase/current/hr_apply.sql`. It is the text the database runs. No file for your function? `node tools/current-sql.mjs --write <function>`.
+2. `node tools/current-sql.mjs --migration <slug> hr_apply` makes the migration with the whole text in it.
+3. Write why at its top, its self-check at its end, and its note in the sidecar.
+4. `node tests/current-sql.mjs`, then `node tests/schema-drift.mjs`.
+
+The review reads the change as the diff of `supabase/current/hr_apply.sql`. Two lanes changing one function meet there as an ordinary merge conflict: settle the file, then run step 2's text again for the later one. **A branch that joins from now on brings no find-and-replace edit, whatever its number.** Files numbered below 4000 on open branches still edit installed text, and PATCH-6 starts at 4000, so it lets them by. The joiner renumbers such a file past 4000 and states its functions whole. `node tools/new-migration.mjs --renumber <file>` gives the next free number, which is past 4000 only once a 4000 file is on the branch, so check the name it prints. Joined as it was, `tests/current-sql.mjs` goes red for every function it changed.
+
+Never use `--write` to quiet a red after an edit: it copies what is installed and leaves the edit in no migration.
+
 ## Living document
 
 When the suite changes, this file should change with it.

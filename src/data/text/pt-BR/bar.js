@@ -252,6 +252,7 @@ export const BAR = {
   tip_prep_line: 'Monte, salve e troque montagens',
   tip_more_line: 'Reserva de Ouro e efeitos',
   tip_target_line: 'Qual monstro atacar primeiro',
+  tip_target_rule: 'Qual monstro atacar primeiro. Com “Seguir”, o herói ataca o alvo do tanque.',
   tip_chase_melee: 'Perseguir ligado: o herói vai até o alvo.',
   tip_chase_ranged: 'Perseguir ligado: o herói se aproxima até a Distância escolhida do alvo.',
   tip_chase_away: 'Perseguir desligado: o herói recua quando um monstro chega perto.',

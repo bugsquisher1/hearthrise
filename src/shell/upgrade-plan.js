@@ -20,7 +20,7 @@
 //   strictly better  no number lower and at least one higher, over the WHOLE worn
 //                    set (so breaking a set bonus or a -1 accuracy penalty counts)
 //   a free Rare      goes on when it has more steps than the slot's, its Traits counted, and a perk, a +skill, a bane or a resistance that plays is never given up
-//                    for it (upgrade-pick.js keepsRest). One that is only a trade never gets here: upgrade-line.js freeFor offers what Item Details calls an
+//                    for it (upgrade-pick.js keepsRest). One that is only a trade never gets here: free-rares.js freeFor offers what Item Details calls an
 //                    Upgrade (Tyler 2027-01-01). A Trait another slot already wears at its rank counts for nothing (counted)
 //   jewelry perks    a crafted piece's perks (src/data/jewelry.js) are numbers too, as the
 //                    worn set plays them (combat.js jewelPerksOf: each perk once, the largest
@@ -186,7 +186,7 @@ function pastPractice(o) {
  * What "Equip upgrades" would put on: src/core/upgrade-pick.js's pick, with each pick's gains (and a move's costs) in words.
  * @param {{ bag: {id:string, qty:number}[], equipment: object, skills: object|null, level: number|null, prefer?: string|null, chosen?: string|null, pieces?: object|null, free?: any[]|null }} o
  *        `pieces`: the Trait pieces the hero wears (piece-sections.js wornPiecesOf), weighed in steps by the core's pick; `free`: the
- *        account's free Rares this hero may put on (upgrade-line.js freeFor)
+ *        account's free Rares this hero may put on (free-rares.js freeFor)
  * @returns {{ ops: object, picks: {slot:string, id:string, piece?:string, name?:string, replaces:string|null, gains:{label:string,text:string,perk?:string}[], costs?:{label:string,text:string}[], ends?:number, byHand?:boolean}[],
  *             wear: {slot:string, piece:string}[], choices: {slot:string, ids:string[], keeps?:string}[] }}  `ops` is the ONE `equip` delta (empty: nothing to do);
  *             `costs`: what a move to the chosen weight, or a free Rare, gives up; `wear`: the free Rares it puts on, each its own hr_piece_wear

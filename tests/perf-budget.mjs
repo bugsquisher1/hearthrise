@@ -146,6 +146,9 @@ const PROBES = [
     '  _take(body, why) { return window.__perf.time(\'envelope\', () => this.__take(body, why)); }\n  __take(body, why) {\n'],
   ['src/shell/widgets/analyzer.js', 'renderAnalyzer.patch = function patchAnalyzer(el, ctx) {\n',
     'renderAnalyzer.patch = function patchAnalyzer(el, ctx) {\n  window.__perf.count(\'analyzer\');\n'],
+  /* the length it is about to write, before "7m" rounds it: a clock half a minute late reads right in words until the minute turns */
+  ['src/shell/widgets/analyzer.js', '  text(panel.querySelector(\'[data-clock="session"]\'), ',
+    '  window.__perf.sessionMs = sessionMs;\n  text(panel.querySelector(\'[data-clock="session"]\'), '],
   /* every sheet handed out over the whole run (boot and the town after the death), by kind */
   ['src/render/images.js', '  HELD.set(url, ready);\n',
     '  HELD.set(url, ready);\n  ready.then((s) => { window.__perf.sheets[s instanceof ImageBitmap ? \'bitmap\' : \'img\']++; }, () => {});\n'],
@@ -173,8 +176,12 @@ const MUTANTS = [
     '  function step(dt) {\n    const G = view();\n', '  function step(dt) {\n    { const b = Math.floor(performance.now() / 20000); if (b !== step.b) { step.b = b; const t = performance.now(); while (performance.now() - t < 200); } }\n    const G = view();\n', /^long frame/, 'scenario', 4],
   ['an unbounded log (the combat log keeps every line, rendered in the log)', 'src/hunt-view/combat-log.js',
     '    if (lines.length > LOG_MAX_LINES) lines.splice(0, lines.length - LOG_MAX_LINES);\n', '', /^(heap|dom)/, 'scenario', 4],
+  ['a hero switch: the page\'s settings cleared before the old screen is off it (PB-ONCE)', 'src/shell/shell.js',
+    '      shell.remove(); screen.remove();\n      clearPlayPrefs(ctx.doc);', '      clearPlayPrefs(ctx.doc);\n      shell.remove(); screen.remove();', /^once: \d+ of the page/, 'leak'],
+  ['a hero switch: the widgets written again as the mount ends (PB-ONCE)', 'src/shell/shell.js',
+    'aside.waits(row))).length) paintWidgets();', 'aside.waits(row))).length + 1) paintWidgets();', /^once: a hero's widgets/, 'leak'],
   ['every answer repaints the shell and draws the World again inside it (live v0.2.23)', 'src/app/world-pane.js',
-    'const offChar = character.subscribe(() => { if (!queued) { queued = true; queueMicrotask(repaint); } });',
+    'const offChar = character.subscribe(() => { if (!queued) { queued = true; if (!mounting) queueMicrotask(repaint); } });',
     'const offChar = character.subscribe(() => { if (runtime) runtime.sync(); shell.paint(); });', /^repaint/],
   ['the World draws a frame on every answer although its loop runs', 'src/world/world-boot.js',
     "if (panel.classList.contains('active') && !(running && live())) {", "if (panel.classList.contains('active')) {", /^repaint/, 'scenario', 4],
@@ -223,8 +230,8 @@ const MUTANTS = [
     'const changed = frameChanged(list, fv);', 'const changed = (frameChanged(list, fv), true);', /^town paints/, 'scenario', 3],
   ['the World writes its banner\'s hidden every frame (panel 10-31: a style recalc every frame, 60 DOM changes a second, nothing moving)', 'src/world/world-boot.js',
     "idle.innerHTML = banner || ''; idle.hidden = !banner; }", "idle.innerHTML = banner || ''; }\n    idle.hidden = !banner;", /^town writes/, 'scenario', 3],
-  ['an open slot tip is rebuilt every display tick (panel 10-31: 12 DOM changes a second, 4 layouts)', 'src/shell/widgets/action-bar.js',
-    "if (TIP_SAYS.get(tip) !== says || tip.getAttribute('data-for') === null) {", 'if (tip) {', /^town writes/, 'scenario', 3],
+  ['an open slot tip is rebuilt every display tick (panel 10-31: 12 DOM changes a second, 4 layouts)', 'src/shell/widgets/iron-layers.js',
+    'if (html !== st.html) { tip.innerHTML', 'if (tip) { tip.innerHTML', /^town writes/, 'scenario', 3],
   ['the away stamp is written every minute again (beta cost 11-01: 1 of a hunt\'s 8.3 requests a minute, per hero)', 'src/shell/away-recap.js',
     'export const STAMP_EVERY_MS = AWAY_MIN_MS;', 'export const STAMP_EVERY_MS = 60 * 1000;', /^asks: .*away stamp/, 'scenario', 4],
   ['the online count is asked apart from the social poll again (beta cost 11-01: 2 requests a minute for nothing)', 'src/social/social-session.js',
@@ -309,7 +316,7 @@ const INIT = `(() => {
   if (document.documentElement) watch(); else document.addEventListener('DOMContentLoaded', watch);
   setInterval(() => { if (P.stopped) return;
     const q = (s) => { const e = document.querySelector(s); return e ? e.textContent : null; };
-    P.samples.push([Date.now(), performance.now(), q('.ha-analyzer [data-clock="session"]'), q('.ha-analyzer [data-sec="totals"] [data-stat="kills"]'), q('.ht-clock'), (document.querySelector('[data-live]') || { dataset: {} }).dataset.live || null]);
+    P.samples.push([Date.now(), performance.now(), q('.ha-analyzer [data-clock="session"]'), q('.ha-analyzer [data-sec="totals"] [data-stat="kills"]'), q('.ht-clock'), (document.querySelector('[data-live]') || { dataset: {} }).dataset.live || null, P.sessionMs]);
   }, 250);
   setInterval(() => P.stopped || P.dom.push([performance.now(), document.getElementsByTagName('*').length, P.added, document.querySelectorAll('.hc-log.is-combat .hc-line').length]), 2000);
 })();`;
@@ -686,6 +693,33 @@ async function pixelRule(browser, extra) {
    The real client on the same scripted hunt, read with Chromium's own count of DOM nodes and listeners after a forced GC:
    the document's live count cannot see a detached tree. No element handle is kept across the acts (page.click only): a
    handle a test holds retains the tree it is in, and looks exactly like the leak this measures. */
+/* A HERO SWITCH DOES EACH THING ONCE (2026-12-31: a switch held 100 to 126 ms). Counted, not timed, so a busy machine changes nothing. In the task that puts the
+   next hero's screen up: its widgets are written once, and the page's own settings are cleared with the old screen already off it (cleared first, the whole old page was styled
+   again to be thrown away). The third, its canvases let go a few at a time, is tests/shell-core.mjs L3. */
+async function onceRule(page, hop) {
+  /* with Chat open on both heroes: a window that opens with the screen writes the widgets as it opens, and the mount is not to write them again */
+  const chat = () => !!document.querySelector('[data-hs-win="chat"]');
+  for (const i of [1, 0]) { await hop(i); if (!await page.evaluate(chat)) { await page.keyboard.press('Enter'); await page.waitForFunction(chat, null, { timeout: 5000 }); } }
+  await page.evaluate(() => {
+    const O = window.__once = { passes: 0, early: 0 };
+    const S = CSSStyleDeclaration.prototype, root = document.documentElement, set = S.setProperty, drop = S.removeProperty, off = Element.prototype.removeAttribute;
+    let mount = 0;   // the widgets' writes in one unbroken call (a repaint that follows close behind is its own)
+    const party = (st) => { const w = document.querySelector('[data-hs-widget="party"]'); return !!w && w.style === st; };
+    S.setProperty = function (name, ...a) { if (name === '--hs-op' && party(this)) { if (!mount++) queueMicrotask(() => { O.passes = Math.max(O.passes, mount); mount = 0; }); } return set.call(this, name, ...a); };
+    const cleared = () => { if (document.querySelector('.hs-shell')) O.early++; };
+    S.removeProperty = function (name) { if (this === root.style && this.getPropertyValue(name)) cleared(); return drop.call(this, name); };
+    root.removeAttribute = function (name) { if (this.hasAttribute(name)) cleared(); return off.call(this, name); };
+    O.stop = () => { S.setProperty = set; S.removeProperty = drop; delete root.removeAttribute; };
+  });
+  await hop(1); await hop(0);
+  const o = await page.evaluate(() => { const { passes, early, stop } = window.__once; stop(); return { passes, early }; });
+  console.log('  PB-ONCE a hero switch: ' + JSON.stringify(o));
+  const f = [];
+  if (o.passes !== 1) f.push(`once: a hero's widgets were written ${o.passes} times in the task that put them up (once)`);
+  if (o.early) f.push(`once: ${o.early} of the page's settings were cleared with the old screen still on it: the browser styles all of it again to throw it away`);
+  return f;
+}
+
 async function leakRule(extra) {
   const pw = await import('playwright');
   const srv = await makeServer();
@@ -739,6 +773,7 @@ async function leakRule(extra) {
     const c2 = await count();
     per('hero switch in a hunt', c1, c2, 10);
     if (!(c2.nodes <= BUDGET.leakHeldNodes)) fails.push(`leak: the page holds ${c2.nodes} DOM nodes in a hunt with two heroes seen (budget ${BUDGET.leakHeldNodes}: an old screen is kept)`);
+    fails.push(...await onceRule(page, hop));   // last: it opens Chat, and the counts above are of a page without it
     if (errors.length) fails.push('leak: page errors: ' + errors.slice(0, 3).join(' | '));
     return fails;
   } finally { srv.close(); await browser.close(); server.close(); }
@@ -858,8 +893,9 @@ async function scenario(o) {
     const recalcs = async () => { if (!cdp) return null; await cdp.send('Performance.enable'); return (await cdp.send('Performance.getMetrics')).metrics.find((x) => x.name === 'RecalcStyleCount').value; };
     const recalc0 = await recalcs();
     const paint0 = await page.evaluate(() => { const P = window.__perf;
-      const li = document.querySelector('.hb-slot[data-slot="19"]'); if (li) li.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-      P.writes = 0; P.wrote = new MutationObserver((ms) => { for (const m of ms) P.writes += 1 + m.addedNodes.length; });
+      const li = document.querySelector('.hb-slot[data-slot="19"]') || [...document.querySelectorAll('.hb-slot')].find((e) => e.getClientRects().length);   // the new bar stands only the slots a hero has
+      if (li) li.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      P.writes = 0; P.wrote = new MutationObserver((ms) => { for (const m of ms) { P.writes++; for (const n of m.addedNodes) P.writes += 1 + (n.querySelectorAll ? n.querySelectorAll('*').length : 0); } });   // all it holds, not its root alone: the new tip is one card
       P.wrote.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
       return P.c.paint || 0; });
     await at(town0 + 8000);
@@ -943,15 +979,28 @@ function analyse(out, w0, o, srv) {
   const minutes = (out.now - w0.t) / 60000;
   const per = (k) => { const r = out.t[k]; return r ? { n: r.n, avg: r.ms / r.n, max: r.max, over: r.over } : null; };
   /* the analyzer: its session clock vs the hunt's real elapsed (the page and this process share the wall clock) */
-  const parse = (s) => { if (!s || !/\d/.test(s)) return null; const p = s.split(':').map(Number); return p.some((x) => !Number.isFinite(x)) ? null : p.reduce((a, b) => a * 60 + b, 0) * 1000; };
+  /* "7:05", or the new interface's own words: "45s" under a minute, then whole minutes ("7m", "1h 7m"), which stand still for a minute and are right to be up to one behind (`step`) */
+  const UNIT = { d: 86400, h: 3600, m: 60, s: 1 };
+  let step = 1000, told = 0, exact = 0;
+  const parse = (s) => {
+    if (!s || !/\d/.test(s)) return null;
+    const w = [...s.matchAll(/(\d+)\s*([dhms])(?![a-z])/g)];
+    if (w.length) { step = w.some((x) => x[2] === 's') ? 1000 : 60000; return w.reduce((n, x) => n + x[1] * UNIT[x[2]], 0) * 1000; }
+    const p = s.split(':').map(Number);
+    step = 1000;
+    return p.some((x) => !Number.isFinite(x)) ? null : p.reduce((a, b) => a * 60 + b, 0) * 1000;
+  };
   let behind = 0, backMs = 0, backs = 0, prev = null, stillMax = 0, stillFrom = null, lastKills = null;
   const deathWall = srv.S.endedAt;
-  for (const [wall, perf, clk, kills] of out.samples) {
+  for (const [wall, perf, clk, kills, , , length] of out.samples) {
     if (perf < w0.t || (hid !== null && perf >= hid && perf <= shown + 3000)) { prev = null; continue; }
     if (deathWall !== null && wall >= deathWall - 15000) break;
     const c = parse(clk);
     if (c === null) { prev = null; continue; }
-    behind = Math.max(behind, (wall - srv.start) - c);
+    behind = Math.max(behind, (wall - srv.start) - c - (step - 1000));
+    /* ...and the length behind the words, held to the second as "7:05" was */
+    if (Number.isFinite(length)) { exact++; behind = Math.max(behind, (wall - srv.start) - Math.floor(length / 1000) * 1000); }
+    if (c !== prev) told++;
     if (prev !== null && c < prev - 250) { backs++; backMs = Math.max(backMs, prev - c); }
     prev = c;
     if (kills !== lastKills) { lastKills = kills; stillFrom = wall; } else if (stillFrom !== null) stillMax = Math.max(stillMax, wall - stillFrom);
@@ -989,7 +1038,7 @@ function analyse(out, w0, o, srv) {
     logLines: Math.max(0, ...out.dom.map((d) => d[3])), addedPerMin: Math.round(out.added / minutes),
     groundInFrame: out.c.groundInFrame || 0, groundRemade: out.c.groundRemade || 0, ground: per('ground'), groundSlice: per('groundSlice'), tokenReadsInDraw: out.c.tokenReadsInDraw || 0,
     paintsInAnswers: out.c.shellPaintInEnvelope || 0, drawsInAnswers: out.c.drawInEnvelope || 0, drawsOffLoop: out.c.drawOffLoop || 0,
-    analyzerPerMin: Math.round((out.c.analyzer || 0) / minutes), analyzerBehindMs: Math.round(behind), analyzerBackMs: Math.round(backMs), analyzerBacks: backs, analyzerStillMs: stillMax,
+    analyzerPerMin: Math.round((out.c.analyzer || 0) / minutes), analyzerTold: told, analyzerExact: exact, analyzerBehindMs: Math.round(behind), analyzerBackMs: Math.round(backMs), analyzerBacks: backs, analyzerStillMs: stillMax,
     held: held.map(([a, g, page]) => { const m = out.marks.filter((x) => x[0] <= a).pop();
       return { at: Math.round(a - w0.t), after: m ? m[1] + ' +' + Math.round(a - m[0]) : 'start', gap: Math.round(g), page: Math.round(page),
         loaf: (out.loaf || []).filter((l) => l[0] < a + g && l[0] + l[1] > a),
@@ -1039,6 +1088,8 @@ function budgetFails(m) {
   if (!(m.domGrowth <= b.domGrowth)) f.push(`dom grew ${m.domGrowth} elements while hunting, the log's lines apart (budget ${b.domGrowth})`);
   if (!(m.logLines <= LOG_MAX_LINES)) f.push(`dom: the combat log shows ${m.logLines} lines (its cap is ${LOG_MAX_LINES})`);
   if (!(m.addedPerMin <= b.addedPerMin)) f.push(`dom churn: ${m.addedPerMin} nodes added per minute (budget ${b.addedPerMin})`);
+  if (!(m.analyzerTold >= 2)) f.push(`analyzer: CONTROL: its session clock was read at ${m.analyzerTold} time(s), so nothing was held to the hunt's own`);
+  if (!(m.analyzerExact >= 2)) f.push(`analyzer: CONTROL: the length it writes was read at ${m.analyzerExact} time(s)`);
   if (!(m.analyzerBehindMs <= b.analyzerBehindMs)) f.push(`analyzer clock up to ${m.analyzerBehindMs} ms behind the hunt (budget ${b.analyzerBehindMs})`);
   if (!(m.analyzerBackMs <= b.analyzerBackMs)) f.push(`analyzer clock ran back ${m.analyzerBackMs} ms (${m.analyzerBacks}x; budget ${b.analyzerBackMs})`);
   if (!(m.paintsInAnswers <= b.paintsInAnswers)) f.push(`repaint: ${m.paintsInAnswers} shell repaints inside server answers (budget ${b.paintsInAnswers})`);
@@ -1079,7 +1130,7 @@ function row(m) {
     + ` | ground ${ms(m.ground)} (${m.ground ? m.ground.n : 0}) slice ${ms(m.groundSlice)} (${m.groundSlice ? m.groundSlice.n : 0}) in-frame ${m.groundInFrame} again ${m.groundRemade} tokens-in-draw ${m.tokenReadsInDraw}`
     + ` | paints-in-answers ${m.paintsInAnswers} draws off-loop ${m.drawsOffLoop} (in answers ${m.drawsInAnswers}) sheets ${m.sheets.bitmap} bitmap/${m.sheets.img} img`
     + ` | still town: ${m.townPaintsPerS === undefined ? '-' : m.townPaintsPerS.toFixed(1)} paints/s ${m.townWritesPerS === undefined ? '-' : m.townWritesPerS.toFixed(1)} writes/s ${m.townRecalcPerS == null ? '-' : m.townRecalcPerS.toFixed(1)} recalcs/s`
-    + ` | analyzer ${m.analyzerPerMin}/min behind ${m.analyzerBehindMs} back ${m.analyzerBackMs}x${m.analyzerBacks} still ${m.analyzerStillMs}`
+    + ` | analyzer ${m.analyzerPerMin}/min read ${m.analyzerTold}x behind ${m.analyzerBehindMs} back ${m.analyzerBackMs}x${m.analyzerBacks} still ${m.analyzerStillMs}`
     + `\n  DEATH the hunt ended ${m.death && m.death.endedAt !== null && m.death.killWall !== null ? ((m.death.endedAt - m.death.killWall) / 1000).toFixed(1) + ' s after the kill' : 'never'}, the page then in ${(m.death && m.death.townScene) || 'no scene'}`
     + `\n  PB-REQ a hunt in view ${perMin(m.asks.hunt).toFixed(1)}/min ${JSON.stringify(m.asks.hunt.verbs)} over ${Math.round(m.asks.hunt.ms / 1000)} s; still town ${perMin(m.asks.town).toFixed(1)}/min ${JSON.stringify(m.asks.town.verbs)} over ${Math.round(m.asks.town.ms / 1000)} s; away stamps in view ${m.asks.hunt.stamps}, on the way out ${m.asks.stampsLeaving}`;
 }

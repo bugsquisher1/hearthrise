@@ -141,8 +141,20 @@ async function checks(overrides, shots, opts) {
         await ctx.close();
       }
       {
-        const { ctx, page } = await open({ mutateEnv: town(9), names, each: (e, slot) => { each(e, slot); if (slot) { gift(31)(e); delete e.level; withServerLevel(e); } }, before: iron });
+        let late = 0;
+        const { ctx, page } = await open({ mutateEnv: town(9), names, each: (e, slot) => { each(e, slot); if (slot) { gift(31)(e); delete e.level; withServerLevel(e); } }, before: async (p) => {
+          await iron(p);
+          /* the others are read three seconds after the one shown, so the town already stands: read at once, they were there before anything listened */
+          await p.addInitScript(() => {   // ...by its own read: a player who stood on the hero list longer than the start read is good for
+            const now = Date.now.bind(Date), mono = performance.now.bind(performance);
+            let stood = 0;
+            Date.now = () => now() + stood; performance.now = () => mono() + stood;
+            window.addEventListener('click', (e) => { if (/** @type {Element} */ (e.target).closest('[data-app="play"]')) stood = 60000; }, true);
+          });
+          await p.route('**/rpc/hr_load', async (r) => { if ((r.request().postDataJSON() || {}).p_slot) { late++; await new Promise((ok) => setTimeout(ok, 3000)); } return r.fallback().catch(() => undefined); });
+        } });
         need('CG-3', await opens(page, 8000), 'a Level 9 hero shown keeps it from an account with a Level 31 one');
+        need('CG-3', late > 0, 'CONTROL: no other hero was read late');
         await ctx.close();
       }
       const { ctx, page, s } = await open({ mutateEnv: town(31, []), before: iron });

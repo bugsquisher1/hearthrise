@@ -47,6 +47,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { getHeapStatistics } from 'node:v8';
+import { spawnSync } from 'node:child_process';
 import { runPureGuard } from './_pure-guard.mjs';
 
 const CARROT = { offer: 'supply.carrot_seed', item: 'carrot_seed', kind: 'seed', price: 15 };
@@ -627,6 +629,9 @@ const MUTANTS = [
   ['the refusal drops the server\'s needs', 'src/session/refusal.js', '    needs: needsOf(b.needs),\n', ''],
 ];
 
+/* every mutant loads the windows again and a process never lets a module go, so the whole list needs more than Node's 2 GB (it ran out on GitHub, 2027-01-01) */
+const roomy = getHeapStatistics().heap_size_limit > 3e9;
+if (process.argv.includes('--mutate') && !roomy) process.exit(spawnSync(process.execPath, ['--max-old-space-size=6144', ...process.argv.slice(1)], { stdio: 'inherit' }).status ?? 2);
 runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/shop-window-pure.mjs', pure, mutants: MUTANTS,
   green: 'the Shop\'s Buy rows say the server\'s gates, a refused press clears Paid, a Buy pressed while another is out goes after it, a Sell stays inside the store\'s day, and a Rare\'s Sell asks first (SH-1 to SH-15)' })
   .then((code) => process.exit(code));

@@ -77,6 +77,8 @@
 //   CI-SHAPE-21 every checkout gives up on a download under 1 MB a second for a minute, and actions/checkout then asks again (three
 //               tries): in-page-76 sat 51 minutes in one that takes 25 s, on 51815862923 and again on 51828547526, and was cancelled
 //               at its limit with no guard to blame. --write puts the line in
+//   CI-SHAPE-22 no comment stands above a job: the notes were a quarter of a file that is refused whole past CI-SHAPE-15's limit. They are
+//               in tests/ci-job-notes.txt, where --write moves any that is written here (tools/lib/job-notes.mjs)
 //
 // ── THE REGISTER ────────────────────────────────────────────────────────────
 // tests/ci-shape.baseline.json maps every guard command to the job that owns
@@ -118,6 +120,7 @@ import { ROOT, WORKFLOW, parseWorkflow, flatSteps, buildPlan, SKIP } from './run
 import { isGated, isProofCommand, unwrapGate, GATE_PREFIX } from '../tools/lib/guard-deps.mjs';
 import { NIGHT_RUNS } from '../tools/lib/night-proofs.mjs';
 import { readHeaders, generate, regionSteps, headerSteps, REGION_OPEN, REGION_CLOSE } from '../tools/lib/ci-register.mjs';
+import { NOTES_FILE, liftNotes, addNotes } from '../tools/lib/job-notes.mjs';
 import { BACKGROUND, SLOT_SHELL, WAIT_STEP } from '../tools/lib/side-by-side.mjs';
 import { jobSeconds } from '../tools/lib/job-seconds.mjs';
 import { GATE_JOB, JOB_IFS, jobIfs, jobClass } from '../tools/lib/release-proof.mjs';
@@ -233,8 +236,8 @@ export function placeJobs(lfText, first, seconds = {}) {
 }
 
 const BASELINE_PATH = join(ROOT, 'tests', 'ci-shape.baseline.json');
-/** A mutant shard on a command line (` --shard=K/N`, CI-SHAPE-14). */
-const SHARD_FLAG = /\s--shard=(\d+)\/(\d+)(?=\s|$)/;
+/** A mutant shard on a command line (` --shard=K/N` or ` --part K/N`, CI-SHAPE-14). */
+const SHARD_FLAG = /\s--(?:shard=|part )(\d+)\/(\d+)(?=\s|$)/;
 /* CI-SHAPE-15: the largest smoke.yml GitHub was seen to run (508,182 bytes, set/v0.2.144 at 124f5f9bb), rounded down; it refused
    513,354. A red here is fixed by making the file smaller (a repeated note said once, a job's narrative cut to its numbers, a family
    moved to a reusable workflow), never by raising this past a size GitHub has not been seen to take. */
@@ -373,6 +376,10 @@ export function analyse({ workflowText, baseline, listText, actions = [], header
   // CI-SHAPE-21 — a stuck download ends by itself.
   const lf = workflowText.split('\r\n').join('\n'), bare = [...lf.matchAll(CHECKOUT)].length;
   if (bare) fail('CI-SHAPE-21', `${bare} checkout(s) have no low-speed limit: a stuck download then holds the job to its timeout. Run --write`);
+
+  // CI-SHAPE-22 — the jobs' notes stand in their own file.
+  const noted = [...liftNotes(lf).notes.keys()];
+  if (noted.length) fail('CI-SHAPE-22', `${noted.join(', ')}: a comment stands above the job. Its notes go in ${NOTES_FILE}. Run --write, which moves them`);
 
   // CI-SHAPE-12 — longest first. GitHub starts queued jobs roughly in file order, so a long job left for the
   // last wave sets the run's tail (lane/ci-speed, 2026-11-18): the file lists jobs by the time each takes, never
@@ -538,15 +545,16 @@ export function analyse({ workflowText, baseline, listText, actions = [], header
     for (const p of gen.problems) fail('CI-SHAPE-13', `${p.message}. Name a job the workflow has, or add the job.`);
     const have = workflowText.split('\r\n').join('\n');
     if (gen.text !== have) {
-      const key = (x) => `${x.file} | ${x.name} | ${x.run.join(' ; ')}`;
+      const key = (x) => `${x.name} | ${x.run.join(' ; ')}`;
+      const fileOf = new Map(headers.steps.map((x) => [key(x), x.file]));
       const want = new Set(regionSteps(gen.text).map(key));
       const got = regionSteps(have);
       const named = [];
       for (const x of got) {
-        if (!want.has(key(x))) named.push(`smoke.yml runs the self-registered step "${x.name}" (${x.file || 'no file named'}) that no guard header writes (a job without a header): put the header back, or regenerate`);
+        if (!want.has(key(x))) named.push(`smoke.yml runs the self-registered step "${x.name}" (${x.run[0] || 'no command'}) that no guard header writes (a job without a header): put the header back, or regenerate`);
       }
       const gotKeys = new Set(got.map(key));
-      for (const k of want) if (!gotKeys.has(k)) named.push(`a guard header registers "${k}" and smoke.yml does not run it yet`);
+      for (const k of want) if (!gotKeys.has(k)) named.push(`a guard header registers "${k}" (${fileOf.get(k)}) and smoke.yml does not run it yet`);
       if (!named.length) named.push('a SELF-REGISTERED region differs from what the headers write (edited by hand, or moved)');
       for (const m of named) fail('CI-SHAPE-13', `${m}. Steps in a SELF-REGISTERED region come only from guard headers: `
         + 'edit the header and run `node tests/ci-shape.mjs --write`, never the region.');
@@ -604,7 +612,9 @@ async function runReport({ write }) {
     const bad = [...headers.errors.map((e) => `${e.file}:${e.line} ${e.message}`), ...gen.problems.map((p) => p.message)];
     if (bad.length) { for (const m of bad) console.error(`ci-shape --write: ${m}`); return 1; }
     /* then the jobs' order (CI-SHAPE-12) and the gate's needs: every other job, in file order (CI-SHAPE-18) */
-    const lf = writeGateNeeds(placeJobs(writeGateNeeds(limitCheckouts(gen.text.split('\r\n').join('\n'))), first, seconds));
+    const lifted = liftNotes(gen.text.split('\r\n').join('\n'));
+    if (lifted.notes.size) await writeFile(join(ROOT, NOTES_FILE), addNotes(await readFile(join(ROOT, NOTES_FILE), 'utf8').catch(() => ''), lifted.notes));
+    const lf = writeGateNeeds(placeJobs(writeGateNeeds(limitCheckouts(lifted.text)), first, seconds));
     const text = workflowText.includes('\r\n') ? lf.split('\n').join('\r\n') : lf;
     if (text !== workflowText) { await writeFile(WORKFLOW, text); workflowText = text; }
     console.log(`ci-shape: ${headers.steps.length} self-registered step(s) written from guard headers -> .github/workflows/smoke.yml`);
@@ -839,6 +849,7 @@ async function selftest() {
       workflowText, baseline, listText, actions: inAction(/^ *sudo find \/etc\/apt\/sources\.list\.d .*-delete.*$/m, ''),
     })],
     ['a long job left at the end of the file (the last wave sets the tail)', 'CI-SHAPE-12', () => ({ workflowText, baseline, listText, seconds: { ...seconds, [EDGE]: 9999 } })],
+    ['a note written above a job', 'CI-SHAPE-22', () => ({ workflowText: workflowText.replace('\n  edge:\n', '\n  # planted: 12 minutes on a runner\n  edge:\n'), baseline, listText })],
     ['a checkout with no low-speed limit', 'CI-SHAPE-21', () => ({ workflowText: workflowText.replace(/\n *env:\r?\n *GIT_HTTP_LOW_SPEED_LIMIT[^\n]*\n[^\n]*/, ''), baseline, listText })],
     ['a job a minute from its limit', 'CI-SHAPE-20', () => {
       const ls = [...lines], at = ls.indexOf('  edge:');
@@ -963,12 +974,11 @@ async function selftest() {
     ['NEGATIVE CONTROL: a blank line added inside a job', () => ({
       workflowText: insertInJob('edge', ['']), baseline, listText,
     })],
-    ['NEGATIVE CONTROL: a step note of exactly STEP_NOTE_MAX characters, a long job comment, and shell comments in a run: block', () => {
+    ['NEGATIVE CONTROL: a step note of exactly STEP_NOTE_MAX characters, and shell comments in a run: block', () => {
       const note = `      # ${'z'.repeat(STEP_NOTE_MAX - 8)}`;
       if (note.length !== STEP_NOTE_MAX) throw harness(`--selftest: the control note is ${note.length} characters, not ${STEP_NOTE_MAX}`);
       const ls = aboveFirstStep('edge', [note]).split('\n');
       const job = ls.indexOf('  edge:');
-      ls.splice(job, 0, '  # a job\'s comment says what it likes,', '  # over as many lines as its budget needs,', `  # ${'w'.repeat(200)}`);
       const run = ls.findIndex((l, i) => i > job && l === '        run: |');
       if (run < 0) throw harness('--selftest: the edge job has no `run: |` block to put a shell comment in');
       ls.splice(run + 1, 0, '          # the shell\'s own comment, block content and no note,', '          # two lines of it');

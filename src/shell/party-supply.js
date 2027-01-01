@@ -7,17 +7,17 @@
 //   barWith(cs, id)         that hero's bar with it on, before what the hero uses now and by the same rule
 //   useForAll(heroes, id)   sends one bar a hero, the ones that lack it; the server decides each
 //   shareSupplies(from, heroes)  one hero's food and drink for the others, in the place of theirs: the Supplies window's one press
-//   undoShare(from)         what each of them had before it, back; canUndo(from) while one still has what the press gave
+//   undoShare(from, heroes)      what each of them had before it, back; canUndo while one still has what the press gave
 //
 // Pure readers over the sections but the last. Nothing here moves an item: a hunt takes a named supply from Storage by itself (1197, 1176).
 // ════════════════════════════════════════════════════════════════════════
-import { CONSUMABLES } from '../data/consumables.js';
+import { CONSUMABLES, ownVersionOf } from '../data/consumables.js';
 import { settingsOf } from '../session/hunt-sections.js';
 import { usableOf } from '../session/item-sections.js';
 import { answerWithin, serverBar } from './bar-draft.js';
 import { slotKind } from './bar-groups.js';
 import { outHunting } from './training-words.js';
-import { usedInHunts, WINDOW_KINDS } from './widgets/iron-supplies.js';
+import { LOW, usedInHunts, WINDOW_KINDS } from './widgets/iron-supplies.js';
 import { setOn, withSupply } from './widgets/iron-draft.js';
 
 /** Fewer than this in Storage is a leftover, not a supply for the party. */
@@ -76,10 +76,11 @@ export async function useForAll(heroes, id) {
 const supplyAt = (bar) => bar.flatMap((w, i) => (WINDOW_KINDS.includes(slotKind(w)) ? [i] : []));
 const rulesOf = (bar) => supplyAt(bar || []).map((i) => bar[i]);
 const same = (a, b) => JSON.stringify(rulesOf(a)) === JSON.stringify(rulesOf(b));
+const kindOf = (w) => CONSUMABLES[w.action.id].kind;
 
-/** `bar` with the food and drink of `from` in the place of its own: the same rules, percents, switches and order. Its abilities and ammunition stay where they are. Null without room. Pure. */
-export function withRules(bar, from) {
-  const rules = rulesOf(from), had = supplyAt(bar), free = bar.flatMap((w, i) => (w ? [] : [i]));
+/** `bar` with `rules` in the place of its own food and drink, in that order. Its abilities and ammunition stay where they are. Null without room. Pure. */
+export function withRules(bar, rules) {
+  const had = supplyAt(bar), free = bar.flatMap((w, i) => (w ? [] : [i]));
   if (rules.length > had.length + free.length) return null;
   const out = bar.slice(), at = had.concat(free).slice(0, rules.length).sort((a, b) => a - b);
   for (const i of had) out[i] = null;
@@ -87,36 +88,58 @@ export function withRules(bar, from) {
   return out;
 }
 
-/* Out on a hunt, a food or drink of the player's own that this hunt did not take along is used from the next one (1176 tops up only what a hunt spends); all else counts at once. `was`: its bar before. */
-function waitsFor(h, was, bar) {
-  const has = new Set((usableOf(h) || []).filter((r) => r.qty > 0).map((r) => r.id).concat(rulesOf(was).map((w) => w.action.id)));
-  return outHunting(h) && rulesOf(bar).some((w) => w.enabled !== false && isSupply(w.action.id) && !has.has(w.action.id));
+/* Can hero `h` eat or drink by rule `w` now: more than `least` of it in reach (on a hunt, only what it set out with), or the Shop's where the hunt may buy. */
+function inReach(h, w, least = 0) {
+  const c = CONSUMABLES[w.action.id], set = settingsOf(h), n = (id) => ((usableOf(h) || []).find((r) => r.id === id) || { qty: 0 }).qty;
+  if (w.enabled === false) return false;
+  return c.source === 'store' ? set.supplySource === 'store' || set.onEmpty === 'switch' || n(ownVersionOf(c.id, set.slots)) > least : n(c.id) > least;
 }
 
-const SHARED = new WeakMap();   // the hero shared from -> [{ h, was, now }]: each other hero's bar before the press and after it. In memory only.
+/* The rules hero `h` gets from `rules`: the same ones. On a hunt that took none of the new food (or drink) along, what it did take stays behind them, or it
+   would eat nothing until it is home (the outside check, 2027-01-01: a healer stopped drinking with 207 Turnip Juice packed). */
+function rulesFor(h, rules) {
+  if (!outHunting(h)) return rules;
+  const dry = WINDOW_KINDS.filter((k) => !rules.some((w) => kindOf(w) === k && inReach(h, w, LOW)));
+  return rules.concat(rulesOf(serverBar(h)).filter((w) => dry.includes(kindOf(w)) && inReach(h, w) && !rules.some((r) => r.action.id === w.action.id)));
+}
 
-/* Give each of `list` ({ h, bar: whose food and drink it takes }) those rules, ONE bar a hero, in turn; the server decides each. */
+/* Out on a hunt, a food or drink of the player's own that this hunt did not take along is used from the next one (1176 tops up only what a hunt spends). */
+const waitsFor = (h, rules, was) => outHunting(h) && rules.some((w) => w.enabled !== false && isSupply(w.action.id) && !inReach(h, w) && !was.some((o) => o.action.id === w.action.id));
+/* The rules hold food (or drink), and the hero can reach none of it. */
+const goesWithout = (h, rules) => WINDOW_KINDS.some((k) => rules.some((w) => kindOf(w) === k && w.enabled !== false) && !rules.some((w) => kindOf(w) === k && inReach(h, w)));
+
+/* a hero -> { by: the hero last shared from, was: its rules before, given: what it may hold of ours }. A second press keeps the first `was` while the hero still
+   holds what it was given. In memory only. */
+const SHARED = new WeakMap();
+const holds = (h, e) => !!e && !!settingsOf(h) && e.given.some((g) => same(g, serverBar(h)));
+
+/* Give each of `list` ({ h, rules }) those rules, ONE bar a hero, in turn; the server decides each. */
 async function sendRules(list) {
-  const out = { set: [], full: [], later: false, error: /** @type {string|null} */ (null) };
-  for (const { h, bar: from } of list) {
-    const was = serverBar(h), bar = withRules(was, from);
+  const out = { set: [], full: [], without: [], later: false, error: /** @type {string|null} */ (null) };
+  for (const { h, rules } of list) {
+    const was = rulesOf(serverBar(h)), bar = withRules(serverBar(h), rules);
     if (!bar) { out.full.push(h); continue; }
     const r = await answerWithin(() => h.setHuntOptions(settingsOf(h).preset, { slots: bar }));
-    if (r.ok) { out.set.push(h); out.later = out.later || waitsFor(h, was, bar); } else out.error = out.error || r.error || 'refused';
+    if (!r.ok) { out.error = out.error || r.error || 'refused'; continue; }
+    out.set.push(h);
+    out.later = out.later || waitsFor(h, rules, was);
+    if (goesWithout(h, rules)) out.without.push(h);
   }
   return out;
 }
 
-/** Every other hero of `heroes` gets the food and drink of `from`, exactly as its Supplies window shows them. Answers { set, full: [heroes], later, error }. */
+/** Every other hero of `heroes` gets the food and drink of `from` as its Supplies window shows them (rulesFor). Answers { set, full, without: [heroes], later, error }. */
 export async function shareSupplies(from, heroes) {
-  const now = serverBar(from), list = now ? heroes.filter((h) => h !== from && settingsOf(h) && !same(serverBar(h), now)).map((h) => ({ h, was: serverBar(h), now, bar: now })) : [];
-  if (list.length) SHARED.set(from, list);   // kept before the answers: one that comes late can be undone too
+  const rules = rulesOf(serverBar(from)), list = heroes.filter((h) => h !== from && settingsOf(h)).map((h) => ({ h, rules: rulesFor(h, rules) })).filter((x) => !same(serverBar(x.h), x.rules));
+  for (const { h, rules: to } of list) {   // kept before the answers: one that comes late can be undone too
+    const old = SHARED.get(h), now = rulesOf(serverBar(h)), kept = holds(h, old);
+    SHARED.set(h, { by: from, was: kept ? old.was : now, given: kept ? [now, to] : [to] });
+  }
   return sendRules(list);
 }
 
-/* the heroes whose food and drink are still what the press from `from` made them */
-const undoable = (from) => (SHARED.get(from) || []).filter((x) => settingsOf(x.h) && same(serverBar(x.h), x.now));
-/** Can the press be undone for anyone? */
-export const canUndo = (from) => undoable(from).length > 0;
+const undoable = (from, heroes) => heroes.filter((h) => h !== from && (SHARED.get(h) || {}).by === from && holds(h, SHARED.get(h)));
+/** Can the press be undone for any of `heroes`? */
+export const canUndo = (from, heroes) => undoable(from, heroes).length > 0;
 /** Give each hero back the food and drink it had before the press; one changed since keeps its own. Answers as shareSupplies does. */
-export const undoShare = (from) => sendRules(undoable(from).map((x) => ({ h: x.h, bar: x.was })));
+export const undoShare = (from, heroes) => sendRules(undoable(from, heroes).map((h) => ({ h, rules: SHARED.get(h).was })));

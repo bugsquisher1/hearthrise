@@ -228,7 +228,7 @@ export function patchIronBar(el, ctx, b) {
     const win = el.querySelector('.hi-supwin.is-open');
     if (!set || (win.classList.contains('is-equip') && !lastSlotOf(role))) closeLayer(el, 'supplies');
     else if (win.classList.contains('is-equip')) patchEquip(win, ctx, { plan: supplies.ammo, role, arm: set.arm, set, bag: b.facts.bag, all }, SAYS.get(el));
-    else patchSupplies(win, ctx, draftPlans(n), restores(n), SAYS.get(el), canUndo(n.ctx.character));
+    else patchSupplies(win, ctx, draftPlans(n), restores(n), SAYS.get(el), canUndo(n.ctx.character, n.ctx.peers ? n.ctx.peers() : []));
   }
   comeBack(ctx, el, b.repaint);
   patchEffects(el, ctx, hero);
@@ -439,9 +439,12 @@ async function shareAll(ctx, el, repaint, undo) {
   if (sharing) return;
   sharing = true;
   SAYS.set(el, t('shell.saving')); repaint();
-  const r = await (undo ? undoShare(ctx.character) : shareSupplies(ctx.character, ctx.peers())), out = [];
+  const r = await (undo ? undoShare(ctx.character, ctx.peers()) : shareSupplies(ctx.character, ctx.peers())), out = [];
   if (r.set.length) out.push(t(undo ? 'ironhud.share_undone' : 'ironhud.share_done', { count: r.set.length }) + (r.later ? ' ' + t('ironhud.share_next') : ''));
   if (r.full.length) out.push(t('ironhud.share_full', { names: r.full.map((h) => nameOf(h) || '').join(', ') }));
+  if (r.without.length) out.push(t('ironhud.share_without', { names: r.without.map((h) => nameOf(h) || '').join(', ') }));
+  const shut = !undo && ctx.account ? ctx.account.notOpen().filter((h) => h.name) : [];
+  if (shut.length) out.push(t('ironhud.share_shut', { names: shut.map((h) => h.name).join(', ') }));
   if (r.error) out.push(refusalWords(r.error));
   sharing = false;
   SAYS.set(el, out.join(' ') || t('ironhud.share_same')); repaint();

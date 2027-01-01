@@ -27,6 +27,8 @@
 //         left over, or a kind the hero has no rule for says nothing
 //   ST-11 (pure) Use for All Heroes in Supplies (a player, 2027-01-01: it only added what was missing): every other hero ends with this one's food and drink, percents,
 //         order and switches, in one bar each, its abilities where they were; one that has them already is sent nothing; Undo gives back what a hero had
+//   ST-12 (pure) Undo gives back each hero's own setup after a save was refused, the press repeated, or this hero edited and copied again; a hero on a hunt that took
+//         none of the new food keeps what it packed behind it; one that can reach none of it is named (the outside check, 2027-01-01: a healer stopped drinking)
 //   ST-6  the switch off: the live window as it was, and the new sheet and drawings never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
@@ -120,11 +122,31 @@ async function everyHero({ useForAll, shareSupplies, canUndo, undoShare } = SUPP
   const reads = (h) => h.slots.map((w) => (!w ? '-' : w.action.type === 'ability' ? 'A' : w.action.id.split('_')[0] + (w.conditions[0].value) + (w.enabled === false ? 'off' : ''))).join(' ').replace(/( -)+$/, '') + ' x' + h.asks;
   const from = one('from', [at('tomato_juice', 20), cast, at('turnip_juice', 75), at('cooked_shrimp', 85, false)]), names = (l) => l.map((h) => h.name).join();
   const had = one('had', [cast, at('turnip_juice', 40), at('tomato_juice', 50), cast, at('carrot_juice', 30), at('cooked_shrimp', 10)]), none = one('none', [cast]), twin = one('twin', [at('tomato_juice', 20), at('turnip_juice', 75), at('cooked_shrimp', 85, false)]), full = one('full', Array(20).fill(cast)), no = one('no', [at('turnip_juice', 45)], false), other = one('other', [at('cooked_shrimp', 50), at('turnip_juice', 20), at('tomato_juice', 75)]), all = [from, other, had, none, twin, full, no];
-  const s = await shareSupplies(from, all), did = [all.map(reads).join(' | '), names(s.set), names(s.full), s.error, canUndo(from)].join(' / ');
+  const s = await shareSupplies(from, all), did = [all.map(reads).join(' | '), names(s.set), names(s.full), s.error, canUndo(from, all)].join(' / ');
   if (did !== 'tomato20 A turnip75 cooked85off x0 | tomato20 turnip75 cooked85off x1 | A tomato20 turnip75 A cooked85off x1 | A tomato20 turnip75 cooked85off x1 | tomato20 turnip75 cooked85off x0 | ' + 'A '.repeat(20) + 'x0 | turnip45 x1 / other,had,none / full / rate_limited / true') bad.push('ST-11 one hero\'s Supplies for the others did ' + did);
   none.slots = [cast, at('tomato_juice', 35)];   // changed since by hand: Undo leaves it
-  const u = await undoShare(from), back = [reads(had), reads(none), reads(other), names(u.set), canUndo(from)].join(' / ');
+  const u = await undoShare(from, all), back = [reads(had), reads(none), reads(other), names(u.set), canUndo(from, all)].join(' / ');
   if (back !== 'A turnip40 tomato50 A carrot30 cooked10 x2 / A tomato35 x1 / cooked50 turnip20 tomato75 x2 / other,had / false') bad.push('ST-11 Undo did ' + back);
+  /* ST-12: Undo after a save the server refused, a second press and an edit; a hero on a hunt; a hero with nothing to eat */
+  const food = (h) => reads(h).replace(/ x\d+$/, ''), A1 = one('a', [at('turnip_juice', 40)]), B1 = one('b', [at('carrot_juice', 50)]), src = one('src', [at('tomato_juice', 20)]), three = [src, A1, B1], set = B1.setHuntOptions;
+  B1.setHuntOptions = async () => ({ ok: false, error: 'rate_limited' });
+  await shareSupplies(src, three);
+  B1.setHuntOptions = set;
+  await shareSupplies(src, three);
+  src.slots = [at('tomato_juice', 60)];
+  await shareSupplies(src, three);
+  const third = food(A1) + ' | ' + food(B1);
+  src.slots = [at('tomato_juice', 80)];
+  B1.setHuntOptions = async () => ({ ok: false, error: 'rate_limited' });   // refused after an edit: this hero still holds the copy before
+  await shareSupplies(src, three);
+  B1.setHuntOptions = set;
+  await undoShare(src, three);
+  const own = third + ' / ' + food(A1) + ' | ' + food(B1) + ' / ' + canUndo(src, three);
+  if (own !== 'tomato60 | tomato60 / turnip40 | carrot50 / false') bad.push('ST-12 refused once, pressed again, edited, pressed again, undone: ' + own);
+  const out = (name, slots, bag, bank = {}, hunt = true) => { const h = one(name, slots), was = h.read; h.read = (k) => (k === 'hunt' && hunt ? { session_id: 's', hunt_id: 'hasks_ford', session: { bag: Object.entries(bag).map(([item, left]) => ({ item, left })) } } : k === 'inventory' ? (hunt ? {} : bag) : k === 'bank' ? bank : was(k)); return h; };
+  const store = { tomato_juice: 900 }, packed = out('packed', [at('turnip_juice', 40), at('carrot_juice', 30)], { turnip_juice: 300 }, store), took = out('took', [at('turnip_juice', 40)], { turnip_juice: 300, tomato_juice: 50 }, store), bare = out('bare', [], {}, {}, false), fed = out('fed', [], {}, store, false), party = [src, packed, took, bare, fed];
+  const k = await shareSupplies(src, party), again = await shareSupplies(src, party), ate = [party.slice(1).map(food).join(' | '), names(k.without), k.later, again.set.length].join(' / ');
+  if (ate !== 'tomato80 turnip40 | tomato80 | tomato80 | tomato80 / bare / true / 0') bad.push('ST-12 heroes on a hunt and in town got ' + ate);
   return bad;
 }
 
@@ -389,15 +411,20 @@ const MUTANTS = [
   ['ST-11 what a hero had stays beside the new', 'src/shell/party-supply.js', 'for (const i of had) out[i] = null;', ''],
   ['ST-11 the order is the other hero\'s', 'src/shell/party-supply.js', 'structuredClone(rules[k])', 'structuredClone(rules[rules.length - 1 - k])'],
   ['ST-11 a hero with other percents is passed over', 'src/shell/party-supply.js', 'JSON.stringify(rulesOf(a)) === JSON.stringify(rulesOf(b))', 'rulesOf(a).map((w) => w.action.id).sort().join() === rulesOf(b).map((w) => w.action.id).sort().join()'],
-  ['ST-11 a hero with no room goes unsaid', 'src/shell/party-supply.js', 'if (!bar) { out.full.push(h); continue; }\n    const r = await answerWithin(() => h.setHuntOptions(settingsOf(h).preset, { slots: bar }));\n    if (r.ok) { out.set', 'if (!bar) continue;\n    const r = await answerWithin(() => h.setHuntOptions(settingsOf(h).preset, { slots: bar }));\n    if (r.ok) { out.set'],
-  ['ST-11 Undo writes over what was changed since', 'src/shell/party-supply.js', 'settingsOf(x.h) && same(serverBar(x.h), x.now)', 'settingsOf(x.h)'],
+  ['ST-11 a hero with no room goes unsaid', 'src/shell/party-supply.js', 'if (!bar) { out.full.push(h); continue; }\n    const r = await answerWithin(() => h.setHuntOptions(settingsOf(h).preset, { slots: bar }));\n    if (!r.ok)', 'if (!bar) continue;\n    const r = await answerWithin(() => h.setHuntOptions(settingsOf(h).preset, { slots: bar }));\n    if (!r.ok)'],
+  ['ST-11 Undo writes over what was changed since', 'src/shell/party-supply.js', '!!settingsOf(h) && e.given.some((g) => same(g, serverBar(h)))', '!!settingsOf(h)'],
+  ['ST-12 a second press forgets the hero\'s own setup', 'src/shell/party-supply.js', 'was: kept ? old.was : now', 'was: now'],
+  ['ST-12 a refused save loses the way back', 'src/shell/party-supply.js', 'given: kept ? [now, to] : [to]', 'given: [to]'],
+  ['ST-12 a hunting hero is left without what it packed', 'src/shell/party-supply.js', 'if (!outHunting(h)) return rules;', 'if (h) return rules;'],
+  ['ST-12 a hero with nothing to eat goes unsaid', 'src/shell/party-supply.js', 'if (goesWithout(h, rules)) out.without.push(h);', ''],
   ['ST-10 a closed line comes back', 'src/shell/party-supply.js', '&& !hidden.includes(r.id)', ''],
   ['ST-6 the new Storage is drawn for everyone', 'src/shell/windows/storage.js', "if (uiIron(ctx.doc)) return '<div", "if (true) return '<div"],
 ];
 
 async function main() {
+  const planted = (over) => tickerMutant(over, async (dir) => everyHero(await import(pathToFileURL(dir + '/src/shell/party-supply.js').href)));
   const g = { guard: 'tests/storage-iron.mjs', green: 'each chest shows its own items beside the Inventory at both sizes; one move a press, to the chest named; both upgrades ask first; a name is checked before it is sent; the switch off is the live window',
-    pure: async () => [...pure(), ...await everyHero()], checks, mutants: MUTANTS, companion: {}, judges: { 'ST-11': (over) => tickerMutant(over, async (dir) => everyHero(await import(pathToFileURL(dir + '/src/shell/party-supply.js').href))) } };   // no page presses it for a party: judged on the planted module
+    pure: async () => [...pure(), ...await everyHero()], checks, mutants: MUTANTS, companion: {}, judges: { 'ST-11': planted, 'ST-12': planted } };   // no page presses it for a party: judged on the planted module
   if (process.argv.includes('--mutate')) return mutate(g);
   return plain(g);
 }

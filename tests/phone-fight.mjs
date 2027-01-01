@@ -322,6 +322,11 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
         await page.locator(win + ' .bk-back').tap(); await page.waitForTimeout(300);
         seen.push(await drawn());
         if (seen.join(' ') !== 'true,false false,true true,false' || !page1) fails.push('PF-7 the Book is not a list, then one page from its top, then the list: ' + seen.join(' ') + ' ' + page1);
+        /* on its side the list takes the whole page: it stood on half of it beside nothing (Safari walk, 2027-01-01) */
+        await page.setViewportSize(SIZES.sideways); await page.waitForTimeout(700); await shot(page, 'side-20-wiki');
+        const part = await page.evaluate(() => document.querySelector('.bk-index').getBoundingClientRect().width / document.querySelector('.bk-pages').getBoundingClientRect().width);
+        if (part < .7) fails.push('PF-7 on its side the Book\'s list takes ' + Math.round(part * 100) + '% of the page');
+        await page.setViewportSize(SIZES.upright); await page.waitForTimeout(500);
       }
       await page.locator('.ph-hearth').tap(); await page.waitForTimeout(250);
     }
@@ -800,6 +805,7 @@ const CSS = 'src/styles/phone.css', PAGE = 'src/styles/phone-pages.css', HUD = '
 const MUTANTS = [
   ['PF-1 a phone has to ask for the new screens', 'src/platform/load-shell.js', "(look !== 'old' && ", "(look === 'asked' && "],
   ['PF-14 Sell asks over the find\'s own facts', 'src/styles/phone-pages.css', '.rr-msg:not(:empty) { order: 4; position: sticky; top: auto;', '.rr-msg:not(:empty) { order: 4;'],
+  ['PF-7 on its side the Book\'s list takes half the page', CSS, '#panel-world .is-one .bk-index { bottom: 32px; }', '#panel-world .is-one .bk-index { bottom: 32px; width: 256px; }'],
   ['PF-5 a double tap leaves the hunt', 'src/shell/widgets/phone-strip.js', 'const TWICE_MS = 600;', 'const TWICE_MS = -1;'],
   ['PF-9 Start Hunt is pushed under the heroes', LISTS, '.rdy :is(.rdy-foot, .hw-hd-foot) { display: contents; }', '.rdy :is(.rdy-foot, .hw-hd-foot) { }'],
   ['PF-2 sideways the box lies over half the fight', 'src/styles/phone-side.css', '.ph-strip { left: auto; width: var(--ph-box); padding: 0 6px 6px; }', '.ph-strip { left: auto; width: 420px; padding: 0 6px 6px; }'],

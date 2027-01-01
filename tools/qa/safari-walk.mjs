@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tools/qa/safari-walk.mjs — THE GAME IN SAFARI'S ENGINE, ON AN IPHONE AND TWO IPADS, ONE HELD UPRIGHT (2026-12-24).
+// tools/qa/safari-walk.mjs — THE GAME IN SAFARI'S ENGINE, ON AN IPHONE AND AN IPAD, HELD UPRIGHT AND SIDEWAYS (2026-12-24; the new phone screens 2027-01-01).
 //
 //   node tools/qa/safari-walk.mjs                       WebKit, every device below; exit 0 clean, 1 a fault, 2 harness
 //   node tools/qa/safari-walk.mjs --engines chromium    the same walk where WebKit is not installed (a check of the walk itself)
@@ -15,7 +15,7 @@
 //
 //   SW-1 the page raises no error and asks for no file it lacks
 //   SW-2 the world is drawn: its canvas holds a picture, in town and in a hunt, and the hunt's picture moves
-//   SW-3 each window opens with words in it, lies inside the screen, and closes by a tap on its own close
+//   SW-3 each window opens with words in it, lies inside the screen, and closes by a tap on its own close, or on the Hearth where the phone's screens are drawn
 //   SW-4 the page itself never scrolls sideways
 //   SW-5 the hunt starts by taps, and Leave ends it
 //   SW-6 a reload keeps the player signed in and comes back to the game
@@ -39,12 +39,14 @@ import { SHELL_WINDOWS } from '../../src/data/shell-windows.js';
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(n); return i < 0 ? d : argv[i + 1]; };
 const ENGINES = opt('--engines', 'webkit').split(',');
-const DEVICES = opt('--devices', 'iPhone 15 landscape,iPad Pro 11 landscape,iPad Mini').split(',').map((s) => s.trim());
+const DEVICES = opt('--devices', 'iPhone 15,iPhone 15 landscape,iPhone SE,iPad Pro 11 landscape,iPad Mini').split(',').map((s) => s.trim());
 const OUT = resolve(opt('--out', join(tmpdir(), 'safari-walk')));
 const HUNT = 'millrace_sewer';
 /* no icon and no word of their own here: the return card needs an absence, and Configure action is a page of Hunt Preparation with its own Back.
    The Christmas gift is only for accounts made before 2026-12-27 06:00 UTC (3220-gift-looks-all.sql): for the walk's brand-new one it closes itself */
 const NOT_ALONE = new Set(['away', 'configure-action', 'gift']);
+/* no door leads here on the phone's screens: a computer's wide page, a creature's own window (the Book opens instead), and a report with no hunt behind it */
+const NOT_PHONE = new Set(['all-heroes', 'monster', 'hunt-summary']);
 const SELFTEST = argv.includes('--selftest');
 for (const d of DEVICES) if (!devices[d]) { console.error('safari-walk: Playwright knows no device "' + d + '"'); process.exit(2); }
 
@@ -70,7 +72,7 @@ const readWindow = (page, id) => page.evaluate((id) => {
   const w = document.querySelector('[data-hs-win="' + id + '"]');
   if (!w) return null;
   const r = w.getBoundingClientRect();
-  const close = [...w.querySelectorAll('[data-hs-close]')].find((b) => b.offsetParent);
+  const close = [...w.querySelectorAll('[data-hs-close]'), ...document.querySelectorAll('.ph-hearth')].find((b) => b.offsetParent);
   return { words: (w.innerText || '').split(/\s+/).filter((s) => /\p{L}{2,}/u.test(s)).length,
     left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right), bottom: Math.round(r.bottom),
     screen: [innerWidth, innerHeight], close: !!close };
@@ -81,7 +83,9 @@ const readDrawn = (page, id, webkit) => page.evaluate(([id, webkit]) => {
   if (!w) return { lists: 0, spilled: [], small: [] };
   const lists = webkit ? [...w.querySelectorAll('select')].filter((s) => seen(s) && getComputedStyle(s).appearance !== 'none').length : 0;
   const spilled = [...w.querySelectorAll('button')].filter(seen).map((b) => {
-    const r = b.getBoundingClientRect(), box = b.parentElement.getBoundingClientRect(), scrolls = b.parentElement.scrollWidth > b.parentElement.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(b.parentElement).overflowX);
+    const cs = getComputedStyle(b), bare = cs.backgroundColor === 'rgba(0, 0, 0, 0)' && cs.backgroundImage === 'none' && !parseFloat(cs.borderLeftWidth), pad = (e) => (bare ? parseFloat(e) || 0 : 0), q = b.getBoundingClientRect();
+    const r = { left: q.left + pad(cs.paddingLeft), right: q.right - pad(cs.paddingRight) }, box = b.parentElement.getBoundingClientRect(),   /* a press with no frame is its words: its room for a finger may hang out */
+      scrolls = b.parentElement.scrollWidth > b.parentElement.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(b.parentElement).overflowX);
     return { words: (b.innerText || b.getAttribute('aria-label') || '').trim().slice(0, 40), px: scrolls || !box.width || getComputedStyle(b).position === 'absolute' ? 0 : Math.round(Math.max(box.left - r.left, r.right - box.right)) };
   }).filter((s) => s.px > 4);
   const of = (sel, low) => [...document.querySelectorAll(sel)].filter(seen).map((e) => [sel, Math.round(Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height)), low]);
@@ -184,12 +188,13 @@ async function walk(engine, name) {
   const ready = async () => {
     const play = await page.$('[data-app="play"][data-slot="0"]');
     if (play) await press(page, '[data-app="play"][data-slot="0"]');
-    await page.waitForSelector('.hs-launchers');
+    await page.waitForSelector('.hs-launchers, .ph-base');
     await page.waitForTimeout(2500);
   };
   if (!settled) { await settleHero(p, sql); settled = true; await p.reload(); }
   await p.shot('signed-in');
   await ready();
+  const phone = await page.evaluate(() => document.documentElement.hasAttribute('data-phone'));
   await p.shot('town');
   say('signed in, in town');
   note(worldFaults('town', await readWorld(page)));
@@ -198,12 +203,12 @@ async function walk(engine, name) {
 
   page.on('console', (m) => { if (m.text().startsWith('RO-LOOP')) { say(m.text()); note(['SW-1 a layout loop: ' + m.text().slice(8, 260)]); } });
   let heard = p.errors.length;
-  for (const w of SHELL_WINDOWS.filter((x) => !NOT_ALONE.has(x.id))) {
+  for (const w of SHELL_WINDOWS.filter((x) => !NOT_ALONE.has(x.id) && !(phone && NOT_PHONE.has(x.id)))) {
     const asked = await page.evaluate((id) => {
-      document.querySelectorAll('[data-hs-close]').forEach((b) => { if (b.offsetParent) b.click(); });
+      document.querySelectorAll('[data-hs-close], .ph-hearth').forEach((b) => { if (b.offsetParent) b.click(); });
       const b = document.createElement('button');
       b.setAttribute('data-hs-open', id);
-      document.querySelector('.hs-launchers').appendChild(b);
+      document.querySelector('.ph-menu, .hs-launchers').appendChild(b);
       b.click();
       b.remove();
     }, w.id).then(() => true);
@@ -219,7 +224,8 @@ async function walk(engine, name) {
     heard = p.errors.length;
     await p.shot('window-' + w.id);
     await step('SW-3', w.id + ' closes by a tap', async () => {
-      await press(page, '[data-hs-win="' + w.id + '"] [data-hs-close]');
+      const own = page.locator('[data-hs-win="' + w.id + '"] [data-hs-close]').locator('visible=true');
+      if (await own.count()) await own.first().tap({ timeout: 8000 }); else await press(page, '.ph-hearth');
       await page.waitForSelector('[data-hs-win="' + w.id + '"]', { state: 'detached', timeout: 5000 });
     });
   }
@@ -227,10 +233,13 @@ async function walk(engine, name) {
   if (opened < 30) note([`SW-3 only ${opened} windows opened`]);
 
   await step('SW-5', 'a hunt starts', async () => {
-    await press(page, '[data-hs-open="hunts"]');
+    await press(page, phone ? '.ph-strip [data-win="hunts"]' : '[data-hs-open="hunts"]');
+    await page.waitForSelector('[data-hs-win="hunts"] .is-iron, [data-hs-win="hunts"] .hw-hunt'); await page.waitForTimeout(500);
+    /* a phone opens on a ground's own page: its Back leads to the list */
+    if (phone && !await page.locator('.hw-hunt[data-hunt="' + HUNT + '"]').locator('visible=true').count()) await press(page, '[data-hs-win="hunts"] [data-hs-act="back"], [data-hs-win="hunts"] [data-hs-back]');
     await press(page, '.hw-hunt[data-hunt="' + HUNT + '"]');
-    await press(page, '.hw-hunt-enter');
-    await page.waitForSelector('[data-hs-act="leave"]:not([hidden])');
+    await press(page, '[data-hs-win="hunts"] [data-hs-act="enter"]');
+    await page.waitForSelector(phone ? '.ph-strip[data-doing="hunt"] [data-ph="leave"]' : '[data-hs-act="leave"]:not([hidden])');
     await page.waitForTimeout(4000);
     const a = await readWorld(page);
     note(worldFaults('a hunt', a));
@@ -251,7 +260,8 @@ async function walk(engine, name) {
   });
   await step('SW-5', 'the hunt is left', async () => {
     const leave = '[data-hs-widget="hunt-topbar"] [data-hs-act="leave"]';
-    for (let ask = 0; ask < 2; ask++) await press(page, leave);   // the first press asks, the second leaves
+    if (phone) { await press(page, '.ph-strip [data-ph="leave"]'); await page.waitForTimeout(900); await press(page, '.ph-strip [data-ph="go"]'); }   // a double tap is one answer
+    else for (let ask = 0; ask < 2; ask++) await press(page, leave);   // the first press asks, the second leaves
     for (let i = 0; i < 12 && (await sql('select 1 from public.hunt_sessions where ended_at is null')).length; i++) {
       await page.waitForTimeout(2500);
       await world.tick();

@@ -237,7 +237,6 @@
 :root[data-ph-page]:where(:not([data-ph-page="other"], [data-ph-page="character"], [data-ph-page="inventory"], [data-ph-page="chat"], [data-ph-page="hunts"], [data-ph-page="training"])) #app #panel-world :is(.ti-field, .so-steps) { margin-inline: auto; }
 :root[data-ph-page]:where(:not([data-ph-page="other"], [data-ph-page="character"], [data-ph-page="inventory"], [data-ph-page="chat"], [data-ph-page="hunts"], [data-ph-page="training"])) #app #panel-world .ti-hearth .ti-scene { width: 324px; margin-inline: auto; }
 :root[data-ph-page]:where(:not([data-ph-page="other"], [data-ph-page="character"], [data-ph-page="inventory"], [data-ph-page="chat"], [data-ph-page="hunts"], [data-ph-page="training"])) #app #panel-world .bk-pages { margin-left: 18px; }
-:root[data-ph-page]:where(:not([data-ph-page="other"], [data-ph-page="character"], [data-ph-page="inventory"], [data-ph-page="chat"], [data-ph-page="hunts"], [data-ph-page="training"])) #app #panel-world .bk-index { width: 256px; }
 :root[data-ph-page]:where(:not([data-ph-page="other"], [data-ph-page="character"], [data-ph-page="inventory"], [data-ph-page="chat"], [data-ph-page="hunts"], [data-ph-page="training"])) #app #panel-world .bk-tabs { margin-left: 12px; }
 
 /* ── a lesson needs the tabs' room, or its ability is out of sight; not one about the tabs. Held sideways it needs the slots' too ── */

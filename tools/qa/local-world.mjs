@@ -987,7 +987,7 @@ function scaledBrowserOf(scale, viewport) {
 
 /** The sign-in form, and what the page draws once it is past it (the hero list, hero creation, the game or the closed notice), in either interface. */
 export const SIGN_IN = 'form[data-auth="sign-in"], [data-id-screen="sign-in"] form';
-export const HEROES = '.char-row, .id-heroes, .id-create, .hs-launchers, [data-closed-notice]';
+export const HEROES = '.char-row, .id-heroes, .id-create, .hs-launchers, .ph-base, [data-closed-notice]';   // .ph-base: a phone's or a tablet's bottom (src/shell/widgets/phone-hud.js)
 /** Does this page draw the new interface? */
 export const isIron = (page) => page.evaluate(() => document.documentElement.getAttribute('data-ui') === 'iron');
 

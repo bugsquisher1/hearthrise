@@ -31,7 +31,7 @@ import { anyoneWears, pieceSeats, wearsWeight, wields } from '../piece-suits.js'
 import { pieceLevel, pieceName, pieceTier, titleOf, traitRules } from '../piece-words.js';
 import { upgradePlan } from '../upgrade-plan.js';
 import { itemIconHtml } from '../widgets/bits.js';
-import { wearInput } from '../widgets/upgrade-line.js';
+import { liveTraits, wearInput } from '../widgets/upgrade-line.js';
 import { heroFrames, lookOf } from './boss-room.js';
 import { statName, statText, statsOf, typeWords } from './inventory/item-facts.js';
 import { putOn } from './inventory/piece-acts.js';
@@ -71,9 +71,9 @@ function betterOn(cs, p) {
 
 export function wearersOf(ctx, p) {
   const seats = pieceSeats(p), all = heroesOf(ctx).filter((cs) => !wearBlock(cs, p.base, p.slot, p.id) && betterOn(cs, p)), fit = all.filter((cs) => kindFits(cs, p));
-  const rank = (cs) => { const r = roleIn(cs); return (p.traits.some((x) => traitHelps(x.id, r)) ? 4 : 0) + (seats.includes(r) ? 2 : 0) + (cs.slot === p.foundBy ? 1 : 0); };
+  const own = (cs) => ({ ...p, traits: liveTraits(cs)(p) }), rank = (cs) => { const r = roleIn(cs); return (own(cs).traits.some((x) => traitHelps(x.id, r)) ? 4 : 0) + (seats.includes(r) ? 2 : 0) + (cs.slot === p.foundBy ? 1 : 0); };
   return (fit.length ? fit : all).map((cs) => ({ cs, n: rank(cs) })).sort((a, b) => b.n - a.n || a.cs.slot - b.cs.slot).slice(0, SHOWN)
-    .map(({ cs }) => ({ cs, slot: cs.slot, name: nameOf(cs) || '', gains: gainsOf(cs, p), why: whyOf(roleIn(cs), p) }));
+    .map(({ cs }) => ({ cs, slot: cs.slot, name: nameOf(cs) || '', gains: gainsOf(cs, p), why: whyOf(roleIn(cs), own(cs)) }));
 }
 
 /* an ordinary one of its kind beside it */

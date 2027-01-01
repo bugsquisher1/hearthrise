@@ -15,6 +15,8 @@
 //   GU-ACROSS Equip All in All Heroes also hands over what lies with another hero or in Storage: each copy once, never one that is locked, that a saved
 //             loadout wears or whose holder is hunting (played 2026-12-28 by four: the tank's helm stayed in the healer's bag), and the number it says is what goes on
 //   GU-RARE   the Hunt Report's Equip All puts a waiting Rare on before the plain piece for the same place (played 2026-12-28: a plain hood on, the Rare hood left)
+//   GU-IDLE   a Rare whose Traits nothing this hero or its party does can set off, or that a piece staying on already gives, is no upgrade: no arrow, no face, and
+//             Item Details says Downgrade (a player's report, 2027-01-01: gloves for bleeds and pulls marked for a hammer hero). A party that does set it off keeps it
 //   GU-FRESH  a changed bag is read again on the next paint
 // ci-step: client-guards | Gear groups - each piece is an upgrade, another hero's, a choice or spare, and Sell All sells what it shows
 // ci-run: node tests/gear-use.mjs
@@ -26,7 +28,9 @@ import * as Use from '../src/shell/gear-use.js';
 import { spareSaleOf } from '../src/shell/windows/all-heroes/sell.js';
 import { spareOf } from '../src/shell/loot-for.js';
 import { plusOf } from '../src/shell/iron-stats.js';
-import { bestHero } from '../src/shell/item-verdicts.js';
+import { bestHero, rowsFor } from '../src/shell/item-verdicts.js';
+import { traitPlays } from '../src/shell/trait-plays.js';
+import { pieceById } from '../src/session/piece-sections.js';
 import { equipUpgrades, withBagRoom } from '../src/shell/widgets/upgrade-line.js';
 import { withStored } from '../src/shell/intent-words.js';
 import { stepsOf } from '../src/shell/wear-room.js';
@@ -174,6 +178,29 @@ async function check(o) {
   ok(kept === 'iron_helm' && away === 0, 'GU-ACROSS a saved loadout\'s helm or a hunting hero\'s is on the list: ' + J([kept, away]));
   await tick();
 
+  /* GU-IDLE: the reported party, a hammer, a sword and shield, a wand and a staff, and the two Rares from its Rares tab */
+  const idle = async (weapons) => {
+    const P = (n, base, slot, rarity, il, traits, worn = null) => ({ id: '4b1c0000-0000-4000-8000-0000000001' + n, base, slot, rarity, traits: traits.map(([id, rank]) => ({ id, rank })), signature: null, il, worn: worn === null ? null : { slot: worn, equip_slot: slot }, escrow: null, sell: 100 });
+    const gloves = P('01', 'steel_gauntlets', 'gloves', 'very_rare', 40, [['red_vein', 1], ['haul_in', 1]]), shield = P('02', 'coppercap_shield', 'shield', 'very_rare', 40, [['barred_door', 1], ['walled_in', 1]]);
+    const pieces = [gloves, shield, P('03', 'mithril_gauntlets', 'gloves', 'rare', 60, [['burial_detail', 2]], 0), P('04', 'mithril_gauntlets', 'gloves', 'rare', 60, [['haul_in', 2]], 1),
+      P('05', 'seam_jasper_band', 'ring1', 'rare', 40, [['banded_oath', 2]], 1), P('06', 'seam_jasper_band', 'ring2', 'rare', 40, [['strike_hot', 1]], 1)];
+    const KITS = { hammer: ['melee_dps', { weapon: 'rune_warhammer', gloves: 'mithril_gauntlets' }], shield: ['tank', { weapon: 'rune_sword', shield: 'runebound_shield', gloves: 'mithril_gauntlets', ring1: 'seam_jasper_band', ring2: 'seam_jasper_band' }], wand: ['mage', { weapon: 'yew_wand', shield: 'yew_spellbook', gloves: 'sorcerer_gloves' }], staff: ['healer', { weapon: 'yew_staff', gloves: 'sorcerer_gloves' }], axe: ['melee_dps', { weapon: 'mithril_hatchets', gloves: 'mithril_gauntlets' }] };
+    const l = weapons.map((w, i) => { const h = hero(i, KITS[w][1], {}); Object.assign(h.s, { level: { xp: 1, level: 85, into: 0, need: 100 }, skills: Object.fromEntries(Object.keys(SKILLS).map((k) => [k, { level: 85, xp: 0 }])), role: { id: KITS[w][0] }, pieces: { pieces, sell_left: 20 },
+      party: { id: '4b1c0000-0000-4000-8000-00000000aaaa', self_seat: i, leader_seat: 0, members: weapons.map((x, seat) => ({ seat, name: 'H' + seat, weapon: x })) } }); return h; });
+    await tick();
+    const r = o.read(world(l)), says = (p) => { const u = o.use(r, l[0], { id: p.base, piece: p }); return u.hero ? u.use + u.hero.slot : u.use; }, word = (p, i) => o.rows(pieceById(l[0], p.id), l)[i].verdict;
+    return [says(gloves), word(gloves, 0), says(shield), word(shield, 1)].join();
+  };
+  const nobody = await idle(['hammer', 'shield', 'wand', 'staff']), bleeds = await idle(['hammer', 'shield', 'axe', 'staff']);
+  ok(nobody === 'keep,downgrade,keep,downgrade', 'GU-IDLE nobody bleeds and the hammer pulls nothing: the gloves and the shield read ' + nobody);
+  ok(/^(up0|who\d),tradeoff,/.test(bleeds), 'GU-IDLE with axes in the party the gloves for bleeds read ' + bleeds);
+  /* what each weapon sets off alone: a weapon's new ability belongs in this table */
+  const ONLY = { red_vein: 'axe javelin scythe', snuffed: 'shield bow javelin wand spirit_blades', cracked_ore: 'hammer', spore_dust: 'crossbow staff', hayloft: 'bow', haul_in: 'shield scythe', liquor_soak: 'shield', pike_wall: 'shield crossbow wand staff' };
+  const ARMS = { shield: { weapon: 'rune_sword', shield: 'runebound_shield' }, axe: { weapon: 'mithril_hatchets' }, hammer: { weapon: 'rune_warhammer' }, bow: { weapon: 'longbow' }, crossbow: { weapon: 'maple_crossbow' }, javelin: { weapon: 'mithril_javelin' }, scythe: { weapon: 'mithril_scythe' }, wand: { weapon: 'yew_wand' }, staff: { weapon: 'yew_staff' }, grimoire: { weapon: 'maple_grimoire' }, spirit_blades: { weapon: 'mithril_spirit_blades' } };
+  for (const [id, want] of Object.entries(ONLY)) { const got = Object.keys(ARMS).filter((a) => o.plays(id, ARMS[a], { arms: [] })).join(' '); ok(got === want, 'GU-IDLE ' + id + ' is set off by ' + got + ', want ' + want); }
+  ok(o.plays('red_vein', ARMS.hammer) && o.plays('captains_due', ARMS.hammer, { arms: [] }), 'GU-IDLE a party not said, or a rule no weapon sets off, refuses a Trait');
+  await tick();
+
   /* GU-RARE */
   const G = '4b1c0000-0000-4000-8000-0000000000f2', hood = { ...ring, id: G, base: 'steel_helm', slot: 'helmet', traits: [], il: 40 }, bareOne = hero(0, { ...BARE }, { iron_helm: 1 });
   bareOne.s.role = { id: 'tank', weapon: 'sword' }; bareOne.s.pieces = { pieces: [hood], sell_left: 20 };
@@ -189,7 +216,7 @@ async function check(o) {
 
 /* a file the page brings late, off the disk (late-import.js reads it first) */
 globalThis.fetch = /** @type {any} */ (async (u) => ({ ok: true, status: 200, text: async () => readFileSync(fileURLToPath(String(u).split('?')[0]), 'utf8') }));
-const live = () => ({ company: companyPress, across: equipAcross, list: acrossOf, best: bestHero, all: wearAll, read: Use.gearRead, use: Use.useOfSquare, groups: Use.gearGroups, equip: equipUpgrades, room: withBagRoom });
+const live = () => ({ plays: traitPlays, rows: rowsFor, company: companyPress, across: equipAcross, list: acrossOf, best: bestHero, all: wearAll, read: Use.gearRead, use: Use.useOfSquare, groups: Use.gearGroups, equip: equipUpgrades, room: withBagRoom });
 const MUTANTS = [
   ['GU-SHARE', 'every hero counts the same Rare', (o) => { o.read = (ctx) => { const r = Use.gearRead(ctx); return { ...r, picks: new Map(r.heroes.map((h) => [h, new Set((Use.upgradesFor(h) || { picks: [] }).picks.map((p) => p.piece || p.id))])) }; }; }],
   ['GU-ONE', 'a full bag refuses one piece', (o) => { o.room = (account, cs, send) => send(); }],
@@ -203,6 +230,8 @@ const MUTANTS = [
   ['GU-ACROSS', 'the Hunt Report stops at each own bag', (o) => { o.company = (ctx, cs, sc, paint, s, left) => companyPress({ ...ctx, peers: () => [cs] }, cs, sc, paint, s, left); }],
   ['GU-ACROSS', 'a loadout\'s copy and a hunting bag read', (o) => { o.list = (ctx) => { const l = Use.gearRead(ctx); return [...l.who.keys()].map((item) => ({ item })); }; }],
   ['GU-RARE', 'the plain pieces alone', (o) => { o.all = (ctx, left, given) => wearAll(ctx, left, given); }],
+  ['GU-IDLE', 'every Trait counted', (o) => { o.plays = () => true; }],
+  ['GU-IDLE', 'an idle Rare given its arrow back', (o) => { o.use = (r, cs, x) => (x.piece && x.piece.base === 'steel_gauntlets' ? { use: 'up', hero: cs } : Use.useOfSquare(r, cs, x)); }],
   ['GU-FULL', 'the refusal is the answer', (o) => { o.equip = (cs, sc, paint, plan) => cs.edgeIntent('equip', { equip: plan.ops }); }],
   ['GU-FRESH', 'the first read kept for good', (o) => { const had = new Map(); o.groups = (ctx, cs, list) => { if (!had.has(cs)) had.set(cs, Use.gearGroups(ctx, cs, list)); return had.get(cs); }; }],
 ];

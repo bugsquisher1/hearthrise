@@ -654,7 +654,7 @@ const MUTANTS = [
   ['the Start\'s pass over the other heroes is a press', 'src/core/upgrade-pick.js', '{ start: true, bag: [...pool]', '{ bag: [...pool]'],
   ['a pick only a press makes is not marked', 'src/core/upgrade-pick.js', '...(byHand ? { byHand } : {}),', ''],
   ['the Start reads no pieces', 'supabase/functions/hr-accrue/company-wear.js', 'wearInputOf((k) => h.env[k], h.slot)', 'wearInputOf((k) => h.env[k])'],
-  ['the window reads no pieces', 'src/shell/widgets/upgrade-line.js', 'pieces: wornPiecesOf(cs),', 'pieces: null,'],
+  ['the window reads no pieces', 'src/shell/widgets/upgrade-line.js', 'pieces: over ? wornPiecesOf(cs) : wornAtWork(cs),', 'pieces: null,'],
   ['another hero reads its own old list', 'src/session/piece-sections.js', "accountSection(cs, 'pieces')", "cs.read('pieces')"],
   ['the account copy carries no pieces', 'src/session/item-sections.js', "pieces: isObj(read(cs, 'pieces')) ? read(cs, 'pieces') : null, store:", 'pieces: null, store:'],
   ['a setup never says its piece was sold', 'src/session/item-sections.js', "const gone = Array.isArray(r.gone) ? r.gone.filter((s) => typeof s === 'string' && s in pieces) : [];", 'const gone = [];'],

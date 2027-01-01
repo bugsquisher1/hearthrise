@@ -9,7 +9,7 @@
 //   tradeoff   one gained, one lost, or armor of another role's weight (`offRole`)           downgrade  only lost      same   nothing the role fights with moves
 // A two-handed weapon given up for a one-handed one empties the other hand (`freed`), which is lost too: the slot's share of the hero's Item Level goes.
 // A HERO WHO LOSES A NUMBER OF THE ROLE IS NEVER AN UPGRADE (owner), and a Trait counts only for a hero who can use it: healing for a Healer, spell
-// damage for a Mage, a ranged move for a Ranger, one of a key already worn at that rank for nobody (src/data/traits.js: one key never stacks).
+// damage for a Mage, a ranged move for a Ranger, a Trait on bleeding monsters for a party that bleeds them (trait-plays.js), one of a key already worn at that rank for nobody (src/data/traits.js: one key never stacks).
 //   heroFacts(cs)                     the hero as this file reads one, or null while the server has not said
 //   slotFor(item, hero)               the slot it goes in: an empty one of a pair first, then the one with the lower Item Level
 //   ringsOf(item, hero)               a third ring: [{ slot, worn }], each ring it could replace, the one slotFor picks first; [] with a finger free
@@ -38,6 +38,7 @@ import { bagOf, equipmentOf, skillsOf, roleOf, nameOf } from '../session/item-se
 import { levelOf } from '../session/character-sections.js';
 import { defenseOf, plusOf } from './iron-stats.js';
 import { wornPiecesOf } from '../session/piece-sections.js';
+import { partyArms, traitPlays } from './trait-plays.js';
 import { traitUse, traitSeat, itemTraits, traitSlots, slotTraits } from '../render/source-names.js';
 import { equipOps, roleOfSet } from './bag-model.js';
 import { huntGear, huntBase } from './gear-gate.js';
@@ -78,7 +79,7 @@ export function heroFacts(cs) {
   const eq = cs ? (huntGear(cs) ? huntBase(cs) : equipmentOf(cs)) : null, lv = cs ? levelOf(cs) : null;
   if (!eq || !lv) return null;
   const r = roleOf(cs);
-  return { cs, slot: cs.slot, name: nameOf(cs) || '', level: lv.level, skills: skillsOf(cs), eq, bag: bagOf(cs) || [], pieces: wornPiecesOf(cs), role: roleOfSet(eq) || (r && r.id) || null };
+  return { cs, slot: cs.slot, name: nameOf(cs) || '', level: lv.level, skills: skillsOf(cs), eq, bag: bagOf(cs) || [], pieces: wornPiecesOf(cs), arms: partyArms(cs), role: roleOfSet(eq) || (r && r.id) || null };
 }
 
 const slotsOf = (id) => (ITEMS[id] && ITEMS[id].slot ? expandItemSlot(ITEMS[id].slot) : []);
@@ -133,9 +134,10 @@ export function changesOf(item, hero, slot) {
 }
 
 /* does a Trait do anything for this hero? `others`: the Traits of what stays worn */
-function helps(tr, hero, others) {
+function helps(tr, hero, others, eq) {
   const u = traitUse(tr.id);
-  return !!u && !others.some((o) => (traitUse(o.id) || {}).key === u.key && o.rank >= tr.rank) && traitHelps(tr.id, hero.role);
+  return !!u && !others.some((o) => (traitUse(o.id) || {}).key === u.key && o.rank >= tr.rank) && traitHelps(tr.id, hero.role)
+    && traitPlays(tr.id, eq, { arms: hero.arms, traits: others.map((o) => o.id).filter(Boolean), signatures: others.map((o) => o.signature).filter(Boolean) });
 }
 const seatOf = (tr) => (tr.signature ? ((SIGNATURES[tr.signature] || {}).best || {}).seat || null : traitSeat(tr.id));
 /* CAN THE WORN SET PLAY THIS SIGNATURE (gear check 2026-12-23 G4: by seat alone, Riverstone Earrings helped a Tank with no Water heal and Pikeman's Gauntlets a
@@ -160,7 +162,7 @@ function plays(s, eq) {
 }
 /* a Signature's rule as a Trait row */
 const traitsOf = (it) => (it ? it.traits.map((tr) => ({ id: tr.id, rank: tr.rank })).concat(it.signature ? [{ id: null, rank: 1, signature: it.signature }] : []) : []);
-const used = (tr, hero, others, eq) => (tr.signature ? plays(SIGNATURES[tr.signature], eq) : helps(tr, hero, others));
+const used = (tr, hero, others, eq) => (tr.signature ? plays(SIGNATURES[tr.signature], eq) : helps(tr, hero, others, eq));
 const beats = (tr, list) => !list.some((o) => (tr.signature ? o.signature === tr.signature : o.id === tr.id && o.rank >= tr.rank));
 
 /** The other Traits an open ground gives that never stack with Trait `id` (one key, traits.js), by the server's own rule: only the higher rank counts. */

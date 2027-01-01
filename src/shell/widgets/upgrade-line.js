@@ -17,6 +17,10 @@ import { levelOf } from '../../session/character-sections.js';
 import { settingsOf } from '../../session/hunt-sections.js';
 import { wornPiecesOf, freePiecesOf } from '../../session/piece-sections.js';
 import { wearPiece } from '../../session/piece-intents.js';
+import { expandItemSlot } from '../../data/gathering.js';
+import { ITEMS } from '../../data/items.js';
+import { traitUse } from '../../render/source-names.js';
+import { partyArms, traitPlays } from '../trait-plays.js';
 import { anyoneWears, pieceSeats, wearsWeight, wields } from '../piece-suits.js';
 import { text, cls, prop, attr } from '../../render/paint.js';
 import { runIntent } from '../intent-words.js';
@@ -33,10 +37,25 @@ const ROOM_URL = new URL('../wear-room.js', import.meta.url).href + new URL(impo
 /** THE ACCOUNT'S FREE RARES THIS HERO MAY PUT ON (blind playthrough 2026-12-13, C2-F7: a Rare Oak Staff, the worn staff's numbers and a
     Trait, was never offered): the free pieces whose Traits are sized on this hero's seat (../piece-suits.js pieceSeats, the row's own
     "Suits <name>"), so Equip upgrades never puts a tank's Rare on the archer; and a weapon of the kind it wields, armor of its role's
-    weight, or a jewel or a cape, with another seat's Trait, as its base alone, the Trait no gain. [] before the server has said the seat. */
+    weight, or a jewel or a cape, with another seat's Trait, as its base alone, the Trait no gain. [] before the server has said the seat.
+    A TRAIT THAT CAN DO NOTHING HERE IS NO GAIN EITHER, as Item Details says (a player's report, 2027-01-01: a hammer hero's arrow on gloves for bleeds and
+    pulls, a tank's on a shield whose Trait its ring already gives): one nothing sets off (trait-plays.js), or of a key a piece that stays on wears at its rank. */
 export function freeFor(cs) {
-  const seat = (roleOf(cs) || {}).id;
-  return seat ? freePiecesOf(cs).flatMap((p) => (pieceSeats(p).includes(seat) ? [p] : wields(cs, p.base) || wearsWeight(cs, p.base) || anyoneWears(p.base) ? [{ ...p, traits: [], suits: pieceSeats(p) }] : [])) : [];
+  const seat = (roleOf(cs) || {}).id, live = liveTraits(cs), worn = Object.entries(wornPiecesOf(cs));
+  const held = (p, tr) => { const at = expandItemSlot((ITEMS[p.base] || {}).slot), key = (traitUse(tr.id) || {}).key; return worn.some(([k, w]) => !at.includes(k) && w.traits.some((o) => (traitUse(o.id) || {}).key === key && o.rank >= tr.rank)); };
+  const own = (p) => { const traits = live(p).filter((tr) => !held(p, tr)); return traits.length === p.traits.length ? p : { ...p, traits, ...(traits.length ? {} : { suits: pieceSeats(p) }) }; };
+  return seat ? freePiecesOf(cs).flatMap((p) => (pieceSeats(p).includes(seat) ? [own(p)] : wields(cs, p.base) || wearsWeight(cs, p.base) || anyoneWears(p.base) ? [{ ...p, traits: [], suits: pieceSeats(p) }] : [])) : [];
+}
+
+/** (a piece) => its Traits that something this hero wears, or its party, can set off (../trait-plays.js). */
+export function liveTraits(cs) {
+  const arms = partyArms(cs), eq = equipmentOf(cs) || {}, all = Object.values(wornPiecesOf(cs)), o = { arms, signatures: all.map((p) => p.signature).filter(Boolean), traits: all.flatMap((p) => p.traits.map((x) => x.id)) };
+  return (p) => p.traits.filter((tr) => traitPlays(tr.id, eq, o));
+}
+/** The Rares this hero wears, each with only the Traits that can do something for it: what a press weighs. The Start keeps them all (the server's pick). */
+export function wornAtWork(cs) {
+  const live = liveTraits(cs);
+  return Object.fromEntries(Object.entries(wornPiecesOf(cs)).map(([k, p]) => { const traits = live(p); return [k, traits.length === p.traits.length ? p : { ...p, traits }]; }));
 }
 
 /** The free Rares `cs` may take in a press for the whole party: none a hero before it took (`taken`), and one worn for its base alone waits for the
@@ -50,7 +69,7 @@ export function wearInput(cs, over) {
   const lv = levelOf(cs), s = settingsOf(cs);
   const eq = (over && over.equipment) || equipmentOf(cs) || {}, rules = rulesOf(cs), chosen = dressWeight(eq);
   /* a stack the player locked is never on the pick, as the server's own read leaves it (upgrade-pick.js wearInputOf) */
-  return { bag: ((over && over.bag) || bagOf(cs) || []).filter((r) => !(rules && rules.locked.has(r.id))), equipment: eq, skills: skillsOf(cs), level: lv ? lv.level : null, pieces: wornPiecesOf(cs),
+  return { bag: ((over && over.bag) || bagOf(cs) || []).filter((r) => !(rules && rules.locked.has(r.id))), equipment: eq, skills: skillsOf(cs), level: lv ? lv.level : null, pieces: over ? wornPiecesOf(cs) : wornAtWork(cs),
     free: over ? [] : freeFor(cs), chosen, prefer: preferredWeight(chosen, eq, s ? s.role : null) };
 }
 

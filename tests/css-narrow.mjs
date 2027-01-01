@@ -18,6 +18,8 @@
 //   CN-1 SAME ELEMENTS  both forms pick the same ones, and the original picks some, for all but MAX_UNSEEN (a page where nothing matches proves nothing)
 //   CN-2 SAME WEIGHT    of the two forms at once the later one wins, whichever that is: neither outweighs the other
 //   CN-3 SAME SHEET     every sheet keeps its rules, their order, their conditions and their declarations
+//   CN-5 NOTHING DEAD   no ::before or ::after stands inside an `:is()` or `:where()`: a browser drops that part of the rule without a word (the breathing ring of
+//                       an open Talent never stopped for a player who asked for less motion, found 2027-01-01)
 //   CN-4 FLOOR          at least MIN_CHANGED selectors change, and at most MAX_LEFT rules about an `:is()` stay as written
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, readdirSync } from 'node:fs';
@@ -83,9 +85,14 @@ function play({ pairs, pages, nodes, unseen }) {
   return bad;
 }
 
+/** The selectors of one sheet that hold a pseudo-element inside an :is() or :where(). */
+const deadIn = (text) => text.replace(/\/\*[^]*?\*\//g, '').match(/:(?:is|where)\((?:[^(){}]|\([^(){}]*\))*::(?:before|after|[a-z-]+)[^{}]*(?=\{)/g) || [];
+
 /** @returns {Promise<string[]>} */
 async function problems(page, lib) {
   const out = [], pairs = new Map();
+  if (deadIn('.a :is(.b:not(.c)::after, .d) { }').length !== 1 || deadIn('.a :is(.b, .c)::after { }').length) out.push('CN-5 CONTROL: its reader is not reading');
+  for (const [file, text] of sheets) for (const s of deadIn(text)) out.push('CN-5 ' + file + ' has a part no browser draws: ' + s.trim());
   const left = [], wide = (s) => /(^|[\s>+~]):is\(/.test(s) && /^:is\(/.test(lib.compounds(s).pop().text) && !lib.simples(lib.compounds(s).pop().text).some((x) => /^[.#[a-z]/i.test(x));
   for (const [file, text] of sheets) {
     const was = cssRules(text), now = cssRules(lib.narrowSheet(text, (a, b) => { if (b.length > 1 || b[0] !== a) pairs.set(a, b.join(',')); else if (wide(a)) left.push(a); })), parts = (row) => { const cut = row.lastIndexOf('|'); const at = row.lastIndexOf('|', cut - 1); return [row.slice(0, at < 0 ? 0 : at), row.slice(at + 1, cut), row.slice(cut + 1)]; };

@@ -4,6 +4,7 @@
 // HPS and stamina (open by default in a hunt); Party Settings stands the party's own controls under the cards. party-panel.js still reads the roster and owns every press; this file is
 // only the seat's markup, its face and the press that shows another of the player's own heroes.
 // ════════════════════════════════════════════════════════════════════════
+import { openReady } from '../inside.js';
 import '../../data/text/late/ironhud.js';
 import { SHELL_WINDOWS } from '../../data/shell-windows.js';
 import { attr, cls, text, prop, style } from '../../render/paint.js';
@@ -129,7 +130,7 @@ function toggleSettings(ctx, el, go) {
 /** A press on a card: another of the player's own heroes is shown, an open Inventory going with the player to it. Or Party Settings. True when it was one of them. */
 export function actHero(ctx, action, btn, ev, el) {
   if (action === SETTINGS) { toggleSettings(ctx, el, btn); return true; }
-  if (action === READY) { closeLayer(el, SETTINGS); ctx.wm.open(READY); return true; }
+  if (action === READY) { closeLayer(el, SETTINGS); openReady(ctx); return true; }
   if (action === 'hero-todo') { if (ev.type === 'click') pressTodo(btn); return true; }
   if (action !== 'hero') return false;
   const face = btn.querySelector('.hp-portrait');

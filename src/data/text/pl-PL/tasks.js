@@ -1,6 +1,9 @@
 // src/data/text/pl-PL/tasks.js — src/data/text/tasks.js in Polish, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.pl.json.
 export const TASKS = {
   tasks: 'Zadania',
+  next: 'Następne',
+  rewards: 'Nagrody za zadania',
+  all: 'Pokaż wszystko',
   count_new: 'Zadania (nowe: {count})',
   close: 'Zwiń zadania',
   ready: 'Gotowe',

@@ -58,6 +58,7 @@
 //            screen height (window-fit.js; any other window rises only on a short World, window-manager.js DOCK_ROOM_PX)
 //   ironRise true: the same under the new interface's switch alone (Character: its six tabs keep one height, which a 768 px
 //            screen has only over the bar). An L window rises there without it
+//   inside   id: on a computer its door stands in that window and its line leaves the Places menu (src/shell/inside.js)
 //   pageOf   [ids]: opened by a press inside one of these windows, it opens as a PAGE of it with Back, never a
 //            second window on top (Monster facts in Hunts, Configure action in Hunt prep)
 //

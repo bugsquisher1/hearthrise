@@ -115,3 +115,29 @@
 :root[data-ui="iron"] .rdy-up-gains > i { font-style: normal; }
 :root[data-ui="iron"] .rdy-up-go { margin-top: var(--m-ap); border-top: 1px solid var(--k-rule-dark); font-weight: 700; color: var(--k-head); }
 :root[data-ui="iron"] .rdy-up-start { margin: 0; padding: 0 calc(4 * var(--m-ap)) var(--m-ap); font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-label); }
+
+/* inside Hunts on a computer (src/shell/windows/hunt-start.js): over the ground list and the map, which wait under it */
+:root[data-ui="iron"] .hw-hunts-cols > :is(.hi-grounds, .hi-map, .hw-hunt-detail) { grid-row: 1; }
+:root[data-ui="iron"] .hw-hunts-cols > .hi-grounds { grid-column: 1; }
+:root[data-ui="iron"] .hw-hunts-cols > .hi-map { grid-column: 2; letter-spacing: -.02em; }
+:root[data-ui="iron"] .hw-hunts-cols > .hw-hunt-detail { grid-column: 3; }
+:root[data-ui="iron"] .hi-prep { grid-column: 1 / 3; grid-row: 1; position: relative; z-index: 2; display: flex; min-width: 0; min-height: 0; }
+:root[data-ui="iron"] .rdy-head { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); flex: none; margin: 0 0 calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .rdy-head > .ik-sec { flex: 1; margin: 0; }
+:root[data-ui="iron"] .rdy-head > .rdy-back { flex: none; margin: 0; }
+:root[data-ui="iron"] .rdy.is-in .rdy-four { column-gap: calc(12 * var(--m-ap)); }
+:root[data-ui="iron"] .rdy.is-in:not(.is-more) :is(.rdy-rare, .hw-after-wear, .hw-after-gold) { display: none; }
+:root[data-ui="iron"] .rdy.is-in .rdy-name { flex-wrap: wrap; justify-content: flex-start; }   /* the Level under a name too long for both */
+:root[data-ui="iron"] .rdy.is-in.is-tall .rdy-name { justify-content: center; }
+:root[data-ui="iron"] .rdy-more { margin: calc(2 * var(--m-ap)) 0 0; padding-left: 0; }
+/* ...where a hero's place is narrower than four supplies with their words, they stand two by two, the words beside the picture */
+:root[data-ui="iron"] .rdy.is-in .rdy-sups > .rdy-at { container: sups / inline-size; }
+@container sups (max-width: 239px) {
+  :root[data-ui="iron"]:is(:lang(en), :not(:lang(en))) .rdy.is-in .hp-cells { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(3 * var(--m-ap)) calc(2 * var(--m-ap)); justify-content: stretch; }
+  :root[data-ui="iron"] .is-iron .rdy.is-in .hp-cell { grid-template: repeat(3, auto) / auto minmax(0, 1fr); column-gap: calc(2 * var(--m-ap)); justify-items: start; align-content: start; text-align: left; white-space: nowrap; }
+  :root[data-ui="iron"] .rdy.is-in .hp-cell > .ik-sock { grid-area: 1 / 1 / 4 / 2; }
+  :root[data-ui="iron"] .rdy.is-in .hp-cell > :not(.ik-sock) { grid-column: 2; }
+  :root[data-ui="iron"] .rdy.is-in .hp-cell[data-k="shot"] { order: 1; }
+  :root[data-ui="iron"]:not(:lang(en)) .rdy.is-in .hp-cell[data-k="bless"] { grid-column: 1 / -1; }   /* Błogosławieństwo takes a line */
+  :root[data-ui="iron"] .rdy.is-in .hp-cell.is-none { display: none; }
+}

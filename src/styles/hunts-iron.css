@@ -276,7 +276,10 @@
 :root[data-ui="iron"] .is-iron :is(.hd-head > .hd-guide, .hf-risk-go)[aria-pressed="true"] { border-image-source: url('../../assets/ui/iron/kit/panel-sel.png'); }
 :root[data-ui="iron"] .is-iron :is(.hd-head > .hd-guide, .hf-risk-go):not(:disabled):hover { filter: brightness(1.18); }
 /* the guide lies over the list and the map (depth-guide.css), and they wait under it */
-:root[data-ui="iron"] .is-iron.is-guide :is(.hi-grounds, .hi-map) { visibility: hidden; }
+:root[data-ui="iron"] .is-iron:is(.is-guide, .is-prep) :is(.hi-grounds, .hi-map) { visibility: hidden; }
+/* what a Depth pays and where the hunt starts stand behind Details, and with them every limit but the three plates (./hunt-start.js) */
+:root[data-ui="iron"] .is-iron .hd-head > .hd-more { flex: none; margin: 0; min-height: 0; padding: 0; }
+:root[data-ui="iron"] .hw-hunt-detail:not(.is-deep) .hd-depth > :is(.hd-scene, .hd-trip, .dp-bar, .dp-ends, .hd-note, .hd-read), :root[data-ui="iron"] .hw-hunt-detail:not(.is-deep) .hd-head > .hd-guide, :root[data-ui="iron"] .is-iron .hw-hunt-detail:not(.is-deep, .is-odd) .hw-limit > .hw-limit-set { display: none; }
 
 /* the Hunting Risk, in the fixed foot on every tab: three plates, the picked one's in light over an ember */
 :root[data-ui="iron"] .is-iron .hw-hd-foot > .hf-risk:not([hidden]) { display: block; order: 0; flex: 1 0 100%; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
@@ -623,35 +626,35 @@
 /* IN A HUNT ON THE SMALLEST LAPTOP SCREEN (1366x641; window-fit.js is-squat): the Depth bar and Hunting Risk filled the page, and Multipliers and Hunting
    Performance lay under its scroll. The map steps out and the page takes its width: the regions and the party stand over it on one line, the Depth beside the
    ground's own facts, and the Risk beside its presses. Two hunts compared and the Depth Guide take the map's place, so they keep the page as it was */
-:root[data-ui="iron"]:is(:lang(en), :not(:lang(en))) .is-squat .is-iron.is-low:not(.is-versus, .is-guide) > .hw-hunts-cols { grid-template: auto minmax(0, 1fr) / 260px auto minmax(0, 1fr); }
-:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) :is(.hi-map, .hmap) { display: contents; }
-:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) :is(.hmap-frame, .hmap-legend) { display: none; }
-:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hmap-tabs { grid-area: 1 / 1 / 2 / 3; margin: 0 0 calc(3 * var(--m-ap)); padding-left: 0; }
-:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hi-party { grid-area: 1 / 3; align-self: start; margin: 0; }
-:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hi-grounds { grid-area: 2 / 1; }
-:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hw-hunt-detail { grid-area: 2 / 2 / 3 / 4; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto; }
-:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hw-hunt-detail > :not(.hi-head, .hw-hd-tabs) { grid-column: 1 / -1; }
-:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hi-head { justify-content: flex-start; column-gap: calc(8 * var(--m-ap)); }
-:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hw-hd-page[data-tab="overview"] > [data-pane="overview"] { display: grid; grid-template: auto repeat(10, auto) 1fr / repeat(2, minmax(0, 1fr)); column-gap: calc(12 * var(--m-ap)); }
-:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) [data-pane="overview"] > * { grid-column: 2; }
-:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) [data-pane="overview"] > .hf-threat { grid-area: 1 / 1 / 2 / 3; }
-:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) [data-pane="overview"] > .hd-depth { grid-area: 1 / 1 / 13 / 2; }
-:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) [data-pane="overview"]:has(> .hf-threat:not([hidden])) > .hd-depth { grid-row-start: 2; }
-:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hw-hd-foot { align-items: flex-end; }
-:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hw-hd-foot > .hf-risk:not([hidden]) { flex: 0 0 auto; }
+:root[data-ui="iron"]:is(:lang(en), :not(:lang(en))) .is-squat .is-iron.is-low:not(.is-versus, .is-guide, .is-prep) > .hw-hunts-cols { grid-template: auto minmax(0, 1fr) / 260px auto minmax(0, 1fr); }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide, .is-prep) :is(.hi-map, .hmap) { display: contents; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide, .is-prep) :is(.hmap-frame, .hmap-legend) { display: none; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide, .is-prep) .hmap-tabs { grid-area: 1 / 1 / 2 / 3; margin: 0 0 calc(3 * var(--m-ap)); padding-left: 0; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide, .is-prep) .hi-party { grid-area: 1 / 3; align-self: start; margin: 0; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide, .is-prep) .hi-grounds { grid-area: 2 / 1; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide, .is-prep) .hw-hunt-detail { grid-area: 2 / 2 / 3 / 4; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide, .is-prep) .hw-hunt-detail > :not(.hi-head, .hw-hd-tabs) { grid-column: 1 / -1; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide, .is-prep) .hi-head { justify-content: flex-start; column-gap: calc(8 * var(--m-ap)); }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide, .is-prep) .hw-hd-page[data-tab="overview"] > [data-pane="overview"] { display: grid; grid-template: auto repeat(10, auto) 1fr / repeat(2, minmax(0, 1fr)); column-gap: calc(12 * var(--m-ap)); }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide, .is-prep) [data-pane="overview"] > * { grid-column: 2; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide, .is-prep) [data-pane="overview"] > .hf-threat { grid-area: 1 / 1 / 2 / 3; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide, .is-prep) [data-pane="overview"] > .hd-depth { grid-area: 1 / 1 / 13 / 2; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide, .is-prep) [data-pane="overview"]:has(> .hf-threat:not([hidden])) > .hd-depth { grid-row-start: 2; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide, .is-prep) .hw-hd-foot { align-items: flex-end; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide, .is-prep) .hw-hd-foot > .hf-risk:not([hidden]) { flex: 0 0 auto; }
 /* ...and what a death on Bold takes stands in the empty room over the presses: over the plates it pushed the Multipliers under the scroll (the 50-party audit, 2026-12-26) */
-:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hf-pen:not([hidden]) { position: absolute; left: calc(100% + 4 * var(--m-ap)); bottom: calc(18.5 * var(--m-ap)); box-sizing: border-box; width: max-content; margin: 0; column-gap: calc(5 * var(--m-ap)); padding-inline: calc(6 * var(--m-ap)) calc(4 * var(--m-ap)); grid-template-columns: repeat(4, auto); white-space: nowrap; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide, .is-prep) .hf-pen:not([hidden]) { position: absolute; left: calc(100% + 4 * var(--m-ap)); bottom: calc(18.5 * var(--m-ap)); box-sizing: border-box; width: max-content; margin: 0; column-gap: calc(5 * var(--m-ap)); padding-inline: calc(6 * var(--m-ap)) calc(4 * var(--m-ap)); grid-template-columns: repeat(4, auto); white-space: nowrap; }
 /* ...measured up from the presses' own foot, two lines of small type: from the top it lay on Return to Town where a danger line takes the plates' second line (UI audit, week audit 116) */
-:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hf-pen:not([hidden]) { padding-block: 1px; }
-:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hf-pen :is(b, span) { font-size: var(--t-micro); line-height: 13px; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide, .is-prep) .hf-pen:not([hidden]) { padding-block: 1px; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide, .is-prep) .hf-pen :is(b, span) { font-size: var(--t-micro); line-height: 13px; }
 /* the lowest screen (1280x593): Starting Depth says where the next hunt begins, so the line that says it again gives the Multipliers its room */
 @media (max-height: 620px) {
-  :root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hd-note { display: none; }
+  :root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide, .is-prep) .hd-note { display: none; }
   :root[data-ui="iron"] .is-iron .hd-read b { line-height: 1.1; }
   :root[data-ui="iron"] .is-iron .dp-ends { height: 13px; }
-  :root[data-ui="iron"]:not(:lang(en)) .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hw-hd-page[data-tab="overview"] > [data-pane="overview"] { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: calc(6 * var(--m-ap)); }
-  :root[data-ui="iron"]:not(:lang(en)) .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hf-risks { gap: calc(2 * var(--m-ap)); }
-  :root[data-ui="iron"]:not(:lang(en)) .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hf-pen:not([hidden]) { left: calc(100% + 2 * var(--m-ap)); column-gap: calc(2 * var(--m-ap)); padding-inline: calc(2 * var(--m-ap)) 0; letter-spacing: -.015em; }
+  :root[data-ui="iron"]:not(:lang(en)) .is-squat .is-iron.is-low:not(.is-versus, .is-guide, .is-prep) .hw-hd-page[data-tab="overview"] > [data-pane="overview"] { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: calc(6 * var(--m-ap)); }
+  :root[data-ui="iron"]:not(:lang(en)) .is-squat .is-iron.is-low:not(.is-versus, .is-guide, .is-prep) .hf-risks { gap: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"]:not(:lang(en)) .is-squat .is-iron.is-low:not(.is-versus, .is-guide, .is-prep) .hf-pen:not([hidden]) { left: calc(100% + 2 * var(--m-ap)); column-gap: calc(2 * var(--m-ap)); padding-inline: calc(2 * var(--m-ap)) 0; letter-spacing: -.015em; }
 }
 
 /* ON A WIDE SCREEN (Tyler 2026-12-26: "take up more room so you don't have to scroll as much") the grounds stand two to a line, the map and the page as wide as

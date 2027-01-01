@@ -19,6 +19,7 @@ import { OPEN_GROUNDS } from '../../data/hunt-grounds.js';
 import { SLAYER_TITLES, slayerTitleId, titleName } from '../../data/slayer-titles.js';
 import { alertsResidueOf } from '../alert-prefs.js';
 import { titleLine } from '../town-news.js';
+import { quietTitle } from '../next-up.js';
 import { readyTitles } from '../slayer-ready.js';
 import { logHeld, renewLog } from '../windows/hunt-log.js';
 
@@ -59,8 +60,8 @@ function tell(st, alerts, cs, ready) {
   const fresh = ready.filter((c) => !told(c));
   if (!fresh.length) return;
   for (const c of fresh) st.told.add(cs.slot + idOf(c));
-  alerts.say(cs, Object.assign(titleLine(cs, fresh.map((c) => ({ id: slayerTitleId(c), name: titleName(SLAYER_TITLES[slayerTitleId(c)].words), price: 0 }))),
-    { action: 'book', button: t('ironhud.open_bestiary'), glyph: 'uiBook', page: fresh[0], stays: true }));
+  alerts.say(cs, quietTitle(Object.assign(titleLine(cs, fresh.map((c) => ({ id: slayerTitleId(c), name: titleName(SLAYER_TITLES[slayerTitleId(c)].words), price: 0 }))),
+    { action: 'book', button: t('ironhud.open_bestiary'), glyph: 'uiBook', page: fresh[0], stays: true })));
 }
 /* the line stands behind an open Hunt Report as long as that is read, so it never fades; it goes once its title is claimed, wherever that was pressed */
 function hush(alerts, cs, ready) {

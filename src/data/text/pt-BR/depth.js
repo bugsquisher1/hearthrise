@@ -211,6 +211,7 @@ export const DEPTH = Object.freeze({
   danger_spared: 'Dano Sofrido pelos Outros Monstros',
   danger_joins: 'Monstros que Entram',
   back: 'Voltar ao Mapa',
+  details: 'Detalhes',
   tab_rewards: 'Profundidade e Recompensas',
   tab_moves: 'Progresso e Morte',
   tab_records: 'Estratégia e Recordes',

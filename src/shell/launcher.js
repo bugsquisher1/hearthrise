@@ -15,7 +15,8 @@ import { stepShuts } from '../session/quest-sections.js';
 import { leftOf, talentsOf } from '../session/talent-sections.js';
 import { glyphSvg } from './widgets/bits.js';
 import { barPlan, menuOpenOf, actMenu } from './launcher-menu.js';
-import { withoutInside, hostIn } from './inside.js';
+import { withoutInside, hostIn, deskIron } from './inside.js';
+import { dockMarks } from './next-up.js';
 import { pointerFor, actCoach, rowRing, coachFactsOf, heldCard } from './launcher-coach.js';
 import { idleLit } from './idle-ring.js';
 import { t } from '../render/player-text.js';
@@ -74,10 +75,11 @@ const onLine = (ctx, r, m) => (m.win === r.id || onHost(ctx, m) === r.id) && !(r
 const onHost = (ctx, m) => (m.id === 'keys' && hostIn(ctx.doc, 'havora') ? 'hearth' : hostIn(ctx.doc, m.win));
 
 /** What waits behind a row's icon: { n, words }, n 0 for nothing. */
-function waitingOf(ctx, r, marks) {
-  const hud = r.id === 'wiki' ? ironHud(ctx.doc) : null, titles = hud ? hud.titlesWaiting(ctx) : null;   // ?ui=iron: a Slayer title to claim, on the Book's (widgets/iron-slayer.js)
+function waitingOf(ctx, r, all) {
+  const desk = deskIron(ctx.doc), marks = dockMarks(ctx.doc, all);   // a computer says them on one card (next-up.js)
+  const hud = r.id === 'wiki' && !desk ? ironHud(ctx.doc) : null, titles = hud ? hud.titlesWaiting(ctx) : null;   // ?ui=iron: a Slayer title to claim, on the Book's (widgets/iron-slayer.js)
   if (titles) return titles;
-  const p = pointsFor(ctx, r), n = p || betterFor(ctx, r);
+  const p = desk ? 0 : pointsFor(ctx, r), n = p || (desk ? 0 : betterFor(ctx, r));
   const ready = n ? [] : marks.filter((m) => m.win === r.id || onHost(ctx, m) === r.id);
   if (ready.length) return { n: '!', words: markWords(ready) };
   return { n, words: !n ? '' : p ? t('away.card_talent_left', { count: n, n: String(n) }) : t('summary.equip_n', { count: n }) };
@@ -113,7 +115,7 @@ const appItemHtml = (ctx, p) => '<button type="button" role="menuitem" class="hs
 function groupHtml(ctx, e, open, ring, menu, too, marks) {
   const g = e.group, shown = menu === g.id;
   const on = e.rows.some((r) => open.has(r.id));
-  const inside = e.rows.some((r) => r.id === ring), ready = marks.filter((m) => e.rows.some((r) => r.id === m.win || r.id === onHost(ctx, m))), says = ready.length ? markWords(ready) : '';
+  const inside = e.rows.some((r) => r.id === ring), ready = dockMarks(ctx.doc, marks).filter((m) => e.rows.some((r) => r.id === m.win || r.id === onHost(ctx, m))), says = ready.length ? markWords(ready) : '';
   return '<span class="hs-launch-group' + (shown ? ' is-menu' : '') + '" data-hs-group-box="' + esc(g.id) + '">'
     + '<button type="button" class="hs-launch is-group' + (on ? ' is-open' : '') + '" data-hs-group="' + esc(g.id) + '" data-hs-act="launch-group"'
     + ' aria-haspopup="menu" aria-expanded="' + shown + '" aria-label="' + esc(says ? g.label + ', ' + says : g.label) + '" data-tip="' + esc(says ? g.label + ' · ' + says : g.label) + '" data-key=""'

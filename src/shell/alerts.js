@@ -88,6 +88,7 @@ import { cropWatch } from './farm-news.js';
 import { runRulesOf } from '../data/tower.js';
 import { deathLine, wayBackOf, seatKiller } from './fallen.js';
 import { who, rareOf, runOutOf } from './hunt-event-alerts.js';
+import { quietTitle } from './next-up.js';
 export { runOutOf };
 
 /* The lines a new hunt retires once its session is open (the last hunt's end, death and low supply). */
@@ -443,7 +444,7 @@ export function createAlertCenter(account, opts) {
     /* a friend leads this hunt on Bold: the members are told on their own screen (party-end-lines.js boldPickLine) */
     const bold = boldPickLine(account, cs, who);
     if (bold) now.push(bold);
-    for (const c of [titleNewsOf(cs, (id) => wasSeen(cs, id)), renameNewsOf(cs, (id) => wasSeen(cs, id))]) if (c) now.push(c);
+    for (const c of [quietTitle(titleNewsOf(cs, (id) => wasSeen(cs, id))), renameNewsOf(cs, (id) => wasSeen(cs, id))]) if (c) now.push(c);
     const lost = notWorn(cs);
     if (lost && !putOnAtHome(account, cs, lost.left, () => { if (watching.has(cs.slot) && fire(cs, lost)) changed(); })) now.push(lost);
     /* A Trait piece this hero just found (piece-words.js: the answer's hunt_settle.found, or a frame's fresh find), once a piece. */

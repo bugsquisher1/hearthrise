@@ -117,9 +117,11 @@ const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const W = '[data-hs-win="hunts"] ', TABS = ['overview', 'creatures', 'loot'];
 /* Hunt Preparation, a page of this window (tests/hunt-ready.mjs plays it): from the press beside the tabs, drawn once its columns are */
 const R = W + '.rdy ';
-const ready = async (page) => { if (!(await page.$(R + '.hp-cell'))) await page.click(W + '[data-hs-act="to-ready"]'); return wait(page, (r) => { const e = document.querySelector(r + '.hp-cell'); return !!e && e.getClientRects().length > 0; }, R, 8000); };
+const ready = async (page) => { if (!(await page.$(R + '.hp-cell'))) await page.click(W + '[data-hs-act="to-ready"]'); const up = await wait(page, (r) => { const e = document.querySelector(r + '.hp-cell'); return !!e && e.getClientRects().length > 0; }, R, 8000); if (up && await page.$(R + '[data-hs-act="prep-more"][aria-expanded="false"]')) await page.click(R + '[data-hs-act="prep-more"]'); return up; };
+/* the Hunting Depth section's Details, open: every rule of the scale reads it there (HR-13 of tests/hunt-ready.mjs holds the closed look) */
+const deep = async (page) => { await page.evaluate((w) => { const b = document.querySelector(w + '[data-hs-act="depth-open"][aria-expanded="false"]'); if (b && !b.hidden) b.click(); }, W).catch(() => {}); return true; };
 const SIZES = [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }, { width: 2560, height: 1440 }];
-const back = async (page) => { if (await page.$(R + '.hp-cell')) await page.click(R + '[data-hs-act="ready-hunts"]'); return wait(page, (w) => { const e = document.querySelector(w + '.hw-hunts'); return !!e && e.getClientRects().length > 0; }, W, 8000); };
+const back = async (page) => { if (await page.$(R + '.hp-cell')) await page.click(R + '[data-hs-act="prep-shut"]'); return wait(page, (w) => { const e = document.querySelector(w + '.hi-map'); return !!e && getComputedStyle(e).visibility === 'visible'; }, W, 8000); };
 const stepOf = (hunt, depth) => Array.from({ length: DANGER_GROUNDS[hunt].topStep + 1 }, (_, s) => s).find((s) => depthAt(hunt, s) === depth);
 
 /* a party of Level 28s with one ground hunted; `now`: the hunt the hero is on by itself, `risk` 'bold' a Depth Limit of 35, where heroes die,
@@ -185,7 +187,7 @@ const pick = async (page, hunt) => {
   await page.evaluate(([w, h]) => document.querySelector(w + '.hw-hunt[data-hunt="' + h + '"]').click(), [W, hunt]);
   return wait(page, ([w, h]) => { const li = document.querySelector(w + '.hw-hunt[data-hunt="' + h + '"]'); return !!li && li.getAttribute('aria-selected') === 'true'; }, [W, hunt], 4000);
 };
-const drawn = (page) => wait(page, (w) => document.querySelectorAll(w + '.hmap-pin').length > 2 && !!document.querySelector('link[href*="hunts-iron.css"]'), W, 40000);
+const drawn = (page) => wait(page, (w) => document.querySelectorAll(w + '.hmap-pin').length > 2 && !!document.querySelector('link[href*="hunts-iron.css"]'), W, 40000).then(async (ok) => ok && await deep(page));
 const seen = (page, sel) => page.evaluate((s) => [...document.querySelectorAll(s)].some((e) => e.getClientRects().length > 0), W + sel);
 /* what the page asked the server to do, the reads left out */
 const acts = (s, from) => s.calls.slice(from).filter((c) => !/^hr_(load|boot|account|put_client|town_here|ground_presence|chat_recent)|_(poll|view|quotes?|records?)$|^hr-accrue$/.test(c.name) || (c.body && /start|stop|leave|enter/.test(c.body.verb || ''))).map((c) => c.name + ' ' + ((c.body && c.body.verb) || ''));

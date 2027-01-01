@@ -2,6 +2,9 @@
 // src/shell/windows/hunt-ready.js — HUNT PREPARATION (?ui=iron; owner 2026-12-24, "i like layout 1"): every hero of the party side by side, what the
 // party does together, and the hunt's own Depth Limit and Start.
 //
+// On a computer the same columns stand inside Hunts, over the map, beside its one Depth Limit and Start Hunt (./hunt-start.js; insideHtml, patchInside). The
+// window of its own is a phone's.
+//
 // It replaced the Hunts window's Preparation tab, which drew one hero's settings under a list of them all: "it's not clear who i'm viewing", "that's
 // messy". It opens as a page of Hunts from its Preparation press and from Party Settings, before a hunt and during one. The columns are
 // ./hunt-ready-hero.js, the menus over them ./hunt-ready-pick.js.
@@ -32,7 +35,7 @@ import { splitHere } from '../own-party.js';
 import { loadoutName } from '../widgets/iron-slots.js';
 import { useSetup } from './hunt-prep/setups.js';
 import { sayFoot } from './company-pane.js';
-import { afterHtml } from './hunt-after-pane.js';
+import { afterHtml, patchAfter } from './hunt-after-pane.js';
 import { footHtml, heroOf } from './hunt-detail.js';
 import { limitFootHtml } from './hunt-facts.js';
 import { stripSeats } from './hunt-strip.js';
@@ -43,16 +46,21 @@ import { openSupply, openUpgrades, upgradesFor } from './hunt-ready-pick.js';
 
 const ID = 'hunt-ready';
 
+const partyHtml = () => { const words = t('hud.ir_party_settings'); return '<section class="rdy-party">' + IK.sec(words, { attrs: { role: 'heading', 'aria-level': 4 } }) + afterHtml(words) + '</section>'; };
+
+/** The skeleton inside Hunts (./hunt-start.js): no ground, Depth Limit or Start of its own. `back`: the press that puts it away. */
+export const insideHtml = (back) => '<div class="rdy is-iron is-in"><div class="rdy-head">' + IK.sec(t('hunts.tab_prepare'), { attrs: { role: 'heading', 'aria-level': 3 } }) + back + '</div><div class="rdy-page">'
+  + columnsHtml(partyHtml(), IK.btn(t('ready.more'), { act: 'prep-more', link: true, cls: 'rdy-more', attrs: { 'aria-expanded': 'false' } })) + '</div></div>';
+
 /** The skeleton, built once per opening. The window is the new interface's; under today's look Hunts keeps its own page. */
 export function renderHuntReady(shown) {
   const ctx = leadCtx(shown);
   if (!ctx || !ctx.character || !uiIron(ctx.doc)) return '<p class="hh-empty is-on">' + esc(t('controls.loading')) + '</p>';
-  const sc = scratchOf(ctx.character), words = t('hud.ir_party_settings');
+  const sc = scratchOf(ctx.character);
   holdAsks(ID, sc);   // a question asked here ends with this window, as one asked in Hunts does with that
   sc.closeOnHunt = false;
   dropAsk(sc);
-  return '<div class="rdy is-iron"><div class="rdy-page">' + columnsHtml()
-    + '<section class="rdy-party">' + IK.sec(words, { attrs: { role: 'heading', 'aria-level': 4 } }) + afterHtml(words) + '</section></div>'
+  return '<div class="rdy is-iron"><div class="rdy-page">' + columnsHtml(partyHtml()) + '</div>'
     + '<p class="hw-hunt-warn"></p><div class="rdy-foot"><div class="rdy-ground"><h3></h3><p></p>' + IK.btn(t('ready.change_ground'), { act: 'ready-hunts', link: true }) + '</div>' + footHtml(limitFootHtml()) + '</div></div>';
 }
 
@@ -92,6 +100,31 @@ function stand(root) {
   attr(root, 'data-low', size);
 }
 
+/* the heroes' columns, for whom `v` says */
+function fill(root, ctx, v) {
+  patchColumns(root, ctx, { seats: v.seats, own: v.own, hunt: v.hunt, now: v.out, off: v.off, ups: v.out ? new Map() : upgradesFor(v.own),
+    bring: freeHeroes(v.cs, v.peers), split: splitHere(ctx.account, v.cs, v.hunt), may: !v.out && (!v.party || (v.party.isLeader && !v.party.full)) });
+}
+
+/* the heroes stand where the page has the room; its letters and the frame's room may come after the first paint */
+function settle(root) {
+  stand(root);
+  if (attr(root, 'data-set', '1')) new ResizeObserver(() => { if (root.isConnected) stand(root); }).observe(root.querySelector('.rdy-page'));
+}
+
+/** Inside Hunts, on its picked ground `hunt`: the columns and the party's lines. The page beside it draws the Depth Limit, the warning and the Start. */
+export function patchInside(root, ctx, sc, shown, hunt) {
+  const cs = ctx.character, h = huntOf(cs), now = h && !h.ended ? h : null, party = partyMembershipOf(cs), peers = ctx.peers(), seats = stripSeats(cs, peers), out = !!now || !!rejoinOf(party, now);
+  cls(root, 'is-out', out);
+  cls(root, 'is-more', !!sc.more);
+  attr(root.querySelector('.rdy-more'), 'aria-expanded', String(!!sc.more));
+  fill(root, ctx, { cs, hunt, party, peers, seats, own: seats.filter((s) => s.cs).map((s) => s.cs), out, off: sc.pending });
+  patchAfter(root, shown, { off: sc.pending, now: !!now, road: true });
+  prop(root.querySelector('.rdy-party'), 'hidden', root.querySelector('.hw-after').hidden);
+  cls(root, 'is-pending', sc.pending);
+  settle(root);
+}
+
 renderHuntReady.patch = function patchHuntReady(body, shown) {
   const ctx = leadCtx(shown), cs = ctx.character, root = body.querySelector('.rdy');
   if (!root) return;
@@ -103,8 +136,7 @@ renderHuntReady.patch = function patchHuntReady(body, shown) {
   const rejoin = rejoinOf(party, now), r = groundOf(cs, sc, now, rejoin), seats = stripSeats(cs, peers), own = seats.filter((s) => s.cs).map((s) => s.cs), lv = levelOf(cs), out = !!now || !!rejoin;
   cls(root, 'is-out', out);
   attr(root.querySelector('.rdy-page'), 'data-hs-ends', root.ownerDocument.documentElement.hasAttribute('data-phone') ? '' : null);   // the phone look's page scrolls to the sheet's foot (window-fit.js)
-  patchColumns(root, ctx, { seats, own, hunt: r.hunt, now: out, off: sc.pending, ups: out ? new Map() : upgradesFor(own),
-    bring: freeHeroes(cs, peers), split: splitHere(ctx.account, cs, r.hunt), may: !out && (!party || (party.isLeader && !party.full)) });
+  fill(root, ctx, { cs, hunt: r.hunt, party, peers, seats, own, out, off: sc.pending });
   text(root.querySelector('.rdy-ground > h3'), r.name);
   text(root.querySelector('.rdy-ground > p'), t('hunts.band_short', { lo: r.band[0], hi: r.band[1] }));
   text(root.querySelector('.rdy-ground > button'), t(out ? 'ready.open_hunts' : 'ready.change_ground'));
@@ -112,8 +144,7 @@ renderHuntReady.patch = function patchHuntReady(body, shown) {
   prop(root.querySelector('.rdy-party'), 'hidden', root.querySelector('.hw-after').hidden);
   cls(root, 'is-pending', sc.pending);
   sayFoot(root.querySelector('.hw-hd-foot > .hh-intent-msg'), sc, ctx);
-  stand(root);
-  if (attr(root, 'data-set', '1')) new ResizeObserver(() => { if (root.isConnected) stand(root); }).observe(root.querySelector('.rdy-page'));   // its letters and the frame's room may come after the first paint
+  settle(root);
 };
 
 const as = (ctx, h) => (h === ctx.character ? ctx : Object.create(ctx, { character: { value: h } }));
@@ -157,11 +188,16 @@ const MINE = Object.freeze({
   'ready-hunts': (ctx) => { ctx.wm.close(ID); ctx.wm.open('hunts'); },
 });
 
-renderHuntReady.act = function actHuntReady(shown, body, action, ev, el) {
-  const ctx = leadCtx(shown), repaint = () => renderHuntReady.patch(body, shown);
-  if (!Object.hasOwn(MINE, action)) return renderHunts.act(shown, body, action, ev, el, repaint);
-  const at = el.closest('.rdy-at[data-slot]'), h = (at && ctx.peers().find((o) => String(o.slot) === at.getAttribute('data-slot'))) || ctx.character, sc = scratchOf(ctx.character);
+/** One of these columns' own presses, in either window. True when it was one. */
+export function actReady(shown, body, action, ev, el, repaint) {
+  if (!Object.hasOwn(MINE, action)) return false;
+  const ctx = leadCtx(shown), at = el.closest('.rdy-at[data-slot]'), h = (at && ctx.peers().find((o) => String(o.slot) === at.getAttribute('data-slot'))) || ctx.character, sc = scratchOf(ctx.character);
   MINE[action](ctx, { sc, repaint, body, ev, el, h, hunt: body.querySelector('.hw-hunt-enter').getAttribute('data-hunt'), shown: shown.character });
   return true;
+}
+
+renderHuntReady.act = function actHuntReady(shown, body, action, ev, el) {
+  const repaint = () => renderHuntReady.patch(body, shown);
+  return actReady(shown, body, action, ev, el, repaint) || renderHunts.act(shown, body, action, ev, el, repaint);
 };
 renderHuntReady.events = Object.freeze(['keydown']);   // Escape in the Gold Reserve box (hunt-after-pane.js keyAfter)

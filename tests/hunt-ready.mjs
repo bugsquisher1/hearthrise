@@ -8,7 +8,7 @@
 //   ... --shots DIR                           the window in town, in a hunt and at each size
 //
 //   HR-1  the four heroes side by side, each fact under its own hero: name, Level, Stamina, bag space; whole in the window with nothing to scroll at
-//         1440x900 and 1366x768, the standing heroes where they fit; no word cut in three languages; Start Hunt always in view
+//         1440x900 and 1366x768 but the rarer settings, the heroes standing; no word cut in three languages; Start Hunt always in view
 //   HR-2  a press answers for the hero whose column it stands in: the loadout, the after-hunt choice and the food each send one intent
 //         with that hero's seat, and nothing for another
 //   HR-3  Food pressed lists the hero's other food: the pick takes the slot's place on the Action Bar and keeps its rule
@@ -16,16 +16,18 @@
 //   HR-5  Set for All sends the choice for every own hero that has another one
 //   HR-6  a hero at a job says the job and the time left under its name, and Start Without 1 Hero stands beside Start Hunt
 //   HR-7  during a hunt: no Start and no Risk, the after-hunt plan is read-only, the party's lines still answer, a loadout of another weapon type is off
-//   HR-8  it opens from Hunts and from Party Settings, Change Ground goes back to Hunts, and with today's look nothing of it is asked for
+//   HR-8  it opens from Hunts and from Party Settings, Return to Map goes back to the map, and with today's look nothing of it is asked for
 //   HR-9  a party with an open place offers the free hero by name there, and an Invite once none is free
 //   HR-10 food only Storage holds counts as the hero's: its cell says what the start packs, and no line says None or offers a Withdraw
 //   HR-11 each hero's imbuements stand under its own supplies with the hunted hours left, one that does nothing on this ground saying so
+//   HR-13 one window starts a hunt: Preparation stands over the map beside the one Depth Limit and Start Hunt, the rarer settings behind More Settings and
+//         Details; a new opening starts on the map, and a Depth Limit no plate stands for keeps its number
 //   HR-12 the upgrades shown before Start hold what Start hands over from another hero's bag, named, and no press offers what only Start can do
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-71 | Hunt Preparation - four heroes side by side, each press for the hero it stands under, in town and in a hunt
 // ci-run: node tests/hunt-ready.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunt-ready.mjs --mutate
-// mutant-anchors: src/shell/windows/hunt-ready.js src/shell/windows/hunt-ready-hero.js src/shell/windows/hunt-ready-pick.js src/shell/windows/hunt-iron-prep.js src/styles/hunt-ready.css
+// mutant-anchors: src/shell/windows/hunt-start.js src/shell/windows/hunt-ready.js src/shell/windows/hunt-ready-hero.js src/shell/windows/hunt-ready-pick.js src/shell/windows/hunt-iron-prep.js src/styles/hunt-ready.css
 // ════════════════════════════════════════════════════════════════════════
 import { openWin, pageRun, plain, mutate, wait } from './_alpha-windows.mjs';
 import { tradeJobsFixture } from './_client-harness.mjs';
@@ -56,7 +58,7 @@ const party = ({ now = null, job = null, seats = 4 } = {}) => (e, slot = 0) => {
 
 /* what the window says, a column an own hero */
 const LOOK = (w) => {
-  const q = (e, x) => { const n = e && e.querySelector(x); return n && n.getClientRects().length ? n.textContent.trim() : ''; }, root = document.querySelector(w), win = root.closest('.hs-win').getBoundingClientRect(), page = root.querySelector('.rdy-page');
+  const q = (e, x) => { const n = e && e.querySelector(x); return n && n.getClientRects().length ? n.textContent.trim() : ''; }, root = document.querySelector(w), win = root.closest('.hs-win').getBoundingClientRect(), page = root.querySelector('.rdy-page'), side = root.closest('.hw-hunts');
   const at = (line, i) => root.querySelector(line).children[i], shown = (e) => e.getClientRects().length > 0;
   const words = [...root.querySelectorAll('h3, p, b, i, small, span, button')].filter((e) => shown(e) && !e.closest('.hf-risk') && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()));
   return {
@@ -64,8 +66,8 @@ const LOOK = (w) => {
       slot: at('.rdy-sups', i).getAttribute('data-slot'), after: q(at('.rdy-afters', i), '.rdy-lock'), ups: q(at('.rdy-loads', i), '.rdy-ups') })),
     aligned: ['.rdy-loads', '.rdy-sups', '.rdy-afters'].every((l) => [0, 1, 2, 3].every((i) => Math.abs(at(l, i).getBoundingClientRect().left - at('.rdy-who', i).getBoundingClientRect().left) < 1.5)),
     scroll: page.scrollHeight - page.clientHeight, standing: root.querySelectorAll('.rdy-stage canvas').length && shown(root.querySelector('.rdy-stage')),
-    start: (() => { const b = root.querySelector('.hw-hunt-enter'), r = b.getBoundingClientRect(); return shown(b) && r.bottom <= win.bottom + 1 && r.bottom <= innerHeight; })(), risk: shown(root.querySelector('.hf-risk')),
-    ground: q(root, '.rdy-ground > h3'), long: words.filter((e) => e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).display !== 'inline').map((e) => e.className + ' ' + e.textContent.trim()).slice(0, 5),
+    start: (() => { const b = side.querySelector('.hw-hunt-enter'), r = b.getBoundingClientRect(); return shown(b) && r.bottom <= win.bottom + 1 && r.bottom <= innerHeight; })(), risk: shown(side.querySelector('.hf-risk')),
+    ground: q(side, '.hw-hd-name'), long: words.filter((e) => e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).display !== 'inline').map((e) => e.className + ' ' + e.textContent.trim()).slice(0, 5),
   };
 };
 const MENU = () => { const m = document.querySelector('.hw-menu'); return m && m.getClientRects().length ? [...m.children].map((e) => [...e.childNodes].map((n) => n.textContent.trim()).filter(Boolean).join(' ')) : []; };
@@ -87,13 +89,15 @@ async function checks(overrides, shots, opts) {
       const at = await open({ viewport, shippedFonts: true, mutateEnv: (e) => each(e, 0), each, answer: { ...SAYS, ...(o.answer || {}) }, before: async (p) => { if (o.pinned) await p.clock.setFixedTime(Date.now()); if (!o.today) await p.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')); if (o.lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); } }), { page } = at;
       let ok = at.up && await openWin(page, 'h', 'hunts') && await wait(page, (w) => document.querySelectorAll(w + '[data-hs-act="pick"]').length > 2, W, 30000), step = ok ? '' : 'Hunts';
       if (ok && !o.today) {
-        if (!o.now) await page.evaluate((s) => document.querySelector(s).click(), W + '[data-hs-act="pick"][data-hunt="' + GROUND + '"]').catch(() => { ok = false; step = 'the ground'; });
+        await page.evaluate((s) => document.querySelector(s).click(), W + '[data-hs-act="pick"][data-hunt="' + GROUND + '"]').catch(() => { ok = false; step = 'the ground'; });
         await page.waitForTimeout(300);
         at.read = await page.evaluate(NEAR, [W + '.hd-read', 'i']);   // the ground's Multipliers, on the way
         await page.click(W + '[data-hs-act="to-ready"]').catch(() => { ok = false; step = step || 'the press to Hunt Preparation'; });
         ok = ok && await wait(page, (r) => { const e = document.querySelector(r + '.hp-cell'); return !!e && e.getClientRects().length > 0; }, R, 30000);
         if (!ok) step = step || 'its supplies';
         await page.waitForTimeout(500);
+        /* the rarer settings open, as every rule but the closed look's reads them */
+        if (ok && !o.closed) { await page.click(R + '[data-hs-act="prep-more"]').catch(() => { ok = false; step = 'More Settings'; }); await page.waitForTimeout(200); }
       }
       if (!ok) fails.push(id + ' CONTROL: the window did not open at ' + viewport.width + (o.lang ? ' in ' + o.lang : '') + ', stuck at ' + step);
       return Object.assign(at, { ok });
@@ -107,16 +111,19 @@ async function checks(overrides, shots, opts) {
     const only = (id, what, got, want) => { if (got.length !== 1 || !want.test(got[0])) fails.push(id + ' ' + what + ' sent ' + JSON.stringify(got)); };
 
     if (runs('HR-1')) await Promise.all([[1440, 900], [1366, 768], [1366, 768, 'pt-BR'], [1366, 768, 'pl-PL']].map(async ([width, height, lang]) => {
-      const at = ' at ' + width + (lang ? ' in ' + lang : ''), it = await show('HR-1', { lang, pinned: true, each: lang && BLESS }, { width, height }), { page } = it;
+      const at = ' at ' + width + (lang ? ' in ' + lang : ''), it = await show('HR-1', { lang, pinned: true, closed: true, each: lang && BLESS }, { width, height }), { page } = it;
       if (it.ok) {
-        await wait(page, (tall) => document.querySelector('.rdy').classList.contains('is-tall') === tall, width === 1440, 5000);   // the heroes stand once the window has its size
+        await wait(page, () => document.querySelector('.rdy').classList.contains('is-tall'), null, 5000);   // the heroes stand once the window has its size
+        const shut = await page.evaluate(LOOK, '.rdy');
+        await shot(page, 'hunt-ready-' + width + '-closed' + (lang ? '-' + lang : ''));
+        if (shut.scroll > 1) fails.push('HR-1 the window scrolls by ' + shut.scroll + at);
+        if (!shut.standing) fails.push('HR-1 the heroes do not stand' + at);
+        await page.click(R + '[data-hs-act="prep-more"]'); await page.waitForTimeout(400);
         const r = await page.evaluate(LOOK, '.rdy');
         await shot(page, 'hunt-ready-' + width + (lang ? '-' + lang : ''));
         /* the page's clock stands still here (pinned), so no minute in town passes before the look, however slow the machine */
         if (!lang && JSON.stringify(r.heroes.map((h) => [h.name, h.level, h.stamina, h.bag, h.slot])) !== JSON.stringify(KIT.map(([n, l], i) => [n, 'Level ' + l, ['9h', '12h', '11h 30m', '1h 30m'][i], '17 / 60', String(i)]))) fails.push('HR-1 the columns read ' + JSON.stringify(r.heroes));
         if (!r.aligned) fails.push('HR-1 a fact stands under another hero' + at);
-        if (!lang && r.scroll > 1) fails.push('HR-1 the window scrolls by ' + r.scroll + at);
-        if (r.standing !== (width === 1440)) fails.push('HR-1 the heroes ' + (r.standing ? 'stand' : 'do not stand') + at);
         if (!r.start || !r.risk) fails.push('HR-1 Start Hunt or the Risk is out of view' + at);
         const near = (await page.evaluate(NEAR, [R + '.hp-cells', '.hp-cell > i'])).concat(it.read);
         if (near.length) fails.push('HR-1 words side by side touch' + at + ': ' + near.slice(0, 3).join(', '));
@@ -176,7 +183,7 @@ async function checks(overrides, shots, opts) {
     if (runs('HR-6')) {
       const it = await show('HR-6', { job: 1 }), { page } = it;
       if (it.ok) {
-        const r = await page.evaluate(LOOK, '.rdy'), acts = await page.$$eval(R + '.hw-hd-foot button', (l) => l.filter((b) => b.getClientRects().length).map((b) => b.textContent.trim()));
+        const r = await page.evaluate(LOOK, '.rdy'), acts = await page.$$eval(W + '.hw-hd-foot button', (l) => l.filter((b) => b.getClientRects().length).map((b) => b.textContent.trim()));
         await shot(page, 'hunt-ready-working');
         if (!/ · [34]h/.test(r.heroes[1].work) || r.heroes.filter((h) => h.work).length !== 1) fails.push('HR-6 the hero at a job reads ' + JSON.stringify(r.heroes.map((h) => h.work)));
         if (!acts.some((x) => /^Start Without/.test(x)) || !acts.includes('Start Hunt')) fails.push('HR-6 the foot offers ' + JSON.stringify(acts));
@@ -189,7 +196,8 @@ async function checks(overrides, shots, opts) {
       if (it.ok) {
         const r = await page.evaluate(LOOK, '.rdy');
         await shot(page, 'hunt-ready-hunting');
-        if (r.start || r.risk || r.ground !== 'Coppercap Warrens' || r.scroll > 1) fails.push('HR-7 during a hunt the window shows ' + JSON.stringify([r.start, r.risk, r.ground, r.scroll]));
+        const shut = await page.$eval(W + '.hw-hunt-enter', (b) => b.disabled);
+        if (!shut || r.ground !== 'Coppercap Warrens' || r.scroll > 1) fails.push('HR-7 during a hunt the window shows ' + JSON.stringify([shut, r.ground, r.scroll]));
         if (r.heroes.map((h) => h.after).join('|') !== 'Wait in Town|Wait in Town|Train Melee at the Training Yard|Wait in Town' || await page.$$eval(R + '.rdy-afters select', (l) => l.some((e) => e.getClientRects().length))) fails.push('HR-7 the plan of a running hunt reads ' + JSON.stringify(r.heroes.map((h) => h.after)));
         const off = await page.$$eval(col('.rdy-loads', 0) + 'option', (l) => l.map((o) => o.textContent + (o.disabled ? ' off' : '')));
         if (!/^Hunt,Mana train,Archer · .*bow.* off$/.test(off.join())) fails.push('HR-7 the loadouts of a running hunt read ' + JSON.stringify(off));
@@ -197,7 +205,7 @@ async function checks(overrides, shots, opts) {
         await page.click(R + '[data-hs-act="after-down"][data-value="off"]').catch((e) => fails.push('HR-7 ' + e.message.split('\n')[0]));
         only('HR-7', 'Everyone Returns', await settle(page, s, from), /^hr_party_fall_together_set .*"p_on":true/);
         /* HR-8: from the party's cards */
-        await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
+        await page.keyboard.press('Escape');
         await page.waitForTimeout(400);
         await page.click('.hp-set-go').catch((e) => fails.push('HR-8 ' + e.message.split('\n')[0]));
         await page.click('.hp-manage [data-hs-act="hunt-ready"]').catch((e) => fails.push('HR-8 ' + e.message.split('\n')[0]));
@@ -209,8 +217,8 @@ async function checks(overrides, shots, opts) {
     if (runs('HR-8')) {
       const it = await show('HR-8'), { page } = it;
       if (it.ok) {
-        await page.click(R + '[data-hs-act="ready-hunts"]');
-        if (!(await wait(page, (w) => { const e = document.querySelector(w + '.hw-hunt-detail'); return !document.querySelector('.rdy') && !!e && e.getClientRects().length > 0; }, W, 6000))) fails.push('HR-8 Change Ground does not go back to Hunts');
+        await page.click(R + '[data-hs-act="prep-shut"]');
+        if (!(await wait(page, (w) => { const e = document.querySelector(w + '.hi-map'); return !document.querySelector('.rdy') && !!e && getComputedStyle(e).visibility === 'visible'; }, W, 6000))) fails.push('HR-8 Return to Map does not bring the map back');
       }
       await done('HR-8', it);
       const old = await show('HR-8', { today: true });
@@ -218,6 +226,31 @@ async function checks(overrides, shots, opts) {
       await done('HR-8', old);
     }
 
+    if (runs('HR-13')) {
+      /* one window to start a hunt (owner 2027-01-01): what stands at once, what waits behind Details and More Settings, and where a new opening starts */
+      const seen = () => page.evaluate((w) => { const on = (x) => [...document.querySelectorAll(w + x)].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility === 'visible').length;
+        return { start: on('.hw-hunt-enter'), limits: on('.hf-risks'), plates: on('.hf-risk-go'), step: on('.hw-limit-set'), scale: on('.dp-bar') + on('.hd-read') + on('.hd-trip') + on('.hd-guide'), loadouts: on('.rdy-loads'), afters: on('.rdy-afters'), gold: on('.hw-after-gold'), two: on('.hw-after-party'), food: on('.hp-cell[data-k="food"]'), map: on('.hmap-frame'), windows: document.querySelectorAll('.hs-win .hw-hunt-enter').length }; }, W);
+      const it = await show('HR-13', { closed: true }), { page } = it;
+      if (it.ok) {
+        const say = async (what, want) => { const got = await seen(), off = Object.keys(want).filter((k) => got[k] !== want[k]); if (off.length) fails.push('HR-13 ' + what + ': ' + off.map((k) => k + ' ' + got[k] + ', want ' + want[k]).join(', ')); };
+        await say('Preparation opens', { start: 1, windows: 1, limits: 1, plates: 3, step: 0, scale: 0, loadouts: 0, afters: 0, gold: 0, two: 2, food: 4, map: 0 });
+        await page.click(R + '[data-hs-act="prep-more"]'); await page.click(W + '[data-hs-act="depth-open"]'); await page.waitForTimeout(300);
+        await say('More Settings and Details', { start: 1, limits: 1, step: 1, scale: 4, loadouts: 1, afters: 1, gold: 1, two: 2 });
+        await page.click(W + '[data-hs-act="depth-open"]');
+        await page.click(W + '[data-hs-act="to-ready"]'); await page.waitForTimeout(300);
+        await say('the press again', { map: 1, food: 0, scale: 0, step: 0 });
+        await page.click(W + '[data-hs-act="to-ready"]'); await page.waitForTimeout(300);
+        await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+        if (!(await openWin(page, 'h', 'hunts'))) fails.push('HR-13 CONTROL: Hunts did not open again');
+        await page.waitForTimeout(600);
+        await say('a new opening', { map: 1, food: 0 });
+      }
+      await done('HR-13', it);
+      /* a limit no plate stands for keeps its number in view */
+      const odd = await show('HR-13', { closed: true, each: (e) => { e.danger.limit = 30; } });
+      if (odd.ok && !(await odd.page.evaluate((w) => { const e = document.querySelector(w + '.hw-limit-set'); return !!e && e.getClientRects().length > 0 && e.querySelector('input').value === '30'; }, W))) fails.push('HR-13 a Depth Limit of 30 is nowhere to read');
+      await done('HR-13', odd);
+    }
     if (runs('HR-9')) {
       const read = (page) => page.$$eval(R + '.rdy-who .is-open', (l) => l.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
       const it = await show('HR-9', { seats: 3 }), { page, s } = it;
@@ -276,8 +309,8 @@ const MUTANTS = [
   ['HR-2 every press answers for the leader', WIN, "(at && ctx.peers().find((o) => String(o.slot) === at.getAttribute('data-slot'))) || ctx.character", 'ctx.character'],
   ['HR-2 a Gold Reserve past the most goes back to what it was', 'src/shell/prep-draft.js', 'return Math.max(GOLD_FLOOR.min, Math.min(GOLD_FLOOR.max, Math.round(Number(digits))));', 'return Number(digits) > GOLD_FLOOR.max ? null : Math.round(Number(digits));'],
   ['HR-2 a minus is read as no reserve at all', 'src/shell/prep-draft.js', "if (!/^\\d+(\\.\\d+)?$/.test(digits)) return null;", 'if (!Number.isFinite(parseFloat(digits))) return null; if (Number(digits) < 0) return 0;'],
-  ['HR-2 Escape saves the half-typed reserve', WIN, "renderHuntReady.events = Object.freeze(['keydown']);", 'renderHuntReady.events = Object.freeze([]);'],
-  ['HR-1 a Polish word touches the next', 'src/styles/hunt-ready.css', 'repeat(4, max-content); justify-content: space-between;', 'repeat(4, max-content); justify-content: start;'],
+  ['HR-2 Escape saves the half-typed reserve', 'src/shell/windows/hunts.js', "action === 'pick' ? pickByKey(body, ev, el) : keyAfter(shown, action, ev, el)", "action === 'pick' ? pickByKey(body, ev, el) : false"],
+  ['HR-1 a Polish word touches the next', 'src/styles/hunt-ready.css', '.hp-cell[data-k="bless"] { grid-column: 1 / -1; }', '.hp-cell[data-k="bless"] { grid-column: auto; }'],
   ['HR-3 the picked food goes on as a new one', PICK, "if (!was || was.action.type !== 'consume') return", 'if (was || !was) return'],
   ['HR-4 the upgrades go on unseen', WIN, 'openUpgrades(ctx, o.h, plan, o.el, o.sc, o.repaint)', 'plan.go()'],
   ['HR-5 Set for All sets one hero', WIN, 'c.options.some((x) => x.value === value); }) : [];', 'c.options.some((x) => x.value === value); }).slice(0, 1) : [];'],
@@ -288,6 +321,10 @@ const MUTANTS = [
   ['HR-10 food in Storage is offered as a Withdraw', 'src/shell/windows/hunt-iron-prep.js', '(row.more && !(l.take && l.take.length))', 'row.more || (l.take && l.take.length)'],
   ['HR-11 an imbuement that does nothing here says nothing', HERO, 'const idle = idleOn(x.id, v.hunt),', 'const idle = false,'],
   ['HR-12 a piece out of another hero\'s bag goes unsaid', PICK, 'if (!heroes.length || !startsDressed(heroes[0])) return out;', 'return out;'],
+  ['HR-13 the rarer settings stand open', 'src/styles/hunt-ready.css', '.rdy.is-in:not(.is-more) :is(', '.rdy.is-in:not(.is-in) :is('],
+  ['HR-13 the Depth scale stands open', 'src/shell/windows/hunt-start.js', "cls(det, 'is-deep', phone || !!sc.deep);", "cls(det, 'is-deep', true);"],
+  ['HR-13 a new opening is still on Preparation', 'src/shell/windows/hunt-start.js', 'sc.prep = PREP.includes(sc.sent);', 'sc.prep = !!sc.prep || PREP.includes(sc.sent);'],
+  ['HR-13 a typed Depth Limit is hidden', 'src/shell/windows/hunt-start.js', '!LIMIT_PLATES.includes(limit)', 'false'],
   ['HR-9 an open place offers nobody', HERO, 'if (bring[at]) does.push(', 'if (false) does.push('],
 ];
 

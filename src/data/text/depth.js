@@ -218,6 +218,7 @@ export const DEPTH_TEXT = Object.freeze({
 
   /* THE GUIDE: THE BOOK'S LEAVES */
   back: 'Return to Map',
+  details: 'Details',
   tab_rewards: 'Depth & Rewards',
   tab_moves: 'Progression & Death',
   tab_records: 'Strategy & Records',

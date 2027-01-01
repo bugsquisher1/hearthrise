@@ -17,4 +17,5 @@ export const READY = {
   open_hunts: 'Caçadas',
   changing: 'Trocando Suprimento…',
   none_other: 'Nada Mais Disponível',
+  more: 'Mais Configurações',
 };

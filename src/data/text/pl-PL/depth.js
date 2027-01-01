@@ -211,6 +211,7 @@ export const DEPTH = Object.freeze({
   danger_spared: 'Obrażenia zadawane innym potworom',
   danger_joins: 'Dołączające potwory',
   back: 'Wróć do mapy',
+  details: 'Szczegóły',
   tab_rewards: 'Głębia i nagrody',
   tab_moves: 'Postęp i śmierć',
   tab_records: 'Strategia i rekordy',

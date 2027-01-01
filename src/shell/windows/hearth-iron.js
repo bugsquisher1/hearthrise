@@ -121,7 +121,6 @@ function autoHtml(s) {
   return headHtml(t('hearth.stoke_label'), { tip: 'auto', why: s.out ? t('annex.auto_locked') : '', said: s.said.set })
     + '<div class="ti-keeps" role="group" aria-label="' + esc(t('hearth.stoke_label')) + '">' + s.m.keeps.map((k) => '<button type="button" class="ti-keep" data-hs-act="flame-keep" data-keep="' + k.keep + '" aria-pressed="' + k.on + '"' + (s.out || s.busy ? ' disabled' : '') + '><b>'
       + esc(keepWords(k.keep)) + '</b><span>' + esc(k.keep === 'off' ? t('annex.burns_out') : s.flame.room === null ? '' : t('annex.luck_at', { pct: pctOf(luckPm(Math.floor((s.flame.room * FLAME.stokeKeeps[k.keep]) / 1000))) })) + '</span></button>').join('') + '</div>'
-    + '<div class="ti-fuel">' + fuelRows(s.flame).filter(([k]) => !s.m.bones || k !== t('annex.auto_start')).map(([k, v]) => IK.row(k, v, k === t('annex.auto_drops') ? { cls: 'ti-drops' } : {})).join('') + '</div>'
     + '<div class="ti-spare"><button type="button" class="ti-check" role="checkbox" data-hs-act="flame-sell-rest" aria-checked="' + s.m.sellRest.on + '"' + (s.out || s.busy || !s.flame.keep ? ' disabled' : '') + '><i></i>' + esc(t('annex.sell')) + '</button>' + bonesHtml(s) + '</div>' + nextHtml(s);
 }
 /* THE SPARE BONES (Tyler 2026-12-26, "Burn above an amount I keep"): the switch, the amount that always stays, and what the next hunt burns */

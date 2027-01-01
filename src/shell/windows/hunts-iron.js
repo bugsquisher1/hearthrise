@@ -28,6 +28,9 @@ import { patchCrown } from './hunt-crown.js';
 import { withPays, paysTip } from './ground-pays.js';
 import { patchParty } from './hunt-strip.js';
 import { rowOffered } from '../launcher.js';
+import { patchDepth as patchDepthSection } from './hunts-depth.js';
+import { patchStart } from './hunt-start.js';
+import { limitOn } from '../../session/danger-sections.js';
 import { SHELL_WINDOWS } from '../../data/shell-windows.js';
 
 export { patchIronGround, patchTabs, homeWords, backWords } from './hunt-iron-page.js';
@@ -36,7 +39,8 @@ export { pressHero } from './hunt-iron-acts.js';
 export { heldBack } from './hunt-compare.js';
 export { ironFacts, limitFootHtml, gapWords } from './hunt-facts.js';
 export { stripSeats, staminaWords } from './hunt-strip.js';
-export { patchDepth, actDepth } from './hunts-depth.js';
+export { actDepth } from './hunts-depth.js';
+export { actStart } from './hunt-start.js';
 
 /* THE BURNING TOWER'S PLACE OVER THE GROUNDS (2026-12-29: two of ten reviewers never found it, for only the Places menu named it): this hero's best floor there and
    how many it has, or the Level its door asks. A press opens its window; it is no ground, so it stands outside the list. */
@@ -170,6 +174,12 @@ export function patchGrounds(root, ctx, sc, v) {
   prop(root.querySelector('.hi-tower[data-door="arena"]'), 'hidden', !rowOffered(ARENA, cs));
   patchParty(root.querySelector('.hi-party'), ctx, list.find((r) => r.hunt === sc.pick) || null);
   patchChart(root, cs, sc, { list, level: low, next, bests: v.bests });
+}
+
+/** The Hunting Depth section and, over the map, Hunt Preparation (./hunt-start.js). `v`: hunts-depth.js's, and `shown`, the hero on screen's context. */
+export function patchDepth(root, ctx, sc, v) {
+  patchStart(root, ctx, sc, v.shown, limitOn(ctx.character, v.r.hunt));
+  patchDepthSection(root, ctx, sc, v);
 }
 
 /** Build the window into `root` once its code has come. */

@@ -17,4 +17,5 @@ export const READY = {
   open_hunts: 'Polowania',
   changing: 'Zmiana zapasu…',
   none_other: 'Brak innych opcji',
+  more: 'Więcej ustawień',
 };

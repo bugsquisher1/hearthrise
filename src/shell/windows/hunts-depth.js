@@ -41,7 +41,7 @@ const READINGS = Object.freeze(['last', 'deep', 'start']);
 
 export function depthSectionHtml() {
   return '<section class="hd-depth" hidden><div class="hd-head">' + IK.sec(t('depth.head'), { attrs: { role: 'heading', 'aria-level': 4 } })
-    + IK.btn(t('depth.guide'), { act: 'depth-guide', cls: 'hd-guide', attrs: { 'aria-pressed': 'false' } }) + '</div>'
+    + IK.btn(t('depth.details'), { act: 'depth-open', link: true, cls: 'hd-more', attrs: { 'aria-expanded': 'false' } }) + IK.btn(t('depth.guide'), { act: 'depth-guide', cls: 'hd-guide', attrs: { 'aria-pressed': 'false' } }) + '</div>'
     + '<p class="hd-intro"></p><canvas class="hd-scene" role="img"></canvas>'
     + '<div class="hd-trip">' + READINGS.map((k) => '<div data-read="' + k + '"><span><canvas aria-hidden="true"></canvas><i></i></span><b></b></div>').join('') + '</div>'
     + barHtml() + endsHtml() + '<p class="hd-note"></p><p class="hd-danger" tabindex="0" hidden><span>' + esc(t('depth.danger')) + '</span><b></b></p>'

@@ -145,6 +145,8 @@
 :root[data-ui="iron"] .hk-tasks:is(:hover, :focus-within) { background: color-mix(in srgb, var(--k-void) 90%, transparent); }
 :root[data-ui="iron"] .hk-tasks > header { display: flex; align-items: center; justify-content: space-between; flex: none; height: 28px; padding: 0 4px 0 10px; border-bottom: 1px solid color-mix(in srgb, var(--k-hair) 45%, transparent); cursor: move; }
 :root[data-ui="iron"] .hk-tasks > header > b { font: 700 var(--t-small)/1 var(--f-label); letter-spacing: .06em; color: var(--k-title); }
+/* the list shut, in town: its first lines alone (src/shell/next-up.js) */
+:root[data-ui="iron"] .hk-tasks.is-next :is(.hk-group:not(.is-next), footer, .is-minus), :root[data-ui="iron"] .hk-tasks:not(.is-next) :is(.hk-group.is-next, .is-all) { display: none; }
 :root[data-ui="iron"] .hk-tasks-body { flex: 1 1 auto; min-height: 0; overflow: hidden auto; }
 :root[data-ui="iron"] .hk-group[hidden] { display: none; }
 :root[data-ui="iron"] .hk-group > h3 { display: flex; align-items: center; justify-content: space-between; gap: 7px; height: 22px; margin: 0; padding: 0 8px 0 10px; background: color-mix(in srgb, var(--k-void) 42%, transparent); font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .04em; color: var(--k-tab-n); white-space: nowrap; }

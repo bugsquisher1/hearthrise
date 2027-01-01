@@ -2,6 +2,9 @@
 // ./late/tasks.js with the new HUD, so the switch off carries none of them. Labels, not sentences (HEARTHRISE-LANGUAGE-GUIDE.md §15, early game).
 export const TASKS_TEXT = Object.freeze({
   tasks: 'Tasks',
+  next: 'Next',
+  rewards: 'Quest Rewards',
+  all: 'View All',
   count_new: 'Tasks ({count} new)',
   close: 'Minimize Tasks',
   /* what is ready to take (src/shell/ready-marks.js): the action, and how much of it */

@@ -241,7 +241,7 @@ renderHunts.patch = function patchHunts(body, shown) {
   }
   /* a link that named a ground (src/shell/goto.js: "Dropped by Rat at Mill Cellar") picks it */
   const want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('hunts') : null;
-  if (want) { pickHunt(cs, want); sc.linked = want; sc.tab = 'overview'; }
+  if (want) { pickHunt(cs, want); sc.linked = sc.sent = want; sc.tab = 'overview'; }
   const list = huntRows();
   const h = huntOf(cs);
   const now = h && !h.ended ? h : null;
@@ -345,7 +345,7 @@ renderHunts.patch = function patchHunts(body, shown) {
   const det = root.querySelector('.hw-hunt-detail');
   prop(det, 'hidden', !r);
   if (r) patchPage(det, ctx, sc, { r, level, size, party, follower, now, bests, rejoin, shown });
-  if (r && iron) IRON.body.patchDepth(root, ctx, sc, { r, level, party, bests });
+  if (r && iron) IRON.body.patchDepth(root, ctx, sc, { r, level, party, bests, shown });
   cls(root, 'is-pending', sc.pending);
   sayFoot(root.querySelector('.hh-intent-msg'), sc, ctx);
 };
@@ -447,6 +447,7 @@ renderHunts.act = function actHunts(shown, body, action, ev, el, repaint = () =>
     return actAfter(shown, action, ev, el, (send) => runIntent(sc0, repaint, send, t('away.saving'), () => '', shown.character));
   }
   const cs = ctx.character, sc = scratchOf(cs);
+  if (IRON.body && uiIron(ctx.doc) && IRON.body.actStart(shown, ctx, sc, body, action, ev, el, repaint)) return true;   // Hunt Preparation over the map (hunt-start.js)
   /* Presses; the Depth Limit typed, once it is done (its `change`); and the Call out slider, which answers as it moves (an `input` a step, a `change` on release: boss-call-pane.js). */
   if (action === 'limit-typed' ? ev.type !== 'change' : ev.type !== 'click' && !(action === 'call-fights' && (ev.type === 'input' || ev.type === 'change'))) return false;
   const alone = action === 'enter-alone', hunt = alone ? scratchOf(ctx.character).pick : el.getAttribute('data-hunt');

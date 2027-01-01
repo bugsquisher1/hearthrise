@@ -40,10 +40,12 @@ const four = (cls_) => '<div class="rdy-four ' + cls_ + '"></div>';
 const head = (k, more = '') => '<div class="hl-sec">' + IK.sec(t(k), { attrs: { role: 'heading', 'aria-level': 4 } }) + more + '</div>';
 
 /** The columns' skeleton, a line of four places a fact. */
-export const columnsHtml = () => four('rdy-stage') + four('rdy-who')
-  + '<section class="rdy-loadouts">' + head('hunts.ir_go_as', IK.btn(t('hunts.edit_loadouts'), { act: 'go-prep', link: true })) + four('rdy-loads') + '</section>'
-  + '<section class="rdy-supplies hp-needs">' + head('depth.supplies', IK.btn(t('depth.add_all'), { act: 'prep-all', link: true, cls: 'hp-all', attrs: { hidden: true } })) + four('rdy-sups') + '</section>'
-  + '<section class="rdy-after">' + head('away.when_ends', '<select class="hh-select rdy-all" data-hs-act="ready-after-all" aria-label="' + esc(t('ready.set_all')) + '"></select>') + four('rdy-afters') + '</section>';
+const LOADOUTS = () => '<section class="rdy-loadouts">' + head('hunts.ir_go_as', IK.btn(t('hunts.edit_loadouts'), { act: 'go-prep', link: true })) + four('rdy-loads') + '</section>';
+const SUPPLIES = () => '<section class="rdy-supplies hp-needs">' + head('depth.supplies', IK.btn(t('depth.add_all'), { act: 'prep-all', link: true, cls: 'hp-all', attrs: { hidden: true } })) + four('rdy-sups') + '</section>';
+const AFTERS = () => '<section class="rdy-after">' + head('away.when_ends', '<select class="hh-select rdy-all" data-hs-act="ready-after-all" aria-label="' + esc(t('ready.set_all')) + '"></select>') + four('rdy-afters') + '</section>';
+/** `party`: the party's own section. Given `more`, the press that opens the rarer settings, they stand under it (inside Hunts on a computer: ./hunt-start.js). */
+export const columnsHtml = (party, more = '') => four('rdy-stage') + four('rdy-who')
+  + (more ? SUPPLIES() + party + more + '<div class="rdy-rare">' + LOADOUTS() + AFTERS() + '</div>' : LOADOUTS() + SUPPLIES() + AFTERS() + party);
 
 /* one line of the four places: `own(el, h, s)` draws an own hero's, any other place stays bare */
 function places(root, ctx, v, name, html, own) {

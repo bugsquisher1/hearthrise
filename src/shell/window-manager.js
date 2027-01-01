@@ -317,13 +317,10 @@ export function createWindowManager(o) {
     return true;
   }
 
-  /* does `host` show its other side: the Great Hearth's pennants, each a window of its own by id */
   const oneWith = (host) => { const page = pages.get(host); return !!page && (rows.get(page).inside === host || rows.get(host).inside === page); };
-  function close(id) {
-    /* a page closes back to its host; one that is another side of the same place (`inside`) closes with it */
+  function close(id) {   // a page closes back to its host; another side of the same place (`inside`: the Great Hearth's pennants) closes with it
     const host = hostOf(id);
-    if (host && oneWith(host)) return close(host);
-    if (host) { pages.delete(host); emit(); return true; }
+    if (host) { if (oneWith(host)) return close(host); pages.delete(host); emit(); return true; }
     if (!open.includes(id) || leaving.has(id)) return false;
     for (const x of popupsOf(id)) if (!o.mayShut || o.mayShut(x)) close(x);
     for (const m of [cameFrom, entering, caretWanted, tabWanted, cameAlong]) m.delete(id);

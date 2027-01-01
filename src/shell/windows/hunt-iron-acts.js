@@ -3,7 +3,7 @@
 // under the map, and the way to Hunt Preparation.
 //
 //   seat        a card: the own hero's windows, and Remove from Party before a hunt; another player's hero and an open spot open the Party window
-//   to-ready    the Preparation press over the ground's page: ./hunt-ready.js
+//   to-ready    the Preparation press over the ground's page: over the map on a computer (./hunt-start.js), its own window on a phone (./hunt-ready.js)
 // What a press sends is the Party window's own.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/crew.js';
@@ -14,6 +14,8 @@ import { nameOf } from '../../session/item-sections.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { afterLeave } from '../../session/party-intents.js';
+import { deskIron } from '../inside.js';
+import { togglePrep } from './hunt-start.js';
 import { runIntent } from '../intent-words.js';
 import { openFloatMenu, closeFloatMenu } from './float-menu.js';
 import { heroOf } from './hunt-detail.js';
@@ -47,5 +49,6 @@ function seatMenu(ctx, viewed, el, sc, repaint) {
 /** A press of `action` on `el`. `ctx` is the page's, the leader's (hunt-scratch.js leadCtx); `viewed` the hero on screen. */
 export function pressHero(ctx, viewed, action, el, sc, repaint) {
   if (action === 'seat') seatMenu(ctx, viewed, el, sc, repaint);
+  else if (deskIron(ctx.doc)) { togglePrep(sc); repaint(); }
   else ctx.wm.open('hunt-ready');
 }

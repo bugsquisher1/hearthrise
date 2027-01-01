@@ -23,4 +23,5 @@ export const READY_TEXT = Object.freeze({
   open_hunts: 'Hunts',
   changing: 'Changing Supply…',
   none_other: 'Nothing Else Available',
+  more: 'More Settings',
 });

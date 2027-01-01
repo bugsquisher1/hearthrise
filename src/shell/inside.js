@@ -7,6 +7,8 @@
 //   hostIn(doc, id)        the window that holds `id`'s door on this screen, or null
 //   withoutInside(doc, rows)   the rows with a line of their own
 //   hallOf(doc, row)       the row whose name a window wears: one that is a page of its host is the same place under the same name
+//   openReady(ctx, o)      Hunt Preparation from anywhere: over the map in Hunts on a computer, its own window on a phone. `o`: { slot: another hero shown
+//                          first, part: 'reserve' for the Gold Reserve's box }
 //   DOOR                   where that door stands, for the coach's ring
 // ════════════════════════════════════════════════════════════════════════
 import { SHELL_WINDOWS } from '../data/shell-windows.js';
@@ -20,7 +22,9 @@ export const DOOR = Object.freeze({
   arena: '[data-hs-win="hunts"] .hi-tower[data-door="arena"]', training: '[data-hs-win="skills-trade"] .wk-yard',
 });
 
-export const hostIn = (doc, id) => (INSIDE[id] && uiIron(doc) && !phoneLook(doc) ? INSIDE[id] : null);
+/** Is this the new interface on a computer? */
+export const deskIron = (doc) => uiIron(doc) && !phoneLook(doc);
+export const hostIn = (doc, id) => (INSIDE[id] && deskIron(doc) ? INSIDE[id] : null);
 
 /** @type {(doc: Document, row: any) => any} */
 export const hallOf = (doc, row) => { const host = hostIn(doc, row.id); return host && (row.pageOf || []).includes(host) ? SHELL_WINDOWS.find((r) => r.id === host) : row; };
@@ -28,4 +32,11 @@ export const hallOf = (doc, row) => { const host = hostIn(doc, row.id); return h
 export function withoutInside(doc, rows) {
   const ids = new Set(rows.map((r) => r.id));
   return rows.filter((r) => !ids.has(hostIn(doc, r.id)));
+}
+
+export function openReady(ctx, { slot = null, part = 'prep' } = {}) {
+  const desk = deskIron(ctx.doc);
+  if (slot !== null) ctx.goTo?.(slot, desk ? 'hunts' : 'hunt-ready', desk ? part : null);
+  else if (desk) ctx.wm.openTab('hunts', part);
+  else ctx.wm.open('hunt-ready');
 }

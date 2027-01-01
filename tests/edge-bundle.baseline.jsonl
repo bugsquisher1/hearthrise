@@ -486,3 +486,4 @@
 {"id":"2c6b9037","on":"2026-12-31","fn":"hr-accrue","bytes":-1572,"why":"cut locked in (1572 bytes)"}
 {"id":"5afa627c","on":"2027-01-01","fn":"hr-accrue","bytes":698,"why":"a bow or crossbow always has its free arrows or bolts, in the bag or not (conditions.js freeAmmoOf): a hero no longer deals nothing for a whole hunt"}
 {"id":"e5389408","on":"2027-01-01","fn":"hr-accrue","bytes":391,"why":"Equip Upgrades and the Start rank ammo by its real damage and keep crafted ammo whose own effect would go: one rule the page reads too"}
+{"id":"fedf7209","on":"2027-01-01","fn":"hr-accrue","bytes":-2387,"why":"cut locked in (2387 bytes)"}

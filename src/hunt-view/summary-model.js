@@ -23,7 +23,7 @@ import { END_REASON_COPY, NO_KILL_END_MIN } from '../data/hunt-sessions.js';
 import { cameHomeWords } from '../data/party-words.js';
 import { BOSS_HALL_WORDS, roomOfHunt } from '../data/boss-halls.js';
 import { lossLine, seriesLine } from './boss-loss.js';
-import { BOSS_CALL_WORDS } from '../data/boss-calls.js';
+import { BOSS_CALL_WORDS } from '../data/boss-call-words.js';
 import { runRulesOf } from '../data/tower.js';
 import { callOf, goldFloorOf } from '../session/hunt-sections.js';
 import { EVENT_OVER, bossHuntOf, endReasonOf } from '../session/world-boss-sections.js';

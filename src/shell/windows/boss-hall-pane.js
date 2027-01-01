@@ -11,7 +11,8 @@
 // ════════════════════════════════════════════════════════════════════════
 import { text, prop, cls, rows, element } from '../../render/paint.js';
 import { BOSS_HALL_RULES, BOSS_HALL_WORDS, hallFromGround, roomOfHunt } from '../../data/boss-halls.js';
-import { isGuarded, BOSS_CALL_WORDS } from '../../data/boss-calls.js';
+import { isGuarded } from '../../data/boss-calls.js';
+import { BOSS_CALL_WORDS } from '../../data/boss-call-words.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
 import { MONSTERS } from '../../data/monsters.js';
 import { hastenOf } from '../../data/foe-attacks.js';

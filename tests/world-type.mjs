@@ -132,7 +132,7 @@ async function pure(base) {
     const B = await imp('src/shell/widgets/bits.js');
     const [MO, IT, DR, SB, SG, AB, MS, ST, IM, HU, BC, HT, SX, HS] = await Promise.all(['src/data/monsters.js', 'src/data/items.js', 'src/data/drinks.js',
       'src/data/supply-basics.js', 'src/data/signatures.js', 'src/data/abilities.js', 'src/data/monster-spells.js', 'src/data/statuses.js',
-      'src/data/imbue-rules.js', 'src/data/hunts.js', 'src/data/boss-calls.js', 'src/data/homestead-tiers.js', 'src/data/world/sandbox.js', 'src/world/home-scene.js'].map(imp));
+      'src/data/imbue-rules.js', 'src/data/hunts.js', 'src/data/boss-call-words.js', 'src/data/homestead-tiers.js', 'src/data/world/sandbox.js', 'src/world/home-scene.js'].map(imp));
     plate('a monster', idsOf(MO.MONSTERS).map(B.monsterName));
     const items = [...idsOf(IT.ITEMS), ...idsOf(DR.DRINK_ITEMS), ...idsOf(SB.BASIC_INDEX), ...idsOf(SG.SIGNATURES)];
     plate('an item', items.map(B.itemName));

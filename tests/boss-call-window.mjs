@@ -18,7 +18,7 @@
 // ci-step: in-page-53 | Call out window, mutants shard 3 of 3 (play.html)
 // ci-run: node tools/mutant-gate.mjs node tests/boss-call-window.mjs --mutate --shard=3/3
 //
-// mutant-anchors: src/shell/windows/boss-call-pane.js src/session/boss-quote.js src/hunt-view/summary-model.js src/hunt-view/boss-loss.js src/shell/widgets/boss-bar.js src/shell/windows/hunts.js src/data/boss-calls.js
+// mutant-anchors: src/shell/windows/boss-call-pane.js src/session/boss-quote.js src/hunt-view/summary-model.js src/hunt-view/boss-loss.js src/shell/widgets/boss-bar.js src/shell/windows/hunts.js src/data/boss-call-words.js
 //
 // play.html with supabase-js and the REST paths stubbed (tests/_client-harness.mjs).
 //   BW-1  THE SERVER'S WORDS: alone, the press is on, the line says what a fight costs (the quote's stamina and gold) and the warning carries no
@@ -445,7 +445,7 @@ async function checks(overrides) {
         const S = await import(hrefOf('/summary-model.js').href);
         const B = await import(hrefOf('/boss-bar.js').href);
         const P = await import(hrefOf('/boss-call-pane.js').href);
-        const BC = await import(hrefOf('/boss-calls.js').href);
+        const BC = await import(hrefOf('/boss-calls.js').href), BCW = await import(hrefOf('/boss-call-words.js').href);
         const room = 'millrace_sewer_called';
         const line = (reason, boss_pm, fired, role, hunt = room, roles = null) => L.lossLine({ hunt, reason, fight: { boss_pm, fired }, role, roles });
         const lines = {
@@ -518,7 +518,7 @@ async function checks(overrides) {
             hask: bar('muster_barrows', 400, false, null, 'captain_hask'), haskFull: bar('muster_barrows', 1000, false, null, 'captain_hask'), haskOver: bar('muster_barrows', 400, true, null, 'captain_hask'),
             /* A GROUND'S BOSS WITH NONE (the Rat King in the Sewer; playtest loop 2026-12-19): his name and HP, no mark */
             king: bar('millrace_sewer', 400, false, null, 'rat_king'), kingFull: bar('millrace_sewer', 1000, false, null, 'rat_king') },
-          warn: { king: P.callWords(BC.BOSS_CALL_WORDS.warn[0], BC.BOSS_CALLS.rat_king), chief: P.callWords(BC.BOSS_CALL_WORDS.warn[0], BC.BOSS_CALLS.chief_coppercap) } };
+          warn: { king: P.callWords(BCW.BOSS_CALL_WORDS.warn[0], BC.BOSS_CALLS.rat_king), chief: P.callWords(BCW.BOSS_CALL_WORDS.warn[0], BC.BOSS_CALLS.chief_coppercap) } };
       });
       const l = r.lines;
       const want = (rule, name, re) => { if (!re.test(l[name] || '')) fails.push(rule + ' ' + name + ' reads ' + JSON.stringify(l[name])); };
@@ -618,7 +618,7 @@ const MUTANTS = [
   { name: 'a weak party reads no warning', file: 'src/shell/windows/boss-call-pane.js', from: "rows(box.querySelector('.hw-call-danger'), v.now ? [] : dangerLines(q, call, lostNow(ctx, v.party, q, call)),", to: "rows(box.querySelector('.hw-call-danger'), [],", want: /BW-9/ },
   { name: 'a room with no tank is not told', file: 'src/shell/windows/boss-call-pane.js', from: '  if (!d.tank) out.push(W.tank);\n', to: '', want: /BW-9/ },
   { name: 'a hero under his Level is not told', file: 'src/shell/windows/boss-call-pane.js', from: 'if (lost && underHim(q, call)) out.push(', to: 'if (false) out.push(', want: /BW-9/ },
-  { name: 'the warning tells the player what to do with Challenge', file: 'src/data/boss-calls.js', from: "    tank: 'No tank. Bring a hero with a sword and a shield.',", to: "    tank: 'No tank. Bring one with Challenge on.',", want: /BW-9/ },
+  { name: 'the warning tells the player what to do with Challenge', file: 'src/data/boss-call-words.js', from: "    tank: 'No tank. Bring a hero with a sword and a shield.',", to: "    tank: 'No tank. Bring one with Challenge on.',", want: /BW-9/ },
   { name: 'a room that holds is warned anyway', file: 'src/shell/windows/boss-call-pane.js', from: '  if (!d.healer) out.push(W.healer);\n', to: '  out.push(W.healer);\n', want: /BW-9/ },
   /* THE SERIES ONCE IT RUNS */
   { name: 'the bar never says which fight', file: 'src/shell/widgets/boss-bar.js', from: "h.call ? BOSS_CALL_WORDS.series.now.replace('{fight}', String(h.call.fight)).replace('{fights}', String(h.call.fights)) : ''", to: "''", want: /BW-8/ },
@@ -638,7 +638,7 @@ const MUTANTS = [
   { name: 'a shielded boss\'s wave reads the plain answer', file: 'src/hunt-view/boss-loss.js', from: "guarded && phase === 'adds' ? W.answer.guarded : ", to: '', want: /BW-6/ },
   { name: 'a shielded boss\'s enrage reads the plain answer', file: 'src/hunt-view/boss-loss.js', from: "guarded && phase === 'enrage' ? W.answer.enrageGuarded : ", to: '', want: /BW-6/ },
   { name: 'the tank is asked about his food', file: 'src/hunt-view/boss-loss.js', from: "if (role === 'tank' && (phase === 'adds' ||", to: "if (role === 'nobody' && (phase === 'adds' ||", want: /BW-6/ },
-  { name: 'the warning tells the player to turn Challenge off again', file: 'src/data/boss-calls.js', from: "  warnGuard: ' and shield the boss until the adds die',", to: "  warnGuard: ' and shield the boss until the adds die (take Challenge off your tank\\'s bar)',", want: /BW-7/ },
+  { name: 'the warning tells the player to turn Challenge off again', file: 'src/data/boss-call-words.js', from: "  warnGuard: ' and shield the boss until the adds die',", to: "  warnGuard: ' and shield the boss until the adds die (take Challenge off your tank\\'s bar)',", want: /BW-7/ },
   { name: 'a shielded boss\'s tank is asked about his food once Challenge fired', file: 'src/hunt-view/boss-loss.js', from: "(guarded && sum(fired, ['challenge']) > 0)", to: 'false', want: /BW-6/ },
   { name: 'a mark in the wrong place', file: 'src/shell/widgets/boss-bar.js', from: "'left', (ph.enragePm / 10) + '%'", to: "'left', (ph.addsPm / 10) + '%'", want: /BW-7/ },
   { name: 'the bar reads the snapshot, not the instant shown', file: 'src/shell/widgets/boss-bar.js', from: 'const hp = played ? played.hp : x ? x.hp : NaN, max = played ? played.maxHp : x ? x.hpMax : 0;', to: 'const hp = x ? x.hp : NaN, max = x ? x.hpMax : 0;', want: /BW-7/ },

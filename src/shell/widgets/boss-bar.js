@@ -18,7 +18,8 @@
 // WHAT HE DROPPED (playtest loop 13: "dead, no word of what he dropped"): with the win, the things only he drops that the hunt's loot gained since the
 // fight began, the server's own count, or that he dropped none of them.
 // ════════════════════════════════════════════════════════════════════════
-import { BOSS_CALLS, BOSS_CALL_WORDS, isGuarded } from '../../data/boss-calls.js';
+import { BOSS_CALLS, isGuarded } from '../../data/boss-calls.js';
+import { BOSS_CALL_WORDS } from '../../data/boss-call-words.js';
 import { BOSS_HALL_WORDS, roomOfHunt, isNamedAdd } from '../../data/boss-halls.js';
 import { MONSTERS } from '../../data/monsters.js';
 import { spellRow } from '../../data/monster-spells.js';

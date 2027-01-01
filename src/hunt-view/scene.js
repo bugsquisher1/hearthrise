@@ -59,7 +59,7 @@ import { abilityName, itemName, monsterName } from '../shell/widgets/bits.js';
 import { STUB_SPRITE } from '../world/core/book.js';
 import { BIG_BODIES, idleFrame, facingOf, sideOn, aimSide, guardPose, fightOf } from './scene-pose.js';
 import { HUNT_ART_ALIAS } from '../data/monster-art.js';
-import { BOSS_CALL_WORDS } from '../data/boss-calls.js';
+import { BOSS_CALL_WORDS } from '../data/boss-call-words.js';
 import { MONSTERS, monsterRangeOf } from '../data/monsters.js';
 import { createSpellMarks } from './spell-marks.js';
 import { ownerAlpha, ownerOf } from './fx-prefs.js';

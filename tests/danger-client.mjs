@@ -96,7 +96,7 @@ check('DC-6', words.length >= 10 && words.every(([, v]) => typeof v === 'string'
   const said = { en: /\b(Careful|Bold)\b|\b(on|On) Steady\b/, 'pt-BR': /Cautelos|\bOusad|Risco d[oa] (chefe|sala)/, 'pl-PL': /Ostrożne\b|Śmiałe\b|Ryzyko (w sali|z bossem)/ };
   const walk = (v, lang, at) => { if (typeof v === 'string') { if (said.en.test(at.split('/').pop()) || said[lang].test(v)) out.push(lang + ' ' + at + ': ' + v.slice(0, 80)); } else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, lang, at + '/' + k); };
   walk(TEXT, 'en', 'text');
-  for (const f of ['boss-calls', 'boss-halls', 'whats-new', 'how-to-play', 'refusal-words', 'hunt-tutorial', 'tutorial-pages', 'town-criers', 'quests']) walk({ ...await import('../src/data/' + f + '.js') }, 'en', f);
+  for (const f of ['boss-calls', 'boss-call-words', 'boss-halls', 'whats-new', 'how-to-play', 'refusal-words', 'hunt-tutorial', 'tutorial-pages', 'town-criers', 'quests']) walk({ ...await import('../src/data/' + f + '.js') }, 'en', f);
   for (const lang of ['pt-BR', 'pl-PL']) walk((await import('../src/data/text/' + lang + '/pack.js')).PACK, lang, 'pack');
   check('DC-19', out.length === 0, 'a line names a Risk: ' + out.slice(0, 6).join(' | '));
   const picks = ['app', 'hunt-view', 'render', 'session', 'shell', 'social'].flatMap((d) => under('../src/' + d).filter((f) => /data-risk=|room-risk|hr_hunt_room_risk_set|roomRisk/.test(readFileSync(new URL('../src/' + d + '/' + f, import.meta.url), 'utf8'))).map((f) => d + '/' + f));

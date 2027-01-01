@@ -7,7 +7,8 @@ import { AURAS as data_auras_AURAS } from '../data/auras.js';
 import { BANDED_ARMOR_DESC as data_banded_armor_BANDED_ARMOR_DESC } from '../data/banded-armor.js';
 import { BANDED_DESC as data_banded_weapons_BANDED_DESC } from '../data/banded-weapons.js';
 import { DOORS_TEXT as data_beta_doors_DOORS_TEXT } from '../data/beta-doors.js';
-import { BOSS_CALLS as data_boss_calls_BOSS_CALLS, BOSS_CALL_WORDS as data_boss_calls_BOSS_CALL_WORDS, CALL_ITEMS as data_boss_calls_CALL_ITEMS, CALL_ITEM_DESC as data_boss_calls_CALL_ITEM_DESC } from '../data/boss-calls.js';
+import { BOSS_CALL_WORDS as data_boss_call_words_BOSS_CALL_WORDS } from '../data/boss-call-words.js';
+import { BOSS_CALLS as data_boss_calls_BOSS_CALLS, CALL_ITEMS as data_boss_calls_CALL_ITEMS, CALL_ITEM_DESC as data_boss_calls_CALL_ITEM_DESC } from '../data/boss-calls.js';
 import { BOSS_HALLS as data_boss_halls_BOSS_HALLS, BOSS_HALL_WORDS as data_boss_halls_BOSS_HALL_WORDS } from '../data/boss-halls.js';
 import { CATACOMB_ARMOR as data_catacomb_armor_CATACOMB_ARMOR, CATACOMB_ATTRS as data_catacomb_armor_CATACOMB_ATTRS, WING_LEAN as data_catacomb_armor_WING_LEAN } from '../data/catacomb-armor.js';
 import { CATACOMB_WING_HUNTS as data_catacomb_wings_CATACOMB_WING_HUNTS } from '../data/catacomb-wings.js';
@@ -186,7 +187,8 @@ export const WORD_TABLES = [
   data_banded_armor_BANDED_ARMOR_DESC,
   data_banded_weapons_BANDED_DESC,
   data_beta_doors_DOORS_TEXT,
-  data_boss_calls_BOSS_CALLS, data_boss_calls_BOSS_CALL_WORDS, data_boss_calls_CALL_ITEMS, data_boss_calls_CALL_ITEM_DESC,
+  data_boss_call_words_BOSS_CALL_WORDS,
+  data_boss_calls_BOSS_CALLS, data_boss_calls_CALL_ITEMS, data_boss_calls_CALL_ITEM_DESC,
   data_boss_halls_BOSS_HALLS, data_boss_halls_BOSS_HALL_WORDS,
   data_catacomb_armor_CATACOMB_ARMOR, data_catacomb_armor_CATACOMB_ATTRS, data_catacomb_armor_WING_LEAN,
   data_catacomb_wings_CATACOMB_WING_HUNTS,

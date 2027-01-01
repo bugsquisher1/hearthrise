@@ -9,7 +9,8 @@
 // ════════════════════════════════════════════════════════════════════════
 import { ABILITIES, AREA_TARGETS, heals, landsBlow } from '../data/abilities.js';
 import { MONSTERS } from '../data/monsters.js';
-import { BOSS_CALL_WORDS, isGuarded } from '../data/boss-calls.js';
+import { isGuarded } from '../data/boss-calls.js';
+import { BOSS_CALL_WORDS } from '../data/boss-call-words.js';
 import { roomOfHunt } from '../data/boss-halls.js';
 import { whole } from '../render/format.js';
 import { dec } from '../data/lang.js';

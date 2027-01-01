@@ -20,7 +20,8 @@
 import { text, prop, cls, attr, rows, element } from '../../render/paint.js';
 import { itemName, monsterName } from '../widgets/bits.js';
 import { whole } from '../../render/format.js';
-import { BOSS_CALL_RULES, BOSS_CALL_WORDS, callFromGround, isGuarded } from '../../data/boss-calls.js';
+import { BOSS_CALL_RULES, callFromGround, isGuarded } from '../../data/boss-calls.js';
+import { BOSS_CALL_WORDS } from '../../data/boss-call-words.js';
 import { MONSTERS, shownLevelOf } from '../../data/monsters.js';
 import { leftWords } from '../go-ask.js';
 import { callOut } from '../../session/boss-intents.js';

@@ -582,7 +582,7 @@ async function checks(overrides, only) {
       await new Promise((k) => os.listen(0, '127.0.0.1', k));
       other.base = 'http://127.0.0.1:' + os.address().port;
       other.close = () => new Promise((k) => { os.close(k); os.closeAllConnections(); });
-      const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, diskCache: /\/auth\/v1\/health$|\/auth\/v1\/health\?/ });   // no route: one turns off the cache this test reads
       const page = await ctx.newPage();
       const errors = [];
       /* Supabase's, Sentry's and PostHog's hosts do not resolve here: that is the setup, not a page fault */

@@ -11,14 +11,14 @@
 // ci-run: node tests/client-boot-pure.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/client-boot-pure.mjs --mutate
 //
-// mutant-anchors: src/app/slot-offer.js src/app/character-list.js src/session/account-session.js src/session/roster-read.js src/session/server.js src/app/legal-reader.js src/session/tab-bus.js src/session/page-away.js src/net/connection.js src/shell/launcher-coach.js
+// mutant-anchors: src/app/slot-offer.js src/app/character-list.js src/session/account-session.js src/session/roster-read.js src/session/server.js src/render/legal-html.js src/session/tab-bus.js src/session/page-away.js src/net/connection.js src/shell/launcher-coach.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 // WHY (architecture audit item 8; lane/c-rules-in-node 2026-11-20). tests/client-boot.mjs was the second most expensive guard CI
 // runs: nightly 44730692384 spent 4,930 job-seconds on it (137 plain + 4,794 across three --mutate shards), a page boot for each
 // of its 109 mutants. Eight of them were planted in modules a page only hosts: the hero-slot offer (src/app/slot-offer.js,
 // strings in, strings out), the account's admission read and the server link's keepalive and legal-page reads (src/session),
-// and the legal reader's Markdown (src/app/legal-reader.js legalHtml, which B-20 already judged inside a page.evaluate). They
+// and the legal reader's Markdown (src/render/legal-html.js, which B-20 already judged inside a page.evaluate). They
 // cost 354 s of that nightly; here each is caught in about a second, by the rule id that caught it in the page.
 //
 // THE SPLIT KEEPS EVERY CATCH. tests/client-boot.mjs keeps every page rule (what the screens show, where, and what a press sends;
@@ -54,7 +54,7 @@ const LEVEL_10_XP = (await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).hr
 async function modulesOf(base) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href);
   return { CL: await imp('src/app/character-list.js'), CN: await imp('src/net/connection.js'), LC: await imp('src/shell/launcher-coach.js'), TB: await imp('src/session/tab-bus.js'), A: await imp('src/session/account-session.js'), SO: await imp('src/app/slot-offer.js'), S: await imp('src/session/server.js'),
-    LR: await imp('src/app/legal-reader.js') };
+    LR: await imp('src/render/legal-html.js') };
 }
 
 /**
@@ -372,7 +372,7 @@ const MUTANTS = [
   ['the keepalive never reaches the fetch (B-17)', 'src/session/server.js', '...(keep && body.length < KEEPALIVE_MAX_BYTES ? { keepalive: true } : {}),', ''],
   /* the legal pages (B-20) */
   ['the server link reads any path it is given (B-20)', 'src/session/server.js', 'if (!LEGAL_PATHS.includes(path)) return null;', ''],
-  ['the reader shows the owner\'s notes to players (B-20)', 'src/app/legal-reader.js', ".replace(/<!--[\\s\\S]*?-->/g, '')", ''],
+  ['the reader shows the owner\'s notes to players (B-20)', 'src/render/legal-html.js', ".replace(/<!--[\\s\\S]*?-->/g, '')", ''],
 ];
 
 runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/client-boot-pure.mjs', pure, mutants: MUTANTS,

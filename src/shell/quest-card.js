@@ -18,15 +18,18 @@ import { levelOf } from '../session/character-sections.js';
 import { HUNT_TUTORIAL, coachWindow } from '../data/hunt-tutorial.js';
 import { LAUNCHER_GROUPS, SHELL_WINDOWS } from '../data/shell-windows.js';
 import { currentQuest, paysOf, questsOf, takenAs } from '../session/quest-sections.js';
+import { timesWords } from './quest-words.js';
 import { freePiecesOf, unopenedOf } from '../session/piece-sections.js';
 import { pointsLeft, talentsOf } from '../session/talent-sections.js';
 import { bagOf, bankOf, equipmentOf, imbueSectionOf, nameOf } from '../session/item-sections.js';
 import { claimQuest } from '../session/quest-intents.js';
 import { bossEnding } from '../session/boss-hold.js';
+import { bossFought } from './widgets/boss-bar.js';
+import { WEAPON_LESSONS } from '../data/cellar-lessons.js';
 import { ABILITIES } from '../data/abilities.js';
 import { ITEMS } from '../data/items.js';
 import { callGateOf } from '../session/gate-sections.js';
-import { barAbilities, huntOf, serverNowOf } from '../session/hunt-sections.js';
+import { barAbilities, huntOf, serverNowOf, settingsOf } from '../session/hunt-sections.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { queueOf } from '../session/job-queue.js';
 import { partyMembershipOf, seatedWithFriend } from '../session/party-sections.js';
@@ -46,19 +49,29 @@ export { withFirstRare } from './first-rare-door.js';
 import { lazySheet } from './lazy-sheet.js';
 import { CFG, FOLLOW_TREE, inWin, topOf } from './step-cards.js';
 import { isFirst } from './iron-steps.js';
-import { itemIconHtml, itemNameFor } from './widgets/bits.js';
-import { inTownOnly } from './quest-door.js';
+import { abilityName, itemIconHtml, itemNameFor } from './widgets/bits.js';
+import { inTownOnly, seenFirst } from './quest-door.js';
 
+/* How long ago a hunt ended for this page: one it watched counts from the moment it saw the end, so a slow answer never lets the Claim in before the report (pressed, it
+   left the next step without a card while the boss's card stood behind the window: tests/first-steps-world.mjs, 2026-12-31). Any other counts from the server's end */
+const WATCHED = { id: '', at: 0 };
+function endedAgo(cs, h) {
+  if (!h.ended) { Object.assign(WATCHED, { id: h.sessionId, at: 0 }); return 0; }
+  if (WATCHED.id !== h.sessionId) return (serverNowOf(cs) ?? Date.now()) - (h.endedAtMs || 0);
+  WATCHED.at ||= Date.now();
+  return Date.now() - WATCHED.at;
+}
 const REPORT_DUE_MS = 8000, REPORT = 'hunt-summary', CLAIM = '.hs-coach-claim';
 const ROWS = Object.freeze(Object.fromEntries(HUNT_TUTORIAL.map((r) => [r.id, r])));
 /* the hero shown in Work is busy and another is free: that one (played 2026-12-30: Gone Fishing set one hero to work, and Down in the Dirt rang nothing) */
 const FREE_HERO = inWin('skills-trade', ':has(.wk-cw[aria-pressed="true"] .wk-cw-job:not(.is-free)) .wk-cw[aria-pressed="false"]:has(.wk-cw-job.is-free)');
 /* a job in Work: its trade, the job itself where only that one will do (`one`), Start; its materials in another hero's Inventory: Move to Storage; then a phone's list: its category, the job, its Start; last, the Stop of the job in its way */
+const fetchOf = (trade) => inWin('skills-trade', ':has(.wk-tool[data-trade="' + trade + '"][aria-selected="true"]) [data-hs-act="tjob-fetch"]:not([disabled])');
 const work = (trade, id, one = false) => [...(one ? [inWin('skills-trade', '.wk-job[data-id="' + id + '"][aria-selected="false"]')] : []), inWin('skills-trade', ':is(.wk, div):has(.wk-tool[data-trade="' + trade + '"][aria-selected="true"]) .wk-start:not([disabled])'),
   inWin('skills-trade', '.wk-tool[data-trade="' + trade + '"][aria-selected="false"]'), ...(id ? [inWin('skills-trade', '[data-hs-act="work-go"][data-id="' + id + '"]:not([disabled])'),
-    inWin('skills-trade', '[data-hs-act="tjob-pick"][data-id="' + id + '"][aria-pressed="false"]'), inWin('skills-trade', '.hw-jobs-cat[aria-pressed="false"][data-jobs~="' + id + '"]')] : []), inWin('skills-trade', ':has(.wk-tool[data-trade="' + trade + '"][aria-selected="true"]) [data-hs-act="tjob-fetch"]:not([disabled])'), FREE_HERO, ...(one ? [inWin('skills-trade', '[data-hs-act="tjob-stop"]:not([disabled])')] : [])];
-/* a job and how many of it: the job, its amount (Work opens on Max, hours of it), Start */
-const ordered = (trade, id, n) => { const [pick, ...rest] = work(trade, id, true); return [pick, inWin('skills-trade', ':has(.wk-job[data-id="' + id + '"][aria-selected="true"]) [data-hs-act="wamt"][data-n="' + n + '"][aria-pressed="false"]:not([disabled])'), ...rest]; };
+    inWin('skills-trade', '[data-hs-act="tjob-pick"][data-id="' + id + '"][aria-pressed="false"]'), inWin('skills-trade', '.hw-jobs-cat[aria-pressed="false"][data-jobs~="' + id + '"]')] : []), fetchOf(trade), FREE_HERO, ...(one ? [inWin('skills-trade', '[data-hs-act="tjob-stop"]:not([disabled])')] : [])];
+/* a job and how many of it: the job, what another hero holds of it, its amount (Work opens on Max, hours of it), Start */
+const ordered = (trade, id, n) => { const [pick, ...rest] = work(trade, id, true); return [pick, fetchOf(trade), inWin('skills-trade', ':has(.wk-job[data-id="' + id + '"][aria-selected="true"]) [data-hs-act="wamt"][data-n="' + n + '"][aria-pressed="false"]:not([disabled])'), ...rest]; };
 /* Made by Hand is two jobs: the Blank Runes, then the Fire Runes, lined up behind them where there is a Work Queue */
 const BLANK = 'cut_stone_b0', FIRE = 'rune_fire_b0', BLANKS = 'rune_blank';
 const LINE_UP = [inWin('skills-trade', ':has(.wk-job[data-id="' + FIRE + '"][aria-selected="true"]) [data-hs-act="wqueue"]:not([disabled])'), inWin('skills-trade', '.wk-job[data-id="' + FIRE + '"][aria-selected="false"]'), inWin('skills-trade', '.wk-tool[data-trade="runecutting"][aria-selected="false"]')];
@@ -84,7 +97,7 @@ const leechHeld = (cs) => (bagOf(cs) || []).concat(bankOf(cs) || []).some((r) =>
 const TREES = [...FOLLOW_TREE, inWin('talents', '.itl-auto[data-on="false"]:not([disabled])'), inWin('talents', '[data-pop="auto"][aria-expanded="false"]')];
 const STOP = inWin('hunts', '.hw-enter-holds > div:not([hidden]) [data-hs-act="stop-jobs"]:not([disabled])');
 /* the presses inside the quest's own window, deepest first; one not here goes its tutorial row's own way (./launcher-coach.js ringPlan) */
-const INSIDE = Object.freeze({ rare: [inWin(REPORT, 'button[data-step="equip"]:not([disabled])')], bar: [inWin(CFG, ':has([data-x="pick"][data-type="ability"][aria-selected="true"]) [data-x="save"]:not([disabled])'), inWin(CFG, '[data-x="pick"][data-type="ability"][aria-selected="false"]:not(.is-held):not([disabled])'), inWin(CFG, '[data-x="tab"][data-tab="spells"][aria-selected="false"]')],
+const INSIDE = Object.freeze({ rare: [inWin(REPORT, 'button[data-step="equip"]:not([disabled])')], bar: [inWin(CFG, ':has([data-x="pick"][data-type="ability"][aria-selected="true"]:not(.is-locked)) [data-x="save"]:not([disabled])'), inWin(CFG, '[data-x="pick"][data-type="ability"][aria-selected="false"]:not(.is-held):not(.is-locked):not([disabled])'), inWin(CFG, '[data-x="tab"][data-tab="spells"][aria-selected="false"]')],
   meal: ordered('cooking', FIRST_MEAL, FIRST_BATCH), fish: ordered('fishing', 'fish_b0', 100), cook: ordered('cooking', FIRST_MEAL, 100), farm: [inWin('farm', '[data-hs-act="tend"]:not([disabled])')], talents: TREES, mine: ordered('mining', 'rune_stone_b0', 100), craft: ordered('runecutting', BLANK, 100), loadout: [inWin('hunt-prep', '[data-hs-act="save"].is-primary:not([disabled])'), inWin('hunt-prep', '[data-coach-hook="setup-save"]:not([disabled])')], chest: [inWin('tower', ':is([data-hs-act="ic-open"], [data-hs-act="chest-use"]):not([disabled])'), tabOf('tower', 'chest')],
   risk: [inWin('hunts', '[data-hs-act="limit"][data-to="25"]:not([disabled])'), pick('meadowbrook_thicket')],
   ratking: [inWin('hunts', '[data-hs-act="call-now"]:not([disabled])'), inWin('hunts', ':has(.hw-hunt[data-hunt="' + SEWER + '"][aria-selected="true"]) .hw-hd-tab[data-tab="boss"][aria-selected="false"]'), pick(SEWER), STOP],
@@ -99,8 +112,8 @@ const CELLAR_WAY = [inWin('hunts', PICKED + '.hw-primary:not([data-hs-act="call-
 /* The Sewer's last Level: above it the Rat King is behind the party */
 const SEWER_TOP = HUNT_INDEX[SEWER].band[1];
 
-/* the card's claim, for this page: { pending, msg, id } */
-const SC = { pending: false, msg: '', id: null };
+/* the card's claim, for this page: { pending, msg, id, shuts }; `shuts`: the window it closes once the reward is on */
+const SC = { pending: false, msg: '', id: null, shuts: null };
 /* the other windows a quest's own way goes through */
 const ALSO_IN = Object.freeze({ imbue: ['inventory'], task: ['hunts'], talents: ['character'] });   // (Talents is a tab of Character on today's phone)
 const say = (q, part, v) => t('quests.one_' + q.id + part, v);
@@ -131,10 +144,11 @@ const DONE = Object.freeze(['mill_cellar', 'bar', 'task', 'meal', 'gear', 'talen
 const beatKing = (cs) => ((callGateOf(cs, 'rat_king') || { have: 0 }).have > 0);
 const doneText = (ctx, q) => (DONE.includes(q.id) ? say(q, '_done') : q.id === 'sewer' ? say(q, beatKing(ctx.character) ? '_king' : '_done') : say(q, '_t'));
 
+const PLACED = new WeakSet();   // the accounts whose first Talent Points were placed for them: the Claim says how, where they look at it
 function claimCard(ctx, q, top) {
   /* a place to see says what it is where it stands; any other quest says which one was finished */
   const seen = QUEST_BY_ID[q.id].visit;
-  return { ...base(q), id: 'quest_claim_' + q.id, claim: true, title: seen ? say(q, '_t') : t('quests.complete'), text: SC.id === q.id && SC.msg ? SC.msg : seen ? say(q, '_in') : doneText(ctx, q), win: top, near: false, rings: [CLAIM] };
+  return { ...base(q), id: 'quest_claim_' + q.id, claim: true, title: seen ? say(q, '_t') : t('quests.complete'), text: SC.id === q.id && SC.msg ? SC.msg : seen ? say(q, '_in') : q.id === 'talents' && PLACED.has(ctx.account || ctx.character) ? say(q, '_auto') : doneText(ctx, q), win: top, near: false, rings: [CLAIM] };
 }
 
 const shutRing = (ctx, top) => (phoneLook(ctx.doc) ? ['.ph-hearth'] : [inWin(top, '[data-hs-close]')]);
@@ -165,31 +179,41 @@ function openCard(ctx, q, top, stand) {
   const leader = ['returned', 'again'].includes(def.done.fact) ? leaderOf(ctx) : '';
   if (leader) return top && !here ? null : { ...ledCard(q, leader), win: here ? top : undefined };
   /* the player is busy in another window: the next quest waits until it is shut (reviewed 2026-12-28: a card over an open chest told them to close it) */
-  if (top && !here && !(ALSO_IN[q.id] || []).includes(top)) {
+  if (def.first && SC.shuts === top && top && SC.id !== q.id) return null;   // the Claim just pressed is about to shut this window: a ring on its X sent a press through to the town behind (an outside checker, 2026-12-31)
+  if (top && !here && (!(ALSO_IN[q.id] || []).includes(top) || (top === 'hunts' && uiIron(ctx.doc) && !phoneLook(ctx.doc)))) {   // (the World's Hunts has no task board in it)
     /* ...but a step just paid in its own window leaves that window open: the next step rings its X, so the tutorial never goes quiet */
     const was = def.first && FIRST_STEPS[FIRST_STEPS.indexOf(def) - 1];
-    return was && (was.win === top || (ALSO_IN[was.id] || []).includes(top)) ? { ...base(q), id: 'quest_' + q.id, part: 'shut', text: t('quests.shut'), win: top, near: false, rings: shutRing(ctx, top) } : null;
+    /* ...and so does any other window of the tutorial's own, opened by a stray press on the town (the same check: Hunts stood open at Tamsin's step with no card and no ring) */
+    return was && (was.win === top || (ALSO_IN[was.id] || []).includes(top) || (uiIron(ctx.doc) && FIRST_STEPS.some((s) => s.win === top))) ? { ...base(q), id: 'quest_' + q.id, part: 'shut', text: t('quests.shut'), win: top, near: false, rings: shutRing(ctx, top) } : null;
   }
   /* on today's phone sheets a row's own way was made for them (Character's Talents tab, the Jobs list) */
   if (row && led && !uiIron(ctx.doc) && !(here && (q.id === 'talents' || q.id === 'tower' || q.id === 'meal'))) return { ...led, ...base(q, here), text: here ? olderText(q, base(q, here).text) : base(q).text, id: row.id, part: here ? 'in' : top === coachWindow(led) ? 'way' : undefined };
   /* the hero on screen has two already (a healer starts with three): the way starts at one who has not */
   const short = q.id === 'bar' && !here && (barAbilities(ctx.character) || []).length > 1 ? ctx.peers().find((p) => (barAbilities(p) || []).length < 2) : null;
-  if (short) return { ...base(q), part: 'hero', rings: tabOfHero(short) };
+  if (short) return { ...base(q), part: 'hero', text: t('quests.one_bar_hero', { name: nameOf(short) || '' }), rings: tabOfHero(short) };
   /* the hero on screen has no Talent Point and another has: Auto-Allocate would do nothing (reviewed 2026-12-29: a notice had switched the hero, and the ring stood on a dead button) */
-  const spare = (p) => { const tl = talentsOf(p); return tl && !tl.auto ? pointsLeft(tl, tl.hand).road : 0; }, rich = q.id === 'talents' && !spare(ctx.character) ? ctx.peers().find((p) => p.slot !== ctx.character.slot && spare(p) > 0) : null;
+  const rich = q.id === 'talents' && !spare(ctx.character) ? ctx.peers().find((p) => p.slot !== ctx.character.slot && spare(p) > 0) : null;
   if (rich) return { ...base(q, here), part: 'hero', win: here ? top : undefined, near: here, text: t('quests.one_talents_hero', { name: nameOf(rich) || '' }), rings: tabOfHero(rich) };
   let way = here && !def.first && !INSIDE[q.id] && !row && q.id !== 'eat' ? [] : here ? INSIDE[q.id === 'eat' ? 'again' : q.id] || (led && led.rings) || undefined : wayTo(ctx, def.win, q.id);
   const words = base(q, here);
   if (here && !uiIron(ctx.doc)) words.text = olderText(q, words.text);
   /* an ability picked and not saved: when it is used is the choice the step is about, where it has one (./windows/action-iron/when.js draws the two) */
-  if (here && q.id === 'bar') { const picked = ctx.doc.querySelector('.cfa-foot [data-x="save"]:not([disabled])') && ctx.doc.querySelector(inWin(CFG, '[data-x="pick"][data-type="ability"][aria-selected="true"]')), ability = picked && (ABILITIES[picked.getAttribute('data-id')] || {}).name; if (ability) words.text = say(q, ctx.doc.querySelector('.cfa-way') ? '_when' : '_save', { ability }); }
+  if (here && q.id === 'bar') { const picked = ctx.doc.querySelector('.cfa-foot [data-x="save"]:not([disabled])') && ctx.doc.querySelector(inWin(CFG, '[data-x="pick"][data-type="ability"][aria-selected="true"]:not(.is-locked)')), ability = picked && (ABILITIES[picked.getAttribute('data-id')] || {}).n; if (ability) words.text = say(q, ctx.doc.querySelector('.cfa-way') ? '_when' : '_save', { ability }); }
   /* never the ability already on the bar (reviewed 2026-12-28: on a phone it is the only row in sight, and a second copy shares its cooldown) */
+  /* the weapon's own interrupt first: the boss before this step taught it */
+  if (here && q.id === 'bar' && ownStop(ctx.character) && !(barAbilities(ctx.character) || []).includes(ownStop(ctx.character))) way = way.flatMap((r) => (r.includes('[data-x="pick"]') && r.includes('[aria-selected="false"]') ? [r + '[data-id="' + ownStop(ctx.character) + '"]', r] : [r]));
   if (here && q.id === 'bar') way = way.map((r) => (r.includes('[aria-selected="false"]:not(.is-held)') ? r + (barAbilities(ctx.character) || []).map((a) => ':not([data-id="' + a + '"])').join('') : r));
   /* a party back from a long hunt is past the Rat King: the board's own first task (reviewed 2026-12-28) */
   if (here && q.id === 'task' && ctx.peers().some((p) => (levelOf(p) || { level: 0 }).level > SEWER_TOP)) way = [inWin('tally', '[data-hs-act="take"]:not([disabled])')].concat(way || []);
   /* its View opens the window at once, so what a quest is for is said there too, before the press (played 2026-12-30: only the press was ever read) */
   if (here && !def.first && !def.visit && q.id !== 'rare') words.text = say(q, '') + (uiIron(ctx.doc) && !phoneLook(ctx.doc) ? ' ' + say(q, '_in') : '');   // an older Work opens on the amount (windows/first-batch.js)
   if (here && (q.id === 'again' || q.id === 'eat') && !onScreen(ctx.doc, INSIDE.again[1]) && onScreen(ctx.doc, STOP)) words.text = t('quests.one_again_work', { stop: (ctx.doc.querySelector(STOP) || { textContent: '' }).textContent.trim() });
+  /* the ring on Move to Storage under "Press Start Cooking", which was grey: another hero had been picked first (played 2026-12-31) */
+  if (here && def.win === 'skills-trade' && (([].concat(way || [])).find((r) => onScreen(ctx.doc, r)) || '').includes('tjob-fetch')) words.text = t('quests.one_work_held');
+  /* "Press Start Cooking" over another job's order: the job is picked first (a fresh player, 2026-12-31: 9 Roast Rat under "your first 20 meals") */
+  const pick = here && def.win === 'skills-trade' ? ([].concat(way || [])).find((r) => onScreen(ctx.doc, r)) : null, job1 = pick && pick.includes('.wk-job[') && ctx.doc.querySelector(pick + ' .wk-job-name');
+  if (job1) words.text = t('quests.one_work_pick', { job: job1.textContent.trim() });
+  if (!here && q.id === 'talents' && q.done) { PLACED.add(ctx.account || ctx.character); words.text = say(q, '_placed'); }
   const job = here ? workWay(ctx, q) : null;
   if (job) { way = job.rings; words.text = t(job.text); }
   /* the panel that holds the button is open already: the press that opened it would shut it (reviewed 2026-12-29) */
@@ -206,6 +230,8 @@ const LESSON_MS = 110000;
 const LEAVE = ['[data-hs-widget="hunt-topbar"] [data-hs-act="leave"]:not([disabled])', '[data-hs-act="leave"]:not([disabled])'];
 /* with a boss in front of the party the way home waits for it (played 2026-12-29: the card went back to "about 5 minutes" at the Rat King) */
 const bossUp = (h) => [...h.units.values()].some((u) => u.boss && u.alive && u.hp < u.hpMax);
+/* his fight still on the screen counts too: the server knows he fell some seconds before he is seen to, and the card, folded to its title, rang Leave Hunt (First Steps with a Tank, 2026-12-31) */
+const inBossFight = (cs, h) => bossUp(h) || bossFought(cs);
 function lessonOver(cs, h) {
   return beatKing(cs) || (!!h.huntFromMs && (serverNowOf(cs) ?? Date.now()) - h.huntFromMs > LESSON_MS);
 }
@@ -225,7 +251,7 @@ function handCard(ctx, q, top, p) {
   const here = top === 'inventory', it = '[data-hs-act="piece-open"][data-piece="' + p.id + '"]';
   if (top && !here) return null;
   return { ...base(q), id: 'quest_in_hand', text: t(here ? 'quests.rare_hand_in' : 'quests.rare_hand'), part: here ? 'in' : undefined, win: here ? top : undefined, near: here, rings: here
-    ? [inWin(top, ':has(' + it + '.is-cur) .iv-item :is([data-hs-act="it-equip"], [data-hs-act="primary"]).hw-primary:not([disabled])'), inWin(top, it)] : wayTo(ctx, 'inventory', q.id) };
+    ? [inWin(top, ':has(' + it + '.is-cur) .iv-item :is([data-hs-act="it-equip"], [data-hs-act="primary"]).hw-primary:not([disabled])'), inWin(top, it), inWin(top, '[data-cat="rares"][aria-selected="false"]')] : wayTo(ctx, 'inventory', q.id) };
 }
 /* ...or armor for a slot a hero has empty: a hunt puts nothing on by itself, and heroes came back from 9 hours with bare heads and legs and 20 helmets in the bag
    (reviewed 2026-12-29, rounds 10 to 12). The same way home and the same row; it pays nothing of its own, so it shows no reward */
@@ -235,7 +261,11 @@ function bareLeads(ctx, quests, o) {
   const bare = ctx.peers().some((p) => equipmentOf(p) && upgradeOf(p, {}).picks.some((k) => !k.replaces && ARMOR.includes(k.slot) && !huntPendingSlots(p).includes(k.slot)));   // one on its way needs no walk home
   return bare ? { ...quests.open.find((x) => x.id === 'rare'), done: false, gives: null, bare: true } : null;
 }
-const callsHome = (ctx, h) => !seatedWithFriend(ctx.character) && !bossUp(h) && ((!!h.huntFromMs && (serverNowOf(ctx.character) ?? Date.now()) - h.huntFromMs > LONG_MS)
+/* the Talent Points `p` has to spend by hand: 0 where they go by themselves, null where they are not known */
+const spare = (p) => { const tl = talentsOf(p); return !tl ? null : tl.auto ? 0 : pointsLeft(tl, tl.hand).road; };
+/* called home for Talent Points that had all been placed (played 2026-12-31) */
+const placed = (ctx) => ctx.peers().every((p) => spare(p) === 0);
+const callsHome = (ctx, h) => !seatedWithFriend(ctx.character) && !inBossFight(ctx.character, h) && ((!!h.huntFromMs && (serverNowOf(ctx.character) ?? Date.now()) - h.huntFromMs > LONG_MS)
   || (h.huntId === SEWER && ctx.peers().every((p) => (levelOf(p) || { level: 0 }).level > SEWER_TOP)));
 
 /** Does the step of First Steps now on wait only for its Claim in town, past the first hunt (whose report leads by ./iron-steps.js)? Seals still shut come first: the ring sent
@@ -253,17 +283,35 @@ function hear(ctx, quests) {
   Promise.resolve(cs.load()).catch(() => {});
 }
 
+/** The places to see whose window stands open now, onto `seen`: with First Steps done too, where no quest leads (a fresh player, 2026-12-31: the Bestiary opened from the Book, and its quest went on asking). */
+export function sawPlaces(ctx, quests, seen) {
+  const at = topOf(ctx.wm);
+  for (const { id, done } of quests.open) { const { win, tab } = QUEST_BY_ID[id]; if (seenFirst(id) && done && (at === win || (ALSO_IN[id] || []).includes(at)) && (!tab || ctx.doc.querySelector(inWin(win, '[data-tab="' + (tab === 'bestiary' && !uiIron(ctx.doc) ? 'grounds' : tab) + '"][aria-selected="true"]')))) seen.add(id); }
+}
+
 export function questCard(ctx, quests, o, usual) {
   hear(ctx, quests);
-  const card = cardNow(ctx, quests, o, usual), at = topOf(ctx.wm);
+  const card = cardNow(ctx, quests, o, usual);
   /* a place the player opened without the quest's View counts too (reviewed 2026-12-29: the Bestiary had been read, and the quest paid nothing) */
-  for (const { id, done } of o.seen ? quests.open : []) { const { visit, win, tab } = QUEST_BY_ID[id]; if (visit && done && at === win && (!tab || ctx.doc.querySelector(inWin(win, '[data-tab="' + (tab === 'bestiary' && !uiIron(ctx.doc) ? 'grounds' : tab) + '"][aria-selected="true"]')))) o.seen.add(id); }
-  if (card && card.claim && o.seen && QUEST_BY_ID[card.quest.id].visit) o.seen.add(card.quest.id);   // seen: the lists offer its Claim from now on
+  if (o.seen) sawPlaces(ctx, quests, o.seen);
+  if (card && card.claim && o.seen && seenFirst(card.quest.id)) o.seen.add(card.quest.id);   // seen: the lists offer its Claim from now on
   return card && card.quest && !quests.step ? { ...card, step: false } : card;
 }
 
+/* THE FIRST BOSS TEACHES THE INTERRUPT WITH ABILITIES THE PARTY HAS (Tyler 2026-12-25: "teach the interrupt mechanic on the boss"; an outside checker, 2026-12-31: the card
+   never said which ability it was, or what to do about it). The hero on screen first, then the party; `own`, the one its weapon can add, is what the next step points at */
+const stops = (cs) => (barAbilities(cs) || []).find((id) => ABILITIES[id] && ABILITIES[id].interrupts === true && (ABILITIES[id].unlock || 0) <= (levelOf(cs) || { level: 1 }).level) || null;
+const ownStop = (cs) => { const s = settingsOf(cs), row = s && WEAPON_LESSONS[s.discipline]; return row ? row.stop : null; };
+function bossSays(ctx) {
+  const cs = ctx.character, name = nameOf(cs) || '', mine = stops(cs), own = ownStop(cs), of = (id) => abilityName(id);
+  if (mine) return t('quests.watch_boss_own', { name, ability: of(mine) });
+  const who = ctx.peers().find((p) => p !== cs && stops(p));
+  if (!own) return t('quests.watch');
+  return who ? t('quests.watch_boss', { who: nameOf(who) || '', ability: of(stops(who)), name, own: of(own) }) : t('quests.watch_boss_none', { name, own: of(own) });
+}
+
 function cardNow(ctx, quests, o, usual) {
-  const cs = ctx.character, h = huntOf(cs), out = !!h && !h.ended, lead = rareLeads(ctx, quests, o), q = currentQuest(quests, o.followed || null) || lead;
+  const cs = ctx.character, h = huntOf(cs), ago = h ? endedAgo(cs, h) : 0, out = !!h && !h.ended, lead = rareLeads(ctx, quests, o), q = currentQuest(quests, o.followed || null) || lead;
   const ends = bossEnding(cs, Date.now());
   if (ends) return null;   // a boss just beaten holds the screen: his card has its own View Report, and the report leads on
   if (quests.step === 1 && !(q && q.done)) {
@@ -282,7 +330,7 @@ function cardNow(ctx, quests, o, usual) {
     /* someone who went to a harder ground instead is never sent back to the cellar (reviewed 2026-12-28) */
     if (c && c.id === 'back_down' && ctx.peers().some((p) => { const o2 = huntOf(p); return o2 && o2.huntId !== 'mill_cellar'; })) return null;
     /* nothing said that heroes fight on their own, and an ability was tapped to use it (reviewed 2026-12-29) */
-    if (!c && q && o.tips && out && h.huntId === FIRST_STEPS[0].id && !topOf(ctx.wm)) return { ...base(q), id: 'quest_watch', text: t('quests.watch'), rings: [] };
+    if (!c && q && o.tips && out && h.huntId === FIRST_STEPS[0].id && !topOf(ctx.wm)) { const boss = bossFought(cs) && uiIron(ctx.doc) && !phoneLook(ctx.doc); return { ...base(q), id: boss ? 'quest_watch_boss' : 'quest_watch', ofBoss: boss, text: boss ? bossSays(ctx) : t('quests.watch'), rings: [] }; }   // ...nor that an attack can be stopped (Tyler, 2026-12-25: "teach the interrupt mechanic on the boss"; gone since the quests took the tutorial over)
     return c && { ...c, skips: t('quests.skip') };
   }
   const top = topOf(ctx.wm), def = q && QUEST_BY_ID[q.id];
@@ -291,7 +339,7 @@ function cardNow(ctx, quests, o, usual) {
   if (out && lead && q === lead) return !top && callsHome(ctx, h) ? { ...base(q), id: 'quest_home', text: t('quests.rare_back'), rings: LEAVE } : usual();
   if (out && !q && !top && callsHome(ctx, h) && bareLeads(ctx, quests, o)) return { ...base(bareLeads(ctx, quests, o)), id: 'quest_home', title: t('quests.armor_t'), text: t('quests.armor_back'), rings: LEAVE };
   if (out) {
-    if (q && def.visit && q.id === o.followed) { if (q.done && top === def.win) return claimCard(ctx, q, top); if (!top) return openCard(ctx, q, top, o.stand); }   // a place to see is seen from a hunt too
+    if (q && def.visit && q.id === o.followed) { if (q.done && (top === def.win || (!top && o.seen && o.seen.has(q.id)))) return claimCard(ctx, q, top); if (!top) return openCard(ctx, q, top, o.stand); }   // a place to see is seen from a hunt too
     /* the lesson hunt may start a step early, with the second ability still to pick or its Claim waiting in town: the way home comes all the same
        (reviewed 2026-12-29: a player on a phone stood in The Sewer with no goal and no end, and would have quit) */
     const lesson = !!q && h.huntId === SEWER && (q.id === 'sewer' || q.id === 'bar');
@@ -300,9 +348,9 @@ function cardNow(ctx, quests, o, usual) {
     if (!lesson) return usual();
     /* the lesson hunt says how long it lasts from its first minute, then calls the party home */
     /* (with someone else's hero in the party it says so and rings nothing: the tutorial does not call them apart, reviewed 2026-12-28 and 29) */
-    const over = (q.done && q.id === 'sewer') || lessonOver(cs, h), boss = over && bossUp(h), friend = over && seatedWithFriend(cs);
+    const over = (q.done && q.id === 'sewer') || lessonOver(cs, h), boss = over && inBossFight(cs, h), friend = over && seatedWithFriend(cs);
     if (!over && !q.done && q.id === 'bar') return openCard(ctx, q, top, o.stand);
-    return over ? { ...base(q), id: 'quest_home', title: t('quests.home_t'), text: t(boss ? 'quests.home_boss' : friend ? 'quests.home_friend' : phoneLook(ctx.doc) ? 'quests.home_phone' : 'quests.home'), rings: friend || boss ? [] : LEAVE } : { ...base(q), id: 'quest_out', title: q.done ? t('quests.complete') : say(q, '_t'), text: t('quests.out'), rings: [] };
+    return over ? { ...base(q), id: 'quest_home', title: t('quests.home_t'), text: t(boss ? 'quests.home_boss' : friend ? 'quests.home_friend' : placed(ctx) ? (phoneLook(ctx.doc) ? 'quests.home_phone_placed' : 'quests.home_placed') : phoneLook(ctx.doc) ? 'quests.home_phone' : 'quests.home'), rings: friend || boss ? [] : LEAVE } : { ...base(q), id: 'quest_out', title: q.done ? t('quests.complete') : say(q, '_t'), text: t('quests.out'), rings: [] };
   }
   /* a step done on the hunt just told: its reward is in town, so the report says so and rings the way there (played 2026-12-30: back from The Sewer the gold press was Hunt Again) */
   if (top === REPORT && uiIron(ctx.doc) && questWaits(ctx, quests, o.tips)) return { ...shutFirst(ctx, q, top, 'quests.report_claim', [inWin(REPORT, '.rp-home'), inWin(REPORT, '.rp-close')]), whole: false };
@@ -319,8 +367,8 @@ function cardNow(ctx, quests, o, usual) {
   const tab = q.id === 'bestiary' && top === def.win && !uiIron(ctx.doc) ? tabOf('wiki', 'grounds') : null;
   if (tab && ctx.doc.querySelector(tab)) return { ...base(q, true), part: 'in', win: top, near: true, rings: [tab] };
   /* the hunt that did it just ended and its report is about to open: the Claim flashed up first, and pressed, it left the report with nothing lit (2026-12-30) */
-  if (q.done && !top && uiIron(ctx.doc) && h && h.ended && !summaryClosedFor(cs, h.sessionId) && (serverNowOf(cs) ?? Date.now()) - (h.endedAtMs || 0) < REPORT_DUE_MS) return null;
-  if (q.done && !(def.visit && top !== def.win && !(o.seen && o.seen.has(q.id)))) return claimCard(ctx, q, top);
+  if (q.done && !top && uiIron(ctx.doc) && h && h.ended && !summaryClosedFor(cs, h.sessionId) && ago < REPORT_DUE_MS) return null;
+  if (q.done && !(seenFirst(q.id) && top !== def.win && !(ALSO_IN[q.id] || []).includes(top) && !(o.seen && o.seen.has(q.id)))) return claimCard(ctx, q, top);
   return openCard(ctx, q, top, o.stand);
 }
 
@@ -328,8 +376,8 @@ function cardNow(ctx, quests, o, usual) {
 const kindOf = (item) => { const { slot } = ITEMS[item] || {}; return slot && slot !== 'weapon' ? slot : item; };
 function payHtml(list) {
   const n = list.reduce((sum, p) => sum + p.qty, 0), one = list.length === 1;
-  return '<span class="hs-quest-pay" title="' + esc(list.map((p) => whole(p.qty) + ' ' + itemNameFor(p.item, p.qty)).join(', ')) + '">' + list.map((p) => itemIconHtml(null, p.item)).join('')
-    + (one ? '<b>' + esc(whole(n)) + '</b><span>' + esc(itemNameFor(list[0].item, n)) + '</span>' : '<span>' + esc(t('details.slot_' + kindOf(list[0].item))) + '</span><b>×' + esc(whole(n)) + '</b>') + '</span>';
+  return '<span class="hs-quest-pay" title="' + esc(list.map((p) => timesWords(p.item, p.qty)).join(', ')) + '">' + list.map((p) => itemIconHtml(null, p.item)).join('')
+    + '<span>' + esc(one ? itemNameFor(list[0].item, 1) : t('details.slot_' + kindOf(list[0].item))) + '</span>' + (n > 1 ? '<b>×' + esc(whole(n)) + '</b>' : '') + '</span>';
 }
 const paysHtml = (pays) => [...new Set(pays.map((p) => kindOf(p.item)))].map((k) => payHtml(pays.filter((p) => kindOf(p.item) === k))).join('');
 
@@ -340,30 +388,39 @@ export function questFootHtml(card) {
   if (!q || !q.gives) return '';
   const first = card.step !== false && QUEST_BY_ID[q.id].first, last = card.claim && q.id === FIRST_STEPS[FIRST_STEPS.length - 1].id;
   /* inside its window the quest is the next press, not its reward again */
-  return (card.part === 'in' || ['quest_home', 'quest_out', 'quest_watch'].includes(card.id) ? '' : '<span class="hs-quest-pays"><i>' + esc(t('quests.reward')) + '</i>' + paysHtml(paysOf(q)) + '</span>')
-    + '<span class="hs-coach-foot">' + (first ? '<small class="hs-quest-step">' + esc(t('quests.step_of', { n: FIRST_STEPS.findIndex((r) => r.id === q.id) + 1, of: FIRST_STEPS.length })) + '</small>' : '')
-    + (first && !last ? '<button type="button" class="hs-coach-off" data-hs-act="quest-skip" title="' + esc(t('quests.skip_tip')) + '">' + esc(t('quests.skip')) + '</button>' : '')
+  return (card.part === 'in' || ['quest_home', 'quest_out', 'quest_watch', 'quest_watch_boss'].includes(card.id) ? '' : '<span class="hs-quest-pays"><i>' + esc(t('quests.reward')) + '</i>' + paysHtml(paysOf(q)) + '</span>')
+    /* Skip Tutorial comes before the step's number: the next card stands where this one stood, and after three Claims its Skip lay on the very spot of Claim, so a second
+       click ended the whole tutorial (played with a Bow, 2026-12-31). The number is what takes that spot */
+    + '<span class="hs-coach-foot">' + (first && !last ? '<button type="button" class="hs-coach-off" data-hs-act="quest-skip" title="' + esc(t('quests.skip_tip')) + '">' + esc(t('quests.skip')) + '</button>' : '')
+    + (first ? '<small class="hs-quest-step">' + esc(t('quests.step_of', { n: FIRST_STEPS.findIndex((r) => r.id === q.id) + 1, of: FIRST_STEPS.length })) + '</small>' : '')
     + (card.claim ? '<button type="button" class="hs-coach-got hs-coach-claim" data-hs-act="quest-claim" data-quest="' + esc(q.id) + '">' + esc(t('quests.claim')) + '</button>' : '') + '</span>';
 }
 
 /* the reward rises from its Claim for a moment (reviewed 2026-12-29: eight Claims, and nothing on the screen said anything had been paid) */
 const PAID_MS = 2300;
-function showPaid(doc, from, q) {
+/** ...with where it went: a hunting hero's pay waits in Storage, so the food on its bar does not rise (a fresh player, 2026-12-31: "149 left" before and after 100 more). */
+export const paidHtml = (q, heroes) => paysHtml(paysOf(q)) + (heroes.some((h) => { const hunt = huntOf(h); return hunt && !hunt.ended && q.gives.some((g) => g.slot === h.slot); }) ? '<small>' + esc(t('hud.ir_stored')) + '</small>' : '');
+/** Where it rises from: the Claim, but under the card while that lies along the top of a window, for the next card's words and its Skip Tutorial stand there at once (played 2026-12-31).
+    PAID_RISE is how far it has risen before it fades (shell.css hs-quest-paid). */
+const PAID_RISE = 44;
+/** A phone's card sits low in town, with the next one's words where Claim was: there it starts above the card (`low`, the card's box). */
+export const paidTop = (from, strip, low = null) => Math.round(Math.max(48, strip ? strip.bottom + PAID_RISE : low ? low.top - PAID_RISE : from.top));
+function showPaid(doc, from, q, heroes, strip, low) {
   const el = doc.createElement('div');
-  el.className = 'hs-quest-paid'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = paysHtml(paysOf(q));
+  el.className = 'hs-quest-paid'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = paidHtml(q, heroes);
   doc.body.appendChild(el);
   const wide = doc.documentElement.clientWidth, x = Math.max(8, Math.min(wide - el.offsetWidth - 8, from.left + from.width / 2 - el.offsetWidth / 2));
-  el.style.setProperty('left', Math.round(x) + 'px'); el.style.setProperty('top', Math.round(Math.max(48, from.top)) + 'px');
+  el.style.setProperty('left', Math.round(x) + 'px'); el.style.setProperty('top', paidTop(from, strip, low) + 'px');
   setTimeout(() => el.remove(), PAID_MS);
 }
 
 /* the claim, then what it paid goes on where it is better than what is worn (reviewed 2026-12-28: four heroes dressed by hand after each reward) */
 export async function sendClaim(ctx, sc, repaint, id, btn = null, slot = ctx.character.slot) {
-  const from = btn ? btn.getBoundingClientRect() : null;
+  const from = btn ? btn.getBoundingClientRect() : null, inWindow = btn && btn.closest('.hs-win .hs-pointer'), strip = inWindow ? inWindow.getBoundingClientRect() : null, card = btn && !strip && phoneLook(ctx.doc) ? btn.closest('.hs-pointer') : null, low = card ? card.getBoundingClientRect() : null;
   sc.id = id;
   const quests = questsOf(ctx.character, ctx.peers()), found = quests && quests.open.find((x) => x.id === id), q = found && takenAs(found, slot), gives = q ? q.gives : [];
   const r = await runIntent(sc, repaint, () => claimQuest(ctx.account, ctx.peers().find((p) => p.slot === slot) || ctx.character, id), t('quests.claiming'), () => '', ctx.character);
-  if (r.ok && q && from) showPaid(ctx.doc, from, q);
+  if (r.ok && q && from) showPaid(ctx.doc, from, q, ctx.peers(), strip, low);
   if (r.ok) for (const cs of ctx.peers()) {
     const h = huntOf(cs), mine = new Set(gives.filter((g) => g.slot === cs.slot).map((g) => g.item));
     if (!mine.size || (h && !h.ended)) continue;
@@ -399,6 +456,6 @@ export function actQuest(ctx, action, ev) {
   if (action !== 'quest-claim') return false;
   if (ev.type !== 'click') return true;
   const b = ev.target && ev.target.closest ? ev.target.closest('[data-quest]') : null;
-  if (b && !SC.pending) { const id = b.getAttribute('data-quest'), at = shutsAfter(id); sendClaim(ctx, SC, () => {}, id, b).then((r) => { if (r.ok && at && topOf(ctx.wm) === at) ctx.wm.close(at); }); }
+  if (b && !SC.pending) { const id = b.getAttribute('data-quest'), at = shutsAfter(id); SC.shuts = at; sendClaim(ctx, SC, () => {}, id, b).then((r) => { SC.shuts = null; if (r.ok && at && topOf(ctx.wm) === at) ctx.wm.close(at); }, (e) => { SC.shuts = null; throw e; }); }
   return true;
 }

@@ -2727,8 +2727,8 @@ const MUTANTS = [
     '      else if (this.engine.peersStale(body.hunt_check)) { this.stats.refreshes++; this.want = true; }', '      else if (false) { this.stats.refreshes++; this.want = true; }', /^LV-37: a commit naming/],
   ["the browser never judges a commit's peer keys (LV-37)", 'src/hunt-view/live-engine.js',
     'Object.hasOwn(st.peers, k) && st.peers[k] !== v);', 'false);', /^LV-37: a commit naming/],
-  ['a start point keys a peer by its setup alone (LV-37)', 'src/hunt-view/live-engine.js',
-    '[String(m.key), frozenKey(m.frozen)]', '[String(m.key), JSON.stringify(m.frozen.hero)]', /^LV-37: the start point carrying/],
+  ['a start point keys a peer by its setup alone (LV-46)', 'src/hunt-view/live-engine.js',
+    '[String(m.key), frozenKey(m.frozen)]', '[String(m.key), JSON.stringify(m.frozen.hero)]', /^LV-46: a friend who gained a Level/],
 ];
 
 async function mutate() {

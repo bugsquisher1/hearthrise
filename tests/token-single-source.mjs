@@ -164,7 +164,6 @@ const COMPONENT_SCOPED = {
   '--so-cloth': 'the new interface (?ui=iron): the color of the banner over a Party seat, one per player; set per seat by data-cloth, local to .so-seat (iron-social.css)',
   '--ic-step': 'the new interface (?ui=iron): one Character doll socket and its gap; local to .ic (iron-character.css)',
   '--ic-doll': 'the new interface (?ui=iron): the Character doll\'s width, its columns times --ic-step; local to .ic',
-  '--art-px': 'a small phone\'s row of heroes: one art px of .char-pick\'s plate is 1 px there; the token\'s own value stands everywhere else',
   '--ic-gap': 'the new interface (?ui=iron): the Character doll\'s socket gap; local to .ic',
   '--ic-c': 'the new interface (?ui=iron): a doll socket\'s column; varies per socket and per form',
   '--ic-r': 'the new interface (?ui=iron): a doll socket\'s row; varies per socket and per form',
@@ -175,6 +174,10 @@ const COMPONENT_SCOPED = {
   '--mk-lw': 'the new interface (?ui=iron): the Weighhouse ledger\'s width; local to .hw-mk.is-iron, smaller on a short screen',
   '--mk-rh': 'the new interface (?ui=iron): one ledger row\'s height; local to .hw-mk.is-iron, taller where a row has two lines (data-leaf)',
   '--mk-ah': 'the new interface (?ui=iron): one row of the open listings beside the price chart; local to .hw-mk.is-iron',
+  '--itl-art': 'the new interface (?ui=iron): the picture beside each of Auto-Assign\'s two choices, 64px or 32px by the screen\'s room; local to .itl-over-foot[data-pop="auto"]',
+  '--itl-air': 'the new interface (?ui=iron): the space inside those two choices, by the same room; local to the same foot',
+  '--itl-row': 'the new interface (?ui=iron): the space between their rows of numbers, by the same room; local to the same foot',
+  '--yr-c': 'Your First Rare: the frame\'s color, one of the two rarity tokens; varies per piece shown ([data-rar]); local to .yr',
   '--iv-c': 'the new interface (?ui=iron): a worn slot\'s column on the doll; varies per .hw-slot and per form',
   '--iv-r': 'the new interface (?ui=iron): a worn slot\'s row on the doll; varies per .hw-slot and per form',
 };

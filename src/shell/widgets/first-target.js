@@ -16,7 +16,7 @@ import { groundOfHunt, monstersOn } from '../../data/hunt-grounds.js';
 import { huntOf, huntTargetKindOf } from '../../session/hunt-sections.js';
 import { huntName } from '../../session/party-sections.js';
 import { setTargetKind } from '../../session/target-intents.js';
-import { pickedHuntOf } from '../windows/hunts.js';
+import { pickedHuntOf } from '../windows/hunt-scratch.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { text, attr, prop } from '../../render/paint.js';
 import { answerWithin } from '../bar-draft.js';

@@ -33,10 +33,9 @@ import { advisedHunt } from './hunt-list.js';
 import { seatedWithFriend } from '../session/party-sections.js';
 import { companyPlanOf } from '../session/company-sections.js';
 import { PARTY } from '../data/party.js';
-import { offerCardHtml, actTimeOffer, offerShown } from './time-offer-card.js';
 import { keylessOn, coachWords } from './key-words.js';
 import { pathShows } from '../session/path-sections.js';
-import { outfitFact } from './coach-outfit.js';
+import { outfitFact } from './coach-outfit.js'; import { OFFER, drawAgain, offerOf } from './coach-late.js';
 import { cardNow } from './coach-card.js';
 import { inMiddle, offBtn, pagedCard, stepFoot, turnPage } from './coach-pages.js';
 import { phoneCard } from './phone-steps.js';
@@ -63,7 +62,7 @@ export function pointerFor(ctx, hunting) {
   const cs = ctx.character;
   if (!cs || coachCovered(ctx.wm)) return '';
   /* a decision the server is waiting on comes before any tip (time-offer-card.js: the block rule's one offer) */
-  const offer = offerCardHtml(cs);
+  const said = offerOf(ctx), offer = said && said.offerCardHtml(cs);
   if (offer) return offer;
   const card = heldCard(ctx);
   return card ? coachHtml(cs, card, false, !!hunting && restsNow(ctx, card), keylessOn(ctx)) : '';
@@ -75,7 +74,8 @@ export function pointerFor(ctx, hunting) {
  */
 export function offerOwnsCoach(ctx) {
   const { character: cs, wm } = ctx;
-  return !!cs && !!offerShown(cs) && !coachCovered(wm);
+  const said = offerOf(ctx);
+  return !!said && !!said.offerShown(cs) && !coachCovered(wm);
 }
 
 /** Is a window open that takes the card's place? Every window but the ones the catalogue marks `besideCoach` (Chat). */
@@ -142,7 +142,7 @@ export function coachFactsOf(cs, account) {
     playLimit: account && typeof account.statedLimit === 'function' ? account.statedLimit() : null,
     sellable: bag && shop ? lootSale(bag, rulesOf(cs), shop, upgradeNeeds(homeOf(cs), chestsOf(cs))).lines.length : null,
     upgrades: bag && eq ? upgradeOf(cs).picks.map((p) => p.id) : null,
-    outfit: outfitFact(cs, open, () => FACTS.delete(cs)),
+    outfit: outfitFact(cs, open, (moved) => { FACTS.delete(cs); if (moved) drawAgain(account); }),
     back: (cs.record && cs.record.residue && cs.record.residue.coach && cs.record.residue.coach.back) || null,
     lesson: tripLesson(cs, open),   // one lesson a trip to town (coach-trips.js)
     advised: advisedHunt(cs),   // the ground the Hunts window recommends this hero or its party, or null
@@ -394,7 +394,7 @@ function sameCardWords(have, html) {
 /** The coach's fold, open, Got it and close presses, from wherever it is drawn (this row, the hunt top bar, a window).
  *  Close records the read of a card a read finishes; any other card it only folds. True when handled. */
 export function actCoach(ctx, el, action, ev) {
-  if (actTimeOffer(ctx, el, action, ev, (id) => markCoachRead(ctx.character, { id }))) return true;
+  if (OFFER.body && OFFER.body.actTimeOffer(ctx, el, action, ev, (id) => markCoachRead(ctx.character, { id }))) return true;
   if (actQuest(ctx, action, ev)) return true;
   if (action === 'coach-start') { if (ev.type === 'click') startTutorial(ctx, heldCard(ctx), el); return true; }
   if (action !== 'coach-min' && action !== 'coach-open' && action !== 'coach-got' && action !== 'coach-close' && action !== 'coach-more' && action !== 'coach-off') return false;

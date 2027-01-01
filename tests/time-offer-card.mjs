@@ -97,6 +97,8 @@ const pressOn = (go) => ({ type: 'click', target: { closest: (q) => (q === '[dat
 const chose = async (db, uid, n, cs) => { const r = await as(db, uid, 'select public.hr_time_offer_answer(0, $1, $2::uuid, null) as r', [n, crypto.randomUUID()]); await cs.load(); return r; };
 const BUTTONS = /<button[^>]*data-hs-act="time-offer"[^>]*>([^<]+)</g;
 const buttonsOf = (html) => [...html.matchAll(BUTTONS)].map((m) => m[1]);
+/* the coach's own copy of the card comes with the first offer it reads (launcher-coach.js offerOf): asked for, then waited for */
+const arrive = async (coach, ctx) => { for (let i = 0; i < 400 && !/time_offer/.test(coach.pointerFor(ctx)); i++) await new Promise((r) => setTimeout(r, 5)); };
 const settle = async (card, cs) => { for (let i = 0; i < 400 && /time_offer:wait/.test(card.offerCardHtml(cs)); i++) await new Promise((r) => setTimeout(r, 5)); };
 
 const ARMS = {
@@ -112,6 +114,7 @@ const ARMS = {
     await setPurse(db, X, 10000000000);
     await c.cs.load();
     const html = card.offerCardHtml(c.cs);
+    await arrive(coach, c.ctx);
     const buttons = buttonsOf(html);
     if (js(buttons) !== js(['Open Services', 'Not Now'])) p.push('the offered card reads ' + html.slice(0, 200));
     /* critic 2026-12-13 C1-F26: the purse covers the House (gold alone, the server's home section), so the card names it before the block */
@@ -147,6 +150,7 @@ const ARMS = {
     await setPurse(db, Y, 10000000000);
     let c = await client(base, db, Y);
     if (!card.offerCardHtml(c.cs)) { p.push('a full purse shows no card'); return p; }
+    await arrive(coach, c.ctx);
     /* OC-FULL: at full Stamina there is nothing to sell (outside audit 2026-12-25: hours at 236,140 gp the first morning, every hero at 12h) */
     await spend(db, Y, 36000000);
     c = await client(base, db, Y);
@@ -271,9 +275,9 @@ const MUTANTS = [
   { arm: 'OC-PLAY', why: 'one press sets the daily buy for every hero', over: () => swap(CARD, 'answerTimeOffer(ctx.account, cs, 0, o.kind)', 'answerTimeOffer(ctx.account, cs, go ? 1 : 0, o.kind)') },
   { arm: 'OC-PLAY', why: 'the press opens nothing', over: () => swap(CARD, "  if (go) {\n", "  if (false) {\n") },
   { arm: 'OC-PLAY', why: 'a tip takes the offer\'s place', over: () => swap(COACH, '  if (offer) return offer;\n', '') },
-  { arm: 'OC-PLAY', why: 'the coach does not route the card\'s press', over: () => swap(COACH, '  if (actTimeOffer(ctx, el, action, ev, (id) => markCoachRead(ctx.character, { id }))) return true;\n', '') },
+  { arm: 'OC-PLAY', why: 'the coach does not route the card\'s press', over: () => swap(COACH, '  if (OFFER.body && OFFER.body.actTimeOffer(ctx, el, action, ev, (id) => markCoachRead(ctx.character, { id }))) return true;\n', '') },
   { arm: 'OC-PLAY', why: 'the tip\'s ring stays on its control while the offer is up', over: () => swap(COACH, '  const all = offerOwnsCoach(ctx) ? [] : ringPlan(', '  const all = false ? [] : ringPlan(') },
-  { arm: 'OC-PLAY', why: 'the ring never comes back after the answer', over: () => swap(COACH, '  return !!cs && !!offerShown(cs) && !coachCovered(wm);', '  return !!cs;') },
+  { arm: 'OC-PLAY', why: 'the ring never comes back after the answer', over: () => swap(COACH, '  return !!said && !!said.offerShown(cs) && !coachCovered(wm);', '  return !!cs;') },
   { arm: 'OC-PLAY', why: 'the card pushes the block over a covered House (C1-F26)', over: () => swap(CARD, "goldFirstWords(cs) || t('coach.offer')", "t('coach.offer')") },
   { arm: 'OC-NOT-NOW', why: 'the card lies on the fight again', over: () => swap(CARD, 'cs && !(h && !h.ended) ? timeOfferOf(cs)', 'cs ? timeOfferOf(cs)') },
   { arm: 'OC-NOT-NOW', why: 'Not now is never sent', over: () => swap(CARD, 'if (b) answerOffer(', "if (b && b.hasAttribute('data-go')) answerOffer(") },

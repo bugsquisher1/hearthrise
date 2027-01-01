@@ -39,7 +39,6 @@ export const ALLHEROES_TEXT = Object.freeze({
   storage: 'Storage',
   all_chests: 'All',
   rares: 'Rares',
-  rares_note: 'Any hero can equip these',
   rares_none: 'No Rares',
   storage_none: 'Storage Empty',
   sealed: Object.freeze({ one: 'View {count} Seal', other: 'View {count} Seals' }),

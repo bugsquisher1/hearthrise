@@ -22,7 +22,7 @@
 // DOM reads and style writes only. Each writes only what changed, and reads no height of its own to set its room,
 // so the size change a write causes settles in the next pass (shell.js's observer).
 // ════════════════════════════════════════════════════════════════════════
-import { hangFromRing, isQuest, standTip, standBeside, standApart, ringedOnHud } from './iron-tip.js';
+import { hangFromRing, isQuest, standTip, standBeside, standApart, ringedOnHud } from './iron-tip.js'; import { cornersOf } from './iron-place.js';
 import { uiIron } from '../render/ui-skin.js';
 import { DOCK_CAP_MIN_PX, alertSpot, coachNeeds, liftOverBars, panelRoom, placeWidget, slideClear, stackRoom } from './hud.js';
 
@@ -467,7 +467,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     const party = inCol('tl'), stats = inCol('tr'), left = party.length ? Math.min(...party.map((q) => q.left)) : gap;
     const wide = coachColumn(left, COACH_WIDE, party, home, gap) ?? COACH_WIDE, narrow = coachBeside(left, wide, home.filter((q) => q.left < left + wide && q.left + q.width > left), gap);
     const w = Math.max(COACH_WIDE, ...stats.map((q) => q.width)), right = stats.length ? Math.max(...stats.map((q) => q.left + q.width)) : worldHud.clientWidth - gap;
-    const things = shown.concat(windowsUp().filter((e) => e.offsetWidth && e.offsetHeight), seen(worldHud, [BAR_PANELS, BAR_FOLD, '.hi-supwin.is-open'].join()), seen(worldHud.ownerDocument, '.hi-dock, #panel-world .world-zoom:not([hidden])'));
+    const things = shown.concat(windowsUp().filter((e) => e.offsetWidth && e.offsetHeight), seen(worldHud, [BAR_PANELS, BAR_FOLD, '.hi-supwin.is-open'].join()), seen(worldHud.ownerDocument, '.hi-dock, #panel-world .world-zoom:not([hidden])'), cornersOf(worldHud.ownerDocument));   // Tasks, Sound and the gold too: in the first fight they lay over the boss card's title (1366x768 in Portuguese and Polish, 2026-12-31)
     const aside = { left: party.length ? Math.max(...party.map((q) => q.left + q.width)) + gap : gap, width: COACH_WIDE };   // over the fight, where neither column has the room
     const near = { left, width: narrow ?? wide }, far = { left: right - w, width: w, far: true };
     const notes = screenHud.querySelector('[data-hs-widget="alerts"]'), behind = (on) => { if (notes) notes.classList.toggle('is-behind', on); };
@@ -556,16 +556,16 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
       /* a cut stack's count ("2 more") hangs into the gap below, 2 px off what stands there, and counts for every place that would cut the stack, showing now or not: a notice left and came back at every other pass */
       const hang = more ? Math.max(0, Math.ceil((parseFloat(getComputedStyle(more).lineHeight) || COUNT_PX) + parseFloat(getComputedStyle(more).marginTop)) + 2 - gap) : 0;
       const heights = () => { pad = rel(alerts).height - (more && more.offsetHeight ? more.offsetTop + more.offsetHeight - list.offsetTop : list.offsetHeight); return lines.map((l, i) => pad + l.offsetTop - lines[0].offsetTop + l.offsetHeight + (i < lines.length - 1 ? hang : 0)); };
-      const rows = heights();
       for (const e of [...worldHud.querySelectorAll('.hs-pointer'), ...screenHud.querySelectorAll('.hs-pointer')]) if (e.offsetWidth && e !== tip && !e.closest('.is-coach-waiting')) way.push(rel(e));   // a coach card, folded too
       for (const e of worldHud.querySelectorAll('.hi-medal, .hi-medal .hi-name')) if (e.offsetWidth) way.push(rel(e));   // the medallion stands over its bar, the hero's name over it (hunting review H142)
       way.push(...dockBars(worldHud.ownerDocument, rel));   // under 1280 px the menu is a row over the bar: a notice lay under it (town review T166)
       const spot = (rows, widths) => alertSpot({ rows, widths, home: q.left, ceil, floor, way, hero: [heroAt, heroDrawn].map(spotOf).filter(Boolean).concat(Array.from(worldHud.querySelectorAll('.hi-fx')).filter((e) => e.offsetWidth).map(rel)), boxWidth: width, gap, front: lines[0].dataset.kind === 'invite' && uiIron(worldHud.ownerDocument) ? way.filter((r) => !r.win) : null });   // clear of the effects where a place is
-      at = spot(rows, [ALERT_WIDE, ALERT_NARROW]);
+      at = spot(heights(), [ALERT_WIDE, ALERT_NARROW]);
+      const thin = () => { alerts.style.setProperty('--hs-alert-w', ALERT_NARROW + 'px'); return heights(); };
+      if (at && at.width === ALERT_NARROW && !alerts.style.getPropertyValue('--hs-alert-w')) at = spot(thin(), [ALERT_WIDE, ALERT_NARROW]);   // judged at the full width's height: its lines wrap taller, and it lay on the action bar until the next pass
       if (!at && alerts.style.getPropertyValue('--hs-alert-w')) {   // narrow, its lines wrap and stand taller: one narrow moment while Item Details opened hid it for as long as the window stood, with room for it at its full width
         alerts.style.removeProperty('--hs-alert-w');
-        at = spot(heights(), [ALERT_WIDE]);
-        if (!at) { alerts.style.setProperty('--hs-alert-w', ALERT_NARROW + 'px'); heights(); }
+        at = spot(heights(), [ALERT_WIDE]); if (!at) thin();
       }
       narrow = at ? at.width === ALERT_NARROW : alerts.style.getPropertyValue('--hs-alert-w') !== '';   // hidden, it keeps its width: a place judged at one height is never taken at another
       if (at && at.rows < lines.length) cut = at.rows;

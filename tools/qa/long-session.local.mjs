@@ -46,6 +46,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /* Wait for a selector WITHOUT an element handle: page.waitForSelector answers one, and a handle the harness never disposes keeps
    its whole tree alive after the page lets it go (a switched-from pane, a closed window): it reads exactly like the leak this measures. */
 const seen = (sel, o = {}) => p.page.locator(sel).first().waitFor({ state: 'attached', timeout: o.timeout || 120000 });
+  const showHero = async (n) => { const el = p.page.locator(['.char-tab', '.char-unopened', '.hp-portrait[data-app="open-hero"]', '.char-pick[data-app="play"]'].map((c) => c + '[data-slot="' + n + '"]:visible').join(', ')).first(); await el.waitFor({ timeout: 60000 }); await el.click(); };
 
 /* ── THE PAGE'S INSTRUMENTS (an init script: in place before any of the page's own code) ─────────────────── */
 const INSTRUMENTS = String.raw`(() => {
@@ -216,16 +217,9 @@ try {
   await p.reload();
   cdp = await p.page.context().newCDPSession(p.page);
   await cdp.send('Performance.enable');
-  await seen('.char-tab[data-app="show"][data-slot="0"]');
-  for (let s = 1; s < O.Heroes; s++) {
-    if (await p.page.locator('.char-tab[data-app="show"][data-slot="' + s + '"]').count()) continue;   // a reload reopens the Heroes already open (sessionStorage hr-open)
-    await p.page.click('.hs-launchers [data-hs-group="menu"]');   // Character list is the Menu's (src/data/shell-windows.js MENU_ACCOUNT)
-    await p.page.click('.hs-launch-menu [data-app="characters"]');
-    await seen('[data-app="play"][data-slot="' + s + '"]');
-    await p.page.click('[data-app="play"][data-slot="' + s + '"]');
-    await seen('.char-tab[data-app="show"][data-slot="' + s + '"]');
-  }
-  await p.page.click('.char-tab[data-app="show"][data-slot="0"]');
+  /* a hero is opened by its tab, or by its portrait where the tabs are put away (in a hunt, and on the new interface for a hero this page has not open) */
+  for (let s = 0; s < O.Heroes; s++) { await showHero(s); await sleep(2500); }
+  await showHero(0);
   await sleep(1500);
   if (O.Heroes > 1) await huntOn(); else await p.enterHunt(O.hunt);
   await seen('[data-hs-act="leave"]', { timeout: 120000 });
@@ -247,13 +241,14 @@ try {
 
   /* ── CHURN: hero switches, then every window ── */
   for (let i = 0; i < O.switches; i++) {
-    await p.page.click('.char-tab[data-app="show"][data-slot="1"]'); await sleep(1500);
-    await p.page.click('.char-tab[data-app="show"][data-slot="0"]'); await sleep(1500);
+    await showHero(1); await sleep(1500);
+    await showHero(0); await sleep(1500);
     if (i + 1 === Math.ceil(O.switches / 2)) await sample('switch', { switches: i + 1 });
   }
   await sample('switch', { switches: O.switches });
   const WINS = [['h', 'hunts'], ['b', 'inventory'], ['c', 'character'], ['g', 'skills-trade'], ['m', 'market']];
   let monster = 0;
+  p.page.setDefaultTimeout(6000);   // a press that finds nothing is a note, not half a minute
   for (let i = 0; i < O.opens; i++) {
     for (const [key, id] of WINS) {
       await closeAll();
@@ -265,7 +260,7 @@ try {
     await closeAll();
     await p.page.keyboard.press('h');
     await seen('[data-hs-win="hunts"]', { timeout: 5000 }).catch(() => {});
-    await p.page.click('.hw-hunt[data-hunt="' + O.hunt + '"]').catch(() => {});
+    await p.page.click('.hw-hunt[data-hunt="' + O.hunt + '"]').catch(() => { if (!i) notes.push('Hunts has no line for ' + O.hunt); });
     const link = p.page.locator('[data-hs-win="hunts"] [data-hs-goto^="monster|"]').first();
     if (await link.count()) { await link.click().catch(() => {}); if (await seen('[data-hs-win="monster"]', { timeout: 3000 }).then(() => true, () => false)) monster++; }
     await sleep(250);
@@ -407,13 +402,13 @@ async function detachedRetainers() {
   const kinds = new Map();
   for (let n = 0; n < count; n++) {
     const detached = iD >= 0 ? snap.nodes[n * N + iD] === 2 : name(n).startsWith('Detached ');
-    if (!detached || nt[snap.nodes[n * N + iT]] !== 'object') continue;
-    const k = name(n).replace(/^Detached /, '').split(' ')[0];
+    if (!detached || !['object', 'native'].includes(nt[snap.nodes[n * N + iT]])) continue;   // a newer Chrome files an element under native
+    const k = name(n).replace(/^Detached /, '').slice(0, 70);
     const r = kinds.get(k) || { n: 0, one: n };
     r.n++; kinds.set(k, r);
   }
   const out = [];
-  for (const [k, r] of [...kinds].sort((a, b) => b[1].n - a[1].n).slice(0, 6)) {
+  for (const [k, r] of [...kinds].sort((a, b) => b[1].n - a[1].n).slice(0, 12)) {
     /* breadth-first up the reverse edges to the first GC root */
     const prev = new Map([[r.one, null]]);
     let q = [r.one], root = null;
@@ -427,7 +422,7 @@ async function detachedRetainers() {
     }
     const chain = [];
     for (let n = root; n !== null && prev.get(n);) { const [to, label] = prev.get(n); chain.push(name(n).slice(0, 50) + ' .' + label); n = to; }
-    out.push(k + ' x' + r.n + ': ' + (root === null ? '(no root found)' : chain.slice(-10).join(' -> ')));
+    out.push(k + ' x' + r.n + ': ' + (root === null ? '(no root found)' : chain.slice(-16).join(' -> ')));
   }
   return out.length ? out : ['none'];
 }

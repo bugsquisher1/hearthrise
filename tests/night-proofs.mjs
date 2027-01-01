@@ -11,7 +11,7 @@
 //   NP-EDIT     a protected test's proof runs when its own file, or a file of its name beside it, was edited, and not otherwise
 //   NP-SRC      a change of the game alone runs no proof
 //   NP-OPEN     a look, wording or balance test's proof waits, edited or not; a test nobody listed is protected
-//   NP-OWN      a release that is its own sweep leaves the look, wording and balance proofs to the night, and nothing else; a screen a player buys on stays
+//   NP-OWN      a release that is its own sweep leaves the look, wording and balance proofs to the night, and nothing else: every plain run is played; a screen a player buys on stays
 //   NP-REST     the nightly leaves out the old interface's look proofs, and nothing else; a sweep by hand proves them
 //   NP-NIGHT    a listed plain run waits, and runs when its own protected test was edited
 //   NP-BLIND    a diff that cannot be read runs every protected proof
@@ -91,11 +91,11 @@ function arms({ N, M, HI }) {
   arm('NP-OPEN', 'a screen test\'s proof waits though it was edited; one nobody listed is protected', () => !runs(proof(LOOK), files(LOOK))
     && !runs(proof(LOOK), plan({ files: [], history: { nightly: nightly({ x: 'failure' }, [{ job: 'x', step: stepOf(LOOK) }]) } }))
     && N.isProtected('tests/written-tomorrow.mjs') && N.isProtected(GOLD) && !N.isProtected(LOOK));
-  arm('NP-OWN', 'a release that proves everything leaves look, wording and balance proofs to the nightly; every other proof, a buying screen\'s and the midnight runs stay', () => {
+  arm('NP-OWN', 'a release that proves everything leaves look, wording and balance proofs to the nightly; every other proof, a buying screen\'s and every plain run, the night\'s own too, stay', () => {
     const own = M.planFor({ ...PUSH, HR_OWN_SWEEP: 'true', RUNNER_TEMP: dir, GITHUB_RUN_ATTEMPT: String(++n) });
     const night = M.decideMode({ ...GH, GITHUB_EVENT_NAME: 'schedule', GITHUB_REF_NAME: 'main' });
     const waits = M.registeredGated(YML).filter((c) => !runs(c, own)); const files = [...new Set(waits.map(guardFileOf))];
-    return own.full === true && waits.length > 20 && files.every((g) => Object.hasOwn(N.OPEN, g)) && !files.some((g) => MONEY.includes(g) || N.BUYS.includes(g))
+    return own.full === true && waits.length > 20 && waits.every((c) => isProofCommand(unwrapGate(c))) && nights.every((c) => runs(`${G}${c}`, own)) && files.every((g) => Object.hasOwn(N.OPEN, g)) && !files.some((g) => MONEY.includes(g) || N.BUYS.includes(g))
       && N.BUYS.every((g) => runs(proof(g), own) && Object.hasOwn(N.OPEN, g)) && runs(proof(GOLD), own) && runs(utc, own) && runs(`node ${LOOK}`, own) && !runs(proof(LOOK), own) && waits.every((c) => runs(c, night) || N.restsAtNight(c));
   });
   arm('NP-REST', 'the nightly leaves out the proofs of the old interface\'s look tests and no other; each still plays plain, and a sweep asked for by hand proves them', () => {
@@ -211,6 +211,7 @@ const stepOf = (g) => STEPS.find((s) => s.cmds.includes(proofOf(g)))?.name;
 /* Rules taken out of the sources: [the arm that must go red, what was taken out, file, from, to]. */
 const MUTANTS = [
   ['NP-OWN', 'a release that proves everything proves the look too', GT, 'if (plan.full && plan.release && waitsOnSweep(cmd, guard))', 'if (false)'],
+  ['NP-OWN', 'a night\'s plain measurement is left out of a release nobody swept', NP, '&& PROOF_FLAG.test(unwrapGate(cmd));\n}\n\n/* THE OLD', '&& (PROOF_FLAG.test(unwrapGate(cmd)) || Object.hasOwn(NIGHT_RUNS, runKey(unwrapGate(cmd))));\n}\n\n/* THE OLD'],
   ['NP-OWN', 'the nightly leaves them out as well', GT, 'if (plan.full && plan.release && waitsOnSweep(cmd, guard))', 'if (plan.full && waitsOnSweep(cmd, guard))'],
   ['NP-REST', 'the nightly rests every look proof', GT, 'plan.nightly && restsAtNight(cmd, guard)', 'plan.nightly && waitsOnSweep(cmd, guard)'],
   ['NP-REST', 'a sweep by hand rests them too', GT, 'plan.full && plan.nightly && restsAtNight', 'plan.full && restsAtNight'],

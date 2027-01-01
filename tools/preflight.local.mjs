@@ -61,7 +61,6 @@ const RUN_LIMIT_S = 180;
 export const SLOW = new Map([
   ['node tests/hunt-scene-live.mjs --node', '314-429 s (41600804145, 41697486160), one engine run per case; red once in the last 30 runs'],
   ['node tests/hunt-scene-live.mjs --mutate', 'minutes per mutant over the same cases'],
-  ['node tests/world-town-home.mjs --selftest', '531 s (41697486160)'],
   ['node tests/selfcheck-no-global-dml.mjs --selftest', '126-288 s; its plain run is the one that reads the chain'],
   ['node tools/board-from-git.mjs --selftest', '81 s (41697486160), reads git history; a docs tool'],
   ['node tests/names-selfcheck-collision.mjs', '106 s here (one replay per name); no red in the last 30 runs'],

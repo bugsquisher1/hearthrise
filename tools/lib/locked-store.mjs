@@ -2,7 +2,7 @@
 // on a delete or an overwrite), knows a key that only reads (`reader`), can be away (S.down), can turn out to hold a file it did not list (S.late), and also takes the alarm (/alarm) and the heartbeat (/beat).
 import { createServer } from 'node:http';
 
-export async function lockedStore(host = '127.0.0.1') {
+export async function lockedStore(host = '127.0.0.1', port = 0) {
   const S = { files: new Map(), down: false, locked: true, refused: 0, late: null, alarms: [], beats: 0 };
   const server = createServer((q, r) => {
     const u = new URL(q.url, 'http://x'), end = (code, text = '') => { r.writeHead(code); r.end(text); }, parts = []; q.on('data', (d) => parts.push(d));
@@ -18,7 +18,7 @@ export async function lockedStore(host = '127.0.0.1') {
       end(200, `<R>${some.map((k) => `<Contents><Key>${k}</Key><LastModified>${S.files.get(k).at.toISOString()}</LastModified><Size>${S.files.get(k).body.length}</Size></Contents>`).join('')}<IsTruncated>${all.length > 1000}</IsTruncated><NextContinuationToken>${some.at(-1) || ''}</NextContinuationToken></R>`);
     });
   });
-  await new Promise((r) => server.listen(0, host === '127.0.0.1' ? host : '0.0.0.0', r));
+  await new Promise((r) => server.listen(port, host === '127.0.0.1' ? host : '0.0.0.0', r));
   S.url = `http://${host}:${server.address().port}`; S.close = () => { server.close(); server.closeAllConnections(); };
   return S;
 }

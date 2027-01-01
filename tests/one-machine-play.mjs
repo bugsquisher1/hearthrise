@@ -89,6 +89,8 @@ const parts = {
     [m, line] = await back('playc', after); ok('RESTORE to after it', m === 4, `${m} of 4 marks; ${line}`);
     [m, line] = await back('playd'); ok('RESTORE to the last change', m === 5, `${m} of 5 marks; ${line}`);
     [m, line] = await back('playq', new Date(Date.now() - 1000).toISOString().replace('T', ' ').replace(/\..*/, '+00')); ok('RESTORE to a second after the last change goes to the end, and says so', m === 5 && /NOTE: no change/.test(line), `${m} of 5 marks; ${line}`);
+    const shut = await run('node', ['move.mjs', 'close'], { env: { NO_PROXY: '*', MOVE_FROM: url('.env.playa', 'postgres', a.POSTGRES_PASSWORD) } }); await must(dc('.env.playa', ['exec', '-T', '-e', 'PGOPTIONS=-c default_transaction_read_only=off', 'db', 'psql', '-U', 'supabase_admin', '-d', 'postgres', '-qXAt', '-c', 'insert into public.play_marks default values', '-c', 'select pg_switch_wal()'])); await wait(8000);
+    [m, line] = await back('plays'); ok('RESTORE of a game that was closed for a move', shut.code === 0 && m === 6, `${m} of 6 marks; ${line}`);
     env('.env.playr', { ...store, BACKUP_PASSPHRASE: a.BACKUP_PASSPHRASE }); const cut = await run('sh', ['restore.sh', '.env.playr'], { env: { RESTORE_WAIT: '0' } }); ok('RESTORE that fails leaves nothing behind', cut.code === 1 && /DID NOT COME UP/.test(cut.out) && await gone('playr'), end(cut));
     env('.env.playe', { ...store, BACKUP_PASSPHRASE: a.BACKUP_PASSPHRASE }); const r = await run('sh', ['restore.sh', '.env.playe', '2026-01-01 00:00:00+00']); ok('RESTORE refuses a second with no copy', r.code === 1 && /no full copy had ended/.test(r.out) && (await run('docker', ['volume', 'inspect', 'playe_data'])).code !== 0, end(r));
   },

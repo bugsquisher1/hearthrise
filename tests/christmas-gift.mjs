@@ -145,10 +145,10 @@ async function checks(overrides, shots, opts) {
           await iron(p);
           /* the others are read three seconds after the one shown, so the town already stands: read at once, they were there before anything listened */
           await p.addInitScript(() => {   // ...by its own read: a player who stood on the hero list longer than the start read is good for
-            const real = window.fetch, now = Date.now.bind(Date), mono = performance.now.bind(performance);
-            let gone = 0;
-            Date.now = () => now() + gone; performance.now = () => mono() + gone;
-            window.fetch = async (...a) => { const r = await real(...a); if (/hr_boot/.test(String(a[0] instanceof Request ? a[0].url : a[0]))) setTimeout(() => { gone = 60000; }, 200); return r; };
+            const now = Date.now.bind(Date), mono = performance.now.bind(performance);
+            let stood = 0;
+            Date.now = () => now() + stood; performance.now = () => mono() + stood;
+            window.addEventListener('click', (e) => { if (/** @type {Element} */ (e.target).closest('[data-app="play"]')) stood = 60000; }, true);
           });
           await p.route('**/rpc/hr_load', async (r) => { if ((r.request().postDataJSON() || {}).p_slot) { late++; await new Promise((ok) => setTimeout(ok, 3000)); } return r.fallback().catch(() => undefined); });
         } });

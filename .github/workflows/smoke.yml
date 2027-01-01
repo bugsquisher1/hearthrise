@@ -818,6 +818,13 @@ jobs:
         run: |
           node tests/death-replay-db.mjs
           node tools/mutant-gate.mjs node tests/death-replay-db.mjs --mutate
+      # tests/ended-files.mjs
+      - name: A replaced server file is never applied again
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/ended-files.mjs
+          node tools/mutant-gate.mjs node tests/ended-files.mjs --mutate
       # tests/engine-db-bounds.mjs
       - name: Engine DB bounds - the login role's timeouts are a clean retry; an unexpected error logs one scrubbed line
         if: ${{ !cancelled() }}
@@ -5111,6 +5118,13 @@ jobs:
         background: true
         run: |
           node tests/night-proofs.mjs
+      # tests/one-full-load.mjs
+      - name: A page asks for one full read at a time
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/one-full-load.mjs
+          node tools/mutant-gate.mjs node tests/one-full-load.mjs --mutate
       # tests/open-ground-flinches.mjs
       - name: Open-ground flinches - every body from Mill Cellar to Krell's Hold flinches in every facing it is drawn in
         if: ${{ !cancelled() }}

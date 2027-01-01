@@ -13,7 +13,7 @@
 //                                             read again: the leader is every seat's news.
 // ════════════════════════════════════════════════════════════════════════
 import { askVia } from './intent-ledger.js';
-import { afterRefusal } from './quoted-ask.js';
+import { afterRefusal, rereadAll } from './quoted-ask.js';
 import { partyPeersOf } from './party-intents.js';
 
 const ID = /^[a-z0-9_]{1,64}$/;
@@ -33,7 +33,7 @@ function ask(account, cs, verb, send, reread) {
       return { ok: false, error: (b && typeof b.error === 'string' && b.error) || (ans && ans.error) || 'refused', verb };
     }
     await cs.load(isObj(b.envelope) ? b.envelope : null);
-    await Promise.all((reread || []).filter((o) => o && o !== cs && o.status !== 'closed' && typeof o.load === 'function').map((o) => o.load()));
+    await rereadAll((reread || []).filter((o) => o !== cs));
     return { ok: true, verb };
   });
 }

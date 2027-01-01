@@ -15,7 +15,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { askVia } from './intent-ledger.js';
 import { refusalOf } from './refusal.js';
-import { afterRefusal } from './quoted-ask.js';
+import { afterRefusal, rereadAll } from './quoted-ask.js';
 import { partyPeersOf, settleTownActivity, seatsOf, toldFirst } from './party-intents.js';
 import { BOSS_CALLS } from '../data/boss-calls.js';
 import { quoteOf } from './boss-quote.js';
@@ -43,7 +43,7 @@ export function callOut(account, cs, call, fights, price, onWait) {
       return Object.assign(r, { verb: r.verb || VERB, quote, who, max: body && Number.isInteger(body.max_fights) ? body.max_fights : quote ? quote.maxFights : null,
         seats: seatsOf(body || {}) });
     }
-    await Promise.all(Array.from(new Set(peers)).filter((o) => o && o.status !== 'closed').map((o) => o.load()));
+    await rereadAll(peers);
     const left = seatsOf({ seats: body.left });   // who stayed in town, as a Start names them (2130-party-start-rules.sql)
     return Object.assign({ ok: true, quote: quoteOf(body.boss_call) }, left.length ? { left } : null);
   });
@@ -69,7 +69,7 @@ export function openHall(account, cs, hall, onWait) {
       const r = refusalOf(ans || {});
       return Object.assign(r, { verb: r.verb || HALL_VERB, seats: seatsOf(body || {}) });
     }
-    await Promise.all(Array.from(new Set(peers)).filter((o) => o && o.status !== 'closed').map((o) => o.load()));
+    await rereadAll(peers);
     return { ok: true, alone: body.alone === true };
   });
 }

@@ -2176,7 +2176,7 @@ async function rules(M) {
     const acc = new A.AccountSession({ auth: { userId: () => UID, token: () => 'jwt', signOut: async () => {} }, server: srv, tab: memStore(), channel: hub.channel, timers: tm });
     for (const s of [0, 1, 2]) await acc.open(s);
     await new Promise((r) => setImmediate(r));
-    const loads = (s) => srv.calls.filter(([n, a]) => n === 'hr_load' && a.p_slot === s).length;
+    const loads = (s) => srv.calls.filter(([n, a]) => (n === 'hr_load' && a.p_slot === s) || (n === 'hr_boot' && a.p_slots.includes(s))).length;   // together, they are one hr_boot
     const settle = async () => { const run = due.splice(0); for (const d of run) d.fn(); await new Promise((r) => setImmediate(r)); };
     due.length = 0;
     let before = [0, 1, 2].map(loads);
@@ -2617,7 +2617,7 @@ async function rules(M) {
       const body = name === 'hr_boot' ? bootAnswer(args, (s) => heroes[s] || { ok: false, error: 'no_character' }) : heroes[args.p_slot] || { ok: false, error: 'no_character' };
       return new Promise((ok) => held.push(() => { out--; ok({ ok: true, status: 200, body, closed: false }); })); },
     accrue: async () => ({ ok: true, status: 200, body: { ok: true, accrued: false, version: 1 }, closed: false }) };
-    /* no roster answer is fresh here (ACC-READ spends them): every open really reads, and they must go together */
+    /* no roster answer is fresh here (ACC-READ spends them): every open really reads, one after another */
     const acc = mkAccount(srv, { config: Object.assign({}, CFG.SESSION_CONFIG, { rosterReadFreshMs: -1 }) });
     const tick = () => new Promise((r) => setImmediate(r));
     /* answer every read in flight, one round trip at a time, until `p` settles: how many rounds it took */
@@ -2639,10 +2639,15 @@ async function rules(M) {
     if (!(await first).ok) return 'the first hero did not open';
     most = 0;
     const others = acc.openOthers([0, 1, 2, 3]);
+    await tick();
+    /* the reads leave one at a time either way, so the opens are told apart by their seats: all taken before the first read answers */
+    const seated = acc.characters().map((c) => c.slot).sort().join();
+    if (seated !== '0,1,2,3') return 'before any read answered, only heroes ' + seated + ' were opening (all four at once)';
     const r2 = await rounds(others);
     const open = await others;
     if (open.join() !== '0,1,2,3') return 'the others opened as ' + JSON.stringify(open);
-    return (r2 === 1 && most === 3) || 'three other heroes opened in ' + r2 + ' round trips with at most ' + most + ' loads at once (one, three)';
+    /* one full read out at a time, whole page (one-load.js, 2026-12-31): a real start holds the roster's answers, so it asks none of these */
+    return (r2 === 3 && most === 1) || 'three other heroes opened in ' + r2 + ' round trips with at most ' + most + ' loads at once (three, one)';
   });
   await t('ACC-5', async () => {
     /* FOUR SLOTS, NOTHING FOR SALE (1036): the account holds no offer and no purchase; a hero is made with the set picked (GR-24) */
@@ -3896,7 +3901,7 @@ const MUTANTS = [
   ['[DELTA] a delta is laid on the record an answer gave, not the push\'s own copy', 'src/session/character-session.js', 'frameOfDelta(this._chain, msg)', 'frameOfDelta(this._record && Object.assign({}, this._record.data, { version: this._record.version, ok: true }), msg)'],
   ['[DELTA] the chain never moves past its first frame', 'src/session/character-session.js', "    if (f.verdict !== 'malformed') this._chain = whole.env;", "    if (!this._chain) this._chain = whole.env;"],
   ['[DELTA] an orphan delta never asks for a whole frame', 'src/session/character-session.js', "this.lastVerdict = 'no_base'; this._rebase(); return false;", "this.lastVerdict = 'no_base'; return false;"],
-  ['[DELTA] a join never asks for a whole frame', 'src/session/character-session.js', "    if (st === 'SUBSCRIBED') this._rebase();", ''],
+  ['[DELTA] a join never asks for a whole frame', 'src/session/character-session.js', 'const lost = this._lost; this._rebase();', 'const lost = this._lost;'],
   ['[DELTA] an orphan delta asks on every frame', 'src/session/join-read.js', ' || cs._now() - cs._rebasedAt < SESSION_CONFIG.frameRebaseMs', ''],
   ['[DELTA] a delta replaces a section with the base\'s', 'src/session/envelope.js', 'Object.assign({}, held, msg.env)', 'Object.assign({}, msg.env, held)'],
   /* 1184-frame-slim.sql: a glance beside the record (GLANCE-1 .. GLANCE-4, ENV-3) */
@@ -3953,7 +3958,7 @@ const MUTANTS = [
   ['START-YARD the Start leaves a training seat in the yard', 'src/session/party-intents.js', "const home = await leaveTraining(peers.concat(planned));", "const home = { ok: true };"],
   ['START-YARD a training seat counts as out hunting', 'src/session/party-home.js', "const own = mine.filter((o) => out(o) && !trainingOf(huntOf(o).huntId));", "const own = mine.filter(out);"],
   ['START-ENV a Start\'s envelopes are not taken (every hero read again)', 'src/session/party-intents.js',
-    'takeWhole(o, envs[o.slot]) ? true : o.load()', 'false ? true : o.load()'],
+    '&& takeWhole(o, envs[o.slot]))', '&& false)'],
   ['AWAY-TAB a page back reads each hero itself (an hr_load and a rebase each)', 'src/session/page-away.js',
     '    const p = cs.setAway(false, !viewedHunter(cs));', '    const p = cs.setAway(false, false);'],
   ['AWAY-TAB a page back reads before the heroes\' topics have joined', 'src/session/page-away.js',
@@ -4042,7 +4047,7 @@ const MUTANTS = [
   ['a refused gap in town is never caught up', 'src/session/character-session.js', 'if (!this._huntOpen()) this._pace.owe(() => this.hello()); }', '}'],
   /* NUDGE (2027-02-11-party-nudge.sql) */
   ['a party nudge never re-reads the hero', 'src/session/account-session.js', "(m && m.t === 'nudge' ? this._nudged(slot) : onMsg(m))", 'onMsg(m)'],
-  ['every nudge re-reads again (no coalescing)', 'src/session/account-session.js', '    if (this._nudges.has(slot)) return;\n', ''],
+  ['every nudge re-reads again (no coalescing)', 'src/session/account-session.js', '    if (this._nudges.size) { this._nudges.add(slot); return; }\n', ''],
   /* PEERS-1 (QA pass 10 F6: a second own hero's Join never reached the viewed hero's list) */
   ['PEERS-1 a party change reaches the hero that pressed alone', 'src/session/account-session.js', '    cs.subscribe((s) => this._partyPeers.note(s));\n', ''],
   ['PEERS-1 a hero that left tells nobody it sat with', 'src/session/party-peers.js', 'return left || (a.id', 'return (a.id'],
@@ -4066,7 +4071,7 @@ const MUTANTS = [
   /* AWAY-TAB (old-laptop player 10-31) */
   ['a page away goes on re-reading', 'src/session/character-session.js', '    if (this._away) { if (close !== null) this._poll.arm(close); return; }   // only a pending leave\'s close (setAway)\n', ''],
   ['a page away keeps the push channels', 'src/session/page-away.js', '    cs._dropChannel();\n', ''],
-  ['a page back asks no catch-up', 'src/session/page-away.js', "  if (cs._huntOpen()) { if (cs._viewed) backHello(cs); else cs.load(); cs._armHuntPoll(); } else if (!joined) cs.hello();\n", '  cs._armHuntPoll();\n'],
+  ['a page back asks no catch-up', 'src/session/page-away.js', "  if (cs._huntOpen()) { if (cs._viewed) backHello(cs); else read(cs); cs._armHuntPoll(); } else if (!joined) cs.hello();\n", '  cs._armHuntPoll();\n'],
   ['a page back never joins its channel', 'src/session/page-away.js', '  catchUp(cs, cs.connect());\n', '  catchUp(cs, false);\n'],
   ['a pending leave waits for the page to come back', 'src/session/character-session.js', '    if (this._away) { if (close !== null) this._poll.arm(close); return; }', '    if (this._away) return;'],
   ['a glance at another tab goes away at once', 'src/session/account-session.js', '}, this.config.awayAfterMs);', '}, 0);'],

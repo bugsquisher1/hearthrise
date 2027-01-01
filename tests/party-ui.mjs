@@ -3491,7 +3491,7 @@ const PURE_MUTANTS = [
   ['a Join from a hunt brings a hunter home while a hero waits in town (UI-FRIEND-HOME)', 'src/session/party-home.js', '  if (all.some((o) => !out(o) && bringable(o, cs))) return [cs];\n', ''],
   ['a plan still waiting reads as joined (UI-FRIEND-HOME)', 'src/session/party-home.js', "    if (p && p.state === 'done') {", '    if (p) {'],
   ['a plan the server dropped reads as still coming home (UI-FRIEND-HOME)', 'src/session/party-home.js', "    if (p && p.state === 'dropped') return", '    if (false) return'],
-  ['the company left hunting is not read when the plan finishes (UI-FRIEND-HOME)', 'src/session/party-home.js', '.filter((h) => h && h.status !== \'closed\' && typeof h.load === \'function\' && !heroes.includes(h)).map((h) => h.load())', '.filter(() => false)'],
+  ['the company left hunting is not read when the plan finishes (UI-FRIEND-HOME)', 'src/session/party-home.js', 'all.filter((h) => !heroes.includes(h))', '[]'],
   ['an Invite from a hunt sends the plain invite (UI-FRIEND-HOME)', 'src/session/party-home.js', '  if (!out(cs)) {\n    if (!byId)', '  if (true) {\n    if (!byId)'],
   ['an Invite from a hunt by account id sends a name (UI-FRIEND-HOME)', 'src/session/party-intents.js', 'p_target: byId ? String(target.id) : null,', 'p_target: null,'],
   ['the stepped-out line opens the hero\'s own Hunts, not its leader\'s (UI-FRIEND-HOME)', 'src/shell/party-end-lines.js', 'Number.isInteger(lead.slot) ? lead.slot : cs.slot;', 'Number.isInteger(lead.slot) ? cs.slot : cs.slot;'],
@@ -3587,7 +3587,7 @@ const PURE_MUTANTS = [
   /* ('a fuel run is not named' retired with the fuel runs: the last artisan pointer left party-sections.js, lane/cloud-retire-flame-skill;
      re-read by lane/sig-flame, GitHub 47617974531) */
   ['the Stop line ignores a town pointer that is not a bury', 'src/shell/windows/inventory/bury.js', "  return words ? words.charAt(0).toUpperCase() + words.slice(1) : '';", "  return '';"],
-  ['a party start re-reads nobody', 'src/session/party-intents.js', "    await Promise.all(Array.from(new Set(reread)).filter((o) => o && o.status !== 'closed')\n      .map((o) => (Object.prototype.hasOwnProperty.call(envs, String(o.slot)) && takeWhole(o, envs[o.slot]) ? true : o.load())));\n", ''],
+  ['a party start re-reads nobody', 'src/session/party-intents.js', "    await rereadAll(Array.from(new Set(reread)).filter((o) => o && o.status !== 'closed'\n      && !(Object.prototype.hasOwnProperty.call(envs, String(o.slot)) && takeWhole(o, envs[o.slot]))));\n", ''],
   ['the start does not settle a fueling own character first', 'src/session/party-intents.js', '  for (const o of peers) await settleTownActivity(o);\n', ''],
   ['an own invite names a user', 'src/session/party-intents.js', '{ p_slot: cs.slot, p_other_slot: otherSlot, p_idem: newIdem() }', '{ p_slot: cs.slot, p_other_slot: otherSlot, p_user: account.userId, p_idem: newIdem() }'],
   ['an own invite re-reads only the inviter', 'src/session/party-intents.js', '  const peers = partyPeersOf(account, cs).concat(other ? partyPeersOf(account, other) : []);', '  const peers = partyPeersOf(account, cs);'],

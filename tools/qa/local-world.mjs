@@ -1003,6 +1003,11 @@ async function play(world, { account, viewport = { width: 1280, height: 720 }, t
   page.setDefaultNavigationTimeout(180000);
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+  /* the most full reads the page ever had out together (src/session/one-load.js: one) */
+  const full = { out: new Set(), peak: 0 };
+  page.on('request', (r) => { if (/\/rpc\/hr_(load|boot)$/.test(r.url())) { full.out.add(r); full.peak = Math.max(full.peak, full.out.size); } });
+  for (const e of ['requestfinished', 'requestfailed']) page.on(e, (r) => full.out.delete(r));
+  page.on('framenavigated', () => full.out.clear());
   await page.goto(world.url, { waitUntil: 'load' });
   await page.waitForSelector('form[data-auth="sign-in"]');
   const email = account.toLowerCase() + '@local-world.test';
@@ -1022,7 +1027,7 @@ async function play(world, { account, viewport = { width: 1280, height: 720 }, t
   await page.waitForSelector('.char-row, .hs-launchers, [data-closed-notice]');
   let n = 0;
   return {
-    page, errors, offsite, email,
+    page, errors, offsite, email, full,
     text: () => page.evaluate(() => document.body.innerText),
     async shot(name) {
       if (!shots) return null;
@@ -1226,6 +1231,7 @@ async function smoke({ shots, viewport, touch, site }) {
     step('no console errors', p.errors.length === 0, p.errors.slice(0, 5).join(' | '));
     step('every client file the page asked for was served (' + world.asked.served.size + ' files' + (site ? ' from ' + site : '') + ', ' + world.asked.missed.length + ' answered 404)',
       world.asked.served.size > 100 && world.asked.missed.length === 0, Array.from(new Set(world.asked.missed)).slice(0, 8).join(' | '));
+    step('one full read at a time', p.full.peak === 1, p.full.peak + ' out together');
     step('nothing left the machine', p.offsite.length === 0 && world.offsite.length === 0, [...p.offsite, ...world.offsite].slice(0, 5).join(' | '));
   } catch (e) {
     step('the walk finished', false, e && e.stack || e);

@@ -277,11 +277,19 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('ST-8')) for (const [width, height, both, lang] of [[1366, 641, true], [1280, 593, true], [1366, 768, true], [1093, 614, false], [1366, 641, true, 'pt-BR'], [1366, 641, true, 'pl-PL'], [1280, 593, true, 'en']]) {
       /* with a language the party is on its hunt, whose plate and action bar take 180 px more */
-      const at = ' at ' + width + 'x' + height + (lang ? ' in a hunt, ' + lang : ''), { ctx, page, errors, up } = await open({ viewport: { width, height: height === 768 ? 900 : height }, before: async (pg) => { await iron(pg); if (lang && lang !== 'en') await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, mutateEnv: lang ? onHunt : account, shippedFonts: true });
+      const at = ' at ' + width + 'x' + height + (lang ? ' in a hunt, ' + lang : ''), { ctx, page, errors, up } = await open({ viewport: { width, height: height === 768 ? 900 : height }, before: async (pg) => { await iron(pg); if (height === 768) await pg.addInitScript(() => { const set = window.setInterval, beats = window.__beats = []; window.setInterval = (f, ms, ...a) => { if (ms !== 250) return set(f, ms, ...a); beats.push(f); return set(() => { if (!window.__hold) f(); }, ms); }; }); if (lang && lang !== 'en') await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, mutateEnv: lang ? onHunt : account, shippedFonts: true });
       if (!up || !(lang ? await openWin(page, 't', 'storage') && await wait(page, (b) => !!document.querySelector(b + '.iv-store button'), B, 6000) : both ? await openStore(page) : await openWin(page, 't', 'storage'))) fails.push('ST-8 T did not open Storage' + (both ? ' with the Inventory' : '') + at);
       else {
         await page.waitForTimeout(900);
-        if (height === 768) { await page.setViewportSize({ width, height }); await page.waitForTimeout(900); }   // it has room over the menu in its shorter form, and takes it
+        if (height === 768) {   // the page's own beat (every 250 ms: ../src/shell/shell.js patchComponents) lands between the browser's new size and the shell's pass, as it does now and then on a busy machine
+          await page.evaluate(() => {   // played, never waited for: one beat reads the new height before any pass, and no other comes until the browser says it resized
+            const was = Object.getOwnPropertyDescriptor(window, 'innerHeight');
+            window.__hold = true; addEventListener('resize', () => { window.__hold = false; }, { once: true });
+            Object.defineProperty(window, 'innerHeight', { configurable: true, get: () => 768 });
+            try { window.__beats.forEach((f) => f()); } finally { Object.defineProperty(window, 'innerHeight', was); }
+          });
+          await page.setViewportSize({ width, height }); await page.waitForTimeout(900);   // it has room over the menu in its shorter form, and takes it
+        }
         await shot(page, 'storage-iron-low-' + width + 'x' + height + (lang ? '-hunt-' + lang : ''));
         const r = await page.evaluate(([w, b]) => [w, b].map((q) => { const e = document.querySelector(q.trim() + ':not(.is-leaving)'); if (!e) return null;
           const f = e.getBoundingClientRect(), out = [], low = (e.querySelector('.stg') ? e.querySelector('.hs-win-body') : e).getBoundingClientRect().bottom;   // Storage's page ends where its window clips it
@@ -358,6 +366,7 @@ async function checks(overrides, shots, opts) {
 const MUTANTS = [
   ['ST-8 in a hunt the transfer amount keeps its row', 'src/styles/iron-storage.css', '.stg.is-hunt .stg-qty { display: none; }', '.stg.is-hunt .stg-qty { }'],
   ['ST-8 the bag hangs out of its frame on a low page', 'src/shell/window-fit.js', 'const past = dockAt !== null ? spillOf(w) : 0;', 'const past = 0;'],
+  ['ST-8 the bag keeps the last screen size\'s room', 'src/shell/windows/inventory/iron.js', 'if (!fittedHere(frame)) return cap;', ''],
   ['ST-8 the bag takes Storage\'s place on a narrow page', 'src/shell/window-manager.js', '> world().width + IRON_LAP) return false;', '> 1e9) return false;'],
   ['ST-1 the Inventory keeps its full width beside Storage on a small screen', 'src/shell/iron-sizes.js', 'isOpen(b.id) ? b.w : row.ironWidth', 'false ? b.w : row.ironWidth'],
   ['ST-1 a short screen keeps the tall chests', 'src/styles/iron-storage.css', '.stg-chest { height: calc(40 * var(--m-ap)); }', '.stg-chest { height: calc(70 * var(--m-ap)); }'],

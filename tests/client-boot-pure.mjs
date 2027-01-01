@@ -276,11 +276,11 @@ async function pure(base) {
     await acct.open(0); await acct.open(1);
     const loads = () => reads.filter((x) => x === 'hr_load').length;
     const tick = () => new Promise((r) => setImmediate(r));
-    const before = loads();
+    const before = loads(), boots = () => reads.filter((x) => x === 'hr_boot').length, first = boots();
     acct.backOnline(); await tick(); await tick();
-    if (loads() !== before + 2) fails.push('B-9b two open heroes re-read ' + (loads() - before) + ' times, want once each');
+    if (boots() !== first + 1 || loads() !== before) fails.push('B-9b two open heroes re-read as ' + (boots() - first) + ' reads of both and ' + (loads() - before) + ' of one, want one read of both');
     for (let i = 0; i < 20; i++) { now += 50; acct.backOnline(); await tick(); }
-    if (loads() > before + 4) fails.push('B-9b a network that flickers read ' + (loads() - before) + ' times');
+    if (boots() > first + 1 || loads() > before + 4) fails.push('B-9b a network that flickers read ' + (loads() - before) + ' times');
     /* the page's one line */
     const seen = [];
     const c = M.CN.connection;
@@ -357,8 +357,9 @@ const MUTANTS = [
   ['the coach counts an unanswered slot as one to fill (B-9u)', 'src/shell/launcher-coach.js', 'rows && !rows.some((r) => r.unknown) ? rows.length : null', 'rows ? rows.length : null'],
   ['one lost first read fails the open (B-9u)', 'src/session/account-session.js', 'for (let n = 0; n < FIRST_READ_TRIES && ', 'for (let n = 0; n < 0 && '],
   ['a second press opens the hero twice over (B-9u)', 'src/session/account-session.js', '    if (!this._opening.has(slot)) this._opening.set', '    this._opening.set'],
-  ['the server reached again asks nothing at once (B-9u)', 'src/session/account-session.js', '    this._again.wake();\n    for (const cs of', '    for (const cs of'],
-  ['a screen from before the outage stands (B-9b)', 'src/session/account-session.js', '    for (const cs of this._chars.values()) backOnline(cs);', ''],
+  ['the server reached again asks nothing at once (B-9u)', 'src/session/account-session.js', '    this._again.wake();\n    this._together.online(', '    this._together.online('],
+  ['a screen from before the outage stands (B-9b)', 'src/session/account-session.js', '    this._together.online(Array.from(this._chars.values()));', ''],
+  ['back online each hero reads itself (B-9b)', 'src/session/together.js', 'one = close ? [] :', 'one = true ? [] :'],
   ['a flickering network floods the reads (B-9b)', 'src/session/page-away.js', 'backHello(cs); else cs.resync();', 'backHello(cs); else cs.load();'],
   ['a press being checked says nothing (B-9b)', 'src/net/connection.js', "  const shown = () => (held > 0 ? 'held' : state());", '  const shown = () => state();'],
   ['an old failure outlives the network coming back (B-9b)', 'src/net/connection.js', '    online() { lostUntil = 0; check(); },', '    online() { check(); },'],

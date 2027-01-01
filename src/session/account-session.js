@@ -65,9 +65,11 @@ import { PartyPeers } from './party-peers.js';
 import { createIntentLedger } from './intent-ledger.js';
 import { purseOf, newerPurse, storageOf } from './item-sections.js';
 import { stripView, glanceStorage } from './glance.js';
-import { backOnline, back } from './page-away.js';
+import { back } from './page-away.js';
 import { AskAgain, FIRST_READ_TRIES, ownedSlots, rowOf, saidOf, accountLimitOf, huntOpenIn } from './roster-read.js';
 import { newIdem } from './catch-up.js';
+import { oneLoadLink } from './one-load.js';
+import { createTogether } from './together.js';
 export { accountLimitOf };   // the server's play-at-once limit from a read (roster-read.js), on this module's surface as before
 import { bootOf } from './boot-read.js';
 import { itemRowsOf } from './account-items.js';
@@ -128,7 +130,7 @@ export class AccountSession {
        tab's sign-in: src/net/auth.js 'switched'); this account's purse, Storage, roster and heroes stay its own, and its
        server link sends nothing as that one (auth.tokensFor). */
     this.uid = o.auth.userId();
-    this.server = o.server;
+    this.server = oneLoadLink(o.server);   // its full reads leave one at a time (one-load.js)
     /** The asks in flight (intent-ledger.js): the server link's, shared with every CharacterSession. */
     this.intents = (o.server && o.server.intents) || createIntentLedger();
     this.config = o.config || SESSION_CONFIG;
@@ -137,7 +139,8 @@ export class AccountSession {
     this._ending = false;
     this._channel = o.channel || null;
     this._timers = o.timers || {};
-    this._nudges = new Map();
+    this._nudges = new Set();   // the slots told to read, until this burst's one read
+    this._together = createTogether(this, { setTimer: (fn, ms) => (this._timers.setTimer || setTimeout)(fn, ms), clearTimer: (t) => (this._timers.clearTimer || clearTimeout)(t), now: () => this._nowMs() });
     this._chars = new Map();
     this._towns = new Map();
     this._listeners = new Set();
@@ -227,7 +230,7 @@ export class AccountSession {
       gone (QA pass 13: "In town, idle" 72 s after a reconnect, while hunting), so every open hero re-reads once. */
   backOnline() {
     this._again.wake();
-    for (const cs of this._chars.values()) backOnline(cs);
+    this._together.online(Array.from(this._chars.values()));
   }
 
   /** The account's gold, { gold, v }: the newest purse any open hero has read, or null. */
@@ -429,6 +432,7 @@ export class AccountSession {
     /* The gold is the ACCOUNT's (2026-12-15-account-gold.sql): every hero reads the newest purse any of them has seen. */
     cs.accountPurse = () => this._purse;
     /* ...so a press that spends it first saves the hunts that buy from the store (spend-save.js). */
+    cs.onRejoin = (c) => this._together.rejoined(c); cs.readAll = (list) => this._together.ask(list);   // together.js
     cs.onSpend = (verb) => saveBeforeSpend(this._chars.values(), verb, this._timers);
     cs.subscribe((s) => this._notePurse(s));
     /* ...and so is the Storage: every hero reads the newest copy any of them was told (item-sections.js bankOf). */
@@ -528,20 +532,20 @@ export class AccountSession {
      (_noteStorage); a re-read per hero per move went over hr_load's budget (Andy, 2026-10-26). The farm land ('farm')
      is in each hero's envelope only: every OTHER open character re-reads (single-flight, read-gate.js). */
   /* THE SERVER SAYS THIS HERO'S PARTY CHANGED (an invite, a member, the leader's Start, a kick): a hero idle in town asks
-     nothing on its own, so another player's move reaches its screen only this way. One re-read, however many came. */
+     nothing on its own, so another player's move reaches its screen only this way. One re-read, however many came and
+     for however many heroes (together.js). */
   _nudged(slot) {
-    if (this._nudges.has(slot)) return;
-    const set = this._timers.setTimer || ((fn, ms) => setTimeout(fn, ms));
-    this._nudges.set(slot, set(() => {
-      this._nudges.delete(slot);
-      const cs = this._chars.get(slot);
-      if (cs && cs.status !== 'closed') cs.load();
-    }, SESSION_CONFIG.nudgeMs));
+    if (this._nudges.size) { this._nudges.add(slot); return; }
+    this._nudges.add(slot);
+    (this._timers.setTimer || setTimeout)(() => {
+      const told = this.characters().filter((cs) => this._nudges.has(cs.slot));
+      this._nudges.clear(); this._together.ask(told);
+    }, SESSION_CONFIG.nudgeMs);
   }
 
   _sharedChanged(kind, from) {
     if (!SHARED_KINDS.has(kind)) return;
-    for (const [slot, cs] of this._chars) if (slot !== from) cs.load();
+    this._together.soon(this.characters().filter((cs) => cs.slot !== from));
   }
 
   close(slot) {

@@ -45,6 +45,7 @@
 //   Q-16 the first ground can be started until its quest is done; the tutorial's meal is one small batch; the Hearth's View leads during a hunt too
 //   Q-34 AN ACCOUNT OLDER THAN THE QUESTS (Tyler 2026-12-30: "yeah they can have the optional ones if it doesn't break anything"): no First Step listed or paid, every window and part of
 //        the screen as before, no card, ring or lesson put away unless it presses View; what it did long ago is claimed at once, all together
+//   Q-43 the list promises what the claim pays: since 3990 hr_quests_view holds hr_quest_gives' rules itself, so a later migration that writes one writes both
 //   Q-11 no card over a window it is not about; a followed quest shows with tips off; after the first reward a hunt has its warnings and no lessons
 // ci-step: client-guards | Quests - a new account is led by a short tutorial that pays, then by goals it picks, an older account loses nothing
 // ci-run: node tests/quests.mjs
@@ -53,7 +54,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { fileURLToPath } from 'node:url';
 import { START_BODY, STARTER_SETS } from '../src/data/start-kit.js';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { KITS, SERVER_ORDER } from './_quest-kits.mjs';
 import { QUESTS, FIRST_STEPS, SKIP_STEPS, OPEN_ANYWAY, HUD_FROM } from '../src/data/quests.js';
 import { ITEMS } from '../src/data/items.js';
@@ -95,10 +96,14 @@ const questRows = () => SERVER_ORDER.map((id) => QUESTS.find((q) => q.id === id)
 const payRows = () => QUESTS.flatMap((q) => q.pays.flatMap(([who, what, qty]) => (Object.hasOwn(KITS, what)
   ? Object.keys(KITS[what]).sort().map((set) => [q.id, who, set, KITS[what][set], qty]) : [[q.id, who, '', what, qty]])));
 
-/* what stands on the server: 3642 wrote the catalogue and hr_quest_fact again whole, 3692 the view again, and it edits the claim; the rest is 3592's */
+/* what stands on the server: 3990 wrote hr_quest_fact and the view last, 3642 the catalogue, 3692 edits the claim; the rest is 3592's */
 const file = (n) => readFileSync(new URL('../supabase/migrations/' + n, import.meta.url), 'utf8');
 const without = (sql, fn) => { const at = sql.indexOf('create or replace function public.' + fn + '('); return sql.slice(0, at) + sql.slice(sql.indexOf('end $fn$;', at)); };
-const SQL = file('3642-work-quests.sql') + file('3692-quests-for-all.sql') + ['hr_quest_fact', 'hr_quests_view'].reduce(without, file('3592-account-quests.sql'));
+const OVER = ['hr_quest_fact', 'hr_quests_view'];
+/* the migrations after 3990 that write what a quest gives in one of its two places only */
+const LATER = readdirSync(new URL('../supabase/migrations/', import.meta.url)).filter((n) => /^\d{4}-(?!\d\d-)/.test(n) && Number(n.slice(0, 4)) > 3990).map((n) => [n, file(n)]);
+const halfWritten = (list) => list.filter(([, sql]) => sql.includes('public.hr_quest_gives(') !== sql.includes('public.hr_quests_view(')).map(([n]) => n);
+const SQL = without(file('3642-work-quests.sql'), OVER[0]) + without(file('3692-quests-for-all.sql'), OVER[1]) + OVER.reduce(without, file('3592-account-quests.sql')) + file('3990-quests-lighter.sql');
 
 /* the rows an `insert into public.<table>` holds, each as its values */
 function sqlRows(sql, table) {
@@ -462,7 +467,7 @@ function run(x) {
     ok('Q-33', lunch.rings.some((q) => q.includes('.hw-primary')) && lunch.text.startsWith(QUESTS_TEXT.one_eat), 'Packed Lunch has no way to a hunt: ' + JSON.stringify(lunch));
     const level10 = questsOf({ slot: 0, record: true, read: () => ({ claimed: FIRST_STEPS.map((q) => q.id).concat('rare', 'bestiary', 'havora', 'hearth'), open: SERVER_ORDER.filter((id) => ['thicket', 'farm', 'iron', 'fish', 'friend'].includes(id)).map((id) => ({ id, done: false, gives: [] })) }) });
     ok('Q-33', SERVER_ORDER.length === QUESTS.length && SERVER_ORDER.indexOf('fish') > SERVER_ORDER.indexOf('maze') && listedQuests(level10)[0].id === 'fish', 'a Work quest holds back a late recruit\'s gear, or the list follows the server\'s order');
-    ok('Q-33', x.sql.includes("when 'worked' then exists (select 1 from public.company_trade_xp x where x.user_id = p_user and (p_arg is null or x.trade_id = p_arg) and x.xp >= p_n)"), 'the server judges a Work quest by something else than goods made'); }
+    ok('Q-33', x.sql.includes("when 'worked' then return exists (select 1 from public.company_trade_xp x where x.user_id = p_user and (p_arg is null or x.trade_id = p_arg) and x.xp >= p_n);"), 'the server judges a Work quest by something else than goods made'); }
   /* Q-30: a friend made or a clan joined comes with no hero's answer: the hero is read again, once, and never before there is one (played with two accounts 2026-12-30) */
   {
     const read = (id, friends, clan) => { let n = 0; const cs = { ...hero({ level: 16, quests: Q(ids.slice(0, 8), open(id)) }), load: async () => { n += 1; } };
@@ -505,6 +510,7 @@ function run(x) {
   ok('Q-11', !!put && put.has('king_ahead') && put.has('sewer_target') && put.has('goal') && !put.has('stamina_low') && !put.has('load_shot_hunt') && out([]) === null, 'a hunt is broken into by lessons, or its warnings are gone');
   /* Q-34: an account older than the quests */
   { const older = (...rows) => ({ claimed: [], open: rows, led: false }), side1 = QUESTS.filter((q) => !q.first), did = side1.map((q) => open(q.id, true)), of1 = (level, ...rows) => questsOf(hero({ level, quests: older(...rows) }));
+    ok('Q-43', !halfWritten(x.later || LATER).length, 'a migration changes what a quest pays or what the list promises, never both: ' + halfWritten(x.later || LATER).join());
     ok('Q-34', x.sql.includes('then 1 else 9 end') && SERVER_ORDER.slice(0, 8).join() === ids.join() && x.sql.includes('v_q.ord < v_from') && x.sql.includes("'led', v_from = 1"), 'the server gives an older account a First Step');
     for (const lv of [1, 5, 8, 15, 40]) ok('Q-34', eq(seen(lv, older(...did)), seen(lv)) && !x.parts([hero({ level: lv, quests: older(...did) })]).length, 'a Level ' + lv + ' account older than the quests lost a window or a part of its screen');
     ok('Q-34', of1(40, ...did).step === 0 && !currentQuest(of1(40, ...did)) && x.put(hero({ level: 40, quests: { ...older(open('eat')), claimed: ['cook'] }, hunt: { session_id: 'a', hunt_id: 'millrace_sewer', ended: false } })) === null, 'an older account is led, or its hunt loses its lessons');
@@ -571,6 +577,7 @@ if (process.argv.includes('--selftest')) {
     ['the Rare card names no piece', { ...real, card: (...r) => { const c = questCard(...r); return c && c.id === 'quest_in_hand' ? { ...c, rings: [] } : c; } }, 'Q-33']);
   plants.push(['an older account led by First Steps', { ...real, parts: (hs) => laterParts(hs.map((h) => ({ ...h, read: (k) => { const v = h.read(k); return k === 'quests' && v ? { ...v, led: true } : v; } }))) }, 'Q-34'],
     ['a quest speaks to an older account unasked', { ...real, coach: (ctx) => questCard(ctx, questsOf(ctx.character), { tips: true, followed: 'rare', stand: (_, c) => c }, () => ({ own: true })) }, 'Q-34'],
+    ['a later migration pays otherwise than the list says', { ...real, later: [['4000-x.sql', 'create or replace function public.hr_quest_gives(p_user uuid)']] }, 'Q-43'],
     ['First Steps paid to an older account', { ...real, sql: SQL.replace('v_q.ord < v_from', 'false') }, 'Q-34'], ['Claim All picks the weapon where one hero is open', { ...real, once: () => true }, 'Q-24'], ['a place seen long ago is walked to again', { ...real, once: (q, hs) => atOnce({ ...q, past: false }, hs) }, 'Q-34']);
   plants.push(['the boss card names no ability', { ...real, card: (...a) => { const c = questCard(...a); return c && c.id === 'quest_watch_boss' ? { ...c, text: 'Your heroes\' abilities can interrupt it before it lands.' } : c; } }, 'Q-47'],
     ['Hunts at Tamsin\'s step has no card', { ...real, card: (...a) => { const c = questCard(...a); return c && c.part === 'shut' && c.win === 'hunts' ? null : c; } }, 'Q-53'], ['the X is rung as the Claim shuts the window', { ...real, pay: () => {} }, 'Q-53']);

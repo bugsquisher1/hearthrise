@@ -59,6 +59,9 @@
 //          first one's `step` before it, each one's `to` after it, the roster's end step with none. The time is the window's span cut
 //          at those instants, so any cut of the windows adds to the same sums. (The party fold over its heroes adds the company's maps
 //          once a hero; nothing reads the party's report.)
+//   fights THE COMPANY'S FIGHTS (Tyler 2026-12-31, "an average fight duration"): [packs cleared, ms spent fighting], every hero alike. The time
+//          runs from a `pull` to the `danger` that ends it, the time after a retreat until the same pack falls with it; the walk and the rest
+//          between packs are none. A fight a window cuts gives each side its own ms, so any cut of the windows adds to the same two sums.
 // The edge adds what the events do not hold (hr-accrue accrue-hunt.js): the
 // bar as played (`bar`) and the gear worn (`gear`); the database adds when an
 // own stack ran dry (`dry`, its own hunt_session_events rows).
@@ -189,9 +192,9 @@ function supAdd(r, step, g, ms) {
 }
 
 /**
- * THE LEDGER'S WALK over one window (the tally calls it): `scale` = { step (the window's END step), fromMs, toMs, seats { unit: seat } }.
+ * THE LEDGER'S WALK over one window (the tally calls it): `scale` = { step (the window's END step), fromMs, toMs, seats { unit: seat }, fighting (it ends in a fight) }.
  * Answers the walker the events are read with (`at` the step before the first pull end), and `close(reportOf, ids)` credits each hero
- * the window's time by the step it stood at.
+ * the window's time by the step it stood at, and its fights.
  */
 export function ledgerWalk(events, scale) {
   const ends = events.filter((e) => e.type === 'danger' && nat(e.step) !== null && nat(e.to) !== null);
@@ -204,10 +207,30 @@ export function ledgerWalk(events, scale) {
     const spans = [];
     for (const e of ends) { const t = Math.min(to, Math.max(at, nat(e.atMs) || 0)); if (t > at) spans.push([step, t - at]); at = t; step = e.to; }
     if (to > at) spans.push([step, to - at]);
-    for (const id of [...ids].sort((a, b) => a - b)) for (const [st, ms] of spans) supAdd(reportOf(id, null), st, 0, ms);
+    const fights = fightsIn(events, from, to, scale.fighting === true);
+    for (const id of [...ids].sort((a, b) => a - b)) {
+      const r = reportOf(id, null);
+      for (const [st, ms] of spans) supAdd(r, st, 0, ms);
+      if (fights[0] > 0 || fights[1] > 0) r.fights = addPair(r.fights, fights);
+    }
   };
   return walk;
 }
+
+/* THE FIGHTS OF ONE WINDOW (the header's `fights`): a first mark that ends a fight says one was on as the window opened, and a window with
+   no mark was one fight throughout when it ends in one (`fighting`). */
+function fightsIn(events, from, to, fighting) {
+  const marks = events.filter((e) => e.type === 'pull' || e.type === 'danger'), inside = (e) => Math.min(to, Math.max(from, nat(e.atMs) || 0));
+  let since = (marks.length ? marks[0].type === 'danger' : fighting) ? from : null, packs = 0, ms = 0;
+  for (const e of marks) {
+    if (e.type === 'pull') { if (since === null) since = inside(e); continue; }
+    if (since !== null) ms += inside(e) - since;
+    since = null;
+    if (e.cleared === true) packs += 1;
+  }
+  return [packs, since === null ? ms : ms + to - since];
+}
+const addPair = (a, b) => [0, 1].map((i) => (nat(a && a[i]) || 0) + (nat(b && b[i]) || 0));
 
 /* One fall back off its `danger` event (the header's `falls` entry), or null when the event cannot say one. */
 function fallOf(ev) {
@@ -255,7 +278,7 @@ function addCounts(a, b, deep) {
  */
 export function addReport(a, b) {
   const x = isMap(a) ? a : emptyReport(), y = isMap(b) ? b : emptyReport();
-  /** @type {{ low: any, close: number, fired: object, waits: object, bar?: any, gear?: any, dry?: Record<string, number>, falls?: object[], deep?: number, held?: number, died?: object, heal?: object, took?: object, attacks?: object, countered?: object, sup?: object, imb?: object }} */
+  /** @type {{ low: any, close: number, fired: object, waits: object, bar?: any, gear?: any, dry?: Record<string, number>, falls?: object[], deep?: number, held?: number, died?: object, heal?: object, took?: object, attacks?: object, countered?: object, sup?: object, imb?: object, fights?: number[] }} */
   const out = { low: lower(x.low, y.low), close: (nat(x.close) || 0) + (nat(y.close) || 0),
     fired: addCounts(x.fired, y.fired, false), waits: addCounts(x.waits, y.waits, true) };
   for (const k of ['bar', 'gear']) { const v = k in y ? y[k] : x[k]; if (v !== undefined) out[k] = v; }
@@ -274,6 +297,7 @@ export function addReport(a, b) {
   if (isMap(x.imb) || isMap(y.imb)) out.imb = addCounts(x.imb, y.imb, false);
   /* THE LEDGER (absent off the scale): the counts added, the supplies' gold and time added bucket by bucket */
   for (const k of ['heal', 'took', 'attacks', 'countered', 'tr']) if (isMap(x[k]) || isMap(y[k])) out[k] = addCounts(x[k], y[k], false);
+  if (Array.isArray(x.fights) || Array.isArray(y.fights)) out.fights = addPair(x.fights, y.fights);
   if (isMap(x.sup) || isMap(y.sup)) {
     const sup = {};
     for (const src of [x.sup, y.sup]) for (const [k, v] of Object.entries(isMap(src) ? src : {})) {
@@ -376,6 +400,8 @@ export function reportProposal(r, bar, gear, imb = null, worn = null) {
   if (Object.keys(heal).length) out.heal = heal;
   if (Object.keys(took).length) out.took = took;
   for (const k of ['attacks', 'countered']) { const m = capped12(r[k], ID64, 16); if (Object.keys(m).length) out[k] = m; }
+  /* (4020-fight-length.sql) */
+  if (Array.isArray(r.fights) && r.fights.length === 2 && r.fights.every((n) => nat(n) !== null && n <= MAX12)) out.fights = [...r.fights];
   const tr = {}, seen = isMap(r.tr) ? r.tr : {};
   for (const w of Array.isArray(worn) ? worn : []) {
     const row = w && Object.hasOwn(TRAITS, w.id) ? TRAITS[w.id] : null, of = row && !row.does ? nat(seen[TR_OF[row.raises]]) : null;

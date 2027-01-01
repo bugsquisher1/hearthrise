@@ -373,6 +373,33 @@ const cases = {
   /* AN-11 THE PROPOSAL IS IN THE DATABASE'S SHAPE (1053-hunt-report.sql hr_hunt_report_ok refuses any other, and a refused window counts
      toward a forfeit): ids [a-z0-9_] (a rule's 24 long), reasons [a-z_], at most 32 rules and 8 reasons a rule; a good report goes through
      whole, empty parts left out. */
+  /* THE AVERAGE FIGHT (Tyler 2026-12-31): the packs the party cleared and the time it spent fighting, every hero alike. A retreat clears nothing
+     and its time counts toward the pack; the walk and the rest count for nothing; any cut of the windows, mid-fight too, adds to the same two
+     sums; a real hunt's fights are timed off the engine's own pulls. */
+  'report-fights': async (M) => {
+    const R = await import(pathToFileURL(join(M.root, 'src/core/hunt/report.js')).href + M.V);
+    const end = (at, why, cleared) => ev('danger', at, { step: 5, to: 5, low: 600, why, risk: 'bold', ...(cleared ? { cleared: true } : {}) });
+    const w = [ev('pull', 2000, { pocket: 0 }), end(12000, 'hold', true), ev('pull', 15000, { pocket: 1 }), end(20000, 'fall', false),
+      ev('pull', 30000, { pocket: 1 }), end(37000, 'climb', true), ev('pull', 40000, { pocket: 2 })];
+    const on = (at) => (at >= 2000 && at < 12000) || (at >= 15000 && at < 20000) || (at >= 30000 && at < 37000) || at >= 40000;
+    const read = (from, to) => M.tally.tallyEvents(w.filter((e) => e.atMs >= from && e.atMs < to), Object.assign({}, ROSTER, { scale: { step: 5, fromMs: from, toMs: to, seats: { 1: 0, 2: 1 }, fighting: on(to - 1) } })).heroes;
+    const want = '[2,25000]', whole = read(1000, 43000);
+    for (const id of [1, 2]) if (JSON.stringify(whole[id].report.fights) !== want) return 'hero ' + id + ' reads ' + JSON.stringify(whole[id].report.fights) + ', not ' + want;
+    for (let a = 1500; a < 43000; a += 1500) {
+      for (let b = a + 1000; b < 43000; b += 7000) {
+        const sum = [read(1000, a), read(a, b), read(b, 43000)].reduce((acc, t) => R.addReport(acc, t[1] && t[1].report), null);
+        if (JSON.stringify(sum.fights) !== want) return 'cut at ' + a + ' and ' + b + ' it folds to ' + JSON.stringify(sum.fights);
+      }
+    }
+    if (JSON.stringify(R.reportProposal(whole[1].report, null, null).fights) !== want) return 'the proposal reads ' + JSON.stringify(R.reportProposal(whole[1].report, null, null).fights);
+    if ('fights' in R.reportProposal(Object.assign({}, whole[1].report, { fights: [1, 1e13] }), null, null)) return 'the proposal keeps a pair the database refuses';
+    if ('fights' in M.tally.tallyEvents(w, ROSTER).heroes || M.tally.tallyEvents(w.concat(ev('dmg', 41000, { u: 1, t: 8, amount: 1 })), ROSTER).heroes[1].report.fights) return 'a hunt off the scale times its fights';
+    /* what the player reads: no figure under the first packs, then the time over them */
+    const S = await import(pathToFileURL(join(M.root, 'src/session/report-sections.js')).href + M.V), { HUNT_REPORT: H } = await import(pathToFileURL(join(M.root, 'src/data/hunt-report.js')).href + M.V);
+    const avg = (f) => S.fightMsOf(S.reportFrom({ close: 1, fights: f }));
+    if (avg([H.fightsMin - 1, 90000]) !== null || avg([H.fightsMin, H.fightsMin * 24000]) !== 24000 || avg([20, 'x']) !== null || S.fightMsOf(S.reportFrom({ close: 1 })) !== null) return 'the average reads ' + [avg([H.fightsMin - 1, 90000]), avg([H.fightsMin, H.fightsMin * 24000]), avg([20, 'x'])];
+    return null;
+  },
   /* HOW OFTEN EACH WORN TRAIT HELPED (Tyler 2026-12-28): a hero's own hits, hits taken and heals, and how many its Trait held on; no tick, no
      food, no monster's own, each hero its own; said for the Traits worn alone, a Trait that never held at 0, and two windows add up. */
   'report-traits': async (M) => {
@@ -620,6 +647,10 @@ const mutants = [
     edits: [['src/core/hunt/tally.js', 'const walk = roster && roster.scale ? ledgerWalk(events, roster.scale) : null;', "const walk = ledgerWalk(events, (roster && roster.scale) || { step: 0 });"]] },
   { name: 'the proposal keeps a source and a seat the database refuses', case: 'report-ledger',
     edits: [['src/core/hunt/report.js', 'const heal = capped12(r.heal, ID64, 16), took = capped12(r.took, SEAT, 10);', 'const heal = capped12(r.heal, /./, 16), took = capped12(r.took, /./, 10);']] },
+  { name: 'a retreat counts as a pack cleared', case: 'report-fights', edits: [['src/core/hunt/report.js', 'if (e.cleared === true) packs += 1;', 'packs += 1;']] },
+  { name: 'a fight cut by a save loses its first part', case: 'report-fights', edits: [['src/core/hunt/report.js', 'return [packs, since === null ? ms : ms + to - since];', 'return [packs, ms];']] },
+  { name: 'a window inside one fight counts nothing', case: 'report-fights', edits: [['src/core/hunt/report.js', "marks[0].type === 'danger' : fighting) ? from", "marks[0].type === 'danger' : false) ? from"]] },
+  { name: 'the fold keeps the later fights alone', case: 'report-fights', edits: [['src/core/hunt/report.js', 'out.fights = addPair(x.fights, y.fights);', 'out.fights = y.fights || x.fights;']] },
   { name: 'a tick counts as a hit', case: 'report-traits', edits: [['src/core/hunt/report.js', "ev.type !== 'heal') || ev.dot ||", "ev.type !== 'heal') ||"]] },
   { name: 'a trade\'s cost counts as a hit helped', case: 'report-traits', edits: [['src/core/hunt/report.js', ' && TRAITS[x].raises === kind) bump', ') bump']] },
   { name: 'food counts as a heal', case: 'report-traits', edits: [['src/core/hunt/report.js', '!mine || !heals(ABILITIES[ev.ability])', '!mine']] },

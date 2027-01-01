@@ -196,6 +196,8 @@ export const HUD_TEXT = Object.freeze({
   an_tab_dealt: 'Dealt',
   an_sec_totals: 'Totals',
   an_kills: 'Kills',
+  an_fight: 'Average Fight',
+  an_fight_tip: 'Average time to defeat a group of enemies.',
   an_boss_points: 'Event Points',
   an_level_xp: 'Level XP',
   /* the hunt's coins (the server's `coins`), so it is never read as the gold the purse kept: the cards' Gold is coins less supplies

@@ -19,7 +19,7 @@
 //                         THE LEDGER (19-power-ledger L7) rides it: `heal` [[source, pm]] the company's healing by source (the largest
 //                         HUNT_REPORT.ledgerShown, each a share of all of it), `took` [[name, seat, pm]] each seat's share of the damage
 //                         taken, largest first, `sup` [[depth, gold an hour]] the store supplies at the depths held longest (at least
-//                         HUNT_REPORT.supMinMs each, HUNT_REPORT.supShown of them, shallowest first).
+//                         HUNT_REPORT.supMinMs each, HUNT_REPORT.supShown of them, shallowest first), `fight` the average fight in ms, when enough were timed.
 //   changedSlot(cur, prev) the change line's facts: the first bar slot of `cur` whose rule the last hunt on this ground did not play,
 //                         with its share now and then (when the old hunt had one for the same thing), or null
 // ════════════════════════════════════════════════════════════════════════
@@ -27,6 +27,7 @@ import { FOE_ATTACK_SPELLS } from '../data/foe-attacks.js';
 import { MONSTER_SPELLS } from '../data/monster-spells.js';
 import { riskWord } from '../core/hunt/report.js';
 import { NEVER_TRUE, WAIT_REASONS, BLOCKING_REASONS, HUNT_REPORT } from '../data/hunt-report.js';
+import { fightMsOf } from '../session/report-sections.js';
 import { onScale, depthOf, STANCE_IDS } from '../session/danger-sections.js';
 import { ABILITIES, abilitySkill, partyOnly } from '../data/abilities.js';
 import { anySkill } from './death-explain.js';
@@ -80,7 +81,8 @@ function ledgerFacts(rep, hunt, heldDepth = null, heldStep = null) {
   /* THE ATTACKS WITH A COUNTER the hunt met (src/data/foe-attacks.js), in the ground's Bestiary order, then a boss's own wind-ups: [attack, landed, countered or interrupted] */
   const met = (rep && rep.attacks) || {}, beat = (rep && rep.countered) || {};
   const attacks = [...Object.keys(FOE_ATTACK_SPELLS), ...Object.keys(MONSTER_SPELLS).filter((id) => !FOE_ATTACK_SPELLS[id])].filter((id) => met[id] > 0 || beat[id] > 0).map((id) => [id, Math.max(0, (met[id] || 0) - (beat[id] || 0)), beat[id] || 0]);
-  return { heal, took, sup, ...(attacks.length ? { attacks } : {}) };
+  const fight = fightMsOf(rep);
+  return { heal, took, sup, ...(attacks.length ? { attacks } : {}), ...(fight ? { fight } : {}) };
 }
 
 /* The reason a rule that never fired waited: a BLOCKING reason first (BLOCKING_REASONS, in its order), since it is reached only once the

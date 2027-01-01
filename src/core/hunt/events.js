@@ -38,7 +38,7 @@ export const EVENT_TYPES = Object.freeze({
   respawn: Object.freeze(['pocket']),
   wipe: Object.freeze([]),
   /* danger.js: a pull on the Danger scale ended. step: the step it was made at; to: the step the next is made at; low: the lowest HP any
-     hero reached in it, permille of its max (0: a hero died); why: climb | hold | fall | death. */
+     hero reached in it, permille of its max (0: a hero died); why: climb | hold | fall | death; `cleared` when its pack fell. */
   danger: Object.freeze(['step', 'to', 'low', 'why']),
   /* tower.js: the Burning Tower's room cleared (floor: its number; by: { heroUnitId: true } for every hero standing in it, each
      clearing it). The stair opens; the next room stands TOWER_RULES.stairMs later. */

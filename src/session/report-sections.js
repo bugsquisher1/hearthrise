@@ -18,6 +18,8 @@
 //                      [[step, gold, ms]] the hero's store supplies and its time at each held step bucket (HUNT_REPORT.supStep wide).
 //                      `tr` { <Trait id>: how many of the hero's hits, hits taken or heals it held on, <id>_of: out of how many } for each
 //                      Trait worn in the hunt (3591-trait-report.sql), {} in an older report
+//                      `fights` [packs cleared, ms spent fighting] (4020-fight-length.sql), null in an older report
+//   fightMsOf(rep)     its average fight in ms, or null before HUNT_REPORT.fightsMin packs
 //   huntReportOf(cs)   the `hunt` section's session report (the newest session, ended or running), or null
 // ════════════════════════════════════════════════════════════════════════
 import { HUNT_REPORT } from '../data/hunt-report.js';
@@ -88,8 +90,12 @@ export function reportFrom(raw) {
     dry: counts(raw.dry, 32), dealt: counts(raw.dealt, 64), healed: counts(raw.healed, 64),
     deep: nat(raw.deep), falls: fallsOf(raw.falls),
     heal: counts(raw.heal, 16), took: tookOf(raw.took, raw.seats), sup: supOf(raw.sup), imb: wholes(counts(raw.imb, 6)), attacks: counts(raw.attacks, 16), countered: counts(raw.countered, 16), tr: counts(raw.tr, 80),
+    fights: Array.isArray(raw.fights) && nat(raw.fights[0]) !== null && nat(raw.fights[1]) !== null ? [raw.fights[0], raw.fights[1]] : null,
   };
 }
+
+/** The average fight of a typed report: the time the party spent fighting over the packs it cleared, or null (see the header). */
+export const fightMsOf = (rep) => (rep && rep.fights && rep.fights[0] >= HUNT_REPORT.fightsMin ? Math.round(rep.fights[1] / rep.fights[0]) : null);
 
 /** The `hunt` section's session report (hr_hunt_view tally.report), or null. */
 export function huntReportOf(cs) {

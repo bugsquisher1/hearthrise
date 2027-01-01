@@ -139,6 +139,8 @@ export const hoursTime = (ms) => (ms < 60000 ? unbroken(say('{h}h', { h: 0 })) :
 export const secondsWords = (s) => unbroken(say('{s}s', { s: dec(s) }));
 /** ...a running one's: 48s before its first minute, '' with none. */
 export const lengthWords = (ms) => (!ok(ms) ? '' : ms < 60000 ? secondsWords(Math.max(0, Math.floor(ms / 1000))) : shortTime(ms));
+/** ...a short one that keeps its seconds: 48s, 1m 32s. */
+export const fightWords = (ms) => { const s = ok(ms) ? Math.round(ms / 1000) : 0; return s < 60 || !(s % 60) ? lengthWords(ok(ms) ? s * 1000 : ms) : shortTime(s * 1000) + ' ' + secondsWords(s % 60); };
 
 /** WHAT IS STILL TO COME, AS A LENGTH (owner, 2026-12-22: "Resets in 4h 12m", never a clock time): "2d 5h" from a day on, else shortTime's
     "4h 12m", rounded up to the minute and at least one, so it never says 0m of something still waited for. A dash for a time that has passed. */

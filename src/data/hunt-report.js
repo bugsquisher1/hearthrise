@@ -19,6 +19,7 @@
 //                bucket's first step); a depth on a band is about 12 steps, so a bucket reads as one depth
 //   ledgerShown  the healing sources the Healing line names (the largest first; the rest are left out of the line, not of the shares)
 //   supShown     the depths the Supplies/hr lines name (those held longest), each held at least supMinMs
+//   fightsMin    the packs a hunt has cleared before its average fight is said: under it one long fight is the whole figure
 //
 // PURE ESM. Data only (tests/hunt-core/tally.mjs report-word reads every threshold through the one word).
 // ════════════════════════════════════════════════════════════════════════
@@ -35,6 +36,7 @@ export const HUNT_REPORT = Object.freeze({
   ledgerShown: 3,
   supShown: 2,
   supMinMs: 900000,
+  fightsMin: 10,
 });
 
 /** Why a slot whose conditions held could not fire (src/core/hunt/events.js rule_wait `why`), and the never-fired reason a slot with

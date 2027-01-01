@@ -461,6 +461,10 @@ const ARMS = {
       'use Ivo': 'Power Strike = ×34 · 31% of Damage; Cooked Shrimp = ×3; Spring Tide = Requires Magic ' + ABILITIES.spring_tide.unlock + ' (off); Thin Turnip Juice = Condition Never Met (off)',
     };
     for (const k of new Set([...Object.keys(want), ...Object.keys(got)])) if (got[k] !== want[k]) out.push('Details\' ' + k + ' reads "' + got[k] + '", want "' + want[k] + '"');
+    /* the average fight, once the server has timed enough of them, off its own counters; a hunt still on has it in the Hunt Analyzer */
+    const timed = X.HR.depthFacts(X.RS.reportFrom({ deep: 650, fights: [20, 1840000] }), { hunt: MUSTER, risk: 'bold', step: 650 }), kept = (await u('src/session/hunt-summaries.js')).sanitizeSummaries([Object.assign({}, ivo, { report: rep({ depth: timed }) })])[0];
+    const d = kept && kept.report && kept.report.depth, fights = [read({ d }), read({ d, cur: Object.assign({}, ivo, { live: true }) }), read({})].map((x) => (/Average Fight = ([^;]+)/.exec(x.depth) || [])[1] || '').join('|').replace(/\u00a0/g, ' ');
+    if (fights !== '1m 32s||') out.push('the average fight on a finished hunt, one still on and one not timed reads "' + fights + '"');
     /* a hero alone has no table of heroes' XP and no name over its abilities; a slot changed since the last hunt here says what it was */
     const was = rep({ rules: [['old', 'power_strike', 0, 9, '', 'd', 200]] }), solo = read({ party: [party[0]], prev: was });
     if (solo.xp || !/; Slot 1 Changed To = Power Strike$/.test(solo.use || '')) out.push('a hero alone reads ' + JSON.stringify([solo.xp, solo.use]));

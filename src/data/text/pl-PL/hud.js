@@ -150,6 +150,8 @@ export const HUD = {
   an_tab_dealt: 'Zadane',
   an_sec_totals: 'Razem',
   an_kills: 'Zabójstwa',
+  an_fight: 'Średni czas walki',
+  an_fight_tip: 'Średni czas potrzebny na pokonanie grupy wrogów.',
   an_boss_points: 'Punkty wydarzenia',
   an_level_xp: 'XP Poziomu',
   an_gold: 'Monety',

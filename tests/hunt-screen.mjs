@@ -506,6 +506,8 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const want = { kills: n(a.kills), levelXp: n(a.xp.level), gold: n(a.coins) + ' gp', lootValue: n(a.loot_value) + ' gp', waste: n(a.waste) + ' gp', balance: n(a.balance) + ' gp' };
         for (const k of Object.keys(want)) if (got[k] !== want[k]) fails.push('HS-4 analyzer ' + k + ' shows "' + got[k] + '"; the server sent ' + want[k]);
         const points = () => page.evaluate(() => { const d = document.querySelector('.ha-analyzer dd[data-stat="bossPoints"]'); return !d || d.offsetParent === null ? null : d.previousElementSibling.textContent + '|' + d.textContent; });
+        const fight = () => page.evaluate(() => { const d = document.querySelector('.ha-analyzer dd[data-stat="fightMs"]'); return !d || d.offsetParent === null ? null : d.previousElementSibling.textContent + '|' + d.textContent.replace(/\u00a0/g, ' ') + '|' + d.previousElementSibling.title; });
+        if (await fight() !== null) fails.push('HS-4 a hunt whose fights the server has not timed shows ' + await fight());
         if (await points() !== null) fails.push('HS-4 a hunt outside the world boss\'s room shows ' + await points());
         /* Tracker r44: Next level in is the LEVEL's eta (1.5 h), not a skill's: the fixture's maxed Melee carries eta_h 0 and used to pin it at 00:00:00. */
         const nextClock = await page.evaluate(() => { const el = document.querySelector('.ha-analyzer [data-clock="next"]'); return el && el.textContent; });
@@ -547,6 +549,8 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         /* The Level is the server's Level XP (r09: the hub and the Character tab read one field): Level 24 and
            62% of the way to 25 on the shared curve, the hunt hero's level and xp_pct. */
         s.env.state = Object.assign({}, s.env.state, { level_xp: xpInto(24, 0.62) });
+        /* ...and its report the party's fights: 24 packs in 37 minutes of fighting (Tyler 2026-12-31) */
+        s.env.hunt = Object.assign({}, s.env.hunt, { tally: Object.assign({}, s.env.hunt.tally, { report: { fights: [24, 2208000] } }) });
         /* Its re-read answers 600 ms late, as on a slow runner: GitHub run 39640048955 (in-page-5, clean control)
            read these numbers 200 ms after the re-read was ASKED and saw kills 164, hp 180/220. pushEnvelope now
            waits until the page has parsed the answer, so the slow answer must still be read whole. */
@@ -559,6 +563,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         }, NODES);
         if (after.rebuilt.length) fails.push('HS-2 a new envelope rebuilt ' + after.rebuilt.join(', ') + ' instead of patching it');
         if (await points() !== 'Event Points|423') fails.push('HS-4 in the world boss\'s room the analyzer\'s Event Points read ' + await points());
+        if (await fight() !== 'Average Fight|1m 32s|Average time to defeat a group of enemies.') fails.push('HS-4 the average fight reads ' + await fight());
         if (after.kills !== '170' || !/^90\/220$/.test(String(after.hp))) fails.push('HS-2 the patched nodes did not take the new numbers (kills ' + after.kills + ', hp ' + after.hp + ')');
         /* HS-18 THE VITALS HUB: HP, mana, level, XP and stamina are the envelope's, and the next envelope replaces them. */
         const hub = () => page.evaluate(() => {
@@ -2272,6 +2277,7 @@ const MUTANTS = [
   /* The mutants planted in modules with no DOM are proven in Node (tests/hunt-screen-pure.mjs): a new one goes there, by the rule
      id that catches it here. These need the page: the widgets, the windows, the stylesheets, the layout data and the clocks. */
   ['the analyzer never shows the world boss\'s Event Points (HS-4)', 'src/shell/widgets/analyzer.js', "text(dd, b ? whole(b.points) : ''); prop(dd, 'hidden', !b);", "text(dd, ''); prop(dd, 'hidden', true);"],
+  ['the analyzer never shows the average fight (HS-4)', 'src/shell/widgets/analyzer.js', "prop(e, 'hidden', !ms); attr(e, 'title'", "prop(e, 'hidden', true); attr(e, 'title'"],
   /* Tyler 2026-12-06 (HS-8): Configure action's heads hide behind the pinned pick; a hovered shot shows the slot's rune section */
   ['Configure\'s heads stick behind the pinned pick again (HS-8)', 'src/styles/hunt.css', '.ca-pinned.is-on + .ca-runs .ca-head { top: 33px; }\n', ''],
   ['Configure\'s heads go see-through again, rows read through them (HS-8)', 'src/styles/hunt.css', 'min-height: 28px; background: var(--bg-1);', 'min-height: 28px; background: var(--surf-sunken);'],

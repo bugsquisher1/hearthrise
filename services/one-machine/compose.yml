@@ -137,6 +137,7 @@ services:
     environment: { PGPASSWORD: "${POSTGRES_PASSWORD}", BACKUP_HOUR: "${BACKUP_HOUR:-9}", BACKUP_DISK_MB: "${BACKUP_DISK_MB:-10000}", BACKUP_DISK_FULL: "${BACKUP_DISK_FULL:-85}", BACKUP_REST: "${BACKUP_REST:-5}" }
     user: "0"
     entrypoint: [/bin/sh, /backup-take.sh]
+    healthcheck: { disable: true }   # the image asks for a database of its own; backup-watch and the keeper say how this one is
     profiles: [backup]
 
   backup-send:

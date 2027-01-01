@@ -12,6 +12,8 @@
 //   KILL    the whole program killed outright: nothing is owed until the lease runs out, then the scheduler has every hunt again
 //   STOP    told to stop: the lease goes at once and the program standing by takes over
 //   LATE    it asks but one hunt has fallen late_s behind: the scheduler is owed that one whatever the lease says
+//   STUCK   one party that can never be saved: the scheduler's fires take that party alone, every other hunt stays fresh
+//   HELD    the scheduler has every hunt out and lands none: the program plays them all the same once they are late
 //   HEALTH  /health answers no while the database can't be asked, and yes again after
 //   PAGE    a page's own ask, under its player's signed token, is answered; with no token, or with the scheduler's header, it is refused
 //   SAME    every row a player could own equals the live scheduler's own saves, landed at the same instants on a copy of the same database
@@ -231,6 +233,23 @@ async function play(db, name, sids) {
   const late = await one(db, `update public.hunt_sessions set settled_to = now() - interval '301 seconds' where id = $1 returning id`, [sids[0]]);
   const owedLate = await owed(); await db.query('rollback');
   check('LATE    a hunt it lets fall 5 minutes behind is the scheduler\'s again', !!late && owedLate === true);
+  /* one party's rows take no save; the scheduler fires beside the program, leasing what it is given and posting none of it */
+  await db.exec(`alter table public.hunt_host drop constraint hunt_host_late_s_check; update public.hunt_host set late_s = 20;
+    create function public.hr_test_stuck() returns trigger language plpgsql as $f$ begin raise exception 'this party takes no save'; end $f$;
+    create trigger hr_test_stuck before update on public.hunt_instances for each row when (old.id = '${await one(db, 'select instance_id::text from public.hunt_sessions where id = $1', [sids[0]])}') execute function public.hr_test_stuck();`);
+  const others = () => one(db, `select max(extract(epoch from now() - settled_to))::int from public.hunt_sessions where ended_at is null and id = any ('{${sids.join(',')}}'::uuid[]) and instance_id <> (select instance_id from public.hunt_sessions where id = '${sids[0]}')`);
+  let fires = 0, worst = 0; const taken = new Set();
+  for (const end = Date.now() + 75000; fires < 12 && Date.now() < end; await wait(2000)) {
+    if (await owed()) { fires += 1; for (const r of await q(db, `select h.instance_id::text as i from public.hr_hunt_roster_sharded('cron:test', 12, 5000) r join public.hunt_sessions h on h.id = r.session_id`)) taken.add(r.i); }
+    worst = Math.max(worst, await others());
+  }
+  check('STUCK   one party that takes no save costs no other hunt its turn', fires === 12 && taken.size === 1 && worst < 20, `${fires} fires took ${taken.size} parties, the others up to ${worst} s behind`);
+  await db.exec('drop trigger hr_test_stuck on public.hunt_instances');
+  await db.query(`insert into public.hunt_tick_lease as t (session_id, holder, lease_until, settled_to) select h.id, 'cron:test:h0', now() + interval '90 seconds', h.settled_to from public.hunt_sessions h where h.id = any ($1::uuid[])
+    on conflict (session_id) do update set holder = excluded.holder, lease_until = excluded.lease_until, settled_to = excluded.settled_to`, [sids]);
+  worst = 0; for (let i = 0; i < 20; i++) { worst = Math.max(worst, await others()); await wait(2000); }
+  check('HELD    hunts the scheduler has out and never lands are played by the program', worst >= 20 && worst < 32, `up to ${worst} s behind`);
+  await db.exec('update public.hunt_host set late_s = 300; alter table public.hunt_host add constraint hunt_host_late_s_check check (late_s between 120 and 3600); delete from public.hunt_tick_lease');
   const health = () => fetch('http://127.0.0.1:8792/health', { signal: AbortSignal.timeout(3000) }).then((r) => r.status, () => 0);
   const well = await health(); cut = true; for (const c of piped) c.destroy(); const t1 = Date.now();
   const said = await until('the health to say so', 60000, async () => await health() === 503).catch(() => false), after = Date.now() - t1; cut = false;

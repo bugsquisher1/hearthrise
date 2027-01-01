@@ -11,15 +11,17 @@
 -- THE RULE. hunt_host is one row: a switch (off), who holds the hunts and until when. hr_hunt_host_due renews that lease and answers the
 -- hunts due by the scheduler's own line (hr_hunt_roster_sharded's). While the lease is live hr_tick_owed answers "no hunts owed", so a fire
 -- posts none. The lease runs out lease_s (20) seconds after the program's last ask: the next fire (2 s) is the scheduler's, as today.
--- A PROGRAM THAT ASKS BUT DOES NOT SAVE: any hunt more than late_s (300) seconds behind is owed again whatever the lease says.
+-- A PROGRAM THAT ASKS BUT DOES NOT SAVE: any hunt more than late_s (300) seconds behind is owed again whatever the lease says, and that hunt
+-- alone: the roster takes no other while the lease is live, so one that can never settle costs its own party's turn and nobody else's. The
+-- program plays a hunt that late even while the scheduler has it out: a fire that could not be posted must not keep it waiting.
 -- NEVER PAID TWICE: every save still lands through hr_hunt_apply_instance, whose world_swing test under the instance's lock lets one writer
--- in; the lease only saves the second one the work. A hunt the scheduler has out (a live hunt_tick_lease) is not answered as due.
+-- in; the lease only saves the second one the work. A hunt the scheduler has out (a live hunt_tick_lease) is not answered as due until it is late_s behind.
 -- WHO CAN CALL: hr_engine alone asks and lets go; the switch (hr_hunt_host_set) is the owner's. No client role reaches any of it.
 -- NO VALUE MOVES HERE: no gold, item, XP or price is read or written.
 -- WAY BACK: select public.hr_hunt_host_set(false); the next fire is the scheduler's.
 -- ════════════════════════════════════════════════════════════════════════
 
--- ── §0 THE PIN: hr_tick_owed as 2027-04-08-idle-clock.sql left it, or this file's own ──
+-- ── §0 THE PINS: hr_tick_owed as 2027-04-08-idle-clock.sql left it, hr_hunt_roster_sharded as 1640-tick-save-pools.sql did, or this file's own ──
 do $mig$
 declare v_src text;
 begin
@@ -29,6 +31,9 @@ begin
     raise exception 'PIN: hr_tick_owed moved since this file was written (md5 %): re-derive §3', md5(v_src); end if;
   if to_regclass('public.hunt_tick_lease') is null or to_regprocedure('public.hr_hunt_roster_sharded(text,integer,integer)') is null then
     raise exception 'PRECONDITION: the hunt roster is missing'; end if;
+  select replace(prosrc, chr(13), '') into v_src from pg_proc where oid = to_regprocedure('public.hr_hunt_roster_sharded(text,integer,integer)');
+  if position('HUNT-HOST' in v_src) = 0 and md5(v_src) <> '788089c848482d591083f7f35632ae76' then
+    raise exception 'PIN: hr_hunt_roster_sharded moved since this file was written (md5 %): re-derive §3b', md5(v_src); end if;
   if position('3281-boss-trials.sql' in coalesce((select prosrc from pg_proc where oid = to_regprocedure('public.hr_assert_grant_hygiene(boolean)')), '')) = 0 then
     raise exception 'PIN: hr_assert_grant_hygiene is not 3281-boss-trials.sql''s image (link 35): re-derive §4b (tools/derive-grant-hygiene.mjs)'; end if;
 end $mig$;
@@ -95,7 +100,8 @@ begin
               left join public.hunt_tick_lease l on l.session_id = h.id
              where h.ended_at is null
                and h.settled_to <= now()
-               and (l.session_id is null or l.lease_until < now() or (l.settled_to is not null and h.settled_to > l.settled_to))
+               and (l.session_id is null or l.lease_until < now() or (l.settled_to is not null and h.settled_to > l.settled_to)
+                    or h.settled_to < now() - make_interval(secs => v_h.late_s))   -- this late, the scheduler's turn did not land
                and (h.leave_at is not null or h.change_at is not null or not v_on
                     or h.settled_to <= now() - (case when exists (select 1 from public.character_presence cp
                                                                    where cp.user_id = h.user_id and cp.slot = h.slot
@@ -166,6 +172,139 @@ begin
                       and public.hr_tick_session_owed(h.settled_to, h.leave_at, h.change_at,
                             (select c.enabled from public.hr_hunt_config c where c.id), p_flush_seconds));
   return next;
+end $$;
+
+-- ── §3b AND ITS ROSTER TAKES THE LATE HUNTS ALONE: 1640-tick-save-pools.sql's body, with the three lines marked HUNT-HOST ──
+create or replace function public.hr_hunt_roster_sharded(p_prefix text, p_body_max integer, p_lease_ms integer default 30000)
+returns table (user_id uuid, slot integer, session_id uuid, body integer, ord integer)
+language plpgsql
+security definer
+set search_path = public, pg_catalog
+as $$
+#variable_conflict use_column
+declare
+  -- THE FAN-OUT CEILING: hunt bodies a fire — hr_tick_config.hunt_bodies_max (2027-02-03-tick-capacity.sql; was the
+  -- literal 16), clamped 1..64 (pg_net batch 200; the 58 + ':h' + two digits holder name).
+  c_bodies  int;
+  -- TICK-PACK (1004-tick-pack-heroes.sql): the HEROES one body carries, hr_tick_config.hunt_body_heroes, clamped 1..64.
+  c_heroes  int;
+  -- TICK-SPREAD (1573-tick-spread.sql): the heroes a body carries while calls are free, hr_tick_config.hunt_body_spread, clamped 1..64.
+  c_spread  int;
+  v_role    text;
+  v_per     int;
+  v_lease   interval;
+  v_prefix  text;
+  v_flush   interval;
+  v_fold    int;
+  v_enabled boolean;
+  v_before  timestamptz;   -- HUNT-HOST (3693-hunt-host-lease.sql)
+  -- WATCHED-GRACE (1619-hunt-save-every-3-min.sql): the page of a hunt open in a client saves it; the tick takes it one poll later
+  v_grace   interval := make_interval(secs => coalesce((select c.watched_grace_s from public.hr_tick_config c where c.id), 16));
+begin
+  v_role := coalesce(nullif(current_setting('role', true), 'none'), session_user);
+  if v_role in ('anon', 'authenticated', 'service_role', 'hr_engine', 'hr_tick') then
+    raise exception 'hr_hunt_roster_sharded: not callable by %', v_role using errcode = '42501';
+  end if;
+  v_per    := least(greatest(coalesce(p_body_max, 12), 1), 50);
+  v_lease  := make_interval(secs => least(greatest(coalesce(p_lease_ms, 30000), 5000), 300000) / 1000.0);
+  -- 58 + ':h' + two digits <= 62: a body's holder always fits, never truncates into another's.
+  v_prefix := left(coalesce(nullif(p_prefix, ''), 'unnamed'), 58);
+  select make_interval(secs => c.flush_seconds), c.fold_windows, c.hunt_bodies_max, c.hunt_body_heroes, c.hunt_body_spread
+    into v_flush, v_fold, c_bodies, c_heroes, c_spread
+    from public.hr_tick_config c where c.id;
+  v_flush := coalesce(v_flush, interval '90 seconds');
+  v_fold  := least(greatest(coalesce(v_fold, 1), 1), 8);
+  c_bodies := least(greatest(coalesce(c_bodies, 16), 1), 64);
+  c_heroes := least(greatest(coalesce(c_heroes, 16), 1), 64);
+  c_spread := least(greatest(coalesce(c_spread, 64), 1), 64);
+  v_enabled := coalesce((select c.enabled from public.hr_hunt_config c where c.id), false);
+  -- HUNT-HOST (3693-hunt-host-lease.sql): while the always-on program holds the hunts, a fire takes only those it has let fall late_s behind.
+  -- hr_tick_owed's own line; null (no row, switched off, lease run out): every due hunt, as before.
+  v_before := (select now() - make_interval(secs => hh.late_s) from public.hunt_host hh where hh.id and hh.enabled and hh.lease_until > clock_timestamp());
+  return query
+  with due0 as (
+    -- hr_hunt_roster's due predicate, byte for byte, except the lease: a live
+    -- lease is never re-claimed (§0 of the header, concurrency (b)) — unless it is SPENT
+    -- (2027-02-04-tick-span.sql): the session's clock moved past the one it was leased at, so the
+    -- settle it was leased for has LANDED and the next slice of a behind hunt is this fire's.
+    select h.id, h.instance_id as inst, h.settled_to
+      from public.hunt_sessions h
+      join public.player_state ps on ps.user_id = h.user_id and ps.slot = h.slot
+      left join public.hunt_tick_lease l on l.session_id = h.id
+     where h.ended_at is null
+       and h.settled_to <= now()                                  -- not walking, not ahead
+       and (v_before is null or h.settled_to < v_before)          -- HUNT-HOST
+       and (l.session_id is null or l.lease_until < now()
+            or (l.settled_to is not null and h.settled_to > l.settled_to))
+       and (h.leave_at is not null or h.change_at is not null or not v_enabled
+            or h.settled_to <= now() - (
+                 -- SERVER-PERF (2027-01-01-server-perf.sql): WATCHED = OPEN IN A CLIENT, the stamp the rebuilt
+                 -- client writes (character_presence; hr_frame_wanted's 75 s window, never the future).
+                 case when exists (select 1 from public.character_presence cp
+                                    where cp.user_id = h.user_id and cp.slot = h.slot
+                                      and cp.seen_at >  now() - interval '75 seconds'
+                                      and cp.seen_at <= now() + interval '60 seconds')
+                      then v_flush + v_grace else v_flush * v_fold end))
+  ), inst as (
+    -- TICK-PACK: each due instance, its due heroes, numbered most behind first with the heroes up to and including it.
+    select d.inst, count(*)::int as n,
+           (row_number() over (order by min(d.settled_to), d.inst))::int as k,
+           (sum(count(*)) over (order by min(d.settled_to), d.inst))::int as cum
+      from due0 d
+     group by d.inst
+  ), pick as (
+    -- THE INSTANCES THIS FIRE TAKES: the most behind first, as many as the fan-out's bodies hold (TICK-PACK: in instances
+    -- AND in heroes; an instance is taken whole or waits for the next fire).
+    select i.inst
+      from inst i
+     where i.k <= v_per * c_bodies
+       and i.cum <= c_heroes * c_bodies
+  ), due as (
+    -- Locked; re-checked open and not ahead under the lock (READ COMMITTED
+    -- re-evaluates these on a row another transaction moved).
+    select h.id, h.instance_id as inst, h.user_id as uid, h.slot as sl, h.settled_to as st
+      from public.hunt_sessions h
+     where h.id in (select d.id from due0 d join pick p on p.inst = d.inst)
+       and h.ended_at is null
+       and h.settled_to <= now()
+     for update skip locked
+  ), sized as (
+    -- TICK-PACK: the packing order (md5 of the instance, a pure function of the due set), each instance's heroes and the
+    -- heroes before it.
+    select d.inst, count(*)::int as n,
+           (dense_rank() over (order by md5(d.inst::text), d.inst))::int as r,
+           (sum(count(*)) over (order by md5(d.inst::text), d.inst))::int - count(*)::int as before,
+            -- TICK-SPREAD: the heroes a body of THIS fire carries: hunt_body_spread while the fire's heroes then ride at most half
+            -- its calls, more as more are due, never past hunt_body_heroes (the fire's ceiling above is unchanged).
+            least(c_heroes, greatest(c_spread, ceil(sum(count(*)) over () / greatest(c_bodies / 2, least((select c.save_pools from public.hr_tick_config c where c.id), c_bodies), 1))::int)) as per
+      from due d
+     group by d.inst
+  ), packed as (
+    -- THE PACKING: a pure function of the due set. Every member of an instance
+    -- shares the instance's body: TICK-PACK, the later of its body by instances (v_per a body) and by heroes (TICK-SPREAD: `per` a
+    -- body), so a body closes at whichever comes first. `inst_from`: the instance's clock, the
+    -- body's order (most behind first: the edge's engine budget defers the tail, never
+    -- the same instance every fire).
+    select d.id, d.inst, d.uid, d.sl, d.st,
+           min(d.st) over (partition by d.inst) as inst_from,
+           greatest((z.r - 1) / v_per, z.before / z.per) as b
+      from due d join sized z on z.inst = d.inst
+  ), numbered as (
+    -- SAVE-POOLS (1640-tick-save-pools.sql): the bodies as packed, numbered by their furthest-behind party. The number is the order they are
+    -- sent in and the copy of the engine they ride, so the furthest behind reach a fresh worker first.
+    select q.id, q.inst, q.uid, q.sl, q.st, q.inst_from, (dense_rank() over (order by q.body_from, q.b))::int - 1 as b
+      from (select p.*, min(p.inst_from) over (partition by p.b) as body_from from packed p) q
+  ), leased as (
+    insert into public.hunt_tick_lease as t (session_id, holder, lease_until, settled_to)
+    select p.id, v_prefix || ':h' || p.b, now() + v_lease, p.st from numbered p
+    on conflict (session_id) do update set holder = excluded.holder, lease_until = excluded.lease_until,
+                                           settled_to = excluded.settled_to
+    returning t.session_id
+  )
+  select p.uid, p.sl, p.id, p.b,
+         (row_number() over (order by p.b, p.inst_from, md5(p.inst::text), p.inst, p.id))::int
+    from numbered p join leased x on x.session_id = p.id
+   order by 5;
 end $$;
 
 -- ── §4 WHO MAY CALL ───────────────────────────────────────────────────────────
@@ -1252,6 +1391,11 @@ begin
       update public.hunt_host set lease_until = clock_timestamp() - interval '1 second' where id;
       if (public.hr_hunt_host_due('host:selfcheck-a'))->>'held' <> 'true' then raise exception 'VERIFY(c): a lapsed lease was not taken'; end if;
     end if;
+    -- (e) the lease live: the scheduler's roster takes no hunt that is not late_s behind
+    update public.hunt_host set holder = 'host:selfcheck-a', lease_until = clock_timestamp() + interval '60 seconds' where id;
+    if exists (select 1 from public.hr_hunt_roster_sharded('host:selfcheck', 50) r join public.hunt_sessions h on h.id = r.session_id
+                where h.settled_to >= now() - (select make_interval(secs => hh.late_s) from public.hunt_host hh where hh.id)) then
+      raise exception 'VERIFY(e): the scheduler takes a hunt the program is keeping up with'; end if;
     if (public.hr_hunt_host_due('X'))->>'error' is distinct from 'bad_holder' then raise exception 'VERIFY(b): a bad name was taken'; end if;
     -- (d) no client, and the engine only its two calls
     foreach v_role in array array['anon', 'authenticated', 'service_role'] loop

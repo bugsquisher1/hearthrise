@@ -3,6 +3,7 @@
 #   sh keep.sh <.env file>      runs always, on the machine itself beside Docker (a systemd unit with Restart=always; "restart: unless-stopped" only sees a part that ENDS, never one that hangs)
 # Every KEEP_REST seconds (10) it asks each part a real question with a time limit (answers.sh). After three silences in a row it looks at WHY, and tells ALARM_URL:
 #   the database answers a plain read but takes no save   told, never started again: with a full disk it could not start at all, and now it still shows the game
+#   the game was closed on purpose (move.mjs close)       told only once it has been closed for KEEP_TELL seconds: a move takes a minute, and a forgotten one shuts players out
 #   it says it is reading its changes back after a crash  told, never cut off, however long it takes
 #   it falls over each time it starts                     told as that; Docker is already trying, and only a person can mend it
 #   the hunt program says it can't ask its database       told: starting it again mends nothing
@@ -24,6 +25,7 @@ num() { cat "$S/$1" 2>/dev/null || echo 0; }
 once() { [ "$(num "$1.told")" = "$2" ] && [ $(( $(date +%s) - $(num "$1.when") )) -lt "$TELL" ] || { echo "$2" > "$S/$1.told"; date +%s > "$S/$1.when"; tell "Server problem: the part \\\"$1\\\" $3"; }; }
 full() { df -P "$(docker inspect "$(box db)" -f '{{range .Mounts}}{{if eq .Destination "/var/lib/postgresql/data"}}{{.Source}}{{end}}{{end}}' 2>/dev/null)" 2>/dev/null | awk 'NR==2{print " Its disk is " $5 " full."}'; }
 falls() { docker inspect "$1" -f '{{.RestartCount}}' 2>/dev/null || echo 0; }
+shut() { case $(timeout -k 2 10 docker exec "$(box db)" psql -U supabase_admin -d postgres -qXAtc "select shobj_description(oid, 'pg_database') from pg_database where datname = current_database()" 2>/dev/null) in 'closed by move.mjs '*) ;; *) return 1;; esac; }
 why() {   # reads | falls | back | dark | silent
   b=$(box "$1"); now=$(falls "$b"); more=$(( now - $(num "$1.falls") ))   # since it fell silent
   [ "$1" != db ] || ! timeout -k 2 10 docker exec "$b" psql -U supabase_admin -d postgres -qXAtc 'select 1' >/dev/null 2>&1 || { echo reads; return; }
@@ -39,7 +41,12 @@ while true; do
   for p in $PARTS; do
     if answers "$p"; then
       [ "$(num "$p.told")" = 0 ] || tell "Fixed: the server's part \\\"$p\\\" answers again."
-      echo 0 > "$S/$p.told"; echo 0 > "$S/$p.no"; continue
+      echo 0 > "$S/$p.told"; echo 0 > "$S/$p.no"; [ "$p" != db ] || echo 0 > "$S/db.shut"; continue
+    fi
+    if [ "$p" = db ] && shut; then
+      up=0; [ "$(num db.shut)" != 0 ] || { date +%s > "$S/db.shut"; say "the game is closed for a move"; }; echo 0 > "$S/db.no"
+      [ $(( $(date +%s) - $(num db.shut) )) -lt "$TELL" ] || once db closed "is still closed for a move, so nobody can play. Open it again with move.mjs open when the move is off."
+      break
     fi
     n=$(( $(num "$p.no") + 1 )); echo $n > "$S/$p.no"; say "no answer from $p ($n)"
     case $p in db|rest|gate|front) up=0;; hunts) case $PARTS in *db*) ;; *) up=0;; esac;; esac

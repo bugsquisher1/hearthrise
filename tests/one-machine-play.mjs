@@ -145,14 +145,18 @@ const parts = {
   async KEEP() {
     const n = '.env.playv'; const e = env(n, { ...store, GATE_PORT: '8017', KEEP_HEARTBEAT_URL: `${STORE}/beat` }); await up(n); await make(n, e.POSTGRES_PASSWORD, 5); await arrive(n, e); await must(dc(n, ['up', '-d', 'rest', 'gate', 'hunts', 'mail'])); await mark(n);
     const keeper = spawn('sh', ['keep.sh', n], { cwd: HERE, env: { ...clean } }); let told = ''; keeper.stdout.on('data', (d) => { told += d; }); keeper.stderr.on('data', (d) => { told += d; }); const from = S.alarms.length;
-    const pages = () => page(8017, e.PUBLISHABLE_KEY, 'hr_no_such_thing').then((r) => r.code === 404);
+    const pages = () => page(8017, e.PUBLISHABLE_KEY, 'hr_no_such_thing').then((r) => r.code === 404); let k2 = null;
     try {
       S.beats = 0; await until('all is well', () => S.beats > 0, 90); ok('KEEP all well: the outside hears it, nothing is started again', alarm(/./, from) === false); await until('the page is answered', pages, 60);
       await must(run('sh', ['-c', 'kill -STOP $(docker top playv-db-1 -eo pid | tail -n +2)'])); let t = Date.now(); S.beats = 0;   // every process of it stands still: it neither ends nor answers
       await until('the alarm', () => alarm(/"db" stopped answering/, from), 150); const heard = (Date.now() - t) / 1000; await until('it is back', () => alarm(/"db" answers again/, from), 180); const back = (Date.now() - t) / 1000;
       ok('KEEP a frozen database is told and started again', heard < 120 && await marks(n) === 1, `told after ${heard.toFixed(0)} s, answers after ${back.toFixed(0)} s; ${told.trim().split('\n').length} lines`); await until('the page is answered', pages, 60); ok('KEEP the page is answered again', true, `${((Date.now() - t) / 1000).toFixed(0)} s`);
       const from2 = S.alarms.length; await must(run('docker', ['pause', 'playv-hunts-1'])); await until('hunts told', () => alarm(/"hunts" stopped answering/, from2), 150); await until('hunts back', () => alarm(/"hunts" answers again/, from2), 120); ok('KEEP a frozen hunt program too', true, S.alarms.slice(from2).join(' | ')); await wait(12000); ok('KEEP the outside hears it is well again', S.beats > 0);
-    } catch (e) { throw new Error(`${e.message}; the keeper said: ${told.slice(-600)}`); } finally { keeper.kill('SIGTERM'); }
+      keeper.kill('SIGTERM'); const shut = (how) => must(run('node', ['move.mjs', how], { env: { NO_PROXY: '*', MOVE_FROM: url(n, 'postgres', e.POSTGRES_PASSWORD) } })), from3 = S.alarms.length; let said = ''; await shut('close');
+      k2 = spawn('sh', ['keep.sh', n], { cwd: HERE, env: { ...clean, KEEP_REST: '3', KEEP_AGAIN: '20', KEEP_TELL: '25' } }); k2.stdout.on('data', (d) => { said += d; told += d; }); await until('the closing seen', () => /closed for a move/.test(said), 30);
+      await wait(15000); ok('KEEP a game closed for a move is left alone and no one is woken', S.alarms.length === from3 && !/no answer/.test(said), S.alarms.slice(from3).join(' | ')); await until('a forgotten one told', () => alarm(/still closed for a move/, from3), 40);
+      await shut('open'); await until('open again', () => alarm(/"db" answers again/, from3), 60); ok('KEEP one left closed is told, and that it is open again', !S.alarms.slice(from3).some((a) => /started again|takes no save/.test(a)), S.alarms.slice(from3).join(' | '));
+    } catch (e) { throw new Error(`${e.message}; the keeper said: ${told.slice(-600)}`); } finally { keeper.kill('SIGTERM'); if (k2) k2.kill('SIGTERM'); }
   },
   async WORSE() {
     const n = '.env.playw', box = 'playw-db-1', small = mkdtempSync(join(tmpdir(), 'hearthrise-small-')), files = ['compose.yml', '.play-small.yml'];

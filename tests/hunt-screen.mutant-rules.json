@@ -1,4 +1,6 @@
 {
+  "a drop onto an action moves it without asking": "HS-19",
+  "one press of Leave hunt leaves (HS-15)": "HS-15",
   "the bar hides in town": "HS-27",
   "the countdown waits for the settle after the press": "HS-15",
   "the fold residue is not allowlisted (HS-33)": "HS-33",

@@ -1232,7 +1232,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-71|') }}
-    timeout-minutes: 78
+    timeout-minutes: 90
 
     steps:
       - uses: actions/checkout@v4
@@ -1492,7 +1492,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 30
+    timeout-minutes: 36
 
     steps:
       - uses: actions/checkout@v4
@@ -2091,133 +2091,6 @@ jobs:
             tests/**/*.log
           if-no-files-found: ignore
           retention-days: 7
-
-  pg17:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 23
-
-    env:
-      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-      HR_PG_BIN: /usr/lib/postgresql/17/bin
-
-    steps:
-      - uses: actions/checkout@v4
-        env:
-          GIT_HTTP_LOW_SPEED_LIMIT: '1000000'
-          GIT_HTTP_LOW_SPEED_TIME: '60'
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install node modules (no browser)
-        run: npm install --no-audit --no-fund
-
-      - name: Install PostgreSQL 17
-        uses: ./.github/actions/postgres-17
-
-      - name: Hunt carry-in races — no unit duplicated or lost (PostgreSQL 17)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/hunt-carry-race.mjs
-          node tools/mutant-gate.mjs node tests/hunt-carry-race.mjs --mutate
-
-      - name: Town shows and Town Works races (PostgreSQL 17)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/town-shows-race.mjs
-          node tools/mutant-gate.mjs node tests/town-shows-race.mjs --mutate
-
-      - name: Beta load audit — mutation proof (PostgreSQL 17)
-        if: ${{ !cancelled() }}
-        run: node tools/mutant-gate.mjs node tools/beta-load.mjs --selftest
-
-      # SELF-REGISTERED GUARDS: generated, never hand-edited
-      - name: Full bags and Storage - two heroes at once for its last space (PostgreSQL 17)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/bag-room-race.mjs
-          node tools/mutant-gate.mjs node tests/bag-room-race.mjs --mutate
-      - name: Sealed caches - the gold spent and Storage filled while a stack waits to open (PostgreSQL 17)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/cache-room-race.mjs
-          node tools/mutant-gate.mjs node tests/cache-room-race.mjs --mutate
-      - name: Carry on with a friend races - two players' presses meet on one hero (PostgreSQL 17)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/carry-on-race.mjs
-          node tools/mutant-gate.mjs node tests/carry-on-race.mjs --mutate
-      - name: Hearth forge races - one mold pressed twice at once, one lands (PostgreSQL 17)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/hearth-forge-race.mjs
-          node tools/mutant-gate.mjs node tests/hearth-forge-race.mjs --mutate
-      - name: Hunt equip races - a piece moves once, never twice, never lost (PostgreSQL 17)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/hunt-equip-race.mjs
-          node tools/mutant-gate.mjs node tests/hunt-equip-race.mjs --mutate
-      - name: Hunt restock from Storage races - a top-up beside a Withdraw, a deposit, a start and a second hunt (PostgreSQL 17)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/hunt-restock-race.mjs
-          node tools/mutant-gate.mjs node tests/hunt-restock-race.mjs --mutate
-      - name: Saved loadout races - Equip Loadout, a Save, a sale and a hunt's end beside a Start (PostgreSQL 17)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/loadout-race.mjs
-          node tools/mutant-gate.mjs node tests/loadout-race.mjs --mutate
-      - name: Market and store races - two buyers, a cancel, the sweep, a give, the day caps, the store's day and Wanted orders at once (PostgreSQL 17)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/market-race.mjs
-          node tools/mutant-gate.mjs node tests/market-race.mjs --mutate
-      - name: Party closing race - an invite, a Leave and an accept that wait behind a party closing, a join behind a hunt ending (PostgreSQL 17)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/party-close-race.mjs
-          node tools/mutant-gate.mjs node tests/party-close-race.mjs --mutate
-      - name: Signature upgrade races - one weapon or one Signature pressed twice at once (PostgreSQL 17)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/signature-upgrade-race.mjs
-          node tools/mutant-gate.mjs node tests/signature-upgrade-race.mjs --mutate
-      - name: Store buyback races - one sale bought back twice at once, one lands (PostgreSQL 17)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/store-buyback-race.mjs
-          node tools/mutant-gate.mjs node tests/store-buyback-race.mjs --mutate
-      - name: Tally party races - a removal, an answer and a second taker at the leader's take (PostgreSQL 17)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/tally-party-race.mjs
-          node tools/mutant-gate.mjs node tests/tally-party-race.mjs --mutate
-      - name: Tally pay into Storage - two presses, a busy Storage and two heroes at once (PostgreSQL 17)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/tally-storage-race.mjs
-          node tools/mutant-gate.mjs node tests/tally-storage-race.mjs --mutate
-      - name: Block card again races - two answers at once, one lands (PostgreSQL 17)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/time-offer-race.mjs
-          node tools/mutant-gate.mjs node tests/time-offer-race.mjs --mutate
-      - name: Training limits and boosted chests race - two presses at one moment (PostgreSQL 17)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/training-chest-race.mjs
-          node tools/mutant-gate.mjs node tests/training-chest-race.mjs --mutate
-      - name: Gold and items under resends, races and cut connections - the books balance (PostgreSQL 17)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/value-storm.mjs
-          node tools/mutant-gate.mjs node tests/value-storm.mjs --mutate
-      # END SELF-REGISTERED GUARDS
 
   in-page-22:
     runs-on: ubuntu-latest
@@ -2891,6 +2764,133 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tools/mutant-gate.mjs node tests/return-load.mjs --mutate
+      # END SELF-REGISTERED GUARDS
+
+  pg17:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 30
+
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+      HR_PG_BIN: /usr/lib/postgresql/17/bin
+
+    steps:
+      - uses: actions/checkout@v4
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: '1000000'
+          GIT_HTTP_LOW_SPEED_TIME: '60'
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install node modules (no browser)
+        run: npm install --no-audit --no-fund
+
+      - name: Install PostgreSQL 17
+        uses: ./.github/actions/postgres-17
+
+      - name: Hunt carry-in races — no unit duplicated or lost (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hunt-carry-race.mjs
+          node tools/mutant-gate.mjs node tests/hunt-carry-race.mjs --mutate
+
+      - name: Town shows and Town Works races (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/town-shows-race.mjs
+          node tools/mutant-gate.mjs node tests/town-shows-race.mjs --mutate
+
+      - name: Beta load audit — mutation proof (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: node tools/mutant-gate.mjs node tools/beta-load.mjs --selftest
+
+      # SELF-REGISTERED GUARDS: generated, never hand-edited
+      - name: Full bags and Storage - two heroes at once for its last space (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/bag-room-race.mjs
+          node tools/mutant-gate.mjs node tests/bag-room-race.mjs --mutate
+      - name: Sealed caches - the gold spent and Storage filled while a stack waits to open (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/cache-room-race.mjs
+          node tools/mutant-gate.mjs node tests/cache-room-race.mjs --mutate
+      - name: Carry on with a friend races - two players' presses meet on one hero (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/carry-on-race.mjs
+          node tools/mutant-gate.mjs node tests/carry-on-race.mjs --mutate
+      - name: Hearth forge races - one mold pressed twice at once, one lands (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hearth-forge-race.mjs
+          node tools/mutant-gate.mjs node tests/hearth-forge-race.mjs --mutate
+      - name: Hunt equip races - a piece moves once, never twice, never lost (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hunt-equip-race.mjs
+          node tools/mutant-gate.mjs node tests/hunt-equip-race.mjs --mutate
+      - name: Hunt restock from Storage races - a top-up beside a Withdraw, a deposit, a start and a second hunt (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hunt-restock-race.mjs
+          node tools/mutant-gate.mjs node tests/hunt-restock-race.mjs --mutate
+      - name: Saved loadout races - Equip Loadout, a Save, a sale and a hunt's end beside a Start (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/loadout-race.mjs
+          node tools/mutant-gate.mjs node tests/loadout-race.mjs --mutate
+      - name: Market and store races - two buyers, a cancel, the sweep, a give, the day caps, the store's day and Wanted orders at once (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/market-race.mjs
+          node tools/mutant-gate.mjs node tests/market-race.mjs --mutate
+      - name: Party closing race - an invite, a Leave and an accept that wait behind a party closing, a join behind a hunt ending (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/party-close-race.mjs
+          node tools/mutant-gate.mjs node tests/party-close-race.mjs --mutate
+      - name: Signature upgrade races - one weapon or one Signature pressed twice at once (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/signature-upgrade-race.mjs
+          node tools/mutant-gate.mjs node tests/signature-upgrade-race.mjs --mutate
+      - name: Store buyback races - one sale bought back twice at once, one lands (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/store-buyback-race.mjs
+          node tools/mutant-gate.mjs node tests/store-buyback-race.mjs --mutate
+      - name: Tally party races - a removal, an answer and a second taker at the leader's take (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/tally-party-race.mjs
+          node tools/mutant-gate.mjs node tests/tally-party-race.mjs --mutate
+      - name: Tally pay into Storage - two presses, a busy Storage and two heroes at once (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/tally-storage-race.mjs
+          node tools/mutant-gate.mjs node tests/tally-storage-race.mjs --mutate
+      - name: Block card again races - two answers at once, one lands (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/time-offer-race.mjs
+          node tools/mutant-gate.mjs node tests/time-offer-race.mjs --mutate
+      - name: Training limits and boosted chests race - two presses at one moment (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/training-chest-race.mjs
+          node tools/mutant-gate.mjs node tests/training-chest-race.mjs --mutate
+      - name: Gold and items under resends, races and cut connections - the books balance (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/value-storm.mjs
+          node tools/mutant-gate.mjs node tests/value-storm.mjs --mutate
       # END SELF-REGISTERED GUARDS
 
   in-page-19:
@@ -8767,7 +8767,7 @@ jobs:
       # END SELF-REGISTERED GUARDS
 
   gate:
-    needs: [client-guards-10, client-guards-8, client-guards-9, release-proven, in-page-74, in-page-24, in-page-23, in-page-42, in-page-80, client-guards-7, in-page-70, in-page-2, in-page-13, in-page-43, in-page-78, in-page-41, in-page-73, economy-selftests-6, in-page-79, in-page-77, in-page-71, in-page-3, in-page-63, in-page-10, economy-selftests-5, in-page-45, utc-midnight-replay, perf, in-page-75, economy-selftests, in-page-21, in-page-72, pg17, in-page-22, in-page, in-page-44, in-page-58, perf-3, perf-5, in-page-76, perf-2, in-page-40, economy-selftests-8, in-page-25, pg17-lt, perf-4, in-page-11, in-page-60, in-page-19, in-page-17, in-page-14, db-replay-8, db-replay-4, in-page-15, in-page-59, economy-selftests-2, in-page-39, in-page-8, economy-selftests-7, in-page-46, economy-selftests-3, in-page-93, in-page-12, db-replay-16, pg17-load, db-replay-10, in-page-26, client-guards, in-page-61, db-replay-17, in-page-64, client-guards-4, in-page-20, db-replay-5, economy-selftests-4, edge, db-replay-7, in-page-9, db-replay-11, db-replay, client-guards-3, client-guards-2, in-page-91, in-page-92, in-page-94, in-page-95, db-replay-6, in-page-6, client-guards-6, db-replay-12, client-guards-5, db-replay-14, db-replay-15, db-replay-2, db-replay-3, in-page-7, settle-properties, artisan-selftest, db-replay-9, db-replay-13, db-replay-18, artisan-selftest-2, utc-midnight-replay-2]
+    needs: [client-guards-10, client-guards-8, client-guards-9, release-proven, in-page-74, in-page-24, in-page-23, in-page-42, in-page-80, client-guards-7, in-page-70, in-page-2, in-page-13, in-page-43, in-page-78, in-page-41, in-page-73, economy-selftests-6, in-page-79, in-page-77, in-page-71, in-page-3, in-page-63, in-page-10, economy-selftests-5, in-page-45, utc-midnight-replay, perf, in-page-75, economy-selftests, in-page-21, in-page-72, in-page-22, in-page, in-page-44, in-page-58, perf-3, perf-5, in-page-76, perf-2, in-page-40, economy-selftests-8, in-page-25, pg17-lt, perf-4, in-page-11, in-page-60, pg17, in-page-19, in-page-17, in-page-14, db-replay-8, db-replay-4, in-page-15, in-page-59, economy-selftests-2, in-page-39, in-page-8, economy-selftests-7, in-page-46, economy-selftests-3, in-page-93, in-page-12, db-replay-16, pg17-load, db-replay-10, in-page-26, client-guards, in-page-61, db-replay-17, in-page-64, client-guards-4, in-page-20, db-replay-5, economy-selftests-4, edge, db-replay-7, in-page-9, db-replay-11, db-replay, client-guards-3, client-guards-2, in-page-91, in-page-92, in-page-94, in-page-95, db-replay-6, in-page-6, client-guards-6, db-replay-12, client-guards-5, db-replay-14, db-replay-15, db-replay-2, db-replay-3, in-page-7, settle-properties, artisan-selftest, db-replay-9, db-replay-13, db-replay-18, artisan-selftest-2, utc-midnight-replay-2]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10

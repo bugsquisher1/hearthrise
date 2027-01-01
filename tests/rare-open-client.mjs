@@ -324,9 +324,9 @@ async function pure(base) {
     G.fitWords(ink, p);
     return { on: [...on], again: (q) => { G.fitWords(ink, q); return [...on]; } };
   };
-  const one = raw(1, 'bronze_helm', 'helmet'), two = raw(2, 'bronze_helm', 'helmet'), heights = [182, 162, 142, 122];
+  const one = raw(1, 'bronze_helm', 'helmet'), two = raw(2, 'bronze_helm', 'helmet'), heights = [190, 170, 150, 128];
   is('RC-9 what fits stays as it is', fitted([128, 120, 100, 90], one).on, []);
-  is('RC-9 a tall name gets smaller, then its Traits run on, then they take the sheet', [fitted([142, 128, 100, 90], one).on, fitted([182, 152, 128, 90], one).on, fitted(heights, one).on],
+  is('RC-9 a tall name gets smaller, then its Traits run on, then they take the sheet', [fitted([150, 128, 100, 90], one).on, fitted([190, 160, 128, 90], one).on, fitted(heights, one).on],
     [['is-long'], ['is-long', 'is-tight'], ['is-long', 'is-tight', 'is-wide']]);
   const sheet = fitted(heights, one);
   heights[0] = 128;

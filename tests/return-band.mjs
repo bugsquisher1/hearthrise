@@ -140,7 +140,7 @@ async function stillRule({ fails, open }) {
     const box = document.querySelector(q.trim()), body = box.querySelector('.hs-win-body'), title = box.querySelector('.hsum-title'), seen = [];
     await new Promise((k) => setTimeout(k, ms));
     for (const end = performance.now() + 900; performance.now() < end;) { await new Promise((k) => requestAnimationFrame(k)); const s = [box.offsetHeight, body.clientWidth, title.className].join(' '); if (seen[seen.length - 1] !== s) seen.push(s); }
-    return { seen, over: body.scrollHeight - body.clientHeight, gutter: body.offsetWidth - body.clientWidth };
+    return { seen, over: body.scrollHeight - body.clientHeight, room: body.clientWidth };
   }, [HS, settle]);
   for (let height = 640; height <= 1000; height += 40) {
     await o.page.setViewportSize({ width: 1654, height });
@@ -157,14 +157,16 @@ async function stillRule({ fails, open }) {
     dispatchEvent(new Event('resize')); await new Promise((k) => setTimeout(k, 500));
     return Math.max(0, parseFloat(box.style.getPropertyValue('--hs-most')) - box.offsetHeight - 6 || 0);
   }, HS);
-  let bar = 0;
+  /* what made it move: the bar took its width from the words. Whether a name then changes size hangs on a machine's own letters, so the width is judged too */
+  const room = { no: new Set(), yes: new Set() };
   for (let more = start; more <= start + 20; more += 2) {
     await o.page.evaluate(([q, h]) => { document.querySelector(q + '.zz-gap').style.height = h + 'px'; dispatchEvent(new Event('resize')); }, [HS, more]);
     const r = await moves(500);
-    if (r.over > 1) bar++;
+    room[r.over > 1 ? 'yes' : 'no'].add(r.room);
     if (r.seen.length > 1) { fails.push('RB-12 with ' + more + ' px more in it the report keeps moving: ' + r.seen.slice(0, 4).join(', ')); break; }
   }
-  if (!bar && !fails.length) fails.push('RB-12 CONTROL: its scrollbar never came, from ' + start + ' px');
+  if (!fails.length && !(room.yes.size && room.no.size)) fails.push('RB-12 CONTROL: it was not seen both with and without its scrollbar, from ' + start + ' px');
+  if (new Set([...room.no, ...room.yes]).size > 1) fails.push('RB-12 its scrollbar takes the words\' width: ' + [...room.no] + ' px without it, ' + [...room.yes] + ' with it');
   if (o.errors.length) fails.push('RB-12 console errors: ' + o.errors.slice(0, 2).join(' | '));
   await o.ctx.close();
 }
@@ -193,5 +195,5 @@ const MUTANTS = [
   ['RB-12 the scrollbar takes the room of the ground\'s name', 'src/styles/report.css', 'margin-right: calc(var(--m-ap) - 10px); padding-right: calc(4 * var(--m-ap)); scrollbar-gutter: stable; }', '}'],
   ['RB-4 a long language runs out of the window', 'src/styles/report.css', '.rp-back dl { display: flex; flex-wrap: wrap;', '.rp-back dl { display: flex; width: max-content;'],
 ];
-const g = { guard: 'tests/return-band.mjs', green: 'a return says what came in since the last visit and what is next, in three languages and on every size', pure: () => pure(), checks, mutants: MUTANTS, companion: {}, judges: { 'RB-1': (over) => planted(over, pure), 'RB-2': (over) => planted(over, pure), 'RB-3': (over) => planted(over, pure), 'RB-5': (over) => planted(over, pure), 'RB-6': (over) => planted(over, pure), 'RB-7': (over) => planted(over, pure), 'RB-8': (over) => planted(over, pure), 'RB-10': (over) => planted(over, pure), 'RB-9': (over) => planted(over, pure) } };
+const g = { guard: 'tests/return-band.mjs', green: 'a return says what came in since the last visit and what is next, in three languages and on every size', pure: () => pure(), checks, mutants: MUTANTS, companion: {}, judges: { 'RB-1 ': (over) => planted(over, pure), 'RB-11': (over) => planted(over, pure), 'RB-2': (over) => planted(over, pure), 'RB-3': (over) => planted(over, pure), 'RB-5': (over) => planted(over, pure), 'RB-6': (over) => planted(over, pure), 'RB-7': (over) => planted(over, pure), 'RB-8': (over) => planted(over, pure), 'RB-10': (over) => planted(over, pure), 'RB-9': (over) => planted(over, pure) } };
 (process.argv.includes('--mutate') ? mutate(g) : plain(g)).then((code) => process.exit(code));

@@ -76,11 +76,14 @@ const KINDS = {
   job: `select jobname as k, concat_ws(' | ', schedule, command, active) as v from cron.job`,
 };
 
-/** Everything a database holds: { 'kind name': fingerprint or value }. */
-export async function everything(db) {
+/** When a database's build began. Two compared databases are read from the earlier of the two: with each its own, an event dated between them read as a
+    stamp of one build and as itself in the other (Mossback's first day, 2027-01-01, against a database saved that morning). */
+const beganAt = async (db) => (await db.query("select to_char(min(at) - interval '1 hour', 'YYYY-MM-DD\"T\"HH24:MI:SS') as since from public.hr_server_secrets")).rows[0].since;
+
+/** Everything a database holds: { 'kind name': fingerprint or value }. `since`: an instant from then to now is a stamp of its build (beganAt). */
+export async function everything(db, since) {
   const out = {};
   for (const [kind, sql] of Object.entries(KINDS)) for (const r of (await db.query(sql)).rows) out[`${kind} ${r.k}`] = lf(r.v ?? '');
-  const [{ since }] = (await db.query("select to_char(min(at) - interval '1 hour', 'YYYY-MM-DD\"T\"HH24:MI:SS') as since from public.hr_server_secrets")).rows;
   const tables = (await db.query(`select n.nspname || '.' || c.relname as t from pg_class c join pg_namespace n on n.oid = c.relnamespace where ${IN('n')} and c.relkind = 'r'`)).rows.map((r) => r.t);
   const stamp = (s) => s.replace(/"(20\d\d-\d\d-\d\dT\d\d:\d\d:\d\d)[^"]*"/g, (all, at) => (at >= since && at <= '2100' && at <= new Date(Date.now() + 6e4).toISOString().slice(0, 19) ? '"the build"' : all));
   for (const t of tables) {
@@ -152,7 +155,7 @@ async function main() {
   const chain = new Map(await chainFiles());
   for (const f of now.after) { const r = await apply(db, lf(readFileSync(chain.get(f), 'utf8'))); if (r) reds.push(`START-3 ${f} does not land on the starting file: ${r}`); }
   const { db: old } = await bootReplay({ raw: true });
-  const want = await everything(old), got = await everything(db);
+  const since = [await beganAt(old), await beganAt(db)].sort()[0], want = await everything(old, since), got = await everything(db, since);
   Object.assign(want, await readBack(old, want, Object.keys(want).filter((k) => want[k] !== got[k])));
   const wrong = differ(want, got);
   const kinds = {}; for (const k of Object.keys(want)) kinds[k.split(' ')[0]] = (kinds[k.split(' ')[0]] || 0) + 1;
@@ -161,7 +164,7 @@ async function main() {
   const grants = await platformGrants(async (q) => (await db.query(q)).rows, [...chain.values()].map((p) => lf(readFileSync(p, 'utf8'))));
   if (!grants.length) { console.error('start-file HARNESS: no migration gives a role of Supabase\'s own anything'); return 2; }
   for (const g of grants) if (!text.includes(`grant execute on function ${g.fn} to ${g.role};`)) reds.push(`START-6 ${g.role} may not run ${g.fn} on a database this file starts`);
-  const again = await carriedOn(db, text), after = differ(got, await everything(db));
+  const again = await carriedOn(db, text), after = differ(got, await everything(db, since));
   if (!/already has the game in it/.test(again) || after.length) reds.push('START-4 a database with the game in it was not refused untouched: ' + (again || 'it ran'));
 
   if (process.argv.includes('--selftest')) {
@@ -170,7 +173,7 @@ async function main() {
     const secretOf = async (d) => (await d.query("select encode(secret, 'hex') as s from public.hr_server_secrets where name = 'prng'")).rows[0].s;
     const plant = async (what, a, b, rule) => {
       if (text.split(a).length < 2) throw new Error(`${what}: its anchor is gone`);
-      const d = await platform(), r = await apply(d, text.replace(a, () => b)), hit = r || differ(want, await everything(d)).join('\n');
+      const d = await platform(), r = await apply(d, text.replace(a, () => b)), hit = r || differ(want, await everything(d, since)).join('\n');
       if (!rule.test(hit)) missed++;
       console.log(`  ${rule.test(hit) ? '✓' : '✗'} ${what}${rule.test(hit) ? '' : ': ' + (hit.slice(0, 300) || 'nothing differs')}`);
       await d.close();
@@ -182,7 +185,7 @@ async function main() {
     await plant('a sign-up trigger missing', 'CREATE TRIGGER hr_beta_invite_gate', 'CREATE TRIGGER hr_beta_other_gate', /^trigger auth\.users\.hr_beta_invite_gate/m);
     const clock = builds(text.replace("('quests_from', to_jsonb(now()) #>> '{}'", "('quests_from', '2026-12-31T08:08:02.010963+00:00'")), log = builds(text + '\nINSERT INTO public.maintenance_log OVERRIDING SYSTEM VALUE VALUES\n');
     await carriedOn(db, text.replace(/^begin;$/m, '').replace(/\ncommit;\n$/, '\n'));
-    const off = differ(got, await everything(db));
+    const off = differ(got, await everything(db, since));
     const other = await platform(false); await apply(other, text);
     const paused = (await other.query('select count(*)::int as n, count(*) filter (where active)::int as on from cron.job')).rows[0], fresh = (await secretOf(other)) !== (await secretOf(db));
     for (const [what, ok, why] of [['START-5 the clock of the build kept in a setting', /the clock of its build/.test(clock[0]), 'not named'], ['START-5 the version of the tool that wrote it', /names the tools of its build/.test(builds(text + '\n-- Dumped by pg_dump version 17.6\n')[0]), 'not named'], ['START-5 a row of a log', /rows of public\.maintenance_log/.test(log[0]), 'not named'],

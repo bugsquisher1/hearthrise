@@ -114,6 +114,13 @@ try {
     }
   } finally { rmSync(keepEnv, { force: true }); }
 
+  {
+    const now = Date.parse('2027-01-10T12:00:00Z'), L = '20270101-000000-aaaaaa', o = (k, d) => ({ key: `line/${L}/${k}`, at: now - d * 864e5 }), day = (d) => new Date(now - d * 864e5).toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
+    const all = [5, 4, 2, 1].flatMap((d) => [o(`base/${day(d)}/base.tar.gz`, d), o(`base/${day(d)}/whole`, d), o(`wal/W${d}`, d - 0.5)]), gone = (...a) => m.nearOld(all, now, ...a).map((k) => k.split('/').slice(2).join('/')).join(' ');
+    ok('NEAR what is past three days goes, and its changes with it', gone() === `base/${day(5)}/base.tar.gz base/${day(5)}/whole wal/W5 base/${day(4)}/base.tar.gz base/${day(4)}/whole wal/W4`, gone());
+    ok('NEAR the newest two stay whatever their age, one when the disk is filling', m.nearOld(all.slice(0, 6), now).length === 0 && gone(3, true).includes(`base/${day(2)}`) && !gone(3, true).includes(`base/${day(1)}`) && m.nearOld(all.filter((x) => !x.key.endsWith('whole')), now).length === 0);
+  }
+
   const text = "BACKUP_ENDPOINT='e'\nBACKUP_BUCKET='b'\nBACKUP_KEY='writes'\nBACKUP_SECRET='s1'\nBACKUP_PASSPHRASE='p'\nPOSTGRES_PASSWORD='pw'\n", made = recovery(`${text}RESTORE_KEY='reads'\nRESTORE_SECRET='s2'\n`);
   ok('RECOVERY holds the key that reads, and no other secret', made.includes("BACKUP_KEY='reads'") && !/writes|s1|pw/.test(made));
   ok('RECOVERY refuses the key that writes, or none', await refuses(async () => recovery(text)) && await refuses(async () => recovery(`${text}RESTORE_KEY='writes'\nRESTORE_SECRET='s1'\n`)));

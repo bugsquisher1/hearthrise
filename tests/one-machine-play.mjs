@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ============================================================================
 // tests/one-machine-play.mjs — THE FAULTS OF THE TWO DEC 31 REVIEWS, PLAYED ON REAL PARTS (Docker; not in CI: it takes a machine of its own, a few minutes).
-//   node tests/one-machine-play.mjs <a file that makes the game in an empty Supabase database> [RESTORE] [PLACE] [AWAY] [LOCK] [LINES] [UPDATE] [KEEP] [WORSE] [RUSH] [FRONT] [SETUP] [ALONE] [TABS] [BACK]
+//   node tests/one-machine-play.mjs <a file that makes the game in an empty Supabase database> [RESTORE] [PLACE] [AWAY] [LOCK] [LINES] [UPDATE] [KEEP] [WORSE] [RUSH] [NEAR] [FRONT] [SETUP] [ALONE] [TABS] [BACK]
 //   RESTORE  two full copies: back to a second before the newer one, and to one after it; a second with no copy is refused at once; one after the last change goes to the end; a failed one leaves nothing
 //   PLACE    the database lets go of the backup's place: it takes a new one by itself, a full copy follows, the alarm says so and then that it is over; the same when the reader hangs
 //   AWAY     the store is away: the disk stops filling at its limit, the alarm comes, nothing already read is lost, and it goes on by itself
@@ -12,6 +12,7 @@
 //   WORSE    a database paused, stopped, reading its changes back, falling over each time, and on a full disk (a data place of a set size): the first two are started again, the
 //            others told as what they are and never started again; with the disk full the game can still be read, and everything saved before is there after
 //   RUSH     100 pages asking at once for a minute, every page connection taken: the page's door is busy, never started again; frozen, it still is
+//   NEAR     the copy that stays on the machine: with the store away for good, a restore from it alone has everything, also what was saved meanwhile
 //   FRONT    the locked door: a certificate asked for and given the real way (PEBBLE=<the test certificate maker of Let's Encrypt, go install github.com/letsencrypt/pebble/v2/cmd/pebble@latest>), renewable, port 80
 //            sent on to it; each visitor is known by their own address and by no claim of theirs, so one who floods is stopped and the next one isn't
 //   SETUP    a fresh Ubuntu 24.04 with its own init: no key, nothing is touched; with one, sign-in by key alone although the host's file says otherwise, every port shut but three, twice over, and the keeper a service
@@ -24,7 +25,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { connect } from 'node:net';
-import { chmodSync, copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, rmdirSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, rmdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,15 +33,16 @@ import { lockedStore } from '../tools/lib/locked-store.mjs';
 import { makeKeys, recovery } from '../services/one-machine/machine.mjs';
 
 const HERE = fileURLToPath(new URL('../services/one-machine/', import.meta.url)), [game, ...only] = process.argv.slice(2);
-if (!game || !existsSync(game)) { console.error('one-machine-play.mjs <game.sql> [RESTORE PLACE AWAY LOCK LINES UPDATE KEEP WORSE RUSH FRONT SETUP ALONE TABS BACK]'); process.exit(2); }
+if (!game || !existsSync(game)) { console.error('one-machine-play.mjs <game.sql> [RESTORE PLACE AWAY LOCK LINES UPDATE KEEP WORSE RUSH NEAR FRONT SETUP ALONE TABS BACK]'); process.exit(2); }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms)), t0 = Date.now(); let bad = 0;
 const ok = (name, yes, why = '') => { console.log(`${((Date.now() - t0) / 1000).toFixed(0).padStart(4)} s ${yes ? '✓' : '✗'} ${name}${why !== '' ? `: ${why}` : ''}`); if (!yes) bad += 1; };
 const HOST = execFileSync('docker', ['network', 'inspect', 'bridge', '-f', '{{(index .IPAM.Config 0).Gateway}}']).toString().trim();
 
 const S = await lockedStore(HOST), STORE = S.url;
 
+const NEARS = mkdtempSync(join(tmpdir(), 'hearthrise-near-'));
 const envs = [], stacks = new Set(), clean = { PATH: process.env.PATH, HOME: process.env.HOME };
-const env = (name, more = {}) => { const o = { ENV_FILE: name, ...makeKeys('http://gate:8080', 'http://127.0.0.1:1'), STACK: name.slice(5), ...more }; writeFileSync(HERE + name, Object.entries(o).map(([k, v]) => `${k}='${v}'`).join('\n') + '\n', { mode: 0o600 }); envs.push(name); stacks.add(o.STACK); return o; };
+const env = (name, more = {}) => { const o = { ENV_FILE: name, BACKUP_NEAR: join(NEARS, name.slice(5)), ...makeKeys('http://gate:8080', 'http://127.0.0.1:1'), STACK: name.slice(5), ...more }; writeFileSync(HERE + name, Object.entries(o).map(([k, v]) => `${k}='${v}'`).join('\n') + '\n', { mode: 0o600 }); envs.push(name); stacks.add(o.STACK); return o; };
 /* never the waiting kind: the store above answers from this same process */
 const run = (cmd, args, more = {}) => new Promise((done) => {
   const p = spawn(cmd, args, { cwd: HERE, env: { ...clean, ...more.env }, timeout: 900000 }); let out = ''; p.stdout.on('data', (d) => { out += d; }); p.stderr.on('data', (d) => { out += d; });
@@ -189,6 +191,15 @@ const parts = {
       ok('RUSH a frozen one is', back && await since() !== start, `${((Date.now() - t) / 1000).toFixed(0)} s; ${S.alarms.slice(from).join(' | ')}`);
     } catch (x) { throw new Error(`${x.message}; the keeper said: ${told.slice(-900)}`); } finally { keeper.kill('SIGTERM'); }
   },
+  async NEAR() {
+    const n = '.env.playn', b = '.env.playo'; S.files.clear(); const e = env(n, store); await up(n); await make(n, e.POSTGRES_PASSWORD, 5); await must(dc(n, ['up', '-d', 'backup-take', 'backup-send'])); await until('first full copy', () => copiesIn() === 1); await sent(n); S.down = true;
+    try {
+      await mark(n); await wait(2000); const second = await sql(n, 'select now()'); await wait(1500); const last = await mark(n); const inside = () => readdirSync(join(NEARS, 'playn'), { recursive: true }).map(String); await until('kept here', () => inside().some((k) => k.endsWith(last)), 60);
+      const open = inside().filter((k) => /\/(base\.tar\.gz|machine\.env|[0-9A-F]{24})$/.test(k)).filter((k) => readFileSync(join(NEARS, 'playn', k)).subarray(0, 4).toString() !== 'HRB1'); ok('NEAR nothing in it is open', open.length === 0, `${inside().length} names`);
+      const key = { BACKUP_ENDPOINT: 'file:///near', BACKUP_NEAR: join(NEARS, 'playn'), BACKUP_PASSPHRASE: e.BACKUP_PASSPHRASE }; let want = await marks(n);
+      for (const when of ['', second]) { env(b, { ...store, ...key }); const r = await run('sh', ['restore.sh', b, ...(when ? [when] : [])]); const m = r.code ? r.out.slice(-500) : await marks(b); ok(`NEAR with the store away ${when ? 'an earlier second' : 'everything'} comes back from it`, m === want, `${m} of ${want} marks; ${end(r)}`); await down('playo'); want -= 1; }
+    } finally { S.down = false; }
+  },
   async FRONT() {
     const pebble = process.env.PEBBLE; if (!pebble || !existsSync(pebble)) { ok('FRONT needs PEBBLE=<path>', false); return; }
     const n = '.env.playf', over = '.play-front.yml', dir = mkdtempSync(join(tmpdir(), 'hearthrise-front-')), f = (x) => join(dir, x), ssl = (...a) => execFileSync('openssl', a, { stdio: 'ignore' }), host = 'game.play.test';
@@ -328,6 +339,6 @@ const OLD = 'services:\n' + [['db', 'supabase/postgres:17.6.1.111'], ['backup-ta
 try { for (const [name, f] of Object.entries(parts)) if (!only.length || only.includes(name)) { try { await f(); } catch (e) { ok(`${name} played to its end`, false, e.message.slice(0, 1200)); } if (!process.env.KEEP) for (const s of stacks) await down(s); } }
 finally {
   if (!process.env.KEEP) { for (const s of stacks) await down(s); for (const f of [...envs, '.play-old.yml', '.good.playm.yml']) rmSync(HERE + f, { force: true }); }
-  S.close();
+  S.close(); rmSync(NEARS, { recursive: true, force: true });
 }
 console.log(bad ? `${bad} wrong` : 'all as it should be'); process.exit(bad ? 1 : 0);

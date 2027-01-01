@@ -19,6 +19,8 @@
 // ONE LINE A MACHINE. Each machine writes under line/<its own>/ and says once a day that it exists (lines/<its own>/); a line's name starts with the second it began, so the
 //   newest is plain to see. A machine that finds another's line sends nothing until `take-over`; one that finds a NEWER line than its own (it died, was restored elsewhere and
 //   came back) stops sending and says so. A restore reads one line and never mixes two.
+// A SECOND COPY STAYS ON THE MACHINE (BACKUP_NEAR, /near), written first, locked the same and under the same names: the last three days, for undoing a mistake, and for a day the
+//   store can't be reached. It is never the only one: whoever breaks the machine breaks it too. To restore from it: BACKUP_ENDPOINT='file:///near' in the file restore.sh reads.
 // Every full copy carries the machine's own .env, locked like the rest: with the recovery file (machine.mjs recovery) alone, an empty machine becomes this one.
 // ═══════════════════════════════════════════════════════════════════════════
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, scryptSync } from 'node:crypto';
@@ -26,7 +28,7 @@ import { chmodSync, createReadStream, createWriteStream, existsSync, mkdirSync, 
 import { pipeline } from 'node:stream/promises';
 import { Readable } from 'node:stream';
 import { createGzip, createGunzip } from 'node:zlib';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const E = process.env, B = E.BACKUP_AT || '/backup', WAL = /^([0-9A-F]{24}|[0-9A-F]{8}\.history)(\.gz)?$/, COPY = /^\d{8}-\d{6}$/, HEAD = 33, TAG = 16, MIN = 60000;
@@ -36,8 +38,20 @@ const say = (event, more = {}) => console.log(JSON.stringify({ at: new Date().to
 const sha = (x) => createHash('sha256').update(x).digest('hex'), mac = (k, x) => createHmac('sha256', k).update(x).digest();
 const enc = (s) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
 
+/* the store when it is a folder (file:///near): the same questions, the same answers */
+const FOLDER = (E.BACKUP_ENDPOINT || '').startsWith('file://') ? fileURLToPath(E.BACKUP_ENDPOINT) : '', NEAR = E.BACKUP_NEAR_AT || '/near';
+const walk = (dir, at = '') => (existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name), `${at}${e.name}/`) : e.name.endsWith('.part') ? [] : [{ key: at + e.name, size: statSync(join(dir, e.name)).size, at: statSync(join(dir, e.name)).mtimeMs }])) : []);
+/** What of the near copy may go: full copies past `days`, but never the newest two (one when the disk is filling), and the changes from before the oldest that stays. */
+export function nearOld(all, now, days = 3, tight = false) {
+  const copies = all.filter((o) => o.key.endsWith('/whole')).map((o) => ({ line: o.key.split('/')[1], copy: o.key.split('/')[3] })).sort((a, b) => (a.copy < b.copy ? -1 : 1));
+  const stay = copies.slice(tight ? -1 : -2).concat(tight ? [] : copies.slice(0, -2).filter((c) => now - timeOf(c.copy) < days * 24 * 60 * MIN)), first = Math.min(...stay.map((c) => timeOf(c.copy)));
+  if (!stay.length) return [];
+  return all.filter((o) => { const [top, line, what, copy] = o.key.split('/'); return top === 'line' && (what === 'base' ? timeOf(copy) < first && !stay.some((c) => c.line === line && c.copy === copy) : what === 'wal' && o.at < first - 10 * MIN); }).map((o) => o.key);
+}
+
 /** One signed request to the bucket (AWS Signature V4, the one every S3-style store takes). */
 export async function store(method, key, { query = {}, body = null, size = 0 } = {}) {
+  if (FOLDER) { if (method !== 'GET' || !key) throw new Error('the copy on the machine is only read here'); return new Response(Readable.toWeb(createReadStream(join(FOLDER, key)))); }
   const base = new URL(E.BACKUP_ENDPOINT), region = E.BACKUP_REGION || 'auto', now = new Date().toISOString().replace(/[-:]|\.\d{3}/g, ''), day = now.slice(0, 8);
   const path = '/' + [E.BACKUP_BUCKET, ...key.split('/')].filter(Boolean).map(enc).join('/'), hash = 'UNSIGNED-PAYLOAD';
   const q = Object.keys(query).sort().map((k) => `${enc(k)}=${enc(query[k])}`).join('&'), signed = 'host;x-amz-content-sha256;x-amz-date';
@@ -50,6 +64,7 @@ export async function store(method, key, { query = {}, body = null, size = 0 } =
   return r;
 }
 export async function list(prefix, after = '') {
+  if (FOLDER) return walk(FOLDER).filter((o) => o.key.startsWith(prefix) && o.key > after).sort((a, b) => (a.key < b.key ? -1 : 1));
   const out = []; let more = null;
   do {
     const x = await (await store('GET', '', { query: { 'list-type': '2', prefix, ...(after ? { 'start-after': after } : {}), ...(more ? { 'continuation-token': more } : {}) } })).text();
@@ -78,6 +93,7 @@ export async function unlock(from, to, name) {
   catch (e) { rmSync(to + '.part', { force: true }); throw new Error(`${name} does not open: ${e.message}`); }
   renameSync(to + '.part', to);
 }
+const filled = (dir) => { const d = statfsSync(dir); return 100 * (d.blocks - d.bfree) / (d.blocks - d.bfree + d.bavail || 1); };
 async function put(file, key, sent = null) {
   const tmp = join(B, 'sending'); await lock(file, tmp, key); const size = statSync(tmp).size;
   try { await store('PUT', key, { body: Readable.toWeb(createReadStream(tmp)), size }); }
@@ -100,9 +116,25 @@ export const waiting = (dir = B) => ['left', 'wal'].flatMap((d) => (existsSync(j
 
 export async function send({ rounds = Infinity, rest = 5000 } = {}) {
   const state = join(B, 'state'), sent = new Set(); for (const d of ['state', 'ask', 'base']) mkdirSync(join(B, d), { recursive: true });
-  let known = '', asked = 0, line = '', bad = 0, count = 0, bytes = 0, lastSaid = 0;
+  let known = '', asked = 0, line = '', bad = 0, count = 0, bytes = 0, lastSaid = 0, swept = 0;
   const envHash = () => (E.MACHINE_ENV && existsSync(E.MACHINE_ENV) ? createHmac('sha256', E.BACKUP_PASSPHRASE).update(readFileSync(E.MACHINE_ENV)).digest('hex') : '');
+  /* the copy that stays, before and apart from the one that leaves: a store that is away stops only the other */
+  const here = new Set(existsSync(NEAR) ? walk(NEAR).map((o) => o.key) : []);
+  const nearOne = async (file, key) => {
+    if (!existsSync(NEAR) || here.has(key) || filled(NEAR) >= 80) return;
+    try { const to = join(NEAR, key); mkdirSync(dirname(to), { recursive: true, mode: 0o700 }); await lock(file, to + '.part', key); renameSync(to + '.part', to); here.add(key); } catch (e) { say('NOT_KEPT_HERE', { why: e.message }); }
+  };
+  const ready = () => readdirSync(join(B, 'base')).filter((n) => COPY.test(n)).sort().map((b) => {   // its list is written last, and sent last: a copy without it is not finished
+    const dir = join(B, 'base', b), hash = envHash(); if (hash) writeFileSync(join(dir, 'machine.env'), readFileSync(E.MACHINE_ENV), { mode: 0o600 });
+    const files = readdirSync(dir).filter((f) => f !== 'whole').sort(); writeFileSync(join(dir, 'whole'), JSON.stringify({ files, ended: read(join(dir, 'ended')) })); return { b, dir, hash, files: [...files, 'whole'] };
+  });
+  const near = async () => {
+    const at = mine(); if (!at || read(join(state, 'aside'))) return;
+    for (const { file, key } of waiting()) await nearOne(file, `line/${at}/wal/${key}`); for (const { b, dir, files } of ready()) for (const f of files) await nearOne(join(dir, f), `line/${at}/base/${b}/${f}`);
+    await nearOne(join(state, 'line'), `lines/${at}/${at.slice(0, 15)}`);
+  };
   const pass = async () => {
+    await near();
     if (Date.now() - asked > MIN || mine() !== line) {   // whose turn is it?
       const all = await lines(); line = mine(); asked = 0;
       if (!line && !all.length) line = await takeOver();
@@ -110,12 +142,9 @@ export async function send({ rounds = Infinity, rest = 5000 } = {}) {
       if (why) { writeFileSync(join(state, 'aside'), why); return; } rmSync(join(state, 'aside'), { force: true }); asked = Date.now();
     }
     const at = `line/${line}/`; if (known !== line) { sent.clear(); for (const o of await list(`${at}wal/`)) sent.add(o.key); known = line; }
-    for (const { file, key: name } of waiting()) { const key = `${at}wal/${name}`; if (!sent.has(key)) { bytes += await put(file, key, sent); count += 1; } rmSync(file, { force: true }); }
-    for (const b of readdirSync(join(B, 'base')).filter((n) => COPY.test(n)).sort()) {
-      const dir = join(B, 'base', b), hash = envHash(); let size = 0;
-      if (hash) writeFileSync(join(dir, 'machine.env'), readFileSync(E.MACHINE_ENV), { mode: 0o600 });
-      const files = readdirSync(dir).filter((f) => f !== 'whole').sort(); for (const f of files) size += await put(join(dir, f), `${at}base/${b}/${f}`);
-      writeFileSync(join(dir, 'whole'), JSON.stringify({ files, ended: read(join(dir, 'ended')) })); size += await put(join(dir, 'whole'), `${at}base/${b}/whole`);   // written last: a copy without it is not finished
+    for (const { file, key: name } of waiting()) { const key = `${at}wal/${name}`; if (!sent.has(key)) { await nearOne(file, key); bytes += await put(file, key, sent); count += 1; } rmSync(file, { force: true }); }
+    for (const { b, dir, hash, files } of ready()) {
+      let size = 0; for (const f of files) { await nearOne(join(dir, f), `${at}base/${b}/${f}`); size += await put(join(dir, f), `${at}base/${b}/${f}`); }
       rmSync(dir, { recursive: true }); writeFileSync(join(state, 'env'), hash); say('full_copy_sent', { copy: b, mb: +(size / 1e6).toFixed(1) });
     }
     const was = read(join(state, 'env')); if (was && was !== envHash()) { writeFileSync(join(B, 'ask', 'now'), ''); writeFileSync(join(state, 'env'), envHash()); say('keys_changed'); }
@@ -125,7 +154,9 @@ export async function send({ rounds = Infinity, rest = 5000 } = {}) {
       writeFileSync(join(state, 'lock'), `${on ? 'on' : 'off'} ${Date.now()}`); say(on ? 'backups_are_locked' : 'BACKUPS_CAN_BE_DELETED');
     }
   };
+  const sweep = () => { if (Date.now() - swept < 10 * MIN || !existsSync(NEAR)) return; swept = Date.now(); const old = nearOld(walk(NEAR), Date.now(), Number(E.BACKUP_NEAR_DAYS || 3), filled(NEAR) >= 75); for (const k of old) { rmSync(join(NEAR, k), { force: true }); here.delete(k); } if (old.length) say('old_ones_here_removed', { files: old.length }); };
   for (let n = 0; n < rounds; n += 1) {
+    try { sweep(); } catch (e) { say('NOT_KEPT_HERE', { why: e.message }); }
     try { await pass(); bad = 0; } catch (e) { bad += 1; say('send_failed', { times: bad, why: String(e.cause?.code || e.message).slice(0, 200) }); }
     if (Date.now() - lastSaid > 10 * MIN) { lastSaid = Date.now(); say('sent', { changes: count, mb: +(bytes / 1e6).toFixed(2) }); count = 0; bytes = 0; }
     if (n + 1 < rounds) await wait(bad ? Math.min(15000, rest * bad) : rest);
@@ -231,6 +262,7 @@ export async function feed(dir, { ahead = 8, keep = 16, until = () => false } = 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [what, a, b] = process.argv.slice(2);
   try {
+    if (FOLDER && !['list', 'base', 'feed'].includes(what)) throw new Error('BACKUP_ENDPOINT is the copy on the machine: it is for restoring alone');
     if (what === 'send') await send();
     else if (what === 'watch') await watch();
     else if (what === 'take-over') await takeOver();

@@ -142,8 +142,8 @@ services:
   backup-send:
     <<: *every
     image: &node node:24-bookworm-slim
-    volumes: [ "backup:/backup", "restore:/restore", "./backup.mjs:/backup.mjs:ro", "./${ENV_FILE:-.env}:/machine.env:ro" ]
-    environment: &store { BACKUP_ENDPOINT: "${BACKUP_ENDPOINT:-}", BACKUP_BUCKET: "${BACKUP_BUCKET:-}", BACKUP_REGION: "${BACKUP_REGION:-auto}", BACKUP_KEY: "${BACKUP_KEY:-}", BACKUP_SECRET: "${BACKUP_SECRET:-}", BACKUP_PASSPHRASE: "${BACKUP_PASSPHRASE:-}", MACHINE_ENV: /machine.env }
+    volumes: [ "backup:/backup", "restore:/restore", "${BACKUP_NEAR:-/var/lib/hearthrise/near}:/near", "./backup.mjs:/backup.mjs:ro", "./${ENV_FILE:-.env}:/machine.env:ro" ]
+    environment: &store { BACKUP_ENDPOINT: "${BACKUP_ENDPOINT:-}", BACKUP_BUCKET: "${BACKUP_BUCKET:-}", BACKUP_REGION: "${BACKUP_REGION:-auto}", BACKUP_KEY: "${BACKUP_KEY:-}", BACKUP_SECRET: "${BACKUP_SECRET:-}", BACKUP_PASSPHRASE: "${BACKUP_PASSPHRASE:-}", MACHINE_ENV: /machine.env, BACKUP_NEAR_DAYS: "${BACKUP_NEAR_DAYS:-3}" }
     command: [node, /backup.mjs, send]
     profiles: [backup]
 

@@ -344,8 +344,10 @@ async function main() {
     const pick = (process.argv.find((a) => a.startsWith('--mutant=')) || '').slice(9);
     const list = MUTANTS.filter((m) => !pick || m.name.includes(pick));
     for (const m of list) {
+      const open = [];   // closed after each fault: 17 faults' databases held at once took 15 GB and killed the machine (2026-12-31)
       const planted = async (o) => {
         const b = await boot(o);
+        open.push(b.db);
         const def = (await one(b.db, 'select pg_get_functiondef($1::regprocedure)', [m.fn])).replace(/\r/g, '');
         if (!def.includes(m.find)) throw new Error('HARNESS: ' + m.fn + ' has no ' + JSON.stringify(m.find.slice(0, 70)));
         await b.db.exec(def.replace(m.find, () => m.repl));
@@ -353,6 +355,7 @@ async function main() {
       };
       let got = [];
       try { got = await ARMS[m.arm](planted); } catch (e) { if (/HARNESS/.test(String(e.message))) throw e; got = ['THREW ' + String(e && e.message).slice(0, 200)]; }
+      for (const db of open) await db.close();
       const hit = got.some((p) => m.want.test(p));
       if (!hit) escaped++;
       console.log('  ' + (hit ? 'caught ' : 'ESCAPED') + ' ' + m.name + ': ' + String(got[0] || 'every check held').slice(0, 150));

@@ -201,6 +201,8 @@ const adds = scene('AC-2', () => (e) => { L.kits()(e); e.inventory.cooked_shrimp
   await take('spells', 'red_harvest'); await take('food', 'cooked_shrimp');
   must(await lit() === '6:food:Cooked Shrimp, Priority 5' && await say() === 'Unsaved Changes' && (await lines(page)).length === 1, 'food picked from an ability\'s slot does not take a free one, with its own condition', [await lit(), await lines(page)]);
   must((await facts(page)).name === 'Cooked Shrimp', 'the list moved under the pointer: the facts are another row\'s', await facts(page));
+  /* the row itself, not the facts alone: those stay the pick's while the pointer rests (page.js `rests`), whatever slid under it */
+  must(await page.evaluate((sel) => document.querySelector(sel).matches(':hover'), pick('cooked_shrimp')), 'the list jumped: the pointer no longer rests on the row it pressed', '');
   /* food for food is the slot's own change */
   await press(page, pick('cooked_trout')); await press(page, pick('cooked_shrimp'));
   must(await lit() === '6:food:Cooked Shrimp, Priority 5', 'food for food leaves its slot', await lit());

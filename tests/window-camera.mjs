@@ -1070,7 +1070,9 @@ async function townZoom(browser, base) {
   const fails = [];
   const zoomNow = (page) => page.evaluate(() => window.__world.stats().z);
   const shown = (page) => page.evaluate(() => { const b = document.querySelector('.world-zoom'); return !!b && !b.hidden && b.getBoundingClientRect().width > 0; });
-  const stands = async (page, tile) => { let q = null; for (let i = 0, was = ''; i < 30; i++, was = JSON.stringify(q)) { q = await page.evaluate(([x, y]) => window.__world.screenOf(x, y), tile); if (JSON.stringify(q) === was) break; await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 100))))); } return q; };   // two reads with drawn frames between: with none drawn, a stalled runner's old zoom read as still
+  /* the client point over `tile` once the view stands still: a dozen readings in a row the same, with drawn frames between. The view takes one more step when the panels are
+     measured after a zoom, a second late on a slow machine: two readings before it were the same, and the press landed six tiles off (run 53094682751) */
+  const stands = async (page, tile) => { let q = null; for (let i = 0, same = 0, was = ''; i < 60 && same < 12; i++, was = JSON.stringify(q)) { await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 60))))); q = await page.evaluate(([x, y]) => window.__world.screenOf(x, y), tile); same = JSON.stringify(q) === was ? same + 1 : 0; } return q; };
   async function hits(page, tag) {
     const at = TAP_AT[tag];
     const p = await stands(page, at);   // a press lands once the view has stopped: a busy runner's landed on the tile that was there before the zoom

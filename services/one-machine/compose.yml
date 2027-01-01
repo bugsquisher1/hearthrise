@@ -179,6 +179,8 @@ services:
     ports: [ "${FRONT_AT:-0.0.0.0}:${FRONT_HTTP:-80}:80", "${FRONT_AT:-0.0.0.0}:${FRONT_HTTPS:-443}:443" ]
     volumes: [ "./front.caddy:/etc/caddy/Caddyfile:ro", "certs:/data" ]
     environment: { PUBLIC_HOST: "${PUBLIC_HOST:-}", FRONT_MORE: "${FRONT_MORE:-}" }
+    # the other parts ask for the public name too (the hunt program reads the sign-in keys there): they find this door, never the host's own word for it, which is often 127.0.1.1
+    networks: { default: { aliases: [ "${PUBLIC_HOST:-front.invalid}" ] } }
     profiles: [front]
 
 volumes: { certs: {}, data: {}, custom: {}, backup: {}, restore: {} }

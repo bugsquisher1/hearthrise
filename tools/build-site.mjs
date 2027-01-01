@@ -451,6 +451,9 @@ export const BOOT_BASELINE = join(ROOT, 'tests', 'boot-path.baseline.jsonl');
 /* 'computer': the town and the new interface's own files, which a computer waits for before it draws anything (2026-12-31: 170 KB in some fifty chunks,
    asked for one round after another once the game half had run, and no ceiling saw them) */
 export const BOOT_STAGES = Object.freeze(['sign-in', 'town', 'computer']);
+/* What the page appends by hand before the town draws, which no import names: the icon atlas (src/app/glyphs-loader.js; the game screen waits for it).
+   No ceiling counted it, and 46 of its 81 KB were icons nothing drew (2027-01-01). */
+const BOOT_APPENDED = Object.freeze(['src/data/glyphs.js']);
 /* A cut bigger than this is red until --boot-path-write locks it in, so the ceiling follows every real cut down. */
 export const BOOT_SLACK = Object.freeze({ modules: 2, gzipBytes: 4096, files: 2, rounds: 0 });
 /* What a raise or a write leaves above the measure (THE MERGE RULE 3): the margin for two lanes' code compressing a few bytes
@@ -534,7 +537,7 @@ export function bootPath(site, graph) {
     return set;
   };
   const signIn = closure(loads.map((l) => l.file));
-  const list = site.files.has(GAME_LIST) ? gameList(site.read(GAME_LIST)) : [];
+  const list = (site.files.has(GAME_LIST) ? gameList(site.read(GAME_LIST)) : []).concat(BOOT_APPENDED.filter((f) => site.files.has(f)));
   const town = closure([...signIn, ...list]);
   /* the entry that never reads the list asks for none of it (the bundler drops an import nothing uses) */
   const reads = site.files.has(ENTRY) && site.read(ENTRY).includes('IRON_MODULES');
@@ -989,6 +992,8 @@ async function deliveryCases(plan, read, clean) {
     ['CONTROL a cut inside the slack', () => bootPathProblems(measured, pinAt((s, m) => ({ ...m, modules: m.modules + BOOT_SLACK.modules, gzipBytes: m.gzipBytes + BOOT_SLACK.gzipBytes, files: m.files + BOOT_SLACK.files }))), null],
     ['the sign-in entry imports the game half statically', () => bootPathProblems(bootPath(site, leaked), pinAt()), 'SITE-10', 'to the sign-in stage'],
     ['4 KB more code the sign-in screen loads', () => bootPathProblems(bootPath(heavier, graph), pinAt()), 'SITE-10', 'KB gzip (ceiling'],
+    ['the icon atlas grows by a kilobyte and more (a script the page appends, which no import names)',
+      () => bootPathProblems(bootPath({ files, read: (p) => (p === 'src/data/glyphs.js' ? read(p) + '\n// ' + kbNoise + '\n' : read(p)) }, graph), pinAt()), 'SITE-10', 'to the town stage'],
     ['a cut past the slack, not locked in', () => bootPathProblems(measured, pinAt((s, m) => ({ ...m, gzipBytes: m.gzipBytes + BOOT_SLACK.gzipBytes + 1 }))), 'SITE-10', 'lock the cut in'],
     ['a raise line with no reason', () => bootPathProblems(measured, fileOf(pinLine((s, m) => (s === 'town' ? { ...m, gzipBytes: m.gzipBytes - 1 } : m)), lineOf({ town: { gzipBytes: 1 } }, ''))), 'SITE-10', 'no reason'],
     ['a stage never pinned', () => bootPathProblems(measured, fileOf(lineOf({ town: dimsOf(measured.town) }))), 'SITE-10', 'no ceiling'],

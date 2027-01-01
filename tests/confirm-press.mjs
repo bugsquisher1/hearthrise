@@ -89,6 +89,8 @@ const HELD_BY = Object.freeze({
   'src/shell/windows/party-roster.js': 'src/shell/windows/party.js',
   /* an opened Rare's Sell asks on the Hunt Report's stage, held under hunt-summary */
   'src/shell/windows/report-sell.js': 'src/shell/windows/report-stage.js',
+  /* the report's Leave Hunt asks on the card's own scratch, or the stage's: both are held under hunt-summary */
+  'src/shell/windows/report-side.js': ['src/shell/windows/hunt-summary.js', 'src/shell/windows/report-stage.js'],
   /* the new interface's Heroes markup: its rename asks on the window's own scratch */
   'src/shell/windows/characters-iron.js': 'src/shell/windows/characters.js',
   /* the new interface's Shop: its sales and services ask on the Shop's own scratch */

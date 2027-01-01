@@ -323,7 +323,7 @@ async function chainRules(patches, last, only) {
   await db.query('update public.player_state set presence_quiet = false where user_id = $1', [A]);
   if ((await ask('gold', 'Firstbot')).error !== 'bad_ask') fail('DB-FIELDS an ask that is not on the list was answered');
   // `only` selects the extra block (decoupled from replay depth, since the feed/roles body lives at 3790); plain run (no args) plays both.
-  if (only ? only === 'feed' : last !== MIG) await feedRules(db, { one, as, fail });
+  if (only ? only !== 'body' : last !== MIG) await feedRules(db, { one, as, fail });   // the roles block reads what the feed block played: without it, it is red with no fault planted
   if (only ? only === 'link' : (!last || last === LINK)) await linkRules(db, { one, as, fail });
   return out;
 }
@@ -550,6 +550,8 @@ const FEEDS = [
   ['DB-SINCE', 'from public.hr_bot_held(new.user_id) h group by', 'from public.hr_bot_held(new.user_id) h where false group by'],
   ['DB-SINCE', 'from public.player_state ps where ps.user_id = new.user_id\n', 'from public.player_state ps where false\n'],
   ['DB-SINCE', "where b.v->>'u' <> new.user_id::text", ''],
+  ['DB-FEED', "s.id and s.on_since is not null)\n     or not exists", "s.id)\n     or not exists"],
+  ['DB-FEED', 'exception when others then', "exception when sqlstate 'HR000' then"],
   ['DB-FEED', "perform public.hr_bot_records(false);", ''],
   ['DB-FEED', "case when r.unopened then 'waits' else 'due' end", "'due'"],
   ['DB-FEED', "and p.period_key = '' and p.value > 0 and p.updated_at < now()", 'and false'],
@@ -565,8 +567,8 @@ const LINKS = [
 ];
 // hr_bot_feed_take + hr_bot_roles_take are redefined (text signatures) by 3790-bot-lists-as-text.sql;
 // their body mutants plant in 3790 and the whole chain replays up to it (LAST), so the test's text
-// calling convention matches the live functions. Two anchors the rewrite replaced are retargeted:
-// the switch gate (on_since) and the retry window (f.tries < 3), each still caught by feedRules.
+// calling convention matches the live functions. Two are new here, each caught by feedRules:
+// the switch gate (on_since) and the retry window (f.tries < 3).
 const TAKEN_FEED = [
   ['DB-FEED', "s.id and s.on_since is not null) then return", "s.id and s.on_since is null) then return"],
   ['DB-FEED', "if not public.hr_bot_shown(r.user_id, r.slot) then update", 'if false then update'],

@@ -1,0 +1,116 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   phone-side.css — THE PHONE HELD SIDEWAYS (an outside checker, 2027-01-01: the bottom took a fifth of 343 px, so a page had one row left to read and
+   the fight stood under the enemy's Health). The heroes, the presses and the Hearth are a column at the left under the thumb (--ph-side), so the
+   World and every page have the page's whole height; a hunt's box is a column at the right, the enemy's Health over it, clear of the fight.
+   Loaded last by src/shell/widgets/phone-hud.js. Upright: phone-hud.css.
+   ══════════════════════════════════════════════════════════════════════════ */
+@media (orientation: landscape) {
+  :root[data-phone] body { --ph-foot: var(--ph-safe); --ph-side: calc(134px + env(safe-area-inset-left, 0px)); --ph-box: min(330px, 46vw); --ph-top: calc(40px + env(safe-area-inset-top, 0px)); }
+  :root[data-phone]:has(.ph-figs:not([hidden])) body { --ph-box: 190px; }
+
+  /* ── the column: two heroes beside two presses, the Hearth, and two more of each ── */
+  :root[data-phone] .ph-base { inset: 0 auto 0 0; width: var(--ph-side); height: auto; grid-template: minmax(0, 1fr) 96px minmax(0, 1fr) / 58px minmax(0, 1fr); align-content: stretch; padding: 2px 2px var(--ph-safe) env(safe-area-inset-left, 0px); border-top: 0; border-right: 2px solid var(--k-bronze-dd); box-shadow: inset -2px 0 0 var(--k-void), 2px 0 0 var(--k-void); }
+  :root[data-phone] .ph-fire { display: none; }
+  :root[data-phone] .ph-base > :is(.ph-side, .ph-navs) { grid-auto-flow: row; grid-auto-columns: auto; grid-auto-rows: minmax(0, 1fr); margin: 0; min-height: 0; }
+  :root[data-phone] .ph-base > .is-l { grid-row: 1; }
+  :root[data-phone] .ph-base > .is-r { grid-row: 3; }
+  :root[data-phone] .ph-base > .ph-side { grid-column: 1; }
+  :root[data-phone] .ph-base > .ph-navs { grid-column: 2; }
+  :root[data-phone] .ph .ph-face { padding: 0; row-gap: 1px; align-content: center; grid-template-rows: 44px auto; }
+  :root[data-phone] .ph-face > canvas { width: 36px; height: 36px; }
+  :root[data-phone] .ph-face[data-doing="hunt"] > .is-hp { margin-top: 1px; }
+  :root[data-phone] .ph-face[data-doing="hunt"] > b { display: none; }   /* its bars say it */
+  :root[data-phone] .ph .ph-nav { align-content: center; }
+  :root[data-phone] .ph-nav > i { width: 32px; height: 32px; background-size: 32px 32px; }
+  :root[data-phone] .ph .ph-hearth { position: relative; grid-area: 2 / 1 / 3 / 3; justify-self: center; left: auto; top: auto; width: 100px; height: 96px; margin: 0; }
+  :root[data-phone] .ph-medal { zoom: .84; left: 9px; }
+  :root[data-phone] .ph-hearth > b { top: auto; bottom: 0; }
+
+  /* ── the box ── */
+  :root[data-phone] .ph-strip { left: auto; width: var(--ph-box); padding: 0 6px 6px; }
+  :root[data-phone]:has(.ph-figs:not([hidden])) #app .hs-widget.is-alerts { right: calc(var(--ph-box) + 6px); }
+  :root[data-phone] .ph-figs:not([hidden]) { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  :root[data-phone] .ph-figs > div { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+  :root[data-phone] .ph-figs dd { font-size: var(--t-body); }
+  :root[data-phone]:not(:lang(en)) .ph-figs dt { min-width: 0; letter-spacing: 0; line-height: 1.05; white-space: normal; }
+  :root[data-phone] .ph-figs > div:nth-child(3) { display: none; }   /* Kills: in Analyzer */
+  :root[data-phone] .ph-figs:not([hidden]) ~ .ph-said { display: none; }   /* Analyzer says it */
+  :root[data-phone] .ph-figs:not([hidden]) ~ .ph-acts { flex-direction: column; gap: 3px; margin-top: 3px; }
+  :root[data-phone] .ph .ph-figs:not([hidden]) ~ .ph-acts > .hh-tool { flex: none; min-height: 44px; }
+  :root[data-phone] .ph-cells { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+
+  /* ── the enemy's Health, and a boss's, over the box ── */
+  :root[data-phone] #panel-world .hs-widget:is(.is-hunt-topbar, .is-boss-bar) { left: auto; right: 6px; top: var(--ph-top); width: calc(var(--ph-box) - 12px); margin: 0; }
+  :root[data-phone][data-ui] .hi-target:not([hidden]) { grid-template-columns: 40px minmax(0, 1fr); width: auto; margin: 0; }
+  :root[data-phone][data-ui] .hi-target-face { width: 40px; height: 40px; }
+  :root[data-phone][data-ui] .hi-target-line { display: grid; gap: 0; }
+  :root[data-phone] .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer.is-min:not(#hs-none) { bottom: calc(var(--ph-foot) + 8px); max-width: calc(100vw - var(--ph-side) - var(--ph-box) - 20px); }
+  :root[data-phone]:root[data-ui="iron"] body:has(.ph .ph-base) > .conn-line.conn-line { left: calc(var(--ph-side) + 8px); right: calc(var(--ph-box) + 8px); bottom: calc(var(--ph-foot) + 8px); transform: none; max-width: none; width: auto; }
+  :root[data-phone][data-ph-page]:root[data-ui="iron"] body:has(.ph .ph-base) > .conn-line.conn-line { right: 8px; }
+
+  /* ── pages: what stood in a narrow half has the page's width ── */
+  :root[data-ph-page] #app #panel-world .hs-win-coach > .hs-pointer:not(.is-min) > .hs-coach-text { max-height: none; }
+  :root[data-ph-page="hunts"] #app #panel-world .is-iron .hw-hunt-detail > :is(.hi-head, .hw-hd-tabs) { grid-column: 1 / -1; }
+  :root[data-ph-page="hunts"] #app #panel-world .is-iron .hw-hunt-detail > .hw-hd-tabs { justify-content: flex-start; gap: 16px; }
+  :root[data-ph-page="hunts"] #app #panel-world .is-iron .hw-hunt-detail > .hw-hd-foot { grid-area: 3 / 2; }
+  :root[data-ph-page="hunts"] #app #panel-world .is-iron .hw-limit > .hw-limit-set { flex-wrap: wrap; }
+  :root[data-ph-page="hunts"] #app #panel-world .is-iron .hf-risk-go { padding-inline: 0; }
+  :root[data-ph-page="hunts"] #app #panel-world .is-iron .hf-risk-go b { margin-inline: -8px; font-size: var(--t-micro); letter-spacing: -.02em; }
+  :root[data-ph-page="hunts"]:not(:lang(en)) #app #panel-world .hd-depth .ik-sec { display: none; }   /* its two words ran under Depth Guide, which says them */
+  :root[data-ph-page="hunts"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)):not(:has(.hw-hd-tabs [data-coach-ring])) .hw-hd-tabs { display: none; }   /* a lesson takes the tabs' row: Start Hunt lay over the depths */
+  :root[data-ph-page="shop"] #app #panel-world .sp:not([data-tab="services"]) { grid-template-columns: minmax(0, 1fr) minmax(0, 290px); }
+  :root[data-ph-page="shop"] #app #panel-world .sp > .sp-counter { padding-inline: 8px; }
+  :root[data-ph-page="shop"] #app #panel-world .sp .sp-stage { width: auto; }
+  :root[data-ph-page="shop"] #app #panel-world .sp .sp-signs { gap: 2px; }
+  :root[data-ph-page="shop"] #app #panel-world .sp .sp-sign { padding-inline: 1px; font-size: var(--t-micro); letter-spacing: -.02em; }
+  :root[data-ph-page="shop"] #app #panel-world .sp-stage > .sp-keep { display: none; }
+  :root[data-ph-page="shop"] #app #panel-world .sp-pan .sp-pu { grid-template-columns: 36px minmax(0, 1fr) auto; }
+  :root[data-ph-page="shop"] #app #panel-world .sp-pu > b:not(.ik-gold) { display: none; }   /* the face says who */
+  :root[data-ph-page="tower"] #app #panel-world .bt-top { margin-top: 0; }
+  :root[data-ph-page="tower"] #app #panel-world .bt { padding-top: 0; }
+  :root[data-ph-page="tower"] #app #panel-world .bt-pane > .bt-cols { height: 214px; overflow: hidden; isolation: isolate; }
+  :root[data-ph-page="tower"] #app #panel-world .bt-side > .bt-plates { grid-template-columns: minmax(0, 1fr); }
+  :root[data-ph-page="tower"] #app #panel-world .bt-plates > .bt-pl { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 8px; padding: 6px 8px 4px; text-align: left; }
+  :root[data-ph-page="tower"] #app #panel-world .bt-plates > .bt-pl > em { flex: 1 0 100%; }
+  :root[data-ph-page="character"] #app #panel-world .ic-over { grid-template-columns: 236px minmax(0, 1fr) minmax(0, 1.05fr); column-gap: 10px; }
+  :root[data-ph-page="character"]:not(:lang(en)) #app #panel-world .ic-skill { grid-template-columns: 24px minmax(0, 1fr) auto; }
+  :root[data-ph-page="character"]:not(:lang(en)) #app #panel-world .ic-skill > .ik-bar { display: none; }
+  :root[data-ph-page="character"] #app #panel-world .ic .ic-doll { --m-ap: 2px; }
+  :root[data-ph-page="character"] #app #panel-world .ic-over > .ic-a { grid-row: 1 / span 2; }
+  :root[data-ph-page="character"] #app #panel-world .ic-over > .ic-c { grid-column: 2 / -1; }
+  :root[data-ph-page="market"] #app #panel-world .mk-top { flex-wrap: wrap; }
+  :root[data-ph-page="market"] #app #panel-world .mk-top > .mk-tools { flex: 1 0 100%; }
+  :root[data-ph-page="market"] #app #panel-world .mk-tools > .hh-tool { flex: none; }
+  :root[data-ph-page="inventory"] #app #panel-world .iv > .iv-body { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+  :root[data-ph-page="inventory"] #app #panel-world .iv .iv-left { position: absolute; z-index: 2; left: 126px; bottom: 3px; max-width: 190px; }
+  :root[data-ph-page="inventory"] #app #panel-world .iv .hw-upgrade.is-on { padding: 0; background: none; }
+  :root[data-phone] #panel-world .rc .rc-hero { padding-inline: 6px; }
+  :root[data-phone] #panel-world .rc-hero > .rc-ways { grid-template-columns: repeat(auto-fill, 44px); justify-content: center; }   /* three to choose from stand in the page beside the column */
+  :root[data-ph-page="hearth"] #app #panel-world .ti-hearth { grid-template-columns: 324px minmax(0, 1fr); column-gap: 14px; }
+  :root:is([data-ph-page="hunt-party"], [data-ph-page="friends"], [data-ph-page="clan"]) #app #panel-world .so-top > .so-tabs { flex: 1 1 0; min-width: 0; overflow: auto hidden; scrollbar-width: none; }
+  :root:is([data-ph-page="hunt-party"], [data-ph-page="friends"], [data-ph-page="clan"]) #app #panel-world .so-top > .so-field { flex: 0 1 auto; }
+  :root:is([data-ph-page="hunt-party"], [data-ph-page="friends"], [data-ph-page="clan"]) #app #panel-world .so-field > .ik-search { min-width: 96px; }
+  :root[data-ph-page="hunt-party"] #app #panel-world .so .so-seats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :root[data-ph-page="clan"] #app #panel-world .so-cl { overflow: hidden auto; scrollbar-width: none; }
+  :root[data-ph-page="talents"] #app #panel-world .itl > .itl-top { grid-template-columns: minmax(0, 1fr) auto; align-items: center; background: var(--k-void); }
+  :root[data-ph-page="talents"] #app #panel-world .itl-top > .itl-left { padding-right: 14px; }
+  :root[data-ph-page="talents"] #app #panel-world .itl > .itl-foot { flex-wrap: nowrap; }
+  :root[data-ph-page="talents"] #app #panel-world .itl-foot > .itl-auto { flex: 0 1 auto; min-width: 0; white-space: normal; text-align: left; }
+  :root[data-ph-page="talents"] #app #panel-world .itl-foot > .itl-price { flex: 1 1 60px; min-width: 0; white-space: normal; line-height: 1.15; }
+  :root[data-ph-page="talents"] #app #panel-world .itl-foot > .itl-says:empty { display: none; }
+  :root[data-ph-page="shop"]:not(:lang(en)) #app #panel-world .sp-counter .hw-primary { padding-inline: 2px; letter-spacing: 0; font-size: var(--t-micro); }
+  :root[data-ph-page="storage"] #app #panel-world .stg-foot > .stg-grow { min-height: 40px; padding-inline: 2px; font-size: var(--t-micro); letter-spacing: 0; white-space: nowrap; }
+  :root[data-ph-page="storage"] #app #panel-world .stg-find > .hh-tool { min-height: 36px; }
+  /* an item: what it is at the left, its presses at the right (two lines of its numbers stood over 200 px of presses) */
+  :root[data-ph-page="inventory"] #app #panel-world .iv-item > .it-body { display: grid; grid-template-columns: minmax(0, 1fr) 236px; align-items: start; column-gap: 14px; }
+  :root[data-ph-page="inventory"] #app #panel-world .iv-item > .it-body > * { grid-column: 1; }
+  :root[data-ph-page="inventory"] #app #panel-world .iv-item > .it-body > .it-acts { grid-area: 1 / 2 / span 30; top: 0; bottom: auto; margin: 0; padding: 0; }
+  :root[data-ph-page="settings"] #app #panel-world .si-cats > .si-cat { flex: none; min-height: 40px; }
+  :root[data-ph-page="settings"] #app #panel-world .si .si-cats { overflow: hidden auto; scrollbar-width: none; }
+  :root[data-ph-page="settings"] #app #panel-world .si-foot { padding-block: 2px; }
+  :root[data-ph-page="chat"] #app #panel-world .hc-input { height: auto; align-items: stretch; }
+  /* writing in Chat: the keyboard leaves a strip of the page, which is the messages' and the line's own (an outside checker, 2027-01-01) */
+  :root[data-ph-page="chat"] body:has(.hc-field:focus) { --ph-side: 0px; }
+  :root[data-ph-page="chat"] body:has(.hc-field:focus) .ph-base { display: none; }
+  :root[data-ph-page="chat"] #app #panel-world .hs-win:has(.hc-field:focus) > .hs-win-head { display: none; }
+}

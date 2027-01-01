@@ -162,7 +162,9 @@ function leaderOf(ctx) {
 }
 const ledCard = (q, leader) => ({ ...base(q), part: 'led', text: t('hunts.off_follower', { leader }), win: undefined, near: false, rings: [] });
 
-const tabOfHero = (cs) => ['.char-tab[data-slot="' + cs.slot + '"] .char-tab-main', '.char-tab[data-slot="' + cs.slot + '"]'];
+const tabOfHero = (cs) => ['.ph-face[data-slot="' + cs.slot + '"]', '.char-tab[data-slot="' + cs.slot + '"] .char-tab-main', '.char-tab[data-slot="' + cs.slot + '"]'];
+/* on a phone the heroes stand at the bottom: the words say so, and the ring is on the face (an outside checker, 2027-01-01: "at the top of the screen", nothing ringed) */
+const toHero = (ctx, cs, key) => ({ text: t(phoneLook(ctx.doc) ? 'phone.' + key : 'quests.one_' + key, { name: nameOf(cs) || '' }), rings: tabOfHero(cs) });
 
 /* an older phone cooks and shops from lists of its own: those two cards name its presses (played on one, 2026-12-30) */
 export const olderText = (q, text) => (['meal', 'gear'].includes(q.id) ? say(q, '_list') : text);
@@ -190,10 +192,10 @@ function openCard(ctx, q, top, stand) {
   if (row && led && !uiIron(ctx.doc) && !(here && (q.id === 'talents' || q.id === 'tower' || q.id === 'meal'))) return { ...led, ...base(q, here), text: here ? olderText(q, base(q, here).text) : base(q).text, id: row.id, part: here ? 'in' : top === coachWindow(led) ? 'way' : undefined };
   /* the hero on screen has two already (a healer starts with three): the way starts at one who has not */
   const short = q.id === 'bar' && !here && (barAbilities(ctx.character) || []).length > 1 ? ctx.peers().find((p) => (barAbilities(p) || []).length < 2) : null;
-  if (short) return { ...base(q), part: 'hero', text: t('quests.one_bar_hero', { name: nameOf(short) || '' }), rings: tabOfHero(short) };
+  if (short) return { ...base(q), part: 'hero', ...toHero(ctx, short, 'bar_hero') };
   /* the hero on screen has no Talent Point and another has: Auto-Allocate would do nothing (reviewed 2026-12-29: a notice had switched the hero, and the ring stood on a dead button) */
   const rich = q.id === 'talents' && !spare(ctx.character) ? ctx.peers().find((p) => p.slot !== ctx.character.slot && spare(p) > 0) : null;
-  if (rich) return { ...base(q, here), part: 'hero', win: here ? top : undefined, near: here, text: t('quests.one_talents_hero', { name: nameOf(rich) || '' }), rings: tabOfHero(rich) };
+  if (rich) return { ...base(q, here), part: 'hero', win: here ? top : undefined, near: here, ...toHero(ctx, rich, 'talents_hero') };
   let way = here && !def.first && !INSIDE[q.id] && !row && q.id !== 'eat' ? [] : here ? INSIDE[q.id === 'eat' ? 'again' : q.id] || (led && led.rings) || undefined : wayTo(ctx, def.win, q.id);
   const words = base(q, here);
   if (here && !uiIron(ctx.doc)) words.text = olderText(q, words.text);
@@ -207,7 +209,7 @@ function openCard(ctx, q, top, stand) {
   if (here && q.id === 'task' && ctx.peers().some((p) => (levelOf(p) || { level: 0 }).level > SEWER_TOP)) way = [inWin('tally', '[data-hs-act="take"]:not([disabled])')].concat(way || []);
   /* its View opens the window at once, so what a quest is for is said there too, before the press (played 2026-12-30: only the press was ever read) */
   if (here && !def.first && !def.visit && q.id !== 'rare') words.text = say(q, '') + (uiIron(ctx.doc) && !phoneLook(ctx.doc) ? ' ' + say(q, '_in') : '');   // an older Work opens on the amount (windows/first-batch.js)
-  if (here && (q.id === 'again' || q.id === 'eat') && !onScreen(ctx.doc, INSIDE.again[1]) && onScreen(ctx.doc, STOP)) words.text = t(ctx.peers().map(openJobOf).some((j) => j && !j.due) ? 'quests.one_again_work' : 'quests.one_again_worked', { stop: (ctx.doc.querySelector(STOP) || { textContent: '' }).textContent.trim() });
+  if (here && (q.id === 'again' || q.id === 'eat') && !onScreen(ctx.doc, INSIDE.again[1]) && onScreen(ctx.doc, STOP)) words.text = t('quests.one_again_work', { stop: (ctx.doc.querySelector(STOP) || { textContent: '' }).textContent.trim() });
   /* the ring on Move to Storage under "Press Start Cooking", which was grey: another hero had been picked first (played 2026-12-31) */
   if (here && def.win === 'skills-trade' && (([].concat(way || [])).find((r) => onScreen(ctx.doc, r)) || '').includes('tjob-fetch')) words.text = t('quests.one_work_held');
   /* "Press Start Cooking" over another job's order: the job is picked first (a fresh player, 2026-12-31: 9 Roast Rat under "your first 20 meals") */

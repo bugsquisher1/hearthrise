@@ -21,7 +21,7 @@
 //   PN-16 the Catacombs are one scrolling page: both wings whole, a wing press moves the pick, the vault doors, the keys, and Enter at the foot over nothing
 //   PN-17 a page in a hunt: no gold ring stands on a face or a press while the card that would explain it is not on the screen
 //   PN-18 nothing twice on the Party page: no second set of Health and Mana bars, no second Leave Hunt in a hunt, and no one hero's name over it
-//   PN-19 with no connection its one line stands whole just over the faces, in a hunt and on a page, upright and sideways
+//   PN-19 with no connection its one line stands whole at the foot of the page or over the hunt's figures, never over a press, upright and sideways
 //   PN-20 Replay Tutorial from Hunts: every page stands whole over the faces, its Next in reach, and the last one ends it
 //   PN-21 the Arena and Boss Trials: every tab, contest and weapon stands on the page and clear of Fight, whose press is always in reach
 //   PN-22 Settings offers nothing a phone doesn't draw: no HUD Panels, no keys, no window opacity, and the search finds none of them
@@ -34,7 +34,7 @@
 // ci-step: in-page-77 | The coming update on the new phone screens - First Rare, First Steps, boss card, Work Queue, Depth Guide, Comparison
 // ci-run: node tests/phone-moments.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/phone-moments.mjs --mutate
-// mutant-anchors: src/styles/phone-moments.css src/styles/phone-lists.css src/shell/windows/storage-iron.js src/shell/windows/depth-guide.js src/render/phone-look.js src/shell/windows/hunts-depth.js src/styles/phone.css src/styles/phone-pages.css
+// mutant-anchors: src/styles/phone-moments.css src/styles/phone-lists.css src/shell/windows/storage-iron.js src/shell/windows/depth-guide.js src/render/phone-look.js src/shell/windows/hunts-depth.js src/styles/phone.css src/styles/phone-pages.css src/styles/phone-hud.css src/shell/widgets/phone-hud.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { wait, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
@@ -98,7 +98,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     if (!await wait(o.page, () => { const c = document.querySelector('.bc'); return !!c && !c.hidden; }, null, 15000)) o.say('CONTROL no card stands');
     else {
       await o.page.waitForTimeout(1500); await shot(o.page, 'boss-' + viewport.width); await o.wide('.bc-body');
-      const lay = await o.page.evaluate(() => { const c = document.querySelector('.bc').getBoundingClientRect(), foot = document.querySelector('.ph-base').getBoundingClientRect(), box = document.querySelector('.ph-strip'); return { over: Math.round(c.bottom - foot.top), top: Math.round(c.top), box: !!box && getComputedStyle(box).visibility !== 'hidden' && box.getClientRects().length > 0, notice: getComputedStyle(document.querySelector('.hs-widget.is-alerts')).visibility !== 'hidden' }; });
+      const lay = await o.page.evaluate(() => { const c = document.querySelector('.bc').getBoundingClientRect(), foot = document.querySelector('.ph-base').getBoundingClientRect(), box = document.querySelector('.ph-strip'); return { over: Math.round(foot.height === innerHeight ? Math.max(c.bottom - innerHeight, foot.right - c.left) : c.bottom - foot.top), top: Math.round(c.top), box: !!box && getComputedStyle(box).visibility !== 'hidden' && box.getClientRects().length > 0, notice: getComputedStyle(document.querySelector('.hs-widget.is-alerts')).visibility !== 'hidden' }; });
       if (lay.over > 0 || lay.top < 0 || lay.box || lay.notice) o.say('the card ' + JSON.stringify(lay));
       if (await o.page.evaluate(() => [...document.querySelectorAll('.bc button')].some((e) => e.getClientRects().length))) await o.press('.bc button', 24);
       /* a first hunt's boss drops a piece a hero: View Report stays on the card under all of it (played 2026-12-31: it lay under the bottom) */
@@ -243,7 +243,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     const bag = async () => { await o.page.locator('.ph-base [data-win="inventory"]').tap(); await o.page.waitForTimeout(900); };
     await bag(); await o.page.locator(W + '[data-item="' + CACHE + '"]').first().tap(); await o.page.waitForTimeout(700);
     await shot(o.page, 'box-' + viewport.width);
-    await o.page.touchscreen.tap(60, 24); await o.page.waitForTimeout(500); await o.page.locator('.ph-hearth').tap(); await o.page.waitForTimeout(700); await bag(); await shot(o.page, 'bag-again-' + viewport.width);
+    await o.page.touchscreen.tap(viewport.width > 600 ? 420 : 60, viewport.width > 600 ? 8 : 24); await o.page.waitForTimeout(500); await o.page.locator('.ph-hearth').tap(); await o.page.waitForTimeout(700); await bag(); await shot(o.page, 'bag-again-' + viewport.width);
     if (!await o.page.evaluate((w) => { const c = document.querySelector(w + '.iv-cells'), i = document.querySelector(w + '.iv-item.is-on'); return !i && !!c && c.getBoundingClientRect().bottom > 200; }, W)) o.say('opened again, Inventory is not on the bag');
     await o.page.locator(W + '[data-hs-act="tab"][data-tab="hunt"]').first().tap(); await o.page.waitForTimeout(700); await shot(o.page, 'loot-' + viewport.width);
     const l = await o.page.evaluate((w) => { const rows = [...document.querySelectorAll(w + '.hw-loot-row')], well = document.querySelector(w + '.iv-well').getBoundingClientRect(), first = rows[0] && rows[0].getBoundingClientRect(), of = (q) => rows[0].querySelector(q).getBoundingClientRect();
@@ -308,7 +308,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
         await o.press('[data-hs-win="hunts"] [data-replay]'); await o.page.locator('[data-hs-win="hunts"] [data-replay]').tap(); let n = 0;
         for (; n < 20 && await wait(o.page, () => !!document.querySelector('.hs-pointer[data-tutorial^="again_"] [data-hs-act="coach-got"]'), null, 2500); n++) {
           await o.page.waitForTimeout(250); if (n === 0 || n === 3 || n === 8) await shot(o.page, 'again-' + n + '-' + at);
-          const r = await o.page.evaluate(() => { const c = document.querySelector('.hs-pointer'), b = c.getBoundingClientRect(), f = document.querySelector('.ph-base').getBoundingClientRect(), t = c.querySelector('.hs-coach-text'); return { top: Math.round(b.top), left: Math.round(b.left), right: Math.round(innerWidth - b.right), over: Math.round(b.bottom - f.top), cut: t ? t.scrollHeight - t.clientHeight : 0 }; });
+          const r = await o.page.evaluate(() => { const c = document.querySelector('.hs-pointer'), b = c.getBoundingClientRect(), f = document.querySelector('.ph-base').getBoundingClientRect(), t = c.querySelector('.hs-coach-text'); return { top: Math.round(b.top), left: Math.round(b.left), right: Math.round(innerWidth - b.right), over: Math.round(b.bottom - (f.height >= innerHeight ? innerHeight : f.top)), cut: t ? t.scrollHeight - t.clientHeight : 0 }; });
           if (r.top < 0 || r.left < 0 || r.right < 0 || r.over > 0 || r.cut > 1) o.say('page ' + (n + 1) + ' stands ' + JSON.stringify(r));
           await o.press('.hs-pointer [data-hs-act="coach-got"]', 34); await o.page.evaluate(() => document.querySelector('.hs-pointer [data-hs-act="coach-got"]').click()); await o.page.waitForTimeout(250);
         }
@@ -326,8 +326,8 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
       await o.ctx.setOffline(true);
       if (!await wait(o.page, () => { const e = document.querySelector('.conn-line'); return !!e && !e.hidden && e.getClientRects().length > 0; })) { o.say('CONTROL nothing says the connection is gone'); break; }
       await o.page.waitForTimeout(400); await shot(o.page, 'offline-' + viewport.width + page);
-      const r = await o.page.evaluate(() => { const l = document.querySelector('.conn-line').getBoundingClientRect(), b = document.querySelector('.ph-base').getBoundingClientRect(); return { gap: Math.round(b.top - l.bottom), left: Math.round(l.left), right: Math.round(innerWidth - l.right) }; });
-      if (r.gap < 0 || r.gap > 24 || r.left < 0 || r.right < 0) o.say('the line that says it stands ' + JSON.stringify(r) + (page ? ' on ' + page : ' in the hunt'));
+      const r = await o.page.evaluate(() => { const l = document.querySelector('.conn-line').getBoundingClientRect(), b = document.querySelector('.ph-base').getBoundingClientRect(); return { gap: Math.round((b.height >= innerHeight ? innerHeight : b.top) - l.bottom), left: Math.round(l.left), right: Math.round(innerWidth - l.right), on: [...document.querySelectorAll(document.documentElement.hasAttribute('data-ph-page') ? '.ph-base button' : '.ph-acts > button, .ph-base button')].filter((e) => { const q = e.getBoundingClientRect(); return q.width && q.top < l.bottom - 1 && q.bottom > l.top + 1 && q.left < l.right && q.right > l.left; }).map((e) => Math.round(l.bottom - e.getBoundingClientRect().top)).join() }; });
+      if (r.gap < 0 || r.on || r.gap > (page ? 24 : 110) || r.left < 0 || r.right < 0) o.say('the line that says it stands ' + JSON.stringify(r) + (page ? ' on ' + page : ' in the hunt'));
     }
     await o.ctx.close();
   }
@@ -422,7 +422,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     if (!await wait(o.page, () => { const e = document.querySelector('[data-hs-win="death"]'); return !!e && e.getClientRects().length > 0; }, null, 15000)) { await shot(o.page, 'death-none-' + viewport.width); o.say('CONTROL no death is told'); }
     else {
       await o.page.waitForTimeout(1500); await shot(o.page, 'death-' + viewport.width + (lang || 'en')); await o.wide(W.trim());
-      const c = await o.page.evaluate((w) => { const r = document.querySelector(w).getBoundingClientRect(), foot = document.querySelector('.ph-base').getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(innerWidth - r.right), top: Math.round(r.top), over: Math.round(r.bottom - foot.top) }; }, W.trim());
+      const c = await o.page.evaluate((w) => { const r = document.querySelector(w).getBoundingClientRect(), foot = document.querySelector('.ph-base').getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(innerWidth - r.right), top: Math.round(r.top), over: Math.round(r.bottom - (foot.height >= innerHeight ? innerHeight : foot.top)) }; }, W.trim());
       if (c.left < 0 || c.right < 0 || c.top < 0 || c.over > 0) o.say('the death card runs off the page: ' + JSON.stringify(c));
       await o.press(W + '.dc-more'); await o.page.locator(W + '.dc-more').tap(); await o.page.waitForTimeout(400); await shot(o.page, 'death-more-' + viewport.width + (lang || 'en')); await o.wide(W.trim());
       await o.press(W + '.hs-close'); await o.page.locator(W + '.hs-close').tap(); await o.page.waitForTimeout(700);
@@ -471,8 +471,8 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     if (!await wait(o.page, (w) => { const e = document.querySelector(w + '.haway-lead-go'); return !!e && e.getClientRects().length > 0; }, W, 12000)) { await shot(o.page, 'back-none-' + viewport.width); o.say('CONTROL no Welcome Back ' + JSON.stringify(seen)); }
     else {
       await o.page.waitForTimeout(1200); await shot(o.page, 'back-' + viewport.width);
-      const c = await o.page.evaluate((w) => { const b = (q) => { const r = document.querySelector(q).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); }; return { page: b('[data-hs-win="away"]'), go: b(w + '.haway-lead-go'), ok: b(w + '.haway-foot [data-hs-act="away-ok"]') }; }, W);
-      if (c.page[0] !== 0 || c.page[2] !== viewport.width) o.say('it is not a page: ' + JSON.stringify(c));
+      const c = await o.page.evaluate((w) => { const b = (q) => { const r = document.querySelector(q).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); }; return { side: b('.ph-base')[2], page: b('[data-hs-win="away"]'), go: b(w + '.haway-lead-go'), ok: b(w + '.haway-foot [data-hs-act="away-ok"]') }; }, W);
+      if (c.page[0] !== (viewport.width > 600 ? c.side : 0) || c.page[2] !== viewport.width) o.say('it is not a page: ' + JSON.stringify(c));
       if (c.go[2] > c.ok[0] || Math.abs(c.go[1] - c.ok[1]) > 2) o.say('its two presses do not stand side by side: ' + JSON.stringify(c));
       await o.press(W + '.haway-lead-go', 44); await o.press(W + '.haway-foot [data-hs-act="away-ok"]', 44); await o.wide(W + '.haway');
       const open = () => o.page.evaluate(() => [...document.querySelectorAll('.hs-win:not(.is-leaving), .hw-menu, [role="tooltip"]')].filter((e) => e.getClientRects().length).map((e) => e.getAttribute('data-hs-win') || e.className).join());
@@ -508,7 +508,7 @@ const MUTANTS = [
   ['PN-9 the Hearth Chest keeps its two columns', L, '.ic-chest[data-view="keys"] > .ic-cols { display: flex; flex-direction: column;', '.ic-chest[data-view="keys"] > .ic-cols { display: grid;'],
   ['PN-16 a wing\'s best room is cut', L, '.bt-wing > span { display: block; white-space: normal; }', '.bt-wing > span { display: flex; white-space: nowrap; }'],
   ['PN-16 the Story leaves the page', L, '.bt > .bt-top > .ik-tabs { flex: 1 1 0; min-width: 0; }', '.bt > .bt-top > .ik-tabs { flex: none; }'],
-  ['PN-20 held sideways, a lesson stands on top of the hero card', 'src/styles/phone.css', 'right: calc(min(420px, 60vw) + 2px); bottom: calc(var(--ph-foot) + 14px);', ''],
+  ['PN-20 held sideways, a lesson stands on top of the hero card', 'src/styles/phone.css', 'right: calc(var(--ph-box) + 2px); bottom: calc(var(--ph-foot) + 8px); margin: 0;', 'bottom: 240px; margin: 0;'],
   ['PN-3 a notice lies over the boss card', 'src/styles/phone.css', ', :has(.bc:not([hidden]))) #app .hs-widget.is-alerts', ') #app .hs-widget.is-alerts'],
   ['PN-3 View Report goes under the bottom', M, '.bc-next:not([hidden]) { position: sticky; bottom: 0;', '.bc-next:not([hidden]) { position: relative; bottom: 0;'],
   ['PN-26 Character touches Inventory on a narrow phone', 'src/styles/phone-hud.css', ':lang(en) .ph-nav > span { letter-spacing: clamp(-.6px,', ':lang(en) .ph-nav > span { letter-spacing: clamp(0px,'],

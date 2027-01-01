@@ -36,7 +36,7 @@
 // ci-step: in-page-77 | The new phone screens - off until asked for, then the heroes, sheets, menu, Hunts and Hunt Report under a thumb, upright and sideways
 // ci-run: node tests/phone-fight.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/phone-fight.mjs --mutate
-// mutant-anchors: src/styles/phone.css src/styles/phone-lists.css src/shell/widgets/phone-more.js src/shell/iron-steps.js src/styles/phone-hud.css src/styles/phone-pages.css src/shell/windows/hunts.js src/shell/widgets/phone-lead.js src/shell/windows/report-stage.js src/render/ui-skin.js src/platform/load-shell.js src/shell/windows/item-tip.js src/app/iron/stage.js src/shell/windows/book-iron/book.js src/shell/widgets/phone-hud.js src/shell/windows/storage.js
+// mutant-anchors: src/styles/phone.css src/styles/phone-lists.css src/shell/widgets/phone-more.js src/shell/iron-steps.js src/styles/phone-hud.css src/styles/phone-pages.css src/shell/windows/hunts.js src/shell/widgets/phone-lead.js src/shell/windows/report-stage.js src/render/ui-skin.js src/platform/load-shell.js src/shell/windows/item-tip.js src/app/iron/stage.js src/shell/windows/book-iron/book.js src/shell/widgets/phone-hud.js src/shell/windows/storage.js src/styles/phone-side.css src/shell/widgets/phone-strip.js
 // ════════════════════════════════════════════════════════════════════════
 import { FIXTURE, clone, wait, pageRun, plain, mutate, reloadAndPlay, pushEnvelope } from './_alpha-windows.mjs';
 import { TRAINING_SKILLS } from '../src/data/training.js';
@@ -152,6 +152,12 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
         await say('Create Hero', ['.id-win', '.id-create .id-go > button']);
         const wide = await page.evaluate(WIDER, '.id-win');
         if (wide.length) fails.push('PF-6 Create Hero: wider than its window: ' + wide.join(', '));
+        /* held sideways the name read EARTHRISE and the last colors stood past the edge (an outside checker, 2027-01-01) */
+        for (const v of [SIZES.upright, SIZES.sideways]) {
+          await page.setViewportSize(v); await page.waitForTimeout(600); await shot(page, 'create-' + v.width);
+          const at = await page.evaluate(() => { const n = document.querySelector('.id-name').getBoundingClientRect(), sw = [...document.querySelectorAll('.id-create .id-dye')].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect()); return { name: getComputedStyle(document.querySelector('.id-name')).visibility === 'hidden' ? 0 : Math.round(n.left), colors: sw.length, off: sw.filter((r) => r.left < 0 || r.right > innerWidth).length }; });
+          if (at.name < 0 || !at.colors || at.off) fails.push('PF-6 Create Hero at ' + v.width + 'x' + v.height + ': ' + JSON.stringify(at));
+        }
       }
     }
     await ctx.close();
@@ -658,6 +664,12 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     if (row.small || row.over.length || row.top) fails.push('PF-2 ' + side + ': ' + JSON.stringify(row));
     /* on its side the box is a column at the edge: the middle of the page is the fight's, and the Gold over it stays whole */
     const box = side === 'sideways' ? await page.evaluate(() => { const b = document.querySelector('.ph-strip').getBoundingClientRect(), g = document.querySelector('.ph-gold').getBoundingClientRect(); return { left: b.left / innerWidth, gold: Math.round(g.bottom - document.querySelector('.ph-box').getBoundingClientRect().top) }; }) : null;
+    /* the enemy's Health stands over the box, not over the fight (an outside checker, 2027-01-01) */
+    const plate = box ? await page.evaluate(() => {
+      const e = document.querySelector('.hi-target'), was = e && e.hidden, r = (x) => x.getBoundingClientRect(); if (!e) return { none: true };
+      e.hidden = false; const p = r(e), b = r(document.querySelector('.ph-strip')); e.hidden = was; return { none: !p.width, into: Math.round(b.left - p.left), over: Math.round(p.bottom - b.top) };
+    }) : null;
+    if (plate && (plate.none || plate.into > 2 || plate.over > 0)) fails.push('PF-2 ' + side + ': the enemy\'s Health lies over the fight or the box: ' + JSON.stringify(plate));
     if (box && (box.left < .72 || box.gold > 0)) fails.push('PF-2 ' + side + ': the box lies over the fight or the Gold ' + JSON.stringify(box));
 
     if (runs('PF-3')) await tap('.ph-face');
@@ -712,6 +724,10 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
       await page.evaluate(() => document.documentElement.removeAttribute('data-sheet'));
       await tap('.ph-strip [data-ph="leave"]');
       await say('PF-5', ['.ph-strip [data-ph="stay"]', '.ph-strip [data-ph="go"]']);
+      /* a double tap on Leave Hunt is one answer: its second half landed on Leave Hunt (All 4) and ended the hunt (an outside checker, 2027-01-01) */
+      await page.evaluate(() => document.querySelector('.ph-strip [data-ph="stay"]').click());
+      await page.evaluate(() => { const b = (k) => document.querySelector('.ph-strip [data-ph="' + k + '"]'); b('leave').click(); b('go').click(); });
+      if (!await page.evaluate(() => !!document.querySelector('.ph-strip [data-ph="go"]:not([hidden])'))) fails.push('PF-5 ' + side + ': a double tap on Leave Hunt left the hunt');
       await tap('.ph-strip [data-ph="stay"]');
       if (!await page.evaluate(() => !!document.querySelector('.ph-strip [data-ph="leave"]:not([hidden])'))) fails.push('PF-5 ' + side + ': Keep Hunting did not put the hunt\'s presses back');
       await page.evaluate(() => document.querySelector('.ht-tools > button:not([hidden]):not(.is-leave)').click());
@@ -773,10 +789,12 @@ const MUTANTS = [
   ['PF-3 Combat Rules squeezed into the old plaque\'s five columns', CSS, 'grid-template: none / repeat(2, minmax(0, 1fr));', 'grid-template-columns: repeat(2, minmax(0, 1fr));'],
   ['PF-4 the ground\'s card stays over its page', 'src/shell/windows/item-tip.js', "phone = touch && phoneLook(doc)", 'phone = false'],
   ['PF-4 the list and the ground\'s page together', CSS, '.is-iron:not(.is-paged) .hw-hunt-detail { display: none; }', '.is-iron:not(.is-paged) .hw-hunt-detail { }\n:root[data-phone] #panel-world .is-iron.is-paged .hw-hd-page { max-height: 20px; }'],
-  ['PF-6 the first windows at their full width on a narrow page', 'src/app/iron/stage.js', 'wide = Math.min(now.width, W - 16)', 'wide = now.width'],
+  ['PF-6 the first windows at their full width on a narrow page', 'src/app/iron/stage.js', 'wide = Math.min(now.width, W - 16, beside ? W - NAME.w - 26 : W)', 'wide = now.width'],
+  ['PF-5 a double tap leaves the hunt', 'src/shell/widgets/phone-strip.js', 'const TWICE_MS = 600;', 'const TWICE_MS = -1;'],
   ['PF-5 the longest press is cut on the smallest phone', CSS, 'letter-spacing: 0; white-space: normal; line-height: 1.1; }\n  :root[data-phone] #panel-world .hsum-actions > .rp-spare', 'letter-spacing: .14em; white-space: nowrap; line-height: 1.1; }\n  :root[data-phone] #panel-world .hsum-actions > .rp-spare'],
   ['PF-9 Start Hunt is pushed under the heroes', LISTS, '.rdy :is(.rdy-foot, .hw-hd-foot) { display: contents; }', '.rdy :is(.rdy-foot, .hw-hd-foot) { }'],
-  ['PF-2 sideways the box lies over half the fight', 'src/styles/phone-hud.css', '{ width: 200px; padding: 0 6px 4px; }', '{ }'],
+  ['PF-2 sideways the box lies over half the fight', 'src/styles/phone-side.css', '.ph-strip { left: auto; width: var(--ph-box); padding: 0 6px 6px; }', '.ph-strip { left: auto; width: 420px; padding: 0 6px 6px; }'],
+  ['PF-2 sideways the enemy\'s Health lies over the fight', 'src/styles/phone-side.css', 'width: calc(var(--ph-box) - 12px); margin: 0; }', 'width: 420px; margin: 0; }'],
   ['PF-4 sideways Start Hunt is pushed under the heroes', CSS, 'margin: 0; max-height: 100%; overflow: hidden auto;', 'margin: 0;'],
   ['PF-9 Hunt Preparation has no margins', LISTS, '.rdy.is-iron { box-sizing: border-box; padding: 8px 14px; }', '.rdy.is-iron { }'],
   ['PF-9 Hunt Preparation puts four heroes on a line', CSS, '.rdy-four { grid-template-columns: repeat(2, minmax(0, 1fr));', '.rdy-four { grid-template-columns: repeat(4, minmax(0, 1fr));'],

@@ -3,7 +3,7 @@
    The place line, the box (./phone-strip.js), the bottom with its four faces, four presses and the Hearth, and the Menu page. Every rule is
    scoped to :root[data-phone]. The pages and sheets of the windows are phone.css's.
    ══════════════════════════════════════════════════════════════════════════ */
-:root[data-phone] body { --ph-safe: env(safe-area-inset-bottom, 0px); --ph-foot: calc(162px + var(--ph-safe)); --ph-top: calc(46px + env(safe-area-inset-top, 0px)); }
+:root[data-phone] body { --ph-safe: env(safe-area-inset-bottom, 0px); --ph-side: 0px; --ph-foot: calc(162px + var(--ph-safe)); --ph-top: calc(46px + env(safe-area-inset-top, 0px)); }
 
 :root[data-phone] .ph { position: absolute; inset: 0; z-index: 4; pointer-events: none; font: 500 var(--t-small)/1.2 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-ink); -webkit-user-select: none; user-select: none; }
 :root[data-phone] .ph :is(button, .ph-menu, .ph-base, .ph-box) { pointer-events: auto; touch-action: manipulation; }
@@ -12,6 +12,8 @@
 :root[data-phone][data-ph-page] .ph :is(.ph-top, .ph-strip) { visibility: hidden; }
 :root[data-phone][data-ph-page] .ph :is(.ph-top, .ph-strip) * { pointer-events: none; }
 :root[data-phone] .ph [hidden][hidden][hidden] { display: none; }
+/* the enemy's Health is the fight's: under a page or a sheet it waits (it lay over an item's card and the hero's sheet, an outside checker 2027-01-01) */
+:root[data-phone]:is([data-ph-page], [data-sheet]) #panel-world :is(.hi-target, .hs-widget.is-boss-bar) { visibility: hidden; }
 /* the presses of this HUD are pictures (a face, the hearth, a socket) and one row, by their own classes: never the three buttons of shell.css */
 :root[data-phone] div.ph :where(.ph-scene, .ph-hearth, .ph-face, .ph-nav, .ph-cell, .ph-ready) { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 :root[data-phone] .ph button:focus-visible { outline: 2px solid var(--k-btn-sel); outline-offset: -2px; }
@@ -20,7 +22,7 @@
 :root[data-phone] #app .world-idle { display: none; }
 
 /* ── the place, and the gold ── */
-:root[data-phone] .ph-top { position: absolute; inset: 0 0 auto; display: flex; align-items: center; gap: 10px; height: var(--ph-top); box-sizing: border-box; padding: env(safe-area-inset-top, 0px) 14px 0; text-shadow: 0 1px 2px var(--k-void); }
+:root[data-phone] .ph-top { position: absolute; inset: 0 0 auto var(--ph-side); display: flex; align-items: center; gap: 10px; height: var(--ph-top); box-sizing: border-box; padding: env(safe-area-inset-top, 0px) 14px 0; text-shadow: 0 1px 2px var(--k-void); }
 :root[data-phone] .ph-top::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 90px; background: linear-gradient(color-mix(in srgb, var(--k-void) 94%, transparent), color-mix(in srgb, var(--k-void) 62%, transparent) 45%, transparent); }
 :root[data-phone] .ph-place { min-width: 0; display: grid; }
 :root[data-phone] .ph-place > b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 var(--t-lead)/1.05 var(--f-display); letter-spacing: .03em; color: var(--k-title); }
@@ -90,7 +92,7 @@
 :root[data-phone] .ph-hearth.is-on > b { color: var(--k-btn-sel); }
 
 /* ── the box over it ── */
-:root[data-phone] .ph-strip { position: absolute; inset: auto 0 var(--ph-foot); padding: 0 8px 14px; }
+:root[data-phone] .ph-strip { position: absolute; inset: auto 0 var(--ph-foot) var(--ph-side); padding: 0 8px 14px; }
 /* a lesson read beside a hunt with no rates yet: the fight keeps the rows that say nothing */
 :root[data-phone]:has(.is-hunt-topbar > .hs-pointer:not(.is-min)) .ph-box.is-early > :is(.ph-figs, .ph-said) { display: none; }
 :root[data-phone] .ph :is(.ph-box, .ph-ready) { box-sizing: border-box; border: 8px solid; border-image: url('../../assets/ui/iron/kit/panel.png') 4 fill / 8px repeat; image-rendering: pixelated; padding: 4px 6px; }
@@ -138,7 +140,8 @@
 /* ── Menu ── */
 /* no connection: its line lies just over the faces, on presses that can't answer until it is back, never across the fight or a page's first lines */
 :root[data-phone][data-ui="iron"] body:has(.ph .ph-base) > .conn-line { top: auto; bottom: calc(var(--ph-foot) + 12px); }
-:root[data-phone] .ph-menu { display: none; position: absolute; inset: 0 0 var(--ph-foot); background: var(--k-body); }
+:root[data-phone]:not([data-ph-page])[data-ui="iron"] body:has(.ph .ph-figs:not([hidden])) > .conn-line { bottom: calc(var(--ph-foot) + max(12px, var(--ph-strip, 0px) - 58px)); }   /* in a hunt it lies over the figures, which stand still without a connection, and never over Leave Hunt */
+:root[data-phone] .ph-menu { display: none; position: absolute; inset: 0 0 var(--ph-foot) var(--ph-side); background: var(--k-body); }
 :root[data-phone][data-sheet="menu"] .ph-menu { display: flex; flex-direction: column; animation: ph-up 180ms ease-out; }
 :root[data-phone] .ph-title { flex: none; display: flex; align-items: center; justify-content: space-between; height: calc(52px + env(safe-area-inset-top, 0px)); box-sizing: border-box; padding: env(safe-area-inset-top, 0px) 14px 0; border-bottom: 2px solid var(--k-bronze-dd); background: var(--k-void); }
 :root[data-phone] .ph-title > h2 { margin: 0; font: 700 var(--t-h2)/1.2 var(--f-display); letter-spacing: .03em; color: var(--k-title); }
@@ -156,30 +159,4 @@
   :root[data-phone] .ph-base { grid-template-rows: 80px 62px; }
   :root[data-phone] .ph .ph-face { padding-top: 4px; }
   :root[data-phone] .ph .ph-hearth { top: -10px; height: 148px; }
-}
-/* sideways: one row, the presses outside the faces */
-@media (orientation: landscape) {
-  :root[data-phone] body { --ph-foot: calc(74px + var(--ph-safe)); }
-  :root[data-phone] .ph-base { grid-template: 72px / minmax(0, 1fr) minmax(0, 1fr) 102px minmax(0, 1fr) minmax(0, 1fr); }
-  :root[data-phone] .ph-base > :is(.ph-side, .ph-navs) { grid-row: 1; }
-  :root[data-phone] .ph-navs.is-l { grid-column: 1; }
-  :root[data-phone] .ph-side.is-l { grid-column: 2; }
-  :root[data-phone] .ph-side.is-r { grid-column: 4; }
-  :root[data-phone] .ph-navs.is-r { grid-column: 5; }
-  :root[data-phone] .ph .ph-face { padding-top: 5px; row-gap: 1px; }
-  :root[data-phone] .ph-navs:is(.is-l, .is-r) { margin: 0; padding-top: 5px; }
-  :root[data-phone] .ph .ph-hearth { top: -28px; height: 100px; }
-  :root[data-phone] .ph-hearth > b { top: 86px; }
-  :root[data-phone] .ph-strip { left: auto; right: 0; width: min(420px, 60%); padding-bottom: 32px; }
-  /* a hunt held sideways: a narrow column at the edge, so the party fights in the open */
-  :root[data-phone] .ph-strip:has(.ph-figs:not([hidden])) { width: 200px; padding: 0 6px 4px; }
-  :root[data-phone]:has(.ph-figs:not([hidden])) #app .hs-widget.is-alerts { right: 200px; }
-  :root[data-phone] .ph-figs:not([hidden]) { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  :root[data-phone] .ph-figs > div { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
-  :root[data-phone] .ph-figs dd { font-size: var(--t-body); }
-  :root[data-phone] .ph-figs > div:nth-child(3) { display: none; }   /* Kills: in Analyzer; the Gold over the column stays whole */
-  :root[data-phone] .ph-figs:not([hidden]) ~ .ph-said { display: none; }   /* Analyzer says it */
-  :root[data-phone] .ph-figs:not([hidden]) ~ .ph-acts { flex-direction: column; gap: 3px; margin-top: 3px; }
-  :root[data-phone] .ph .ph-figs:not([hidden]) ~ .ph-acts > .hh-tool { flex: none; min-height: 44px; }
-  :root[data-phone] .ph-cells { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 }

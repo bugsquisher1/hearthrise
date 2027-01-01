@@ -39,8 +39,7 @@ export const QUESTS = {
   one_again: 'Polowanie zużywa wigor, a odpoczynek w mieście go odnawia. Otwórz **Polowania** i rozpocznij polowanie, które potrwa także pod twoją nieobecność.',
   one_again_in: 'Twoja drużyna schodzi coraz głębiej, dopóki wygrywa, aż do twojego Limitu Głębi. Do Głębi 25 nikt nie ginie. Głębiej rosną i zagrożenie, i nagrody. Kliknij **Rozpocznij polowanie**.',
   one_again_done: 'Twoja drużyna poluje dalej, gdy cię nie ma, aż skończy się wigor. Więcej misji czeka w oknie **Misje**.',
-  one_again_work: 'Jeden z twoich bohaterów pracuje. Poczekaj, aż skończy pracę, albo kliknij **{stop}**, aby polować od razu. Wszystko, co już gotowe, zostaje.',
-  one_again_worked: 'Jeden z twoich bohaterów skończył pracę. Kliknij **{stop}**, a drużyna będzie mogła polować.',
+  one_again_work: 'Jeden z twoich bohaterów pracuje i nie może jeszcze polować. Kliknij **{stop}**. Wszystko, co już gotowe, zostaje.',
 
   one_mill_cellar_t: 'Pierwsze polowanie',
   one_mill_cellar_g: 'Oczyść Piwnicę Młyna',

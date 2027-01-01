@@ -41,8 +41,7 @@ export const QUESTS_TEXT = Object.freeze({
   one_again_in: 'Your party goes as deep as it can win, up to your Depth Limit. Down to Depth 25, nobody dies. Below it, danger and rewards both grow. Press **Start Hunt**.',
   one_again_done: 'Your party hunts on while you\'re away, until stamina runs out. More quests wait in **Quests**.',
 
-  one_again_work: 'One of your heroes is working. Wait for the job to finish, or press **{stop}** to hunt now. Anything already finished is kept.',
-  one_again_worked: 'One of your heroes has finished a job. Press **{stop}** and your party can hunt.',
+  one_again_work: 'One of your heroes is at work and can\'t hunt yet. Press **{stop}**. Anything already finished is kept.',
 
   one_mill_cellar_t: 'The First Hunt',
   one_mill_cellar_g: 'Clear the Mill Cellar',

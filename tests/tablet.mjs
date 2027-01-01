@@ -10,13 +10,14 @@
 //   TB-3  upright: the phone's pages, on a small, a common and a large tablet: each fills the page, nothing wider than it, a ground's press as wide as the page above the
 //         heroes, and the bag has as many pockets to a row as fit
 //   TB-4  turned in the hand, the hunt goes on in the other screens, whole: never one's bottom with the other's bars
-//   TB-5  a narrow tablet held sideways is a phone held sideways: the heroes in one row, the hunt's numbers a column at the edge
+//   TB-5  a narrow tablet held sideways is a phone held sideways: the heroes a column at the left edge, the hunt's numbers one at the right
 //   TB-6  sign in and the Heroes window, upright: the picture reaches the page's foot, the window stands in the middle of it, and the game's name whole over the window
+//   TB-7  a computer's window taller than it is wide, which asked for nothing, keeps the first screens it had: the window beside the fire, the art at its own size (the lead, 2027-01-01)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-77 | A tablet draws the phone's screens upright and the computer's sideways, off until asked for
 // ci-run: node tests/tablet.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/tablet.mjs --mutate
-// mutant-anchors: src/app/iron/stage.js src/render/ui-skin.js src/styles/iron.css src/styles/phone.css src/styles/phone-hud.css src/styles/phone-pages.css
+// mutant-anchors: src/app/iron/stage.js src/render/ui-skin.js src/styles/iron.css src/styles/phone.css src/styles/phone-side.css src/styles/phone-pages.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, pageRun, plain, mutate } from './_alpha-windows.mjs';
 
@@ -89,11 +90,24 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     if (!await phone(o)) o.say('CONTROL the heroes never came: ' + JSON.stringify(await o.page.evaluate(LOOK)));
     else {
       await o.page.waitForTimeout(500); await shot(o.page, 'low-hunt');
-      const at = await o.page.evaluate(() => ({ foot: Math.round(document.querySelector('.ph-base').getBoundingClientRect().height), box: document.querySelector('.ph-strip').getBoundingClientRect().left / innerWidth }));
-      if (at.foot > 110 || at.box < .7) o.say('the hunt is not laid out sideways: ' + JSON.stringify(at));
+      const at = await o.page.evaluate(() => ({ side: Math.round(document.querySelector('.ph-base').getBoundingClientRect().right), tall: Math.round(document.querySelector('.ph-base').getBoundingClientRect().height), box: document.querySelector('.ph-strip').getBoundingClientRect().left / innerWidth }));
+      if (at.side > 150 || at.tall < 540 || at.box < .7) o.say('the hunt is not laid out sideways: ' + JSON.stringify(at));
       await through(o, ['hunts', 'inventory', 'hunt-party', 'shop'], 'low');
     }
     await o.ctx.close();
+  }
+
+  if (runs('TB-7')) {
+    const o = await enter('TB-7', SIDE, { before: undefined }), door = await o.ctx.browser().newContext({ viewport: { width: 960, height: 1040 } }), front = await door.newPage();
+    await front.route(/supabase\.co/, (r) => r.abort());
+    await front.goto(new URL(o.page.url()).origin + '/play.html?ui=iron', { waitUntil: 'domcontentloaded' });
+    if (!await wait(front, () => !!document.querySelector('.idoor.is-lit .id-win'), null, 15000)) o.say('CONTROL the sign-in page never came');
+    else {
+      await front.waitForTimeout(700); await shot(front, 'tall-computer');
+      const a = await front.evaluate(() => { const r = document.querySelector('.id-win').getBoundingClientRect(); return { up: document.querySelector('.idoor').classList.contains('is-up'), left: Math.round(r.left), right: Math.round(innerWidth - r.right), zoom: document.querySelector('.id-name').style.getPropertyValue('--z') }; });
+      if (a.up || a.left < 2 * a.right || a.zoom !== '1') o.say('a tall window on a computer draws the phone\'s sign-in: ' + JSON.stringify(a));
+    }
+    await door.close(); await o.ctx.close();
   }
 
   if (runs('TB-6')) {
@@ -125,9 +139,10 @@ const MUTANTS = [
   ['TB-3 a wide page is laid out sideways', 'src/styles/phone.css', '@media (orientation: landscape) {\n  :root[data-phone] #panel-world .is-iron:not(.is-paged)', '@container phone-win (min-width: 560px) {\n  :root[data-phone] #panel-world .is-iron:not(.is-paged)'],
   ['TB-3 the bag keeps five to a row', 'src/styles/phone-pages.css', 'repeat(auto-fill, 66px)', 'repeat(5, 66px)'],
   ['TB-4 turning it changes only the styles', 'src/render/ui-skin.js', '(drawn !== was || (look && drawn))', '(drawn !== was)'],
-  ['TB-5 a low tablet stacks the bottom', 'src/styles/phone-hud.css', '@media (orientation: landscape) {', '@media (max-height: 420px) {'],
+  ['TB-5 a low tablet stacks the bottom', 'src/styles/phone-side.css', '@media (orientation: landscape) {', '@media (max-height: 420px) {'],
+  ['TB-7 a tall computer window gets the new screens', 'src/app/iron/stage.js', '(look && H > W)', 'H > W'],
   ['TB-6 the picture stops short of the foot', 'src/app/iron/stage.js', ', Math.floor(W / 360), Math.ceil(H / SQUARE.h))', ')'],
-  ['TB-6 the window stands aside', 'src/app/iron/stage.js', ' || H > W, tall', ', tall'],
+  ['TB-6 the window stands aside', 'src/app/iron/stage.js', ' || (look && H > W), tall', ', tall'],
 ];
 const G = { guard: 'tests/tablet.mjs', green: 'off until asked for; a tablet draws the phone\'s screens upright and the computer\'s sideways, whole, and changes as it is turned', pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;   // while a rule is written

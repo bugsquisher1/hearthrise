@@ -46,7 +46,7 @@ const prizeWaits = (ctx) => !!(ctx.doc && ctx.doc.querySelector(PRIZE.up));
 export const prizeStep = (doc) => {
   const has = (q) => doc.querySelector(q), first = has(inWin(REPORT, '.rp-loot[data-first]')), go = has(PRIZE.one), press = go ? go.textContent.trim() : '';
   if (!first && has(PRIZE.all)) return { text: t('coach.first_gear_all'), rings: [PRIZE.all] };
-  if (press) return { text: t('coach.first_gear_wear', { press }), rings: [PRIZE.one] };
+  if (press) return { text: t(phoneLook(doc) ? 'phone.gear_wear' : 'coach.first_gear_wear', { press }), rings: [PRIZE.one] };
   return !first && has(PRIZE.busy) ? { text: t('coach.first_gear_all'), rings: [] } : { text: t('coach.first_gear_give'), rings: [PRIZE.up] };
 };
 /* the way to Tamsin's board: the Tasks button, then the list's Task Board; the board's own Take is the coach's (launcher-coach.js ringPlan) */
@@ -83,7 +83,7 @@ export function stepCard(ctx, card) {
     return { ...card, text: card.text + ' ' + t('early.gs_rules', { setting: t(SETTING[id]) }), rings: [pop + '.is-open .hi-pop-list', '.hi-bar.has-controls ' + pop + ' .hi-pop-go', '.hi-key[data-x="hb.controls"]'] };
   }
   if (HEROES[card.id] && card.who) {
-    return { ...card, said: true, text: t(HEROES[card.id], { name: card.who }), rings: ['.hp-m:has(.hp-name[title="' + card.who + '"])', '[data-hs-widget="party"] [data-hs-wfold][aria-expanded="false"]'] };
+    return { ...card, said: true, text: t(phoneLook(ctx.doc) ? 'phone.' + HEROES[card.id].slice(9) : HEROES[card.id], { name: card.who }), rings: ['.hp-m:has(.hp-name[title="' + card.who + '"])', '[data-hs-widget="party"] [data-hs-wfold][aria-expanded="false"]'] };
   }
   /* under the title, never beside its button: there it hid the third hero's weapons (Tyler 2026-12-25) */
   if (card.id === 'recruit_town' && topOf(ctx.wm) === 'recruit') return { ...card, said: true, whole: true, holdOpen: true, near: false, door: true, win: 'recruit', part: 'pick', title: t('coach.recruit_pick_t'), text: t('coach.recruit_pick'), textIn: null,

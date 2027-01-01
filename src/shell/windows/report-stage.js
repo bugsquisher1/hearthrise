@@ -340,7 +340,7 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   cls(el.querySelector('.rr-sheet'), 'is-sealed', sealed || busy); cls(el.querySelector('.rr-sheet'), 'is-inked', inked);
   /* a find is a phone's whole page, read from its top, with the way back to the report on it */
   const back = /** @type {any} */ (el.querySelector('.rr-back')), page = inked && phoneLook(ctx.doc);
-  if (page && back.hidden) el.parentElement.scrollTop = 0;
+  if (page && back.hidden) for (const box of [el.parentElement, el.closest('.hsum-card')]) if (box) box.scrollTop = 0;
   prop(back, 'hidden', !page); cls(el.parentElement, 'is-find', page);
   cls(el, 'is-alone', !p);
   rows(el.querySelector('.rr-stacks'), still ? st.lay : [], { key: (s) => s.r, build: () => element(ctx.doc, '<li><span></span><b></b></li>'),

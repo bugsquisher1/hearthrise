@@ -39,8 +39,7 @@ export const QUESTS = {
   one_again: 'Caçar gasta vigor, e descansar na cidade o recupera. Abra **Caçadas** e inicie uma caçada que continua enquanto você está fora.',
   one_again_in: 'Seu grupo vai até onde consegue vencer, sem passar do seu Limite de Profundidade. Até a Profundidade 25, ninguém morre. Além dela, o perigo e as recompensas aumentam. Pressione **Iniciar Caçada**.',
   one_again_done: 'Seu grupo continua caçando enquanto você está fora, até o vigor acabar. Há mais missões em **Missões**.',
-  one_again_work: 'Um dos seus heróis está trabalhando. Espere o trabalho terminar ou pressione **{stop}** para caçar agora. O que já ficou pronto é mantido.',
-  one_again_worked: 'Um dos seus heróis terminou o trabalho. Pressione **{stop}** e seu grupo poderá caçar.',
+  one_again_work: 'Um dos seus heróis está trabalhando e ainda não pode caçar. Pressione **{stop}**. O que já ficou pronto é mantido.',
 
   one_mill_cellar_t: 'A Primeira Caçada',
   one_mill_cellar_g: 'Limpe o Porão do Moinho',

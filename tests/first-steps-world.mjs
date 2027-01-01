@@ -322,7 +322,7 @@ async function play(world, set, { shots = SHOTS, until = 8, plant = null, accoun
       if (on) await red('FS-13 at ' + step + ' the reward lies over ' + on);
     }
     /* a finger that taps twice: on what opens a page the second one goes nowhere; the pay after it says the tutorial still runs */
-    const twice = PHONE && /data-ph="open"|data-hs-open=/.test(press.tag); if (twice) { await page.waitForTimeout(120); await page.touchscreen.tap(press.x, press.y); }
+    const twice = PHONE && /data-ph="open"|data-hs-open=|"rare-home"/.test(press.tag); if (twice) { await page.waitForTimeout(120); await page.touchscreen.tap(press.x, press.y); }
     await page.waitForTimeout(WATCH_MS + 100);
     /* ...and on a slow machine until the server has answered this press and what comes next has been drawn: two planted faults came after the look had ended */
     if (asking.size) { for (const t = Date.now(); asking.size && Date.now() - t < 8000;) await page.waitForTimeout(100); await page.waitForTimeout(WATCH_MS); }

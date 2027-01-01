@@ -161,7 +161,8 @@
 :root[data-ui="iron"] .id-weapon { padding: 0; border: 0; background: none; cursor: pointer; outline: none; text-align: center; font: 500 var(--t-micro)/1.1 var(--f-ui); color: var(--k-tab-n); }
 /* the squares of a row stand in line whatever their names need: "Spirit Blades", picked, took a second line and lifted its square (Tyler 2026-12-30) */
 :root[data-ui="iron"] .id-weapon > span { display: block; margin-inline: -6px; }
-:root[data-ui="iron"] .id-weapon:lang(en) > span { white-space: nowrap; letter-spacing: -.02em; }
+:root[data-ui="iron"] .id-weapon:lang(en) > span { white-space: nowrap; }
+:root[data-ui="iron"][data-upright] .id-weapon:lang(en) > span { letter-spacing: -.02em; }
 :root[data-ui="iron"] .id-weapons i { display: flex; align-items: center; justify-content: center; height: calc(21 * var(--m-ap)); margin: 0 0 1px; box-sizing: border-box; border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/well.png') 3 fill / calc(3 * var(--m-ap)) stretch; image-rendering: pixelated; }
 :root[data-ui="iron"] .id-weapons img { width: 32px; height: 32px; flex: none; image-rendering: pixelated; }
 :root[data-ui="iron"] .id-weapon:is(:hover, :focus-visible) { color: var(--k-btn-sel); }
@@ -253,3 +254,19 @@
 :root[data-ui="iron"] .id-mail { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 @media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] :is(.id-wait > i, .id-veil.is-up) { animation: none; } }
+
+/* ── A PHONE (an outside checker, 2027-01-01) ── the sixteen colors in two rows a thumb can hit, every one in reach; held sideways the form scrolls inside its frame, and
+   the picked weapon's name stands under the weapons, the rule on classes last */
+@media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
+  :root[data-ui="iron"][data-upright] .id-colors:has([role]) { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  :root[data-ui="iron"][data-upright] .id-colors > span { margin-block: 4px 0; }
+  :root[data-ui="iron"][data-upright] .id-colors > [role] { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; }
+  :root[data-ui="iron"][data-upright] .id-dye { width: auto; height: 32px; }
+}
+@media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) { @media (orientation: landscape) {
+  :root[data-ui="iron"][data-upright] .id-win:not(.id-tall) { display: flex; flex-direction: column; max-height: calc(100dvh - 23px); }
+  :root[data-ui="iron"][data-upright] .id-win:not(.id-tall) > .id-body { flex: 0 1 auto; min-height: 0; overflow: hidden auto; }
+  :root[data-ui="iron"][data-upright] .id-fill { display: flex; flex-direction: column; }
+  :root[data-ui="iron"][data-upright] .id-fill > * { flex: none; }
+  :root[data-ui="iron"][data-upright] .id-fill > .id-rule { order: 1; margin-top: 10px; }
+} }

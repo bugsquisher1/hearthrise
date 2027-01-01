@@ -40,6 +40,7 @@ import { laterWords } from './analyzer.js';
 import { leavingLine } from './hunt-topbar.js';
 import { leaveOwnWordOf } from './party-leave.js';
 
+const TWICE_MS = 600;   // a double tap's second half
 const ASK_MS = 10000;   // the hunt plate's own patience with a question nobody answers (hunt-topbar.js SURE_MS)
 const REPORT_MS = 24 * 3600000;   // an older hunt's report is Hunt History's
 /* the presses in town: the window, its word and its picture (phone-hud.css) */
@@ -145,7 +146,7 @@ export function mountStrip(ctx) {
       const train = trainingNowOf(ctx.character, serverNowOf(ctx.character));
       st.said = '';
       if (train && !(train.feeH > 0)) leave(); else { st.ask = ctx.now(); patch(); }
-    } else if (what === 'stay') { st.ask = 0; patch(); } else if (what === 'go') leave();
+    } else if (what === 'stay') { st.ask = 0; patch(); } else if (what === 'go') { if (ctx.now() - st.ask > TWICE_MS) leave(); }   // it stands where Leave Hunt stood: a double tap is one answer, not two
     else if (what === 'report') ctx.show('hunt-summary');
     else return false;
     return true;

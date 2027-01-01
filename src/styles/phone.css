@@ -112,10 +112,16 @@
 :root[data-phone] #panel-world .hs-widget.is-launchers { position: static; min-width: 0; min-height: 0; pointer-events: none; }
 :root[data-phone] .hs-launchers { position: static; visibility: hidden; pointer-events: none; }
 :root[data-phone] .hs-launchers > .hs-pointer { visibility: visible; }
-:root[data-phone] .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer:not(#hs-none) { position: fixed; left: 8px; right: 8px; top: auto; bottom: calc(var(--ph-foot) + var(--ph-strip, 0px) + 6px); width: auto; max-width: 460px; margin: 0 auto; max-height: max(150px, 100dvh - 300px); pointer-events: auto; translate: none; }   /* its own room: a notice over it leaves it none (--coach-room) */
+:root[data-phone] .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer:not(#hs-none) { position: fixed; left: calc(var(--ph-side) + 8px); right: 8px; top: auto; bottom: calc(var(--ph-foot) + var(--ph-strip, 0px) + 6px); width: auto; max-width: 460px; margin: 0 auto; max-height: max(150px, 100dvh - 300px); pointer-events: auto; translate: none; }   /* its own room: a notice over it leaves it none (--coach-room) */
 :root[data-phone] .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer:not(.is-min) > .hs-coach-text { max-height: max(60px, 100dvh - 400px); overflow-y: auto; }
 :root[data-phone] #app :is(.is-coach-waiting, .is-coach-waiting > .hs-launchers) > .hs-pointer { visibility: visible; }   /* the page's foot is its place, whatever it speaks of */
 :root[data-phone] .hs-pointer::before { display: none; }
+/* NOTHING ON IT TO PRESS, in a hunt: its foot stands beside its name, so the fight keeps those rows (an outside checker, 2027-01-01) */
+:root[data-phone]:not([data-ph-page], [data-sheet]) .app .hs-widget.is-hunt-topbar > .hs-pointer:not(.is-min):not(:has(.hs-coach-got)) { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 8px; align-items: center; padding-block: 6px; }
+:root[data-phone]:not([data-ph-page], [data-sheet]) .app .hs-widget.is-hunt-topbar > .hs-pointer:not(.is-min):not(:has(.hs-coach-got)) > .hs-coach-foot { grid-area: 1 / 2; margin: 0; }
+:root[data-phone]:not([data-ph-page], [data-sheet]) .app .hs-widget.is-hunt-topbar > .hs-pointer:not(.is-min):not(:has(.hs-coach-got)) > .hs-coach-min { position: static; grid-area: 1 / 3; }
+:root[data-phone]:not([data-ph-page], [data-sheet]) .app .hs-widget.is-hunt-topbar > .hs-pointer:not(.is-min):not(:has(.hs-coach-got)) > .hs-coach-text { grid-column: 1 / -1; }
+@media (orientation: portrait) { :root[data-phone]:not([data-ph-page], [data-sheet]) .app .hs-widget.is-hunt-topbar > .hs-pointer:not(.is-min):not(:has(.hs-coach-got)) > .hs-coach-foot > .hs-quest-step { display: none; } }   /* the name and Skip Tutorial share the line */
 :root[data-phone] .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer.is-min:not(#hs-none) { right: auto; width: max-content; max-width: calc(100vw - 16px); }   /* folded, it is as wide as its words */
 :root[data-phone]:not([data-sheet="hunt"], [data-sheet="menu"]) .is-short-room > .hs-pointer:not(.is-min) { display: grid; }   /* a notice never takes its room here */
 :root[data-phone]:is([data-sheet="hunt"], [data-sheet="menu"]) #app :is(.hs-widget, .hs-launchers) > .hs-pointer { display: none; }   /* a page-wide lesson too (shell.css .is-middle): it lay over the Menu's last row */
@@ -129,7 +135,7 @@
 :root[data-phone] #app #panel-world .hs-win:not(.is-modal) > .hs-win-coach > .hs-pointer { position: relative; left: auto; top: auto; bottom: auto; width: auto; max-height: none; margin: 4px 14px 6px; }
 
 /* what the game tells you: across the page, under the place line */
-:root[data-phone] #app .hs-widget.is-alerts { left: 8px; right: 8px; top: calc(44px + env(safe-area-inset-top)); bottom: auto; width: auto; max-width: 420px; margin: 0 auto; transform: none; }
+:root[data-phone] #app .hs-widget.is-alerts { left: calc(var(--ph-side) + 8px); right: 8px; top: calc(44px + env(safe-area-inset-top)); bottom: auto; width: auto; max-width: 420px; margin: 0 auto; transform: none; }
 :root[data-phone] .is-alerts > .hw-alerts { width: 100%; }
 /* one notice at a time, how many wait under it: four seals found in one fight covered the whole of it */
 :root[data-phone] .is-alerts :is(.hw-alert-list, .hw-alert-list > .hw-alert) { width: 100%; box-sizing: border-box; }
@@ -385,6 +391,7 @@
   :root[data-phone] #panel-world .is-iron .hw-hunt-detail > .hw-hd-more { grid-row: 3; align-self: end; }
   :root[data-phone] #panel-world .is-iron .hw-hunt-detail > .hw-hd-foot { grid-area: 1 / 2 / 4 / 3; align-self: end; margin: 0; max-height: 100%; overflow: hidden auto; scrollbar-width: none; }
   :root[data-phone] #panel-world .is-iron .hw-hunt-detail > .hw-hd-foot > :is(.hh-tool, .hw-primary) { position: sticky; bottom: 0; z-index: 1; }   /* the press stays while what stands over it scrolls */
+  :root[data-phone] #panel-world .is-iron .hw-hunt-detail > .hw-hd-foot > .hh-tool:not([data-coach-ring]) { box-shadow: -8px 0 0 var(--k-void); }   /* nor does it show between the two */
   :root[data-phone] #panel-world .is-iron .hf-risk-head { padding-right: 18px; }
   :root[data-phone] #panel-world .hsum > .hsum-card.is-on { display: grid; grid-template: minmax(0, 1fr) auto / 236px minmax(0, 1fr); gap: 6px 14px; }
   :root[data-phone] #panel-world .hsum-card > .rp-head { grid-area: 1 / 1; align-content: start; min-height: 0; margin: 0; border: 0; overflow: hidden auto; scrollbar-width: none; }
@@ -634,7 +641,7 @@
 :root[data-phone] #panel-world .stg > .stg-foot { flex-wrap: wrap; }
 /* held sideways, a lesson stands beside the hero's own card, not on top of it: over it, its first line left the page (Replay Tutorial, 2026-12-31) */
 @media (orientation: landscape) {
-  :root[data-phone]:not([data-sheet="hero"]) .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer:not(.is-min, #hs-none) { right: calc(min(420px, 60vw) + 2px); bottom: calc(var(--ph-foot) + 14px); margin: 0; max-height: calc(100dvh - var(--ph-foot) - 60px); }
+  :root[data-phone]:not([data-sheet="hero"]) .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer:not(.is-min, #hs-none) { right: calc(var(--ph-box) + 2px); bottom: calc(var(--ph-foot) + 8px); margin: 0; max-height: calc(100dvh - var(--ph-foot) - 60px); }
   :root[data-phone]:not([data-sheet="hero"]) .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer:not(.is-min) > .hs-coach-text { max-height: calc(100dvh - var(--ph-foot) - 160px); }
   :root[data-phone] .app .hs-coach-foot:has(> .hs-coach-claim) > .hs-quest-step { display: none; }   /* Claim takes its room: on a second line it hung out of the card */
   /* over a hero's sheet there are 115 px: the words at the left, their presses at the right, and the reward was said in town */

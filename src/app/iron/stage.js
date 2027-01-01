@@ -10,6 +10,7 @@
 // Sizes come from the page: the art is enlarged by whole pixels only, so it is never smeared.
 // ════════════════════════════════════════════════════════════════════════
 import { IK } from '../../render/iron-kit.js';
+import { upright } from '../../render/mobile-query.js';
 import { t } from '../../render/player-text.js';
 import { createScene, NAME_Y } from './scene.js';
 import { SQUARE } from './scene-light.js';
@@ -64,10 +65,12 @@ export function createStage(win, version) {
 
   self.layout = () => {
     if (!now || !el.isConnected) return;
-    const { w: W, h: H } = self.size(), tight = W <= TIGHT_W, wide = Math.min(now.width, W - 16);
-    /* a page held upright (a phone, a tablet, a tall screen) has no room beside the window: it stands across the page, and the square shows over it,
-       large enough to reach the page's foot */
-    const up = W < now.width + 214 || H > W, tall = Math.max(1, Math.floor(W / 360), Math.ceil(H / SQUARE.h));
+    const { w: W, h: H } = self.size(), tight = W <= TIGHT_W;
+    /* a page held upright has no room beside the window: it stands across the page, and the square shows over it. With the new phone look on (off until
+       the owner says yes) every page taller than it is wide is one, and the square is large enough to reach its foot */
+    const look = upright(win), up = W < now.width + 214 || (look && H > W), tall = look ? Math.max(1, Math.floor(W / 360), Math.ceil(H / SQUARE.h)) : 1;
+    /* a phone held sideways: the whole name stands beside the window (it read EARTHRISE, 2027-01-01) */
+    const beside = look && !up && !!now.door && H <= 540, wide = Math.min(now.width, W - 16, beside ? W - NAME.w - 26 : W);
     el.classList.toggle('is-up', up);
     frame.style.width = wide + 'px';
     frame.style.height = now.height ? Math.min(now.height(H), H - 32) + 'px' : '';
@@ -80,7 +83,7 @@ export function createStage(win, version) {
       scene.look({ W, H, z, fx: 800, fy: 590, px: free / 2, py: up ? Math.max(H - frame.offsetHeight - 90 * z, z > 1 ? (590 - NAME_Y) * z + 8 : 239) : Math.max(H * 0.645, 239 * z) });
       const [hx, ty] = scene.at(800, NAME_Y);
       mark.style.visibility = '';
-      mark.style.left = Math.round(hx - NAME.mid * z) + 'px';
+      mark.style.left = Math.max(beside ? 4 : -W, Math.round(hx - NAME.mid * z)) + 'px';
       mark.style.top = (plate = Math.round(ty)) + 'px';
       mark.style.setProperty('--z', String(z));
       /* the tagline is whole over the window, never either side of the banner (owner, 2026-12-22) */
@@ -95,7 +98,7 @@ export function createStage(win, version) {
       if (short(SAID)) { el.classList.add('is-low'); gap = 22; if (short(0)) fit(LOW_TAG); }
     } else {
       z = up ? tall : Math.max(1, Math.floor(Math.min(free / 214, H / 190)));
-      el.classList.toggle('is-near', z < 4); el.classList.toggle('is-far', z < 2); hits.style.setProperty('--z', String(z));   // the five stand 60 px a zoom step apart: under four a long name takes two lines
+      el.classList.toggle('is-near', z < 4); el.classList.toggle('is-far', look && z < 2); hits.style.setProperty('--z', String(z));   // the five stand 60 px a zoom step apart: under four a long name takes two lines
       scene.look({ W, H, z, fx: 800, fy: z < 3 && !up ? 762 : H < LOW_H ? 741 : 750, px: free / 2, py: up ? H - frame.offsetHeight - EDGE : H });
     }
     seatY = up ? H : Math.max(Math.round((H - frame.offsetHeight) / 2 + 8), now.door ? tag.offsetHeight + gap + EDGE : 0);

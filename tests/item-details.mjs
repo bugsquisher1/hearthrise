@@ -69,6 +69,9 @@ export function checks(o = {}) {
   const want = [['mithril_sword', 'upgrade'], ['bronze_sword', 'downgrade'], ['mithril_sword_true', 'tradeoff'], ['maple_bow', 'build'], ['rune_sword', 'cannot'], ['steel_helm', 'same']];
   const wear = Object.assign({}, m, { eq: Object.assign({}, melee, { weapon: 'mithril_sword' }) });
   for (const [id, v] of want) { const got = of(id, id === 'mithril_sword_true' ? wear : m); must('ID-1', got === v, id + ' reads ' + got + ', not ' + v); }
+  /* a hero with no weapon on keeps the role the server says: its armor is no Different Build, while a shield that takes its weapon off still is one */
+  const unarmed = { ...hero(0, { helmet: 'steel_helm' }), role: 'tank' }, off = { ...hero(0, { weapon: 'stone_maul' }) };
+  must('ID-1', of('steel_platelegs', unarmed) === 'upgrade' && of('coppercap_shield', off) === 'build', 'legs for a hero with no weapon read ' + of('steel_platelegs', unarmed) + ', a shield over a two-handed weapon ' + of('coppercap_shield', off));
   const ammoOf = (id, eq) => { const r = V.verdictFor(V.itemOf(id), hero(0, eq)); return r.verdict + ' ' + r.changes.filter((c) => c.main).map((c) => c.key + c.delta).join(); };
   const bow = { weapon: 'maple_bow' };
   for (const [id, eq, v] of [['coarse_whetstone', melee, 'same '], ['iron_whetstone', melee, 'upgrade damage0.0141'], ['coarse_whetstone', Object.assign({ ammo: 'iron_whetstone' }, melee), 'downgrade damage-0.0141'], ['iron_whetstone', Object.assign({ ammo: 'iron_whetstone' }, melee), 'worn '],

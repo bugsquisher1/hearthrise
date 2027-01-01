@@ -78,6 +78,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/first-steps-done.js': 'src/shell/quest-card.js imports First Steps Complete by URL on the tutorial\'s last step, once an account',
   'src/shell/windows/daily.js': 'the Daily Reward window is imported by URL on its first open',
   'src/shell/death-replay-view.js': 'the hunt report imports a death\'s replay by URL on Watch Replay\'s first press',
+  'src/shell/free-rares.js': 'src/shell/widgets/upgrade-line.js imports it by URL at its first read, right after the town stands: Item Details\' rules are 4 KB the first load does without',
   'src/shell/wear-room.js': 'src/shell/widgets/upgrade-line.js imports it by URL when Equip Upgrades meets a full bag (the 50-party audit, 2026-12-26)',
   'src/shell/equip-across.js': 'src/shell/company-chores.js imports it by URL when the Hunt Report\'s Equip has pieces to take from other heroes\' bags',
   'src/shell/make-room.js': 'src/shell/windows/company-pane.js imports it by URL when a start is refused for a full bag or would go with one nearly full (the 50-party audit, 2026-12-26)',

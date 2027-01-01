@@ -218,6 +218,8 @@ function checks(o = {}) {
   const swap = fakePage({ stored: null, team: 'iron', search: '?ui=iron&friend=abcdefghij&phone=new' });
   (o.setStyle || setStyle)(swap.win, 'off');
   if (swap.kept[UI_SKIN_KEY] !== 'off' || swap.kept['hr-phone-look'] !== 'old' || swap.went.join() !== 'https://h.test/play.html?friend=abcdefghij') fail('US-10', 'a pick must be kept and the page loaded again without the address\'s own ?ui= and ?phone=: ' + JSON.stringify([swap.kept, swap.went]));
+  (o.setStyle || setStyle)(swap.win, 'iron');
+  if (swap.kept[UI_SKIN_KEY] !== 'iron' || swap.kept['hr-phone-look']) fail('US-10', 'New must leave no word of the phone look on the device (the way back to v0.3.64): ' + JSON.stringify(swap.kept));
   /* US-2 */
   for (const [f, text] of Object.entries(css)) for (const sel of unscoped(text)) fail('US-2', f + ': "' + sel + '" is not scoped :root[data-ui="iron"]');
   /* US-3 */
@@ -323,6 +325,7 @@ function selftest() {
   say(has(checks({ heard: (w, said) => heardTeam(w, said === null ? 'off' : said) }), 'US-10'), 'US-10: a file that could not be read taken for "off" is red');
   say(has(checks({ offered: () => true }), 'US-10'), 'US-10: Interface Style offered to everyone is red');
   say(has(checks({ setStyle: (w, v) => { w.HearthriseStorage.set(UI_SKIN_KEY, v); w.location.reload(); } }), 'US-10'), 'US-10: a pick the address takes back is red');
+  say(has(checks({ setStyle: (w, v) => { setStyle(w, v); if (v === 'iron') w.HearthriseStorage.set('hr-phone-look', 'new'); } }), 'US-10'), 'US-10: a word of New left on the phone is red');
   say(has(checks({ needed: (w) => { const was = w.style.maxHeight; w.style.maxHeight = ''; const h = w.offsetHeight; w.style.maxHeight = was; return h; } }), 'US-8'), 'US-8: a measure that forgets a trimmed body is red');
   say(has(checks({ sheets: { 'x.css': '.a{color:red}\n/* ══ IRON · hud ══ */\n.hs-win{color:var(--m-gold)}' } }), 'US-2'), 'US-2: an unscoped rule after the mark is red');
   say(!has(checks({ sheets: { 'x.css': '.a{color:red}\n/* ══ IRON · hud ══ */\n:root[data-ui="iron"] .hs-win{color:var(--m-gold)}' } }), 'US-2'), 'US-2: a scoped rule passes, and a rule before the mark is not its business');

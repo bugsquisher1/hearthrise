@@ -603,7 +603,20 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
         for (const [w, h] of SIZES) {
           const at = tag + ' ' + w + 'x' + h;
+          if (w < 1280) await page.evaluate(() => { // every frame from here on: a card made narrow wraps taller, and stood on the bar until the next pass (look 53085863299)
+            const box = (id) => { const e = document.querySelector('[data-hs-widget="' + id + '"]'), q = e.getBoundingClientRect(); return { left: q.left, top: q.top, right: q.right, bottom: q.bottom, hidden: getComputedStyle(e).visibility === 'hidden' }; };
+            const seen = window.__hrCard = { frames: 0, widths: [], on: null }, end = performance.now() + 1500;
+            const tick = () => { const c = box('alerts'), b = box('action-bar'), wide = Math.round(c.right - c.left); seen.frames++; if (!seen.widths.includes(wide)) seen.widths.push(wide);
+              if (!c.hidden && c.left < b.right - 1 && c.right > b.left + 1 && c.top < b.bottom - 1 && c.bottom > b.top + 1) seen.on = seen.on || [c, b];
+              if (performance.now() < end) requestAnimationFrame(tick); else seen.done = true; };
+            requestAnimationFrame(tick); });
           await size(page, w, h);
+          if (w < 1280) {
+            await wait(page, () => window.__hrCard.done);
+            const seen = await page.evaluate(() => window.__hrCard);
+            if (seen.on) fails.push('HR-6 ' + at + ': for a moment the alert card lay over the action bar ' + JSON.stringify(seen.on));
+            if (seen.frames < 10 || (tag !== 'solo' && seen.widths.length < 2)) fails.push('HR-6 CONTROL ' + at + ': the card never changed its width, so the moment was not watched: ' + JSON.stringify(seen));
+          }
           await scrollBack(page);
           /* HR-11 the hero's point, and the two cards that lay on it */
           const spot = await page.evaluate(() => { const i = window.__hrInset, b = document.querySelector('.hs-shell').getBoundingClientRect(); const box = (e) => { const q = e && e.getBoundingClientRect(); return q && q.width > 0 && getComputedStyle(e).visibility !== 'hidden' ? { left: q.left, top: q.top, right: q.right, bottom: q.bottom } : null; };
@@ -1052,6 +1065,7 @@ const MUTANTS = [
   ['a Chat with no room is a sliver (HR-5)', 'src/shell/shell.js', "Math.max(at.max, minH) + 'px'", "at.max + 'px'"],
   ['a browser resize does not repaint the windows (HR-5)', 'src/shell/shell.js', 'function onResize() { paintWindows(); paintWidgets(); }', 'function onResize() { paintWidgets(); }'],
   ['the alerts stay in the left column over Chat and the party (HR-6)', 'src/shell/hud-room.js', "if (at) { alerts.style.left = at.left + 'px'; alerts.style.top = at.top + 'px'; }", ''],
+  ['a card made narrow keeps the height of its full width (HR-6)', 'src/shell/hud-room.js', "if (at && at.width === ALERT_NARROW && !alerts", "if (false && !alerts"],
   ['the alerts ignore the windows in their row (HR-6)', 'src/shell/hud-room.js', 'return panels.concat(opened, windowsUp()).map((e)', 'return panels.map((e)'],
   ['the card with no room stays over the window (HR-6)', 'src/shell/hud-room.js', "alerts.classList.toggle('is-under-dock', lines.length > 0 && !at);", ''],
   ['an alert takes the place beside Chat before its own column (HR-15)', 'src/shell/hud.js', 'for (const own of [true, false]) for (const width of own ?', 'for (const own of [false]) for (const width of own ?'],

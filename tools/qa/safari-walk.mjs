@@ -189,6 +189,8 @@ async function walk(engine, name) {
     const play = await page.$('[data-app="play"][data-slot="0"]');
     if (play) await press(page, '[data-app="play"][data-slot="0"]');
     await page.waitForSelector('.hs-launchers, .ph-base');
+    /* Safari's engine is slower in: the town stands under the way in until its first picture is drawn (2027-01-01: "Entering" was read as an undrawn world). One never drawn is SW-2's to say */
+    for (let i = 0; i < 40 && (await readWorld(page)).colours < 12; i++) await page.waitForTimeout(500);
     await page.waitForTimeout(2500);
   };
   if (!settled) { await settleHero(p, sql); settled = true; await p.reload(); }
@@ -214,6 +216,7 @@ async function walk(engine, name) {
     }, w.id).then(() => true);
     const up = asked && await page.waitForSelector('[data-hs-win="' + w.id + '"]', { timeout: 2500 }).then(() => true, () => false);
     if (!up) { windows[w.id] = null; continue; }   // not this hero's to open: held against the other engines and the floor below
+    await page.waitForFunction((id) => { const e = document.querySelector('[data-hs-win="' + id + '"]'); return !!e && !e.matches('.is-entering') && e.getAnimations().every((x) => x.playState !== 'running'); }, w.id, { timeout: 5000 }).catch(() => {});   // at rest, its slide done; one that never rests is read where it stands
     await page.waitForTimeout(600);
     const seen = await readWindow(page, w.id);
     windows[w.id] = seen;

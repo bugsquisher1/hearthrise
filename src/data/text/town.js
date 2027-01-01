@@ -123,6 +123,12 @@ export const TOWN_TEXT = Object.freeze({
     want_to_players_many: Object.freeze({ one: 'Sold {n} stack to players for {gold}', other: 'Sold {n} stacks to players for {gold}' }),
     want_shop_would: 'The shop would have paid {gold}',
   }),
+  phone: Object.freeze({
+    /* a lesson about another hero: the four stand at the bottom here, where a computer has tabs at the top or a Party list */
+    talents_hero: '{name} has Talent Points to spend. Select **{name}** at the bottom of the screen.',
+    bar_hero: 'This party has a hero with one ability. Select **{name}** at the bottom of the screen to add a second.',
+    gear_wear: '**{press}** puts it on your hero.',
+  }),
   talents: Object.freeze({
     tab: 'Talents',
     /* the door while the map and its stylesheet load (src/shell/windows/talents.js) */

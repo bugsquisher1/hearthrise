@@ -216,7 +216,8 @@ async function checks(overrides, shots, opts) {
         const on = await calm();
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await pick('motion.reduced', 'off');
-        const off = await calm();
+        let off = await calm();
+        for (let i = 0; i < 10 && off.on; i++) { await page.waitForTimeout(200); off = await calm(); }   // a sheet is answered as it loads: read between its coming and that, its rule still asks the device
         await pick('motion.reduced', 'auto');
         const auto = await calm();
         await page.emulateMedia({ reducedMotion: null });

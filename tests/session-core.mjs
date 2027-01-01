@@ -3247,7 +3247,8 @@ async function rules(M) {
       ['unreachable', async () => ({ ok: false, status: 0, error: 'network', closed: false })],
       ['rejected', () => Promise.reject(new Error('boom'))], ['thrown', () => { throw new Error('boom'); }]]) {
       const r = rig(leave);
-      try { await r.acc.signOut(); } catch (e) { return 'a ' + what + ' leave broke the sign-out: ' + (e && e.message); }
+      /* this rig's own clock never comes, so a leave that is not let go holds it for good: half a second of the real one says so */
+      try { await Promise.race([r.acc.signOut(), new Promise((ok) => setTimeout(ok, 500))]); } catch (e) { return 'a ' + what + ' leave broke the sign-out: ' + (e && e.message); }
       if (r.order[r.order.length - 1] !== 'auth') return 'a ' + what + ' leave held the sign-out: ' + r.order.join(' | ');
     }
     /* an answer that never comes is waited for ONE bounded wait (no hero is open here, so it is the only timer this sign-out

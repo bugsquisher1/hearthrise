@@ -892,7 +892,7 @@ async function scenario(o) {
     const paint0 = await page.evaluate(() => { const P = window.__perf;
       const li = document.querySelector('.hb-slot[data-slot="19"]') || [...document.querySelectorAll('.hb-slot')].find((e) => e.getClientRects().length);   // the new bar stands only the slots a hero has
       if (li) li.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-      P.writes = 0; P.wrote = new MutationObserver((ms) => { for (const m of ms) P.writes += 1 + m.addedNodes.length; });
+      P.writes = 0; P.wrote = new MutationObserver((ms) => { for (const m of ms) { P.writes++; for (const n of m.addedNodes) P.writes += 1 + (n.querySelectorAll ? n.querySelectorAll('*').length : 0); } });   // all it holds, not its root alone: the new tip is one card
       P.wrote.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
       return P.c.paint || 0; });
     await at(town0 + 8000);

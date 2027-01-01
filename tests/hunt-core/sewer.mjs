@@ -760,10 +760,10 @@ const cases = {
     for (const s of walkChain(M, T).concat(steps)) {
       if (!s.card) continue;
       if (/\{|undefined|NaN|null|\s\s/.test(s.card.text)) return s.id + ' says: ' + s.card.text;
-      /* every slot a card names holds what it speaks of; "A spell costs runes" names the EMPTY slot to put its spell in */
+      /* every slot a card names holds what it speaks of */
       for (const [, n] of s.card.text.matchAll(/[Ss]lots? (\d+)/g)) {
         const held = !!(s.facts.slots && s.facts.slots[Number(n) - 1]);
-        if (s.id === 'first_spell' || s.id === 'add_skill' ? held : !held) return s.id + ' names slot ' + n + (held ? ', which is taken' : ', which is empty');
+        if (!held) return s.id + ' names slot ' + n + ', which is empty';
       }
     }
     return null;

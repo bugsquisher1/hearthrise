@@ -43,6 +43,8 @@ const SEED = '-4611686018427387904';
 
 /* The live-shaped hard grounds at a full box (density 8), a lone kiting ranger, and a melee + healer pair on another map:
    every positioning path (tank hold and open ground, melee walk, ranged spot, kite), the bar, the supplies, the rewards. */
+/* RE-PINNED 2026-12-31 (claude/project-thread-92hv3m, THE REPORT TIMES THE FIGHTS): muster-steps-4's timelines and tallies alone, its worlds and 193 kills as before: a `danger`
+   event says `cleared` when its pack fell, and the report carries `fights`. Proof: the danger.js and report.js of 21bfde6f48 laid into this tree hold every pin. */
 /* RE-PINNED 2026-12-26 (claude/project-thread-jubq88, PLAIN PIECES DROP AS THEMSELVES): tallies and timelines of all five, no kill and no world:
    a drop names the plain piece where it named a Fine or cut one. Proof: the src/core/drops.js, src/data/gear-cuts.js and src/data/gear-profiles.js of v0.3.52 (then v0.3.54) laid over
    this tree hold every pin. */

@@ -1934,7 +1934,7 @@ async function playtestRules(base) {
   const { pickUpgrades, companyWearLines } = await imp('src/core/upgrade-pick.js');
   const ranged = (level) => ({ ranged: { xp: 1, level } });
   const quiver = (bag, level, equipment = BOW) => pickUpgrades({ bag: bag.map(([id, qty]) => ({ id, qty })), equipment, skills: ranged(level), level }).ops.ammo || null;
-  const arrows = [['mithril_arrows', 2000], ['steel_arrows', 40], ['rune_arrows', 9]];
+  const arrows = [['mithril_arrows', 2000], ['steel_arrows', 400], ['rune_arrows', 9]];
   const q = [quiver(arrows, 45), quiver(arrows, 20), quiver(arrows, 45, { weapon: 'bronze_sword' }), quiver([['steel_arrows', 9]], 45, { ...BOW, ammo: 'mithril_arrows' })];
   if (q.join() !== 'mithril_arrows,steel_arrows,,') fails.push('AW-81 Equip upgrades loads ' + JSON.stringify(q) + ' (want Mithril at Ranged 45, Steel at 20, nothing for a sword, never a lower rung over Mithril)');
   /* a +7% bane is offered however small the blow it is laid on: read out of a whole largest hit it rounded away (played 2026-12-22) */

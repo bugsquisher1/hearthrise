@@ -19976,6 +19976,10 @@
    "why": "a boss trial: copies of heroes for a weekly title; no hunt, pay or XP reads it (held by tests/boss-trials.mjs on real parties)"
   },
   {
+   "at": "src/core/hunt/start-shots.js#*",
+   "why": "an hour in ms and ten minutes as a sixth of it: a copy of the server's own pack for a Start (hr_hunt_restock_need), held to it by hunt-restock-storage.mjs RS-AMMO; paces and cooldowns are levers of their own"
+  },
+  {
    "at": "src/core/hunt/trial-rows.js#**",
    "why": "a boss trial only: health nobody brings down, and a room of one boss who never comes back; its numbers are data/trials.js"
   },

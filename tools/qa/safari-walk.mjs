@@ -216,7 +216,7 @@ async function walk(engine, name) {
     }, w.id).then(() => true);
     const up = asked && await page.waitForSelector('[data-hs-win="' + w.id + '"]', { timeout: 2500 }).then(() => true, () => false);
     if (!up) { windows[w.id] = null; continue; }   // not this hero's to open: held against the other engines and the floor below
-    await page.waitForFunction((id) => { const e = document.querySelector('[data-hs-win="' + id + '"]'); return !!e && !e.matches('.is-entering') && e.getAnimations().every((x) => x.playState !== 'running'); }, w.id, { timeout: 5000 }).catch(() => {});   // at rest, its slide done; one that never rests is read where it stands
+    await page.waitForFunction((id) => { const e = document.querySelector('[data-hs-win="' + id + '"]'); return !!e && e.getAnimations().every((x) => x.playState !== 'running' || x.effect.getTiming().iterations === Infinity); }, w.id, { timeout: 5000 }).catch(() => {});   // at rest, its slide done; one that never rests is read where it stands
     await page.waitForTimeout(600);
     const seen = await readWindow(page, w.id);
     windows[w.id] = seen;

@@ -108,10 +108,12 @@
 :root[data-ui="iron"] .rp-boss .ik-row > :last-child { min-width: 0; text-align: right; }
 :root[data-ui="iron"] .rp-boss .ik-row > :last-child:empty { display: none; }
 /* Details: the party's rows (report-details.js) in the place of the old card's lines, which a climb's and a training card keep */
-:root[data-ui="iron"] .is-told .hsum-more > :not(summary, .rp-more) { display: none; }
-:root[data-ui="iron"] .rp-more { padding-top: calc(2 * var(--m-ap)); }
-:root[data-ui="iron"] .rp-more .ik-row > b { text-align: right; }
-:root[data-ui="iron"] .rp-more .ik-row > .is-off { font-weight: 500; color: var(--k-label); }
+:root[data-ui="iron"] .is-told .hsum-more > :not(summary, .rp-details) { display: none; }
+:root[data-ui="iron"] .rp-details { padding-top: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .rp-details .ik-row > b { text-align: right; }
+:root[data-ui="iron"] .rp-details .ik-row { flex-wrap: wrap; gap: 0 calc(7 * var(--m-ap)); }   /* a long value takes a line of its own, never cut at the column's edge */
+:root[data-ui="iron"] .rp-details .ik-row > :last-child { margin-left: auto; white-space: normal; }
+:root[data-ui="iron"] .rp-details .ik-row > .is-off { font-weight: 500; color: var(--k-label); }
 /* six squares and their own scrollbar in the column's width: the spaces between them give way, never a bar across the squares (review 2026-12-23 H82) */
 :root[data-ui="iron"] .rp-shelf { display: grid; grid-template-columns: repeat(6, calc(22 * var(--m-ap))); justify-content: space-between; row-gap: calc(2 * var(--m-ap)); max-height: calc(46 * var(--m-ap)); margin: 0 0 calc(1.5 * var(--m-ap)); padding: 0; list-style: none; overflow: hidden auto; }
 :root[data-ui="iron"] .rp-shelf > li:nth-child(3n+2) > .ik-sock { background-image: url('../../assets/ui/iron/kit/sock-1.png'); }

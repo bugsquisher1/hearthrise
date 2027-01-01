@@ -1719,9 +1719,17 @@ async function gearRule({ fails, open, shot }) {
       /* ...on one line: two took the heroes' results off a low screen (third party audit 64) */
       if (r.lines !== 1 || r.tall > 76) fails.push('EI-24 four presses at ' + width + 'x' + height + ' take ' + r.lines + ' lines, the foot ' + r.tall + ' px');
       /* ...and Loot Kept's two, as Polish has them, hold their own words */
-      const loose = await o.page.evaluate((w) => { const m = document.querySelector(w + '.rp-more'), box = m.closest('details'), css = box.style.cssText, on = box.open, pads = ['Załóż wszystko', 'Zobacz ulepszenia'].map((x) => Object.assign(document.createElement('button'), { className: 'hh-tool', textContent: x })), was = [...m.children]; m.replaceChildren(...pads); box.open = true; box.style.cssText = 'display: block; width: 290px;';   // this report kept no loot, so its section is opened for them
+      const loose = await o.page.evaluate((w) => { const m = document.querySelector(w + '.rp-more'), box = m.closest('.rp-loot'), css = box.style.cssText, on = box.open, pads = ['Załóż wszystko', 'Zobacz ulepszenia'].map((x) => Object.assign(document.createElement('button'), { className: 'hh-tool', textContent: x })), was = [...m.children]; m.replaceChildren(...pads); box.open = true; box.style.cssText = 'display: block; width: 290px;';   // this report kept no loot, so its section is opened for them
         const range = document.createRange(), bad = pads.filter((b) => { range.selectNodeContents(b); const t = range.getBoundingClientRect(), x = b.getBoundingClientRect(); return !x.width || t.left < x.left + 4 || t.right > x.right - 4 || x.right > m.getBoundingClientRect().right + 1; }).map((b) => b.textContent); m.replaceChildren(...was); box.open = on; box.style.cssText = css; return bad; }, HS);
       if (loose.length) fails.push('EI-24 at ' + width + 'x' + height + ' the words run out of ' + loose.join(', '));
+      /* ...and Details holds its longest lines: two parts beside each other cut an Ability Result at the column's edge (played 2026-12-31) */
+      const cut = await o.page.evaluate((w) => { const m = document.querySelector(w + '.rp-details'), box = m.closest('details'), on = box.open, css = box.style.cssText, off = m.hidden, was = [...m.children];
+        const part = (rows) => '<section class="rp-grp"><div class="ik-sec"><b>Ability Results</b><i></i></div><div class="rp-rows">' + rows.map(([a, b]) => '<div class="ik-row"><span>' + a + '</span><b>' + b + '</b></div>').join('') + '</div></section>';
+        m.innerHTML = part([['Depth at End', '25']]) + part([['Edda', '481,733 XP']]) + part([['Bram · Breaking Wave', '1,777 damage dealt by the wave'], ['Dora · Living Flame', 'Spread to 2,275 enemies']]); m.hidden = false; box.open = true; box.style.cssText = 'display: block !important';
+        const edge = m.parentElement.getBoundingClientRect().right + 1, [one, two] = [...m.children].map((e) => e.getBoundingClientRect()), bad = [...m.querySelectorAll('.ik-row > *')].filter((e) => !e.getClientRects().length || e.getBoundingClientRect().right > edge || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map((e) => e.textContent);
+        if (two.top < one.bottom) bad.push('two parts on one line');
+        m.replaceChildren(...was); m.hidden = off; box.open = on; box.style.cssText = css; return bad; }, HS);
+      if (cut.length) fails.push('EI-24 at ' + width + 'x' + height + ' Details cuts ' + cut.join(', '));
       if (r.out.length || (r.room !== null && r.room < 150)) fails.push('EI-24 four long presses at ' + width + 'x' + height + ' read ' + JSON.stringify(r));
     }
     await o.page.setViewportSize(size); await o.page.waitForTimeout(300);
@@ -2045,6 +2053,7 @@ const MUTANTS = [
   ['EI-29 what a press did is squeezed beside the presses', 'src/styles/early.css', '.cb-msg { flex: 1 0 auto; max-width: 100%;', '.cb-msg { flex: 1; min-width: 0;'],
   ['EI-29 the presses scroll out of a low window', 'src/styles/early.css', '.cb-foot { position: sticky;', '.cb-foot { position: static;'],
   ['EI-24 four long presses run out of the report', 'src/styles/report.css', '{ grid-area: 3 / 1 / auto / -1; gap: 6px;', '{ grid-area: 3 / 1 / auto / -1; flex-wrap: nowrap; gap: 160px;'],
+  ['EI-24 two parts of Details stand beside each other', 'src/styles/report.css', '.rp-details { padding-top', '.rp-details { display: flex; flex-wrap: wrap; padding-top'],
   ['EI-24 two long presses under Loot Kept run out of their frames', 'src/styles/report.css', '.rp-more > button { flex: 1 0 auto;', '.rp-more > button { flex: 1 1 0; overflow: hidden;'],
   ['EI-24 days away read in hours', 'src/shell/windows/report-side.js', '{ time: spanWords(ret.ms) }', '{ time: lengthWords(ret.ms) }'],
   ['EI-29 the day\'s limit is left out of the total', 'src/shell/cache-queue.js', 'Math.min(s.qty, day - sum.count,', 'Math.min(s.qty,'],

@@ -141,8 +141,8 @@ function prevOf(cs, card) {
 export function patchDetails(root, ctx, { cur, cards, heroes, hero }) {
   const more = root.querySelector('.hsum-more');
   if (!more) return;
-  let host = more.querySelector(':scope > .rp-more');
-  if (!host) more.appendChild(host = element(ctx.doc, '<div class="rp-more"></div>'));
+  let host = more.querySelector(':scope > .rp-details');
+  if (!host) more.appendChild(host = element(ctx.doc, '<div class="rp-details"></div>'));
   prop(host, 'hidden', !cur);
   const party = cur ? heroes.filter((o) => cards.has(o.slot)).map((o) => ({ slot: o.slot, name: nameOf(o) || '', card: cards.get(o.slot), cs: o })) : [], who = party.find((x) => x.slot === hero) || party[0];
   const list = cur ? detailsOf({ cur, party, hero, prev: who ? prevOf(who.cs, who.card) : null, d: depthOf(cur, cards), out: stillOut(ctx.peers(), cur, party.map((x) => x.cs)) }) : [];

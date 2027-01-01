@@ -12,7 +12,8 @@
 // Both ways: Supabase to the machine, and the machine back to Supabase. The source is only ever read, in one snapshot.
 // ALL OR NOTHING: every condition is checked on both sides before anything is read, and the target changes in ONE transaction: whatever stops it, the older game
 // there is still there, whole. Both sides take Supabase's ordinary `postgres` login and no other: a hosted project has no other, and what another login makes can't be changed later.
-// While this is not cleared for live, it takes databases on this machine only (HERE below).
+// While this is not cleared for live, it takes databases on this machine, and one Supabase project made for practice and named on purpose: MOVE_PRACTICE=<its name in the address>, over a
+// locked link that proves the other side: ...supabase.co:5432/postgres?sslmode=verify-full (or its session pooler), with the project's certificate in DB_CA and NODE_EXTRA_CA_CERTS. Never live's own.
 //
 // A dump of the game's schemas is not the whole game. These live outside them, and each is carried and checked by name:
 //   the engine's roles and their limits · the accounts, sign-ins and passwords (auth) · the triggers on auth.users ·
@@ -32,7 +33,16 @@ const FROM = process.env.MOVE_FROM || '', TO = process.env.MOVE_TO || '';
 const say = (t0, text) => console.log(`${((Date.now() - t0) / 1000).toFixed(1).padStart(6)} s  ${text}`);
 const lit = (s) => (s === null || s === undefined ? 'null' : `'${String(s).replace(/'/g, "''")}'`);
 const id = (s) => `"${String(s).replace(/"/g, '""')}"`;
-for (const u of [FROM, TO].filter(Boolean)) if (!HERE.test(new URL(u).hostname)) { console.error('this tool is not cleared for a database off this machine'); process.exit(2); }
+const LIVE = /https:\/\/([a-z0-9]+)\.supabase\.co/.exec(readFileSync(new URL('../../src/net/supabase-bootstrap.js', import.meta.url), 'utf8'))?.[1];
+/** Why this address may not be used, or null. */
+export function notAllowed(url, practice = process.env.MOVE_PRACTICE || '', ca = process.env.DB_CA && process.env.NODE_EXTRA_CA_CERTS) {
+  const u = new URL(url), who = decodeURIComponent(u.username); if (HERE.test(u.hostname)) return null;
+  if (!LIVE || url.includes(LIVE) || practice === LIVE) return 'this tool is not cleared for the live game';
+  const named = /^[a-z0-9]{20}$/.test(practice) && u.port === '5432' && ((u.hostname === `db.${practice}.supabase.co` && who === 'postgres') || (/^[a-z0-9-]+\.pooler\.supabase\.com$/.test(u.hostname) && who === `postgres.${practice}`));
+  if (!named) return 'this tool is not cleared for a database off this machine, but for the practice project named in MOVE_PRACTICE';
+  return u.searchParams.getAll('sslmode').join() === 'verify-full' && ca ? null : 'the practice project is reached over a proven link alone: ?sslmode=verify-full, with its certificate in DB_CA and NODE_EXTRA_CA_CERTS';
+}
+for (const u of [FROM, TO].filter(Boolean)) { const no = notAllowed(u); if (no) { console.error(no); process.exit(2); } }
 
 /* the game's schemas: everything that is neither Postgres's, Supabase's nor an extension's */
 const PLATFORM = ['auth', 'storage', 'realtime', '_realtime', 'vault', 'cron', 'net', 'extensions', 'graphql', 'graphql_public', 'pgbouncer', 'supabase_functions', 'supabase_migrations', 'information_schema'];
@@ -85,7 +95,8 @@ async function outside(sql) {
 const tool = (url, dir, args, { alone = false } = {}) => {
   const u = new URL(url), at = alone ? [] : ['-h', u.hostname, '-p', u.port || '5432', '-U', decodeURIComponent(u.username), '-d', u.pathname.slice(1)];
   try {
-    return execFileSync('docker', ['run', '--rm', '--network', 'host', '--user', '0', '-v', `${dir}:/move`, '-e', 'PGPASSWORD', '--entrypoint', args[0], IMAGE, ...at, ...args.slice(1)],
+    const proven = HERE.test(u.hostname) ? [] : ['-v', `${process.env.DB_CA}:/db-ca.crt:ro`, '-e', 'PGSSLMODE=verify-full', '-e', 'PGSSLROOTCERT=/db-ca.crt'];
+    return execFileSync('docker', ['run', '--rm', '--network', 'host', '--user', '0', '-v', `${dir}:/move`, ...proven, '-e', 'PGPASSWORD', '--entrypoint', args[0], IMAGE, ...at, ...args.slice(1)],
       { env: { ...process.env, PGPASSWORD: decodeURIComponent(u.password) }, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 28 }).toString();
   } catch (e) { const all = String(e.stderr || e.message), at = all.search(/ERROR|FATAL|error:/); throw new Error(`${args[0]}: ${all.slice(Math.max(0, at - 60)).slice(0, 1500)}`); }
 };

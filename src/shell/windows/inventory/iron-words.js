@@ -48,3 +48,7 @@ export function equipWords(eq, ops) {
   if (!said || !ironOn()) return said;
   return t('bag.iv_role_now', { role: roleName(roleOfSet({ ...eq, ...ops })), loaded: ops.ammo ? t('shell.loaded', { item: itemName(ops.ammo) }) : '' });
 }
+
+/** Where a lock's or a Loot Rule's answer is said (actions.js send `at`): in Item Details while it stands (shut, on the bag's line: item-facts.js). On the
+    bag's line it covered two rows, the one just pressed among them. Phones keep the window's line. */
+export const atItem = () => (ironOn() ? 'item' : null);

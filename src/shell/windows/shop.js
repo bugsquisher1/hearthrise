@@ -39,6 +39,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/quests.js';
 import { owedOf } from '../../session/quest-sections.js';
+import { goldFloorOf } from '../../session/hunt-sections.js';
 import { shopOf, bagOf, rulesOf, goldOf } from '../../session/item-sections.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
 import { whole, gold, listWords } from '../../render/format.js';
@@ -162,7 +163,7 @@ function offerRow(ctx, o) {
    an intent is out, as every press here is. */
 function patchGoals(root, st, ctx) {
   /* the whole party's gear in one press stands first, in place of the viewed hero's next piece, which it buys too (playtest loop 4) */
-  const all = st.shop ? outfitPlan(outfitHeroes(st.cs, ctx.peers && ctx.peers()), st.gold) : null;
+  const all = st.shop ? outfitPlan(outfitHeroes(st.cs, ctx.peers && ctx.peers()), st.gold, goldFloorOf(st.cs)) : null;
   /** @type {any[]} */
   const party = all ? [{ kind: 'outfit', title: all.names.length > 1 ? t('shop.outfit_party') : t('shop.outfit_one'), words: outfitWords(all), icon: all.buys[0].id, all }] : [];
   const goals = party.concat((st.shop ? shopGoalsOf(st.cs, upgradeOf(st.cs)) : []).filter((g) => !all || g.kind !== 'gear'));
@@ -460,7 +461,7 @@ renderShop.act = function actShop(ctx, body, action, ev, el) {
   /* A tab opens at its top: the Buy list's scroll carried over and laid Sell all junk, ringed, behind the stuck tabs on a phone (door panel 2026-11-04).
      On a phone the shown pane is the box that scrolls (windows.css), so the panes go back to their tops too. */
   if (action === 'tab') { sc.tab = el.getAttribute('data-tab'); leaveAsks('shop'); sc.msg = ''; sc.msgAt = null; sc.wear = false; body.scrollTop = 0; for (const p of body.querySelectorAll('.hw-pane')) p.scrollTop = 0; repaint(); return true; }
-  if (action === 'outfit') { const all = outfitPlan(outfitHeroes(cs, ctx.peers()), goldOf(cs)); sc.wear = false; sc.msgAt = null; if (all) outfitPress(ctx, cs, sc, repaint, all); return true; }
+  if (action === 'outfit') { const all = outfitPlan(outfitHeroes(cs, ctx.peers()), goldOf(cs), goldFloorOf(cs)); sc.wear = false; sc.msgAt = null; if (all) outfitPress(ctx, cs, sc, repaint, all); return true; }
   if (action === 'buy') { buyOffer(cs, sc, repaint, el.getAttribute('data-offer')); return true; }
   if (action === 'equip-upgrades') { equipUpgrades(cs, sc, repaint, upgradeOf(cs), ctx.account); return true; }
   if (action === 'sell' || action === 'sell-loot' || action === 'sell-spare') {

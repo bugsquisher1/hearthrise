@@ -1869,8 +1869,12 @@ async function character(db, M, uid, o) {
   if (o.hp) await db.query('update public.player_state set hp = $2 where user_id = $1 and slot = 0', [uid, o.hp]);
   if (o.options) {
     await asUser(db, uid);
-    const r = await one(db, 'select public.hr_action_set_options(0, 0, $1::jsonb, $2::uuid)', [JSON.stringify(o.options), idem()]);
-    if (!r || r.ok !== true) throw new Error('options refused: ' + JSON.stringify(r));
+    /* the account's Gold Reserve goes by itself: a set's whole save no longer moves it (4032-account-gold-reserve.sql) */
+    const { gold_floor: keep, ...rest } = o.options;
+    for (const opts of keep === undefined ? [rest] : [{ gold_floor: keep }, rest]) {
+      const r = await one(db, 'select public.hr_action_set_options(0, 0, $1::jsonb, $2::uuid)', [JSON.stringify(opts), idem()]);
+      if (!r || r.ok !== true) throw new Error('options refused: ' + JSON.stringify(r));
+    }
   }
   if (o.premium) await db.query(`select public.hr_premium_grant($1, 0, now() + interval '30 days', 's1 probe')`, [uid]);
   if (o.lastActivity) {

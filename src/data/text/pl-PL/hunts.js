@@ -224,6 +224,7 @@ export const HUNTS = {
   f_skill_loss_to: 'Do {pct}% postępu umiejętności',
   f_price: '{price} gp {each}',
   f_gold_reserve: 'Rezerwa złota',
+  f_gold_for: 'Wszyscy bohaterowie',
   enter_party: 'Rozpocznij polowanie',
   not_slotted: 'Poza paskiem akcji: {item} ×{qty}',
   add_to_bar: 'Dodaj do paska akcji',

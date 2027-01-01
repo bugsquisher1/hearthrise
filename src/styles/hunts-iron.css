@@ -266,6 +266,8 @@
 :root[data-ui="iron"] .hd-read { display: grid; grid-template-columns: max-content repeat(4, 1fr) 1.2fr 1.4fr; column-gap: calc(1 * var(--m-ap)); margin: var(--m-ap) 0 0; text-align: center; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .hd-read > span:first-child { text-align: left; padding-left: var(--m-ap); }
 :root[data-ui="iron"] .hd-read { align-items: end; }
+:root[data-ui="iron"]:not(:lang(en)) .hd-read { column-gap: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"]:not(:lang(en)) .hd-read i { letter-spacing: -.04em; }   /* "zabójstwo zabójstwo" ran together at 1366 */
 :root[data-ui="iron"] .hd-read i { display: block; }
 :root[data-ui="iron"] .hd-read b { display: block; font: 700 var(--t-small)/1.25 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .hd-read > span:first-child b { color: var(--k-head); }

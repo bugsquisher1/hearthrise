@@ -57,7 +57,7 @@ import { bagOf, bagRoomOf, bankOf, depotOf, bagExpandOf, rulesOf, shopOf, blessi
 import { HUNT_INDEX } from '../data/hunts.js';
 import { coachWindow } from '../data/hunt-tutorial.js';
 import { moveStorageMany } from '../session/storage-intents.js';
-import { huntOf, sessionModeOfHunt, huntBestsOf, serverNowOf } from '../session/hunt-sections.js';
+import { huntOf, goldFloorOf, sessionModeOfHunt, huntBestsOf, serverNowOf } from '../session/hunt-sections.js';
 import { homeOf, chestsOf } from '../session/home-sections.js';
 import { levelOf } from '../session/character-sections.js';
 import { partyMembershipOf, assignmentOf } from '../session/party-sections.js';
@@ -289,7 +289,7 @@ export function townSteps(o) {
 export function buyOf(cs, plan, heroes) {
   const buy = nextBuyOf(cs, plan), purse = goldOf(cs);
   if (buy && ['gear', 'weapon', 'perk'].includes(buy.kind) && !buy.short) return buy;
-  const all = outfitPlan(outfitHeroes(cs, heroes), purse);
+  const all = outfitPlan(outfitHeroes(cs, heroes), purse, goldFloorOf(cs));
   if (!all || !worthIt(purse)({ gold: all.total })) return buy;
   const name = t(all.names.length > 1 ? 'shop.outfit_party' : 'shop.outfit_one');
   return { kind: 'outfit', title: t('summary.buy_next', { what: t('summary.what_price', { name, price: gold(all.total) }) }), words: outfitWords(all),

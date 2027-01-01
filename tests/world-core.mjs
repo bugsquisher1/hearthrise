@@ -483,8 +483,8 @@ async function check(M) {
       ok('C15', Math.abs(a.x - b.x) < 0.01, 'a hero walking to the next fight is followed ' + (b.x - a.x).toFixed(1) + ' art px late');
       const fresh = at(tank, pack, null), gap = C.steadyLead({ x: 0, y: 0, vx: 0, vy: 0 }, { x: 64, y: 0 }, 1200, T);
       ok('C15', fresh.cam.x === own.x && fresh.cam.y === own.y && gap.x === 64, 'a fresh view, or one back from a gap, glides in from the hero');
-      /* the lean held from a fight to the west, the hero now by the west edge: past the art no further than its own frame */
-      const edge = at({ x: 10, y: 40 }, [], { x: -2 * T, y: 0, vx: 0, vy: 0 });
+      /* the lean held from a fight to the west, the hero now by the west edge, nearer than ART_KEEP_TILES, where the glide alone keeps it: past the art no further than its own frame */
+      const edge = at({ x: 5, y: 40 }, [], { x: -2 * T, y: 0, vx: 0, vy: 0 });
       ok('C15', edge.cam.x + ins.left >= -0.01, 'a glide shows ' + (-(edge.cam.x + ins.left)).toFixed(1) + ' art px past the map');
     }
 

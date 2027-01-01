@@ -317,7 +317,7 @@ export const ANNEX_TEXT = Object.freeze({
   ld_loading: 'Loading loadout…',
   ld_all_loading: 'Loading loadouts…',
   ld_requires: 'Requires {weapon}. Change gear in town.',
-  ld_town: 'Gear can be changed in town.',
+  ld_town: 'Loadout gear can be changed in town.',
   ld_supplies: 'Hunt Supplies',
   ld_in_bag: 'In Bag',
   ld_in_hunt: 'In Hunt',

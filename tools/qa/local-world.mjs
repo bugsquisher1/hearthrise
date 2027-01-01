@@ -173,7 +173,7 @@ export async function moveClocks(tx, ms, how = {}) {
      a setup, option or hold seat changed mid-hunt plays from the first window starting past it. Left on the wall while the hunt moved back,
      a reserve set before a 20 minute skip kept the old one for all 20 (QA pass 6: 100,000 gp to keep, the store still bought 190 gp of
      food). Every row moves, as every session does: order is all it keeps. */
-  for (const t of ['hunt_setup_holds', 'hunt_rule_holds']) {   // the second: a lock or loot rule saved in a hunt (3761-account-item-rules.sql)
+  for (const t of ['hunt_setup_holds', 'hunt_rule_holds']) {   // the second: a lock or loot rule saved in a hunt (4031-account-item-rules.sql)
     if ((await tx.query(`select to_regclass('public.${t}') is not null as t`)).rows[0].t) await tx.query(`update public.${t} set until = until - make_interval(secs => $1::float8 / 1000)`, [ms]);
   }
   if ((await columnsOf(tx, 'hunt_parties', ['timestamp with time zone'])).includes('hold_seat_from')) {

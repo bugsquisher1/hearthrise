@@ -64,7 +64,7 @@ const EARNED_ROWS = ['Gold and Loot per Hour: 4,812', 'Supplies Purchased per Ho
 const EARNED = EARNED_ROWS.map((x) => x + '.').join(' ');
 
 /* the Hunts window's Risk pick, as tests/danger-client.mjs DC-9 draws it: a box with its buttons and lines */
-const el = (a = {}) => ({ a: Object.assign({}, a), textContent: '', hidden: false, disabled: false,
+const el = (a = {}) => ({ a: Object.assign({}, a), textContent: '', hidden: false, disabled: false, closest: () => null,
   getAttribute(k) { return k in this.a ? this.a[k] : null; }, setAttribute(k, v) { this.a[k] = String(v); }, hasAttribute(k) { return k in this.a; }, removeAttribute(k) { delete this.a[k]; } });
 function stanceLinesOf(X, sections) {
   const lines = {}, box = Object.assign(el(), { querySelectorAll: () => [], querySelector: (q) => (lines[q] ||= el()) });

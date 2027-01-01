@@ -35,7 +35,7 @@ export const STALL_TEXT = Object.freeze({
   gold_reserved: 'Reserved',
   gold_available: 'Available',
   tip_upgrades: 'Cost of the Party Upgrades above',
-  tip_reserved: 'Never spent by Buy and Equip All',
+  tip_reserved: 'Gold Reserve: never spent by Buy and Equip All',
   tip_available: 'Left after Upgrades and Reserved',
   sec_goals: 'Savings Goals',
   goal_piece: '{item} for {name}',

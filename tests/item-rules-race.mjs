@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/item-rules-race.mjs — A LOCK OR A LOOT RULE NEVER WAITS ON A SECOND HERO, ON REAL BACKENDS (3761-account-item-rules.sql, 2026-12-31)
+// tests/item-rules-race.mjs — A LOCK OR A LOOT RULE NEVER WAITS ON A SECOND HERO, ON REAL BACKENDS (4031-account-item-rules.sql, 2026-12-31)
 //
 //   HR_PG_PORT=<free port> HR_PG_DATA=<scratch dir> node tests/item-rules-race.mjs [--mutate]
 //
@@ -13,7 +13,7 @@
 //   IR-6  two presses for two heroes at once: the second waits for the first (the account's key), both land, and every hero ends the same
 //   IR-7  the holds of a hero's oldest hunt go with that hunt as a new one opens, under the hero's lock, while a press for the hero waits on it
 //   IR-8  a hero made while a press runs waits for it, and starts with what it wrote
-// mutant-anchors: supabase/migrations/3761-account-item-rules.sql
+// mutant-anchors: supabase/migrations/4031-account-item-rules.sql
 // ci-step: pg17 | Item locks and loot rules race - a press for every hero never waits on a second hero (PostgreSQL 17)
 // ci-run: node tests/item-rules-race.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/item-rules-race.mjs --mutate

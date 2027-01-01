@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/item-wear.mjs — A PIECE ONE HERO CARRIES GOES ON ANOTHER OF YOUR HEROES IN ONE CALL (3760-item-wear.sql).
+// tests/item-wear.mjs — A PIECE ONE HERO CARRIES GOES ON ANOTHER OF YOUR HEROES IN ONE CALL (4030-item-wear.sql).
 //
 //   node tests/item-wear.mjs             the guard
 //   node tests/item-wear.mjs --mutate    every planted defect must turn it red

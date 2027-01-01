@@ -25,6 +25,8 @@
 //         no list with a total its top or its rows say, and heroes all out hunting are told once that their items stay
 //   WF-5  Patch Notes: a change's bold line is a heading, its details a list, and no bullet is typed
 // Exit: 0 green · 1 a rule failed · 2 harness error.
+//   WF-18 on a 768 px screen the bag in town has its six rows in every language, with no empty band, and a lock pressed in Item Details is answered there:
+//         no row of the bag is covered (studio screens check, 2027-01-01)
 // ci-step: in-page-22 | The windows' finish - quest log, stacked gear, level columns, party settings, patch notes
 // ci-run: node tests/window-finish.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/window-finish.mjs --mutate
@@ -213,6 +215,28 @@ async function checks(overrides, shots, opts) {
       }
       await h.ctx.close();
     }
+    if (runs('WF-18')) for (const lang of ['en', 'pt-BR', 'pl-PL']) {
+      const b = await open({ viewport: { width: 1366, height: 768 }, shippedFonts: true, before: async (p) => { await iron(p); await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, mutateEnv: (e) => { env(e); e.hunt = null; e.state = Object.assign({}, e.state, { bank_cap: 100 }); e.bag_expand = { cap: 100, rung: 2, max: 9, next: { offer: 'bag_3', gold: 3000, adds: 20 } }; e.key_ring = { unlocked: true, offer: null, keys: [] }; } });
+      if (!b.up || !(await openId(b.page, 'inventory'))) { fails.push('WF-18 CONTROL: no Inventory in ' + lang); await b.ctx.close(); continue; }
+      await b.page.waitForTimeout(700);
+      const BAG = () => { const r = document.querySelector('.iv'), view = r.querySelector('.iv-view').getBoundingClientRect(), says = r.querySelector('.iv-says'), h = [...says.children].filter((e) => e.getClientRects().length).length;
+        const foot = r.querySelector('.iv-foot').getBoundingClientRect(), heroes = r.querySelector('.iv-heroes');
+        return { form: r.getAttribute('data-form'), rows: Math.round(view.height / r.querySelector('.hw-pocket').getBoundingClientRect().height * 10) / 10, band: Math.round(foot.top - view.bottom), foot: Math.round(foot.height), says: h, more: !!heroes.closest('.iv-lows') }; };
+      const was = await b.page.evaluate(BAG);
+      await shot(b.page, 'window-finish-bag-' + lang);
+      if (was.form !== 'full' || was.says) fails.push('WF-18 the bag in ' + lang + ' at 1366x768: ' + JSON.stringify(was));
+      await b.page.evaluate(() => document.querySelector('.iv .hw-pocket[data-item]').click());
+      await b.page.waitForTimeout(600);
+      const lock = await b.page.$('.iv-item .it-tools [data-hs-act="m-lock"]');
+      if (!lock) fails.push('WF-18 CONTROL: no lock in Item Details in ' + lang);
+      else {
+        await lock.click(); await b.page.waitForTimeout(700);
+        const now = await b.page.evaluate(BAG), line = await b.page.evaluate(() => { const e = document.querySelector('.iv-item .hw-pick-why'); return { says: e.textContent, tone: getComputedStyle(e).color === getComputedStyle(document.querySelector('.iv-item .it-head h3, .iv-item .it-head')).color, bad: e.classList.contains('is-refused') }; });
+        await shot(b.page, 'window-finish-lock-' + lang);
+        if (now.says || now.form !== was.form || !line.says || line.bad) fails.push('WF-18 a lock\'s answer in ' + lang + ': ' + JSON.stringify([now, line]));
+      }
+      await b.ctx.close();
+    }
     if (runs('WF-1', 'WF-17')) {
       const small = await open({ viewport: { width: 844, height: 390 }, touch: true, before: iron, mutateEnv: env });
       if (!small.up || !(await openId(small.page, 'quests'))) fails.push('WF-1 CONTROL: Quests did not open on a phone');
@@ -247,6 +271,8 @@ const MUTANTS = [
   ['WF-10 Expand Bag drops to its own row', 'src/styles/iron-inventory.css', 'position: absolute; right: 0; bottom: calc(25 * var(--m-ap));', 'right: 0;'],
   ['WF-8 the picture takes a laptop\'s height', 'src/styles/iron.css', '@media (min-width: 1600px) and (min-height: 960px) {\n  @container tally', '@media all {\n  @container tally'],
   ['WF-17 a phone\'s Quests is headed twice', 'src/shell/windows/quests.js', "of: FIRST_STEPS.length }) : '', o.now", "of: FIRST_STEPS.length }) : 'Quests', o.now"],
+  ['WF-18 a lock is answered over the bag', 'src/shell/windows/inventory/iron-words.js', "(ironOn() ? 'item' : null)", 'null'],
+  ['WF-18 a long language\'s second line costs two rows', 'src/shell/windows/inventory/iron.js', '|| tight || second,', '|| tight,'],
   ['WF-17 every bag says the items stay', 'src/shell/windows/all-heroes/heroes.js', 'out && !said ?', 'out ?'],
   ['WF-17 the Analyzer has the hour in rows too', 'src/styles/iron-hud.css', '[data-stat="perHour.goldAndLoot"], [data-stat="perHour.waste"]) { display: none; }', '[data-stat="perHour.none"]) { display: none; }'],
   ['WF-17 a running hunt\'s report repeats the party\'s Stamina', 'src/shell/windows/report-foot.js', "'hidden', !says || live);", "'hidden', !says);"],

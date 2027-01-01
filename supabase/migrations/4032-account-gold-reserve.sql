@@ -1,7 +1,7 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/4000-account-gold-reserve.sql — ONE GOLD RESERVE FOR THE ACCOUNT
+-- supabase/migrations/4032-account-gold-reserve.sql — ONE GOLD RESERVE FOR THE ACCOUNT
 --
--- STATUS: supabase/migration-notes/4000-account-gold-reserve.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/4032-account-gold-reserve.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base.
 -- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md, by this file's name.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
@@ -12,10 +12,11 @@
 --   one formula of the settle, the engine's read and the boss call), hr_hunt_settings_view and hr_hunt_preset_project (what the page shows). No set holds it any more.
 -- THE PRESS: hr_company_line_set takes one line more, 'gold_reserve', a whole number of gold within the option's own limits. A page opened before the release still sends
 --   the option through hr_action_set_options: it is checked as before and sets the account's.
+--   Beside a bar (`slots`) it is a loadout's Save with the number that page last read, and sets nothing: it would undo a reserve set since.
 -- FUNCTIONS STATED WHOLE (the rule from 4000 on), never a find and replace on the installed text.
 -- A HERO OUT HUNTING plays the reserve that stood until its seed horizon (1005-lever-horizon.sql: a hold), every open hunt of the account, page open or closed.
 -- LOCKS: the account's own company_plans row, and new hold rows. No hero, session or instance row is locked: a press that waited on a second hero could be in a ring with
---   its party's settle (3761-account-item-rules.sql LOCKS; tests/gold-reserve-race.mjs). hunt_setup_holds has no foreign key.
+--   its party's settle (4031-account-item-rules.sql LOCKS; tests/gold-reserve-race.mjs). hunt_setup_holds has no foreign key.
 -- THE MILL CELLAR takes a press from its last save, unsaved fight included, as its bar does (3022): Levels 1 to 8, the hero's own gold, accepted in the security read.
 -- THE MERGE, once: the highest reserve among the loadouts the account's heroes use now, in town or in an open hunt (one that never set it counts as the default), then the option leaves every set.
 -- TWO PLAYERS, ONE PARTY: each hero's bill reads its own account's reserve, as before.
@@ -26,11 +27,11 @@
 alter table public.company_plans add column if not exists gold_floor bigint;
 alter table public.company_plans drop constraint if exists company_plans_gold_floor_ck;
 alter table public.company_plans add constraint company_plans_gold_floor_ck check (gold_floor is null or gold_floor >= 0);
-comment on column public.company_plans.gold_floor is '4000-account-gold-reserve.sql: the gold a hunt''s store purchases never touch, for every hero of the account. Null: hr_hunt_limit(gold_floor_default). Written by hr_gold_reserve_put.';
+comment on column public.company_plans.gold_floor is '4032-account-gold-reserve.sql: the gold a hunt''s store purchases never touch, for every hero of the account. Null: hr_hunt_limit(gold_floor_default). Written by hr_gold_reserve_put.';
 
 create or replace function public.hr_gold_reserve_put(p_user uuid, p_value bigint)
 returns void language plpgsql security definer set search_path = public, pg_catalog as $fn$
--- GOLD-RESERVE (4000-account-gold-reserve.sql): the account's reserve (null: the default). Every open hunt keeps the setup it has until its seed horizon first
+-- GOLD-RESERVE (4032-account-gold-reserve.sql): the account's reserve (null: the default). Every open hunt keeps the setup it has until its seed horizon first
 -- (hr_hunt_setup_hold_put's row, with no hero waited on). The Mill Cellar takes a lever at once, as its bar does (3022).
 begin
   if p_value is not distinct from (select c.gold_floor from public.company_plans c where c.user_id = p_user) then return; end if;
@@ -72,7 +73,7 @@ begin
     if v_x.keep is not null then perform public.hr_gold_reserve_put(v_x.user_id, v_x.keep); v_n := v_n + 1; end if;
   end loop;
   update public.player_action_sets set options = options - 'gold_floor' where options ? 'gold_floor';
-  raise notice '4000: % accounts keep one reserve', v_n;
+  raise notice '4032: % accounts keep one reserve', v_n;
 end $mig$;
 
 -- ── §3 THE READERS AND THE TWO VERBS, whole: each is the text installed before this file with the lines marked GOLD-RESERVE changed (and hr_company_line_set's
@@ -81,13 +82,13 @@ do $mig$
 declare v_f record; v_md5 text;
 begin
   for v_f in select * from (values
-    ('public.hr_hunt_supply_of(uuid,integer,integer)', '2b4f22e5717a828da1f9b65069177983', '4c3a9b87ae25099c0805dc9a930d84be'),
-    ('public.hr_hunt_settings_view(uuid,integer)', 'd0ea56c391333192b2129a731c75ab06', 'eeb1705fb7076f951ff21a09835934d8'),
-    ('public.hr_hunt_preset_project(uuid,integer,integer)', 'c2e31e0c4d0fd74e8ed3f75694e500bd', '09d6ebd1ba6de3f62f74c9e50edaac61'),
-    ('public.hr_action_set_options(integer,integer,jsonb,uuid)', '52b9b351ae4b9baa0d7fc7b9f3e268df', 'c5a79db8eab6b2efe33b64ea4b2da616'),
-    ('public.hr_company_line_set(text,text,uuid)', '9d1287355ce60c9a01d0c785f339f5bf', '2cab9f0500ad6dbb17ead87b28a3d0e8')) q(sig, base, own) loop
+    ('public.hr_hunt_supply_of(uuid,integer,integer)', '2b4f22e5717a828da1f9b65069177983', 'a3326a93d42a897e2de0c9e8b2398ee6'),
+    ('public.hr_hunt_settings_view(uuid,integer)', 'd0ea56c391333192b2129a731c75ab06', 'c06123f82a76c17706ea667d8f5b6a19'),
+    ('public.hr_hunt_preset_project(uuid,integer,integer)', 'c2e31e0c4d0fd74e8ed3f75694e500bd', '92afcd537949f9603ffac93abcb4663b'),
+    ('public.hr_action_set_options(integer,integer,jsonb,uuid)', '52b9b351ae4b9baa0d7fc7b9f3e268df', '1467d7871858536c7db16f89cec60912'),
+    ('public.hr_company_line_set(text,text,uuid)', '9d1287355ce60c9a01d0c785f339f5bf', '35661c973850160be227a3b5313f04c2')) q(sig, base, own) loop
     select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p where p.oid = v_f.sig::regprocedure;
-    if v_md5 not in (v_f.base, v_f.own) then raise exception '4000 BASE: % is not the text this file was written from; re-derive', v_f.sig; end if;
+    if v_md5 not in (v_f.base, v_f.own) then raise exception '4032 BASE: % is not the text this file was written from; re-derive', v_f.sig; end if;
   end loop;
 end $mig$;
 
@@ -105,7 +106,7 @@ begin
   select jsonb_build_object(
     'supply_source', coalesce(a.options->>'supply_source', 'mine'),
     'on_empty', coalesce(a.options->>'on_empty', 'switch'),
-    -- GOLD-RESERVE (4000-account-gold-reserve.sql): the account's
+    -- GOLD-RESERVE (4032-account-gold-reserve.sql): the account's
     'gold_floor', coalesce((select cp.gold_floor from public.company_plans cp where cp.user_id = p_user), public.hr_hunt_limit('gold_floor_default')::bigint, 0))
     from (select 1) one
     left join public.player_action_sets a on a.user_id = p_user and a.slot = p_slot and a.preset = p_preset
@@ -276,7 +277,7 @@ begin
     'target_mode', v_eff->'target_mode', 'stance', v_eff->'stance', 'distance', v_eff->'distance', 'chase', v_eff->'chase',
     'food_pct', v_eff->'food_below_pct', 'drink_pct', v_eff->'drink_below_pct',
     'supply_source', v_eff->'supply_source', 'on_empty', v_eff->'on_empty', 'action_set', v_eff->'action_set',
-    -- GOLD-RESERVE (4000-account-gold-reserve.sql): the account's
+    -- GOLD-RESERVE (4032-account-gold-reserve.sql): the account's
     'gold_floor', coalesce((select cp.gold_floor from public.company_plans cp where cp.user_id = p_user), public.hr_hunt_limit('gold_floor_default')::bigint, 0),
     'gather_share', v_eff->'gather_share', 'gather_inert', true,
     'stop_rules', coalesce(v_opt->'stop_rules', '[]'::jsonb), 'grounds', coalesce(v_opt->'grounds', '[]'::jsonb),
@@ -420,7 +421,7 @@ begin
     'role', v_role, 'discipline', v_disc, 'weapon_type', v_wtype, 'role_from', v_from,
     'gear', case when hp.user_id is null then null else hp.gear end,
     'target_mode', v_eff->'target_mode', 'stance', v_eff->'stance', 'distance', v_eff->'distance', 'chase', v_eff->'chase',
-    -- GOLD-RESERVE (4000-account-gold-reserve.sql): the account's
+    -- GOLD-RESERVE (4032-account-gold-reserve.sql): the account's
     'gold_floor', coalesce((select cp.gold_floor from public.company_plans cp where cp.user_id = p_user), public.hr_hunt_limit('gold_floor_default')::bigint, 0),
     'supply_source', v_eff->'supply_source', 'on_empty', v_eff->'on_empty', 'action_set', v_eff->'action_set',
     'gather_share', v_eff->'gather_share',
@@ -515,9 +516,10 @@ begin
   if v_s.id is not null and v_s.preset = p_preset and public.hr_hunt_gap_ms(v_s) > c_slack_ms then
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'settle_first',
       'unsettled_ms', public.hr_hunt_gap_ms(v_s))); end if;
-  -- GOLD-RESERVE (4000-account-gold-reserve.sql): the reserve is the account's, never a set's; a page opened before the release still names it here
+  -- GOLD-RESERVE (4032-account-gold-reserve.sql): the reserve is the account's, never a set's; a page opened before the release still names it here
+  -- (its Gold Reserve box sends it alone). A loadout's Save sends the number that page last read beside the bar: that is no press, and sets nothing.
   if p_opts ? 'gold_floor' then
-    perform public.hr_gold_reserve_put(v_uid, (v_set->>'gold_floor')::bigint);
+    if not p_opts ? 'slots' then perform public.hr_gold_reserve_put(v_uid, (v_set->>'gold_floor')::bigint); end if;
     v_set := v_set - 'gold_floor';
   end if;
   insert into public.player_action_sets as a (user_id, slot, preset, name, slots, options, updated_at)
@@ -544,7 +546,7 @@ begin
   -- KEEP-GOING (1186-keep-going.sql): + keep_going, on or off (src/data/company-lines.js COMPANY_LINES; tests/keep-going.mjs KG-LINES).
   if ((p_line = 'wear_upgrades' and p_value in ('on', 'off')) or (p_line = 'if_one_falls' and p_value in ('hunt_on', 'all_home'))
           or (p_line = 'keep_going' and p_value in ('on', 'off'))
-          -- GOLD-RESERVE (4000-account-gold-reserve.sql): whole gold, within the option's own limits
+          -- GOLD-RESERVE (4032-account-gold-reserve.sql): whole gold, within the option's own limits
           or (p_line = 'gold_reserve' and case when p_value ~ '^(0|[1-9][0-9]{0,8})$' then p_value::bigint between public.hr_hunt_limit('gold_floor_min') and public.hr_hunt_limit('gold_floor_max') else false end)) is not true then
     return public.hr_note_rejection(c_verb, null, jsonb_build_object('ok', false, 'error', 'bad_line')); end if;
   v_verb := c_verb || ':' || p_line || ':' || p_value;
@@ -590,20 +592,20 @@ declare v_role text; v_bad text; v jsonb; v_try text;
 begin
   foreach v_role in array array['anon', 'authenticated', 'service_role', 'hr_engine', 'hr_tick'] loop
     continue when not exists (select 1 from pg_roles where rolname = v_role);
-    if has_function_privilege(v_role, 'public.hr_gold_reserve_put(uuid,bigint)', 'execute') then raise exception '4000 §4a: % can write a reserve', v_role; end if;
+    if has_function_privilege(v_role, 'public.hr_gold_reserve_put(uuid,bigint)', 'execute') then raise exception '4032 §4a: % can write a reserve', v_role; end if;
   end loop;
   if has_function_privilege('anon', 'public.hr_company_line_set(text,text,uuid)', 'execute') or not has_function_privilege('authenticated', 'public.hr_company_line_set(text,text,uuid)', 'execute') then
-    raise exception '4000 §4a: the line''s grants moved'; end if;
-  if exists (select 1 from public.player_action_sets where options ? 'gold_floor') then raise exception '4000 §4b: a set still holds a reserve'; end if;
+    raise exception '4032 §4a: the line''s grants moved'; end if;
+  if exists (select 1 from public.player_action_sets where options ? 'gold_floor') then raise exception '4032 §4b: a set still holds a reserve'; end if;
   select string_agg(p.proname, ', ') into v_bad from pg_proc p where p.pronamespace = 'public'::regnamespace
     and (p.prosrc like '%options->>''gold_floor''%' or p.prosrc like '%v_eff->''gold_floor''%');
-  if v_bad is not null then raise exception '4000 §4b: % reads a set''s reserve', v_bad; end if;
+  if v_bad is not null then raise exception '4032 §4b: % reads a set''s reserve', v_bad; end if;
   begin
     perform set_config('request.jwt.claims', json_build_object('sub', '000000c0-0000-4000-a000-000004000001', 'role', 'authenticated')::text, true);
     perform set_config('request.jwt.claim.sub', '000000c0-0000-4000-a000-000004000001', true);
     foreach v_try in array array['-1', '1.5', null, '', ' 5', '007', '1e3', 'on', '100001', '999999999999999999999'] loop
       v := public.hr_company_line_set('gold_reserve', v_try, gen_random_uuid());
-      if v->>'error' is distinct from 'bad_line' then raise exception '4000 §4c: "%" answered %', v_try, v; end if;
+      if v->>'error' is distinct from 'bad_line' then raise exception '4032 §4c: "%" answered %', v_try, v; end if;
     end loop;
     raise exception 'HR_4000_ROLLBACK';
   exception when others then

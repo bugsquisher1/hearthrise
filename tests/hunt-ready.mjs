@@ -72,15 +72,24 @@ const MENU = () => { const m = document.querySelector('.hw-menu'); return m && m
 /* the stub's answer to the bar and the after-hunt verbs: yes */
 const SAYS = { hr_action_set_options: () => ({ ok: true }), hr_hunt_after_set: () => ({ ok: true }) };
 
+/* the long words' scene: a Blessing each and a hero that shoots, so the supplies are four wide */
+const BLESS = (e, slot) => { e.blessings = { held: [], permille: 0, free_until: 30, tiers: [{ tier: 1, permille: 500, price: 110, held: false }] }; if (slot === 2) { e.equipment = { ...e.equipment, weapon: 'oak_bow' }; e.hunt_settings.discipline = 'ranged'; } };
+/* the words side by side in `row` closer than 4 px */
+const NEAR = ([row, word]) => [...document.querySelectorAll(row)].filter((c) => c.getClientRects().length).flatMap((c) => [...c.querySelectorAll(word)].flatMap((e) => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()].map((q) => [e.textContent, q, e]); }).sort((a, b) => a[1].left - b[1].left)
+  .flatMap(([n, q, e], i, l) => l.slice(0, i).filter(([, p, o]) => o !== e && p.top < q.bottom - 2 && p.bottom > q.top + 2 && q.left - p.right < 4).map(([m, p]) => m + '|' + n + ' ' + (q.left - p.right).toFixed(1))));
+
 const ONLY = process.argv.includes('--only') ? { rules: process.argv[process.argv.indexOf('--only') + 1].split(',') } : null;   // while a rule is written
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, ONLY ? Object.assign({}, opts, ONLY) : opts, null, async ({ fails, open, shot, runs }) => {
     const show = async (id, o = {}, viewport = { width: 1440, height: 900 }) => {
-      const each = (e, slot) => { party(o)(e, slot); if (o.each) o.each(e, slot || 0); };
-      const at = await open({ viewport, shippedFonts: true, mutateEnv: (e) => each(e, 0), each, answer: { ...SAYS, ...(o.answer || {}) }, before: async (p) => { if (!o.today) await p.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')); if (o.lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); } }), { page } = at;
+      const each = (e, slot) => { if (o.pinned) e.now = new Date(Date.parse(e.now) + 1).toISOString();   // the server's clock stands too (_alpha-windows.mjs moves only the first answer's own)
+        party(o)(e, slot); if (o.each) o.each(e, slot || 0); };
+      const at = await open({ viewport, shippedFonts: true, mutateEnv: (e) => each(e, 0), each, answer: { ...SAYS, ...(o.answer || {}) }, before: async (p) => { if (o.pinned) await p.clock.setFixedTime(Date.now()); if (!o.today) await p.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')); if (o.lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); } }), { page } = at;
       let ok = at.up && await openWin(page, 'h', 'hunts') && await wait(page, (w) => document.querySelectorAll(w + '[data-hs-act="pick"]').length > 2, W, 30000), step = ok ? '' : 'Hunts';
       if (ok && !o.today) {
         if (!o.now) await page.evaluate((s) => document.querySelector(s).click(), W + '[data-hs-act="pick"][data-hunt="' + GROUND + '"]').catch(() => { ok = false; step = 'the ground'; });
+        await page.waitForTimeout(300);
+        at.read = await page.evaluate(NEAR, [W + '.hd-read', 'i']);   // the ground's Multipliers, on the way
         await page.click(W + '[data-hs-act="to-ready"]').catch(() => { ok = false; step = step || 'the press to Hunt Preparation'; });
         ok = ok && await wait(page, (r) => { const e = document.querySelector(r + '.hp-cell'); return !!e && e.getClientRects().length > 0; }, R, 30000);
         if (!ok) step = step || 'its supplies';
@@ -98,15 +107,19 @@ async function checks(overrides, shots, opts) {
     const only = (id, what, got, want) => { if (got.length !== 1 || !want.test(got[0])) fails.push(id + ' ' + what + ' sent ' + JSON.stringify(got)); };
 
     if (runs('HR-1')) await Promise.all([[1440, 900], [1366, 768], [1366, 768, 'pt-BR'], [1366, 768, 'pl-PL']].map(async ([width, height, lang]) => {
-      const at = ' at ' + width + (lang ? ' in ' + lang : ''), it = await show('HR-1', { lang }, { width, height }), { page } = it;
+      const at = ' at ' + width + (lang ? ' in ' + lang : ''), it = await show('HR-1', { lang, pinned: true, each: lang && BLESS }, { width, height }), { page } = it;
       if (it.ok) {
+        await wait(page, (tall) => document.querySelector('.rdy').classList.contains('is-tall') === tall, width === 1440, 5000);   // the heroes stand once the window has its size
         const r = await page.evaluate(LOOK, '.rdy');
         await shot(page, 'hunt-ready-' + width + (lang ? '-' + lang : ''));
+        /* the page's clock stands still here (pinned), so no minute in town passes before the look, however slow the machine */
         if (!lang && JSON.stringify(r.heroes.map((h) => [h.name, h.level, h.stamina, h.bag, h.slot])) !== JSON.stringify(KIT.map(([n, l], i) => [n, 'Level ' + l, ['9h', '12h', '11h 30m', '1h 30m'][i], '17 / 60', String(i)]))) fails.push('HR-1 the columns read ' + JSON.stringify(r.heroes));
         if (!r.aligned) fails.push('HR-1 a fact stands under another hero' + at);
         if (!lang && r.scroll > 1) fails.push('HR-1 the window scrolls by ' + r.scroll + at);
         if (r.standing !== (width === 1440)) fails.push('HR-1 the heroes ' + (r.standing ? 'stand' : 'do not stand') + at);
         if (!r.start || !r.risk) fails.push('HR-1 Start Hunt or the Risk is out of view' + at);
+        const near = (await page.evaluate(NEAR, [R + '.hp-cells', '.hp-cell > i'])).concat(it.read);
+        if (near.length) fails.push('HR-1 words side by side touch' + at + ': ' + near.slice(0, 3).join(', '));
         if (r.long.length) fails.push('HR-1 words cut' + at + ': ' + r.long.join(' | '));
       }
       await done('HR-1', it);
@@ -117,9 +130,17 @@ async function checks(overrides, shots, opts) {
       if (it.ok) {
         const go = async (f) => { const from = s.calls.length; await f().catch((e) => fails.push('HR-2 ' + e.message.split('\n')[0])); return settle(page, s, from); };
         only('HR-2', 'the third hero\'s loadout', await go(() => page.selectOption(col('.rdy-loads', 2) + 'select', '1')), /^hr_hunt_preset_apply .*"p_slot":2,"p_preset":1/);
-        const boxes = await page.evaluate((w) => [...document.querySelectorAll(w + 'input[type="number"]')].filter((e) => e.getClientRects().length && +e.max === 100000).map((e) => [e.value, !!e.closest('.rdy-party'), e.labels[0].textContent]), R);
-        if (JSON.stringify(boxes) !== '[["5000",true,"Gold Reservegp"]]') fails.push('HR-2 the Gold Reserve is one box for the account, in Party Settings: ' + JSON.stringify(boxes));
+        const boxes = await page.evaluate((w) => [...document.querySelectorAll(w + 'input.hh-num')].filter((e) => e.getClientRects().length && e.labels[0]).map((e) => [e.value, !!e.closest('.rdy-party'), e.labels[0].textContent]), R);
+        if (JSON.stringify(boxes) !== '[["5,000",true,"Gold ReserveAll Heroesgp"]]') fails.push('HR-2 the Gold Reserve is one box for the account, in Party Settings: ' + JSON.stringify(boxes));
         only('HR-2', 'the Gold Reserve', await go(async () => { await page.fill(R + '.hw-after-gold input', '7000'); await page.keyboard.press('Tab'); }), /^hr_company_line_set .*"p_line":"gold_reserve","p_value":"7000"/);
+        /* a minus and a typing left with Escape save nothing and the saved number stands again; a grouped number is that number (studio screens check, 2027-01-01) */
+        const now = () => page.inputValue(R + '.hw-after-gold input'), stood = await now();
+        for (const [what, typed, key] of [['-5', '-5', 'Tab'], ['a word', 'abc', 'Tab'], ['a number left with Escape', '123', 'Escape']]) {
+          const got = await go(async () => { await page.click(R + '.hw-after-gold input'); await page.fill(R + '.hw-after-gold input', typed); await page.keyboard.press(key); });
+          const still = await page.evaluate((r) => !!document.querySelector(r), R + '.hw-after-gold');
+          if (got.length || !still || await now() !== stood) fails.push('HR-2 a Gold Reserve of ' + what + ' sent ' + JSON.stringify(got) + ' and reads ' + (still ? await now() : 'nothing: the window shut') + ', was ' + stood);
+        }
+        only('HR-2', 'a Gold Reserve typed with its comma', await go(async () => { await page.fill(R + '.hw-after-gold input', '9,000'); await page.keyboard.press('Tab'); }), /^hr_company_line_set .*"p_value":"9000"/);
         only('HR-2', 'a Gold Reserve past the most', await go(async () => { await page.fill(R + '.hw-after-gold input', '150000'); await page.keyboard.press('Tab'); }), /^hr_company_line_set .*"p_value":"100000"/);
         only('HR-2', 'the fourth hero\'s after-hunt choice', await go(() => page.selectOption(col('.rdy-afters', 3) + 'select', 'job')), /^hr_hunt_after_set .*"p_slot":3,"p_choice":"job"/);
         /* HR-3 */
@@ -253,7 +274,10 @@ const MUTANTS = [
   ['HR-1 the heroes never stand', WIN, "  cls(root, 'is-tall', true);", "  cls(root, 'is-tall', false);"],
   ['HR-1 the page takes the foot out of the window', 'src/styles/hunt-ready.css', 'min-height: 0; overflow: hidden auto;', 'flex-shrink: 0; min-height: 900px; overflow: hidden;'],
   ['HR-2 every press answers for the leader', WIN, "(at && ctx.peers().find((o) => String(o.slot) === at.getAttribute('data-slot'))) || ctx.character", 'ctx.character'],
-  ['HR-2 a Gold Reserve past the most goes back to what it was', 'src/shell/prep-draft.js', 'return Math.max(GOLD_FLOOR.min, Math.min(GOLD_FLOOR.max, n));', 'return n > GOLD_FLOOR.max ? null : n;'],
+  ['HR-2 a Gold Reserve past the most goes back to what it was', 'src/shell/prep-draft.js', 'return Math.max(GOLD_FLOOR.min, Math.min(GOLD_FLOOR.max, Math.round(Number(digits))));', 'return Number(digits) > GOLD_FLOOR.max ? null : Math.round(Number(digits));'],
+  ['HR-2 a minus is read as no reserve at all', 'src/shell/prep-draft.js', "if (!/^\\d+(\\.\\d+)?$/.test(digits)) return null;", 'if (!Number.isFinite(parseFloat(digits))) return null; if (Number(digits) < 0) return 0;'],
+  ['HR-2 Escape saves the half-typed reserve', WIN, "renderHuntReady.events = Object.freeze(['keydown']);", 'renderHuntReady.events = Object.freeze([]);'],
+  ['HR-1 a Polish word touches the next', 'src/styles/hunt-ready.css', 'repeat(4, max-content); justify-content: space-between;', 'repeat(4, max-content); justify-content: start;'],
   ['HR-3 the picked food goes on as a new one', PICK, "if (!was || was.action.type !== 'consume') return", 'if (was || !was) return'],
   ['HR-4 the upgrades go on unseen', WIN, 'openUpgrades(ctx, o.h, plan, o.el, o.sc, o.repaint)', 'plan.go()'],
   ['HR-5 Set for All sets one hero', WIN, 'c.options.some((x) => x.value === value); }) : [];', 'c.options.some((x) => x.value === value); }).slice(0, 1) : [];'],

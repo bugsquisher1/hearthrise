@@ -458,7 +458,7 @@ const MUTANTS = [
   ['Escape in a field does nothing (WF-4)', 'src/shell/window-focus.js', '      if (field) { take(field); return true; }\n', ''],
   ['a menu line the mouse pressed, gone, hands its mark to whatever takes the focus next: Enter opens Chat (WF-5)', 'src/shell/window-focus.js', '!h.isConnected && redrawn(h, e.target) ?', '!h.isConnected ?'],
   ['Hunts opens on its frame, 15 Tabs from Enter (WF-8)', 'src/shell/window-focus.js', '} else if (open(first)) first.focus({ preventScroll: true });\n', '}\n'],
-  ['the list takes no key (WF-8)', 'src/shell/windows/hunts.js', "if (ev.type === 'keydown') return action === 'pick' && pickByKey(body, ev, el);", "if (ev.type === 'keydown') return false;"],
+  ['the list takes no key (WF-8)', 'src/shell/windows/hunts.js', "if (ev.type === 'keydown') return action === 'pick' ? pickByKey(body, ev, el) : keyAfter(shown, action, ev, el);", "if (ev.type === 'keydown') return false;"],
   ['a modal lets Tab out behind it (WF-7)', 'src/shell/window-focus.js', 'return hold(e) || run(true,', 'return run(true,'],
   ['the stamina panel lets Tab out (WF-7)', 'src/shell/widgets/stamina-buy.js', ' && tabRound(box, e)) e.stopPropagation();', ') e.stopPropagation();'],
   ['the stamina panel gives no focus back (WF-7)', 'src/shell/widgets/stamina-buy.js', '  if (!open && box.contains(ctx.doc.activeElement)) plus.focus({ preventScroll: true });\n', ''],

@@ -27,7 +27,7 @@ import { isWorn } from './item-facts.js';
 import { actPair } from '../../pair-view.js';
 import { itemOf, heroFacts, roleMove, slotFor, verdictFor } from '../../item-verdicts.js';
 import { depositChest } from '../../open-chest.js';
-import { wearAcross, storedWords } from '../../wear-across.js';
+import { wearAcross } from '../../wear-across.js';
 import { clearSelection, pressSelect } from './selection.js';
 import { orderOf, rareKey, sellPicked, putAway } from './rare-picks.js';
 import { stateOf, confirmFor, primaryOf } from './state.js';
@@ -45,6 +45,9 @@ import { actAtStore } from './store-side.js';
 import { asksMenu, openThingMenu } from './thing-menu.js';
 import { toFoot } from './item-place.js';
 import { outHunting } from '../../training-words.js';
+
+/* what came off and went to Storage, in words, or '' */
+const storedWords = (r) => (r && r.stored && r.stored.length ? t('details.said_stored', { item: r.stored.map(itemName).join(', ') }) : '');
 
 /** A plain stack whose sale comes to this or more is asked about first. */
 export const ASK_FROM = 5000;

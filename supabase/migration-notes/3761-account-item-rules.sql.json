@@ -1,3 +1,0 @@
-{
-  "note": "STAGED, NOT APPLIED (claude/project-thread-ek7oue, 2026-12-31; built on 5889cc): item locks and loot rules are one set for all of an account's heroes: hr_item_rule_put writes every hero, a press during a hunt is saved at once and held from each open hunt until its seed horizon (hunt_rule_holds, about 34 s) instead of answering hunt_open, a new hero inherits, and heroes that differ today are merged once (a lock wins; an item another hero kept goes back to Keep). No rule row or hold waits on a second hero (player_item_rules' foreign key goes to the account; triggers clear a deleted hero's rows and a deleted hunt's holds), and one lock press takes 200 items. ORDER: 3761 in its name. EDGE: none. CLIENT: this file first (the page drops Copy Loot Rules)."
-}

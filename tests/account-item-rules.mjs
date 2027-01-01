@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/account-item-rules.mjs — ONE SET OF ITEM LOCKS AND LOOT RULES FOR THE ACCOUNT (3761-account-item-rules.sql).
+// tests/account-item-rules.mjs — ONE SET OF ITEM LOCKS AND LOOT RULES FOR THE ACCOUNT (4031-account-item-rules.sql).
 //
 //   node tests/account-item-rules.mjs             the guard
 //   node tests/account-item-rules.mjs --mutate    every planted defect must turn it red

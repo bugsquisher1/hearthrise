@@ -1,19 +1,20 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/gold-reserve.mjs — ONE GOLD RESERVE FOR THE ACCOUNT (4000-account-gold-reserve.sql; Tyler 2026-12-31: "gold reserve should just be a single box
+// tests/gold-reserve.mjs — ONE GOLD RESERVE FOR THE ACCOUNT (4032-account-gold-reserve.sql; Tyler 2026-12-31: "gold reserve should just be a single box
 // since it's only one account"), on the replayed chain with the real engine's read.
 //
 //   node tests/gold-reserve.mjs [--arm=hold] [--mutate]
 //
 //   GR-ONE    one press sets it for every hero and every loadout of the account, a lone hero's too; another account's stays; a replayed key writes once
 //   GR-WORDS  the page's own check (company-lines.js lineTakes) and the server refuse the same values
-//   GR-OLD    a page opened before the release sends it as one hero's option: the account's is set, no loadout keeps it, and a null is the default again
+//   GR-OLD    a page opened before the release sends it as one hero's option: the account's is set, no loadout keeps it, and a null is the default again;
+//             its loadout Save carries the number it last read beside the bar: that sets nothing, whatever the number, and the bar is saved
 //   GR-HOLD   heroes out hunting, four of one account and one alone, play the old reserve until the seed horizon and the new one past it, page open or closed
 //   GR-PARTY  two players in one party: each hero plays its own account's
 //   GR-UPDATE the file landing on hunts under way: each plays the number it had until its horizon, then the highest, a loadout only its open hunt is on counted
 //   GR-MERGE  the one-time merge keeps the highest among the loadouts in use, a hero that never set one counts as the default, and a second apply moves nothing
 // The bill held to it, played by the engine: tests/account-gold.mjs G6. Never waiting on a second hero, on real backends: tests/gold-reserve-race.mjs.
-// mutant-anchors: supabase/migrations/4000-account-gold-reserve.sql
+// mutant-anchors: supabase/migrations/4032-account-gold-reserve.sql
 // ci-step: db-replay-14 | Gold Reserve - one for the account, both paths, two players, and the merge
 // ci-run: node tests/gold-reserve.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/gold-reserve.mjs --mutate
@@ -28,8 +29,8 @@ import { ownHeroSlots } from './_slots.mjs';
 const H = (await import('./hunt-sessions-settle.mjs')).HARNESS;
 const { one, q } = H;
 const [A, B] = H.UIDS, SEWER = 'millrace_sewer', FOOD = 'cooked_shrimp', DEF = 300;
-const FILE = readFileSync(join(H.ROOT, 'supabase/migrations/4000-account-gold-reserve.sql'), 'utf8').replace(/\r/g, '');
-const LAST = readdirSync(join(H.ROOT, 'supabase/migrations')).filter((f) => /^\d{4}-(?!\d\d-)/.test(f) && f < '4000-').sort().pop();   // the file before it
+const FILE = readFileSync(join(H.ROOT, 'supabase/migrations/4032-account-gold-reserve.sql'), 'utf8').replace(/\r/g, '');
+const LAST = readdirSync(join(H.ROOT, 'supabase/migrations')).filter((f) => /^\d{4}-(?!\d\d-)/.test(f) && f < '4032-').sort().pop();   // the file before it
 const idem = () => crypto.randomUUID();
 const asUser = (db, uid) => db.query("select set_config('request.jwt.claim.sub', $1, true)", [uid]);
 async function as(db, uid, sql, params) {
@@ -115,6 +116,10 @@ const ARMS = {
     if (!r || r.ok !== true || await shown(db, A) !== each(3, 1200) || await stored(db)) bad.push('GR-OLD the old option gave ' + JSON.stringify([r, await shown(db, A), await stored(db)]));
     r = await option(db, A, 1, 100001);
     if (!r || r.error !== 'bad_gold_floor' || await shown(db, A) !== each(3, 1200)) bad.push('GR-OLD past the most answered ' + JSON.stringify(r));
+    r = await as(db, A, 'select public.hr_action_set_options($1, $2, $3::jsonb, $4::uuid)', [1, 0, JSON.stringify({ slots: [], chase: true, gold_floor: 300 }), idem()]);
+    if (!r || r.ok !== true || r.options.chase !== true || await shown(db, A) !== each(3, 1200) || await stored(db)) bad.push('GR-OLD a loadout\'s Save gave ' + JSON.stringify([r, await shown(db, A), await stored(db)]));
+    r = await as(db, A, 'select public.hr_action_set_options($1, $2, $3::jsonb, $4::uuid)', [1, 0, JSON.stringify({ slots: [], gold_floor: null }), idem()]);
+    if (!r || r.ok !== true || await shown(db, A) !== each(3, 1200)) bad.push('GR-OLD a Save with a null gave ' + await shown(db, A));
     r = await option(db, A, 2, null);
     if (!r || r.ok !== true || await shown(db, A) !== each(3, DEF)) bad.push('GR-OLD a null gave ' + await shown(db, A));
     return bad;
@@ -186,7 +191,7 @@ const ARMS = {
     return bad;
   },
 };
-const BEFORE = new Set(['update']);   // these start before 4000
+const BEFORE = new Set(['update']);   // these start before 4032
 
 const PUT = 'public.hr_gold_reserve_put(uuid,bigint)', LINE = 'public.hr_company_line_set(text,text,uuid)', OPT = 'public.hr_action_set_options(integer,integer,jsonb,uuid)';
 const MUTANTS = [
@@ -194,7 +199,8 @@ const MUTANTS = [
   { name: 'the settle reads another account\'s', arm: 'party', fn: 'public.hr_hunt_supply_of(uuid,integer,integer)', find: 'where cp.user_id = p_user)', to: 'where cp.gold_floor is not null limit 1)' },
   { name: 'the page\'s limits are not the server\'s', arm: 'words', fn: LINE, find: 'p_value::bigint between ', to: 'p_value::bigint >= 0 or p_value::bigint between ' },
   { name: 'an old page\'s option stays on one loadout', arm: 'old', fn: OPT, find: 'v_set := v_set - ', to: 'v_set := v_set; -- ' },
-  { name: 'an old page\'s option sets nothing', arm: 'old', fn: OPT, find: 'perform public.hr_gold_reserve_put(v_uid, (v_set', to: 'null; -- (v_set' },
+  { name: 'an old page\'s loadout Save sets the reserve it last read', arm: 'old', fn: OPT, find: "if not p_opts ? 'slots' then", to: 'if true then' },
+  { name: 'an old page\'s option sets nothing', arm: 'old', fn: OPT, find: "perform public.hr_gold_reserve_put(v_uid, (v_set->>'gold_floor')::bigint);", to: 'null;' },
   { name: 'a hunt under way takes it at once', arm: 'hold', fn: PUT, find: "and s.hunt_id <> 'mill_cellar'", to: 'and false' },
   { name: 'only the first hero\'s hunt is held', arm: 'hold', fn: PUT, find: 's.user_id = p_user and s.ended_at is null', to: 's.user_id = p_user and s.slot = 0 and s.ended_at is null' },
   { name: 'the same number holds the hunts again', arm: 'hold', fn: PUT, find: 'if p_value is not distinct from', to: 'if false and p_value is not distinct from' },

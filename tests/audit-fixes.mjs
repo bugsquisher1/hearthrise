@@ -188,8 +188,8 @@ async function pure(base) {
   const first = shelf.scrollTop; shelf.scrollTop = 120; shelves.openAt(shelf, view, 34);
   ok('AF-11', first === 900 && shelf.scrollTop === 120 && view.home === null, 'the Shop opens at Level 30 for a Level 34 party, and a scrolled shelf stays', [first, shelf.scrollTop]);
   /* the last gear of a short case: the scroll could not bring its heading up (opened under half a row of Level 20 gear, 2026-12-31) */
-  const end = box(400, 1100), home = { home: {} };
-  shelves.openAt(end, home, 34); shelves.openAt(end, home, 34);
+  const end = box(400, 1100), last = { home: {} };
+  shelves.openAt(end, last, 34); shelves.openAt(end, last, 34);
   ok('AF-11', end.scrollTop === 900 && end.scrollHeight - end.clientHeight === 900, 'gear near the end of the case opens under its own heading', [end.scrollTop, end.scrollHeight]);
   const bag = css('iron-inventory.css');
   ok('AF-11', /\.hs-pointer:has\(> \.hs-coach-more\[aria-expanded="true"\]\) \{ position: absolute;/.test(bag), 'an opened tip lies over the Inventory');
@@ -201,7 +201,7 @@ async function pure(base) {
   /* AF-12 */
   const bench = await mod('shell/windows/work-bench.js'), H = 3600000, tool = (wornMs) => bench.toolLeft({ trades: { mining: { lifeMs: 10 * H, wornMs } } }, 'mining');
   ok('AF-12', tool(4 * H) === 6 * H && tool(10 * H) === 10 * H && bench.toolLeft({ trades: {} }, 'mining') === null, 'a tool worn through is never "0m" beside a job that runs', [tool(4 * H), tool(10 * H)]);
-  /* a hunt takes a lock or rule saved in it (3761-account-item-rules.sql), and the line after the press says when it counts */
+  /* a hunt takes a lock or rule saved in it (4031-account-item-rules.sql), and the line after the press says when it counts */
   const { lockSaid, ruleSaid } = await mod('shell/rule-words.js');
   const party = (hunt) => ({ characters: () => [{ slot: 0, status: 'open' }, { slot: 1, status: 'open', read: (k) => (k === 'hunt' ? hunt : null) }] });
   const away = party({ session_id: 's', hunt_id: 'millrace_sewer' }), home = party(null);

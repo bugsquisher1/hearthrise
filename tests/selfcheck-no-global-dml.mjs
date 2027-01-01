@@ -902,6 +902,13 @@ export function scan(sources, playerTables) {
 // finding (an entry that matches nothing is RED — the list may not rot), and a
 // `proof` entry's strings must all still be present in the file.
 export const ACKNOWLEDGED = {
+  '4032-account-gold-reserve.sql :: dml :: update player_action_sets': {
+    verdict: 'staged-backfill',
+    sites: 1,
+    why: 'The migration\'s own one-time work (§2), not a self-check: the Gold Reserve is the account\'s from here on, so every loadout\'s gold_floor leaves its options once the '
+       + 'highest in use is kept in company_plans, in the same block just above. It drops that one key and no row. The note saves every old value before the apply.',
+    proof: ['perform public.hr_gold_reserve_put(v_x.user_id, v_x.keep);', "update public.player_action_sets set options = options - 'gold_floor' where options ? 'gold_floor';"],
+  },
   '3641-first-rat-king-rare.sql :: call :: hr_first_rat_king_rare': {
     verdict: 'scoped-by-proof',
     sites: 1,

@@ -4,7 +4,7 @@
 // The Shop's own plan and price (./party-outfit.js), read in town only. Its module comes the first time it is asked for; not a literal
 // import(): play.html's preload block (tests/module-preload.mjs) names every literal one.
 // ════════════════════════════════════════════════════════════════════════
-import { huntOf } from '../session/hunt-sections.js';
+import { huntOf, goldFloorOf } from '../session/hunt-sections.js';
 import { goldOf, shopOf } from '../session/item-sections.js';
 import { lateImport } from '../utils/late-import.js';
 
@@ -18,6 +18,6 @@ export function outfitFact(cs, heroes, came) {
     if (!asked) { asked = true; lateImport(URL_OF).then((m) => { body = m; came(); }, () => { asked = false; }); }
     return null;
   }
-  const plan = body.outfitPlan(body.outfitHeroes(cs, heroes), goldOf(cs));
+  const plan = body.outfitPlan(body.outfitHeroes(cs, heroes), goldOf(cs), goldFloorOf(cs));
   return plan ? { pieces: plan.buys.length, total: plan.total } : null;
 }

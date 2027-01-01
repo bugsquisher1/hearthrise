@@ -120,6 +120,14 @@ export const ACCEPTED = Object.freeze([
   { col: 'hero_talents.*', verbs: ['hr_gm_grant_level', 'hr_recruit_company'], why: 'the grant works on the caller\'s own test account alone, takes the hunt lock first (hr_gm_hero_idle) and answers hero_busy for a hero that plays; a recruited hero is new, with no hunt' },
   { col: 'player_state.level_xp', verbs: ['hr_gm_grant_level', 'hr_recruit_company'], why: 'as hero_talents above' },
   { col: 'player_state.talent_auto', verbs: ['hr_gm_grant_level'], why: 'as hero_talents above, never under an open hunt: the grant can carry a first hero past Level 9, where 3603-first-return.sql readies it' },
+  /* 3603-first-return.sql: hr_first_hero_make_ready runs in the commit too (a first hero reaches Level 9, or a swap opens its second hunt). What it reads decides whether that
+     hero's own waiting points and empty bar slots are filled after the window, once an account */
+  { col: 'hero_talent_log.*', side: 'apply', verbs: ['hr_talent_build_save', 'hr_talent_build_delete', 'hr_gm_grant_level', 'hr_recruit_company'], by: ['hr_talent_build_save', 'hr_talent_build_delete', 'hr_talent_standing', 'hr_first_hero_make_ready'],
+    why: 'the Talent journal: the commit asks it one thing, is there an auto or a reset line of the first hero (hr_first_hero_make_ready), and these write build_save, build_delete and standing lines alone, so the answer never moves. Never a fight, an end or a pay' },
+  { col: 'account_kits.*', side: 'apply', verbs: ['hr_gm_grant_level'], by: ['hr_first_hero_make_ready'],
+    why: 'the ready: marks, written once an account: the grant is on the caller\'s own test account alone and never under an open hunt (hr_gm_hero_idle), as hero_talents above' },
+  { col: 'account_quests.*', side: 'apply', verbs: ['hr_quest_claim'],
+    why: 'which First Steps are claimed, read by the commit in hr_first_hero_make_ready alone: with talents or bar claimed, the first hero\'s waiting points and empty slots are filled at its Level 9, once an account (account_kits ready:). The window played was rolled before it: no end, roll or pay of it moves. KNOWN AND ACCEPTED (Security 2026-12-31): the points are not held to the seed horizon, so the seconds already shown can go better than shown, as they do with no claim at all for a hero that never answered Auto-Allocate. A hero dies only past Depth 25 (3600-one-depth-rule.sql), so the most it can be worth is one death of one hero, once ever. A hold to now() + 34 s would keep the points from every hour of a hunt left on overnight that is still to be settled, the hero this file is for' },
   { col: 'player_state.hp', verbs: ['hr_gm_grant_level', 'hr_talent_auto_set', 'hr_talent_build_save'],
     why: 'the town Health a Talent change leaves (2260-town-health-talents.sql, trigger hr_town_hp_talents): hr_town_hp_whole writes nothing for a hero with an open hunt, and the verbs hold the hero\'s lock, so no hunt can open between its look and its write (2260 §4(e) plays it)' },
   { col: 'hero_talents.active', verbs: ['hr_talent_build_save', 'hr_talent_build_delete'],
@@ -129,7 +137,7 @@ export const ACCEPTED = Object.freeze([
   ...['player_state.*', 'player_equipment.*', 'player_skills.*'].map((col) => ({ col, verbs: ['hr_create_character', 'hr_create_hero', 'hr_recruit_company'],
     why: 'a hero these verbs create is new: it has no hunt open, so no settle reads it yet' })),
   { col: 'player_item_rules.*', verbs: ['hr_create_character', 'hr_create_hero', 'hr_recruit_company'],
-    why: 'the account\'s locks and loot rules a new hero starts with (3761-account-item-rules.sql hr_item_rules_inherit, AFTER INSERT on player_state): only a hero whose row was just made, so no hunt is open for it, and ON CONFLICT DO NOTHING never moves a rule already there' },
+    why: 'the account\'s locks and loot rules a new hero starts with (4031-account-item-rules.sql hr_item_rules_inherit, AFTER INSERT on player_state): only a hero whose row was just made, so no hunt is open for it, and ON CONFLICT DO NOTHING never moves a rule already there' },
   { col: 'hero_pity.*', verbs: ['hr_create_character', 'hr_create_hero', 'hr_recruit_company'],
     why: 'the first Rare\'s seed (1409-first-rare-hours.sql hr_first_rare_pity, AFTER INSERT on player_state): only a hero whose row was just made, so no hunt is open for it, and ON CONFLICT DO NOTHING never moves a pity row already there' },
   /* ── THE COMMIT'S READS (side 'apply', Security 2026-12-06 R-5): columns only hr_hunt_apply_instance's closure reads. None is played by the
@@ -147,7 +155,9 @@ export const ACCEPTED = Object.freeze([
      member whose hunt this settle ENDED, lands the hero's standing takes in a place its pay or let-go freed (hr_tally_own_land) */
   { col: 'hero_tally_asks.*', side: 'apply', verbs: ['hr_tally_accept', 'hr_tally_ask_answer', 'hr_tally_collect', 'hr_tally_drop'],
     why: 'a party tally card or a standing take (1177, 1182, 1203; S-82, S-84, S-94), read by the commit only in hr_tally_claim, which hr_hunt_apply_instance calls for a member whose hunt this settle ENDED, after hr_tally_count has credited the window: a paid task\'s own standing row goes, and a place the pay or a let-go freed lands the hero\'s standing takes (hr_tally_own_land through hr_tally_take, which answers tally_in_town while the hero hunts, so a running hunt\'s commit lands none). A write mid-window (a party take raising a card or a standing take, a No thanks, an abandon\'s own row) changes only which task the hero holds once home: a task landed there starts at 0 kills, after the window\'s count, and pays only on completion (hr_tally_claim, day-capped, journalled). Nothing the engine plays reads it and no end comes forward (Security 2026-12-11 v0.3.8 review, lever horizon: a standing take never lands mid-hunt, V8-7)' },
-  ...['user_id', 'rares_auto_open'].map((c) => ({ col: 'company_plans.' + c, side: 'apply', verbs: ['hr_piece_auto_open'],
+  { col: 'company_plans.user_id', verbs: ['hr_piece_auto_open'],
+    why: 'the key the account\'s Gold Reserve is read by (4032-account-gold-reserve.sql). This verb\'s insert makes the account\'s own row where there is none, with gold_floor null, and hr_hunt_supply_of answers a null and a missing row with the same default: what the settle reads never moves. gold_floor itself has no row here: it is held to the horizon (hr_gold_reserve_put, tests/gold-reserve.mjs)' },
+  ...['rares_auto_open'].map((c) => ({ col: 'company_plans.' + c, side: 'apply', verbs: ['hr_piece_auto_open'],
     why: 'Auto Open (1510-rare-open.sql, S-143), read by the commit only in hr_piece_unopened as the land writes a Rare: it picks whether that piece lands marked not opened yet, never whether, what or to whom it drops. The verb\'s insert keys the account\'s own row (user_id) with keep_going at its default, false, which is what hr_keep_going_holds answers where there is no row. No fight, end or pay reads either. Named by column: keep_going from this verb is red' })),
   { col: 'hr_faction_companies.*', side: 'apply', verbs: ['hr_faction_join', 'hr_faction_swap_cancel', 'hr_faction_swap_finish', 'hr_faction_swap_start'],
     why: 'the company\'s side, read by hr_faction_credit to file the window\'s standing time: a join or swap mid-window files at most that window\'s minutes to the new side, under the hero\'s day cap and the swap\'s room. Standing time, never a fight input' },
@@ -158,7 +168,7 @@ export const ACCEPTED = Object.freeze([
   ...['account_play_net', 'hero_play_net'].map((t) => ({ col: t + '.*', side: 'apply', verbs: ['hr_create_character', 'hr_create_hero', 'hr_load', 'hr_boot', 'hr_recruit_company'],
     why: 'the network play cap, read (hr_play_cap_guard) only when the commit moves a hero off idle (the after-hunt plan\'s yard); its writers stamp the network a start is counted against. Never a fight input' })),
   { col: 'hunt_rule_holds.*', verbs: ['hr_item_lock', 'hr_item_lock_many', 'hr_loot_rule_set', 'hr_loot_plan_copy'],
-    why: 'hr_item_holds_prune (3761-account-item-rules.sql) only takes away a hold no window can start under any more (its hunt over, or settled past it), once a press; a hold is written by hr_item_rule_put alone, at the seed horizon (tests/account-item-rules.mjs R3)' },
+    why: 'hr_item_holds_prune (4031-account-item-rules.sql) only takes away a hold no window can start under any more (its hunt over, or settled past it), once a press; a hold is written by hr_item_rule_put alone, at the seed horizon (tests/account-item-rules.mjs R3)' },
   { col: 'player_hunt_active.*', side: 'apply', verbs: ['hr_hunt_preset_apply'],
     why: 'the active setup\'s gear set, read only when the commit ENDS a hunt (hr_setup_gear_follow, 1794-setup-keeps-gear.sql): it names which of the hero\'s own saved setups takes the worn set. Never a fight, an end or a pay; the setup a hunt plays is held at the horizon (hr_hunt_setup_hold)' },
   { col: 'trait_piece_seats.*', side: 'apply', verbs: ['hr_chest_open', 'hr_piece_give'],
@@ -215,8 +225,8 @@ const DOOR = ['hr_rate_gate'];
 /* hr_hunt_close_at is no horizon since 1191-leave-one-hero.sql (Tyler 2026-12-08): a Leave, a kick and a change land in a 4 to 6 s exit window,
    so what they write is judged on its own ACCEPTED rows (S-90), never as held */
 const HORIZON = /\bhr_hunt_(?:seed_horizon|lever_at)\s*\(/;
-/* a helper whose horizon is one table's own: a caller's other writes are not held by it (3761: a hunt preset writes its locks through it) */
-const HOLDS_ONLY = { hr_item_rule_put: ['player_item_rules', 'hunt_rule_holds'] };
+/* a helper whose horizon is one table's own: a caller's other writes are not held by it (4031: a hunt preset writes its locks through it; 4032: hr_company_line_set also writes the party's lines) */
+const HOLDS_ONLY = { hr_item_rule_put: ['player_item_rules', 'hunt_rule_holds'], hr_gold_reserve_put: ['company_plans', 'hunt_setup_holds'] };
 const REFUSAL = /'error'\s*,\s*'(?:hunt_open|party_hunting)'|\bhr_hunt_open_refusal\s*\(|\bhr_reject\s*\(\s*'hunt_open'/;
 const strip = (s) => String(s).replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
 const sqlFns = (s) => [...String(s).matchAll(/public\.(hr_[a-z0-9_]+)\s*\(/g)].map((m) => m[1]);
@@ -423,7 +433,7 @@ export async function play(db) {
       if (await one('select public.hr_talents_live_of($1::uuid, 0)::text', [U]) === shown) problems.push(`${verb}: CONTROL: the press changed nothing`);
       await db.query('rollback to savepoint held');
     }
-    /* the locks and loot rules (3761-account-item-rules.sql, 1130's E-2 before it): the press is saved and shown at once, and the hunt reads the old
+    /* the locks and loot rules (4031-account-item-rules.sql, 1130's E-2 before it): the press is saved and shown at once, and the hunt reads the old
        one until the horizon. A copied plan writes through the same hand (hr_item_rule_put; tests/account-item-rules.mjs R3 plays all four). */
     for (const [verb, sql, args] of [
       ['hr_item_lock', 'select public.hr_item_lock(0, $1, true, $2::uuid)', () => [item, key()]],
@@ -474,7 +484,7 @@ const PLANTS = [
     fn: 'public.hr_hunt_setup_hold()', find: 'hr_hunt_setup_hold_put(v_s, public.hr_hunt_seed_horizon(v_s.id))', replace: 'hr_hunt_setup_hold_put(v_s, now())' },
   { name: 'hr_imbue_apply loses its hunt_open refusal', fn: 'public.hr_imbue_apply(integer,text,text,bigint,uuid)',
     find: "'error', 'hunt_open'", replace: "'error', 'busy'" },
-  { name: 'the account\'s one hand on locks and loot rules holds nothing (3761: a press plays in the fight already shown, E-2)', fn: 'public.hr_item_rule_put(uuid,integer,text,boolean,text,integer)',
+  { name: 'the account\'s one hand on locks and loot rules holds nothing (4031: a press plays in the fight already shown, E-2)', fn: 'public.hr_item_rule_put(uuid,integer,text,boolean,text,integer)',
     find: 'public.hr_hunt_seed_horizon(s.id)', replace: 'now()' },
   { name: 'hr_party_leave_together_set writes the leader\'s line directly again (C-2)', fn: 'public.hr_party_leave_together_set(integer,boolean,uuid)',
     find: '  perform public.hr_party_leave_together_put(v_uid, p_slot, p_on);', replace: '  update public.player_state set party_leave_together = p_on where user_id = v_uid and slot = p_slot;' },

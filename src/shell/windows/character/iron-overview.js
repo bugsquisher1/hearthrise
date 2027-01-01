@@ -116,7 +116,7 @@ const critShown = (gear, talents) => Math.min(COMBAT_BALANCE.critCap * 100, Math
 const dealt = (r) => r.min + '–' + r.max;
 
 /** The engine's numbers; while its sheet is on the way, what the wait says (with Retry once an ask was lost). */
-function combatRows(cs, book, sc, only) {
+export function combatRows(cs, book, sc, only) {
   const sh = characterSheetOf(cs), c = combatFacts(cs), p = /** @type {Parts} */ (partsOf(cs) || {}), hero = c && hitHeroOf(cs);
   if (!c) return !sh ? '' : '<p class="ic-wait" role="status">' + esc(t(sc.sheetFailed ? 'heroes.sheet_failed' : 'heroes.sheet_loading')) + '</p>' + (sc.sheetFailed ? IK.btn(t('controls.retry'), { act: 'cs-sheet-retry' }) : '');
   const all = {
@@ -151,16 +151,23 @@ function skillsHtml(cs, book) {
   }).join('');
 }
 
+/* two worn pieces with the same Trait at the same numbers are one entry and its count: both printed the whole sentence (studio screens check, 2027-01-01) */
+function oncePer(list) {
+  const by = new Map();
+  for (const x of list) { const k = [x.id, x.text, x.tone, !!x.off, x.name ? '' : x.from].join('|'), had = by.get(k); if (had) had.worn.push(x.from); else by.set(k, Object.assign({}, x, { worn: [x.from] })); }
+  return [...by.values()];
+}
+
 function traitsHtml(cs, book, glyphs) {
-  const list = wornTraitLines(cs);
+  const list = oncePer(wornTraitLines(cs));
   if (!list.length) return IK.sec(t('character.sec_traits')) + '<p class="ic-mut">' + esc(t('character.no_traits')) + '</p>';
   return IK.sec(t('character.sec_traits')) + list.map((x, i) => {
-    const tip = book.add('trait:' + i, { name: x.name || x.from, sub: x.name ? x.from : '', tone: x.tone, lines: [x.text], rows: x.off ? [[t('details.signature'), t('details.signature_off')], [t('item.sig_limit'), t('item.sig_one')]] : [] })['data-ic-tip'];
+    const tip = book.add('trait:' + i, { name: x.name || x.from, sub: x.name ? x.worn.join(', ') : '', tone: x.tone, lines: [x.text], rows: x.off ? [[t('details.signature'), t('details.signature_off')], [t('item.sig_limit'), t('item.sig_one')]] : [] })['data-ic-tip'];
     /* a Signature that does not work: its name and that it is off, its rule under the pointer; it read as one more effect (a player, 2026-12-29) */
     if (x.off) return '<div class="ic-trait is-off" data-ic-tip="' + tip + '"><span class="ik-sock v' + (i % 3) + gem(x.piece, x.item) + '"><span class="hw-ico">' + itemIconHtml(glyphs, x.piece || x.item) + '</span></span>'
       + '<span><b>' + esc(x.from) + '</b><span class="ic-trait-does">' + esc(t('character.signature_off')) + '</span></span></div>';
     return '<div class="ic-trait" data-ic-tip="' + tip + '"><span class="ik-sock v' + (i % 3) + gem(x.piece, x.item) + '"><span class="hw-ico">' + itemIconHtml(glyphs, x.piece || x.item) + '</span></span>'
-      + '<span>' + '<b class="rr-trait-name" data-r="' + x.tone + '">' + esc(x.name || x.from) + '</b>' + '<span class="ic-trait-does">' + lightWords(litNumbers(x.text), (id) => ' tabindex="0" data-ic-tip="' + book.add('kw:' + id, statusCard(id))['data-ic-tip'] + '"') + '</span></span></div>';
+      + '<span>' + '<b class="rr-trait-name" data-r="' + x.tone + '">' + esc(x.name || x.from) + (x.worn.length > 1 ? ' ×' + x.worn.length : '') + '</b>' + '<span class="ic-trait-does">' + lightWords(litNumbers(x.text), (id) => ' tabindex="0" data-ic-tip="' + book.add('kw:' + id, statusCard(id))['data-ic-tip'] + '"') + '</span></span></div>';
   }).join('');
 }
 

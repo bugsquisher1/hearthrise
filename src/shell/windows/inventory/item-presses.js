@@ -87,7 +87,7 @@ export function actsHtml(st, ctx, sub, o) {
     btn(first, t('details.change'), 'it-slot', '', { 'data-slot': sub.slot });
     if (imbuesFor(st.cs, sub.slot)) btn(first, t('bag.imbue_plain'), 'it-slot', st.away ? off(t('bag.imbue_plain'), town) : '', { 'data-slot': sub.slot });
   } else if (rows.length) {
-    /* any hero's Rare or piece goes on any hero in one press (3760-item-wear.sql); a piece in a bag needs both heroes in town. Ammunition is a stack: it is given */
+    /* any hero's Rare or piece goes on any hero in one press (4030-item-wear.sql); a piece in a bag needs both heroes in town. Ammunition is a stack: it is given */
     const hold = other && !sub.piece ? (st.away ? town : outHunting(other.hero.cs) ? t('details.why_hunting', { hero: other.hero.name }) : '') : '';
     if (other && !sub.piece && other.slot !== 'ammo' && hold) btn(first, t('details.equip_on', { hero: other.hero.name }), 'it-equip', off(t('controls.equip'), hold), { 'data-hero': other.hero.slot }, true);
     else if (other && (sub.piece || other.slot !== 'ammo')) equipPress(other, 'it-equip', true);

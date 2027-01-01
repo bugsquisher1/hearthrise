@@ -578,6 +578,7 @@
   background: linear-gradient(90deg, transparent, var(--k-ember-1) 20%, var(--k-ember-2) 50%, var(--k-ember-1) 80%, transparent);
   box-shadow: 0 0 7px 1px color-mix(in srgb, var(--k-ember-2) 50%, transparent), 0 0 2px var(--k-ember-3); animation: ik-tab-coal 4s ease-in-out infinite; }
 @keyframes ik-tab-coal { 0%, 100% { opacity: .8; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .ik-tab.is-on::after, :root[data-ui="iron"] .ik-tab[aria-selected="true"]::after { animation: none; } }
 :root[data-ui="iron"] .ik-tab > .ik-n { margin-left: calc(2.5 * var(--m-ap)); font: 500 var(--t-micro)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-tab-n); }
 :root[data-ui="iron"] .ik-tab:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: calc(-1 * var(--m-ap)); }
 

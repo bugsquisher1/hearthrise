@@ -96,8 +96,12 @@ async function signInAndPlay(page, base) {
   return wait(page, () => document.querySelector('.hs-launchers'));
 }
 
-async function checks(overrides) {
+const STOP = new Error('the planted fault is caught');
+/* `want`: a planted fault's own rule. Its first red is the catch, so the blocks after it are not played (a broken page waits out
+   every one of them: six faults took 90 minutes beside two other tests, run 53125140693). */
+async function checks(overrides, want) {
   const fails = [];
+  if (want) fails.push = function (...a) { Array.prototype.push.apply(this, a); if (a.some((x) => want.test(x))) throw STOP; return this.length; };
   const { server, port } = await serve(overrides);
   const browser = await leaseBrowser(chromium);
   /* The Hunts window on `hunt`'s page, for a hero with these sections and this quote. */
@@ -571,6 +575,8 @@ async function checks(overrides) {
       if (!/^Ran out of stamina$/.test(sr.words.ground) || !/^Ran out of stamina$/.test(sr.words.hall)) fails.push('BW-8 a normal hunt, or a hall, reads a series\' end: ' + JSON.stringify(sr.words));
       await ctx.close();
     }
+  } catch (e) {
+    if (e !== STOP) throw e;
   } finally {
     await browser.close();
     server.close();
@@ -606,10 +612,10 @@ async function main() {
       const src = (await readFile(join(ROOT, m.file), 'utf8'));
       if (src.split(m.from).length !== 2) throw new Error('anchor: ' + m.name);
       let got;
-      try { got = await checks({ [m.file]: src.replace(m.from, () => m.to) }); } catch (e) { got = ['THREW ' + String(e && e.message).slice(0, 160)]; }
+      try { got = await checks({ [m.file]: src.replace(m.from, () => m.to) }, m.want); } catch (e) { got = ['THREW ' + String(e && e.message).slice(0, 160)]; }
       const hit = got.some((p) => m.want.test(p));
       if (!hit) escaped++;
-      console.log('  ' + (hit ? 'caught ' : 'ESCAPED') + ' ' + m.name + ': ' + String(got[0] || 'every rule held').slice(0, 130));
+      console.log('  ' + (hit ? 'caught ' : 'ESCAPED') + ' ' + m.name + ': ' + String(got.find((p) => m.want.test(p)) || got[0] || 'every rule held').slice(0, 130));
     }
     console.log(escaped ? `boss-call-window --mutate: ${escaped} ESCAPED` : `boss-call-window --mutate: ${list.length}/${list.length} caught`);
     process.exit(escaped ? 1 : 0);

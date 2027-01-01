@@ -5,6 +5,19 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.64 — 2027-01-01 (One Tutorial)
+
+**First Steps is now the only tutorial.** Replay Tutorial shows the same steps. The old tips are gone, except for a few that warn you, such as Low Food.
+
+**Smoother to play.** The sign-in screen downloads less, and the game pauses less when you switch heroes or a hero dies.
+
+**Fixes**
+- Gear is marked as an upgrade only when it clearly is one. Equip Upgrades leaves a Trade-off alone.
+- A Trait your hero and party can't use no longer makes an item an upgrade.
+- The warning for a hero out of ammunition stays until the hero can shoot.
+- With Idle Animations off, the town's water, smoke, and fire stay still.
+- The game uses less memory after you visit several hunting grounds.
+
 ## v0.3.63 — 2027-01-01 (Steadier Reloads)
 
 **Reloads come back sooner.** When you reload, the page now loads one piece at a time instead of all at once, so it returns faster even when the game is busy.

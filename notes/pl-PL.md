@@ -1,3 +1,16 @@
+## v0.3.64 — 2027-01-01 (Jeden samouczek)
+
+**Pierwsze kroki są teraz jedynym samouczkiem.** Powtórz samouczek pokazuje te same kroki. Dawne wskazówki zniknęły, oprócz kilku, które ostrzegają, na przykład o małej ilości jedzenia.
+
+**Gra działa płynniej.** Ekran logowania pobiera mniej danych, a gra zatrzymuje się na krócej, gdy zmieniasz bohatera lub gdy bohater ginie.
+
+**Poprawki**
+- Sprzęt jest oznaczany jako ulepszenie tylko wtedy, gdy jest wyraźnie lepszy. Załóż ulepszenia pomija przedmioty oznaczone jako Kompromis.
+- Cecha, której twój bohater i drużyna nie mogą użyć, nie czyni już przedmiotu ulepszeniem.
+- Ostrzeżenie o braku amunicji zostaje, dopóki bohater nie będzie mógł strzelać.
+- Gdy Animacje spoczynku są wyłączone, woda, dym i ogień w mieście stoją w miejscu.
+- Gra używa mniej pamięci po odwiedzeniu kilku łowisk.
+
 ## v0.3.63 — 2027-01-01 (Stabilniejsze wczytywanie)
 
 **Ponowne wczytywanie wraca szybciej.** Podczas ponownego wczytywania strona pobiera teraz jedną część naraz, a nie wszystko na raz, więc wraca szybciej nawet wtedy, gdy gra jest obciążona.

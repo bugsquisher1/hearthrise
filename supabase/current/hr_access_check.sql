@@ -9,6 +9,7 @@ declare
   v_uid uuid := auth.uid();
   v_rpc text;
   v_purge timestamptz;
+  v_head json; v_len text; v_most int;
 begin
   -- Two statements, not `is null OR hr_admitted(…)`: SQL does not promise to
   -- short-circuit, and anon / service_role hold no EXECUTE on hr_admitted.
@@ -18,6 +19,21 @@ begin
       raise sqlstate 'PGRST' using
         message = '{"code":"hr_post_only","message":"Not available.","details":null,"hint":null}',
         detail  = '{"status":405,"headers":{}}';
+    end if;
+    -- REQUEST-SIZE (3791-request-size.sql): PostgREST runs this hook before it hands the body to the function, so a body past its size is never unpacked.
+    v_head := nullif(current_setting('request.headers', true), '')::json;
+    if v_head is not null then
+      v_len := v_head->>'content-length';
+      v_most := case when v_uid is null then 16384 when current_setting('request.path', true) ~ '/rpc/hr_put_client_states$' then 300000 else 131072 end;
+      if v_len is null or v_len !~ '^[0-9]{1,9}$' or v_head->>'transfer-encoding' is not null then
+        raise sqlstate 'PGRST' using
+          message = '{"code":"hr_no_length","message":"Not available.","details":null,"hint":null}',
+          detail  = '{"status":411,"headers":{}}';
+      elsif v_len::int > v_most then
+        raise sqlstate 'PGRST' using
+          message = '{"code":"hr_too_big","message":"That request is too large.","details":null,"hint":null}',
+          detail  = '{"status":413,"headers":{}}';
+      end if;
     end if;
     if v_uid is not null and current_setting('transaction_read_only') = 'off' then
       if not public.hr_call_spend() then

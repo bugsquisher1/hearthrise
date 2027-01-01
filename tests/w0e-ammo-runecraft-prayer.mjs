@@ -9,8 +9,8 @@
 //
 // THREE PROPERTIES, EACH DRIVEN THROUGH THE REAL ENGINES:
 //
-//   AMMO  An EMPTY ammo slot on a bow or a staff is "run dry" (x0.25), so it is
-//         never better than running out. Before W0 the empty slot fought at
+//   AMMO  A bow with an EMPTY ammo slot looses its free arrows (2027-01-01, conditions.js freeAmmoOf), so it fights as the
+//         free rung does and never better than running out. Before W0 the empty slot fought at
 //         full strength (measured 3.4x a dry stack). The live swing
 //         (simulateTick) and the HUNT engine (computeAccrual on a hunt session,
 //         the one body the tick and the hunt verbs run — lane C2) both. The
@@ -220,9 +220,9 @@ export async function runAll({ mutate } = {}) {
       ok(aEmpty.kills <= aDry.kills,
         `A1 ATTENDED: an EMPTY quiver killed ${aEmpty.kills} against ${aDry.kills} for a quiver that `
         + 'ran dry — having no ammo must never beat running out (it was 3.4x before W0)');
-      ok(aEmpty.kills * 2 < aFree.kills,
+      ok(aFree.kills > 0 && aEmpty.kills === aFree.kills,
         `A1 ATTENDED: an empty quiver killed ${aEmpty.kills} and the FREE tier-1 rung ${aFree.kills} — `
-        + 'the empty slot is not being charged as run dry (x0.25)');
+        + 'a bow with nothing else to loose looses its free arrows (conditions.js freeAmmoOf)');
       ok(!aFree.spent[FREE_ARROW],
         `A1 ATTENDED: the free rung ${FREE_ARROW} was spent (${aFree.spent[FREE_ARROW]}) — tier 1 never depletes`);
 
@@ -235,8 +235,8 @@ export async function runAll({ mutate } = {}) {
         ok(sEmpty.summary.kills <= sDry.summary.kills,
           `A2 HUNT: an EMPTY quiver killed ${sEmpty.summary.kills} against ${sDry.summary.kills} dry — `
           + 'the away engine still rewards not equipping ammo');
-        ok(sEmpty.summary.kills * 2 < sFree.summary.kills,
-          `A2 HUNT: empty ${sEmpty.summary.kills} vs free rung ${sFree.summary.kills} — empty slot not run dry`);
+        ok(sFree.summary.kills > 0 && sEmpty.summary.kills === sFree.summary.kills,
+          `A2 HUNT: empty ${sEmpty.summary.kills} vs free rung ${sFree.summary.kills} — not the free arrows' fight`);
         ok(!(sFree.hunt && sFree.hunt.uses && sFree.hunt.uses[FREE_ARROW]),
           `A2 HUNT: the free rung ${FREE_ARROW} was spent from the bag (${JSON.stringify(sFree.hunt && sFree.hunt.uses)}) — tier 1 never depletes`);
       }

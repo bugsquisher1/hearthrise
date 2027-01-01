@@ -49,15 +49,17 @@
   :root[data-phone]:root[data-ui="iron"] body:has(.ph .ph-base) > .conn-line.conn-line.conn-line { left: calc(var(--ph-side) + 8px); right: calc(var(--ph-box) + 8px); bottom: calc(var(--ph-foot) + 8px); transform: none; max-width: none; width: auto; }
   :root[data-phone][data-ph-page]:root[data-ui="iron"] body:has(.ph .ph-base) > .conn-line.conn-line.conn-line { right: 8px; }
 
+  :root[data-phone]:not(:lang(en)) .ph .ph-acts > [data-pic] { flex-direction: column; gap: 1px; }   /* "Polowanie" ran onto its border: the picture over the word */
   /* ── pages: what stood in a narrow half has the page's width ── */
   :root[data-ph-page] #app #panel-world .hs-win-coach > .hs-pointer:not(.is-min) > .hs-coach-text { max-height: none; }
   :root[data-ph-page="hunts"] #app #panel-world .is-iron .hw-hunt-detail > :is(.hi-head, .hw-hd-tabs) { grid-column: 1 / -1; }
   :root[data-ph-page="hunts"] #app #panel-world .is-iron .hw-hunt-detail > .hw-hd-tabs { justify-content: flex-start; gap: 16px; }
   :root[data-ph-page="hunts"] #app #panel-world .is-iron .hw-hunt-detail > .hw-hd-foot { grid-area: 3 / 2; }
   :root[data-ph-page="hunts"] #app #panel-world .is-iron .hw-limit > .hw-limit-set { flex-wrap: wrap; }
+  :root[data-ph-page="hunts"] #app #panel-world .is-iron .hf-threat-rows { grid-template-columns: minmax(0, 1fr); }   /* the warning's two facts on a line each: in Polish "Wysokie" was cut to "Wys" */
   /* the presses stand under what scrolls, never over it: Start Hunt covered the words of the three Depths (an outside checker, 2027-01-01) */
   :root[data-ph-page="hunts"] #app #panel-world .is-iron .hw-hunt-detail:not(.is-boss) > .hw-hd-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-self: stretch; align-content: end; min-height: 0; overflow: hidden; }
-  :root[data-ph-page="hunts"] #app #panel-world .is-iron .hw-hunt-detail:not(.is-boss) > .hw-hd-foot > :is(.hw-stance, .hh-intent-msg, .hw-enter-holds) { grid-column: 1 / -1; position: static; }
+  :root[data-ph-page="hunts"] #app #panel-world .is-iron .hw-hunt-detail:not(.is-boss) > .hw-hd-foot > :not(button) { grid-column: 1 / -1; position: static; }
   :root[data-ph-page="hunts"] #app #panel-world .is-iron .hw-hunt-detail:not(.is-boss) > .hw-hd-foot > .hw-stance { align-self: stretch; display: flex; flex-direction: column; gap: 4px; min-height: 0; overflow: hidden auto; scrollbar-width: none; }
   :root[data-ph-page="hunts"] #app #panel-world .is-iron .hw-hunt-detail:not(.is-boss) > .hw-hd-foot > .hw-stance > * { flex: none; }
   :root[data-ph-page="hunts"] #app #panel-world .is-iron .hw-hunt-detail:not(.is-boss) > .hw-hd-foot > .hw-stance > .hf-pen { order: 9; }   /* what is picked first, what it may cost under it */

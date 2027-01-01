@@ -146,7 +146,7 @@ const levelTo = async (p, L, gold) => {
 /* it is given no mouse, so to the page it is a touch screen, like the rest of this walk */
 async function hiddenTabWorld(account) {
   const { chromium } = await import('playwright');
-  const { launchOptions } = await import('./_chrome.mjs'), { WALL } = await import('./_no-live.mjs');
+  const { launchOptions, classic } = await import('./_chrome.mjs'), { WALL } = await import('./_no-live.mjs');
   const exe = launchOptions({ headless: false }).executablePath || chromium.executablePath();
   const home = mkdtempSync(join(tmpdir(), 'ar13-'));
   const chrome = spawn(exe, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + home, '--no-first-run',
@@ -166,6 +166,7 @@ async function hiddenTabWorld(account) {
   const page = browser.contexts()[0].pages()[0];
   page.setDefaultTimeout(120000);
   page.on('pageerror', (e) => errors.push(account + ': ' + e.message));
+  await classic(browser.contexts()[0]);   // the card read below is the older windows'; the new ones say it on the Hunt Report (iron-top.mjs)
   await page.setViewportSize(VIEW);
   await page.goto(world.url, { waitUntil: 'load' });
   const email = account + '@local-world.test';

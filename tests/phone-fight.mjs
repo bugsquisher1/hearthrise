@@ -22,7 +22,8 @@
 //   PF-16 Party, Friends, Clan and the Market with the phone on its side: nothing runs off the page
 //   PF-17 a hunt in Portuguese and Polish on the smallest phone: the words of the bottom, the ground, the box and the pages' presses stay inside their own boxes
 //   PF-18 a hero in the Hunt Report stands whole, a scythe over the head or not: alone, four of them, and the party to come of a first report
-//   PF-19 the Burning Tower on its side, in three languages: the next Keeper's name, its words and its pay stand whole in their box
+//   PF-19 on its side, in three languages: the next Keeper of the Burning Tower whole in its box, the town presses' words inside their border, a hard ground's warning whole
+//   PF-20 Stop Job pressed in Hunts on its side: its room closes at once, and the three Depths stand whole
 //   PF-7  every window of the menu, upright: the way out and its foot's presses stand on the page, nothing is wider than the window, and it fills
 //         the page; the Book opens on its list, a row's tap turns to one page that scrolls, and Back is the list again
 //   PF-12 Loadouts, Heroes and Configure Action, upright, in three languages: nothing cut at the right, no piece over another, an ability's name and what it replaces whole
@@ -626,6 +627,19 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
   if (runs('PF-19')) for (const lang of ['en', 'pt-BR', 'pl-PL']) {
     const { ctx, page } = await open({ viewport: SIZES.sideways, touch: true, shippedFonts: true, before: async (pg) => { await NEW(pg); if (lang !== 'en') await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, mutateEnv: world({ paid: 30 }), residue: { coach: { hidden: true } } });
     await wait(page, () => !!document.querySelector('.ph-hearth .hi-medal'));
+    if (!await wait(page, () => !document.querySelector('.idoor') && [...document.querySelectorAll('.ph-strip .ph-acts > [data-pic]')].some((e) => e.getClientRects().length), null, 12000)) fails.push('PF-19 ' + lang + ' CONTROL: the town\'s presses never came');
+    await page.waitForTimeout(400); await shot(page, 'side-21-town-' + lang);
+    /* three presses in the box, as a party the Tower is open to has */
+    const tight = await page.evaluate(() => { const box = document.querySelector('.ph-strip .ph-acts'), own = [...box.querySelectorAll('[data-pic]')].filter((e) => e.getClientRects().length); while (own.length < 3) { const c = own[0].cloneNode(true); c.setAttribute('data-copy', ''); box.append(c); own.push(c); }
+      const out = [...document.querySelectorAll('.ph-strip .ph-acts > [data-pic]')].filter((e) => e.getClientRects().length).filter((e) => { const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(), b = e.getBoundingClientRect(); return t.left < b.left + 3 || t.right > b.right - 3; }).map((e) => e.textContent); document.querySelectorAll('.ph-acts > [data-copy]').forEach((e) => e.remove()); return out; });
+    if (tight.length) fails.push('PF-19 ' + lang + ': a word runs onto its press\'s border: ' + tight.join(', '));
+    /* the last ground of the list is far above this party: its warning's facts stand whole ("Wysokie" read "Wys" in Polish) */
+    await page.locator('.ph-base [data-win="menu"]').tap(); await page.waitForTimeout(400);
+    await page.evaluate(() => document.querySelector('.ph-menu [data-hs-open="hunts"]').click());
+    await wait(page, () => !!document.querySelector('.hw-hunt-list .hw-hunt')); await page.waitForTimeout(500);
+    await page.evaluate(() => [...document.querySelectorAll('.hw-hunt-list .hw-hunt')].pop().click()); await page.waitForTimeout(700); await shot(page, 'side-22-hard-' + lang);
+    const warns = await page.evaluate(() => { const box = document.querySelector('.hf-threat'), r = box.getBoundingClientRect(); return box.hidden || !r.width ? null : [...box.querySelectorAll('.hf-threat-rows b')].filter((e) => e.getClientRects().length && e.getBoundingClientRect().right > r.right).map((e) => e.textContent); });
+    if (!warns) fails.push('PF-19 ' + lang + ' CONTROL: a ground far above the party has no warning'); else if (warns.length) fails.push('PF-19 ' + lang + ': the warning is cut: ' + warns.join(', '));
     await page.locator('.ph-base [data-win="menu"]').tap(); await page.waitForTimeout(400);
     await page.evaluate(() => { const b = document.querySelector('.ph-menu [data-hs-open="tower"]'); if (b) b.click(); });
     if (!await wait(page, () => { const e = document.querySelector('.bt-nk > h3'); return !!e && e.getClientRects().length > 0; }, null, 9000)) fails.push('PF-19 ' + lang + ' CONTROL: the Tower shows no next Keeper');
@@ -633,6 +647,25 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
       await page.evaluate(() => document.querySelector('.bt-keeper').scrollIntoView({ block: 'start' })); await page.waitForTimeout(400); await shot(page, 'side-21-tower-' + lang);
       const cut = await page.evaluate(() => ['.bt-nk > h3', '.bt-nk > p', '.bt-rw b'].flatMap((q) => [...document.querySelectorAll(q)]).filter((e) => e.getClientRects().length && (e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > e.closest('.bt-keeper').getBoundingClientRect().right)).map((e) => e.textContent));
       if (cut.length) fails.push('PF-19 ' + lang + ' is cut at the right: ' + cut.join(', '));
+    }
+    await ctx.close();
+  }
+  /* PF-20: Stop Job goes, and the room it took goes with it: a computer keeps it until the pointer leaves, and a finger already has (an outside checker, 2027-01-01) */
+  if (runs('PF-20')) {
+    const H = '[data-hs-win="hunts"] ', at = 'PF-20 ';
+    const { ctx, page, s } = await open({ viewport: SIZES.sideways, touch: true, shippedFonts: true, before: NEW, residue: { coach: { hidden: true } }, mutateEnv: (e) => { TOWN(e); RESTS(e); e.danger = { risk: 'bold', held: { millrace_sewer: 12 }, limit: 50, rooms: {}, playing: null };
+      e.trade_jobs = tradeJobsFixture(e.now); e.trade_jobs.job = { id: '33333333-3333-4333-8333-333333333333', recipe: 'chop_normal', count: 10, level: 3, started_at: e.now, ends_at: new Date(Date.parse(e.now) + 4 * HOUR).toISOString(), attempt_ms: 1440000, due: false }; } });
+    s.onCall = (name) => { if (name === 'hr_trade_job_end') s.env.trade_jobs.job = null; };
+    await wait(page, () => !document.querySelector('.idoor') && !!document.querySelector('.ph-hearth .hi-medal')); await page.waitForTimeout(400);
+    await page.locator('.ph-base [data-win="menu"]').tap(); await page.waitForTimeout(400); await page.locator('.ph-menu [data-hs-open="hunts"]').first().tap();
+    await wait(page, () => !!document.querySelector('.hw-hunt[data-hunt="millrace_sewer"]')); await page.evaluate(() => document.querySelector('.hw-hunt[data-hunt="millrace_sewer"]').click()); await page.waitForTimeout(600);
+    const stop = H + '.hw-enter-holds [data-hs-act="stop-jobs"]:not([hidden])';
+    if (!await wait(page, (q) => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, stop, 8000)) { await shot(page, 'side-23-none'); fails.push(at + 'CONTROL: a hero at work has no Stop Job in Hunts'); }
+    else {
+      await shot(page, 'side-23-work'); await page.locator(stop).tap();
+      const gone = await wait(page, (q) => { const e = document.querySelector(q); return !e || !e.getClientRects().length; }, stop, 8000); await page.waitForTimeout(500); await shot(page, 'side-23-stopped');
+      const left = await page.evaluate((w) => { const r = (q) => document.querySelector(w + q).getBoundingClientRect(); return { empty: Math.round(r('.hw-enter-holds').height), depths: Math.round(Math.min(r('.hf-risks').bottom, r('.hw-stance').bottom) - r('.hf-risks').top) }; }, H);
+      if (!gone) fails.push(at + 'CONTROL: Stop Job did not end the job'); else if (left.empty || left.depths < 50) fails.push(at + 'after Stop Job its room stands empty over the Depths: ' + JSON.stringify(left));
     }
     await ctx.close();
   }
@@ -839,6 +872,9 @@ const MUTANTS = [
   ['PF-4 sideways Start Hunt lies over the Depths', 'src/styles/phone-side.css', "> .hw-hd-foot > .hw-stance > .hf-pen { order: 9; }", "> .hw-hd-foot > .hw-stance > .hf-pen { order: 0; }"],
   ['PF-7 on its side a board\'s row is 18 px tall', 'src/styles/phone-side.css', '.so-lb-b { height: 40px; line-height: 40px; }', '.so-lb-b { height: 18px; }'],
   ['PF-19 the next Keeper\'s name stands beside its picture', 'src/styles/phone-side.css', '.bt-keeper { flex-direction: column; gap: 4px; }\n  :root[data-ph-page="tower"] #app #panel-world .bt-keeper > .bt-nk-art { width: auto; height: 84px; }', '.bt-keeper { gap: 4px; }'],
+  ['PF-19 a hard ground\'s warning is cut', 'src/styles/phone-side.css', '.hf-threat-rows { grid-template-columns: minmax(0, 1fr); }', '.hf-threat-rows { grid-template-columns: 1.25fr 1fr; }'],
+  ['PF-19 the town\'s presses run onto their border', 'src/styles/phone-side.css', '> [data-pic] { flex-direction: column; gap: 1px; }', '> [data-pic] { gap: 1px; }'],
+  ['PF-20 Stop Job leaves its room empty', 'src/shell/stop-jobs.js', " || phoneLook(det.ownerDocument)) return;", ') return;'],
   ['PF-6 a tablet\'s colors are 18 px wide', 'src/styles/iron-door.css', '@media (orientation: portrait) {\n  :root[data-ui="iron"][data-upright] .id-colors:has', '@media (orientation: landscape) {\n  :root[data-ui="iron"][data-upright] .id-colors:has'],
   ['PF-5 Equip All goes under Close', PAGE, '.rp-more:has(> [data-coach-ring]) { position: sticky;', '.rp-more:has(> [data-coach-ring]) { position: relative;'],
   ['PF-14 a find has no way back', 'src/shell/windows/report-stage.js', "prop(back, 'hidden', !page);", "prop(back, 'hidden', true);"],

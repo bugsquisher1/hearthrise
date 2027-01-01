@@ -204,8 +204,9 @@ const PHONE_PLANTS = [
   ['sideways, Claim hangs out of the card', 'src/styles/phone.css', swap('.hs-coach-foot:has(> .hs-coach-claim) > .hs-quest-step { display: none; }', '.hs-coach-foot:has(> .hs-coach-claim) > .hs-quest-step { display: none; }\n  :root[data-phone] .app .hs-coach-foot > .hs-coach-claim.hs-coach-claim { position: relative; left: 300px; }'), 'FS-13|FS-2', 3, LOW],
   ['a reward claimed in Talents lands on the next lesson', 'src/shell/quest-card.js', swap('strip && phoneLook(ctx.doc) && shutsAfter(id)', 'false'), 'FS-13', 5],
   ['sideways, the three trees run under the bottom', LISTS, swap('.itl .itl-pop > .itl-three { max-height: calc(100dvh - var(--ph-foot) - 128px);', '.itl .itl-pop > .itl-three { max-height: none;'), 'FS-2', 4, LOW],
-  ['sideways, a list that moved by itself keeps the meal under its lesson', 'src/shell/launcher-coach.js', swap('landing(target, phoneLook(ctx.doc))', 'landing(target, false)'), 'FS-2', 6, LOW],
-  ['sideways, the row of trades covers the meal', LISTS, swap('.wk:has(.wk-left [data-coach-ring]) > .wk-rack { display: none; }', '.wk:has(.wk-left [data-coach-ring]) > .wk-rack { color: inherit; }'), 'FS-2', 6, LOW],
+  /* the browser moves a list only on a slow machine, so the fault moves it: with `true` in place of `false` the play is green */
+  ['sideways, a list that moved by itself keeps the meal under its lesson', 'src/shell/launcher-coach.js', swap('landing(target, phoneLook(ctx.doc))', '(setTimeout(() => { for (let p = target.parentElement; p; p = p.parentElement) p.scrollTop += 200; }, 300), landing(target, false))'), 'FS-2', 6, LOW],
+  ['sideways, the row of trades covers the meal', LISTS, swap('.wk:has(.wk-left [data-coach-ring]) > .wk-rack { display: none; }', '.wk:has(.wk-left [data-coach-ring]) > .wk-rack { min-height: 60vh; }'), 'FS-2', 6, LOW],
 ];
 
 /* one sealed Rare for the hero in the Sewer, as a kill there leaves it: a piece of that ground with its own Trait */
@@ -376,11 +377,13 @@ async function play(world, set, { shots = SHOTS, until = 8, plant = null, accoun
 const weapons = (opt('--weapons') || all.join()).split(',');
 const lost = weapons.filter((w) => !all.includes(w));
 if (lost.length) { console.error('no starting weapon ' + lost.join()); process.exit(2); }
+/* a style sheet is served with no space before a `{` (tools/lib/css-narrow.mjs); put back, a fault finds its rule as the source has it */
+const spaced = (file, text) => (file.endsWith('.css') ? text.split('{').join(' {').split('  {').join(' {') : text);
 /* the page's file with the fault in it; a plant that changes nothing is a harness fault, never a pass */
 const planted = ([name, file, change]) => async (page) => {
   if (!file) return change.page && change.page(page);
   return page.route((u) => u.pathname === '/' + file, async (r) => {
-    const got = await r.fetch(), was = await got.text(), now = change(was);
+    const got = await r.fetch(), was = spaced(file, await got.text()), now = change(was);
     if (now === was) { console.error('PLANT NOT THERE: ' + name); process.exit(2); }
     page.planted = true;
     await r.fulfill({ response: got, body: now });

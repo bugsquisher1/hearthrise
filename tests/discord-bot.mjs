@@ -252,7 +252,7 @@ async function handlerRules({ handle, answer, heroCard, momentStrip, syncRoles, 
 }
 
 const A = '0000000a-0000-4000-a000-000000002240';
-async function chainRules(patches, last) {
+async function chainRules(patches, last, only) {
   const { bootReplay } = await import('./schema-replay.mjs');
   const out = [], fail = (m) => out.push(m), { db } = await bootReplay(patches ? { patches, upTo: last } : {});
   const one = async (sql, p) => Object.values((await db.query(sql, p)).rows[0] || {})[0];
@@ -322,8 +322,9 @@ async function chainRules(patches, last) {
   if ((await ask('board')).level.some((h) => h.name === 'Firstbot')) fail('DB-HIDDEN a hero that hides is on the leaderboard in Discord');
   await db.query('update public.player_state set presence_quiet = false where user_id = $1', [A]);
   if ((await ask('gold', 'Firstbot')).error !== 'bad_ask') fail('DB-FIELDS an ask that is not on the list was answered');
-  if (last !== MIG) await feedRules(db, { one, as, fail });
-  if (!last || last === LINK) await linkRules(db, { one, as, fail });
+  // `only` selects the extra block (decoupled from replay depth, since the feed/roles body lives at 3790); plain run (no args) plays both.
+  if (only ? only === 'feed' : last !== MIG) await feedRules(db, { one, as, fail });
+  if (only ? only === 'link' : (!last || last === LINK)) await linkRules(db, { one, as, fail });
   return out;
 }
 
@@ -354,13 +355,13 @@ async function feedRules(db, { one, as, fail }) {
 
   await kill(1, 'rat_king'); await kill(0, 'grayjaw_called'); await kill(1, 'grayjaw'); await kill(0, 'giant_rat');
   const bosses = await take();
-  if (kinds(bosses) !== '["boss"]' || bosses.posts[0].facts.monster !== 'grayjaw' || bosses.posts[0].heroes[0].name !== 'Firstbot') fail('DB-FEED the first kills read ' + js(bosses));
-  if (js(bosses).includes(A) || js(Object.keys(bosses.posts[0].heroes[0]).sort()) !== '["look","name"]') fail('DB-FIELDS a moment carries ' + js(bosses));
+  if (kinds(bosses) !== '["boss"]' || bosses.posts[0]?.facts?.monster !== 'grayjaw' || bosses.posts[0]?.heroes?.[0]?.name !== 'Firstbot') fail('DB-FEED the first kills read ' + js(bosses));
+  if (js(bosses).includes(A) || js(Object.keys(bosses.posts[0]?.heroes?.[0] || {}).sort()) !== '["look","name"]') fail('DB-FIELDS a moment carries ' + js(bosses));
   if (kinds(await take()) !== '[]') fail('DB-FEED a moment was handed out twice within two minutes');
   await db.exec("update public.hr_bot_feed set sent_at = now() - interval '3 minutes' where state = 'sent'");
   const retry = await take();
   if (kinds(retry) !== '["boss"]') fail('DB-FEED a moment Discord never took is not handed out again');
-  await take([retry.posts[0].id], false);
+  await take(retry.posts[0] ? [retry.posts[0].id] : [], false);
   await db.exec("update public.hr_bot_feed set sent_at = now() - interval '3 minutes'");
   if (kinds(await take()) !== '[]') fail('DB-FEED a told moment came again');
   await again();
@@ -540,31 +541,41 @@ const CHAIN = [
   ['DB-HIDDEN', '(h.slot is null or h.slot = p_slot)', 'false'],
 ];
 
+// 2241 writes the feed (triggers + helpers); the TAKE body moved to 3790 (see TAKEN).
 const FEEDS = [
   ['DB-FEED', ' and c.discord_since <= least(w.found_at, w.created_at)', ''],
   ['DB-SINCE', "where f.user_id = new.user_id and f.state in ('waits', 'due', 'sent')", 'where false'],
   ['DB-SINCE', 'from public.hr_bot_held(new.user_id) h group by', 'from public.hr_bot_held(new.user_id) h where false group by'],
   ['DB-SINCE', 'from public.player_state ps where ps.user_id = new.user_id\n', 'from public.player_state ps where false\n'],
   ['DB-SINCE', "where b.v->>'u' <> new.user_id::text", ''],
-  ['DB-FEED', "s.id and s.on_since is not null)\n     or not exists", "s.id)\n     or not exists"],
   ['DB-FEED', "perform public.hr_bot_records(false);", ''],
   ['DB-FEED', "case when r.unopened then 'waits' else 'due' end", "'due'"],
   ['DB-FEED', "and p.period_key = '' and p.value > 0 and p.updated_at < now()", 'and false'],
-  ['DB-FEED', "if not public.hr_bot_shown(r.user_id, r.slot) then update", 'if false then update'],
-  ['DB-FEED', 'continue when v_mine >= c_account;', ''],
-  ['DB-FEED', ' or v_hour >= c_hour', ''],
-  ['DB-FEED', 'exception when others then', "exception when sqlstate 'HR000' then"],
-  ['DB-FEED', "and f.state = 'sent';\n  if p_more", "and false;\n  if p_more"],
-  ['DB-FEED', "r.data - 'by' - 'piece'", 'r.data'],
 ];
+// 2242 writes the links (hr_bot_link, hr_discord_code_new, hr_bot_may, the roles trigger); the roles TAKE body moved to 3790.
 const LINKS = [
   ['DB-ROLES', 'and public.hr_bot_may(ps.user_id, ps.slot)', 'and public.hr_bot_shown(ps.user_id, ps.slot)'],
   ['DB-LINK', "    and c.expires_at > now() returning", '    returning'],
   ['DB-LINK', "'discord_link', 5, interval '10 minutes'", "'discord_link', 5000, interval '10 minutes'"],
   ['DB-LINK', "where user_id = p_user or discord_id = p_discord returning", 'where user_id = p_user returning'],
-  ['DB-ROLES', "if not found and cardinality(r.roles) > 0 then", 'if false then'],
   ['DB-ROLES', "and public.hr_bot_may(ps.user_id, ps.slot);", ';'],
   ['DB-ROLES', "if cardinality(old.roles) > 0 then", 'if false then'],
+];
+// hr_bot_feed_take + hr_bot_roles_take are redefined (text signatures) by 3790-bot-lists-as-text.sql;
+// their body mutants plant in 3790 and the whole chain replays up to it (LAST), so the test's text
+// calling convention matches the live functions. Two anchors the rewrite replaced are retargeted:
+// the switch gate (on_since) and the retry window (f.tries < 3), each still caught by feedRules.
+const TAKEN_FEED = [
+  ['DB-FEED', "s.id and s.on_since is not null) then return", "s.id and s.on_since is null) then return"],
+  ['DB-FEED', "if not public.hr_bot_shown(r.user_id, r.slot) then update", 'if false then update'],
+  ['DB-FEED', 'continue when v_mine >= c_account;', ''],
+  ['DB-FEED', ' or v_hour >= c_hour', ''],
+  ['DB-FEED', 'and f.tries < 3 and', 'and f.tries < 0 and'],
+  ['DB-FEED', "and f.state = 'sent';\n  if p_more", "and false;\n  if p_more"],
+  ['DB-FEED', "r.data - 'by' - 'piece'", 'r.data'],
+];
+const TAKEN_ROLES = [
+  ['DB-ROLES', "if not found and cardinality(r.roles) > 0 then", 'if false then'],
   ['DB-ROLES', "if cardinality(r.roles) = 0 then delete", 'if false then delete'],
 ];
 
@@ -586,17 +597,19 @@ async function handlerWith(file, from, to) {
 let red = [];
 if (process.argv.includes('--mutate')) {
   for (const [rule, file, from, to] of HANDLER) { const got = await handlerWith(file, from, to); if (!got.some((m) => m.startsWith(rule))) red.push(`SURVIVED ${rule}: ${from}`); }
-  for (const [mig, rows] of [[MIG, CHAIN], [FEED, FEEDS], [LINK, LINKS]]) {
+  const LAST = '3790-bot-lists-as-text.sql';   // feed_take/roles_take are redefined here; feed/roles groups replay up to it so the text convention matches
+  // [plant migration, mutants, replay-up-to, which block]: the ask body is proven at 2240; the feed/roles bodies need the whole chain up to 3790.
+  for (const [mig, rows, upTo, only] of [[MIG, CHAIN, MIG, 'body'], [FEED, FEEDS, LAST, 'feed'], [LINK, LINKS, LAST, 'link'], [LAST, TAKEN_FEED, LAST, 'feed'], [LAST, TAKEN_ROLES, LAST, 'link']]) {
     const text = readFileSync(join(ROOT, 'supabase/migrations', mig), 'utf8').replace(/\r\n/g, '\n'), check = text.indexOf('do $chk$');
     for (const [rule, from, to] of rows) {
       if (text.slice(0, check).split(from).length !== 2) { red.push('the anchor is not in ' + mig + ' once: ' + from); continue; }
       /* the file's own self-check would refuse the mutant: it is cut, so this guard is what is proven */
       let got;
-      try { got = await chainRules(new Map([[mig, [[from, to], [text.slice(check), '']]]]), mig); } catch (e) { got = [`the replay stopped: ${e.message}`]; }
+      try { got = await chainRules(new Map([[mig, [[from, to], [text.slice(check), '']]]]), upTo, only); } catch (e) { got = [`the replay stopped: ${e.message}`]; }
       if (!got.some((m) => m.startsWith(rule))) red.push(`SURVIVED ${rule}: ${from}${got.length ? ' (it read: ' + got[0].slice(0, 200) + ')' : ''}`);
     }
   }
-  console.log(red.length ? red.join('\n') : `discord-bot --mutate: ${HANDLER.length + CHAIN.length + FEEDS.length + LINKS.length} planted defects, every one caught`);
+  console.log(red.length ? red.join('\n') : `discord-bot --mutate: ${HANDLER.length + CHAIN.length + FEEDS.length + LINKS.length + TAKEN_FEED.length + TAKEN_ROLES.length} planted defects, every one caught`);
 } else {
   red = await rulesOf(BOT);
   if (!process.argv.includes('--static')) red.push(...await chainRules());

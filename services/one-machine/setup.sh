@@ -15,7 +15,7 @@ stop() { echo "$1. Nothing was changed."; exit 1; }
 # who came in by key since then: the sign-in program's own words, which no user can write
 came() { journalctl -q _UID=0 _COMM=sshd --since "$1" -o cat 2>/dev/null | sed -n 's/^Accepted publickey for \([^ ]*\) from .*/\1/p' | sort -u; }
 # may become root: without a word, or with one that the account has
-roots() { id -nG "$1" | tr ' ' '\n' | grep -qx sudo || return 1; runuser -u "$1" -- sudo -k -n true 2>/dev/null || [ "$(passwd -S "$1" | cut -d' ' -f2)" = P ]; }
+roots() { runuser -u "$1" -- sudo -k -n true 2>/dev/null || { id -nG "$1" | tr ' ' '\n' | grep -qx sudo && [ "$(passwd -S "$1" | cut -d' ' -f2)" = P ]; }; }   # OVH's own user is in no group: a file in sudoers.d lets it
 # as sign-in really treats each account, from outside: a rule for one user or address (Match) shows only when asked this way
 open_for() {
   for u in $(awk -F: '$7 !~ /(nologin|false|sync)$/ {print $1}' /etc/passwd); do

@@ -127,6 +127,8 @@ async function checks(overrides, shots, opts) {
       const shop = await openWin(page, 'v', 'shop') && await wait(page, (q) => !!document.querySelector(q + '.sp-ware[data-item]'), S);
       if (!shop) { await shot(page, 'shop-none'); fails.push('RC-5 CONTROL: the Shop did not open'); }
       else {
+        /* the shelves are drawn again right after the press, as an answer of the server does, before the menu is up: it is the menu of the ware that stands there now */
+        await page.evaluate((q) => window.addEventListener('contextmenu', () => queueMicrotask(() => { for (const e of document.querySelectorAll(q)) e.replaceWith(e.cloneNode(true)); }), { once: true, capture: true }), S + '.sp-ware');
         await right(page, S + '.sp-ware[data-item]');
         await wait(page, () => !!document.querySelector('.hw-menu.is-on'), null, 3000);
         await shot(page, 'shop');
@@ -207,6 +209,7 @@ const MUTANTS = [
   ['RC-3 an empty square has a menu', INV + 'thing-menu.js', "'.hw-slot:not(.is-empty)'", "'.nothing'"],
   ['RC-4 Item Details opens under a stack\'s menu', INV + 'item-facts.js', 'sc.menu ? sc.menu.was : sc.cursor', 'sc.cursor'],
   ['RC-4 a menu shut keeps its item picked', INV + 'actions.js', 'if (sc.menu) { sc.cursor = sc.menu.was; ', 'if (sc.menu) { '],
+  ['RC-5 a ware drawn again before its menu is up has no Buy', 'src/shell/item-menu.js', 'const el = standing(ctx.doc, pressed);', 'const el = pressed;'],
   ['RC-5 no item menu outside the bag', 'src/shell/watch-doors.js', 'e.defaultPrevented ? null :', 'true ? null :'],
   ['RC-5 a Rare on the Shop\'s counter is taken for a plain item', 'src/shell/item-menu.js', " || (/^piece:(.+)/.exec(at('data-good') || '') || [])[1]", ''],
   ['RC-7 a held finger opens nothing', 'src/shell/watch-doors.js', "(e.type === 'contextmenu' || !el.closest(OWN_HOLD))", "e.type === 'contextmenu'"],

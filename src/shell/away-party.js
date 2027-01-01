@@ -227,6 +227,13 @@ function saidOf(lines, state, heroOf) {
  * `heroOf(a)` answers the line's hero (its CharacterSession).
  */
 export function endedLineOf(list, heroOf) {
+  /* a hero that died and was sent back hunts now, so its state says nothing of the death (review 2026-12-31: "Your party is still hunting." over a hero that had died twice) */
+  const back = toldLines(list).filter((a) => a.facts.cameBack), said = endsOf(list, heroOf);
+  if (!back.length) return said;
+  const name = back.map((a) => a.facts.name || t('away.your_hero')).join(', ');
+  return toldLines(list).every((a) => stateOf(a, heroOf(a)) === 'hunting') ? t('away.lead_died_rest', { name }) : t('away.lead_died_one', { name }) + ' ' + said;
+}
+function endsOf(list, heroOf) {
   /* AN END TOLD BEFORE THE PLAYER LEFT leads no return with news of its own (played through 2026-12-24: "Brannoc: Knocked out, no XP lost", ten hours old, over three jobs done) */
   const fresh = toldLines(list), hunts = fresh.length || (list || []).some((a) => a && a.work) ? fresh : huntLines(list);
   if (!hunts.length) return '';

@@ -102,6 +102,7 @@ export const AWAY_TEXT = Object.freeze({
   now_hunting: 'Still hunting {ground}.',
   now_training: '{doing}.',
   now_town: 'In town.',
+  now_idle: 'Idle in Town',
   got_level_gold: 'Reached Level {level} and earned {gold}.',
   got_level: 'Reached Level {level}.',
   got_level_lost: 'Dropped to Level {level}.',

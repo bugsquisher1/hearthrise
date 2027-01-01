@@ -100,7 +100,11 @@ function measure({ kind, picks, tips }) {
     find.querySelector('.haway-find-rar').textContent = 'Very Rare'; find.querySelector('b').textContent = 'Iron Boots \u00b7 Last Light I'; find.querySelector('.haway-find-who').textContent = 'Marigold';
     $('.haway-lead-go').textContent = 'See the Tower';
     const body = $('[data-hs-body]'), root = $('.haway'), ok = $('.haway-foot [data-hs-act="away-ok"]'), sum = $('[data-hs-act="away-summary"]');
+    /* the plan's own line over the press takes one line, however many go (review 2026-12-31: on two it stood over the gold) */
+    const to = $('.haway-carry-to');
     for (const [say, carry, link] of [['', false, false], ['Carry on: ', true, false], ['with the Summary link: ', false, true]]) {
+      to.hidden = !carry; to.textContent = carry ? 'Bartholomew, Marigold, Tamsyn and Charlotte: Meadowbrook Thicket (Past Depth 25)' : '';
+      if (carry && box(to).h > 20) bad.push('PD-1 ' + say + 'who goes where takes ' + Math.round(box(to).h) + ' px');
       root.classList.toggle('is-carry', carry); sum.hidden = !link; body.scrollTop = 0;
       const v = box(body), p = box($('.haway-lead-go')), o = box(ok), row = box($('.haway-row')), acts = box($('.haway-lead-acts')), foot = box($('.haway-foot'));
       if (p.t < v.t || p.b > v.b + 1 || o.t < v.t || o.b > v.b + 1) bad.push('PD-1 ' + say + 'the gold press or OK is not whole as the card opens: ' + JSON.stringify([v, p, o]));
@@ -223,6 +227,7 @@ async function run(over = {}) {
 
 const S = 'src/styles/summary.css', W = 'src/styles/windows.css', A = 'src/styles/app.css', T = 'src/styles/tower.css', R = 'src/styles/roads.css';
 const MUTANTS = [
+  ['PD-1 who goes where wraps over the gold', 'src/styles/summary.css', 'text-overflow: ellipsis; white-space: nowrap; }   /* one line: on two', '}   /* one line: on two'],
   ['the return card stacks its press over OK again', S, 'bottom: -10px; z-index: 2; margin: 0 72px 0 -10px; padding: 6px 0 8px 10px;', 'bottom: 50px; z-index: 2; margin: 0 -10px; padding: 6px 10px 8px;'],
   ['the press lies over OK', S, 'margin: 0 72px 0 -10px;', 'margin: 0 -10px;'],
   ['the Summary link lies under the press', S, ' > .haway-lead-acts { bottom: 50px;', ' > .haway-lead-acts { bottom: -10px;'],

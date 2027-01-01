@@ -300,8 +300,8 @@ export function mountShell(root, o) {
       for (const e of els.filter(centred)) {
         const at = clearOfEdges(rel(e), (uiIron(doc) && anchorOf(e)[0] === 'b' ? edgeEls.filter((o) => hud.isMoved('events') || !besideBar(o, e)) : edgeEls).map(rel), b.width, DOCK_EDGE, fixed);
         e.style.left = at.left + 'px';
-        /* Only a bar over the panels steps them down. Under a bottom bar a panel would leave the window: it ends above it instead (roomForStack). */
-        if (!phoneMq.matches && anchorOf(e)[0] !== 't') continue;
+        /* Only a bar over the panels steps them down. Under a bottom bar a panel would leave the window: it ends above it instead (roomForStack; on a phone too, where the Party panel opened at 391 of 390, 2026-12-31). */
+        if (anchorOf(e)[0] === 'b' || (!phoneMq.matches && anchorOf(e)[0] !== 't')) continue;
         for (const p of at.push) edgeEls[p.i].style.top = p.top + 'px';
       }
     }
@@ -418,7 +418,7 @@ export function mountShell(root, o) {
       const q = rel(alert), clear = phoneMq.matches ? null : hudInsetOf(widgets, box);
       widgets.push({ anchor: !clear ? side(alert) : q.left + q.width - clear.left <= b.width - clear.right - q.left ? 'ml' : 'mr', rect: q });
     }
-    return phoneMq.matches ? Object.assign(sheetKeep(hudInsetOf(widgets, box), layer, b.width), phoneHunt && barBoxes(worldHud)) : homeKeep(hudInsetOf(widgets, box), layer, !fightOn(opts), worldHud, fold);   // + keep-only: a phone's open sheet anywhere, else Chat at its home on a walked map (./hud-room.js)
+    return phoneMq.matches ? Object.assign(sheetKeep(hudInsetOf(widgets, box), layer, b.width), phoneHunt && barBoxes(worldHud, 0, true)) : homeKeep(hudInsetOf(widgets, box), layer, !fightOn(opts), worldHud, fold);   // + keep-only: a phone's open sheet anywhere, else Chat at its home on a walked map (./hud-room.js)
   }
   function publishInset() {
     const inset = insetNow();

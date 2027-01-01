@@ -158,6 +158,20 @@ async function checks(overrides, shots, opts) {
         if (!acts.some((x) => /^Start Without/.test(x)) || !acts.includes('Start Hunt')) fails.push('HR-6 the foot offers ' + JSON.stringify(acts));
       }
       await done('HR-6', it);
+      /* pressed while a small change is still being saved: it goes once that is done (review 2026-12-31: ammunition picked, Start Without pressed at once, nothing sent, nine hours idle) */
+      for (const [job, press, want] of /** @type {any[]} */ ([[1, 'start-without', /^hr_hunt_party_leave 1$/], [null, 'enter', /^hr_(hunt_party_start|hunt_enter|company_start) 0$/]])) {
+        const slow = await show('HR-6', { job: job === null ? undefined : job, answer: { hr_hunt_after_set: () => new Promise((ok) => { setTimeout(() => ok({ ok: true }), 1500); }) } }), { page: p, s } = slow;
+        if (slow.ok) {
+          const from = s.calls.length, go = R + (press === 'enter' ? '.hw-hunt-enter' : '[data-hs-act="start-without"]');
+          await p.selectOption(col('.rdy-afters', 0) + 'select', 'job');
+          await p.waitForTimeout(200);
+          const off = await p.$eval(go, (b) => { const was = b.disabled; b.click(); return was; });
+          const list = () => s.calls.slice(from).filter((c) => /^hr_(hunt_after_set|hunt_party_leave|hunt_party_start|hunt_enter|company_start)$/.test(c.name)).map((c) => c.name + ' ' + c.body.p_slot);
+          for (let i = 0; i < 60 && list().length < 2; i++) await p.waitForTimeout(100);
+          if (off || list()[0] !== 'hr_hunt_after_set 0' || !want.test(list()[1] || '')) fails.push('HR-6 ' + press + ' pressed while a change was being saved sent ' + JSON.stringify([off, list()]));
+        }
+        await done('HR-6', slow);
+      }
     }
 
     if (runs('HR-7', 'HR-8')) {
@@ -253,6 +267,7 @@ const MUTANTS = [
   ['HR-3 the picked food goes on as a new one', PICK, "if (!was || was.action.type !== 'consume') return", 'if (was || !was) return'],
   ['HR-4 the upgrades go on unseen', WIN, 'openUpgrades(ctx, o.h, plan, o.el, o.sc, o.repaint)', 'plan.go()'],
   ['HR-5 Set for All sets one hero', WIN, 'c.options.some((x) => x.value === value); }) : [];', 'c.options.some((x) => x.value === value); }).slice(0, 1) : [];'],
+  ['HR-6 a press made while a change is being saved is lost', 'src/shell/intent-words.js', 'if (go && r.ok) go();', ''],
   ['HR-6 a hero at a job says nothing', HERO, "text(el.querySelector('.rdy-work'), work || s.busy || '');", "text(el.querySelector('.rdy-work'), '');"],
   ['HR-7 the running hunt\'s Risk can be pressed', WIN, "cls(root, 'is-out', out);", "cls(root, 'is-out', false);"],
   ['HR-7 a loadout of another weapon type can be picked', HERO, "prop(o, 'disabled', !!off);", "prop(o, 'disabled', false);"],

@@ -1002,13 +1002,20 @@ async function checks(overrides, shots, opts) {
           const work = [body.querySelector('.haway-gone').textContent, getComputedStyle(body.querySelector('.haway-gone')).fontFamily.includes('Cinzel') ? 'Cinzel' : 'UI', shown(lead) ? lead.textContent : '(none)',
             ...Array.from(body.querySelectorAll('.haway-rows > li'), (li) => Array.from(li.children, (c) => c.textContent).filter(Boolean).join(' / ')),
             Array.from(body.querySelectorAll('.haway-why'), (e) => e.textContent).join('') || '(no job words in Details)'];
+          /* a hero no line tells stood idle while the player was away, and the card says so (review 2026-12-31: nine hours lost, and it read "Ready") */
+          list.pop();
+          const readAs = all[1].read;
+          all[1].read = (k) => (k === 'state' ? { active_kind: 'idle' } : readAs(k));
+          AW.renderAway.patch(body, ctx);
+          const idle = Array.from(body.querySelectorAll('.haway-rows > li'), (li) => Array.from(li.children, (c) => c.textContent).filter(Boolean).join(' / ')).slice(1).join(' | ');
           host.remove();
-          return { out, spans, work };
+          return { out, spans, work, idle };
         });
         const SPANS = ['Away 10h 23m | x | x', 'Away 12h 16m | x | x', 'Away 30m | x · Away 10h 23m | x'];
         if (JSON.stringify(asked.spans) !== JSON.stringify(SPANS)) fails.push('AW-109 the spans read ' + JSON.stringify(asked.spans));
         const WORK = ['Away 24h 1m', 'UI', '(none)', 'Bevis / Cook Shrimp. Finished with 292 Cooked Shrimp and 502 Cooking XP.', 'Corra / Cook Shrimp. Time Remaining: 10m', '(no job words in Details)'];
         if (JSON.stringify(asked.work) !== JSON.stringify(WORK)) fails.push('AW-109 a day of town work reads ' + JSON.stringify(asked.work));
+        if (asked.idle !== 'Corra / Idle in Town') fails.push('AW-109 a hero idle in town reads ' + JSON.stringify(asked.idle));
         for (const a of asked.out) {
           if (a.reads !== 'Enter Anyway' || !a.words) fails.push('AW-107 CONTROL: ' + a.what + ' asked nothing: ' + JSON.stringify(a));
           else if (!a.clear || !a.hit || !a.whole) fails.push('AW-107 ' + a.what + '\'s question covers its press or is cut: ' + JSON.stringify(a));
@@ -1022,6 +1029,7 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['AW-109 a hero idle all night is not told', 'src/shell/windows/away.js', 'own)).concat(stood), {', 'own)), {'],
   /* fast-forward round 3: the Shop sells a Rare */
   ['AW-112 the Sell tab lists no Rares', 'src/shell/windows/shop.js', '  patchPieceSales(root, st, ctx, sales);\n', ''],
   ['AW-112 a worn or listed Rare is offered for sale', 'src/shell/windows/shop.js', 'freePiecesOf(cs).map((p) => ({ piece: p,', 'sec.pieces.map((p) => ({ piece: p,'],

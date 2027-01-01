@@ -11,7 +11,7 @@
 //   SW-1 EVERY INTENT SITE SPEAKS (static). Every call in src/shell/** and
 //        src/app/** to an intent (a CharacterSession method that asks the server,
 //        or an export of src/session/*-intents.js) has a speaker beside it
-//        (runIntent, refusalText, refusalWords, or a same-file wrapper of one), or
+//        (runIntent, runQuick which is runIntent, refusalText, refusalWords, or a same-file wrapper of one), or
 //        hands its answer up to a function whose callers do. A site that drops the
 //        refusal is red BY NAME.
 //   SW-2 EVERY CONTROL THAT IS OFF FOR A RULE SAYS SO (static). Every `disabled`
@@ -75,7 +75,7 @@ async function sources(over) {
 
 /* ── SW-1 ─────────────────────────────────────────────────────────────── */
 /* gmRefusal (game-master-parts.js) is refusalText with the Game Master's own refusals before it */
-const SPEAK = ['runIntent', 'refusalText', 'refusalWords', 'gmRefusal'];
+const SPEAK = ['runIntent', 'runQuick', 'refusalText', 'refusalWords', 'gmRefusal'];
 /* Calls that are not a player's action (nothing to refuse to a press), each with why. */
 const QUIET = Object.freeze({
   settleTownActivity: 'a best-effort collect before a start; the start itself is the intent that answers',
@@ -1095,6 +1095,8 @@ async function checks(over, withScreens) {
 
 /* [name, file, from, to, browser?] */
 const MUTANTS = [
+  ['a supply swapped before the hunt drops its refusal (runQuick swapped for a bare call)', 'src/shell/windows/hunt-ready-pick.js',
+    'runQuick(sc, repaint, () => (shots', 'void ((...a) => a[2]())(sc, repaint, () => (shots'],
   ['a Shop buy drops its refusal (runIntent swapped for a bare call)', 'src/shell/windows/shop.js',
     "runIntent(sc, repaint, () => cs.edgeIntent('shop_buy'", "void ((...a) => a[2]())(sc, repaint, () => cs.edgeIntent('shop_buy'"],
   ['the item menu greys Cook all with no words (the 10-25 bug)', 'src/shell/windows/inventory/menu.js',

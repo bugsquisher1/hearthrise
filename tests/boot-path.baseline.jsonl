@@ -645,3 +645,4 @@
 {"id":"af33fa89","on":"2026-12-31","move":{"town":{"gzipBytes":95}},"why":"first-day fixes, second round: the last step names a meal still cooking, a phone's first meal is 20, no 'No Rare Drop' beside a Rare"}
 {"id":"329a401e","on":"2026-12-31","move":{"sign-in":{"gzipBytes":121},"town":{"gzipBytes":2359}},"why":"review fixes, rounds five and six: both hunts of a hero who died and came back, the ask before another weapon type goes on, a phone's boss bar and camera, the danger named on a phone"}
 {"id":"ff81a96f","on":"2026-12-31","move":{"town":{"gzipBytes":169}},"why":"review fixes, round six: a phone's boss stands beside the hunt bar (camera.js bossSide), so his head is never behind it"}
+{"id":"32939f67","on":"2027-01-01","move":{"town":{"gzipBytes":638}},"why":"review fixes: a Start pressed while ammo is saving waits for it, a night with two deaths is counted whole, idle heroes are named on the return card, and step 1 leads back to the Mill Cellar"}

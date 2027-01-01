@@ -75,6 +75,7 @@ export const AWAY = {
   now_hunting: 'Ainda caçando em {ground}.',
   now_training: '{doing}.',
   now_town: 'Na cidade.',
+  now_idle: 'Sem atividade na cidade',
   got_level_gold: 'Chegou ao Nível {level} e ganhou {gold}.',
   got_level: 'Chegou ao Nível {level}.',
   got_level_lost: 'Caiu para o Nível {level}.',

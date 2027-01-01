@@ -24,7 +24,7 @@ import { partyMembershipOf } from '../../session/party-sections.js';
 import { setHuntAfter } from '../../session/hunt-after-intents.js';
 import { adviceOf, pickOf, huntRows } from '../hunt-list.js';
 import { dropAsk, holdAsks } from '../armed-ask.js';
-import { runIntent } from '../intent-words.js';
+import { runQuick } from '../intent-words.js';
 import { afterChoices, afterPick } from '../hunt-after.js';
 import { assignToBar } from '../bar-assign.js';
 import { freeHeroes, setupsOf } from '../hunt-go.js';
@@ -140,18 +140,18 @@ const MINE = Object.freeze({
   'ready-loadout': (ctx, o) => { if (o.ev.type === 'change') wear(ctx, o.sc, o.repaint, o.h, Number(o.el.value)); },
   'ready-after': (ctx, o) => {
     const p = o.ev.type === 'change' ? afterPick(o.el.value) : null;
-    if (p) runIntent(o.sc, o.repaint, () => setHuntAfter(ctx.account, o.h, p.choice, p.skill), t('away.saving'), () => '', o.h);
+    if (p) runQuick(o.sc, o.repaint, () => setHuntAfter(ctx.account, o.h, p.choice, p.skill), t('away.saving'), () => '', o.h);
   },
   'ready-after-all': (ctx, o) => {
     const value = o.ev.type === 'change' ? o.el.value : '', p = value ? afterPick(value) : null;
     const todo = p ? stripSeats(ctx.character, ctx.peers()).map((s) => s.cs).filter((h) => { const c = h && afterChoices(h); return !!c && c.picked !== value && c.options.some((x) => x.value === value); }) : [];
-    if (todo.length) runIntent(o.sc, o.repaint, () => each(todo, (h) => setHuntAfter(ctx.account, h, p.choice, p.skill)), t('away.saving'), () => '', ctx.character);
+    if (todo.length) runQuick(o.sc, o.repaint, () => each(todo, (h) => setHuntAfter(ctx.account, h, p.choice, p.skill)), t('away.saving'), () => '', ctx.character);
     else if (p) o.repaint();
   },
   'prep-cell': (ctx, o) => { if (o.ev.type === 'click') openSupply(ctx, o.shown, o.h, o.body.querySelector('.rdy-sups > [data-slot="' + o.h.slot + '"] .hp-cell[data-k="' + o.el.getAttribute('data-k') + '"]'), o.hunt, o.sc, o.repaint); },
   'prep-all': (ctx, o) => {
     const jobs = [...o.body.querySelectorAll('.rdy-sups [data-hs-act="before-bar"]')].map((b) => ({ to: heroOf(ctx, ctx.character, b), item: b.getAttribute('data-item') })).filter((x) => x.item);
-    runIntent(o.sc, o.repaint, () => each(jobs, (x) => assignToBar(x.to, x.item)), t('prep.putting_on_bar'), () => '', ctx.character);
+    runQuick(o.sc, o.repaint, () => each(jobs, (x) => assignToBar(x.to, x.item)), t('prep.putting_on_bar'), () => '', ctx.character);
   },
   'ready-upgrades': (ctx, o) => { const plan = upgradesFor(stripSeats(ctx.character, ctx.peers()).map((s) => s.cs).filter(Boolean)).get(o.h); if (plan && plan.picks.length) openUpgrades(ctx, o.h, plan, o.el, o.sc, o.repaint); },
   'ready-bag': (ctx, o) => { if (o.h === o.shown || !ctx.goTo) ctx.wm.open('inventory'); else ctx.goTo(o.h.slot, 'inventory'); },

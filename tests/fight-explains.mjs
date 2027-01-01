@@ -135,6 +135,10 @@ async function checks(overrides, shots) {
       }
       if (fails.some((f) => f.startsWith('FE-2'))) { await ctx.close(); break; }   // a hold that acted left the panel as it pleased
       if (phone) {
+        /* a phone names what comes under an old touch as hovered, as a mouse, once a window over it has closed (reviews 2026-12-31) */
+        await wait(page, () => !document.querySelector('.hb-tip.is-on'), null, 8000);   // the last hold's own words have gone
+        for (const q of [CTL('distance'), '.hb-slot[data-slot="1"]']) await page.$eval(q, (e) => e.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })));
+        if (await tipOf(page)) fails.push('FE-2 [' + tag + '] a hover with no finger down opens ' + JSON.stringify(await tipOf(page)));
         await page.tap(CTL('chase'));
         await wait(page, () => /^Chase/.test((document.querySelector('.hb-tip.is-on') || {}).textContent || ''), null, 3000);
         const tapped = await tipOf(page);
@@ -191,6 +195,7 @@ async function checks(overrides, shots) {
 }
 
 const MUTANTS = [
+  ['FE-2 a phone opens a tooltip on a hover', 'src/shell/widgets/fight-tips.js', "w.matchMedia('(hover: none)').matches", 'false'],
   ['FE-1 the padlock says nothing again', 'src/shell/widgets/action-bar.js', "cap ? (cap.skill.length <= 7 ?", "cap ? (true ? '' : true ?"],
   ['FE-2 the fight controls say nothing', 'src/shell/widgets/fight-tips.js', "case 'mouseover': if (", "case 'mouseover': if (false && "],
   ['FE-2 a hold changes the setting', 'src/shell/widgets/fight-tips.js', '{ st.held = false; return true; }', '{ st.held = false; return false; }'],

@@ -287,6 +287,26 @@ export async function runIntent(sc, repaint, send, busy, done, cs) {
 }
 
 /**
+ * A SMALL CHANGE A START MAY FOLLOW AT ONCE (review 2026-12-31: ammunition picked, Start Without Tess pressed inside the same second, the press lost and three
+ * heroes idle for nine hours). While it is on its way Start stays pressable; a press waits in `sc.next` and goes once the change is saved. A change refused
+ * sends nothing, and its reason stands. runIntent's own arguments and answer.
+ * @param {any} sc
+ */
+export async function runQuick(sc, repaint, send, busy, done, cs) {
+  if (sc.pending) return { ok: false, error: 'busy' };
+  sc.quick = true;
+  sc.next = null;
+  const r = await runIntent(sc, repaint, send, busy, done, cs), go = sc.next;
+  sc.quick = false;
+  sc.next = null;
+  repaint();
+  if (go && r.ok) go();
+  return r;
+}
+/** Is a Start held back by an intent on its way: any but a small change with no press waiting on it? */
+export const startHeld = (sc) => !!sc.pending && !(sc.quick && !sc.next);
+
+/**
  * A press on a control that is OFF (the Shop's Buy short of gold or held by the server's gates; breaker BR3 2026-11-29: the last
  * "Paid 1,500 gp." still stood after a press that bought nothing): its why replaces the window's line, a success included, and ages
  * like an answer. Nothing is sent. False (and nothing said) while a press is in flight or with no words.

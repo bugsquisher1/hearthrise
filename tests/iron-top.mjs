@@ -494,6 +494,8 @@ async function partySettingsRule({ fails, open, shot }) {
         if (!(b.rule.b <= b.supplies.t && last < b.out.t && b.leave.t - last >= 16)) fails.push('IT-26 the ways out are not apart from the choices' + as + ': ' + JSON.stringify(b));
         const top = await p.evaluate((q) => { const e = document.elementFromPoint((q.l + q.r) / 2, (q.t + q.b) / 2); return !!e && !!e.closest('.hp-manage'); }, b.leave);
         if (!top) fails.push('IT-26 something lies on Leave Party' + as);
+        const why = await p.evaluate(() => { const e = document.querySelector('.hp-out [data-hs-act="leave"]'), w = document.querySelector('.hp-off-why'); return [e.disabled, !!w && w.getClientRects().length > 0 && w.textContent]; });
+        if (!why[0] || why[1] !== 'Not during a hunt') fails.push('IT-26 a gray Leave Party gives no reason' + as + ': ' + JSON.stringify(why));
       }
       await shot(p, 'party-settings-' + w + 'x' + h + (whole ? '-whole' : '-short'));
       await p.keyboard.press('Escape');
@@ -1525,6 +1527,7 @@ async function countRule({ fails, open, shot }) {
 }
 
 const MUTANTS = [
+  ['IT-26 a gray Leave Party says nothing', 'src/shell/widgets/party-panel.js', "text(why, r.inParty ? leaveOff(r) : '');", "text(why, '');"],
   ['IT-39 the question widens the bar', 'src/shell/widgets/hunt-topbar.js', "leave.style.width = w >= KEPT_FROM ? w + 'px' : '';", "leave.style.width = '';"],
   ['IT-39 the question runs out of its button', 'src/styles/hunt.css', 'padding: 0 2px; white-space: normal; line-height: 1;', 'padding: 0 2px;'],
   ['IT-38 an invite waits behind the window', 'src/shell/hud.js', 'return front ? alertSpot(', 'return false ? alertSpot('],

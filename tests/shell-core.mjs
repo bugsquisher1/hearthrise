@@ -90,7 +90,7 @@ function memStore(initial) {
 }
 
 async function runTests(mods) {
-  const { WM, WS, HUD, CS, AR, AL, AH, HA, XP, WH, SW, AW, SM, HSUM, AN, PT, SHELL_CSS, HUNT_CSS, PS, CK, HT, SH, CL, WO } = mods;
+  const { WM, WS, HUD, CS, AR, AL, AH, HA, XP, WH, SW, AW, AP, SM, HSUM, AN, PT, SHELL_CSS, HUNT_CSS, PS, CK, HT, SH, CL, WO } = mods;
   const fails = [];
   const t = (id, fn) => { try { fn(); } catch (e) { fails.push(id + ': ' + e.message); } };
   /* an async rule (a read the alert centre waits on): run with the rest, judged before the verdict */
@@ -2250,6 +2250,14 @@ async function runTests(mods) {
       const twice = back(); twice.death_log.unshift({ ...twice.death_log[0], id: 10, at: iso(T0 + 8 * H), session: '33333333-3333-4333-8333-333333333333' });
       const late = AR.awayRecapFrom(Object.assign(cs, { env: twice }), STAMP);
       eq([late.facts.gold, late.facts.kills, late.facts.name], [null, null, 'Ashwick'], 'a hunt between them that nobody read');
+      /* ...and once each is read, all three are in the total, both deaths are said, and the card opens on the death (review 2026-12-31: 562,722 gp gained, 415,796 said) */
+      const again = heroOf(twice, STAMP, T0 + 13 * H), wide = centreWith(again, server);
+      await tick(); await tick();
+      const full = awayLine(wide);
+      eq([full && full.facts.looted, full && full.facts.paid, full && full.facts.gold, full && full.facts.kills], [2500 + 2600 + 1200, 850 + 900 + 200, 4350, 390 + 400 + 300 - 0], 'the gold and kills of all three hunts');
+      ok(full.facts.died.split('Ashwick').length === 3, 'both deaths are said: ' + full.facts.died);
+      eq(AP.endedLineOf([full], () => again), 'Ashwick died. The party continues hunting.', 'the first line of the return');
+      wide.destroy();
     });
 
     t('R3l a death during the absence offers the death popup\'s Bless Again on the away card while the hero lacks one (post-patch audit B5)', () => {
@@ -2518,7 +2526,7 @@ async function load(base) {
     CS: await import(u('src/session/residue.js')),
     AR: await import(u('src/shell/away-recap.js')),
     AL: await import(u('src/shell/alerts.js')),
-    AW: await import(u('src/shell/windows/away.js')),
+    AW: await import(u('src/shell/windows/away.js')), AP: await import(u('src/shell/away-party.js')),
     SM: await import(u('src/hunt-view/summary-model.js')),
     HSUM: await import(u('src/shell/windows/hunt-summary.js')),
     AN: await import(u('src/shell/widgets/analyzer.js')),
@@ -2705,7 +2713,7 @@ const MUTANTS = [
   { test: 'R3g', file: 'src/shell/result-block.js', from: "value: (kept.net < 0 ? '−' : '+') + gold(Math.abs(kept.net)),", to: "value: '+' + gold(kept.coins)," },
   { test: 'R3h', file: 'src/shell/away-recap.js', from: '  if (a && a.last && a.last.session === was.s) return true;\n', to: '' },
   { test: 'R3h', file: 'src/shell/away-recap.js', from: '  return Number.isFinite(h.huntFromMs) && h.huntFromMs > was.at;\n', to: '  return false;\n' },
-  { test: 'R3h', file: 'src/shell/away-recap.js', from: "  const died = over ? diedWords(cs, was.s) : '';", to: "  const died = '';" },
+  { test: 'R3h', file: 'src/shell/away-recap.js', from: "  const died = diedAll(false);", to: "  const died = '';" },
   { test: 'R3h', file: 'src/shell/windows/away.js', from: '  const hunt = !a.work && (f.tookOver === true || !(now && now.training));', to: '  const hunt = !a.work && !(now && now.training);' },
   { test: 'R3i', file: 'src/shell/away-recap.js', from: '  if (train && yard) parts.push(...trainWords(train));\n', to: '' },
   { test: 'R3i', file: 'src/shell/away-recap.js', from: '...(sk ? { k, sx: sk.xp, sl: sk.level } : {})', to: '...({})' },
@@ -2760,6 +2768,8 @@ const MUTANTS = [
   /* R3w (review 2026-12-31): a hero that died and was sent back is on the return */
   { test: 'R3w', file: 'src/shell/away-recap.js', from: 'back = over ? cameBackFrom(cs, was, h) : null;', to: 'back = null;' },
   { test: 'R3w', file: 'src/shell/away-recap.js', from: 'yardPaidOf(cs, h) : 0, again);', to: 'yardPaidOf(cs, h) : 0);' },
+  { test: 'R3w', file: 'src/shell/away-party.js', from: "a.facts.cameBack), said", to: "false), said" },
+  { test: 'R3w', file: 'src/shell/alerts.js', from: 'retell(cs, a, null); askPast(cs, a);', to: 'retell(cs, a, null);' },
   { test: 'R3w', file: 'src/shell/windows/away.js', from: '  if (f.cameBack && now) {', to: '  if (false) {' },
   { test: 'R3k', file: 'src/session/training-sections.js', from: "  return tr.lastStop && tr.lastStop.session === h.sessionId ? tr.lastStop.paid : null;", to: '  return tr.lastStop ? tr.lastStop.paid : 0;' },
   { test: 'R3k', file: 'src/shell/result-block.js', from: "    const sub = yard ? t(", to: "    const sub = false ? t(" },

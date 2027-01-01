@@ -390,8 +390,11 @@ export function emptyWords(heroes, hunt) {
 export const tiredWords = (heroes) => heroes.filter((h) => { const st = staminaOf(h); return !!st && st.shownMs < 60000; })
   .map((h) => t('away.lead_stamina_one', { name: nameOf(h) || t('away.your_hero') })).join(' ');
 
-/** Both, for heroes going to one ground: what would end their hunt at once, or ''. Pure. */
-export const dryWords = (heroes, hunt) => [tiredWords(heroes), emptyWords(heroes, hunt)].filter(Boolean).join(' ');
+/** ...or of ammunition: each of `heroes` whose weapon has nothing to shoot, "Falk cannot attack without ammunition.", or '' (review 2026-12-31: said only once the hunt had begun). Pure. */
+export const shotlessWords = (heroes) => heroes.filter((h) => noShotWords(h)).map((h) => t('shell.no_ammo', { name: nameOf(h) || t('away.your_hero') })).join(' ');
+
+/** All three, for heroes going to one ground: what would end their hunt at once or leave one of them idle in it, or ''. Pure. */
+export const dryWords = (heroes, hunt) => [tiredWords(heroes), shotlessWords(heroes), emptyWords(heroes, hunt)].filter(Boolean).join(' ');
 
 /**
  * "Before you go": [{ id, text, short }] for the setup in use, or null when the server sent no bar.

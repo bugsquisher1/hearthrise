@@ -60,6 +60,7 @@ export const ALLOW = Object.freeze([
   { file: 'src/shell/windows/game-master-lock.js', text: 'data:image/svg+xml;utf8,', why: 'the head of the authenticator picture\'s own address' },
   { file: 'src/social/chat-lines.js', text: 'server shutdown:', why: 'how the server\'s own line begins (2071-gm-notices.sql): read to know the line, never shown' },
   { file: 'src/app/iron/scene.js', text: '(prefers-reduced-motion: reduce)', why: 'a media query the browser reads: the night at the Hearth is drawn slower for it' },
+  { file: 'src/shell/widgets/fight-tips.js', text: '(hover: none)', why: 'a media query the browser reads: no tooltip opens on a hover where there is no pointer' },
   { file: 'src/shell/release-notes.js', text: 'CHANGELOG.md', why: 'the file the notice board reads, never shown' },
   { file: 'src/app/iron/entry.js', text: 'Hearthrise', why: 'the game\'s own name, the same in every language' },
   { file: 'src/app/iron/stage.js', text: 'Hearthrise', why: 'the game\'s own name, the same in every language' },

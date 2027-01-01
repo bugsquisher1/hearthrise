@@ -123,7 +123,7 @@ async function saveLimit(ctx, sc, repaint, enter, to) {
   if (sc.pending) return;
   /* the plates and the number say what is on, so the answer is only when it starts, on the head's own line (sayFoot): nothing moves under the pointer */
   const next = () => ((dangerOf(cs) || {}).playing || partyOutOf(ctx.account, cs) ? t('hunts.risk_next') : '');
-  const held = sc.saving = { limit: to, enter: null };
+  const held = sc.saving = { limit: to, enter: null, go: null };
   let r = null, sent = null;
   /* presses come one after another: they are sent once the hand rests, for a press still being sent takes no second one (press-ack.js) */
   repaint();
@@ -136,7 +136,7 @@ async function saveLimit(ctx, sc, repaint, enter, to) {
   }
   sc.saving = null;
   repaint();
-  if (r && r.ok && held.enter) enter(held.enter);
+  if (r && r.ok && held.go) held.go(); else if (r && r.ok && held.enter) enter(held.enter);
 }
 
 /** The page's presses for the plan's two lines and the Depth Limit. */

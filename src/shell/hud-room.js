@@ -86,10 +86,10 @@ export const feedFloor = (e, q) => (e.closest('.is-short') ? fullFeed(q, e.owner
 export const dockBars = (doc, rel) => (uiIron(doc) ? Array.from(doc.querySelectorAll('.hi-dock, #panel-world .world-zoom:not([hidden])')).filter((e) => e.getClientRects().length).map(rel) : []);
 
 /** ?ui=iron: the boxes the hunt bar and the frame under it (the target's, or a boss's) take at the World's top, as homeKeep hands them to the camera; one a player
-    moved down the screen is no top bar. */
-export function barBoxes(hud, fold = 0) {
+    moved down the screen is no top bar. `plain`: a phone's own bar and boss frame count too; a computer's without the new look moves beside a docked window, and never takes the camera along. */
+export function barBoxes(hud, fold = 0, plain = false) {
   const box = hud.getBoundingClientRect(), out = {};
-  for (const [k, q] of [['plate', '.ht-bar'], ['target', '.hi-target:not([hidden]), .hs-boss']]) for (const el of hud.querySelectorAll(q)) {
+  for (const [k, q] of [['plate', plain ? '.ht-bar' : '.ht-bar.is-iron'], ['target', plain ? '.hi-target:not([hidden]), .hs-boss' : '.hi-target:not([hidden])']]) for (const el of hud.querySelectorAll(q)) {
     const r = el.getBoundingClientRect(), top = Math.round(r.bottom - box.top + fold);
     if (r.height > 0 && r.top - box.top < box.height / 4) out[k] = { left: Math.round(r.left - box.left), right: Math.round(r.right - box.left), top, bottom: 0 };
   }

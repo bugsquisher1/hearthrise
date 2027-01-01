@@ -350,7 +350,7 @@ export function createAlertCenter(account, opts) {
     const session = a.facts && a.facts.ask;
     if (!session || !a.stamp || pastAsked.has(cs.slot + ':' + session)) return;
     pastAsked.add(cs.slot + ':' + session);
-    askPastHunt(account, cs, session).then((past) => { if (past) retell(cs, a, null); }).catch(() => {});
+    askPastHunt(account, cs, session).then((past) => { if (past) { retell(cs, a, null); askPast(cs, a); } }).catch(() => {});   // then the next hunt it waits for, if a hero died more than once
   }
 
   /* EARLIER HUNTS KEEP EVERY HUNT (post-140 audit C4): a hunt that ended unseen under a newer session (the yard its plan opened) is read

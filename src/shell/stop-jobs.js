@@ -6,7 +6,7 @@
 // the hunt's own leave, as the Training window's (training-intents.js stopTraining, kept off the first load). Neither asks first there, nor here. Start is then the player's to press.
 //   holdsHtml()                              the lines (built once, in the foot)
 //   yardHold(cs, hunt)                       "Fingerguns is training. Stop the training first.", or ''; with `hunt` set as its next hunt, that it starts after. Pure
-//   patchHolds(det, ctx, v)                  v: { only (a reason no press here ends: said alone), yard, job, party (a party's start), pending, boss (its Boss tab is open:
+//   patchHolds(det, ctx, v)                  v: { only (a reason no press here ends: said alone), yard, job, party (a party's start), pending, held (startHeld), boss (its Boss tab is open:
 //                                            no Start Without, which starts the ground's own hunt: review 2026-12-31) }
 //   stopJobWords(cs, peers, party)          the Stop Job press's words for another door held by a job (Training, the Tower, the Catacombs), or '' with no own job to end. Pure
 //   doorHolds(cs, peers)                     the same for a door that takes every hero of the party or none (the Tower, the Catacombs): a line a reason, naming every own hero it holds. Pure
@@ -24,7 +24,7 @@ import { openJobOf } from '../session/trade-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { companyPlanOf } from '../session/company-sections.js';
 import { nameOf } from '../session/item-sections.js';
-import { runIntent } from './intent-words.js';
+import { runIntent, startHeld } from './intent-words.js';
 import { andWords } from '../data/party-words.js';
 import { text, prop, attr, cls } from '../render/paint.js';
 import { t } from '../render/player-text.js';
@@ -75,7 +75,7 @@ export function patchHolds(det, ctx, v) {
   text(without, rest.length ? t('work.block_without', { count: rest.length, name: who(rest[0]) }) : '');
   /* the yard's hour is paid up front, the house dummy's is free */
   attr(first.children[1], 'title', yard && (trainingOf(huntOf(cs).huntId) || {}).place === 'yard' ? t('training.stop_tip') : null);
-  for (const b of box.querySelectorAll('button')) prop(b, 'disabled', !!v.pending || (b === without && !!yard));   // training is ended first
+  for (const b of box.querySelectorAll('button')) prop(b, 'disabled', b === without ? !!v.held || !!yard : !!v.pending);   // training is ended first
   const none = first.hidden && second.hidden;
   if (none && stood && !box.style.minHeight) keepRoom(det, box, stood);
   if (!none && box.style.minHeight) box.style.minHeight = '';
@@ -124,6 +124,8 @@ export function actStopJobs(ctx, sc, repaint, party) {
 }
 
 function actStartWithout(ctx, sc, repaint, go) {
+  if (sc.saving && !sc.pending) { sc.saving.go = () => actStartWithout(ctx, sc, repaint, go); return; }   // the Depth Limit just picked is saved first
+  if (sc.pending) { if (!startHeld(sc)) { sc.next = () => actStartWithout(ctx, sc, repaint, go); repaint(); } return; }   // it goes once the small change is saved (intent-words.js runQuick)
   const cs = ctx.character, heroes = startsWithout(cs, jobHolders(cs, ctx.peers(), true));
   if (heroes.length) runIntent(sc, repaint, () => leaveAtJobs(ctx.account, cs, heroes), t('hunts.moving'), () => '', cs).then((r) => { if (r && r.ok) go(true); });
 }

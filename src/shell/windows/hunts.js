@@ -42,7 +42,7 @@ import { whole, sepHtml, withSeps, listWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemNameFor } from '../widgets/bits.js';
 import { glyphSvg } from '../launcher.js';
-import { runIntent, seatsWhy, ownPressWords } from '../intent-words.js';
+import { runIntent, runQuick, startHeld, seatsWhy, ownPressWords } from '../intent-words.js';
 import { heldBy } from '../setup-words.js';
 import { armAsk, armTold, askStands, asksFirst, dropAsk, holdAsks } from '../armed-ask.js';
 import { enterAskOf, planAskOf, askedPressWords, boldFloorWords, HOME_ASK, riskHere, limitHere, boldJoin, friendRisk, toldWait, leadPlays, wentHere, goingOwn, stakesOf, yardWords } from '../go-ask.js';
@@ -411,7 +411,7 @@ export function patchPage(det, ctx, sc, v) {
   prop(det.querySelector('[data-hs-act="ask-wait"]'), 'hidden', !(armed && ask.without));
   prop(det.querySelector('[data-hs-act="enter-alone"]'), 'hidden', !(armed && ask.bring));   // the lit press brings the rest (go-ask.js)
   /* Enter (Go as, Find a party and Bring are patchGo's: off for a member too) and the foot's own presses: the Risk pick's stand in it too and are patchStance's (a member's stay off, HS-14) */
-  for (const b of det.querySelectorAll('.hw-hd-foot > button')) prop(b, 'disabled', (((sc.pending && b.getAttribute('data-hs-act') !== 'limit-fold') || (b === enter && sc.saving && sc.saving.enter)) && !(b === enter && sc.saving && !sc.saving.enter)) || (!!now && !(move && b === enter) && !['party-home', 'limit-fold', yard ? 'plan-here' : ''].includes(b.getAttribute('data-hs-act'))));
+  for (const b of det.querySelectorAll('.hw-hd-foot > button')) prop(b, 'disabled', ((((b === enter ? startHeld(sc) : sc.pending) && b.getAttribute('data-hs-act') !== 'limit-fold') || (b === enter && sc.saving && sc.saving.enter)) && !(b === enter && sc.saving && !sc.saving.enter)) || (!!now && !(move && b === enter) && !['party-home', 'limit-fold', yard ? 'plan-here' : ''].includes(b.getAttribute('data-hs-act'))));
   /* ENTER OFF SAYS WHY, BESIDE IT (midgame panel 2026-11-01: a hero sent home by a friend's death, left in the party, read "the game is broken"), with the way out.
      ...and a ground this hero or a seat has outgrown (blind playthrough 2026-11-19, P1: a Level 5 leader's Enter with party stayed on for the
      Cellar and the refusal blamed the friend), by the server's Levels */
@@ -423,7 +423,7 @@ export function patchPage(det, ctx, sc, v) {
   const hunts = !!now && !trains, first = move ? move.off : hunts ? (!page || now.huntId === r.hunt ? '' : follower ? enterOffWords(party) : typeof cs.leaveAt === 'function' && cs.leaveAt() !== null ? t('hunts.lead_leaving', { ground: huntName(now.huntId) }) : t('work.block_hunt')) : enterOffWords(party, seat, r.hunt);
   const again = !now && !sc.pending && canReplay(ctx, r, grown), only = first || ((hunts && !move) || again ? '' : outgrownWords(r, grown, party));
   if (only || trains || job) prop(enter, 'disabled', true); replayEnter(enter, again);
-  patchHolds(det, ctx, { only, yard: trains ? yard : '', job, party: !back, pending: sc.pending, boss: !!det.querySelector('.hw-hd-page[data-tab="boss"]') });
+  patchHolds(det, ctx, { only, yard: trains ? yard : '', job, party: !back, pending: sc.pending, held: startHeld(sc), boss: !!det.querySelector('.hw-hd-page[data-tab="boss"]') });
   prop(det.querySelector('[data-hs-act="leave-party"]'), 'hidden', now || !follower || back);
   text(det.querySelector('[data-hs-act="leave-party"]'), leaveWord(sc));
   prop(det.querySelector('[data-hs-act="party-home"]'), 'hidden', !out || !out.own.length);
@@ -444,7 +444,7 @@ renderHunts.act = function actHunts(shown, body, action, ev, el, repaint = () =>
   /* Completion Settings: the page's one select (its change, not a click) and the switches under it (hunt-after-pane.js). */
   if (action === 'after' || action.startsWith('after-')) {
     const sc0 = scratchOf(shown.character);
-    return actAfter(shown, action, ev, el, (send) => runIntent(sc0, repaint, send, t('away.saving'), () => '', shown.character));
+    return actAfter(shown, action, ev, el, (send) => runQuick(sc0, repaint, send, t('away.saving'), () => '', shown.character));
   }
   const cs = ctx.character, sc = scratchOf(cs);
   /* Presses; the Depth Limit typed, once it is done (its `change`); and the Call out slider, which answers as it moves (an `input` a step, a `change` on release: boss-call-pane.js). */
@@ -498,7 +498,7 @@ renderHunts.act = function actHunts(shown, body, action, ev, el, repaint = () =>
      assignToBar: ahead of the store's slot), so the hunt eats it before it buys; with no item, the worn weapon's abilities (addWeaponMoves) */
   if (action === 'before-bar') {
     const item = el.getAttribute('data-item'), to = heroOf(ctx, cs, el);
-    runIntent(sc, repaint, () => (item ? assignToBar(to, item) : addWeaponMoves(to)), t(item ? 'prep.putting_on_bar' : 'prep.saving'), () => '', to);
+    runQuick(sc, repaint, () => (item ? assignToBar(to, item) : addWeaponMoves(to)), t(item ? 'prep.putting_on_bar' : 'prep.saving'), () => '', to);
     return true;
   }
   if (action === 'bring-all') {
@@ -554,7 +554,7 @@ renderHunts.act = function actHunts(shown, body, action, ev, el, repaint = () =>
   const moving = action === 'enter' && !!hunt && !!moveOf({ party: lead0, follower: !!lead0 && !lead0.isLeader, out: lead0 ? partyOutOf(ctx.account, cs) : null, hunt, limit });
   const rejoining = action === 'enter' && !!hunt && !moving && out0 === hunt;
   if (action === 'enter') {
-    if (sc.pending || sc.saving) { if (sc.saving && !sc.saving.enter) { sc.saving.enter = hunt; repaint(); } return true; }   // one Enter in flight at a time (live audit 2026-12-07: double-click)
+    if (sc.pending || sc.saving) { if (sc.pending && !startHeld(sc)) { sc.next = () => enterOn(hunt); repaint(); } else if (sc.saving && !sc.saving.enter) { sc.saving.enter = hunt; repaint(); } return true; }   // one Enter in flight at a time (live audit 2026-12-07: double-click)
     if (moving && uiIron(ctx.doc) && IRON.body.heldBack(sc, el, hunt, limit, ev)) { sc.guide = false; repage(); return true; }   // the hunts side by side first
     sc.pick = hunt;
     const lead = partyMembershipOf(cs);

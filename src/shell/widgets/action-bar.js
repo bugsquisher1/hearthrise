@@ -53,7 +53,7 @@ import { targetOptionsHtml, stanceButtonsHtml, distanceHtml, goldReserveHtml, ef
 import { ATTACK_KINDS } from '../../data/condition-metrics.js';
 import { nameEditorHtml, openNameEditor, nameKey, tipName } from '../inline-name.js';
 import { renameActionSet } from '../../session/preset-intents.js';
-import { fightTipEvent, patchFightTip, hideFightTip } from './fight-tips.js';
+import { fightTipEvent, patchFightTip, hideFightTip, noHover } from './fight-tips.js';
 import { firstTargetHtml, patchFirstTarget, sendFirstTarget } from './first-target.js';
 import { ironHud, drawnHud } from './iron-door.js';
 import { t } from '../../render/player-text.js';
@@ -511,7 +511,7 @@ renderActionBar.act = function actActionBar(ctx, el, action, ev, hit) {
   if (action === 'ammo' && ev.type === 'click') {
     const s = settingsOf(ctx.character);
     const i = s ? ammoSlotOf(s) : null;
-    if (i !== null) openOn(ctx, i, 'ammo');
+    if (i !== null) openOn(ctx, i, 'ammo'); else ctx.show('inventory');   // a full bar: the ammunition slot is the Inventory's
     return;
   }
   /* the door to Settings > Effects: the one Settings window on its own tab (window-manager.js openTab) */
@@ -532,7 +532,7 @@ renderActionBar.act = function actActionBar(ctx, el, action, ev, hit) {
   const press = PRESS.get(el) || { timer: null, held: false, touch: false, stood: false, off: null };
   PRESS.set(el, press);
   switch (ev.type) {
-    case 'mouseover': showTip(el, hit, ctx); return;
+    case 'mouseover': if (!noHover(el)) showTip(el, hit, ctx); return;
     case 'mouseout': if (!hit.contains(ev.relatedTarget) && !press.off) hideTip(el); return;   // a tap's own mouse leaves at once: its tooltip stays
     case 'pointerdown':
       press.held = false;

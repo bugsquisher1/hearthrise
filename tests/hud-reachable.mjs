@@ -75,6 +75,7 @@
 //        and 667x375, in a hunt with Inventory open the hero's tile as the World draws it ends left of the sheet, and the hero moved no nearer it
 //        (camera.js keep-only cover, hud-room.js sheetKeep); in town the sheet moves nothing (Tyler 2026-12-25, window-camera.mjs WC-15)
 //   HR-22 A PHONE'S BOSS BAR stands at the left edge, under the Party plate, and moves no hero (reviews 2026-12-31: under the hunt bar it lay over the Rat King)
+//   HR-23 A PHONE'S PARTY PANEL opens over the bar, never under it (review 2026-12-31)
 //   HR-21 CHAT ALWAYS SHOWS LINES (new-player playthrough 2026-12-18: in a hunt at 1280x720 the messages had 0 px and Send was cut): 72 px of messages and the
 //        whole of Send in a hunt, in a hunt of 4 and in town, at 1280x720, 1366x657, 1536x730, 1920x1080 and 844x390, never over the bar
 //   HR-13 THE CARD'S ONE PRESS IN VIEW ON A PHONE (v0.2.141 visual gate: Open Training lay under the sticky OK; Tyler 2026-12-07: one press): at
@@ -437,6 +438,21 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         if (where === 'town' ? now.x !== was.x : now.x > was.x + 1) fails.push('HR-20 ' + at + ': opening the sheet moved the hero' + (where === 'town' ? '' : ' toward it') + ', from ' + was.x + ' to ' + now.x);
         await ctx.close();
       }
+    }
+
+    if (run('HR-23')) { // HR-23 a phone's Party panel, opened over a tall party, never lands under the bar (review 2026-12-31: its top at 391 of 390)
+      const { ctx, page } = await open((env) => { partyOf4(env); env.client_state = Object.assign({}, env.client_state, { tips: { on: false, at: 1 } }); }, { width: 844, height: 390 });
+      const on = await wait(page, () => { const w = document.querySelector('[data-hs-widget="party"]'); return !!w && w.classList.contains('is-folded') && w.offsetWidth > 0; });
+      if (!on) fails.push('HR-23 CONTROL: no folded Party plate');
+      else {
+        /* the panel as it stands before its room is known: taller than what the bar leaves */
+        await page.addStyleTag({ content: '.hs-widget.is-party:not(.is-folded) > .hp-party { min-height: 260px !important; max-height: none !important; }' });
+        await page.click('[data-hs-widget="party"] [data-hs-wfold]', { timeout: 5000 }).catch((e) => fails.push('HR-23 CONTROL ' + e.message.split('\n')[0]));
+        await settle(page); await page.waitForTimeout(400);
+        const now = await page.evaluate(() => { const w = document.querySelector('[data-hs-widget="party"]'), r = w.getBoundingClientRect(); return { open: !w.classList.contains('is-folded'), top: Math.round(r.top), bar: Math.round(document.querySelector('[data-hs-widget="action-bar"]').getBoundingClientRect().top) }; });
+        if (!now.open || now.top > now.bar - 100) fails.push('HR-23 the Party panel opened at ' + JSON.stringify(now));
+      }
+      await ctx.close();
     }
 
     if (run('HR-22')) { // HR-22 a boss's bar on a phone stands at the left edge, under the Party plate, and moves no hero (reviews 2026-12-31: it lay over the Rat King)
@@ -1052,13 +1068,14 @@ const MUTANTS = [
   ['the camera hears no keep from a phone\'s sheet (HR-20)', 'src/shell/shell.js', '? Object.assign(sheetKeep(hudInsetOf(widgets, box), layer, b.width), ', '? Object.assign(hudInsetOf(widgets, box), '],
   ['a phone\'s boss bar stands under the hunt bar (HR-22)', 'src/data/hud-widgets.js', "phone: Object.freeze({ anchor: 'tl', dx: 4, dy: 72 }),", 'phone: Object.freeze({ dy: 44 }),'],
   ['a phone\'s boss bar moves the camera (HR-22)', 'src/shell/shell.js', "if (phoneHunt && el.classList.contains('is-boss-bar')) continue;", ''],
+  ['a phone\'s Party panel steps down under the bar (HR-23)', 'src/shell/shell.js', "if (anchorOf(e)[0] === 'b' || (", "if (false || ("],
   ['a sheet on the right keeps the hero clear of the left (HR-20)', 'src/shell/hud-room.js', 'if (w.offsetLeft + w.offsetWidth / 2 < width / 2)', 'if (w.offsetLeft + w.offsetWidth / 2 > width / 2)'],
   ['a sheet beside the Party panel drops its keep (HR-20)', 'src/world/core/camera.js', 'if (u - ea - eb <= 0) ea = eb = 0;', 'if (u - ea - eb < 2 * m) ea = eb = 0;'],
   ['Hunt prep\'s answer lies on Close and Save (HR-18)', 'src/styles/windows.css', '.hs-win .hpb-foot > .hpb-msg:not(:empty) { flex: 1 0 100%; position: static; margin: 0; }', '.hs-win .hpb-foot > .hpb-msg:not(:empty) { position: absolute; left: 0; right: 0; bottom: 8px; }'],
   ['the camera lets the hero under the keep-only cover (HR-19)', 'src/world/core/camera.js', 'K = i.keep || cleanInset(null);', 'K = cleanInset(null);'],   // index 7: both HR-19 camera mutants in shard 2/2
   ['the return docks at the side again (HR-12)', 'src/data/shell-windows.js', "glyph: 'uiHourglass', width: 460, object: 'ledger', launcher: false, modal: true }", "glyph: 'uiHourglass', width: 460, object: 'ledger', launcher: false }"],
   ['the away card\'s OK scrolls under its foot (HR-7)', 'src/styles/summary.css', '.haway-foot { bottom: -12px; position: sticky;', '.haway-foot { bottom: -12px;'],
-  ['the bar steps a tall panel below itself again (HR-3)', 'src/shell/shell.js', "if (!phoneMq.matches && anchorOf(e)[0] !== 't') continue;", ''],
+  ['the bar steps a tall panel below itself again (HR-3)', 'src/shell/shell.js', "|| (!phoneMq.matches && anchorOf(e)[0] !== 't')) continue;", ') continue;'],
   ['a panel gets no room above the bar (HR-1)', 'src/shell/hud-room.js', 'take(e, panelRoom(moved ? Object.assign(q, { top: 0 }) : q, c && c.top > q.top + DOCK_CAP_MIN_PX ? [...bars, c] : bars, height, gap));', ''],
   ['the Party panel ignores its room (HR-1)', 'src/styles/hunt.css', '.hp-party { width: 250px; max-height: var(--hs-room, none); }', '.hp-party { width: 250px; }'],
   ['the Party panel does not scroll (HR-2)', 'src/styles/hunt.css', '.hp-party .hh-panel-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }', '.hp-party .hh-panel-body { min-height: 0; overflow: hidden; }'],

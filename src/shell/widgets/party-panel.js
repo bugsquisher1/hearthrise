@@ -377,7 +377,7 @@ export function renderPartyPanel(ctx) {
   if (iron) hudSheet(ctx.doc);
   const choices = holdHtml() + ruleHtml();
   const acts = '<div class="hp-acts"><button type="button" class="hh-tool" data-hs-act="leave" hidden>' + t('controls.leave_party') + '</button>'
-    + '<button type="button" class="hh-tool" data-hs-act="disband" hidden>' + t('controls.disband') + '</button></div>';
+    + '<button type="button" class="hh-tool" data-hs-act="disband" hidden>' + t('controls.disband') + '</button>' + (iron ? '<small class="hp-off-why" hidden></small>' : '') + '</div>';
   const said = '<p class="hh-intent-msg hp-msg" role="status"></p>';
   const facts = '<p class="hp-foot" hidden><span>' + t('widgets.party_supplies') + '</span><b>' + t('widgets.party_supplies_paid') + '</b></p>';
   return panelHtml(iron ? 'hp-party hi-piece' : 'hp-party', t('widgets.party'),
@@ -424,6 +424,8 @@ renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
   prop(leave, 'hidden', !r.inParty);
   prop(disband, 'hidden', !(r.inParty && r.isLeader));
   patchOff(leave, leaveOff(r), sc.pending);
+  const why = iron && el.querySelector('.hp-off-why');   // said beside the gray press, not on its hover alone (review 2026-12-31)
+  if (why) { text(why, r.inParty ? leaveOff(r) : ''); prop(why, 'hidden', !why.textContent); }
   text(leave, iron ? t(askStands(sc, LEAVE_ASK) ? 'hud.ir_leave_party_ask' : 'hud.ir_leave_party') : leaveWord(sc));
   patchOff(disband, disbandOff(r), sc.pending);
   text(disband, iron ? t(sc.disbandArmed ? 'hud.ir_disband_ask' : 'hud.ir_disband') : disbandWord(sc));

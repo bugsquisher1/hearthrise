@@ -170,7 +170,7 @@ async function planRules(base) {
   const UP = await imp('src/shell/upgrade-plan.js');
   const lv1 = { defense: { level: 1 }, melee: { level: 1 }, ranged: { level: 1 }, magic: { level: 1 } };
   /* AW-27 Before you go, a rune spell's line (starter bars, lane/a-starter-bars), over the hunt-go.js at `base`. */
-  const { beforeLines, noShotWords } = await imp('src/shell/hunt-go.js');
+  const { beforeLines, noShotWords, shotlessWords } = await imp('src/shell/hunt-go.js');
   /* THE DEATH LINE SAYS THE BLESSED SHARE (designer re-read 2026-11-11: "lose 6%" with 3 of 3 Blessings on): the server's held cut against the 6% */
   {
     const HL = await imp('src/shell/hunt-list.js');
@@ -554,6 +554,8 @@ async function planRules(base) {
      walks in; "an Iron Boots"; "Bow or Crossbow or Bow or crossbow"; creation and prep agree on the free arrow. */
   if (!/^none loaded\. Cannot attack/.test(noShotWords(bowSet({ equipment: { weapon: 'practice_bow' } })))) fails.push('AW-27 the hunt screen is silent on a bow with nothing to shoot: ' + JSON.stringify(noShotWords(bowSet({ equipment: { weapon: 'practice_bow' } }))));
   if (noShotWords(bowSet({ equipment: { weapon: 'practice_bow', ammo: 'bronze_arrows' } }))) fails.push('AW-27 the hunt screen warns a loaded bow');
+  const shotless = shotlessWords([bowSet({ equipment: { weapon: 'practice_bow' } }), bowSet({ equipment: { weapon: 'practice_bow', ammo: 'bronze_arrows' } })]);   // asked before Start Hunt (review 2026-12-31)
+  if (!/^\S.* cannot attack without ammunition\.$/.test(shotless)) fails.push('AW-27 Start asks of a bow with nothing to shoot ' + JSON.stringify(shotless));
   if (!say(sess({ equipment: {} })).startsWith('!Weapon: none |')) fails.push('AW-27 no weapon reads ' + JSON.stringify(say(sess({ equipment: {} }))));
   const TASK = { held: [{ place: 1, task: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', kills: 0, target: 120, keep: false, done: false }], paid_today: 0, per_day: 3, held_max: 3, order: [], recent: [] };
   if (!/Your Tamsin tasks don't count here\. They count Giant Rats in .+\./.test(say(sess({ tally: TASK }), { hunt: 'meadowbrook_thicket' }))) fails.push('AW-27 a held task elsewhere reads ' + JSON.stringify(say(sess({ tally: TASK }), { hunt: 'meadowbrook_thicket' })));
@@ -2036,6 +2038,7 @@ async function playtestRules(base) {
 }
 
 const MUTANTS = [
+  ['AW-27 Start asks nothing of a hero with no ammunition', 'src/shell/hunt-go.js', 'heroes.filter((h) => noShotWords(h))', 'heroes.filter(() => false)'],
   ['ff6: Training Buy is live on a short purse', 'src/shell/windows/training.js', 'Number.isSafeInteger(purse) && purse < price ? t(', 'false ? t('],
   ['ff6: Recruit shows before it is ready', 'src/shell/windows/recruits-pane.js', '!!o && o.ready === true', '!!o'],
   ['work switch: AW-WS an item names a tool or fitting no job makes yet', 'src/shell/item-lore.js', "if (!lit && KINDS[j.kind].ships === 'tools') continue;", ''],

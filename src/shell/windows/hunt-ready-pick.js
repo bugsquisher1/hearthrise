@@ -27,7 +27,7 @@ import { equipUpgrades, freeInParty, wearInput } from '../widgets/upgrade-line.j
 import { upgradePlan } from '../upgrade-plan.js';
 import { assignToBar } from '../bar-assign.js';
 import { serverBar, storeName } from '../bar-draft.js';
-import { runIntent } from '../intent-words.js';
+import { runQuick } from '../intent-words.js';
 import { supplyCells } from '../hunt-go.js';
 import { openFloatMenu, closeFloatMenu } from './float-menu.js';
 import { givesWords, onGround, pressCell } from './hunt-iron-prep.js';
@@ -74,7 +74,7 @@ export function openSupply(ctx, viewed, h, el, hunt, sc, repaint) {
   menuAt(ctx, el, title(h, kind) + (list.length ? list.join('') : '<p class="hw-menu-say">' + esc(t('ready.none_other')) + '</p>') + rule, kind, (act, b) => {
     if (act === 'rule') { pressCell(ctx, viewed, el); return; }
     const id = b.getAttribute('data-id');
-    runIntent(sc, repaint, () => (shots ? wearAmmo(h, id, b.getAttribute('data-from')) : swapSupply(h, now ? x.at : null, id)), t('ready.changing'), () => '', h);
+    runQuick(sc, repaint, () => (shots ? wearAmmo(h, id, b.getAttribute('data-from')) : swapSupply(h, now ? x.at : null, id)), t('ready.changing'), () => '', h);
   });
 }
 

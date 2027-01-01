@@ -293,7 +293,9 @@ renderAway.patch = function patchAway(body, ctx) {
   text(root.querySelector('.haway-gone'), awayFor(one));
   text(root.querySelector('.haway-lead'), endedLineOf(list, own));
   /* a row a hero, hunters and workers alike (../away-party.js heroesOf): what it is doing now, then what the absence changed */
-  rows(root.querySelector('.haway-rows'), rowsShown(ctx, list, heroesOf(list, (a) => { const cs = own(a); return cs ? awayNowOf(cs, a) : null; }, own)), {
+  /* ...then the heroes no line tells: in town with nothing to do when the player left, and still (review 2026-12-31: three heroes idle for nine hours read "Ready") */
+  const stood = idle.filter((p) => !list.some((a) => a.slot === p.slot)).map((p) => ({ slot: p.slot, key: 'idle:' + p.slot, name: p.name, said: t('away.now_idle'), nums: '', more: true }));
+  rows(root.querySelector('.haway-rows'), rowsShown(ctx, list, heroesOf(list, (a) => { const cs = own(a); return cs ? awayNowOf(cs, a) : null; }, own)).concat(stood), {
     key: (r) => r.key,
     build: () => element(ctx.doc, '<li class="haway-row"><b></b><span class="haway-said"></span><small class="haway-nums"></small></li>'),
     patch: (li, r) => { text(li.querySelector('b'), r.name); text(li.querySelector('.haway-said'), r.said); text(li.querySelector('.haway-nums'), r.nums); },

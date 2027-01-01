@@ -68,6 +68,10 @@ let tips = 0;
 let finger = false;
 if (typeof document !== 'undefined' && document.addEventListener) for (const on of ['pointerdown', 'pointermove']) document.addEventListener(on, (e) => { finger = (/** @type {PointerEvent} */ (e)).pointerType === 'touch'; }, { capture: true, passive: true });
 
+/** A phone has no pointer to hover with, yet names what comes under an old touch as hovered, long after it and as a mouse (reviews 2026-12-31: a window closed after its save,
+    and "Distance" stood over the fight). Nothing opens on a hover there: a tap and a hold do. */
+export const noHover = (el) => { const w = el.ownerDocument && el.ownerDocument.defaultView; return !!w && !!w.matchMedia && w.matchMedia('(hover: none)').matches; };
+
 /** Draw (or redraw) the tooltip over control `c`. */
 function show(el, ctx, c) {
   const st = stateOf(el), tip = el.querySelector('.hb-tip');
@@ -110,7 +114,7 @@ export function fightTipEvent(el, ctx, ev, t0) {
   if (!c) return false;
   const st = stateOf(el), now = ev.timeStamp;
   switch (ev.type) {
-    case 'mouseover': if (!finger && now - st.touch > TAP_ECHO_MS) show(el, ctx, c); return false;
+    case 'mouseover': if (!finger && !noHover(el) && now - st.touch > TAP_ECHO_MS) show(el, ctx, c); return false;
     case 'mouseout': if (now - st.touch > TAP_ECHO_MS && !c.contains(ev.relatedTarget)) hideFightTip(el); return false;
     case 'focusin': if (ev.target.matches(':focus-visible') && now - st.touch > TAP_ECHO_MS) { show(el, ctx, c); st.keyed = true; } return false;
     /* (only words the focus opened: a pressed control goes off while it saves and loses its focus with the pointer still on it) */

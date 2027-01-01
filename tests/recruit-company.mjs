@@ -267,8 +267,8 @@ const ARMS = { hunt: huntArm, spent: spentArm, standing: standingArm, setting: s
 
 /* ── THE MUTANTS: each planted in the booted chain's live body, restored after its arm ─────────────────────── */
 const MUTANTS = [
-  /* the walk's own P1, judged by the hunt: without the load the bow lands nothing through either door (Ranged XP 0 -> 0) */
-  { name: 'a server-made bow goes on empty (the walk\'s P1)', arm: 'hunt', want: /^RCO-HUNT the (browser closed|hunt viewed): the bow recruit landed no blow/,
+  /* the walk's own P1, judged by its slot since 2027-01-01: a bow with nothing loaded looses its free arrows now (conditions.js freeAmmoOf), so the hunt alone no longer tells */
+  { name: 'a server-made bow goes on empty (the walk\'s P1)', arm: 'hunt', want: /^RCO-HUNT the (browser closed|hunt viewed): the bow recruit arrived with nothing in its ammo slot/,
     fn: 'public.hr_create_character__as(integer,text)', find: "   where l.kit = 'practice' and l.set_id = v_set and l.worn and l.loads is not null;", replace: '   where false;' },
   { name: 'the settle never places a point', arm: 'standing', want: /^RCO-STANDING .*points placed: /,
     fn: 'public.hr_talent_standing()', find: '  if v_to <= v_from then return null; end if;', replace: '  return null;' },

@@ -255,7 +255,8 @@ async function pure(base) {
 }
 
 const MUTANTS = [
-  ['the account keeps the bare link (OL-1)', 'src/session/account-session.js', 'this.server = oneLoadLink(o.server);', 'this.server = o.server;'],
+  ['the account keeps the bare link (OL-1)', 'src/session/account-session.js', 'this.server = oneLoadLink(behindWall(o.server));', 'this.server = behindWall(o.server);'],
+  ['the Game Master\'s wall stands outside the line (OL-7)', 'src/session/account-session.js', 'this.server = oneLoadLink(behindWall(o.server));', 'this.server = behindWall(oneLoadLink(o.server));'],
   ['the start read leaves the line (OL-1)', 'src/session/one-load.js', "['hr_load', 'hr_boot']", "['hr_load']"],
   ['a read waits for nobody (OL-1)', 'src/session/one-load.js', 'if (out || !line.length) return;', 'if (!line.length) return;'],
   ['one that hangs lets the whole line go (OL-2)', 'src/session/one-load.js', '{ out = false; next(); }', '{ do { out = false; next(); } while (line.length); }'],

@@ -131,8 +131,9 @@ export class AccountSession {
        tab's sign-in: src/net/auth.js 'switched'); this account's purse, Storage, roster and heroes stay its own, and its
        server link sends nothing as that one (auth.tokensFor). */
     this.uid = o.auth.userId();
-    /* its full reads leave one at a time (one-load.js), and a Game Master's page asks nothing the server refuses it (gm-wall.js) */
-    this.server = behindWall(oneLoadLink(o.server));
+    /* its full reads leave one at a time (one-load.js), and a Game Master's page asks nothing the server refuses it (gm-wall.js). The line stands
+       outside the wall: an answer held a moment longer than its turn in the line had a hero read twice (OL-7) */
+    this.server = oneLoadLink(behindWall(o.server));
     /** The asks in flight (intent-ledger.js): the server link's, shared with every CharacterSession. */
     this.intents = (o.server && o.server.intents) || createIntentLedger();
     this.config = o.config || SESSION_CONFIG;

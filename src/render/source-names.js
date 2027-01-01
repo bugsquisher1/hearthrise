@@ -88,7 +88,16 @@ export const traitSeat = (id) => (typeof id === 'string' && Object.hasOwn(TRAITS
 /** What a Trait's rule raises, or null for an id no Trait has: { raises: 'offense' | 'defense' | 'heal', move (only that kind of move, or null),
     key (Traits of one key never stack), party (one copy counts for the whole party), users (the only seats it helps, or null),
     when (its rule), does (what it does in place of a percent, or null) }: Item Details reads which heroes a Trait helps (src/shell/item-verdicts.js). */
-export const traitUse = (id) => (typeof id === 'string' && Object.hasOwn(TRAITS, id) ? { raises: TRAITS[id].raises, move: TRAITS[id].move || null, key: TRAITS[id].key, party: TRAITS[id].scope === 'party', users: TRAITS[id].users || null, when: TRAITS[id].when, does: TRAITS[id].does || null } : null);
+export const traitUse = (id) => (typeof id === 'string' && Object.hasOwn(TRAITS, id) ? { raises: TRAITS[id].raises, move: TRAITS[id].move || null, key: TRAITS[id].key, party: TRAITS[id].scope === 'party', users: TRAITS[id].users || null, when: TRAITS[id].when } : null);
+
+/** Does worn Trait `w` leave Trait `tr` nothing to do for this hero, both { id, rank }? The engine's key rule (core/hunt/trait-rules.js): of one key and one reach only the larger
+    counts. A party-wide one worn beside the hero's own is kept for the allies, so it is never covered by it; it covers the hero's own only where both wait on the very same thing. */
+export function traitCovered(tr, w) {
+  const a = TRAITS[tr.id], b = TRAITS[w.id];
+  if (!a || !b || a.key !== b.key) return false;
+  if (a.scope === b.scope) return w.rank >= tr.rank;
+  return b.scope === 'party' && JSON.stringify(a.when) === JSON.stringify(b.when) && traitSizeOf(b).steps[w.rank - 1] >= traitSizeOf(a).steps[tr.rank - 1];
+}
 
 /** Each rank's percent over the Traits `ids`, as their tips show it, in order (the Book's table of ranks): "1.5", or "1.5–4" where they differ in size. */
 /* (an act's amount is no percent of damage: traits.js `does`) */

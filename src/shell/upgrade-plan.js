@@ -19,10 +19,9 @@
 //                    (src/core/vitals.js: armour weight against the Level)
 //   strictly better  no number lower and at least one higher, over the WHOLE worn
 //                    set (so breaking a set bonus or a -1 accuracy penalty counts)
-//   a free Rare      goes on for its Trait and its Item Levels (Tyler 2026-12-27: 44 loose Rares on live beat the worn piece by the engine's own steps and
-//                    were refused for one plain number): more steps than the slot's is enough, what falls is said beside what it adds (`costs`), and a perk,
-//                    a +skill, a bane or a resistance that plays is never given up for it (upgrade-pick.js keepsRest). A Trait another slot already
-//                    wears at its rank counts for nothing (counted)
+//   a free Rare      goes on when it has more steps than the slot's, its Traits counted, and a perk, a +skill, a bane or a resistance that plays is never given up
+//                    for it (upgrade-pick.js keepsRest). One that is only a trade never gets here: upgrade-line.js freeFor offers what Item Details calls an
+//                    Upgrade (Tyler 2027-01-01). A Trait another slot already wears at its rank counts for nothing (counted)
 //   jewelry perks    a crafted piece's perks (src/data/jewelry.js) are numbers too, as the
 //                    worn set plays them (combat.js jewelPerksOf: each perk once, the largest
 //                    worn): a Follow-through ring beats a plain one, a second Keen ring beside

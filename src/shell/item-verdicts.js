@@ -38,8 +38,8 @@ import { bagOf, equipmentOf, skillsOf, roleOf, nameOf } from '../session/item-se
 import { levelOf } from '../session/character-sections.js';
 import { defenseOf, plusOf } from './iron-stats.js';
 import { wornPiecesOf } from '../session/piece-sections.js';
-import { partyArms, traitPlays } from './trait-plays.js';
-import { traitUse, traitSeat, itemTraits, traitSlots, slotTraits } from '../render/source-names.js';
+import { partyOf, traitPlays } from './trait-plays.js';
+import { traitUse, traitCovered, traitSeat, itemTraits, traitSlots, slotTraits } from '../render/source-names.js';
 import { equipOps, roleOfSet } from './bag-model.js';
 import { huntGear, huntBase } from './gear-gate.js';
 
@@ -79,7 +79,7 @@ export function heroFacts(cs) {
   const eq = cs ? (huntGear(cs) ? huntBase(cs) : equipmentOf(cs)) : null, lv = cs ? levelOf(cs) : null;
   if (!eq || !lv) return null;
   const r = roleOf(cs);
-  return { cs, slot: cs.slot, name: nameOf(cs) || '', level: lv.level, skills: skillsOf(cs), eq, bag: bagOf(cs) || [], pieces: wornPiecesOf(cs), arms: partyArms(cs), role: roleOfSet(eq) || (r && r.id) || null };
+  return { cs, slot: cs.slot, name: nameOf(cs) || '', level: lv.level, skills: skillsOf(cs), eq, bag: bagOf(cs) || [], pieces: wornPiecesOf(cs), party: partyOf(cs), role: roleOfSet(eq) || (r && r.id) || null };
 }
 
 const slotsOf = (id) => (ITEMS[id] && ITEMS[id].slot ? expandItemSlot(ITEMS[id].slot) : []);
@@ -136,8 +136,8 @@ export function changesOf(item, hero, slot) {
 /* does a Trait do anything for this hero? `others`: the Traits of what stays worn */
 function helps(tr, hero, others, eq) {
   const u = traitUse(tr.id);
-  return !!u && !others.some((o) => (traitUse(o.id) || {}).key === u.key && o.rank >= tr.rank) && traitHelps(tr.id, hero.role)
-    && traitPlays(tr.id, eq, { arms: hero.arms, traits: others.map((o) => o.id).filter(Boolean), signatures: others.map((o) => o.signature).filter(Boolean) });
+  return !!u && !others.some((o) => o.id && traitCovered(tr, o)) && traitHelps(tr.id, hero.role)
+    && traitPlays(tr.id, eq, { ...hero.party, signatures: others.map((o) => o.signature) });
 }
 const seatOf = (tr) => (tr.signature ? ((SIGNATURES[tr.signature] || {}).best || {}).seat || null : traitSeat(tr.id));
 /* CAN THE WORN SET PLAY THIS SIGNATURE (gear check 2026-12-23 G4: by seat alone, Riverstone Earrings helped a Tank with no Water heal and Pikeman's Gauntlets a
@@ -231,7 +231,8 @@ export function verdictFor(item, hero, at = null) {
     return judge(row);
   }
   if (!item.piece && !(hero.pieces[slot] && hero.pieces[slot].base === hero.eq[slot]) && hero.eq[slot] === item.id) { row.verdict = 'same'; row.copy = true; return row; }
-  const after = setAfter(item, hero, slot), role = roleOfSet(after.eq);
+  /* a set with no weapon says no role: the server's stands, and only a weapon that comes off changes it */
+  const after = setAfter(item, hero, slot), role = roleOfSet(after.eq) || (roleOfSet(hero.eq) ? null : hero.role);
   row.offRole = offRole(item, hero, worn);
   row.otherArm = otherArm(item, slot, worn);
   row.off = after.off.length ? wornIn(hero, after.off[0]) : null;

@@ -283,7 +283,7 @@ const ONLY = process.argv.includes('--only') ? { rules: process.argv[process.arg
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, ONLY ? Object.assign({}, opts, ONLY) : opts, () => pure(), async ({ fails, open, shot, runs }) => {
     const show = async (viewport, o) => {
-      const at = await open({ viewport, bars: !!o.bars, touch: !!o.phone, shippedFonts: true, before: async (p) => { await iron(p); if (o.phone) await p.addInitScript(() => localStorage.setItem('hr-phone-look', 'new')); if (o.lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); }, mutateEnv: account(o), each: o.each, residue: o.read && { coach: { read: o.read } } });
+      const at = await open({ viewport, bars: !!o.bars, touch: !!o.phone, shippedFonts: true, before: async (p) => { await iron(p); if (o.slow) await p.route(o.slow, async (r) => { await new Promise((ok) => setTimeout(ok, 1600)); await r.fallback(); }); if (o.phone) await p.addInitScript(() => localStorage.setItem('hr-phone-look', 'new')); if (o.lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); }, mutateEnv: account(o), each: o.each, residue: o.read && { coach: { read: o.read } } });
       if (o.answer) at.s.answer = Object.assign({}, at.s.answer, o.answer);
       const ok = at.up && await openWin(at.page, 'h', 'hunts') && (o.half || o.phone ? await wait(at.page, (w) => !!document.querySelector(w + '.hw-hunt') && !!document.querySelector('link[href*="hunts-iron.css"]'), W, 15000) : await drawn(at.page));
       return Object.assign(at, { ok });
@@ -792,6 +792,11 @@ async function checks(overrides, shots, opts) {
         await page.waitForTimeout(400);
         const want = road.flatMap((r, i) => (r.band[0] > 38 && road[i - 1].band[0] <= 38 ? ['Above Your Level', r.hunt] : [r.hunt])), open = await read();
         await shot(page, 'hunts-iron-road-' + viewport.width);
+        /* opened again its lines have their last height at once: the first time they shrink as the pay comes, which can bring a neighbour in by luck */
+        await openWin(page, 'h', 'hunts');
+        await page.waitForTimeout(400);
+        const again = await read();
+        if (again.pick !== open.pick || again.near.includes(false)) fails.push('HU-41 the recommended ground is not beside an easier and a harder one as the window opens again' + size + ' ' + JSON.stringify([again.pick, again.near, again.seen]));
         await page.click(W + '.hmap-tab[data-region="morrow_hills"]');
         await page.waitForTimeout(500);
         const next = await read();
@@ -815,7 +820,7 @@ async function checks(overrides, shots, opts) {
         const leans = await page.evaluate((w) => [...document.querySelectorAll(w + '.hw-hunt-list .hw-hunt[data-hunt]')].map((li) => { const e = li.querySelector('.hw-hunt-pays'), rects = ['.hw-hunt-name', '.hw-hunt-pay'].flatMap((q) => { const n = document.createRange(); n.selectNodeContents(li.querySelector(q)); return [...n.getClientRects()]; });
           const a = e && e.getBoundingClientRect(), b = li.getBoundingClientRect(); return [li.dataset.hunt, e ? e.dataset.pays : '', e ? e.getAttribute('aria-label') : '', !!e && (a.width !== 24 || a.right > b.right || a.top < b.top || rects.some((r) => r.right > a.left && r.bottom > a.top && r.top + 4 < a.bottom))]; }), W);
         const SAYS = { xp: 'This ground is great for XP. Expect less profit.', gold: 'This ground is great for gold. Expect less XP.', '': '' };
-        const badLean = leans.filter(([hunt, pays, says, over]) => { const pm = (DANGER_GROUNDS[hunt] || {}).xpPm ?? 1000; return over || pays !== (pm > 1000 ? 'xp' : pm < 1000 ? 'gold' : '') || says !== SAYS[pays]; });
+        const badLean = leans.filter(([hunt, pays, says, over]) => { const pm = hunt === 'mill_cellar' ? 1000 : (DANGER_GROUNDS[hunt] || {}).xpPm ?? 1000; /* the Mill Cellar is the tutorial's: one hunt, never picked for what it pays, so it wears no icon (Tyler, 2026-12-25) */ return over || pays !== (pm > 1000 ? 'xp' : pm < 1000 ? 'gold' : '') || says !== SAYS[pays]; });
         if (badLean.length || !['xp', 'gold', ''].every((k) => leans.some((x) => x[1] === k))) fails.push('HU-45 a ground\'s icon' + size + ' ' + JSON.stringify(badLean.length ? badLean : leans));
         const line = page.locator(W + '.hw-hunt[data-hunt="greenfire_smelter"]');
         await page.waitForTimeout(900);   // the tab brought another region's ground into view, and holds it there for a second (hunt-fold.js SETTLES)
@@ -1335,6 +1340,17 @@ async function checks(overrides, shots, opts) {
         await page.click(W + '.hl-tab[data-tab="rares"]');
         await page.waitForTimeout(200);
         odds.push(await page.evaluate((w) => Object.fromEntries([...document.querySelectorAll(w + '.hl-item')].map((e) => [e.dataset.item, ((x) => (/%/.test(x) ? parseFloat(x) / 100 : 1 / Number((x.match(/([\d,]+)\D*$/) || [])[1]?.replace(/,/g, ''))))(e.querySelector('small').textContent)])), W));
+        await done('HU-23', it);
+      }
+      /* his panel's file comes late and takes the list's room: the ground the window opened on still stands whole in the list (2026-12-31) */
+      {
+        const it = await show(SIZES[0], { events: true, slow: /world-boss-pane\.js/ }), { page } = it, late = it.ok && !(await seen(page, '.hw-boss'));
+        await page.waitForSelector(W + '.hw-boss', { timeout: 20000 }).catch(() => {});
+        await page.waitForTimeout(400);
+        const r = await page.evaluate((w) => { const l = document.querySelector(w + '.hw-hunt-list').getBoundingClientRect(), e = document.querySelector(w + '.hw-hunt[aria-selected="true"]'), b = e && e.getBoundingClientRect();
+          return b && { ground: e.dataset.hunt, whole: b.top >= l.top - 1 && b.bottom <= l.bottom + 1, at: [b.top, b.bottom, l.top, l.bottom].map(Math.round) }; }, W);
+        if (!late) fails.push('HU-23 CONTROL: his panel was there before the window stood');
+        if (!r || !r.whole) fails.push('HU-23 once his panel has come the ground the window opened on stands outside the list: ' + JSON.stringify(r));
         await done('HU-23', it);
       }
       /* a hero at a job: the reason, and Stop Job right under it, whole and inside the window (2026-12-27: the reason stood alone) */

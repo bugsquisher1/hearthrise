@@ -304,8 +304,8 @@ function startApp(win, site) {
     const tokenForCall = async () => { const t = await tokens.fresh(); timing.sending(); return t; };
     const server = createServerLink({ url: SUPABASE_CONFIG.url, publishableKey: SUPABASE_CONFIG.publishableKey, token: tokenForCall, renew: tokens.renew, held: tokens.held, kept: tokens.kept, watch: connection, press: G.createPressKeys,
       stale: () => fresh.check(true) });
-    account = new G.AccountSession({ auth, server, tab: HS.session, device: HS, channel: G.channelFor(client, auth), tabBus: G.createTabBus(win, auth.userId()),
-      social: (acc) => new G.SocialSession({ account: acc, realtime: G.createSocialRealtime(client, auth.token, { fresh: tokens.fresh, delay: G.reconnectDelay }) }) });
+    account = new G.AccountSession({ auth, server, tab: HS.session, device: HS, channel: G.channelFor(client, { token: tokens.held, fresh: tokens.fresh }), tabBus: G.createTabBus(win, auth.userId()),
+      social: (acc) => new G.SocialSession({ account: acc, realtime: G.createSocialRealtime(client, tokens.held, { fresh: tokens.fresh, delay: G.reconnectDelay }) }) });
     account.subscribe((why) => {
       if (why === 'closed-game') showClosed();
       else if (why === 'viewed' && strip) showPane();

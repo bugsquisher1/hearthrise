@@ -36,8 +36,8 @@ import { t } from '../../render/player-text.js';
 import { plain } from '../../render/coach-marks.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { lateImport } from '../../utils/late-import.js';
-import { townStepsOf, townAsk } from '../back-in-town.js';
-import { companyRows, crewOf, bagHeroOf, openChoice } from '../company-chores.js';
+import { bodyLoader } from '../body-loader.js';
+import { crewOf } from '../crew.js';
 import { holdAsks, dropAsk, askStands, askUp } from '../armed-ask.js';
 import { targetOf } from '../goto.js';
 import { TAKEN, readyOf, readyWords } from '../ready-marks.js';
@@ -55,6 +55,9 @@ const ART = Object.freeze({ recruit: SIGN_DIR + 'sign_hero.png', ground: SIGN_DI
 /* The report's rows the list leaves out: a loot plan's offer, and its Recruit row (the list's own is below). */
 const LEFT_OUT = new Set(['always', 'party']);
 const FIRST_TASK = 'cellar_giant_rats';
+/* the town's chores (33 KB), which only the open list reads: fetched with its first showing, or behind the town with the Hunt Report. Until then
+   the list stands without them */
+const chores = bodyLoader(new URL('../company-chores.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
 const REPORT_URL = new URL('../windows/hunt-summary.js', import.meta.url).href + new URL(import.meta.url).search;
 
 /* Display scratch for this page: the list opened by its icon, and its suggestions shown whole. A reload starts with it shut. */
@@ -143,13 +146,15 @@ export function blessRow(crew, cs, freeUntil) {
 }
 
 /* The suggested actions of the hero on screen, its crew's chores folded in as the report folds them. */
-function suggestionsOf(ctx, cs, sc) {
+function suggestionsOf(ctx, cs, sc, again) {
   const out = [], offer = recruitsOf(cs);
   if (offer && offer.ready) {
     out.push({ id: 'recruit', title: t('tasks.recruit'), words: t('tasks.recruit_n', { count: offer.slots.length }), verb: t('tasks.recruit_go'), item: null, art: ART.recruit, glyph: null, step: { id: 'recruit', place: { kind: 'recruits' } } });
   }
   const did = new Map(), peers = ctx.peers(), b = blessingsOf(cs);   // nothing pressed here stays as a Done row: a finished action leaves the list
-  const crew = crewOf(peers, cs), town = companyRows([cs, ...crew], (h, spent) => townStepsOf(h, did, [], null, spent, peers, (q) => t('quests.one_' + q + '_t')));
+  const crew = crewOf(peers, cs), CC = chores.body;
+  if (!CC) chores.load(again);
+  const town = !CC ? { steps: [] } : CC.companyRows([cs, ...crew], (h, spent) => CC.townStepsOf(h, did, [], null, spent, peers, (q) => t('quests.one_' + q + '_t')));
   const free = blessRow(crew, cs, b ? b.freeUntil : null);
   for (const s of town.steps) { const row = s.id === 'quests' || (free && s.id === 'bless') ? null : suggestionOf(s, b ? b.freeUntil : null, cs.slot); if (row) out.push(row); }   // quest rewards stand in their own group above
   if (free) out.splice(out.findIndex((r) => r.id === 'ground') + 1 || out.length, 0, free);
@@ -287,14 +292,14 @@ export function patchIronTasks(el, ctx) {
   const first = groups('held'), list = first.parentElement, over = tasksFirst(h, tally);
   if (over !== (list.firstElementChild === first)) list[over ? 'prepend' : 'append'](first);
 
-  const todo = h ? [] : suggestionsOf(ctx, cs, sc);
+  const todo = h ? [] : suggestionsOf(ctx, cs, sc, () => { if (el.isConnected) patchIronTasks(el, ctx); });
   prop(groups('do'), 'hidden', !todo.length);
   const suggest = (n) => {
     const shown = todo.slice(0, n), more = groups('do').querySelector('.hk-more');
     rows(groups('do').querySelector('ul'), shown, { key: (r) => r.id, build: make, patch: (li, r) => patchRow(li, {
       icon: r.item ? itemIconHtml(ctx.glyphs, r.item) : r.art ? imgHtml(r.art) : signHtml(ctx.glyphs, r.glyph || 'navBounty'),
       title: r.title, words: r.words, tip: r.tip, step: r.id, pending: sc.pending,
-      verb: r.verb, asked: askStands(sc, (townAsk(r.step) || { key: '' }).key) ? sc.msg : '' }) });
+      verb: r.verb, asked: askStands(sc, ((chores.body && chores.body.townAsk(r.step)) || { key: '' }).key) ? sc.msg : '' }) });
     prop(more, 'hidden', shown.length === todo.length);
     text(more, t('tasks.more', { count: todo.length - shown.length }));
   };
@@ -356,7 +361,7 @@ function doTask(ctx, cs, sc, repaint, id) {
     if (at === cs.slot) ctx.wm.open('inventory'); else if (ctx.goTo) ctx.goTo(at, 'inventory');
     return;
   }
-  if (id === 'choose') { openChoice(ctx, s, bagHeroOf(s, cs.slot)); return; }
+  if (id === 'choose') { chores.body.openChoice(ctx, s, chores.body.bagHeroOf(s, cs.slot)); return; }
   if (s.crew) { runIntent(sc, repaint, () => blessEveryHero(s.crew, null), t('town.blessing'), (r) => t('tasks.blessed', { count: r.heroes }), cs); return; }
   if (s.place) { open(s.place); return; }
   lateImport(REPORT_URL).then((m) => m.doTown(ctx, cs, sc, repaint, { id: null }, id), () => runIntent(sc, repaint, async () => ({ ok: false, error: 'network' }), '', () => '', cs));

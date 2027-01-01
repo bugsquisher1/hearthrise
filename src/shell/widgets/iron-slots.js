@@ -10,13 +10,13 @@
 //   an empty cell        gold corners and a plus for an ability the hero can add, the abilities still locked, and faint spare ones
 //   lower right          the runes carried · upper left, with the pointer on the bar: its priority
 // Every reason is slot-waits.js slotWhy's, the one the classic bar and Configure Action give, and iron-waits.js words it. The tooltip's numbers are what the hunt on
-// screen would land now (src/hunt-view/cast-view.js), else its share of the hero's basic attack.
+// screen would land now (src/hunt-view/cast-door.js), else its share of the hero's basic attack.
 //
 // Display only: a press opens Configure Action or sends the one slot intent the caller owns (iron-bar.js).
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/ability.js';
 import '../../data/text/late/ironhud.js';
-import { cooldownOf, filledOf } from '../../hunt-view/cast-view.js';
+import { cooldownOf, filledOf } from '../../hunt-view/cast-door.js';
 import { ABILITIES, abilitySkill, landsBlow, shells, partyOnly } from '../../data/abilities.js';
 import { ABILITY_ART, ABILITY_DIR } from '../../data/item-art.js';
 import { MONSTER_ROLES } from '../../data/monster-roles.js';

@@ -46,11 +46,11 @@
 }
 /* the first Talent Tree is chosen by comparing three: they stand side by side on a phone too, each number under its name */
 @media (orientation: portrait) {
-  :root[data-ph-page="talents"] #app #panel-world .itl .itl-three:has(.has-nums) { grid-template: auto auto 1fr / repeat(3, minmax(0, 1fr)); gap: 0 5px; }
-  :root[data-ph-page="talents"] #app #panel-world .itl-three:has(.has-nums) > .itl-choice { grid-row: 1 / 4; display: grid; grid-template: subgrid / minmax(0, 1fr); gap: 8px; justify-items: center; align-items: start; padding: 8px 4px; text-align: center; }
-  :root[data-ph-page="talents"] #app #panel-world .itl-three > .itl-choice.has-nums > :is(img, span) { grid-column: 1; }
-  :root[data-ph-page="talents"] #app #panel-world .itl-three > .itl-choice.has-nums > img { grid-row: 1; align-self: start; }
-  :root[data-ph-page="talents"] #app #panel-world .itl-three > .itl-choice.has-nums > span:not([class]) { grid-row: 1; padding-top: 38px; align-self: start; }
+  :root[data-ph-page="talents"] #app #panel-world .itl .itl-three:has(.is-nums) { grid-template: auto auto 1fr / repeat(3, minmax(0, 1fr)); gap: 0 5px; }
+  :root[data-ph-page="talents"] #app #panel-world .itl-three:has(.is-nums) > .itl-choice { grid-row: 1 / 4; display: grid; grid-template: subgrid / minmax(0, 1fr); gap: 8px; justify-items: center; align-items: start; padding: 8px 4px; text-align: center; }
+  :root[data-ph-page="talents"] #app #panel-world .itl-three > .itl-choice.is-nums > :is(img, span) { grid-column: 1; }
+  :root[data-ph-page="talents"] #app #panel-world .itl-three > .itl-choice.is-nums > img { grid-row: 1; align-self: start; }
+  :root[data-ph-page="talents"] #app #panel-world .itl-three > .itl-choice.is-nums > span:not([class]) { grid-row: 1; padding-top: 38px; align-self: start; }
   :root[data-ph-page="talents"] #app #panel-world .itl-three .itl-nums { display: grid; align-self: start; align-content: start; gap: 4px; width: 100%; margin: 0; }
   :root[data-ph-page="talents"] #app #panel-world .itl-three .itl-nums > span { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; justify-items: center; }
   :root[data-ph-page="talents"] #app #panel-world .itl-three .itl-ult { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-self: start; gap: 2px; width: 100%; margin: 0; }

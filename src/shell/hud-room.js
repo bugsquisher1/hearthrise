@@ -22,7 +22,7 @@
 // DOM reads and style writes only. Each writes only what changed, and reads no height of its own to set its room,
 // so the size change a write causes settles in the next pass (shell.js's observer).
 // ════════════════════════════════════════════════════════════════════════
-import { hangFromRing, isQuest, standTip, standBeside, standApart, ringedOnHud } from './iron-tip.js';
+import { hangFromRing, isQuest, standTip, standBeside, standApart, ringedOnHud } from './iron-tip.js'; import { cornersOf } from './iron-place.js';
 import { uiIron } from '../render/ui-skin.js';
 import { DOCK_CAP_MIN_PX, alertSpot, coachNeeds, liftOverBars, panelRoom, placeWidget, slideClear, stackRoom } from './hud.js';
 
@@ -467,7 +467,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     const party = inCol('tl'), stats = inCol('tr'), left = party.length ? Math.min(...party.map((q) => q.left)) : gap;
     const wide = coachColumn(left, COACH_WIDE, party, home, gap) ?? COACH_WIDE, narrow = coachBeside(left, wide, home.filter((q) => q.left < left + wide && q.left + q.width > left), gap);
     const w = Math.max(COACH_WIDE, ...stats.map((q) => q.width)), right = stats.length ? Math.max(...stats.map((q) => q.left + q.width)) : worldHud.clientWidth - gap;
-    const things = shown.concat(windowsUp().filter((e) => e.offsetWidth && e.offsetHeight), seen(worldHud, [BAR_PANELS, BAR_FOLD, '.hi-supwin.is-open'].join()), seen(worldHud.ownerDocument, '.hi-dock, #panel-world .world-zoom:not([hidden])'));
+    const things = shown.concat(windowsUp().filter((e) => e.offsetWidth && e.offsetHeight), seen(worldHud, [BAR_PANELS, BAR_FOLD, '.hi-supwin.is-open'].join()), seen(worldHud.ownerDocument, '.hi-dock, #panel-world .world-zoom:not([hidden])'), cornersOf(worldHud.ownerDocument));   // Tasks, Sound and the gold too: in the first fight they lay over the boss card's title (1366x768 in Portuguese and Polish, 2026-12-31)
     const aside = { left: party.length ? Math.max(...party.map((q) => q.left + q.width)) + gap : gap, width: COACH_WIDE };   // over the fight, where neither column has the room
     const near = { left, width: narrow ?? wide }, far = { left: right - w, width: w, far: true };
     const notes = screenHud.querySelector('[data-hs-widget="alerts"]'), behind = (on) => { if (notes) notes.classList.toggle('is-behind', on); };

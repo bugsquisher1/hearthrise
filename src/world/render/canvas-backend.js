@@ -22,6 +22,7 @@ import { phoneList } from '../../render/mobile-query.js';
 import { phoneLook } from '../../render/phone-look.js';
 import { sizeNow } from '../../render/device-px.js';
 import { composeFrame, hitsUnder } from '../core/compose.js';
+import { chipRuns, createAnchor } from '../core/chip-runs.js';
 import { layPlates, stackFloats, budgetFloats, placeFloats } from '../core/plates.js';
 import { castBox } from '../core/shadows.js';
 import { drawSpeech } from './speech.js';
@@ -281,6 +282,7 @@ export function createCanvasBackend(o) {
   /* DITHER (core/mark-shapes.js, core/hunt-atmos.js): a palette tone at n of 16 pixels in the 4 x 4 Bayer order, one 4 px pattern a
      tone and density, anchored to the world so it never swims as the camera walks. Whole pixels: translucent-looking with no alpha. */
   const dithers = new Map();
+  const anchored = createAnchor((x, y) => new DOMMatrix([1, 0, 0, 1, x, y]));
   function ditherOf(g, col, n, view) {
     const key = col + '|' + n;
     let p = dithers.get(key);
@@ -293,7 +295,7 @@ export function createCanvasBackend(o) {
       p = g.createPattern(c, 'repeat');
       dithers.set(key, p);
     }
-    if (p && typeof p.setTransform === 'function' && typeof DOMMatrix === 'function') p.setTransform(new DOMMatrix([1, 0, 0, 1, -view.ox, -view.oy]));
+    if (p && typeof p.setTransform === 'function' && typeof DOMMatrix === 'function') anchored(p, view);
     return p;
   }
   /* `soft` (the glow layer, Tyler 2026-12-18: a 2-of-16 dither halo read as dots): a thinner tone is the solid tone at n/16 opacity. */
@@ -346,7 +348,7 @@ export function createCanvasBackend(o) {
   }
 
   /* an effect drawn pixel by pixel (reap-marks.js, big-move-marks.js): over the units (`chips`), or on the ground under them (`low`) */
-  const chipsOf = (g, chips, view) => pixels(g, (/** @type {any[]} */ (chips || [])).map((c) => ({ x: c.x, y: c.y, w: 1, h: 1, tone: 'chip-' + c.tone, n: c.n || 16 })), view);
+  const chipsOf = (g, chips, view) => pixels(g, chipRuns(chips), view);
 
   function targetRing(g, list, view) {   // THE TARGET RING (ART_DIRECTION §11): 1 art px under the foe's feet, drawn beneath the sprite
     const t = list.target;

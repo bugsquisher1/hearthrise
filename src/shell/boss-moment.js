@@ -2,6 +2,7 @@
 //   ready(ctx)  it has come, or it never will: until then an ended hunt's report waits a moment
 //   holds(ctx)  that report waits for his card, or the player's switch keeps it shut
 //   tick(ctx)   the shell's display tick
+//   destroy()   the shell goes, and what the card listens to with it
 import { uiIron } from '../render/ui-skin.js';
 import { lateImport } from '../utils/late-import.js';
 
@@ -16,5 +17,6 @@ export function bossMoment(o) {
     },
     holds: (ctx) => !!body && body.holds(ctx),
     tick: (ctx) => { if (body) body.tick(ctx); },
+    destroy: () => { if (body) body.destroy(); },
   };
 }

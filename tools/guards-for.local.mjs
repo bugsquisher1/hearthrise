@@ -393,7 +393,7 @@ async function selftest() {
   const isModule = (f) => /\.(m?js|ts)$/.test(f);
   for (const [c, m] of checks(real)) ok(c, m);
   const by = byHandTools();
-  ok(by.has('tests/char-wipe-world.mjs') && !by.has('tests/ci-shape.mjs'), 'the by-hand list is tests/guards-unregistered.json\'s (the world walks), no CI guard');
+  ok(by.has('tests/market-offers-guard.mjs') && !by.has('tests/ci-shape.mjs'), 'the by-hand list is tests/guards-unregistered.json\'s, no CI guard');
   /* the basename rules this replaced: a stem anywhere at the end of a name, any directory */
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const stemOf = (p) => basename(p).replace(/\.(generated\.)?(js|mjs|ts|sql|css|html|json|sh)$/, '');

@@ -108,7 +108,7 @@ function sqlRows(sql, table) {
 }
 
 const DOC = { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' }, querySelector: () => null };
-const hero = ({ level, quests, hunt = null, party = null, residue = {}, invite = false, gear = null, been = null, seal = false, work = null, queue = null, gates = null, talents = null }) => {
+const hero = ({ level, quests, hunt = null, party = null, residue = {}, invite = false, gear = null, been = null, seal = false, work = null, queue = null, gates = null, talents = null, fight = null }) => {
   const sec = { quests: quests === undefined ? null : quests, hunt, party, party_people: party && party.members.map((m) => ({ seat: m.seat, user: m.user, name: m.name })), level: { xp: level * 100, level, into: 0, need: 100 } };
   if (been) sec.hunt_bests = { min_ms: 600000, grounds: { [been]: { solo: { xp_h: 1, balance_h: 1 } } } };
   if (seal) sec.pieces = { pieces: [typeof seal === 'object' ? seal : { id: '00000000-0000-4000-8000-0000000000cc', rarity: 'rare', unopened: true, found_by: 0, session: null, at_ms: 1 }] };
@@ -118,7 +118,7 @@ const hero = ({ level, quests, hunt = null, party = null, residue = {}, invite =
   if (queue) sec.job_queue = queue;
   if (gates) sec.entry_gates = gates;
   if (invite) sec.party_invites = [{ id: '00000000-0000-4000-8000-0000000000aa', hunt: null, from: 'Wrenna' }];
-  return { slot: 0, status: 'open', record: { residue }, read: (k) => sec[k], setResidue: () => true };
+  return { slot: 0, status: 'open', record: { residue }, read: (k) => sec[k], setResidue: () => true, ...(fight ? { now: () => 0, timeline: fight } : {}) };
 };
 const LAUNCH = SHELL_WINDOWS.map((w) => w.id);
 const STEP_WINDOWS = QUESTS.flatMap((q) => q.opens);
@@ -252,8 +252,8 @@ function run(x) {
   for (const w of ['hunts', 'talents', 'tally', 'skills-trade', 'farm', 'tower', 'hearth', 'havora', 'training', 'house', 'storage', 'wiki', 'hunt-prep', 'shop', 'market', 'friends', 'clan', 'hunt-party', 'characters'])
     ok('Q-10', about.has(w), 'no quest is about ' + w);
 
-  const at = (quests, { hunt = null, party = null, top = [], tips = true, followed = null, seen: sees, many = false, gear = null, been = null, seal = false, drawn = null, work = null, queue = null, gates = null, talents = null, paying = null, usual = { u: true }, stop = '' } = {}) => {
-    const cs = hero({ level: 6, quests, hunt, party, gear, been, seal, work, queue, gates, talents }), ctx = { character: cs, peers: () => (many ? [cs, cs] : [cs]), doc: { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' }, querySelector: (s) => (s.includes('[data-tab="bestiary"][aria-selected="true"]') ? {} : s.includes('.wk-job-name') ? { textContent: 'Cooked Shrimp' } : stop && s.includes('stop-jobs') ? { textContent: stop } : null), querySelectorAll: (s) => ((drawn || []).some((d) => s.includes(d)) || (stop && s.includes('stop-jobs')) ? [{ getClientRects: () => [1] }] : []) }, wm: { rows: () => SHELL_WINDOWS, openIds: () => top, isOpen: (w) => top.includes(w) } };
+  const at = (quests, { hunt = null, party = null, top = [], tips = true, followed = null, seen: sees, many = false, gear = null, been = null, seal = false, drawn = null, work = null, queue = null, gates = null, talents = null, paying = null, fight = null, usual = { u: true }, stop = '' } = {}) => {
+    const cs = hero({ level: 6, quests, hunt, party, gear, been, seal, work, queue, gates, talents, fight }), ctx = { character: cs, peers: () => (many ? [cs, cs] : [cs]), doc: { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' }, querySelector: (s) => (s.includes('[data-tab="bestiary"][aria-selected="true"]') ? {} : s.includes('.wk-job-name') ? { textContent: 'Cooked Shrimp' } : stop && s.includes('stop-jobs') ? { textContent: stop } : null), querySelectorAll: (s) => ((drawn || []).some((d) => s.includes(d)) || (stop && s.includes('stop-jobs')) ? [{ getClientRects: () => [1] }] : []) }, wm: { rows: () => SHELL_WINDOWS, openIds: () => top, isOpen: (w) => top.includes(w) } };
     if (paying) x.pay(ctx, paying);
     return x.card(ctx, questsOf(cs), { tips, followed, seen: sees, stand: (_, c) => c }, () => usual);
   };
@@ -286,11 +286,11 @@ function run(x) {
   const listed = at(Q(E8, open('rare')), { seal: true }), row = listed && (listed.rings || []).indexOf('.hk-tasks [data-step="quest-rare"]');
   ok('Q-27', !!listed && row >= 0 && listed.rings.indexOf('.hk-tasks-go[aria-expanded="false"]') > row && !listed.rings.includes('.hk-tasks-go'), 'The First Rare rings the icon of a list that is open: ' + JSON.stringify(listed));
   ok('Q-21', at(Q(E8, open('rare')), lesson(600)).u === true && !at(Q(E8, open('rare'))) && at(Q(E8, open('hearth', true)), lesson(600)).u === true && !at(Q(E8, open('rare', true)), { tips: false }), 'a card leads with no Rare found, for another quest, or with the tips put away');
-  /* Q-33: the Rare is open in the Inventory while the hunt runs (the first Rat King's, 3641): it leads at once, in the hunt, to the Inventory, the piece and its Equip; on its way,
+  /* Q-33: the Rare is open in the Inventory while the hunt runs (the first Rat King's, 3641): it leads at once, in the hunt, to the Inventory, its closed Rares tab, the piece and its Equip; on its way,
      worn or from a hunt whose Seal is still shut it does not, and a card never stands over another window */
   const RID = '00000000-0000-4000-8000-0000000000dd', opened = (more = {}) => ({ id: RID, base: 'copper_plate', slot: 'body', rarity: 'rare', found_by: 0, session: 'a', at_ms: 1, ground: 'millrace_sewer', depth: 5, traits: [{ id: 'sluice_rush', rank: 1 }], ...more });
   const inHunt = (seal, o = {}) => at(Q(E8, open('rare', o.done === true)), { ...lesson(4), seal, ...o }), away = inHunt(opened()), near = inHunt(opened(), { top: ['inventory'] });
-  ok('Q-33', away.id === 'quest_in_hand' && away.text === QUESTS_TEXT.rare_hand && away.rings.some((r) => r.includes('[data-hs-open="inventory"]')) && near.text === QUESTS_TEXT.rare_hand_in && near.rings.length === 2 && near.rings.every((r) => r.includes(RID)), 'an open Rare in hand leads nobody to it: ' + JSON.stringify([away, near]));
+  ok('Q-33', away.id === 'quest_in_hand' && away.text === QUESTS_TEXT.rare_hand && away.rings.some((r) => r.includes('[data-hs-open="inventory"]')) && near.text === QUESTS_TEXT.rare_hand_in && near.rings.length === 3 && near.rings.slice(0, 2).every((r) => r.includes(RID)) && near.rings[2].includes('[data-cat="rares"][aria-selected="false"]'), 'an open Rare in hand leads nobody to it: ' + JSON.stringify([away, near]));
   ok('Q-33', [inHunt(true), inHunt(opened({ escrow: 'hunt_equip' })), inHunt(opened({ worn: { slot: 0, equip_slot: 'body' } })), inHunt(opened(), { done: true }), inHunt(opened(), { top: ['shop'] }), at(Q(S, open('sewer')), { ...lesson(1), seal: opened() })].every((c) => c.id !== 'quest_in_hand'), 'a Rare still shut, on its way or worn, another window or a tutorial step is talked over');
   /* Q-23: no Rare, but a hero carries armor for an empty slot: the same way home, with its own words and no reward; never for a slot already filled, a short hunt, or once the Rare quest is paid */
   const bareHead = { gear: { on: { helmet: null }, bag: { bronze_helm: 9 } } }, worn = { gear: { on: { helmet: 'bronze_helm' }, bag: { bronze_helm: 9 } } };
@@ -336,6 +336,9 @@ function run(x) {
   ok('Q-48', called(0) === QUESTS_TEXT.home_placed && called(2, true) === QUESTS_TEXT.home_placed && called(2) === QUESTS_TEXT.home, 'the way home names Talent Points nobody has: ' + JSON.stringify([called(0), called(2)]));
   const king = at(Q(S, open('sewer')), { hunt: { ...lesson(9).hunt, pose: { units: [{ u: 9, side: 'monster', kind: 'rat_king', hp: 5, hp_max: 90, boss: true, alive: true }] } } });
   ok('Q-7', king.id === 'quest_home' && !king.rings.length && king.text === QUESTS_TEXT.home_boss, 'the way home goes back to "about 2 minutes" at the boss: ' + king.text);
+  /* the fight on the screen and not in the last save: the card was folded to its title with Leave Hunt ringed (First Steps with a Tank, 2026-12-31) */
+  const shown = at(Q(S, open('sewer')), { ...lesson(9), fight: { units: () => [9], kindOf: () => 'rat_king', hpAt: () => ({ hp: 40, maxHp: 90 }) } });
+  ok('Q-7', shown.id === 'quest_home' && !shown.rings.length && shown.text === QUESTS_TEXT.home_boss, 'the way home is rung while the boss is still fought on the screen: ' + JSON.stringify([shown.text, shown.rings]));
   /* Q-17: the lesson hunt entered a step early, and a first hunt that says nothing (reviewed 2026-12-29) */
   const B = ids.slice(0, 1), early = (done, min) => at(Q(B, open('bar', done)), lesson(min));
   ok('Q-17', early(false, 1).quest.id === 'bar' && early(false, 1).id !== 'quest_home' && early(true, 1).id === 'quest_out' && early(false, 3).id === 'quest_home' && early(true, 3).id === 'quest_home' && early(true, 3).rings.length > 0, 'The Sewer entered with the second ability still open has no goal or no end');

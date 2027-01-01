@@ -41,6 +41,8 @@
 //         30 calls a minute, each bought by its own hero at the price shown; the first refusal stops it and is the answer
 //   SH-13 the end card names the party's gear before the House, never its small change
 //   SH-14 a Signature's row says what it does
+//   SH-15 the coach's Shop tip weighs the party apart from the answer that is being drawn, one hero at a time, and answers in a row once (the freeze of 2026-12-31:
+//         every answer held a slow page for up to 9 seconds)
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -216,11 +218,13 @@ async function pure(base) {
   if (two.map((p) => p.offer + ':' + p.gold).sort().join() !== 'equip.copper_studs:90,equip.leather_gloves:120' || held.some((p) => p.id === 'leather_gloves')) fails.push('SH-8 the picks read ' + JSON.stringify([two, held].map((l) => l.map((p) => p.id))));
   /* ...nor one that lies in Storage or another hero's bag (tutorial reviews 2026-12-28: four weapons bought for 84,000 gp while four free ones lay in
      Storage): the owned one goes on, a better one in the Shop is still bought */
+  let teamOf = null;
   {
     const skills = Object.fromEntries(['defense', 'melee', 'ranged', 'magic'].map((k) => [k, { level: 20, xp: 0 }]));
     const offers = [['iron_sword', 21000], ['leather_gloves', 120], ['copper_studs', 90]].map(([item, price]) => ({ offer: 'equip.' + item, item, kind: 'gear', price }));
     const fine = [{ offer: 'equip.leather_gloves_fine', item: 'leather_gloves_fine', kind: 'gear', price: 300 }], team = (bank, mate = {}, rows = offers) => [0, 1].map((slot) => { const env = { name: 'H' + slot, skills, level: { xp: 1, level: 12, into: 0, need: 100 }, equipment: { weapon: 'bronze_sword' }, inventory: Object.assign({}, slot ? mate : {}), bank,
       shop: { offers: rows, bids: {} }, wallet: { gold: 90000 }, gold: 90000, bag_rules: { locked: [], loot: {} }, state: { bank_cap: 40, gold: 90000 } }; return { slot, status: 'ready', record: { residue: {} }, read: (k) => env[k] }; });
+    teamOf = team;
     const buys = (l) => O.outfitHeroes(l[0], l).map((h) => h.picks.map((p) => p.id).sort().join('+')).join('|');
     const bare = buys(team({})), stored = buys(team({ iron_sword: 2 })), one = buys(team({ iron_sword: 1 })), bag = buys(team({}, { iron_sword: 2 })), worse = buys(team({ leather_gloves: 2 }, {}, fine));
     /* a piece First Steps are about to give is not sold first: gloves with the first step, the rest of the Shop's set as before */
@@ -240,6 +244,46 @@ async function pure(base) {
     const plan = O.outfitPlan(O.outfitHeroes(list[0], list).map((h) => Object.assign(h, { picks: h.picks.filter((p) => p.id !== 'iron_sword') })), 90000);
     await O.outfitPress({ account: null, character: list[0], peers: () => list }, list[0], said, () => {}, plan);
     if (acts.slice(0, 2).join('|') !== 'withdraw iron_sword|equip iron_sword' || acts.some((x) => x === 'shop_buy equip.iron_sword') || !/\nOwned Gear Equipped: 1$/.test(said.msg)) fails.push('SH-8 the press leaves the owned sword in Storage: ' + JSON.stringify([acts, said.msg]));
+  }
+  /* SH-15 */
+  {
+    const { outfitFact } = await imp('src/shell/coach-outfit.js'), list = teamOf({}), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    let reads = 0, came = 0;
+    const moved = [];   // whether the coach is asked to draw again: only when what the tip says is another
+    for (const h of list) { const real = h.read; h.read = (k) => { if (k === 'inventory') { reads++; } return real(k); }; }
+    const ask = () => outfitFact(list[0], list, (m) => { came++; moved.push(m); }), fresh = () => { for (const h of list) h.record = { residue: {} }; };
+    ask();
+    for (let i = 0; i < 60 && !came; i++) await wait(50);
+    /* the page's idle moments, given one at a time: the bags each of them reads */
+    const line = [], turns = [], idle = globalThis.requestIdleCallback;
+    globalThis.requestIdleCallback = /** @type {any} */ ((fn) => line.push(fn));
+    const give = (n) => { for (; n > 0 && line.length; n--) { const was = reads; line.shift()(); turns.push(reads - was); } };
+    reads = 0; came = 0;
+    for (let i = 0; i < 4; i++) { fresh(); ask(); }
+    const drawn = reads;
+    give(99);
+    const got = ask(), want = O.outfitPlan(O.outfitHeroes(list[0], list), 90000);
+    if (drawn !== 0) fails.push('SH-15 four answers read the bags ' + drawn + ' times while they are drawn');
+    if (came !== 1) fails.push('SH-15 four answers in a row were weighed ' + came + ' times');
+    if (turns.length < 7) fails.push('SH-15 two heroes were weighed in ' + turns.length + ' moment(s): ' + JSON.stringify(turns));
+    if (!got || !want || got.pieces !== want.buys.length || got.total !== want.total) fails.push('SH-15 the tip says ' + JSON.stringify(got) + ', the press ' + JSON.stringify(want && [want.buys.length, want.total]));
+    if (moved.pop() !== true) fails.push('SH-15 the first weighing did not draw the coach again');
+    fresh(); ask(); give(99);
+    if (moved.pop() !== false) fails.push('SH-15 an answer that changes nothing in the tip draws the coach again');
+    /* an answer that lands half way is the one told */
+    list[0].read('equipment').weapon = 'iron_sword'; fresh(); ask(); give(3);
+    list[1].read('equipment').weapon = 'iron_sword'; fresh(); ask(); give(99);
+    const later = ask(), now = O.outfitPlan(O.outfitHeroes(list[0], list), 90000);
+    if (moved.pop() !== true) fails.push('SH-15 a tip with fewer pieces does not draw the coach again');
+    if (line.length || !later || later.pieces !== now.buys.length || now.buys.length !== want.buys.length - 2) fails.push('SH-15 after an answer half way the tip says ' + JSON.stringify(later) + ', the press ' + now.buys.length);
+    /* the player turns to another hero before it is weighed: both are told, so neither keeps the tip of an older purse (the checker, 2026-12-31) */
+    const told = [], as = (i) => outfitFact(list[i], list, () => { told.push(i); });
+    fresh(); as(0); as(1); give(99);
+    if (told.sort().join() !== '0,1') fails.push('SH-15 two heroes asked and ' + JSON.stringify(told) + ' were told');
+    as(0); give(99);
+    const back = as(0), press = O.outfitPlan(O.outfitHeroes(list[0], list), 90000);
+    if (!back || back.total !== press.total) fails.push('SH-15 back on the first hero the tip says ' + JSON.stringify(back) + ', the press ' + press.total);
+    globalThis.requestIdleCallback = idle;
   }
   /* ...both hands' rings in one press (playtest loop 17: a second "Buy 4" followed every party buy) */
   const rings = NB.gearPicks({ purse: 5000, level: 12, skills: {}, equipment: {}, prefer: 'medium', chosen: null, pieces: null, bag: [], shop: { offers: [{ offer: 'equip.banded_signet', item: 'banded_signet', kind: 'gear', price: 390 }] } });
@@ -490,6 +534,13 @@ async function pure(base) {
 
 const MUTANTS = [
   ['SH-10 the pieces for sale are counted and not listed', 'src/shell/windows/shop-iron/counter.js', "+ choicesHtml(ctx, open);", ';'],
+  ['SH-15 every answer weighs the party while it is drawn', 'src/shell/coach-outfit.js', '  if (!wants) soon(weigh);\n  wants = { cs, heroes: heroes.slice(), of };', '  wants = { cs, heroes: heroes.slice(), of };\n  while (wants) { globalThis.requestIdleCallback = (fn) => fn(); weigh(); }'],
+  ['SH-15 the whole party in one moment', 'src/shell/party-outfit.js', 'gearSteps(partyOf(cs, peers))', '[]'],
+  ['SH-15 a party that stands is weighed again', 'src/shell/coach-outfit.js', '  if (same(of, kept.of)) return kept.plan;\n', ''],
+  ['SH-15 the hero turned away from keeps an old tip', 'src/shell/coach-outfit.js', '  waiting.set(cs, came);\n  return', '  waiting.clear(); waiting.set(cs, came);\n  return'],
+  ['SH-15 a tip that changed waits for the next answer to be drawn', 'src/shell/coach-outfit.js', 'if (kept.of === of) tell(moved);', 'if (kept.of === of) tell(false);'],
+  ['SH-15 every weighing draws the coach', 'src/shell/coach-outfit.js', 'if (kept.of === of) tell(moved);', 'if (kept.of === of) tell(true);'],
+  ['SH-15 an answer half way is not seen', 'src/shell/coach-outfit.js', '    if (!same(of, wants.of)) { weigh(); return; }\n', ''],
   ['SH-8 a full bag\'s upgrades are bought into Storage', 'src/shell/party-outfit.js', "if (!bagTakes(h, b.id)) continue;", ""],
   ['SH-8 a piece the account owns is bought again', 'src/shell/equip-across.js', 'picks.filter((p) => !free.some(', 'picks.filter((p) => !free.slice(0, 0).some('],
   ['SH-8 the press leaves what the account owns where it lies', 'src/shell/party-outfit.js', '() => equipAcross(ctx).then(', '() => Promise.resolve({ on: 0, stop: null }).then('],

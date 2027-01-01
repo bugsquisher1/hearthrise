@@ -1652,9 +1652,8 @@ async function check(M) {
   return fails;
 }
 
-/* src/data and src/core whole: the scene sheets (src/world/scene-sets.js) read the grounds, effects and rooms, and those their own imports */
-/* every module the copied closure imports (lane/phone-reads: the backend's world-type.js was missing, so the copy failed to load) */
-const COPY = ['src/world', 'src/data', 'src/core', 'src/utils/dom.js', 'src/render/images.js', 'src/utils/site-file.js', 'src/build-info.js', 'src/render/player-text.js', 'src/render/creature-sprite.js', 'src/render/device-px.js', 'src/render/ui-skin.js', 'src/render/phone-look.js', 'src/render/mobile-query.js', 'src/render/motion.js', 'src/render/true-pixels.js', 'src/render/world-type.js', 'src/utils/late-import.js', 'assets/world'];
+/* src whole: a list of the modules the maps import went stale three times (the hunt's scene, 2026-12-31) */
+const COPY = ['src', 'assets/world'];
 function copyTree() {
   const dir = mkdtempSync(join(tmpdir(), 'world-core-'));
   for (const p of COPY) {

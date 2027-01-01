@@ -184,12 +184,13 @@ const MUTANTS = [
   ['Chat\'s plate stands where the card docks (FO-1, plate)', { 'src/styles/shell.css': (css) => css + '\n.hs-peek { position: fixed !important; left: auto !important; right: 0 !important; top: 58px !important; bottom: auto !important; }\n' }, 'FO-1', null, 'plate'],
   /* lane/roads-polish: the offer card at a tip's width again, and the tip's ring left on while the offer owns the box */
   ['the offer card too narrow for its two answers (FO-5)', { 'src/styles/shell.css': (css) => swapOnce(css, '.hs-pointer.is-offer:not(.is-min) { width: 400px; }', '.hs-pointer.is-offer:not(.is-min) { width: 160px; }') }, 'FO-5', OFFER_SIZES[0]],
+  ['the offer waits for the next answer to be drawn (FO-5)', { 'src/shell/coach-late.js': (js) => swapOnce(js, "if (account && typeof account.redraw === 'function') account.redraw('coach');", '') }, 'FO-5', OFFER_SIZES[0]],
   /* Two walls keep that ring off: the offer owns the box (offerOwnsCoach), and since audit R-04 ringCoach rings only a card on screen,
      which the held tip is not while the offer stands in its place. Either wall alone holds (each alone planted: no ring), so the
      mutant takes both down, and the Hunts icon rings */
   ['the tip\'s ring stays while the offer stands (FO-5)', { 'src/shell/launcher-coach.js': (js) => swapOnce(
-    swapOnce(js, '  return !!cs && !!offerShown(cs) && !coachCovered(wm);', '  return false;'),
-    'const plan = !all.length || (card && (card.door || card.quest)) || coachOnScreen(roots, card) || (phoneLook(ctx.doc) && !ctx.doc.documentElement.hasAttribute('data-ph-page')) ? all :', 'const plan = true ? all :') }, 'FO-5', OFFER_SIZES[0]],
+    swapOnce(js, '  return !!said && !!said.offerShown(cs) && !coachCovered(wm);', '  return false;'),
+    'const plan = !all.length || (card && (card.door || card.quest)) || coachOnScreen(roots, card) || (phoneLook(ctx.doc) && !ctx.doc.documentElement.hasAttribute(\'data-ph-page\')) ? all :', 'const plan = true ? all :') }, 'FO-5', OFFER_SIZES[0]],
 ];
 /* a mutant's one swap: its anchor must stand exactly once, or the mutant is a harness fault (never a silent no-op) */
 function swapOnce(text, from, to) {

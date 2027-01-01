@@ -247,6 +247,8 @@ export function actWorks(ctx, body, action, ev, tgt, say = null) {
   if (!Number.isSafeInteger(amount) || amount < 1) { sc.msg = refusalText({ ok: false, error: 'works_small', verb: 'town_works', project: w.project, min: w.minGift }, cs); repaint(); return true; }
   /* nor does a typed gift over the purse the envelope states: the line under the buttons, said at the press */
   if (Number.isSafeInteger(purse) && amount > purse) { sc.msg = t('town.max_gift', { purse: gold(purse) }); repaint(); return true; }
+  /* nor one over what can go today: it asked "Pay 80,000 gp?" first and was refused after the yes */
+  if (!w.finished && amount > w.maxGift) { sc.msg = giftOffWords(w); repaint(); return true; }
   const row = rowOf(w);
   sc.given = amount;
   if (giftAsks(amount) && paysFirst(sc, cs, action, amount)) { repaint(); return true; }

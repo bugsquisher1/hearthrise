@@ -39,13 +39,14 @@ const town = (e) => {
 const right = async (page, q, o) => { await page.click(q, Object.assign({ button: 'right', timeout: 4000 }, o)); await page.waitForTimeout(350); };
 const menu = (page) => page.evaluate(() => { const m = document.querySelector('.hw-menu.is-on'); return m && { title: m.querySelector('.hw-menu-title').textContent, all: [...m.querySelectorAll('.hw-mi')].map((b) => b.textContent), off: [...m.querySelectorAll('.hw-mi:disabled')].length }; });
 const details = (page) => page.evaluate((b) => { const e = document.querySelector(b + '.iv-item.is-on'); return e ? e.querySelector('.it-title').textContent : ''; }, B);
+const tab = async (page, id) => { await page.click(B + '.iv-tabs > [data-cat="' + id + '"]'); await page.waitForTimeout(300); return true; };   // a free Rare stands under Rares, a stack under All
 const esc = async (page) => { await page.keyboard.press('Escape'); await page.waitForTimeout(250); };
 const pick = async (page, act) => { await page.click('.hw-menu.is-on [data-hs-act="' + act + '"]', { timeout: 3000 }); await page.waitForTimeout(400); };
 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
     const { ctx, page, s, up } = await open({ viewport: { width: 1440, height: 900 }, before: iron, shippedFonts: true, mutateEnv: town });
-    const bag = up && await openWin(page, 'b', 'inventory') && await wait(page, (b) => !!document.querySelector(b + '.hw-pocket[data-piece]'), B);
+    const bag = up && await openWin(page, 'b', 'inventory') && await tab(page, 'rares') && await wait(page, (b) => !!document.querySelector(b + '.hw-pocket[data-piece]'), B);
     if (!bag) { fails.push('RC-1 CONTROL: the Inventory did not open'); await ctx.close(); return; }
     await page.waitForTimeout(500);
     const native = () => page.evaluate(() => window.__rc.splice(0));
@@ -67,6 +68,7 @@ async function checks(overrides, shots, opts) {
       await esc(page);
       native();
     }
+    await tab(page, 'all');
     if (runs('RC-3')) {
       const worn = B + '.hw-doll > .hw-slot:not(.is-empty)';
       await right(page, worn);
@@ -125,6 +127,8 @@ async function checks(overrides, shots, opts) {
       const shop = await openWin(page, 'v', 'shop') && await wait(page, (q) => !!document.querySelector(q + '.sp-ware[data-item]'), S);
       if (!shop) { await shot(page, 'shop-none'); fails.push('RC-5 CONTROL: the Shop did not open'); }
       else {
+        /* the shelves are drawn again right after the press, as an answer of the server does, before the menu is up: it is the menu of the ware that stands there now */
+        await page.evaluate((q) => window.addEventListener('contextmenu', () => queueMicrotask(() => { for (const e of document.querySelectorAll(q)) e.replaceWith(e.cloneNode(true)); }), { once: true, capture: true }), S + '.sp-ware');
         await right(page, S + '.sp-ware[data-item]');
         await wait(page, () => !!document.querySelector('.hw-menu.is-on'), null, 3000);
         await shot(page, 'shop');
@@ -205,6 +209,7 @@ const MUTANTS = [
   ['RC-3 an empty square has a menu', INV + 'thing-menu.js', "'.hw-slot:not(.is-empty)'", "'.nothing'"],
   ['RC-4 Item Details opens under a stack\'s menu', INV + 'item-facts.js', 'sc.menu ? sc.menu.was : sc.cursor', 'sc.cursor'],
   ['RC-4 a menu shut keeps its item picked', INV + 'actions.js', 'if (sc.menu) { sc.cursor = sc.menu.was; ', 'if (sc.menu) { '],
+  ['RC-5 a ware drawn again before its menu is up has no Buy', 'src/shell/item-menu.js', 'const el = standing(ctx.doc, pressed);', 'const el = pressed;'],
   ['RC-5 no item menu outside the bag', 'src/shell/watch-doors.js', 'e.defaultPrevented ? null :', 'true ? null :'],
   ['RC-5 a Rare on the Shop\'s counter is taken for a plain item', 'src/shell/item-menu.js', " || (/^piece:(.+)/.exec(at('data-good') || '') || [])[1]", ''],
   ['RC-7 a held finger opens nothing', 'src/shell/watch-doors.js', "(e.type === 'contextmenu' || !el.closest(OWN_HOLD))", "e.type === 'contextmenu'"],

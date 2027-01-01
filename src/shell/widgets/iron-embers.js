@@ -35,6 +35,8 @@ export function paceFires(doc) {
     for (const [a, f] of held) {
       const at = Math.floor((now - f.t0) / f.ms);
       if (at === f.at) continue;
+      /* cancelled, its word not here yet: a time set now wakes it, and the page keeps its whole window. Not asked by playState: that restyles the page each time */
+      if (a.currentTime === null) { held.delete(a); continue; }
       f.at = at;
       a.currentTime = f.from + (at + 0.5) * f.ms;   // the middle of its picture: an edge can round to the one before
     }

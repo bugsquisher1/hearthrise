@@ -26,7 +26,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMain } from './_is-main.mjs';
 import { readMoves, ceilingsOf } from './edge-bundle.mjs';
-import { settleRegions, joinWorkflow, GROUPS } from '../tools/settle-merge.mjs';
+import { settleRegions, joinWorkflow, lostCommands, GROUPS } from '../tools/settle-merge.mjs';
 import { REGION_OPEN, REGION_CLOSE } from '../tools/lib/ci-register.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -162,6 +162,8 @@ function settleProblems(settle = settleRegions, join3 = joinWorkflow) {
   const j = join3(base, ours, theirs);
   ok(j && j.text === file('x: 1', 'jobs:', job('a'), job('b'), '', '  gate:', '    needs: []', job('n'), '') && JSON.stringify(j.notes) === '[["a",["and more"]],["n",["why n"]]]', 'a branch with the long marks and another order of jobs joins without a person, its new job and notes kept');
   ok(join3(base, ours.replace('tests/a.mjs', 'tests/a1.mjs'), theirs.replace('tests/a.mjs', 'tests/a2.mjs')) === null, 'two people\'s own lines that meet stay a person\'s');
+  const run = (...c) => c.map((x) => '        run: node tests/' + x + '.mjs').join('\n');
+  ok(lostCommands(run('a', 'b', 'old'), run('a', 'b', 'mine'), run('a', 'b', 'old', 'hand'), run('a', 'mine')).join() === 'node tests/b.mjs,node tests/hand.mjs', 'a command a side added, or both kept, is named when the result does not run it');
   return out;
 }
 

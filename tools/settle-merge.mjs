@@ -88,6 +88,13 @@ export function joinWorkflow(base, ours, theirs) {
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
+/** The commands a side added, or both sides kept, that the result doesn't run: a step written by hand inside a region goes with it. Pure. */
+export function lostCommands(base, ours, theirs, result) {
+  const cmds = (t) => new Set(t.split(/\r?\n/).map((l) => l.trim().replace(/^(?:- )?run: /, '')).filter((l) => /^(?:node|bash) /.test(l)));
+  const [b, o, t, r] = [base, ours, theirs, result].map(cmds);
+  return [...new Set([...o, ...t])].filter((c) => !r.has(c) && (!b.has(c) || (o.has(c) && t.has(c))));
+}
+
 const git = (...args) => spawnSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 });
 
 function settle() {
@@ -111,6 +118,7 @@ function settle() {
     for (const f of persons) console.log('  ' + f);
     return 1;
   }
+  const sidesText = [1, 2, 3].map((n) => git('show', ':' + n + ':' + WORKFLOW).stdout);
   for (const [f, text] of ready) writeFileSync(join(ROOT, f), text);
   if (notes.length) writeFileSync(join(ROOT, NOTES_FILE), addNotes(readFileSync(join(ROOT, NOTES_FILE), 'utf8'), notes));
   for (const g of GROUPS.filter((x) => Object.keys(x.files).some((f) => ready.has(f)))) {
@@ -121,6 +129,10 @@ function settle() {
     const add = git('add', '--', ...Object.keys(g.files), ...(WORKFLOW in g.files ? [NOTES_FILE] : []));
     if (add.status !== 0) { console.error('settle-merge: ' + add.stderr.trim()); return 1; }
     console.log('✓ ' + Object.keys(g.files).filter((f) => ready.has(f)).join(', ') + ': written by ' + g.run.map((c) => 'node ' + c.join(' ')).join(', then '));
+  }
+  if (ready.has(WORKFLOW)) {
+    const lost = lostCommands(...sidesText, readFileSync(join(ROOT, WORKFLOW), 'utf8'));
+    if (lost.length) { console.error('settle-merge: a side runs these and the result does not. Give each a header or a place outside the region:\n  ' + lost.join('\n  ')); return 1; }
   }
   console.log('settle-merge: nothing is left in conflict. Commit the merge');
   return 0;

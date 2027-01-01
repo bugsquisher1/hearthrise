@@ -89,6 +89,7 @@ export const EXEMPT = {
   'company_imbue_hours.imbue_id': 'the unused hours of an imbuement a hero took off: a time by its catalogue id, never an item. They go back on only through '
     + 'hr_imbue_rules, so a cut imbuement\'s hours reach no player',
   'player_item_rules.item_id': 'a hero\'s rule for an item (lock, loot rule, restock): it moves only goods the hero holds, re-read at each move',
+  'hunt_rule_holds.item_id': 'the lock and loot rule an open hunt still plays for an item until its horizon (4031-account-item-rules.sql): a setting, never the item, gone with the hunt',
   'player_hunt_presets.gear': 'a saved setup: applying it moves only goods the hero holds, re-checked at the apply',
   'player_hunt_presets.restock': 'a saved setup: a restock draws only what Storage holds',
   'player_hunt_presets.pieces': 'a saved setup naming Trait pieces by id: a gone piece (sold, or cut by P6) is skipped at the apply',

@@ -105,6 +105,8 @@ declare
     'hr_frame_memo',
     /* an open hunt session's held setup to its seed horizon (1005-lever-horizon.sql): goes with the sessions it holds for */
     'hunt_setup_holds',
+    /* an item's held lock and loot rule to the same horizon (4031-account-item-rules.sql): the same */
+    'hunt_rule_holds',
     /* an open hunt instance's held scale to its seed horizon (1053-lever-gates.sql): goes with the instances it holds for */
     'hunt_scale_holds',
     'account_gold_given', 'account_round_hours', 'player_titles', 'town_shows', 'town_works_gifts', 'town_works_totals',

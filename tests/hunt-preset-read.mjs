@@ -96,8 +96,9 @@ async function seed(db) {
       slots: [
         { action: { type: 'consume', id: cat.eat }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 70 }, { metric: 'self_mana_pct', op: 'gte', value: 10 }], join: 'and' },
         { action: { type: 'ability', id: cat.spell }, conditions: [], join: 'and' }],
-      stance: 'defensive', target_mode: cat.mode1, distance: cat.dmax, chase: false, gold_floor: cat.gmin + 1 }), idem()]);
-    if (!o0 || o0.ok !== true || !o1 || o1.ok !== true) throw new Error('HARNESS: options answered ' + J(o0) + ' / ' + J(o1));
+      stance: 'defensive', target_mode: cat.mode1, distance: cat.dmax, chase: false }), idem()]);
+    const o2 = await one(db, 'select public.hr_action_set_options(0, 1, $1::jsonb, $2::uuid)', [JSON.stringify({ gold_floor: cat.gmin + 1 }), idem()]);   // the account's, by itself (4032-account-gold-reserve.sql)
+    if ([o0, o1, o2].some((o) => !o || o.ok !== true)) throw new Error('HARNESS: options answered ' + [o0, o1, o2].map(J).join(' / '));
     cat.have = Number(await one(db, 'select coalesce(sum(pi.qty), 0) from public.player_inventory pi where pi.user_id = $1 and pi.slot = 0 and pi.item_id = $2', [A, cat.eat]));
   });
   return cat;

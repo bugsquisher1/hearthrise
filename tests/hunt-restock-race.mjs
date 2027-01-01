@@ -130,7 +130,8 @@ async function secondHunter(db, M, slot) {
   await db.query(`insert into public.player_skills (user_id, slot, skill_id, xp) select $1, $2, t.k, t.x from unnest($3::text[], $4::bigint[]) t(k, x)
                    on conflict (user_id, slot, skill_id) do update set xp = excluded.xp`, [U, slot, SKILLS, SKILLS.map((k) => M.XP.skillXpForLevel(k, 10))]);
   await db.query('update public.player_state set level_xp = $3, hp = 20 where user_id = $1 and slot = $2', [U, slot, M.XP.charXpForLevel(10)]);
-  const opt = (await db.query('select public.hr_action_set_options($1, 0, $2::jsonb, $3::uuid) r', [slot, js(OPTIONS), idem()])).rows[0].r;
+  const { gold_floor: _, ...bar } = OPTIONS;   // the reserve is the account's: the first hero's setup set it (4032-account-gold-reserve.sql)
+  const opt = (await db.query('select public.hr_action_set_options($1, 0, $2::jsonb, $3::uuid) r', [slot, js(bar), idem()])).rows[0].r;
   if (!ok(opt)) throw harness(`hero ${slot}'s options refused: ${js(opt)}`);
   await db.query('delete from public.hr_rate_counters where user_id = $1', [U]);
   const e = (await db.query(`select public.hr_hunt_enter($1, $2, $3::jsonb, 0, null, $4::uuid) r`, [slot, HUNT, js([{ item: SHRIMP, qty: 20 }]), idem()])).rows[0].r;

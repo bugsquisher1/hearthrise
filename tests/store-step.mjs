@@ -57,7 +57,7 @@ const FOOD = 'salted_trout';
 /* every weapon and armor piece item Level 60 (tests/danger-db.mjs REF_KIT): at 760 it falls back rather than dying in its first pull */
 const REF_KIT = Object.freeze({ helmet: 'rune_helm', body: 'rune_platebody', pants: 'rune_platelegs', boots: 'rune_boots', gloves: 'rune_gauntlets', belt: 'rune_belt',
   weapon: 'rune_sword', shield: 'coppercap_shield' });
-const BAR = Object.freeze({ supply_source: 'mine', on_empty: 'switch', gold_floor: 0,
+const KEEP = 0, BAR = Object.freeze({ supply_source: 'mine', on_empty: 'switch',
   slots: [{ action: { type: 'consume', id: FOOD }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 97 }], join: 'and' }] });
 const one = async (db, sql, params) => { const r = await db.query(sql, params); const row = r.rows[0]; return row ? row[Object.keys(row)[0]] : null; };
 const worldStep = async (db, inst) => {
@@ -106,8 +106,10 @@ async function door(db, which, o = {}) {
       for (const uid of uids) {
         await d.query('insert into public.hunt_density (user_id, slot, hunt_id, density, danger_held) values ($1, 0, $2, 0, $3) on conflict (user_id, slot, hunt_id) do update set danger_held = excluded.danger_held', [uid, MUSTER, DEEP]);
         await asUser(uid);
-        const r = await q(d, 'select public.hr_action_set_options(0, 0, $1::jsonb, $2::uuid)', [JSON.stringify(BAR), idem()]);
-        if (!r || r.ok !== true) throw new Error('HARNESS: the store bar was refused: ' + JSON.stringify(r).slice(0, 200));
+        for (const opts of [{ gold_floor: KEEP }, BAR]) {   // the reserve by itself: a bar's save no longer moves it (4032-account-gold-reserve.sql)
+          const r = await q(d, 'select public.hr_action_set_options(0, 0, $1::jsonb, $2::uuid)', [JSON.stringify(opts), idem()]);
+          if (!r || r.ok !== true) throw new Error('HARNESS: the store bar was refused: ' + JSON.stringify(r).slice(0, 200));
+        }
       }
       /* SS-TOWN: the first hero, in town, before it enters */
       const lv = Number(await q(d, 'select public.hr_level_of($1::uuid, 0)', [uids[0]]));

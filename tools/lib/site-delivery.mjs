@@ -9,7 +9,7 @@
 //   minifyModules  every ES module of the site, one by one (esbuild transform), at TARGET. A classic script (no import or
 //                  export: the platform scripts, the glyph atlas), src/vendor/ (pinned by name and sha384) and AS_IS stay
 //                  byte for byte.
-//   minifyStylesheet  every src/ stylesheet, comments and whitespace out and nothing else (THE STYLESHEETS below).
+//   minifyStylesheet  every src/ stylesheet, comments and whitespace out, selectors narrowed, and nothing else (THE STYLESHEETS below).
 //   bundleGame    the page's module graph from src/app/boot.js, with splitting: the sign-in half becomes boot.js and the
 //                  chunks it imports, every literal import() becomes its own chunk under src/chunks/, and code two of them
 //                  share is one chunk, so each module still runs once. RUNTIME_MODULES (a module imported by a URL built at
@@ -44,6 +44,7 @@ import { readFileSync } from 'node:fs';
 import { join, posix, relative, sep } from 'node:path';
 import { createRequire } from 'node:module';
 import { stampModule } from './version-stamp.mjs';
+import { narrowSheet } from './css-narrow.mjs';
 
 export const TARGET = 'es2020';
 export const SUPPORTED = Object.freeze({ 'import-attributes': true });
@@ -284,17 +285,17 @@ export function minifyScript(esbuild, text) {
 }
 
 /* THE STYLESHEETS (lane/css-minify, 2026-11-28): every published src/**.css is served with its comments and its whitespace
-   gone, nothing else. Whitespace only, on purpose: esbuild's full CSS minify also merges and drops rules and rewrites values,
+   gone and its selectors narrowed (./css-narrow.mjs: the same elements, found faster), nothing else. Whitespace only, on purpose: esbuild's full CSS minify also merges and drops rules and rewrites values,
    and measured on the 12 stylesheets that buys 80 bytes of gzip past this (125.7 -> 59.7 KB, full minify 59.6). No target, so
    nothing is lowered. The repository keeps the source; every guard that reads CSS reads the source. build-site SITE-11 holds
-   each served stylesheet to its source rule for rule (cssRules), and holds it minified. */
+   each served stylesheet to its narrowed source rule for rule (cssRules), and holds it minified. */
 const CSS_OPTIONS = Object.freeze({ loader: 'css', minifyWhitespace: true, legalComments: 'none' });   // ASCII out: an escape stays an escape
 
 /** Is this site file a stylesheet the delivery minifies? */
 export const minifiableCss = (rel) => rel.startsWith('src/') && rel.endsWith('.css') && !rel.startsWith(VENDOR);
 
 /** One stylesheet, as served. */
-export const minifyStylesheet = (esbuild, text) => esbuild.transformSync(text, CSS_OPTIONS).code;
+export const minifyStylesheet = (esbuild, text) => esbuild.transformSync(narrowSheet(text), CSS_OPTIONS).code;
 
 /** A served stylesheet still written to be read: a comment, or a line break inside it. */
 export const cssUnminified = (text) => /\/\*|\n[\s\S]*\S/.test(text.replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, '""'));

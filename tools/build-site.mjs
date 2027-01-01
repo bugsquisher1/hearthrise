@@ -114,6 +114,7 @@ import { lex } from './guard-anchors.mjs';
 import { isMain } from '../tests/_is-main.mjs';
 import { strip } from '../tests/_js-strip.mjs';
 import { closedSheets } from './lib/closed-art.mjs';
+import { narrowSheet } from './lib/css-narrow.mjs';
 import { readBuild, stampFile, stripFile, stampKind, moduleSpecifiers, moduleStamps, pageTags } from './lib/version-stamp.mjs';
 import { loadEsbuild, minifiable, minifyModule, minifiableScript, minifyScript, bundleGame, gameListText, preloadBlock, moduleGraph, isEsm,
   minifiableCss, minifyStylesheet, cssUnminified, cssRules, reaches, RUNTIME_MODULES, RUNTIME_FILES, GAME_LIST, IRON_ENTRIES, ENTRY } from './lib/site-delivery.mjs';
@@ -644,7 +645,7 @@ export function deliveryProblems({ minified = new Map(), newUrl = [], missing = 
   const out = [];
   for (const [file, { source, served }] of sheets) {
     if (cssUnminified(served)) out.push('SITE-11 ' + file + ' is served as written (a comment or a line break): the delivery minifies every stylesheet (tools/lib/site-delivery.mjs minifyStylesheet).');
-    const want = cssRules(source), got = cssRules(served);
+    const want = cssRules(narrowSheet(source)), got = cssRules(served);
     const at = Array.from({ length: Math.max(want.length, got.length) }, (_, i) => i).find((i) => want[i] !== got[i]) ?? -1;
     if (at >= 0) {
       out.push('SITE-11 ' + file + ' is served with ' + got.length + ' rules where its source has ' + want.length + ', and rule ' + (at + 1) + ' differs: the source has '

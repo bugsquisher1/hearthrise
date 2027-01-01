@@ -93,6 +93,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { createContext, runInContext } from 'node:vm';
 import { readBuild, stampFile, stampKind } from '../lib/version-stamp.mjs';
+import { narrowSheet, narrowable } from '../lib/css-narrow.mjs';
 import { testStatus } from '../site-status.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..', '..'));
@@ -676,7 +677,7 @@ async function serveStatic(res, urlPath, origin, held, site, asked) {
     const text = await readFile(f, 'utf8');
     const served = stamped ? stampFile(rel, text, readBuild(ROOT).version) : text;
     body = rewritten ? rewriteServed(rel, served, origin) : served;
-  } else body = held && rel === 'status.json' ? testStatus() : await readFile(f);   // a guard's world; `serve` (no held files) plays the live switch
+  } else body = held && rel === 'status.json' ? testStatus() : site === ROOT && narrowable(rel) ? narrowSheet(await readFile(f, 'utf8')) : await readFile(f);   // a guard's world; `serve` (no held files) plays the live switch
   /* a guard's page waits for status.json however busy the machine, as tests/_client-harness.mjs does, so it is played in the one interface it asked for
      (gm-lock-world never found today's sign-in beside two other tests, 2026-12-25) */
   if (held && rel === 'src/app/site-notice.js') body = String(body).replace('FIRST_WAIT_MS = 2500', 'FIRST_WAIT_MS = 60000');

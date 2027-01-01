@@ -21,6 +21,7 @@ import { statSync } from 'node:fs';
 import { extname, join, normalize, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readBuild, stampFile, stampKind } from '../tools/lib/version-stamp.mjs';
+import { narrowSheet, narrowable } from '../tools/lib/css-narrow.mjs';
 import { testStatus } from '../tools/site-status.mjs';
 
 /* A window behind a door (src/shell/window-door.js) is marked built while it still shows its Loading line, so "built" alone
@@ -81,8 +82,8 @@ export function serve(overrides, api) {
         let raw = overrides && overrides[rel] !== undefined ? overrides[rel] : rel === 'status.json' ? testStatus() : await readFile(f);
         /* a page waits for this file however busy the machine, so a run is played in the one interface it asked for (the page's own wait: tests/site-status.mjs SS-6) */
         if (rel === 'src/app/site-notice.js') raw = String(raw).replace('FIRST_WAIT_MS = 2500', 'FIRST_WAIT_MS = 60000');
-        /* as the site build writes it (tools/lib/version-stamp.mjs): every module and page at the release's ?v=, planted mutants too */
-        const body = Buffer.from(stampKind(rel) ? stampFile(rel, String(raw), release()) : raw);
+        /* as the site build writes it (tools/lib/version-stamp.mjs, css-narrow.mjs): every module and page at the release's ?v=, planted mutants too */
+        const body = Buffer.from(stampKind(rel) ? stampFile(rel, String(raw), release()) : narrowable(rel) ? narrowSheet(String(raw)) : raw);
         const head = { 'Content-Type': MIME[extname(f).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store' };
         if (mark && mark === markOf(f)) KEPT.set(f, { mark, head, body });
         res.writeHead(200, head).end(body);

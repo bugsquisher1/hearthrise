@@ -7,6 +7,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/annex.js';
 import '../../../data/text/late/crew.js';
+import '../../../data/text/late/moderation.js';
 import { REPORT_REASONS, REPORT_NOTE_MAX } from '../../../data/report-reasons.js';
 import { CHAT_TABS } from '../../../data/chat-channels.js';
 import { ITEMS } from '../../../data/items.js';

@@ -8,13 +8,16 @@
 //   CR-2  every row's author is named in ICON_AUTHORS, and every row names a baked key (no credit for an icon the game dropped)
 //   CR-3  the page (src/render/credits.js) names every author, the licence and its link, the fonts with their licence files, every
 //         library with its licence, and the notices file; every file it links is published by the site (tools/build-site.mjs PUBLISH)
+//   CR-5  every baked key is drawn: its name stands in quotes in the game's code. The atlas comes with the first load, and 68 of its 134
+//         icons (46 KB of 81 compressed) were drawn by nothing (2027-01-01). A key is ui… or nav…: a plain word ('farming') also names a
+//         skill, so nothing could tell whether its icon was drawn
 //   CR-4  the page is reachable: the Settings Help row and the sign-in screen's link open it, and neither loads it on the boot path
 // --selftest: each rule is shown to bite on a broken copy (a row removed, an author dropped, a page that forgets one).
 // ci-step: client-guards | Every shipped icon, font and library is credited (Credits page)
 // ci-run: node tests/credits.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/credits.mjs --selftest
 // ════════════════════════════════════════════════════════════════════════
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
@@ -28,10 +31,21 @@ function baked() {
   return { ui: Object.keys(window.HR_GLYPHS || {}), more: Object.keys(window).filter((k) => /^HR_/.test(k) && k !== 'HR_GLYPHS') };
 }
 
-function check(atlas, C, page, files) {
+/** Every quoted word in the game's code, comments out: what an icon is asked for by. The atlas, its credits and the players' words ask for none. */
+function quoted() {
+  const out = new Set();
+  for (const f of readdirSync(join(ROOT, 'src'), { recursive: true })) {
+    const rel = 'src/' + String(f).replace(/\\/g, '/');
+    if (!rel.endsWith('.js') || /^src\/data\/(glyphs|glyphs-extra|credits)\.js$|^src\/data\/text\//.test(rel)) continue;
+    for (const m of read(rel).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').matchAll(/['"]((?:ui|nav)[A-Z]\w*)['"]/g)) out.add(m[1]);
+  }
+  return out;
+}
+
+function check(atlas, C, page, files, asked = ASKED) {
   const fails = [];
   const ok = (id, cond, msg) => { if (!cond) fails.push(id + '  ' + msg); };
-  ok('CR-1', atlas.ui.length > 100, 'the atlas read as ' + atlas.ui.length + ' icons: the reader is broken');
+  ok('CR-1', atlas.ui.length > 50, 'the atlas read as ' + atlas.ui.length + ' icons: the reader is broken');
   ok('CR-1', !atlas.more.length, 'glyphs.js bakes a list no row credits: ' + atlas.more.join(', '));
   const table = C.GLYPH_SOURCES, missing = atlas.ui.filter((k) => !Object.prototype.hasOwnProperty.call(table, k));
   ok('CR-1', !missing.length, 'icons with no credit in GLYPH_SOURCES: ' + missing.join(', '));
@@ -45,6 +59,9 @@ function check(atlas, C, page, files) {
   for (const f of C.FONTS) ok('CR-3', page.includes(f.name) && page.includes(f.license) && files(f.license), 'the font ' + f.name + ' or its licence file is not on the page or not published');
   for (const l of C.LIBRARIES) ok('CR-3', page.includes(l.name) && page.includes(l.license) && existsSync(join(ROOT, l.file)), 'the library ' + l.name + ' is not on the page, or its file is gone');
   ok('CR-3', page.includes(C.NOTICES_FILE) && files(C.NOTICES_FILE), 'the full licence texts are not linked or not published');
+  const idle = atlas.ui.filter((k) => !asked.has(k)), blank = [...asked].filter((k) => !atlas.ui.includes(k));
+  ok('CR-5', !idle.length, 'icons every player downloads and nothing draws: ' + idle.join(', '));
+  ok('CR-5', !blank.length, 'icons the game asks for and the atlas lacks: ' + blank.join(', '));
   return fails;
 }
 
@@ -66,6 +83,7 @@ const publish = (() => {
 
 const C = await import(pathToFileURL(join(ROOT, 'src/data/credits.js')).href);
 const R = await import(pathToFileURL(join(ROOT, 'src/render/credits.js')).href);
+const ASKED = quoted();
 const atlas = baked();
 const page = R.creditsHtml();
 const fails = [...check(atlas, C, page, publish), ...reach()];
@@ -77,7 +95,10 @@ if (process.argv.includes('--selftest')) {
     ['a second baked list, credited by no row', () => check({ ...atlas, more: ['HR_MONSTER_GLYPHS'] }, C, page, publish), 'CR-1'],
     ['an author dropped from ICON_AUTHORS', () => { const a = clone(C.ICON_AUTHORS); delete a.sbed; return check(atlas, { ...C, ICON_AUTHORS: a }, page, publish); }, 'CR-2'],
     ['a credit for an icon the atlas dropped', () => check({ ...atlas, ui: atlas.ui.slice(1) }, C, page, publish), 'CR-2'],
-    ['a page that forgets an author', () => check(atlas, C, page.split('Faithtoken').join('Someone'), publish), 'CR-3'],
+    ['an icon nothing draws', () => check({ ...atlas, ui: [...atlas.ui, 'uiTurnip'] }, { ...C, GLYPH_SOURCES: { ...C.GLYPH_SOURCES, uiTurnip: 'delapouite/beet' } }, page, publish), 'CR-5'],
+    ['a plain word for a key', () => check({ ...atlas, ui: [...atlas.ui, 'farming'] }, { ...C, GLYPH_SOURCES: { ...C.GLYPH_SOURCES, farming: 'lorc/wheat' } }, page, publish), 'CR-5'],
+    ['an icon asked for and not baked', () => check(atlas, C, page, publish, new Set([...ASKED, 'uiTurnip'])), 'CR-5'],
+    ['a page that forgets an author', () => check(atlas, C, page.split('Delapouite').join('Someone'), publish), 'CR-3'],
     ['a page with no licence link', () => check(atlas, C, page.split(C.ICON_LICENSE.url).join('#'), publish), 'CR-3'],
     ['a notices file the site does not publish', () => check(atlas, C, page, (rel) => rel !== C.NOTICES_FILE && publish(rel)), 'CR-3'],
   ];

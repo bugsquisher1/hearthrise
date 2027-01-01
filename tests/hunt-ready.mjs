@@ -16,7 +16,7 @@
 //   HR-5  Set for All sends the choice for every own hero that has another one
 //   HR-6  a hero at a job says the job and the time left under its name, and Start Without 1 Hero stands beside Start Hunt
 //   HR-7  during a hunt: no Start and no Risk, the after-hunt plan is read-only, the party's lines still answer, a loadout of another weapon type is off
-//   HR-8  it opens from Hunts and from Party Settings, Change Ground goes back to Hunts, and with today's look nothing of it is asked for
+//   HR-8  it opens from Hunts and from Party Settings, Change Ground goes back to Hunts, and a tablet, which draws the old windows, asks for nothing of it
 //   HR-9  a party with an open place offers the free hero by name there, and an Invite once none is free
 //   HR-10 food only Storage holds counts as the hero's: its cell says what the start packs, and no line says None or offers a Withdraw
 //   HR-11 each hero's imbuements stand under its own supplies with the hunted hours left, one that does nothing on this ground saying so
@@ -77,7 +77,7 @@ async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, ONLY ? Object.assign({}, opts, ONLY) : opts, null, async ({ fails, open, shot, runs }) => {
     const show = async (id, o = {}, viewport = { width: 1440, height: 900 }) => {
       const each = (e, slot) => { party(o)(e, slot); if (o.each) o.each(e, slot || 0); };
-      const at = await open({ viewport, shippedFonts: true, mutateEnv: (e) => each(e, 0), each, answer: { ...SAYS, ...(o.answer || {}) }, before: async (p) => { if (!o.today) await p.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')); if (o.lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); } }), { page } = at;
+      const at = await open({ viewport, shippedFonts: true, mutateEnv: (e) => each(e, 0), each, answer: { ...SAYS, ...(o.answer || {}) }, tablet: !!o.today, before: async (p) => { if (o.pinned) await p.clock.setFixedTime(Date.now()); if (!o.today) await p.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')); if (o.lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); } }), { page } = at;
       let ok = at.up && await openWin(page, 'h', 'hunts') && await wait(page, (w) => document.querySelectorAll(w + '[data-hs-act="pick"]').length > 2, W, 30000), step = ok ? '' : 'Hunts';
       if (ok && !o.today) {
         if (!o.now) await page.evaluate((s) => document.querySelector(s).click(), W + '[data-hs-act="pick"][data-hunt="' + GROUND + '"]').catch(() => { ok = false; step = 'the ground'; });
@@ -98,10 +98,11 @@ async function checks(overrides, shots, opts) {
     const only = (id, what, got, want) => { if (got.length !== 1 || !want.test(got[0])) fails.push(id + ' ' + what + ' sent ' + JSON.stringify(got)); };
 
     if (runs('HR-1')) await Promise.all([[1440, 900], [1366, 768], [1366, 768, 'pt-BR'], [1366, 768, 'pl-PL']].map(async ([width, height, lang]) => {
-      const at = ' at ' + width + (lang ? ' in ' + lang : ''), it = await show('HR-1', { lang }, { width, height }), { page } = it;
+      const at = ' at ' + width + (lang ? ' in ' + lang : ''), it = await show('HR-1', { lang, pinned: true }, { width, height }), { page } = it;
       if (it.ok) {
         const r = await page.evaluate(LOOK, '.rdy');
         await shot(page, 'hunt-ready-' + width + (lang ? '-' + lang : ''));
+        /* the page's clock stands still here (pinned), so no minute in town passes before the look, however slow the machine */
         if (!lang && JSON.stringify(r.heroes.map((h) => [h.name, h.level, h.stamina, h.bag, h.gold, h.slot])) !== JSON.stringify(KIT.map(([n, l], i) => [n, 'Level ' + l, ['9h', '12h', '11h 30m', '1h 30m'][i], '17 / 60', String(5000 + i), String(i)]))) fails.push('HR-1 the columns read ' + JSON.stringify(r.heroes));
         if (!r.aligned) fails.push('HR-1 a fact stands under another hero' + at);
         if (!lang && r.scroll > 1) fails.push('HR-1 the window scrolls by ' + r.scroll + at);
@@ -190,7 +191,7 @@ async function checks(overrides, shots, opts) {
       }
       await done('HR-8', it);
       const old = await show('HR-8', { today: true });
-      if (old.ok && await old.page.evaluate(() => !!document.querySelector('[data-hs-act="to-ready"]') || performance.getEntriesByType('resource').some((r) => /hunt-ready/.test(r.name)))) fails.push('HR-8 today\'s look has the press or asks for the window');
+      if (old.ok && await old.page.evaluate(() => !!document.querySelector('[data-hs-act="to-ready"]') || performance.getEntriesByType('resource').some((r) => /hunt-ready/.test(r.name)))) fails.push('HR-8 a tablet has the press or asks for the window');
       await done('HR-8', old);
     }
 
@@ -246,6 +247,7 @@ async function checks(overrides, shots, opts) {
 
 const HERO = 'src/shell/windows/hunt-ready-hero.js', WIN = 'src/shell/windows/hunt-ready.js', PICK = 'src/shell/windows/hunt-ready-pick.js';
 const MUTANTS = [
+  ['HR-1 a hero\'s Stamina reads a minute more', HERO, 'staminaWords(s.staminaMs)', 'staminaWords(s.staminaMs + 60000)'],
   ['HR-1 the bag space is not said', HERO, "prop(bag, 'hidden', !room);", "prop(bag, 'hidden', true);"],
   ['HR-1 the heroes never stand', WIN, "  cls(root, 'is-tall', true);", "  cls(root, 'is-tall', false);"],
   ['HR-1 the page takes the foot out of the window', 'src/styles/hunt-ready.css', 'min-height: 0; overflow: hidden auto;', 'flex-shrink: 0; min-height: 900px; overflow: hidden;'],

@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// ci-step: in-page-79 | Hearth Molds, played - opened, filled, emptied, an item forged
+// ci-run: node tools/mutant-gate.mjs node tests/hearth-forge-world.mjs
 // ════════════════════════════════════════════════════════════════════════
 // tests/hearth-forge-world.mjs — HEARTH MOLDS, PLAYED: a mold opened, filled and emptied in the Inventory, an item forged at the Great Hearth, in both
 // looks (tools/qa/local-world.mjs, Node 23.6+). The server's rules are tests/hearth-molds-db.mjs's.

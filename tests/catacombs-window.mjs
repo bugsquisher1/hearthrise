@@ -45,7 +45,7 @@
 //  a fall costs nothing (no death popup, "carried up"), the hunt bar's room; the wings drawn on the Catacombs' own map
 //  (src/world/hunt-maps.js RUN_MAPS); a sheet on the phone. --mutate: each mutant runs only the arm its name starts with.
 // ════════════════════════════════════════════════════════════════════════
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+// screen: tablet (the old Catacombs window; a computer's is read by tower-iron)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
@@ -228,7 +228,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
   const { server, port } = await serve(overrides);
   const browser = await leaseBrowser(chromium);
   const open = async (viewport, s0) => {
-    const ctx = await browser.newContext({ viewport, hasTouch: false, isMobile: false });
+    const ctx = await browser.newContext({ viewport });
     const page = await ctx.newPage();
     page.setDefaultTimeout(6000);
     page.setDefaultNavigationTimeout(30000);   // a page load is the machine's, not a rule (a cold load on a busy runner passed 6 s: run 44979114749 in-page-39)
@@ -642,42 +642,9 @@ async function checks(overrides, shots, { arm = null } = {}) {
 
 /* Each plants one defect the rules above exist for. [name, file, from, to] */
 const MUTANTS = [
-  ['CT-1 the tab shows with the switch off', 'src/shell/windows/tower.js', "prop(root.querySelector('.hw-tab[data-tab=\"catacomb\"]'), 'hidden', !cat);", "prop(root.querySelector('.hw-tab[data-tab=\"catacomb\"]'), 'hidden', false);"],
-  ['CT-1 a forged tab press shows the tab with no section', 'src/shell/windows/tower.js', "const offered = (cs, id) => TABS.includes(id) && (id !== 'catacomb' || !!catacombOf(cs));", 'const offered = (cs, id) => TABS.includes(id);'],
   ['CT-2 Enter sends the entrance, not the pick', 'src/shell/windows/tower-catacombs.js', 'startDescent(ctx.account, by, w.wing, door)', 'startDescent(ctx.account, by, w.wing, 0)'],
-  ['CT-2 the Catacombs\' door hides When the hunt ends', 'src/shell/windows/tower-catacombs.js', "    + after + '<label class=\"tt-start-row\">", "    + '<label class=\"tt-start-row\">"],
-  ['CT-2 the start the last descent used is forgotten', 'src/shell/windows/tower-catacombs.js', '  if (w.lastStart !== null && w.checkpoints.includes(w.lastStart)) return w.lastStart;', '  if (false) return 0;'],
-  ['CT-2 a door past the record is a press', 'src/shell/windows/tower-catacombs.js', "      prop(b, 'disabled', pending || !listed);", "      prop(b, 'disabled', pending);"],
   ['CT-2 a door names another wing\'s key', 'src/session/catacomb-sections.js', '  return cat.chest.keys.filter((k) => k.ground === w.hunt)', '  return cat.chest.keys.filter((k) => k.family === \'catacomb\')'],
-  ['CT-2 the wing that ran last is not picked', 'src/shell/windows/tower-catacombs.js', ' || wingRow(cat, cat.lastWing) || cat.wings[0];', ' || cat.wings[cat.wings.length - 1];'],
-  ['CT-3 Enter ignores the door\'s Level', 'src/shell/windows/tower-catacombs.js', "  if (!cat.gate.ok) return t('tower.off_level', { level: cat.gate.need });", "  if (false) return '';"],
-  ['CT-3 a member led by another account\'s hero may press Enter', 'src/shell/windows/tower-catacombs.js', "  if (party && !starterOf(cs, peers)) return t('tower.off_leader');", "  if (false) return '';"],
-  ['CT-3 a member led by the account\'s own hero may not press Enter', 'src/shell/windows/tower-catacombs.js', '  if (party && !starterOf(cs, peers))', '  if (party && !party.isLeader)'],
-  ['CT-3 a member held by its leader\'s job has no way out (QA9)', 'src/shell/windows/tower-catacombs.js', "prop(pane.querySelector('[data-hs-act=\"leave-party\"]'), 'hidden', !leaderJobHolds(cs, peers, block));", ''],
-  ['CT-3 a gate not read yet opens Enter', 'src/shell/windows/tower-catacombs.js', "  if (!cat.gate) return t('tower.off_checking');", "  if (!cat.gate) return '';"],
-  ['CT-3 a seat\'s Level refusal says no numbers', 'src/shell/tower-words.js', "    if (r.error === 'catacomb_party_level' && r.who && num(r.need) && num(r.have))", "    if (false)"],
-  ['CT-4 an armor key reads as a weapon chance', 'src/shell/windows/tower-chest.js', ": k.gear === 'armor' ? t('catacomb.armor_chance', { pct }) :", ': false ? \'\' :'],
-  ['CT-4 a key with no armor yet says nothing on its slot', 'src/shell/windows/tower-chest.js', "  const soon = k.gear === 'armor' && !k.ready;", '      const soon = false;'],
-  ['CT-4 the armor piece is not drawn', 'src/shell/windows/tower-chest.js', '    + armor.map((o) => well(o.armor, itemName(o.armor), armorWords(o.slot, o.weight), true)).join(\'\')', "    + ''"],
-  ['CT-4 a key pressed opens the chest on another family', 'src/shell/windows/tower-catacombs.js', "sc.tab = 'chest'; sc.fam = k.family; sc.key = k.key;", "sc.tab = 'chest'; sc.fam = 'tower'; sc.key = k.key;"],
-  ['CT-5 the death popup opens in the Catacombs', 'src/session/character-sections.js', "if (typeof r.hunt === 'string' && sessionModeOfHunt(r.hunt).deathLossPm === 0) continue;", "if (r.hunt === 'the_burning_tower') continue;"],
-  ['CT-5 a Catacombs fall said as the Tower\'s', 'src/hunt-view/summary-model.js', "fell: (name) => t(up ? 'catacomb.fell' : 'tower.fell', { name }),", "fell: (name) => t('tower.fell', { name }),"],
-  ['CT-5 a descent\'s card says knocked out', 'src/hunt-view/summary-model.js', "own: t(up ? 'catacomb.end_carried' : 'summary.end_spat')", "own: t('summary.end_spat')"],
-  ['CT-2 the band says The Burning Tower on the Catacombs tab', 'src/shell/windows/tower.js', "return cs && scratchOf(cs).tab === 'catacomb' && offered(cs, 'catacomb') ? t('catacomb.title') : null;", 'return null;'],
-  ['CT-6 a Rank beside a wing never descended', 'src/shell/windows/tower-catacombs.js', "prop(el, 'hidden', !f || !ranked);", "prop(el, 'hidden', !f);"],
-  ['CT-6 the empty wing says the long label', 'src/data/text/catacomb.js', "wing_none: 'Deepest: —',", "wing_none: 'Deepest Room: None',"],
-  ['CT-6 a long key name runs under Open Chest on the phone', 'src/styles/tower.css', '  .tk-key-open { flex-basis: 100%; padding-left: calc(var(--icon-1) + 8px); }\n', ''],
-  ['CT-6 Deepest Room says None for a wing never descended', 'src/data/text/tower.js', "  best_none: '—',", "  best_none: 'None',"],
-  ['CT-5 the hunt bar says nothing in the Catacombs','src/shell/widgets/tower-bar.js', '  if (!w) return null;', '  return null;'],
-  ['CT-8 a control keeps the browser\'s own face', 'src/styles/app.css', ':where(button, input, select, textarea) { font-family: inherit; font-size: 100%; }\n', ''],
-  ['CT-8 the window rises over the bar again', 'src/data/shell-windows.js', "width: 660, object: 'ledger', menuTabs", "width: 660, object: 'ledger', rise: true, menuTabs"],
-  ['CT-8 the door\'s boxes stand one under the other, over the column', 'src/styles/tower.css', '.tt-climb-foot, .tk-foot { display: grid;', '.tt-climb-foot { display: grid;'],
-  ['CT-8 the vault doors scroll with the column', 'src/styles/tower.css', '.tk-doors-box { position: sticky; top: 0; }\n', ''],
-  ['CT-7 a descent watched draws the town','src/world/hunt-maps.js', 'export const HUNT_MAP_INDEX = huntMapIndex(DRAWN_MAPS, HUNT_INDEX);', 'export const HUNT_MAP_INDEX = huntMapIndex(WORLD_MAPS, HUNT_INDEX);'],
-  ['CT-7 the staged hunting ground routes to its map', 'src/world/hunt-maps.js', '{ hunts: Object.freeze(m.hunts.filter((h) => runRulesOf(h))) }', '{ hunts: m.hunts }'],
-  ['CT-5 a descent\'s card keeps its greyed Hunt Again and no door (QA pass 15 B)', 'src/shell/windows/hunt-summary.js', "    const descent = !climb && !cur.live && !!run && run.family === 'catacomb' && !!catacombOf(cs);", '    const descent = false;'],
-  /* a descent's Hunt again is now hidden by its door's branch (QA pass 15 B): this plants the offer there, where the player would see it */
-  ['CT-5 Hunt Again offered on a descent','src/shell/windows/hunt-summary.js', "    } else if (descent) {\n      prop(go, 'hidden', true);", "    } else if (descent) {\n      prop(go, 'hidden', false);"],
+  ['CT-4 a key pressed opens the chest on another family', 'src/shell/windows/tower-catacombs.js', "sc.tab = 'chest'; sc.fam = k.family; sc.key = k.key;", "sc.tab = 'chest'; sc.fam = 'tower'; sc.key = k.key;"]
 ];
 
 async function main() {

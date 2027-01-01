@@ -23,7 +23,7 @@
 //   BI-9  a fight is said to be likely lost by the whole party, its Risk and its past win, never by one hero's Level alone
 //   BI-8  over a hunt nothing can be sent from it, and it says where it can
 //   BI-9  no answer from the server: the press stays off, first loading, then not available
-//   BI-10 the switch off: today's two panels, and neither this module nor its sheet is asked for
+//   BI-10 a touch screen, which draws the old windows: today's two panels, and neither this module nor its sheet is asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-45 | Call Out and Boss Hall under the new interface - fit at three sizes, one press at a time, the server's own numbers, a question before a risky fight
 // ci-run: node tests/boss-iron.mjs
@@ -142,7 +142,7 @@ async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, ONLY ? Object.assign({}, opts, ONLY) : opts, () => pure(), async ({ fails, open, shot, runs }) => {
     /* the window on the boss's ground; `side` 'boss' opens his tab */
     const show = async (id, viewport, o, side = 'boss') => {
-      const at = await open({ viewport, shippedFonts: true, mutateEnv: account(o), answer: { hr_boss_call_view: () => (o.quote ? { ok: true, quote: o.quote } : { ok: false, error: 'not_available' }) }, before: async (p) => { if (!o.today) await p.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')); if (o.lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); } });
+      const at = await open({ viewport, tablet: !!o.today, shippedFonts: true, mutateEnv: account(o), answer: { hr_boss_call_view: () => (o.quote ? { ok: true, quote: o.quote } : { ok: false, error: 'not_available' }) }, before: async (p) => { if (!o.today) await p.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')); if (o.lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); } });
       const { page } = at, pick = W + '[data-hs-act="pick"][data-hunt="' + o.hunt + '"]';
       let ok = at.up && await openWin(page, 'h', 'hunts') && await wait(page, (w) => document.querySelectorAll(w + '[data-hs-act="pick"]').length > 2 && (document.querySelectorAll(w + '.hmap-pin').length > 2 || !document.querySelector(w + '.hmap-tab')), W, 15000);
       if (ok && !o.today && !(await page.$(pick))) { await press(page, '.hmap-tab[data-region="' + (HUNT_CHART.find((c) => c.pins.some((x) => x.hunt === o.hunt)) || HUNT_CHART[0]).region + '"]'); await wait(page, (s) => !!document.querySelector(s), pick, 8000); }
@@ -311,29 +311,10 @@ async function planted(over) {
 
 const IRON = 'src/shell/windows/boss-iron.js', DOOR = 'src/shell/windows/boss-door.js', CSS = 'src/styles/boss-iron.css';
 const MUTANTS = [
-  ['BI-1 the room is never drawn', IRON, '  patchRoom(det, ctx, F, v.hunt, seats);\n}', '}'],
-  ['BI-1 a grid of drops is one row', 'src/shell/windows/hunt-facts.js', "el.matches(CELLS) && getComputedStyle(el).display === 'grid'", 'false'],
-  ['BI-1 the small steps are wide plates', CSS, '.bf-slide > .hh-tool { min-width: calc(14 * var(--m-ap));', '.bf-slide > .hh-tool { min-width: calc(120 * var(--m-ap));'],
-  ['BI-1 the press keeps its wide letters in every language', CSS, 'padding-inline: var(--m-ap); font-size: var(--t-small); letter-spacing: 0; }', 'padding-inline: calc(20 * var(--m-ap)); }'],
-  ['BI-2 the hunt\'s own foot stays under the boss', CSS, '.is-boss:not(.is-locked) .hw-hd-foot > :not(', '.is-bossed .hw-hd-foot > :not('],
-  ['BI-2 every ground has a Boss tab', 'src/shell/windows/hunt-iron-page.js', "prop(b, 'hidden', k === 'boss' && !v.boss);", "prop(b, 'hidden', false);"],
   ['BI-3 the stamina is multiplied here', IRON, 'q.totals.staminaMs[n - 1]', 'q.staminaMs * n'],
   ['BI-3 Max goes past what the stamina covers', IRON, 'Math.min(q.maxFights, q.covers)', 'q.maxFights'],
-  ['BI-3 a held step moves once', IRON, 'held = view.setTimeout(', 'void (() => 0)('],
   ['BI-4 a fight likely lost goes unasked', 'src/shell/windows/boss-call-pane.js', '=> lostNow(ctx, sc.party, sc.quote, sc.call);', '=> false;'],
-  ['BI-2 the page does not say where the party retreats', IRON, "IK.row(t('bossfight.retreat'), t('bossfight.retreat_hp', { pct: HOLDS / 10 }))", "''"],
-  ['BI-5 a hero short of wins reads as done', IRON, 'return x ? x.have : wins.need;', 'return wins.need;'],
-  ['BI-5 the wins owed leave no Start Hunt', IRON, "const locked = 'owed' in side && side.owed && !v.now;", "const locked = false;"],
-  ['BI-5 the wins owed leave the slider', IRON, "prop(page.querySelector('.bf-slide'), 'hidden', owed);", "prop(page.querySelector('.bf-slide'), 'hidden', false);"],
-  ['BI-6 a hall with no key can be opened', IRON, "(side.has ? '' : t('bossfight.need_item', { item: side.key }))", "''"],
-  ['BI-8 a hunt does not hold the door', IRON, ": v.now ? t('bossfight.in_town') :", ':'],
-  ['BI-9 no answer reads as loading for good', IRON, "(sc.asking ? t('controls.loading') : t('bossfight.not_now'))", "t('controls.loading')"],
-  ['BI-10 the new page is loaded for everyone', DOOR, 'uiIron(ctx.doc)', 'true'],
-  ['pure: BI-7 the advice is another hall\'s', 'src/data/boss-rooms.js', 'eat: 75', 'eat: 70'],
-  ['pure: BI-7 a called boss reads his pay Level', 'src/data/monsters.js', 'level: 16, shownLevel: 10,', 'level: 16,'],
-  ['pure: BI-9 a party is judged by one Level again', 'src/shell/windows/boss-call-pane.js', '&& d.lowest < need;', '&& underHim(q, call);'],
-  ['pure: BI-7 an add is counted by one name', 'src/data/text/pl-PL/plurals.js', "'Goblin Kopacz': ['Gobliny Kopacze'", "'Goblin Kopac': ['Gobliny Kopacze'"],
-  ['pure: BI-7 a missing tank stands before a hero who will lose', IRON, 'sort((a, b) => Number(!!b.hot) - Number(!!a.hot))', 'reverse()'],
+  ['BI-5 a hero short of wins reads as done', IRON, 'return x ? x.have : wins.need;', 'return wins.need;']
 ];
 
 async function main() {

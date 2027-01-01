@@ -84,7 +84,7 @@ export function itemSays(heroes, item) {
 }
 
 /** @returns {{ hero: any, slot: string, piece: string }[]} */
-export const rarePlans = (ctx, ids) => [...gearRead(ctx).plans].flatMap(([hero, plan]) => (plan && home(hero) ? plan.wear.filter((w) => ids.includes(w.piece)).map((w) => ({ hero, ...w })) : []));
+export const rarePlans = (ctx, ids) => (!ids.length ? [] : [...gearRead(ctx).plans].flatMap(([hero, plan]) => (plan && home(hero) ? plan.wear.filter((w) => ids.includes(w.piece)).map((w) => ({ hero, ...w })) : [])));   // no Rare found: the whole account's gear is not weighed for it
 
 export async function wearFind(ctx, p, given) {
   if (p.from) {

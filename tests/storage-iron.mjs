@@ -27,7 +27,6 @@
 //         left over, or a kind the hero has no rule for says nothing
 //   ST-6  the switch off: the live window as it was, and the new sheet and drawings never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-22 | Storage under the new interface - chests hold their own items, one move a press, purchases ask first
 // ci-run: node tests/storage-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/storage-iron.mjs --mutate
@@ -354,7 +353,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     if (runs('ST-6')) {
-      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: account });
+      const { ctx, page, up } = await open({ tablet: true, viewport: { width: 1366, height: 768 }, mutateEnv: account });
       if (!up || !(await openWin(page, 't', 'storage')) || !(await wait(page, (w) => !!document.querySelector(w + '.hw-store .hw-pocket'), W, 5000))) fails.push('ST-6 the live window did not open');
       const r = await page.evaluate(() => ({ stg: document.querySelectorAll('.stg, .iv-store').length, asked: performance.getEntriesByType('resource').map((e) => e.name).filter((u) => /iron-storage|storage-iron|store-row|assets\/ui\/iron\/storage/.test(u)) }));
       if (r.stg || r.asked.length) fails.push('ST-6 with the switch off the window is not the live one: ' + JSON.stringify(r));

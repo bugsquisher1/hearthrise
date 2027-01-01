@@ -7,7 +7,6 @@
 // Keep Account sends once, off until it answers; on the yes the page signs back in from the kept login, on the lit fire of ./entry.js entering().
 // Once the server says the deletion has begun nothing can stop it: the rows say so and Keep goes. Sign Out is boot.js's own press (data-app).
 // ════════════════════════════════════════════════════════════════════════
-import '../../data/text/late/annex.js';
 import { IK } from '../../render/iron-kit.js';
 import { localDay, shortTime } from '../../render/format.js';
 import { keepRefusal } from '../account-leaving.js';

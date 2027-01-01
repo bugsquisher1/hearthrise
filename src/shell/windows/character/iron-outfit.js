@@ -10,6 +10,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/character.js';
 import '../../../data/text/late/mounts.js';
+import '../../../data/text/late/sheet.js';
 import { IK } from '../../../render/iron-kit.js';
 import { OUTFIT_ROWS, DYE_COUNT, dyeKeyOf, swatchColors, outfitOfLook } from '../../../data/outfits.js';
 import { OUTFITS } from '../../../data/hunt-outfits.js';

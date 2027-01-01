@@ -189,7 +189,7 @@ async function load(base) {
     R: await import(u('src/session/residue.js')), RP: await import(u('src/session/residue-put.js')),
     C: await import(u('src/session/character-session.js')),
     A: await import(u('src/session/account-session.js')), RO: await import(u('src/session/roster-read.js')),
-    AC: await import(u('src/session/account-coach.js')),
+    AC: await import(u('src/session/account-coach.js')), GW: await import(u('src/session/gm-wall.js')),
     S: await import(u('src/session/server.js')),
     AU: await import(u('src/net/auth.js')),
     NB: await import(u('src/net/supabase-bootstrap.js')),
@@ -523,7 +523,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
 async function rules(M) {
   const fails = [];
   const t = async (id, fn) => { try { const r = await fn(); if (r !== true) fails.push(id + ': ' + r); } catch (e) { fails.push(harnessFail(id, e)); } };
-  const { E, R, RP, C, A, RO, AC, S, AU, NB, AR, SI, CFG, TP, PS, PI, PH, OV, I, FI, FS, XP, CS, GG, AWAY, HS, LOOK, ITEMS, LEVEL_REQ, SW, TI, HI, GL, CM, INV, MKT } = M;
+  const { E, R, RP, C, A, RO, AC, GW, S, AU, NB, AR, SI, CFG, TP, PS, PI, PH, OV, I, FI, FS, XP, CS, GG, AWAY, HS, LOOK, ITEMS, LEVEL_REQ, SW, TI, HI, GL, CM, INV, MKT } = M;
 
   await t('ENV-1', () => {
     const a = E.applyEnvelope(null, env(3, { skills: { mining: 5 }, buffs: [1] })).record;
@@ -827,6 +827,25 @@ async function rules(M) {
     const link = S.createServerLink({ url: 'https://p', publishableKey: 'sb_publishable_test', token: () => 'jwt', watch, fetch: async () => new Response(next[1], { status: next[0] }) });
     for (next of [[503, '{"code":"PGRST002","message":"x"}'], [502, '<html>'], [500, '{"code":"P0001","message":"x"}'], [400, '{"code":"P0001","message":"x"}'], [200, '{"ok":true}']]) await link.rpc('hr_load', {});
     return seen.join() === 'failed,failed,answered,answered,answered' || 'the connection\'s line is told ' + seen.join();
+  });
+  /* GM-SKIP (2026-12-31): a Game Master's page load asked the server five things its wall refuses. The start read says whose account it is; from then on
+     those five are answered on the page, and any other account's page, or any other ask of this one, still goes out. */
+  await t('GM-SKIP', async () => {
+    const load = async (gm) => {
+      const sent = [], refused = [];
+      const server = Object.freeze({ intents: { mine: true }, rpc: async (name) => { sent.push(name);
+        return name === 'hr_boot' ? { ok: true, status: 200, closed: false, body: { ok: true, hero_slots: 1, account: {}, heroes: { 0: { ok: true, slot: 0, version: 1, ...(gm ? { gm: true } : {}) } } } }
+          : { ok: true, status: 200, closed: false, body: { ok: true, v: 1, read: [], taught: [] } }; } });
+      const acc = new A.AccountSession({ auth: { userId: () => UID, token: () => 'jwt', signOut: async () => {} }, server, tab: memStore(), channel: fakeHub().channel, timers: { setTimer: () => 1, clearTimer() {} } });
+      if (acc.server.intents !== server.intents) return 'the link lost a part of itself';
+      await acc.roster();
+      for (const name of GW.UNASKED) { const r = await acc.server.rpc(name, {}); if (!r.ok) refused.push(r.error); }
+      await acc.server.rpc('hr_town_view', {});
+      return { sent: sent.join(), refused: refused.join() };
+    };
+    const gm = await load(true), other = await load(false), all = ['hr_account_coach', 'hr_offer_view', 'hr_clan_roster', 'hr_hunt_log', 'hr_piece_auto_open'];
+    if (gm.sent !== 'hr_boot,hr_town_view' || gm.refused !== all.map(() => 'gm_walled').join()) return 'a Game Master\'s page: ' + JSON.stringify(gm);
+    return other.sent === ['hr_boot', 'hr_account_coach', ...all, 'hr_town_view'].join() || 'another account\'s page: ' + JSON.stringify(other);
   });
   /* NET-DOORS (hr-accrue cors.js, THE PAGE DOORS): the engine's answer names the copies pages may ask, and the page keeps to one of them; a copy
      that is not there or loses an answer is left alone and the engine's own name asked; nothing named, every ask goes to hr-accrue. */
@@ -2685,6 +2704,10 @@ async function rules(M) {
     const put = calls.filter((x) => x[0] === 'hr_account_coach' && (x[1].p_read.length || x[1].p_taught.length)).map((x) => x[1]);
     if (put.length !== 1 || JSON.stringify(put[0].p_taught) !== '["first_kill"]' || put[0].p_read.length || typeof put[0].p_idem !== 'string')
       return 'the mark sent ' + JSON.stringify(put);
+    /* a reader that throws is told in the console, and the next reader still hears */
+    { const err = console.error, told = []; let heard = 0; console.error = (...a) => told.push(a.join(' '));
+      const off = [c.subscribe(() => { throw new Error('planted'); }), c.subscribe(() => heard++)]; c._changed(); console.error = err; for (const f of off) f();
+      if (heard !== 1 || !/planted/.test(told.join())) return 'a reader that threw: heard ' + heard + ', told ' + JSON.stringify(told); }
     /* a stale answer (an older version) never takes a taught card back */
     row = { read: [], taught: [], v: 1 };
     await c._send([], []);
@@ -3229,7 +3252,8 @@ async function rules(M) {
       ['unreachable', async () => ({ ok: false, status: 0, error: 'network', closed: false })],
       ['rejected', () => Promise.reject(new Error('boom'))], ['thrown', () => { throw new Error('boom'); }]]) {
       const r = rig(leave);
-      try { await r.acc.signOut(); } catch (e) { return 'a ' + what + ' leave broke the sign-out: ' + (e && e.message); }
+      /* this rig's own clock never comes, so a leave that is not let go holds it for good: two seconds of the real one say so */
+      try { await Promise.race([r.acc.signOut(), new Promise((ok) => setTimeout(ok, 2000))]); } catch (e) { return 'a ' + what + ' leave broke the sign-out: ' + (e && e.message); }
       if (r.order[r.order.length - 1] !== 'auth') return 'a ' + what + ' leave held the sign-out: ' + r.order.join(' | ');
     }
     /* an answer that never comes is waited for ONE bounded wait (no hero is open here, so it is the only timer this sign-out
@@ -3933,6 +3957,7 @@ const MUTANTS = [
   ['the pick is not sent (ACC-5)', 'src/session/account-session.js', "        p_set: typeof set === 'string' ? set.slice(0, 32) : null, p_idem: key || newIdem() });", "        p_set: null, p_idem: key || newIdem() });"],
   ['a hero is handed no coach (ACC-5)', 'src/session/account-session.js', 'Object.assign(cs, { accountCoach: this.coach });', ''],
   ['the roster never says a hero is hunting', 'src/session/roster-read.js', '    doing: doingOf(body),\n', '    doing: null,\n'],
+  ['a coach reader\'s fault is told nowhere (ACC-COACH)', 'src/session/account-coach.js', "console.error('[coach] a listener failed', e);", ''],
   ['a stale coach answer takes a card back (ACC-COACH)', 'src/session/account-coach.js', '|| b.v < this.v) return false;', ') return false;'],
   ['a mark resends what the account already holds (ACC-COACH)', 'src/session/account-coach.js', "const add = set ? ids(cardIds).filter((id) => !set.has(id)) : [];", 'const add = set ? ids(cardIds) : [];'],
   ['a bar card is taught for every hero (ACC-COACH)', 'src/session/account-coach.js', "  return !!card && card.anchor === 'action_bar';", '  return false;'],
@@ -3984,7 +4009,7 @@ const MUTANTS = [
     '    await this._leavePresence();\n    if (this.social) { this.social.destroy(); this.social = null; }\n    for (const slot of Array.from(this._chars.keys())) this.close(slot);\n'],
   ['[#78] an unanswered leave holds the sign-out', 'src/session/account-session.js', '      const bound = set(() => done(false), SIGN_OUT_LEAVE_MS);', '      const bound = 0;'],
   ['[#78] the leave is given no time to be heard', 'src/session/account-session.js', 'const SIGN_OUT_LEAVE_MS = 2500;', 'const SIGN_OUT_LEAVE_MS = 0;'],
-  ['[#78] a thrown leave holds the sign-out', 'src/session/account-session.js', "      try { ask = this.server.rpc('hr_presence_leave', {}); } catch (e) { end(false); return; }", "      ask = this.server.rpc('hr_presence_leave', {});"],
+  ['[#78] a failed leave holds the sign-out', 'src/session/account-session.js', "end(!!(ans && ans.ok)), () => end(false));", "end(!!(ans && ans.ok)), () => {});"],
   ['[#78] the leave names the heroes it had open', 'src/session/account-session.js', "this.server.rpc('hr_presence_leave', {})", "this.server.rpc('hr_presence_leave', { p_slots: [0, 1] })"],
   ["existing email told apart by its message","src/net/auth.js","  [/already (registered|exists)/i, 'signUpSent'],\n",""],
   ["existing email told apart by its code","src/net/auth.js","  user_already_exists: 'signUpSent', email_exists: 'signUpSent',","  user_already_exists: 'signUpFailed', email_exists: 'signUpFailed',"],
@@ -4014,6 +4039,9 @@ const MUTANTS = [
   ['[NET-LOGIN] the connection is not told of an ask with no token', 'src/session/server.js', "if (o.watch) o.watch[kept ? 'failed' : 'answered'](ask);", ''],
   ['[NET-LOGIN] a login the server cannot renew reads as signed out', 'src/session/server.js', "!kept ? 'no_token' : offline() ? 'offline' : 'auth_unavailable'", "'no_token'"],
   ['[NET-LOGIN] a login whose token ran out is not held', 'src/net/auth.js', 'const kept = () => !!uid && userOf(session) === uid;', 'const kept = () => !!held();'],
+  ['[GM-SKIP] a Game Master\'s page asks what it is refused', 'src/session/gm-wall.js', 'if (walled && UNASKED', 'if (false && UNASKED'],
+  ['[GM-SKIP] every account\'s page stops asking', 'src/session/gm-wall.js', 'let walled = false;', 'let walled = true;'],
+  ['[GM-SKIP] the coach goes around the wall', 'src/session/account-session.js', 'new AccountCoach(this.server || null)', 'new AccountCoach(o.server || null)'],
   ['[NET-DOORS] a page never leaves the engine\'s own name', 'src/session/server.js', 'door = open.length ? open[Math.floor(pick * open.length)] : 0;', 'door = 0;'],
   ['[NET-DOORS] a page draws another copy every answer', 'src/session/server.js', 'open[Math.floor(pick * open.length)]', 'open[Math.floor(Math.random() * open.length)]'],
   ['[NET-DOORS] a copy that is not there is a refusal', 'src/session/server.js', 'return ans.status === 404 ? askAt(0, body) : ans;', 'return ans;'],

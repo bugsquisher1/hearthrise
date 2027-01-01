@@ -20,7 +20,6 @@
 //         hunting hero's time is said whole or not at all ("Session 2h …")
 //   HI-9  a hero at the Training Yard is counted under Training, never under Hunting or Working, and the foot stays under the list
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-22 | Heroes under the new interface - rows whole in view, one page a hero, rename asks once
 // ci-run: node tests/heroes-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/heroes-iron.mjs --mutate
@@ -223,7 +222,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     if (runs('HI-5')) {
-      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: account(true) });
+      const { ctx, page, up } = await open({ tablet: true, viewport: { width: 1366, height: 768 }, mutateEnv: account(true) });
       if (!up || !(await openWin(page, 'o', 'characters'))) fails.push('HI-5 the live window did not open');
       else {
         await wait(page, (w) => document.querySelectorAll(w + '.hw-char').length === 4, W, 4000);

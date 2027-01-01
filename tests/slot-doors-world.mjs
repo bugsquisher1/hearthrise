@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+// screen: tablet (the panels under a worn piece, Imbue and Carry Over among them, are the old Inventory's; a computer's own are played by all-heroes-world)
+// ci-step: in-page-80 | Imbues and Carry Over, played - their code loads on need
+// ci-run: node tools/mutant-gate.mjs node tests/slot-doors-world.mjs
 // ════════════════════════════════════════════════════════════════════════
 // tests/slot-doors-world.mjs — THE SLOT LINE'S IMBUE BLOCK AND CARRY OVER PAGE LOAD ON NEED, PLAYED (lane/boot-path-cut).
 //
@@ -16,7 +19,7 @@
 //   SD-5  the second press carries it: the page shows the piece as it is now, its Trait grown, and Equip, or only the Level it asks (70 here, the hero's 40); one carry in the ledger
 //   SD-6  How it works opens the Book on its Traits, with Carry over's fold open
 //   SD-4  no console errors, nothing left the machine
-// mutant-anchors: none — a manual walk of the real game
+// mutant-anchors: none — a walk of the real game
 // ════════════════════════════════════════════════════════════════════════
 import { mkdirSync } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';

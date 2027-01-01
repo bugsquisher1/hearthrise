@@ -20,7 +20,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { createRequire } from 'node:module';
 import { readFileSync, readdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMain } from './_is-main.mjs';
 

@@ -15,6 +15,8 @@
 //         corpse frame (no fall, no empty cell)
 //   PF-3  a sheet's image URL carries its own pixel hash (art-budget.js sheetQuery / sheetPixels), so a
 //         sheet can never be read with another build's rects; the manifest's hash is the sheet on disk
+//   PF-4  what a page keeps of a creature (creature-sprite.js stillsOf: its idle clip, mid swing and corpse, cut from the sheet so the
+//         sheet can go) draws, at every frame it names, the very frame of the sheet, each in a cell of its own
 // Node only, no page.  --mutate proves each rule bites.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
@@ -53,6 +55,14 @@ export function run(o = {}) {
     if (!by.has(id) && row.layer === 'unit' && row.anims && row.anims.idle) by.set(id, { set, row });
   }
   cs.withWorn(by, HUNT_ART_ALIAS);
+  for (const [id, { row }] of by) {
+    const drawn = new Map(), [w, h] = row.frame;
+    const { image, row: kept } = (o.stillsOf || cs.stillsOf)({ createElement: () => ({ getContext: () => ({ drawImage: (_i, sx, sy, sw, sh, dx, dy) => drawn.set(dx + ',' + dy, [sx, sy].join()) }) }) }, 'sheet', row);
+    let n = 0, wrong = 0;
+    const same = (clip, pick) => { for (const [d, frames] of Object.entries((row.anims[clip] || { dirs: {} }).dirs)) pick(frames).forEach((f, i) => { n++; const at = kept.anims[clip].dirs[d][i]; if (!at || drawn.get(at.join()) !== f.join() || at[0] + w > image.width || at[1] + h > image.height) wrong++; }); };
+    same('idle', (fs) => fs); same('attack', (fs) => fs.length ? [fs[Math.floor(fs.length / 2)]] : []); same('corpse', (fs) => fs.slice(0, 1));
+    if (wrong || drawn.size !== n) fails.push(`PF-4 ${id}: ${wrong} of ${n} kept frames are not the sheet's own (${drawn.size} cells)`);
+  }
   let checked = 0;
   for (const id of Object.keys(MONSTERS)) {
     const hit = by.get(id);
@@ -94,6 +104,7 @@ const MUTANTS = [
   ['the portrait picks the last idle frame', { portraitFrame: (row) => { const d = row.anims.idle.dirs.s; return d[d.length - 1]; } }],
   ['the portrait faces north', { portraitFrame: (row) => (row.anims.idle.dirs.n || row.anims.idle.dirs.s)[0] }],
   ['the portrait is the fall\'s last frame', { portraitFrame: (row) => { const d = row.anims.death ? Object.values(row.anims.death.dirs)[0] : row.anims.idle.dirs.s; return d[d.length - 1]; } }],
+  ['a creature kept off its sheet names the sheet\'s own rects', { stillsOf: (doc, image, row) => ({ ...cs.stillsOf(doc, image, row), row }) }],
   ['the image URL drops the pixel hash', { sheetQuery: (v) => '?v=' + v }],
 ];
 

@@ -20,7 +20,6 @@ import '../../../data/text/late/bench.js';
 import { FIRST_MEAL, mealNow } from '../first-batch.js';
 import { text, cls, attr, prop, rows, element, style, markup } from '../../../render/paint.js';
 import { whole, gold } from '../../../render/format.js';
-import { toolTip, toolLeft } from '../work-bench.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { IK } from '../../../render/iron-kit.js';
@@ -46,7 +45,7 @@ import { patchBoard, actBoard, orderXp, pickFor } from './order.js';
 import { suppliesHtml, patchSupplies } from './supplies.js';
 import { afterHtml, afterPress, patchAfter } from './after.js';
 import { watchTips, tipAttrs } from './tips.js';
-import { tiersHtml, tiersAskHtml, patchTiers, actTiers, benchOf, TOOL_ITEMS } from './benches.js';
+import { tiersHtml, tiersAskHtml, patchTiers, actTiers, benchOf } from './benches.js';
 
 /* THE RACK'S ORDER: the trades that ship, gathering first then making, as the prototype hung them */
 export const RACK = Object.freeze(['mining', 'woodcutting', 'fishing', 'farming', 'cooking', 'smithing', 'woodcrafting', 'artificing', 'runecutting']);
@@ -236,11 +235,8 @@ function patchBench(root, ctx, st, view, trade) {
     text(box.querySelector('.wk-bn-name'), t('bench.place_' + trade));
     text(box.querySelector('.wk-bn-tier'), t('bench.no_tiers'));
     markup(box.querySelector('.wk-steps'), '');
-    const item = TOOL_ITEMS[TRADES[trade] ? TRADES[trade].tool : ''], w = st.list.work, left = toolLeft(w, trade);
-    markup(box.querySelector('.wk-bn-next'), item && w && w.tool && w.tool.wearsFrom ? esc(t('work.tool_new', { name: itemNameFor(item, 1), level: whole(w.tool.wearsFrom) }))
-      : item && left !== null ? esc(t('bench.tool_left', { name: itemNameFor(item, 1), time: span(left) })) : '');
+    markup(box.querySelector('.wk-bn-next'), '');   // its tool stands on the board and in the order's Tool row
   }
-  attr(box.querySelector('.wk-bn-next'), 'title', b ? null : toolTip(st.list.work, trade));
   prop(box.querySelector('.wk-steps'), 'hidden', !b);
 }
 

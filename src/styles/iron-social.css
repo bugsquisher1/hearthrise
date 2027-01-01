@@ -485,5 +485,5 @@
 :root[data-ui="iron"] .so-profile[data-short="hunt"] .ik-row { height: 20px; }
 
 @media (prefers-reduced-motion: reduce) {
-  :root[data-ui="iron"] :is(.so-fire, .so-light, .so-gfig, .so-torch) { animation: none; }
+  :root[data-ui="iron"] :is(.so-fire, .so-light, .so-gfig[data-guide], .so-torch) { animation: none; }
 }

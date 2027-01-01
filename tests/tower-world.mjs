@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// ci-step: in-page-80 | The Burning Tower, played - a climb and a key
+// ci-run: node tools/mutant-gate.mjs node tests/tower-world.mjs
 // ════════════════════════════════════════════════════════════════════════
 // tests/tower-world.mjs — THE BURNING TOWER, PLAYED: A CLIMB AND A KEY ON THE REAL GAME, NO PRODUCTION.
 //
@@ -21,7 +23,8 @@
 //          `died` cost no Level XP (the run's ledger) and opened no death popup
 //   TOW-6  nothing left the machine, no console error
 // Screenshots (--shots): the climb at 1440x900, the chest, the end card, and the window at 922x423.
-// mutant-anchors: none — a manual walk of the real game; the rules are mutation-proven in tower-window.mjs, tower-climb.mjs, tower-chest.mjs
+// screen: tablet (the old Tower window, which phones and tablets still draw; a computer's is read by tower-iron)
+// mutant-anchors: none — a walk of the real game; the rules are mutation-proven in tower-window.mjs, tower-climb.mjs, tower-chest.mjs
 // ════════════════════════════════════════════════════════════════════════
 import { resolve as resolvePath } from 'node:path';
 import { openWorld } from '../tools/qa/local-world.mjs';
@@ -57,6 +60,7 @@ try {
     await p.reload();
     if (await p.page.$('[data-app="play"][data-slot="0"]')) await p.page.click('[data-app="play"][data-slot="0"]');
     await p.page.waitForSelector('.hs-launchers');
+    await p.shutFirstScreen();   // an account of one hero is met by Recruit Heroes
   };
   const door = async () => {
     if (!(await p.page.$('[data-hs-win="havora"]'))) await p.page.keyboard.press('x');

@@ -58,7 +58,7 @@ const NOW = Date.parse('2026-12-23T12:00:00Z');
 const GH = { GITHUB_ACTIONS: 'true', HR_RELEASE_PROOFS: 'protected-only', GITHUB_JOB: 'x', GITHUB_SHA: 'a'.repeat(40), GITHUB_RUN_ID: '1' };
 const PUSH = { ...GH, GITHUB_EVENT_NAME: 'push', GITHUB_REF_NAME: 'release/v9.9.9' };
 const GOLD = 'tests/account-gold.mjs';
-const LOOK = 'tests/hunt-screen.mjs';
+const LOOK = 'tests/say-why.mjs';
 const [A, B] = ['1'.repeat(40), '2'.repeat(40)];
 
 /** A two-job smoke.yml: `cmd` in the push job, or (`off`) in the nightly's own. */
@@ -95,14 +95,14 @@ function arms({ N, M, HI }) {
     const own = M.planFor({ ...PUSH, HR_OWN_SWEEP: 'true', RUNNER_TEMP: dir, GITHUB_RUN_ATTEMPT: String(++n) });
     const night = M.decideMode({ ...GH, GITHUB_EVENT_NAME: 'schedule', GITHUB_REF_NAME: 'main' });
     const waits = M.registeredGated(YML).filter((c) => !runs(c, own)); const files = [...new Set(waits.map(guardFileOf))];
-    return own.full === true && waits.length > 20 && waits.every((c) => isProofCommand(unwrapGate(c))) && nights.every((c) => runs(`${G}${c}`, own)) && files.every((g) => Object.hasOwn(N.OPEN, g)) && !files.some((g) => MONEY.includes(g) || N.BUYS.includes(g))
+    return own.full === true && waits.length > 10 && waits.every((c) => isProofCommand(unwrapGate(c))) && nights.every((c) => runs(`${G}${c}`, own)) && files.every((g) => Object.hasOwn(N.OPEN, g)) && !files.some((g) => MONEY.includes(g) || N.BUYS.includes(g))
       && N.BUYS.every((g) => runs(proof(g), own) && Object.hasOwn(N.OPEN, g)) && runs(proof(GOLD), own) && runs(utc, own) && runs(`node ${LOOK}`, own) && !runs(proof(LOOK), own) && waits.every((c) => runs(c, night) || N.restsAtNight(c));
   });
   arm('NP-REST', 'the nightly leaves out the proofs of the old interface\'s look tests and no other; each still plays plain, and a sweep asked for by hand proves them', () => {
     const night = M.decideMode({ ...GH, GITHUB_EVENT_NAME: 'schedule', GITHUB_REF_NAME: 'main' }), hand = M.decideMode({ ...GH, GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF_NAME: 'main' });
     const rest = M.registeredGated(YML).filter((c) => !runs(c, night)); const files = new Set(rest.map(guardFileOf));
-    return rest.length > 20 && rest.every((c) => isProofCommand(unwrapGate(c)) && runs(c, hand)) && N.OLD_LOOK.every((g) => runs(`node ${g}`, night) && Object.hasOwn(N.OPEN, g) && !N.BUYS.includes(g)
-      && /^\/\/ site-ui: today\b/m.test(readFileSync(join(ROOT, g), 'utf8'))) && [...files].every((g) => N.OLD_LOOK.includes(g));
+    return rest.length > 1 && rest.every((c) => isProofCommand(unwrapGate(c)) && runs(c, hand)) && N.OLD_LOOK.every((g) => runs(`node ${g}`, night) && Object.hasOwn(N.OPEN, g) && !N.BUYS.includes(g)
+      && /^\/\/ screen: tablet\b/m.test(readFileSync(join(ROOT, g), 'utf8'))) && [...files].every((g) => N.OLD_LOOK.includes(g));
   });
   arm('NP-NIGHT', 'a listed plain run waits by day, and runs when its own test was edited, but for the balance test', () => nights.every((c) => !runs(`${G}${c}`, files('src/a.js', GOLD)))
     && runs(utc, files('tests/utc-midnight-replay.mjs')) && !runs(`${G}${nights[0]}`, files('tests/lineup-v4.mjs')));

@@ -127,7 +127,7 @@
 //  beside it, sign-out clearing every session copy, the reset link and the
 //  closed-game notice; plus the static notice page at /. Its --mutate
 //  (98 planted defects) runs in in-page-41..43, a third each.
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+// screen: tablet (the old sign-in card and hero list; a computer's are read by iron-entry and iron-entry-world)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile } from 'node:fs/promises';
@@ -1957,8 +1957,8 @@ const MUTANTS = [
   ['the reload comes though the screen is up by now (B-19)', 'src/platform/load-shell.js', 'if (shell.parentNode) win.location.reload(); else giveBack();', 'win.location.reload();'],
   ['a game file that failed gets no second go (B-19)', 'src/app/boot.js', "    if (typeof win.HearthriseRetryLoad === 'function' && win.HearthriseRetryLoad()) return;\n", ''],
   /* this anchor and the prewarm one stop before the specifier's query, so they read the source stamped or bare (the page is served stamped) */
-  ['the sign-in screen waits for the game again (B-19)', 'src/app/boot.js', "import { GAME_MODULES } from './game-modules.js",
-    "import './game-half.js';\nimport { GAME_MODULES } from './game-modules.js"],
+  ['the sign-in screen waits for the game again (B-19)', 'src/app/boot.js', "import { GAME_MODULES, IRON_MODULES } from './game-modules.js",
+    "import './game-half.js';\nimport { GAME_MODULES, IRON_MODULES } from './game-modules.js"],
   ['the World\'s module gets no second go (B-19)', 'src/app/world-pane.js', "reloading = typeof win.HearthriseRetryLoad === 'function' && win.HearthriseRetryLoad();", 'void win;'],
   ['a lost stylesheet is never asked for again (B-19)', 'src/platform/load-shell.js', 'function askAgain() {', 'function askAgain() { return;'],
   ['a stylesheet lost twice stays lost (B-19)', 'src/platform/load-shell.js', '    link.onerror = askAgain;\n', ''],
@@ -2042,7 +2042,7 @@ const MUTANTS = [
   ['a kept login the auth server cannot renew shows the sign-in form (B-25)', 'src/app/boot.js', '    else if (auth.unreachable()) showReconnecting(true);\n', ''],
   ['the update notice sits under the account screen\'s backdrop (B-25)', 'src/styles/app.css', '  position: relative; z-index: 1;\n  flex: none; display: flex;', '  flex: none; display: flex;'],
   ['Reconnecting never goes on when the network is back (B-25)', 'src/app/boot.js', '    if (auth.userId()) { startAccount(true); return true; }\n', ''],
-  ['the World fetches a prewarmed sheet again', 'src/render/images.js', '  let ready = HELD.get(url);\n  if (ready) return ready;', '  let ready = null;'],
+  ['the World fetches a prewarmed sheet again', 'src/render/images.js', '  let ready = HELD.get(url);\n  if (ready) { HELD.delete(url); HELD.set(url, ready); return ready; }\n  const still = LET_GO.has(url) && LET_GO.get(url).deref();', '  let ready = null;\n  const still = null;'],
   ['the World downloads every sheet on Play', 'src/world/world-boot.js', '    const sets = await setsOf(id);\n    if (!viewSheets.opensOnView(id)) await sheets.ensure(sets);',
     '    await setsOf(id);\n    await sheets.ensure(Array.from(new Set(Object.keys(book.sprites).map((sid) => book.frame(sid).set))));'],
   ['the town waits for all its sheets again (B-21)', 'src/world/world-boot.js', '    if (!viewSheets.opensOnView(id)) await sheets.ensure(sets);', '    await sheets.ensure(sets);'],

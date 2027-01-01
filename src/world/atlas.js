@@ -99,6 +99,7 @@ export async function loadManifests(o, sets = TOWN_SETS) {
  *   images        { set: image }: the object the backend reads; a set appears once decoded
  *   ready(sets)   every set has settled: loaded, or failed (a failed set draws stubs until it lands)
  *   ensure(sets)  Promise<boolean>: resolves once ready(sets); true when every set loaded. A failed set is asked again.
+ *   only(sets, of)  of the sets in `of`, only `sets` stay: the rest leave `images`, and asked for again they load again
  *   retry()       ask every failed set again now (the network is back), its backoff started over
  *   stop()        the pane is gone: nothing more is asked
  * @param {{doc: Document, version: string, landed?: (set: string) => void}} o   landed: a set that had failed has arrived
@@ -130,6 +131,12 @@ export function createSceneImages(o) {
     images,
     ready: (sets) => sets.every((s) => settled.has(s)),
     ensure: (sets) => Promise.all(sets.map(load)).then((r) => r.every(Boolean)),
+    only(sets, of) {
+      for (const set of of) {
+        if (sets.has(set) || !images[set] || !settled.has(set)) continue;   // still on its way, or failed: its own asker's
+        delete images[set]; settled.delete(set); loading.delete(set);
+      }
+    },
     retry() { if (gone) return; for (const set of Array.from(failed.keys())) { failed.set(set, 0); if (!loading.has(set)) load(set); } },
     stop() { gone = true; },
   };

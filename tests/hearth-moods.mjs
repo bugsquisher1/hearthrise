@@ -528,7 +528,7 @@ const ARMS = {
     const bare = AM.lifeDraws({ life }, book, 1000, view, 32, null).air;
     if (bare.some((d) => d.pour) || bare.length !== 2) out.push('with no tint the life drew ' + JSON.stringify(bare.map((d) => [d.id, d.pour])));
     /* compose hands the tint over */
-    if (!/lifeDraws\(map, book, state\.t \|\| 0, view, T, state\.lifeTint \|\| null\)/.test(X.composeSrc)) out.push('compose.js does not hand state.lifeTint to lifeDraws');
+    if (!/lifeDraws\(map, book, idleT, view, T, state\.lifeTint \|\| null\)/.test(X.composeSrc)) out.push('compose.js does not hand state.lifeTint to lifeDraws');
     return out;
   },
 

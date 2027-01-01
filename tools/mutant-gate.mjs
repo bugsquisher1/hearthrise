@@ -1121,17 +1121,17 @@ async function selftest() {
     else { bad++; console.log(`  MISSED   ${label} — every property still held`); }
   }
 
-  /* hunt-screen's mutant scope (tools/lib/mutant-scope.mjs): an edit to analyzer.js runs exactly
-     the mutants that patch analyzer.js; an edited entry runs that entry; any other edit to the
+  /* hunt-screen's mutant scope (tools/lib/mutant-scope.mjs): an edit to character-session.js runs
+     exactly the mutants that patch it; an edited entry runs that entry; any other edit to the
      guard or a tests/ helper it loads runs all; no scope runs all. */
   {
     const HS = 'tests/hunt-screen.mjs';
     const head = readFileSync(join(ROOT, HS), 'utf8').replace(/\r\n/g, '\n');
     const list = parseMutants(splitMutants(head).block);
     const sources = guardSources(ROOT);
-    const ANALYZER = 'src/shell/widgets/analyzer.js';
-    const want = list.filter((m) => m[1] === ANALYZER).map((m) => m[0]);
-    const victim = list.find((m) => m[1] !== ANALYZER);
+    const SESSION = 'src/session/character-session.js';
+    const want = list.filter((m) => m[1] === SESSION).map((m) => m[0]);
+    const victim = list.find((m) => m[1] !== SESSION);
     /* the name as the source spells it (single-quoted entries escape their apostrophes: "Configure\'s heads ..." led the list on 12-07 and
        the JSON spelling matched nothing, so the "edit" was no edit) */
     const spelt = JSON.stringify(victim[0]).slice(1, -1).replace(/'/g, "\\'");
@@ -1146,7 +1146,7 @@ async function selftest() {
     const beyond = (s) => (s.all || !s.why ? [] : [...s.why].filter(([, w]) => !/^a canary/.test(w)).map(([n, w]) => `"${n}" (${w})`));
     const runnerSays = (s) => (beyond(s).length ? ` — it also ran ${beyond(s).join(', ')}: give it its row in ${HS.replace(/\.mjs$/, '.mutant-rules.json')}` : '');
     const scopeChecks = (fn) => [
-      [want.length > 0 && same(run(fn, [ANALYZER]), want), `an edit to ${ANALYZER} runs only its ${want.length} analyzer mutant(s) of ${list.length}`],
+      [want.length > 0 && same(run(fn, [SESSION]), want), `an edit to ${SESSION} runs only its ${want.length} mutant(s) of ${list.length}`],
       [same(run(fn, [HS], edited), [victim[0]]), 'an edited (renamed) mutant entry runs that mutant alone'],
       [run(fn, [HS], harnessEdit).all, 'an edit to a hunt-screen helper runs every mutant'],
       ((s) => [!s.all && s.keep.size === 3, `an edit to the loop that plants and judges runs the three canaries${runnerSays(s)}`])(run(fn, [HS], runnerEdit)),
@@ -1249,11 +1249,11 @@ async function selftest() {
     /* A server guard is never narrowed when its server or combat file moved; a client guard is. */
     const headOf = (g) => readFileSync(join(ROOT, g), 'utf8').replace(/\r\n/g, '\n');
     const strictRun = (fn, guard, changed) => fn({ guard, root: ROOT, changed, base: null, headSource: headOf(guard), sources });
-    const SG = 'tests/hunt-scene-live.mjs'; const CG = 'tests/perf-budget.mjs';
+    const SG = 'tests/hunt-scene-live.mjs'; const CG = 'tests/hunts-iron.mjs';
     const strictChecks = (fn) => [
       [strictRun(fn, SG, ['src/data/items.js']).all, 'hunt-scene-live (mutants in src/core) runs every mutant when combat\'s data moves'],
       [strictRun(fn, SG, ['src/core/combat-sim.js']).all, 'hunt-scene-live runs every mutant when the combat engine moves'],
-      [!strictRun(fn, CG, ['src/data/items.js']).all, 'perf-budget (client mutants only) stays scoped'],
+      [!strictRun(fn, CG, ['src/data/items.js']).all, 'hunts-iron (client mutants only) stays scoped'],
     ];
     for (const [ok, label] of strictChecks(scopeMutants)) { if (!ok) bad++; console.log(`  ${ok ? 'ok      ' : 'FAILED  '} server guard: ${label}`); }
     for (const [label, fn] of [
@@ -1462,7 +1462,7 @@ async function selftest() {
       if (missed) bad++;
       console.log(`  ${missed ? 'MISSED  ' : 'CAUGHT  '} fix-forward mutant: ${label}`);
     }
-    /* A guard imported for its harness: perf-budget imports hunt-live's HARNESS, not its rules. */
+    /* A guard imported for its harness: hunt-scene-live imports hunt-live's HARNESS, not its rules. */
     {
       const live = readFileSync(join(ROOT, 'tests/hunt-live.mjs'), 'utf8').replace(/\r\n/g, '\n');
       const ruleAt = live.indexOf('function rules(M) {');
@@ -1472,14 +1472,14 @@ async function selftest() {
       const inRow = live.replace("  const key = (s) => s.u + ','", "  const key = (s) => '' + s.u + ','");
       const inHarness = live.replace('async function load(base) {\n', 'async function load(base) {\n  void 0;\n');
       const noHeader = live.replace('// mutant-rule-functions: rules\n', '');
-      const perf = (fn, base, head = live) => fn({ guard: 'tests/perf-budget.mjs', root: ROOT, changed: ['tests/hunt-live.mjs'], base: null, helperText: () => ({ head, base }) });
+      const scene = (fn, base, head = live) => fn({ guard: 'tests/hunt-scene-live.mjs', root: ROOT, changed: ['tests/hunt-live.mjs'], base: null, helperText: () => ({ head, base }) });
       const checks = (fn) => [
         [!!idLine && inRule !== live && inHarness !== live && inRow !== live, 'the fixture has a rule line, a row and a harness line to edit'],
-        [!perf(fn, inRule).all && perf(fn, inRule).keep.size === 0, 'an edit of a rule in an imported guard moves none of its importer\'s mutants'],
-        [!perf(fn, inRow).all && perf(fn, inRow).keep.size === 0, 'nor does an edit in a rule function that names no rule'],
-        [perf(fn, inHarness).all === true, 'an edit of what it exports runs every mutant'],
-        [perf(fn, noHeader, noHeader.replace(idLine, `${idLine} void 0;`)).all === true, 'an imported guard that lists no rule functions is harness'],
-        [perf(fn, null).all === true, 'a side that cannot be read is harness'],
+        [!scene(fn, inRule).all && scene(fn, inRule).keep.size === 0, 'an edit of a rule in an imported guard moves none of its importer\'s mutants'],
+        [!scene(fn, inRow).all && scene(fn, inRow).keep.size === 0, 'nor does an edit in a rule function that names no rule'],
+        [scene(fn, inHarness).all === true, 'an edit of what it exports runs every mutant'],
+        [scene(fn, noHeader, noHeader.replace(idLine, `${idLine} void 0;`)).all === true, 'an imported guard that lists no rule functions is harness'],
+        [scene(fn, null).all === true, 'a side that cannot be read is harness'],
       ];
       for (const [ok, label] of checks(scopeMutants)) { if (!ok) bad++; console.log(`  ${ok ? 'ok      ' : 'FAILED  '} imported guard: ${label}`); }
       for (const [label, fn] of [

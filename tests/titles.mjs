@@ -49,6 +49,7 @@ import { OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
 import { FINDERS_TITLE } from '../src/data/titles.js';
 import { TRIAL_BOSSES } from '../src/data/trials.js';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
+import { dbRefused, planting } from './_mutant-verdict.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const A = '000000c0-0000-4000-a000-0000901d7c01';
@@ -129,7 +130,7 @@ const claims = (db, uid) => db.query(`select set_config('request.jwt.claim.sub',
 async function as(db, uid, sql, params) {
   await claims(db, uid);
   await db.exec('set local role authenticated');
-  try { return await one(db, sql, params); } finally { await db.exec('reset role'); await claims(db, null); }
+  try { return await one(db, sql, params); } finally { await db.exec('reset role').catch(() => {}); /* the verb's own error is the one to read */ await claims(db, null).catch(() => {}); }
 }
 const buy = (db, slot, title, price, key, uid = A) => as(db, uid, 'select public.hr_title_buy($1::int, $2, $3::bigint, $4::uuid)', [slot, title, price, key || idem()]);
 const wear = (db, slot, title, key, uid = A) => as(db, uid, 'select public.hr_title_wear($1::int, $2, $3::uuid)', [slot, title, key || idem()]);
@@ -653,9 +654,9 @@ async function runArm(db, X, id, mutant) {
       const [fn, find, repl] = mutant.db;
       const def = String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [fn])).split(String.fromCharCode(13)).join('');
       if (def.split(find).length !== 2) throw Object.assign(new Error(`mutant anchor not found once in ${fn}: ${find.slice(0, 80)}`), { harness: true });
-      await db.exec(def.replace(find, () => repl));
+      await planting(() => db.exec(def.replace(find, () => repl)));
     }
-    if (mutant && mutant.ddl) await db.exec(mutant.ddl);
+    if (mutant && mutant.ddl) await planting(() => db.exec(mutant.ddl));
     return await ARMS[id](db, X, mutant);
   } finally { await db.query('rollback'); await claims(db, null).catch(() => {}); }
 }
@@ -699,8 +700,8 @@ async function main() {
         } finally { rmSync(dir, { recursive: true, force: true }); }
       } else p = await runArm(db, X, m.arm, m);
     } catch (e) {
-      if (e && e.harness) { console.error(`✗ ${id}: harness: ${e.message}`); missed++; continue; }
-      p = ['threw: ' + String(e && e.message || e).slice(0, 200)];
+      if (!dbRefused(e)) { console.error(`✗ ${id}: HARNESS, not a catch: ${e && e.harness ? '' : 'it threw '}${String(e && e.message || e).slice(0, 300)}`); missed++; continue; }
+      p = ['the database refused: ' + e.message];
     }
     if (p.length) console.log(`✓ ${m.arm} goes red on ${id}: ${m.why}`);
     else { console.error(`✗ ${m.arm} stayed GREEN on ${id}: ${m.why}`); missed++; }

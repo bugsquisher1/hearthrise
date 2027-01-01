@@ -8,6 +8,21 @@
 // ════════════════════════════════════════════════════════════════════════
 
 export const TOWN_TEXT = Object.freeze({
+  /* an account being deleted, where the hero strip says so (src/app/iron/leaving.js) */
+  annex: Object.freeze({
+    ac_days: Object.freeze({ one: '{count} day', other: '{count} days' }),
+    lv_when: 'Permanent Deletion',
+    lv_in: 'In {time}',
+    lv_date: 'Date',
+    lv_so_far: 'Deleted So Far',
+    lv_nothing: 'Nothing',
+    lv_heroes: 'Heroes',
+    lv_suspended: 'All suspended',
+    lv_after: 'After Keep Account',
+    lv_after_v: 'Every hero in town',
+    lv_started: 'Started',
+    lv_over: 'Recovery period over',
+  }),
   catacomb: Object.freeze({
     bad_room: 'Room not available',
     /* THE HUNT BAR during a descent (display only: the live view's room and its clock, replaced by every server answer). */
@@ -65,6 +80,7 @@ export const TOWN_TEXT = Object.freeze({
     at: 'Depth {n}',
   }),
   details: Object.freeze({
+    why_town: 'Available in Town',
     /* a worn Signature that does not work, in an item's tooltip and on Character (windows/item-tip.js, iron-overview.js) */
     signature: 'Signature Effect',
     signature_off: 'Inactive',
@@ -207,5 +223,10 @@ export const TOWN_TEXT = Object.freeze({
     alert_spat: '{name} was knocked out in the Burning Tower and lost no XP.',
     /* the same fall for the others it brought home (party-end-lines.js cameHomeLine) */
     alert_home: 'Your party returned to town. {member} was knocked out and lost no XP.',
+  }),
+  sheet: Object.freeze({
+    max_health: 'Max Health',
+    max_mana: 'Max Mana',
+    critical_chance: 'Critical Chance',
   }),
 });

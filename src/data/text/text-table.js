@@ -26,7 +26,6 @@ import { HEROES_TEXT } from './heroes.js';
 import { HUD_TEXT } from './hud.js';
 import { HUNTS_TEXT } from './hunts.js';
 import { ITEM_TEXT } from './item.js';
-import { MODERATION_TEXT } from './moderation.js';
 import { MONSTER_TEXT } from './monster.js';
 import { LOG_TEXT } from './log.js';
 import { PARTY_TEXT } from './party.js';
@@ -50,7 +49,6 @@ import { HUNTING_TEXT } from './hunting.js';
 import { WIDGETS_TEXT } from './widgets.js';
 import { PANES_TEXT } from './panes.js';
 import { TOWN_WINDOWS_TEXT } from './town-windows.js';
-import { SHEET_TEXT } from './sheet.js';
 import { SATCHEL_TEXT } from './satchel.js';
 import { WORLD_TEXT } from './world.js';
 import { TOWN_TEXT } from './town.js';
@@ -73,7 +71,6 @@ export const TEXT = Object.freeze({
   hunts: HUNTS_TEXT,
   item: ITEM_TEXT,
   log: LOG_TEXT,
-  moderation: MODERATION_TEXT,
   monster: MONSTER_TEXT,
   party: PARTY_TEXT,
   people: PEOPLE_TEXT,
@@ -96,7 +93,6 @@ export const TEXT = Object.freeze({
   widgets: WIDGETS_TEXT,
   panes: PANES_TEXT,
   town: TOWN_WINDOWS_TEXT,
-  sheet: SHEET_TEXT,
   satchel: SATCHEL_TEXT,
   world: WORLD_TEXT,
 });

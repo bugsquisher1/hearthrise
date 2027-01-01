@@ -33,6 +33,8 @@
 //   TL-SWAY   a banner or an awning is drawn as its twin: the same class, frame, anchor and footprint, frame 0 its art exactly,
 //             no pixel more than 2 px from where the art had it, on the half beat, each placed one from its own frame
 //             A still twin (P02 with its hens and goat cut out): its stirring pieces at rest over it are the art exactly
+//   TL-STILL  with the player's Idle animations off nothing in the whole town moves from one moment to another: not the water at its bank,
+//             the chimneys' smoke, the sparks, a keeper's glance nor the Great Hearth's fire and chest (the water kept lapping, found 2027-01-01)
 //   TL-STIR   each stirring piece moves, and never draws a colour the art has nowhere within 2 px
 //   TL-BUMP   the Hearth Chest jolts now and then (Tyler 2026-11-17, "like something is trying to get out"): the chest and its
 //             smoke each have a bump clip and loop in step on one seat; bumps fall 8-21 s apart on each viewer's own seed (a hash of
@@ -517,6 +519,14 @@ export function problems(env) {
     }
   }
 
+  /* TL-STILL */
+  const whole = { ox: 0, oy: 0, w: town.w * T, h: town.h * T };
+  const inked = (t, stillIdle) => { const l = env.composeFrame(town, book, { t, stillIdle }, whole, tables, T); return new Map(l.sprites.concat(l.raised || [], l.fx || []).map((d, i) => [d.id + '@' + d.tx + ',' + d.ty + '#' + i, [d.sx, d.sy, d.w, d.h, d.x, d.y].join()])); };
+  const moved = (calm) => { const was = inked(t0, calm), now = inked(t0 + 1730, calm); return [...now].filter(([k, v]) => was.get(k) !== v).map(([k]) => k.split('@')[0]); };
+  const calmed = [...new Set(moved(true))], lively = new Set(moved(false));
+  if (calmed.length) bad('TL-STILL', 'moving with the Idle animations off: ' + calmed.slice(0, 8).join(', '));
+  if (lively.size < 8) bad('TL-STILL', 'CONTROL: only ' + lively.size + ' things move with them on: its reader is not reading');
+
   /* TL-GLANCE */
   const beat = 1000 / LIFE_BEAT_FPS;
   for (const [id, g] of Object.entries(GLANCES)) {
@@ -582,7 +592,7 @@ export function problems(env) {
     for (const [st, want, why] of [[{ bumpSeed: seed }, 'bump', 'at a bump'], [{ bumpSeed: seed, stillIdle: true }, 'idle', 'with the Idle animations off'], [{}, 'idle', 'with no seed']]) {
       const fx = drawn(st);
       for (const a of jolts) {
-        const e = fx.find((x) => x.id === a.id), f = want === 'bump' ? book.frame(a.id, 'bump', 's', 1) : book.frame(a.id, 'idle', 's', Math.floor((t * fps) / 1000) % N);
+        const e = fx.find((x) => x.id === a.id), f = want === 'bump' ? book.frame(a.id, 'bump', 's', 1) : book.frame(a.id, 'idle', 's', st.stillIdle ? 0 : Math.floor((t * fps) / 1000) % N);
         if (!e || e.sx !== f.sx || e.sy !== f.sy) bad('TL-BUMP', a.id + ' ' + why + ' must draw its ' + want + ' frame');
       }
     }
@@ -825,6 +835,9 @@ function selftest() {
     'Tamsin stares south': { glanceOf: () => 's' },
     'Tamsin turns off the beat': { glanceOf: (id, x, y, t) => glanceOf(id, x, y, t + 37) },
     'Tamsin looks where she has no face': { glanceOf: (id, x, y, t) => (glanceOf(id, x, y, t) === 'w' ? 'nw' : glanceOf(id, x, y, t)) },
+    /* TL-STILL */
+    'the town never rests': { composeFrame: (m, b, st, ...r) => composeFrame(m, b, Object.assign({}, st, { stillIdle: st.bumpSeed == null && st.t !== 0 ? false : st.stillIdle }), ...r) },
+    'the Great Hearth burns on': { composeFrame: (m, b, st, ...r) => (st.stillIdle && st.bumpSeed == null ? Object.assign(composeFrame(m, b, st, ...r), { fx: composeFrame(m, b, Object.assign({}, st, { stillIdle: false }), ...r).fx }) : composeFrame(m, b, st, ...r)) },
     /* TL-BUMP */
     'the chest never bumps': { bumpAt: () => -1 },
     'every screen bumps in step': { bumpAt: (t, fps, n, nb, seed) => bumpAt(t, fps, n, nb, seed == null ? seed : 1) },

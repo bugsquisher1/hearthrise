@@ -32,6 +32,7 @@
 //   B-9u AN ANSWER THAT DID NOT COME IS NOT "NO HERO" (QA pass 13 P1): no answer, a server error or a rate limit leaves a slot unknown: no empty
 //        slot, no Create, what the server last said stands, the card says it asks again, and the account's own next read (backed off, at
 //        once when the server is reached again) is the truth; a hero's first read is asked again before its open fails; one open a slot
+//   B-9k A RELOAD WHILE THE HEROES STILL OPEN: the record of what was open names the ones on their way too
 //   B-9b BACK ONLINE: the server out of reach, then back, every open hero re-reads once (a viewed hunter settles), bounded however the network flickers;
 //        the page's line says which: no connection, slow, or a press being checked
 //   B-7  ADMISSION: the door's answer is the server's word, in, closed, or unanswered: a failed read is never a no
@@ -268,6 +269,18 @@ async function pure(base) {
     }
   }
 
+  { // B-9k A RELOAD WHILE THE HEROES STILL OPEN BRINGS THEM ALL BACK: the record names the ones on their way, and drops the one that never opened
+    const kept = new Map(), device = { get: (k) => kept.get(k) ?? null, set: (k, v) => { kept.set(k, v); }, remove: (k) => { kept.delete(k); } };
+    const acct = accountOf(M, { heroes: { 0: 'Tester', 1: 'Fennick' }, slots: [0, 1, 2], purse: 5, goldV: 1, ladder: {}, more: { device } });
+    const said = () => { const d = acct.lastOpen(); return d ? d.slots.slice().sort().join() + ' on ' + d.viewed : 'nothing'; };
+    await acct.roster();
+    acct.comes([1, 0, 2]);
+    await acct.open(1); acct.view(1);
+    if (said() !== '0,1,2 on 1') fails.push('B-9k with one hero open and two on their way the device remembers ' + said());
+    await acct.openOthers([1, 0, 2]);
+    if (said() !== '0,1 on 1') fails.push('B-9k with both heroes open the device remembers ' + said());
+  }
+
   { // B-9b back online
     const reads = [], waits = [];
     let now = 50000;
@@ -355,6 +368,8 @@ const MUTANTS = [
   ['the card says nothing of a read the server did not answer (B-9u)', 'src/app/character-list.js', "    + (unsure ? line(t('slots.no_answer'), true) + WAIT_BAR : '')", ''],
   ['the heroes still to make are counted over an unanswered slot (B-9u)', 'src/app/character-list.js', 'const play = !unsure && shown', 'const play = shown'],
   ['the coach counts an unanswered slot as one to fill (B-9u)', 'src/shell/launcher-coach.js', 'rows && !rows.some((r) => r.unknown) ? rows.length : null', 'rows ? rows.length : null'],
+  ['a reload while the heroes open forgets the ones on their way (B-9k)', 'src/session/account-session.js', '.concat(this._coming)', ''],
+  ['a hero that never opened stays in the record (B-9k)', 'src/session/account-session.js', 'this.comes([]); this._keepOpen(); return', 'return'],
   ['one lost first read fails the open (B-9u)', 'src/session/account-session.js', 'for (let n = 0; n < FIRST_READ_TRIES && ', 'for (let n = 0; n < 0 && '],
   ['a second press opens the hero twice over (B-9u)', 'src/session/account-session.js', '    if (!this._opening.has(slot)) this._opening.set', '    this._opening.set'],
   ['the server reached again asks nothing at once (B-9u)', 'src/session/account-session.js', '    this._again.wake();\n    this._together.online(', '    this._together.online('],

@@ -6,7 +6,7 @@
 //   node tests/observability.mjs --mutate  every planted defect must turn a NAMED check RED; a throw, a plant that does not parse or
 //                                          a line with no OB id is HARNESS, never a catch (tests/_mutant-verdict.mjs)
 //
-// mutant-anchors: src/net/observability.js src/net/diagnostics.js src/net/observability-config.js src/net/boot-timing.js src/app/boot.js src/shell/windows/chat.js src/shell/widgets/hunt-topbar.js src/shell/launcher-coach.js src/session/replay-pref.js src/session/player-switch.js play.html
+// mutant-anchors: src/net/observability.js src/net/diagnostics.js src/net/observability-config.js src/net/boot-timing.js src/app/boot.js src/shell/windows/chat.js src/shell/windows/chat-iron.js src/shell/widgets/hunt-topbar.js src/shell/launcher-coach.js src/session/replay-pref.js src/session/player-switch.js play.html
 //
 // play.html in a real Chromium with the REAL vendored Sentry and PostHog SDKs,
 // supabase-js and the REST paths stubbed (tests/_client-harness.mjs). The page is
@@ -78,7 +78,6 @@
 //  the named events sent; nothing loads on localhost or with ?noanalytics=1.
 //  --mutate plants eleven defects (masking off, kill switch ignored, ...).
 // ════════════════════════════════════════════════════════════════════════
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 import { chromium } from 'playwright';
 import { launchOptions } from './_chrome.mjs';
 import { readFile, mkdtemp, cp, writeFile, rm } from 'node:fs/promises';
@@ -87,7 +86,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { pathToFileURL } from 'node:url';
-import { ROOT, UID, serve, SDK_STUB, signIn as fillSignIn } from './_client-harness.mjs';
+import { ROOT, UID, serve, SDK_STUB, SIGN_IN_FORM, signIn as fillSignIn } from './_client-harness.mjs';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts, pinTreeTokens } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
@@ -392,7 +391,7 @@ async function browserChecks(overrides) {
       else {
         const first = await live();
         await pg.click('[data-app="sign-out"]');
-        if (!(await wait(pg, () => document.querySelector('form[data-auth="sign-in"]')))) fails.push('OB-11 sign-out did not reach the sign-in screen');
+        if (!(await wait(pg, (f) => document.querySelector(f), SIGN_IN_FORM))) fails.push('OB-11 sign-out did not reach the sign-in screen');
         else if (!(await signIn(pg))) fails.push('OB-11 the second sign-in did not reach the characters screen');
         else {
           const again = await live();
@@ -497,15 +496,15 @@ async function browserChecks(overrides) {
       if (idle.rec !== true || idle.started) fails.push('OB-16 the choice is OFF and the game screen is showing, yet the recorder is on: ' + JSON.stringify(idle));
       if (seen.events.some((e) => e && e.event === '$snapshot') || seen.posthog.some((p) => /^\/s\//.test(p))) fails.push('OB-16 the choice is OFF and a recording was sent');
       await pg.keyboard.press('Escape');
-      const box = '[data-hs-win="settings"] input[data-sid="help.replay"]';
-      await wait(pg, () => document.querySelector('[data-hs-win="settings"] .st'));
-      await pg.click('[data-hs-win="settings"] .st-tab[data-cat="help"]');
-      if (!(await wait(pg, (s) => document.querySelector(s) && document.querySelector(s).checked === false, box))) fails.push('OB-16 Settings does not show the switch as off for a hero whose choice is off');
+      const box = '[data-hs-win="settings"] .si-tog[data-sid="help.replay"]', is = (on) => wait(pg, ([q, w]) => { const e = document.querySelector(q); return !!e && e.getAttribute('aria-checked') === w; }, [box, String(on)]);
+      await wait(pg, () => document.querySelector('[data-hs-win="settings"] .si-cats'));
+      await pg.click('[data-hs-win="settings"] .si-cats [data-cat="account"]');
+      if (!(await is(false))) fails.push('OB-16 Settings does not show the switch as off for a hero whose choice is off');
       else {
-        await pg.check(box);
-        if (!(await wait(pg, () => window.posthog.config.disable_session_recording === false))) fails.push('OB-16 turning the switch on in Settings did not start the recording');
-        await pg.uncheck(box);
-        if (!(await wait(pg, () => window.posthog.config.disable_session_recording === true))) fails.push('OB-16 turning the switch off in Settings did not stop the recording at once');
+        await pg.click(box);
+        if (!(await is(true)) || !(await wait(pg, () => window.posthog.config.disable_session_recording === false))) fails.push('OB-16 turning the switch on in Settings did not start the recording');
+        await pg.click(box);
+        if (!(await is(false)) || !(await wait(pg, () => window.posthog.config.disable_session_recording === true))) fails.push('OB-16 turning the switch off in Settings did not stop the recording at once');
       }
       await close();
     }
@@ -540,6 +539,8 @@ let RUNS = 0;
 /* OB-7: the real CharacterSession and the module under a fake page whose SDKs record their calls. */
 async function nodeChecks(root) {
   const fails = [];
+  /* a computer draws chat-iron.js, which the browser arm opens; the phone's and tablet's window is read as it is written */
+  if (!/class="hc-chat [^"]*\bph-mask\b/.test(await readFile(join(root, 'src/shell/windows/chat.js'), 'utf8'))) fails.push('OB-3 the chat window of a phone or a tablet is not masked (.ph-mask)');
   const u = (p) => pathToFileURL(join(root, p)).href + V;
   /* A fresh module per run: startObservability starts once per load, and a run must not reuse the last one's. */
   const OBS = await import(u('src/net/observability.js') + (V ? '&' : '?') + 'run=' + (++RUNS));
@@ -913,7 +914,8 @@ const MUTANTS = [
   ['localhost sends', 'src/net/observability.js', "toLowerCase()] || 'dev';", "toLowerCase()] || 'production';"],
   ['the user carries the email', 'src/app/boot.js', 'obs.identify(auth.userId());', 'obs.identify(auth.email());'],
   ['console.error is not captured', 'src/net/observability.js', "[S.captureConsoleIntegration({ levels: ['error'] })]", '[]'],
-  ['the chat is not masked', 'src/shell/windows/chat.js', 'class="hc-chat ph-mask"', 'class="hc-chat"'],
+  ['the chat is not masked', 'src/shell/windows/chat-iron.js', 'class="hc-chat hk-chat ph-mask"', 'class="hc-chat hk-chat"'],
+  ['the chat of a phone or a tablet is not masked', 'src/shell/windows/chat.js', 'class="hc-chat ph-mask"', 'class="hc-chat"'],
   ['the CSP drops the PostHog host', 'play.html', ' https://us.i.posthog.com ', ' '],
   ['a starved live view goes unreported', 'src/net/observability.js', 'else if (w.open && w.running && !running && w.starvedAt === null && cs.live.stalled())', 'else if (false)'],
   ['a hero switched away from reads as a starve', 'src/net/observability.js', 'w.starvedAt === null && cs.live.stalled())', 'w.starvedAt === null)'],

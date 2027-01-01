@@ -40,7 +40,7 @@ export async function lateImport(url) {
   const seen = new Set(), doc = globalThis.document;
   let tries = was.tries;
   try {
-    if (doc && /^https?:/.test(url)) {   // a test in Node imports from its own disk
+    if (doc && /^https?:/.test(url) && !have.has(url)) {   // a test in Node imports from its own disk; a file that is here asks nothing of the page's 800 links (3 ms of a hero switch)
       for (const l of /** @type {NodeListOf<HTMLLinkElement>} */ (/** @type {unknown} */ (doc.querySelectorAll('link[rel="modulepreload"]')))) have.add(l.href);
       await bring(url, seen);
     }

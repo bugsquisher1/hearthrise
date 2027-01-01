@@ -1,18 +1,21 @@
 #!/usr/bin/env node
+// ci-step: in-page-80 | The jobs board, played
+// ci-run: node tools/mutant-gate.mjs node tests/work-board-world.mjs
 // ════════════════════════════════════════════════════════════════════════
 // tests/work-board-world.mjs — THE WORK WINDOW'S JOBS BOARD, PLAYED (lane/work-tab, Tyler 2026-12-06: "The Work tab needs a major
 //   overhaul, with categories. This scroll is terrible.").
 //
 //   node tests/work-board-world.mjs [--shots DIR]      exit 0 green, 1 red, 2 harness
 //
-// tools/qa/local-world.mjs: the real play.html and engine on the replayed chain, a brand-new account from the sign-in screen. A manual
-// walk (tests/guards-unregistered.json), about a minute once the chain is cached.
+// tools/qa/local-world.mjs: the real play.html and engine on the replayed chain, a brand-new account from the sign-in screen. Run every
+// night; about a minute once the chain is cached.
 //   WB-PLAY    THE HAPPY PATH: open Work (G), pick the Cooking category, pick Cook Shrimp, Start: the server's job runs (the line over the
 //              board is on, the job's line reads Working) and no Start is on while it runs
-//   WB-FIT     THE LAYOUT, at 1280x720 (a docked window) and 922x423 (a phone's sheet): the Jobs tab has ONE scroll region, the jobs list;
+//   WB-FIT     THE LAYOUT, at 1280x720 (a docked window) and 922x423 (a phone's sheet): the jobs list scrolls, and beside it only the picked job's page;
 //              the picked job's Start is inside the window and the viewport unscrolled; every category shows at once; text at least 12 px
 //   WB-KEEP    the list's scroll position stands through the envelope's repaints (a time skip's settles), and resets on a category change
-// mutant-anchors: none — a manual walk of the real game
+// screen: tablet (the jobs board is the old Work window's; a computer has the bench, read by tests/work-iron.mjs)
+// mutant-anchors: none — a walk of the real game
 // ════════════════════════════════════════════════════════════════════════
 import { resolve as resolvePath } from 'node:path';
 import { openWorld } from '../tools/qa/local-world.mjs';
@@ -49,7 +52,8 @@ try {
       const small = [...win.querySelectorAll('.hw-jobs *')].filter((e) => e.getClientRects().length && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12).map((e) => e.className);
       return { scrollers: scrollers.map((e) => e.className), go: !!g && g.height > 0 && g.top >= r.top && g.bottom <= Math.min(r.bottom, innerHeight) && g.right <= innerWidth, cats, small };
     }, W);
-    step('WB-FIT [' + tag + '] one scroll region, the jobs list', fit.scrollers.length <= 1 && fit.scrollers.every((c) => /hw-jobs-rows/.test(c)), fit.scrollers);
+    /* the picked job's page has its own (work.css .hw-jobs-side): what a job says grew past a 720 px screen, and its Start stands in view all the same, the next rule */
+    step('WB-FIT [' + tag + '] nothing scrolls but the jobs list and the picked job\'s page', fit.scrollers.every((c) => /hw-jobs-(rows|side)/.test(c)), fit.scrollers);
     step('WB-FIT [' + tag + '] the picked job\'s Start in view unscrolled', fit.go, JSON.stringify(fit));
     step('WB-FIT [' + tag + '] every category shown', fit.cats.length === WORK_CATEGORIES.length && fit.cats.every(Boolean), fit.cats);
     step('WB-FIT [' + tag + '] no text under 12 px', fit.small.length === 0, fit.small);

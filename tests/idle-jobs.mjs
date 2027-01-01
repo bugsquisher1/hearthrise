@@ -47,7 +47,7 @@ const STEP = (name, ...cmds) => `      - name: ${name}\n        if: \${{ !cancel
 const PUSH_IF = "${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}";
 const IDLE_IF = (j) => `\${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|${j}|') }}`;
 const JOB = (id, cond, ...steps) => `  ${id}:\n    runs-on: ubuntu-latest\n    needs: release-proven\n    env:\n      HR_OWN_SWEEP: \${{ needs.release-proven.outputs.sweep }}\n    if: ${cond}\n    timeout-minutes: 30\n\n    steps:\n${SETUP}${steps.join('\n')}\n`;
-const GOLD = `${GATED}node tests/account-gold.mjs --mutate`; const LOOK = `${GATED}node tests/hunt-screen.mjs --mutate --shard=2/13`;
+const GOLD = `${GATED}node tests/account-gold.mjs --mutate`; const LOOK = `${GATED}node tests/hunt-summary.mjs --mutate --shard=2/13`;
 const NIGHT = `${GATED}node tests/mutant-control.mjs`;
 const HEAD = 'name: smoke\non:\n  push:\n    branches: [main]\n\nenv:\n  HR_RELEASE_PROOFS: protected-only\n\njobs:\n'
   + "  release-proven:\n    if: ${{ github.event_name != 'pull_request' }}\n    runs-on: ubuntu-latest\n    timeout-minutes: 130\n\n    steps:\n      - name: Look\n        run: node tools/release-proven.mjs\n\n";
@@ -170,7 +170,7 @@ function arms({ V, P, I, W, M, parse }) {
     ['IDLE-SKIP', 'the jobs whose proofs wait are named, and no other', () => named() === ALL3],
     ['IDLE-SKIP', 'the gate is green on the run that skipped them', () => green({ list: ALL3 })],
     ['IDLE-SKIP', 'a rehearsal of a lane skips them too', () => named({}, REHEARSE) === ALL3 && green({ list: ALL3, env: REHEARSE })],
-    ['IDLE-EDIT', 'an edited protected test keeps its job; an edited look test\'s waits', () => named({ files: ['tests/account-gold.mjs', 'tests/hunt-screen.mjs'] }) === '|look|night|'],
+    ['IDLE-EDIT', 'an edited protected test keeps its job; an edited look test\'s waits', () => named({ files: ['tests/account-gold.mjs', 'tests/hunt-summary.mjs'] }) === '|look|night|'],
     ['IDLE-EDIT', 'forced: the job of an edited test skipped is red', () => forced(edited, 'gold')],
     ['IDLE-PLAIN', 'a plain test keeps its job', () => named({ text: plain }) === '|look|night|' && named({ text: behind }) === '|look|night|'],
     ['IDLE-PLAIN', 'forced: a job with a plain test skipped is red', () => forced({ text: plain }, 'gold') && forced({ text: behind }, 'gold')],

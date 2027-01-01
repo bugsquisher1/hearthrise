@@ -54,6 +54,7 @@ export function behindFoes(sprites) {
   return sprites.filter((d) => d.close && foes.some((f) => f.row > d.row && Math.abs(f.x + f.w / 2 - d.x - d.w / 2) < REACH && f.row - d.row < 2 * REACH));
 }
 const REACH = 40;   // art px
+const FREED_A_TURN = 8, FREE_EVERY_MS = 50;
 
 /**
  * @param {{doc: Document, tone: (name: string) => string}} o
@@ -110,6 +111,12 @@ export function createHeroRim({ doc, tone }) {
       for (const s of list) for (const [x, y, w] of ellipseRows(s.cx - view.ox, s.cy - view.oy, s.w / 2, s.h / 2)) g.fillRect(x, y, w, 1);
       g.globalAlpha = 1;
     },
-    forget() { for (const c of kept.values()) free(c); kept.clear(); sheets = new WeakMap(); },
+    /** A few canvases a turn, never all in one: a hero's screen leaves some hundred behind, and the switch away from it stood still 29 ms for them. */
+    forget() {
+      const old = Array.from(kept.values());
+      kept.clear(); sheets = new WeakMap();
+      const some = () => { for (const c of old.splice(0, FREED_A_TURN)) free(c); if (old.length) setTimeout(some, FREE_EVERY_MS); };
+      if (old.length) setTimeout(some, FREE_EVERY_MS);
+    },
   };
 }

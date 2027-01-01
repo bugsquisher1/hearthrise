@@ -1,11 +1,13 @@
 #!/usr/bin/env node
+// ci-step: in-page-78 | The town works, played - a gift, the stages, the map
+// ci-run: node tools/mutant-gate.mjs node tests/town-works-world.mjs
 // ════════════════════════════════════════════════════════════════════════
 // tests/town-works-world.mjs — THE TOWN WORKS, PLAYED: A FRESH ACCOUNT, THE REAL RENDERER, THE REAL MAP, NO PRODUCTION.
 //
 //   node tests/town-works-world.mjs [--shots DIR]     exit 0 green, 1 red, 2 harness
 //
 // tools/qa/local-world.mjs: the real play.html and engine on the replayed chain, a brand-new account from the sign-in screen. Totals and purses are set in this process's in-memory
-// database only, so the walk reaches each stage without 40 days of gifts; nothing here touches production. A manual walk (tests/guards-unregistered.json); the rules are
+// database only, so the walk reaches each stage without 40 days of gifts; nothing here touches production. A walk, played by night (in-page-78); the rules are
 // mutation-proven in CI by tests/town-works.mjs.
 //
 //   WW-1  every stage at 1366x768 on the real map with real lighting, drawn from the town read alone: the hero stands on the high street in front of the lot
@@ -17,16 +19,17 @@
 //   WW-7  finished: the works_done line, the building stands, a tap on it opens the Market, the plaque stays
 //   WW-8  no console errors, nothing left the machine
 //   WW-9  the day's line and the answer stay whole in the window's foot at 1366x768, and at both ends of the pane's scroll at 1366x600
-// mutant-anchors: none — a manual walk of the real game
+// screen: tablet (it gives in the old Havora window; a computer's Works are tests/town-iron.mjs)
+// mutant-anchors: none — a walk of the real game
 // ════════════════════════════════════════════════════════════════════════
 import { mkdirSync } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';
 import { openWorld } from '../tools/qa/local-world.mjs';
 import { pressBar, groupOf } from './_bar.mjs';
 /* The Works' words come from their homes, never a pasted copy that drifts: the place line from the tab's own meWords over the server's
-   numbers (src/shell/windows/havora/works.js), the finished line from the works_done sentence it repeats (src/shell/sink-words.js). */
+   numbers (src/shell/windows/havora/works.js), the finished line from the text file. */
 import { meWords } from '../src/shell/windows/havora/works.js';
-import { sinkRefusal } from '../src/shell/sink-words.js';
+import { t } from '../src/render/player-text.js';
 import { TOWN_WORKS } from '../src/data/town-works.js';
 /* The Weighhouse a fresh world asks: no dozen accounts hunted this week, so its goal is the least (Tyler 2026-11-20, call 24-7) and each stage stands where the data writes it. */
 const ST = TOWN_WORKS.weighhouse.stages.map((s) => s.at);
@@ -70,6 +73,8 @@ try {
   const setTotal = (n) => (n > 0 ? sql("insert into public.town_works_totals (project_id, total) values ('weighhouse', $1) on conflict (project_id) do update set total = excluded.total", [n])
     : sql("delete from public.town_works_totals where project_id = 'weighhouse'"));
   const WIN = '[data-hs-win="havora"]';
+  /* every gift asks first (works.js giftAsks): the press, then its Confirm */
+  const giveTyped = async () => { for (let i = 0; i < 2; i++) { await page.click(WIN + ' [data-hs-act="works-typed"]'); await page.waitForTimeout(400); } };
   /* the coach's card is not what this walk is looking at */
   const coachAway = async () => { const b = page.locator('button:has-text("Got it")').first(); if (await b.count()) await b.click().catch(() => {}); await page.waitForTimeout(250); };
   const goTile = async (x, y) => {
@@ -102,7 +107,7 @@ try {
   const canWalk = !!here;
   if (canWalk) {
     await coachAway();
-    /* on the high street, east of the lot, beside the bench: the whole building stands in frame between the top bar and the action bar */
+    /* on the high street, east of the lot: the whole building stands in frame between the top bar and the action bar */
     const there = await goTile(126, 57);
     step('WW-1 the hero walks to the high street beside the lot', there, JSON.stringify((await walkOf() || {}).cell));
   }
@@ -140,7 +145,7 @@ try {
   await page.click(WIN + ' [data-amount="1000"]');
   await page.waitForTimeout(400);
   await page.click(WIN + ' [data-amount="1000"]');   // a gift asks first, then goes
-  const gave = await waitText(WIN + ' .hh-intent-msg', /1,000 gp donated/);
+  const gave = await waitText(WIN + ' .hh-intent-msg', /^1,000 gp donated\./);
   const footings = await worksArt('havora_weighhouse_footings');
   step('WW-3 a press gives 1,000 gp', gave && (await purse()) === before - 1000, JSON.stringify({ msg: await textOf(WIN + ' .hh-intent-msg'), purse: await purse(), before }));
   step('WW-5 a gift across a stage swaps the map for this viewer', footings, JSON.stringify((await walkOf() || {}).works));
@@ -154,10 +159,8 @@ try {
   await page.waitForTimeout(300);
   await p.shot('works-gave');
   await page.fill(WIN + ' .hv-works-amount', '700');
-  await page.click(WIN + ' [data-hs-act="works-typed"]');
-  await page.waitForTimeout(400);
-  await page.click(WIN + ' [data-hs-act="works-typed"]');
-  await waitText(WIN + ' .hh-intent-msg', /700 gp donated/);
+  await giveTyped();
+  await waitText(WIN + ' .hh-intent-msg', /^700 gp donated\./);
   await p.reload();
   await page.waitForSelector('.hs-launchers [data-hs-group="' + groupOf('havora') + '"]', { timeout: 30000 });
   await pressBar(page, 'havora');
@@ -168,10 +171,10 @@ try {
 
   // ── WW-4 ──
   const purse4 = await purse();
-  const LEFT = TOWN_WORKS.weighhouse.perDay - 1700;   // the two gifts above
-  await page.fill(WIN + ' .hv-works-amount', String(LEFT + 1000));
-  await page.click(WIN + ' [data-hs-act="works-typed"]');
-  const overWords = await waitText(WIN + ' .hh-intent-msg', new RegExp('Remaining Daily Limit: ' + gpOf(LEFT) + ' gp'));
+  const room = Number(((await textOf(WIN + ' .hv-count[data-of="works"]')).match(/[\d,]+/) || ['0'])[0].replace(/,/g, ''));   // the server's room today, as the window says it
+  await page.fill(WIN + ' .hv-works-amount', String(room + 700));
+  await giveTyped();
+  const overWords = await waitText(WIN + ' .hh-intent-msg', new RegExp('Remaining Daily Limit: ' + gpOf(room) + ' gp'));
   step('WW-4 over today\'s cap says why and charges nothing', overWords && (await purse()) === purse4, JSON.stringify({ msg: await textOf(WIN + ' .hh-intent-msg'), purse: await purse(), was: purse4 }));
   /* on screen, not just in the page: at this size the window ends under the buttons */
   const onScreen = await page.evaluate(([w, m]) => { const a = document.querySelector(w).getBoundingClientRect(), b = document.querySelector(m).getBoundingClientRect(); return b.height > 0 && b.top >= a.top && b.bottom <= a.bottom; }, [WIN, WIN + ' .hh-intent-msg']);
@@ -205,7 +208,7 @@ try {
   await scrollTo(false);
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.waitForTimeout(600);
-  const maxWords = await waitText(WIN + ' .hv-works-max', new RegExp('Donate Remaining Limit: ' + gpOf(LEFT) + ' gp'));
+  const maxWords = await waitText(WIN + ' .hv-works-max', new RegExp('Donate Remaining Limit: ' + gpOf(room) + ' gp'));
   step('WW-4 the last button names what\'s left today', maxWords, await textOf(WIN + ' .hv-works-max'));
 
   // ── WW-5 ──
@@ -245,7 +248,7 @@ try {
   await closeWindow('market');
   await pressBar(page, 'havora');
   await page.click(WIN + ' [data-tab="works"]');
-  const doneWords = await waitText(WIN + ' .hv-works-next', exactly(sinkRefusal({ verb: 'town_works', error: 'works_done', project: 'weighhouse' }, null)));
+  const doneWords = await waitText(WIN + ' .hv-works-next', exactly(t('town.finished_nothing_else_to_build', { name: TOWN_WORKS.weighhouse.name })));
   const stays = await waitText(WIN + ' .hv-works-plaque', /Marlow/);
   step('WW-7 the window says it\'s finished, the plaque stays', doneWords && stays, await textOf(WIN));
   await page.waitForTimeout(300);

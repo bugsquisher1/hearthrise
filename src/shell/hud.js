@@ -70,7 +70,7 @@ export function validateWidgetRows(rows) {
     if (!isObj(r.phone)) throw new Error(where + ': phone must be an object');
     for (const k of Object.keys(r.phone)) if (!PHONE_KEYS.has(k)) throw new Error(where + ': phone.' + k + ' is not overridable');
     if (r.phone.anchor !== undefined && !ANCHOR_RE.test(r.phone.anchor)) throw new Error(where + ': bad phone anchor');
-    if (r.iron !== undefined && !(isObj(r.iron) && ANCHOR_RE.test(r.iron.anchor || '') && Number.isFinite(r.iron.dx) && Number.isFinite(r.iron.dy) && Object.keys(r.iron).length === 3)) throw new Error(where + ': iron is { anchor, dx, dy }');
+    if (r.iron !== undefined && !(isObj(r.iron) && ANCHOR_RE.test(r.iron.anchor || '') && Number.isFinite(r.iron.dx) && Number.isFinite(r.iron.dy) && isFoldRule(r.iron.folded) && Object.keys(r.iron).every((k) => ['anchor', 'dx', 'dy', 'folded'].includes(k)))) throw new Error(where + ': iron is { anchor, dx, dy, folded? }');
     if (!isFoldRule(r.folded)) throw new Error(where + ': folded can only be ' + Object.keys(FOLD_RULES).join(' / '));
     if (!isFoldRule(r.phone.folded)) throw new Error(where + ': phone.folded can only be ' + Object.keys(FOLD_RULES).join(' / '));
     if (r.below !== undefined && (!Array.isArray(r.below) || !r.below.every((x) => typeof x === 'string' && x !== r.id))) throw new Error(where + ': below must list other widget ids');

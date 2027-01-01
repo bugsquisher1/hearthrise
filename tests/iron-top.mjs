@@ -32,8 +32,8 @@
 //   IT-19 a friend's hero slain while the party hunts on: its card says "Slain" whole, beside a twenty letter name too, the killer on the hover (H144)
 //   IT-20 a tip that needs the loot list's room, a tall Party and Chat open settle at once at 1366, the list whole on the screen (H148)
 //   IT-21 a tall Party over Chat's place at 1911x936: Chat stands at the right, over the dock and the zoom, on nothing, and comes home once it is short; at 1366 solid on the Analyzer's foot (H153)
-//   IT-25 in a hunt the Party's cards open with DPS, HPS and Stamina (owner 2026-12-23), four of them, a friend's too, whole over the action bar with a tip under them and the loot list full; on a page
-//         under 800 px high they are the short ones, which leave the tips and Chat their room; a pick of either holds; Remove stands behind Party Settings
+//   IT-25 in a hunt the Party's cards are short until pressed (owner 2027-01-01), four of them, a friend's too, whole over the action bar with a tip under them and the loot list full; open, they
+//         add DPS, HPS and Stamina, and the pick holds on a low page too; Remove stands behind Party Settings
 //   IT-22 a party on a laptop page 641 px high is drawn one step out, + and − step from there at once, 768 px keeps x2, and a tip that waits unseen moves no World (H169)
 //   IT-30 a party whose tanks each have a line under their bars stands whole at 1366x641 and 1280x593, its cards closer together, and as it was with the room
 //         for it (awkward moments B21: the fourth card was off the panel)
@@ -187,6 +187,11 @@ async function huntRule({ fails, open, shot, runs }) {
   await o.page.evaluate(() => document.fonts.ready);
   await o.page.waitForTimeout(900);
   await shot(o.page, 'top-hunt');
+  /* it opens on its headline: the next Level, XP/h, Profit/h, the party's XP/h and Stamina, no tab, no whose-numbers press and no hunt clock, and one press, Details, for the rest (owner 2027-01-01) */
+  const quiet = await o.page.evaluate(() => { const up = (q) => { const e = document.querySelector(q); return !!e && e.offsetHeight > 0; };
+    return { on: ['.hi-analyzer [data-hero="xp"]', '.hi-analyzer [data-hero="profit"]', '.hi-an-party', '.hi-analyzer .hi-stam', '.hi-analyzer > .hs-wfold'].filter((q) => !up(q)), off: ['.hi-analyzer .ha-tabs', '.hi-analyzer .ha-scroll', '.hi-analyzer .ha-scope', '.hi-analyzer .hi-an-fold.is-stock', '.ht-fact.is-clock', '.hs-online'].filter(up), press: document.querySelector('.hi-analyzer > .hs-wfold').textContent }; });
+  if (quiet.on.length || quiet.off.length || quiet.press !== 'Details') fails.push('IT-4 the Analyzer does not open on its headline: ' + JSON.stringify(quiet));
+  await o.page.click('.hi-analyzer > .hs-wfold'); await o.page.waitForTimeout(500);
   if (runs('IT-3', 'IT-11')) {
     const b = await boxes(o.page, { strip: '.char-strip', right: '.hs-launchers', analyzer: '.hi-analyzer', plate: '.ht-bar' });
     if (b.strip) fails.push('IT-3 the heroes\' strip stays over the hunt');
@@ -445,14 +450,14 @@ async function chatRightRule({ fails, open, shot }) {
   }
 }
 
-/* THE PARTY'S CARDS OPEN BY THEMSELVES IN A HUNT (owner 2026-12-23: "lets make the default this view of the party") */
+/* THE PARTY'S CARDS ARE SHORT UNTIL PRESSED (owner 2027-01-01: a quieter hunt screen; they opened by themselves from 2026-12-23), and a pick holds on any page */
 const WITH_FRIENDS = (e) => { FOUR(e); e.party.leader_seat = 0; e.party_people = e.party.members.map((m, i) => ({ seat: m.seat, user: '11111111-0000-4000-8000-0000000000d' + i, slot: 0, name: m.name })); };
 async function cardsRule({ fails, open, shot }) {
   const read = (p) => p.evaluate(() => { const seen = (q) => [...document.querySelectorAll('.hp-party ' + q)].filter((e) => e.offsetWidth), at = (e) => e && e.getBoundingClientRect(), all = seen('.hp-m'), view = at(document.querySelector('.hp-party')), last = at(all[all.length - 1]);
     const bar = at(document.querySelector('.hi-bar')), tip = at(document.querySelector('.is-hunt-topbar:not(.is-coach-waiting) > .hs-pointer'));
     return [all.length + ' cards', seen('.hp-stats').length + ' open', seen('.hp-kick:not([hidden])').length + ' Remove', last.bottom <= view.bottom + 1 && last.bottom <= bar.top && !!tip && last.bottom <= tip.top ? 'whole' : 'cut or no tip', seen('.hp-manage').length ? 'settings' : ''].join(', '); });
   const said = [];
-  for (const [w, h, fold] of [[1440, 800], [1911, 936], [1366, 768], [1911, 936, false], [1366, 641, true]]) {
+  for (const [w, h, fold] of [[1440, 800], [1911, 936], [1366, 768], [1911, 936, true], [1366, 641, true]]) {
     const o = await open({ viewport: { width: w, height: h }, before: iron, shippedFonts: true, oneHero: true, mutateEnv: WITH_FRIENDS, residue: fold === undefined ? {} : { hudFolds: { 'pp.stats': fold } } }), p = o.page;
     if (!o.up || !(await wait(p, () => document.querySelectorAll('.hp-party .hp-m').length === 4 && !!document.querySelector('.hi-bar'), null, 8000))) { fails.push('IT-25 no party of four at ' + w + 'x' + h); await o.ctx.close(); continue; }
     await p.evaluate(() => { const l = document.querySelector('.hi-feed-l.is-loot'); for (let i = 0; i < 5; i++) l.insertAdjacentHTML('beforeend', '<li class="hi-feed-i" data-try><i></i><span><i class="hi-feed-n">Rat Tail</i></span><b>5 gp</b></li>'); });
@@ -466,7 +471,7 @@ async function cardsRule({ fails, open, shot }) {
     await o.ctx.close();
   }
   const card = (at, n, cut = 'whole') => at + ': 4 cards, ' + n + ' open, 0 Remove, ' + cut + ',  / ' + (n ? 3 : 0) + ' Remove, settings';
-  const want = [card('1440x800', 4), card('1911x936', 4), card('1366x768', 0), card('1911x936 picked short', 0), said[4]];
+  const want = [card('1440x800', 0), card('1911x936', 0), card('1366x768', 0), card('1911x936 picked open', 4), said[4]];
   if (said.join(' | ') !== want.join(' | ')) fails.push('IT-25 the Party reads ' + said.join(' | '));
   if (!/^1366x641 picked open: 4 cards, 4 open/.test(said[4] || '')) fails.push('IT-25 a pick of the open cards is dropped on a short page: ' + said[4]);
 }
@@ -1539,8 +1544,8 @@ const MUTANTS = [
   ['IT-34 a portrait is a canvas again', 'src/shell/widgets/iron-top.js', '<img alt="" aria-hidden="true" draggable="false"><b></b></span>', '<canvas></canvas><img alt=""><b></b></span>'],
   ['IT-34 the count runs down the tab', 'src/styles/iron-top.css', 'left: 28px; height: 16px;', 'left: 28px; bottom: 0; height: auto;'],
   ['IT-35 an event\'s line puts the players online away', 'src/shell/hud-room.js', "paired ? way.filter((r) => r.id !== 'events') : way", 'way'],
-  ['IT-25 the cards open short', 'src/shell/widgets/party-panel.js', '!!iron && r.anyHunting && ctx.doc', 'false && ctx.doc'],
-  ['IT-25 the open cards on a page too short for them', 'src/shell/widgets/party-panel.js', 'CARDS_ROOM = 800,', 'CARDS_ROOM = 0,'],
+  ['IT-25 the cards open by themselves', 'src/shell/hud-folds.js', "'pp.stats': false", "'pp.stats': true"],
+  ['IT-4 the Analyzer opens whole', 'src/data/hud-widgets.js', "dy: 12, folded: 'always' }", 'dy: 12 }'],
   ['IT-25 Remove on a card that opened by itself', 'src/styles/iron-hud.css', '.hp-party:not(:has(.hp-manage.is-open)) .hp-kick { display: none; }', '.hp-party:not(:has(.hp-manage.is-open)) .hp-kick { opacity: 1; }'],
   ['IT-26 the controls stand with nobody asking', 'src/styles/iron-hud.css', '.hp-manage:not(.is-open) > :not(.hp-msg) { display: none; }', '.hp-manage { display: block; }'],
   ['IT-26 the panel lies on the hunt\'s plate', 'src/shell/widgets/iron-party.js', '? p.bottom + EDGE - at.top : 0;', '? 0 : 0;'],
@@ -1581,7 +1586,6 @@ const MUTANTS = [
   ['IT-29 a notice lies under the menu\'s row (T166)', 'src/shell/hud-room.js', "      way.push(...dockBars(worldHud.ownerDocument, rel));", '      '],
   ['IT-29 a long name runs under the gold on half a screen (T167)', 'src/styles/iron-hud.css', '@container hud (max-width: 1060px)', '@container hud (max-width: 106px)'],
   ['IT-29 the longest name runs under the gold on a laptop (T169)', 'src/shell/widgets/hunt-topbar.js', 'name.textContent.length > 20', 'name.textContent.length > 200'],
-  ['IT-29 the tall cards open beside a wide plate at 1100x800 (T167)', 'src/shell/widgets/party-panel.js', 'SLIM_CARDS_ROOM = 1000', 'SLIM_CARDS_ROOM = 800'],
   ['IT-23 a low half screen squeezes the Mana bars of a party of four', 'src/shell/shell-hud.js', 'LOW_UNDER_PX = 740', 'LOW_UNDER_PX = 100'],
   ['IT-23 half a screen cuts Character to the room over the menu', 'src/shell/window-fit.js', ' || (slim && needed(w) > (dockCap(at, floor, gap) ?? Infinity))', ''],
   ['IT-23 the purse lies on the ground\'s name on half a screen', 'src/styles/iron-top.css', '  :root[data-ui="iron"]:not([data-hud-slim]) .app', '  :root[data-ui="iron"] .app'],

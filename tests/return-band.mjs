@@ -14,6 +14,7 @@
 //         window, 12 px or more; its links open their windows; a report opened with no absence has none of it
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 //   RB-12 with nothing new to show the report stands still, its scrollbar drawn as a player's is, at every window height and at every height of what it holds
+//   RB-16 it opens on its result: Kills, the sums, the heroes' figures, the next Level and the task wait behind Details
 // ci-step: in-page-70 | The Hunt Report of a return - since the last visit, and what is next
 // ci-run: node tests/return-band.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/return-band.mjs --mutate
@@ -111,6 +112,12 @@ async function drawnRule({ fails, open, shot }) {
     if (lang === 'en') {
       const rare = await o.page.textContent(HS + '.rp-back [data-k="rares"] dd');
       if (rare !== '1') fails.push('RB-4 Rares Found counts ' + rare + ', and one of the two was found before the last visit');
+      /* RB-16: it opens on its result, and one press, Details, shows the rest (owner 2027-01-01) */
+      const rest = ['.rp-figs > [data-k="kills"]', '.rb-next [data-k="level"]', '.rb-next [data-k="task"]'], up = (l) => o.page.evaluate(([w, q]) => q.filter((s) => { const e = document.querySelector(w + s); return !!e && e.getClientRects().length > 0; }), [HS, l]);
+      const first = await up(rest), kept = ['.rp-figs > [data-k="ms"]', '.rr-facts .rr-lv', '.rb-since [data-k="xp"]'], shown = await up(kept), gone = kept.filter((x) => !shown.includes(x));
+      await o.page.click(HS + '.hsum-more > summary'); await o.page.waitForTimeout(300);
+      const all = await up(rest);
+      if (first.length || gone.length || all.length !== rest.length) fails.push('RB-16 the report opens with ' + first.join() + ', without ' + gone.join() + ', and Details shows ' + all.join());
       const small = await o.page.evaluate((q) => { const row = document.querySelector(q), r = row.firstElementChild.getBoundingClientRect(); return !document.elementFromPoint(r.left + 3, r.top + r.height / 2)?.closest('.rb-go'); }, HS + '.rp-back [data-k="task"]');
       if (small) fails.push('RB-4 a goal\'s label takes no press: a count alone is 7 px wide');
       await o.page.click(HS + '.rp-back [data-k="task"] .rb-go');
@@ -174,6 +181,7 @@ async function stillRule({ fails, open }) {
 const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, () => pure(), async (k) => { if (k.runs('RB-4', 'RB-6', 'RB-8')) await drawnRule(k); if (k.runs('RB-12')) await stillRule(k); });
 const BACK = 'src/shell/windows/report-back.js';
 const MUTANTS = [
+  ['RB-16 everything stands open again', 'src/styles/report.css', '.is-brief:not([data-end]) :is(', '.is-brief[data-end] :is('],
   ['RB-1 a party\'s kills are added up', BACK, 'Math.max(0, ...f.map((x) => x.kills || 0))', 'sum((x) => x.kills || 0)'],
   ['RB-2 the whole hunt is said twice', BACK, ' || ms - Math.max(...gone) < AWAY_MIN_MS', ''],
   ['RB-2 one hero\'s part stands for the party\'s', BACK, 'if (!lines.length || lines.some((a) => !a ||', 'lines = lines.filter(Boolean); if (!lines.length || lines.some((a) => !a ||'],

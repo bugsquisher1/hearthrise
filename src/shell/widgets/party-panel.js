@@ -61,7 +61,8 @@ import { ruleHtml, ruleView, patchRule, ruleAct, keepsRow, seatEndWords, leaveOw
 import { ownPartyOut } from '../../session/party-home.js';
 import { foldButtonHtml } from '../widget-move.js';
 import { targetOf, patchParts } from '../goto.js';
-import { foldOpen, setFold } from '../hud-folds.js';
+import { foldOpen, setFoldAll } from '../hud-folds.js';
+import { peersOf } from '../settings-model.js';
 import { fallenOf, seatKiller, wayBackOf, rejoinAsk, rejoinPress, rejoinedWords } from '../fallen.js';
 import { t } from '../../render/player-text.js';
 
@@ -368,8 +369,6 @@ function backAct(ctx, sc, repaint, btn) {
 /** A seat's HP and MP as its gauges say them ("214 / 219", a dash unknown). Pure. */
 const seatFigures = (m) => [m.hp === null ? '–' : whole(m.hp) + ' / ' + whole(m.hpMax), m.mana === null ? '–' : whole(m.mana) + ' / ' + whole(m.manaMax)];
 
-/* the page's height from which a hunt's cards open by themselves; more where a narrow screen's menu stands over the bar and the hunt's plate over the Party (T167) */
-const CARDS_ROOM = 800, SLIM_CARDS_ROOM = 1000;
 
 /** The skeleton (built once). The fold is the phone's (hunt.css); the desktop panel never folds. */
 export function renderPartyPanel(ctx) {
@@ -412,10 +411,8 @@ renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
   const expand = el.querySelector('[data-hs-act="expand"]');
   const iron = ironHud(ctx.doc);
   prop(expand, 'hidden', iron ? !r.members.length : !r.anyHunting);
-  /* DPS and HPS are the secondary rows: folded until pressed, and the press kept per character (../hud-folds.js). The new cards open with them in a hunt
-     (owner 2026-12-23) where four of them, a tip and the loot list stand over the action bar: on a page under CARDS_ROOM px they hid the tips and sent Chat onto the
-     Analyzer, so it keeps the short ones until pressed */
-  const stats = (iron || r.anyHunting) && foldOpen(ctx.character, 'pp.stats', !!iron && r.anyHunting && ctx.doc.defaultView.innerHeight >= (ctx.doc.querySelector('[data-hud-slim]') ? SLIM_CARDS_ROOM : CARDS_ROOM));
+  /* DPS, HPS and stamina are the secondary rows: folded until pressed (owner 2027-01-01: a quieter hunt screen), and the press kept for every hero (../hud-folds.js) */
+  const stats = (iron || r.anyHunting) && foldOpen(ctx.character, 'pp.stats');
   if (iron) iron.patchSettings(el, r.inParty);
   attr(expand, 'aria-pressed', String(stats));
   cls(el.querySelector('.hp-party'), 'is-expanded', stats);
@@ -452,7 +449,7 @@ renderPartyPanel.act = function actPartyPanel(ctx, el, action, ev, btn) {
   if (ev.type !== 'click') return;
   if (action === 'expand') {
     const on = btn.getAttribute('aria-pressed') !== 'true';
-    if (ctx.character) setFold(ctx.character, 'pp.stats', on);
+    if (ctx.character) setFoldAll(peersOf(ctx), 'pp.stats', on);
     attr(btn, 'aria-pressed', String(on));
     cls(el.querySelector('.hp-party'), 'is-expanded', on);
     return;

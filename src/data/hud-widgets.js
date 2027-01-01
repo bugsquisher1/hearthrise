@@ -97,6 +97,8 @@ export const HUD_WIDGETS = Object.freeze([
     id: 'analyzer', label: 'Hunt analyzer', about: 'XP, gold and loot of the current hunt', layer: 'world', anchor: 'tr', dx: 12, dy: 12,
     min: Object.freeze([260, 120]), opacity: 0.9, visible: true, removable: true, when: 'hunt', folded: 'narrow', overBar: true, slim: 54,
     below: Object.freeze(['hunt-topbar']),
+    /* the new look starts on its headline, the rest behind Details (owner 2027-01-01: a quieter hunt screen) */
+    iron: Object.freeze({ anchor: 'tr', dx: 12, dy: 12, folded: 'always' }),
     phone: Object.freeze({ visible: false, dx: 4, dy: 4 }),
   }),
   /* Tamsin's tally (2026-12-23-tally-tasks.sql): each held kill task's server count, in town and hunting. It

@@ -8,7 +8,8 @@
 //   the tabs           Session, Training, Taken, Dealt, Loot; the arrow before them folds the page under them
 //   Stamina & Supplies Stamina with its plus, what the hunt has used, and what the hero does after it
 //
-// Its rail cell makes it small: scope, headline and Stamina stay (the HUD layout's own fold, ../widget-move.js, kept per character).
+// It opens on its headline: the next Level, XP/h, Profit/h, the party's XP/h and Stamina. Details shows the rest (the HUD layout's own fold, ../widget-move.js,
+// kept per character; owner 2027-01-01: a quieter hunt screen).
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/early.js';
 import '../../data/text/late/ironhud.js';
@@ -43,7 +44,7 @@ export function ironAnalyzerHtml(ctx, p) {
   const tab = ([id, label], i) => '<button type="button" role="tab" class="ha-tab ik-tab" data-hs-act="tab" data-tab="' + id + '" aria-selected="' + (i === 0) + '"' + (TAB_TIP[id] ? ' title="' + TAB_TIP[id] + '" aria-label="' + TAB_TIP[id] + '"' : '') + (id === 'session' || id === 'loot' ? '' : ' data-premium') + '>' + label + '</button>';
   return '<section class="hh-panel ha-analyzer hi-analyzer hi-piece ik" aria-label="' + t('hud.an_title') + '">'
     + '<header class="hh-panel-head" data-hs-wdrag title="' + t('widgets.drag_to_move') + '"><h2 class="hh-panel-title">' + t('hud.an_title') + '</h2></header>'
-    + foldButtonHtml(t('hud.an_title'))
+    + foldButtonHtml(t('hud.an_title')).replace('></button>', '><span>' + t('controls.details') + '</span></button>')
     + '<div class="hh-panel-body"><p class="ha-wait">' + t('ironhud.wait') + '</p><div class="ha-main"><p class="ha-ended" role="status">' + t('hud.an_ended') + '</p>'
     + '<div class="hi-an-top"><span class="ha-scope" role="group" aria-label="' + t('hud.an_scope') + '">' + scope('hero', '') + scope('party', t('hud.an_party')) + '</span>'
     + '<span class="ha-clocks"><span class="hi-an-session"><small>' + t('hud.an_session') + '</small><b data-clock="session"></b></span><span data-premium><small>' + t('hud.an_next_level') + '</small><b data-clock="next"></b></span></span></div>'

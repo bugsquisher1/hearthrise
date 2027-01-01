@@ -107,6 +107,10 @@
 :root[data-ui="iron"] .rp-boss .ik-row > :first-child { flex: none; max-width: 100%; }
 :root[data-ui="iron"] .rp-boss .ik-row > :last-child { min-width: 0; text-align: right; }
 :root[data-ui="iron"] .rp-boss .ik-row > :last-child:empty { display: none; }
+/* THE REPORT OPENS ON ITS RESULT (owner 2027-01-01: "anything we can do to simplify"): Duration, XP Gained, Net Profit, what is ready to take, the loot and each
+   hero's Level. The sums, the heroes' figures, Kills and Hunt History stand behind the one Details press. */
+:root[data-ui="iron"]:not([data-phone]) .is-brief:not([data-end]) :is(.rp-net, .rp-seals > .rp-rows, .rp-figs > [data-k="kills"], .rb-since [data-k="kills"], .rb-next [data-k="level"], .rb-next [data-k="task"],
+  .rb-next.is-quiet, .hsum-h-past, .hsum-past, .rr-res:not([hidden]) ~ dl, .rr-res:not([hidden]) ~ .rr-more, .rr-lead) { display: none; }
 /* Details: the party's rows (report-details.js) in the place of the old card's lines, which a climb's and a training card keep */
 :root[data-ui="iron"] .is-told .hsum-more > :not(summary, .rp-more) { display: none; }
 :root[data-ui="iron"] .rp-more { padding-top: calc(2 * var(--m-ap)); }

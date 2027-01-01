@@ -246,7 +246,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   text(fellBack, cause); prop(fellBack, 'hidden', !cause);
   const early = leftEarly(cur, list);
   text(q('.rp-early'), early); prop(q('.rp-early'), 'hidden', !early);
-  rows(q('.rp-figs'), end && end.kind === 'train' ? trainFigures(cur) : sums ? sums.figs : [], { key: (f) => f[0], build: () => element(doc, '<div><dt></dt><dd></dd><dd class="rp-sub"></dd></div>'),
+  rows(q('.rp-figs'), end && end.kind === 'train' ? trainFigures(cur) : sums ? sums.figs : [], { key: (f) => f[0], build: (f) => element(doc, '<div data-k="' + f[0] + '"><dt></dt><dd></dd><dd class="rp-sub"></dd></div>'),
     patch: (el, f) => { text(el.children[0], f[1]); text(el.children[1], f[2]); text(el.children[2], f[3]); } });
   patchBack(q('.rp-back'), ctx, { ret, cur, cards, heroes, first, way });
   cls(root, 'is-told', !!cur);

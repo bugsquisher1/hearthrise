@@ -142,11 +142,13 @@ export function patchDetails(root, ctx, { cur, cards, heroes, hero }) {
   const more = root.querySelector('.hsum-more');
   if (!more) return;
   let host = more.querySelector(':scope > .rp-more');
-  if (!host) more.appendChild(host = element(ctx.doc, '<div class="rp-more"></div>'));
+  const brief = () => cls(root, 'is-brief', root.classList.contains('is-told') && !more.hidden && !more.open);   // the result alone stands (report.css)
+  if (!host) { more.appendChild(host = element(ctx.doc, '<div class="rp-more"></div>')); more.addEventListener('toggle', brief); }
   prop(host, 'hidden', !cur);
   const party = cur ? heroes.filter((o) => cards.has(o.slot)).map((o) => ({ slot: o.slot, name: nameOf(o) || '', card: cards.get(o.slot), cs: o })) : [], who = party.find((x) => x.slot === hero) || party[0];
   const list = cur ? detailsOf({ cur, party, hero, prev: who ? prevOf(who.cs, who.card) : null, d: depthOf(cur, cards), out: stillOut(ctx.peers(), cur, party.map((x) => x.cs)) }) : [];
-  prop(more, 'hidden', !!cur && !list.length);
+  prop(more, 'hidden', !!cur && !list.length && root.hasAttribute('data-end'));   // a hunt's holds its sums and the heroes' figures as well
+  cls(root, 'is-told', !!cur); brief();
   rows(host, list, { key: (s) => s.id, build: (s) => element(ctx.doc, '<section class="rp-grp" data-sec="' + s.id + '"><h4 class="ik-sec"><span></span><b class="rp-tot"></b></h4><div class="rp-rows"></div></section>'),
     patch: (el, s) => {
       text(el.querySelector('h4 span'), s.title); text(el.querySelector('.rp-tot'), s.of || '');

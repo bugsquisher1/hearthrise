@@ -93,14 +93,17 @@ try {
   const back = await p.page.waitForFunction(() => document.querySelectorAll('.char-tab[data-app="show"]').length === 4 || document.querySelectorAll('[data-id-hero]').length === 4, null, { timeout: 30000 }).then(() => true, () => false);
   step('RW-5 a reload brings the four heroes back', back, JSON.stringify(await p.page.evaluate(() => ({ tabs: document.querySelectorAll('.char-tab').length, rows: document.querySelectorAll('[data-id-hero]').length }))));
   step('RW-5 ...with no first screen over them', !(await p.page.$(WIN)), 'the first screen stands again');
-  await pressAccount(p.page, 'characters').catch(() => null);
-  const list = await p.page.waitForFunction(() => document.querySelectorAll('[data-id-hero]').length > 0, null, { timeout: 20000 }).then(
+  let shut = '';
+  await pressAccount(p.page, 'characters').catch((e) => { shut = String(e.message).split('\n')[0]; });
+  const list = await p.page.waitForFunction(() => document.querySelectorAll('[data-id-hero]').length === 4, null, { timeout: 20000 }).then(
     () => p.page.evaluate(() => ({ rows: document.querySelectorAll('[data-id-hero]').length, empty: document.querySelectorAll('[data-id-hero].is-empty').length })), () => null);
-  step('RW-5 ...the characters screen lists four heroes and no empty slot', !!list && list.rows === 4 && list.empty === 0, JSON.stringify(list));
+  step('RW-5 ...the characters screen lists four heroes and no empty slot', !!list && list.rows === 4 && list.empty === 0, JSON.stringify(list) + (shut && ', the press on Heroes: ' + shut));
   /* RW-7 (Tyler's playtest 2026-12-06: he scrolled to see his heroes): all four rows stand inside the screen with nothing to scroll, on a
      1280x720 desktop and on the phone query's 922x423 landscape (app.css .char-list) */
   for (const vp of [{ width: 1280, height: 720 }, { width: 922, height: 423 }]) {
     await p.page.setViewportSize(vp);
+    /* the phone's half of the page is fetched as the screen shrinks: judged once its rows are drawn, never on a busy machine's empty frame */
+    await p.page.waitForFunction(() => document.querySelectorAll('.char-row, [data-id-hero]').length === 4, null, { timeout: 15000 }).catch(() => null);
     await p.page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     await p.shot('characters-' + vp.width + 'x' + vp.height);
     const fit = await p.page.evaluate(() => {

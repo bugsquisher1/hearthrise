@@ -159,7 +159,7 @@ const PLANTS = [
   ['the first quest pays nothing', null, { db: sql(CLAIMS, 'from public.hr_quest_gives(v_uid, p_slot, p_quest, v_owed) g', 'from public.hr_quest_gives(v_uid, p_slot, p_quest, v_owed) g where false') }, 'FS-4', 1],
   ['the first quest pays the wrong item', null, { db: async (db) => { await db.exec("create table public.zz_pays as select * from public.hr_quest_pays; update public.hr_quest_pays set item_id = 'bronze_helm' where quest_id = 'mill_cellar' and item_id like '%belt'");
     return () => db.exec('delete from public.hr_quest_pays; insert into public.hr_quest_pays select * from public.zz_pays; drop table public.zz_pays'); } }, 'FS-4', 1],
-  ['the ability step is done before the player does it', null, { db: sql(FACTS, "when 'bar' then exists", "when 'bar' then true or exists") }, 'FS-9', 2],
+  ['the ability step is done before the player does it', null, { db: sql(FACTS, "when 'bar' then return exists", "when 'bar' then return true or exists") }, 'FS-9', 2],
   ['the card says Shop while Hunts is ringed', 'src/data/text/quests.js', swap('Open **Hunts** and find the Mill Cellar', 'Open **Shop** and find the Mill Cellar'), 'FS-1', 1],
   ["the card's words cannot be seen", 'src/styles/iron-hud.css', css(':root .hs-pointer :is(.hs-coach-text, .hs-coach-title) { opacity: 0 !important; }'), 'FS-2', 1],
   ['the gold ring is never drawn', 'src/styles/iron-hud.css', css(':root [data-coach-ring][data-coach-ring], :root [data-coach-ring][data-coach-ring] * { outline: none !important; box-shadow: none !important; }'), 'FS-2', 1],

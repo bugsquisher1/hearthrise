@@ -147,7 +147,7 @@ export function drawHall(host, k, plaque) {
 
 /* ── THE COUNTER'S SMALL PICTURES ── */
 
-/** The pole the three pennants hang from. */
+/** The pole the pennants hang from. */
 export const pennantPole = () => pxCanvas(186, 8, (r) => {
   r(0, 2, 186, 4, '#120c07'); r(1, 3, 184, 2, '#5a3f26'); r(1, 3, 184, 1, '#8a6039');
   for (const X of [0, 181]) { r(X, 0, 5, 8, '#120c07'); r(X + 1, 1, 3, 6, '#b59658'); r(X + 1, 1, 3, 1, '#e6c986'); }
@@ -155,13 +155,13 @@ export const pennantPole = () => pxCanvas(186, 8, (r) => {
 /** A pennant's cloth; the open one hangs lower and catches the light. */
 export function pennant(on) {
   const h = on ? 31 : 25, c = on ? ['#8a2a1e', '#a93a28', '#641c14'] : ['#561b15', '#6a251c', '#3d120e'], g = on ? '#e6c986' : '#8f7445';
-  return pxCanvas(56, h, (r) => {
-    for (let y = 0; y < h; y++) for (let X = 0; X < 56; X++) {
+  return pxCanvas(45, h, (r) => {
+    for (let y = 0; y < h; y++) for (let X = 0; X < 45; X++) {
       const cut = Math.max(0, y - (h - 8)), f = X % 14;
-      if (cut && Math.abs(X - 27.5) < cut * 3.4 - 1) continue;
-      r(X, y, 1, 1, X === 0 || X === 55 ? '#1c0a08' : f < 2 ? c[2] : f > 9 && f < 12 ? c[1] : c[0]);
+      if (cut && Math.abs(X - 22) < cut * 2.7 - 1) continue;
+      r(X, y, 1, 1, X === 0 || X === 44 ? '#1c0a08' : f < 2 ? c[2] : f > 9 && f < 12 ? c[1] : c[0]);
     }
-    r(2, 2, 52, 1, g); r(3, 3, 1, h - 12, g); r(52, 3, 1, h - 12, g); r(8, 0, 3, 3, '#b59658'); r(45, 0, 3, 3, '#b59658');
+    r(2, 2, 41, 1, g); r(3, 3, 1, h - 12, g); r(41, 3, 1, h - 12, g); r(7, 0, 3, 3, '#b59658'); r(35, 0, 3, 3, '#b59658');
   });
 }
 /* a powder's two colours, and a named flame's */

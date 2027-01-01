@@ -114,7 +114,7 @@ export const QUESTS = {
   one_skill: 'Cada serviço treina o seu ofício, e todos os seus heróis dividem o Nível dele. Chegue ao Nível 11 em qualquer ofício para liberar novos serviços.',
   one_skill_in: 'Chegar ao Nível 11 leva cerca de 3h 30m de trabalho. Antes de sair do jogo, defina a quantidade como **Máx.** e deixe o serviço continuar enquanto você está fora.',
   one_havora_t: 'Boas-vindas a Havora',
-  one_havora_g: 'Abra a janela Havora',
+  one_havora_g: 'Dê uma olhada em Havora',
   one_havora: 'Toda caçada começa e termina em Havora, uma cidade que você divide com todos os outros jogadores. Dê uma olhada.',
   one_havora_in: 'Pague uma rodada na Taverna e seu grupo causa mais dano por um tempo. Doações às Obras da Cidade melhoram Havora para todos.',
   one_training_t: 'A Prática Leva à Perfeição',

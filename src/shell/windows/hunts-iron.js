@@ -27,6 +27,8 @@ import { fitSay } from './hunt-iron-face.js';
 import { patchCrown } from './hunt-crown.js';
 import { withPays, paysTip } from './ground-pays.js';
 import { patchParty } from './hunt-strip.js';
+import { rowOffered } from '../launcher.js';
+import { SHELL_WINDOWS } from '../../data/shell-windows.js';
 
 export { patchIronGround, patchTabs, homeWords, backWords } from './hunt-iron-page.js';
 export { anyShort } from './hunt-iron-prep.js';
@@ -38,7 +40,10 @@ export { patchDepth, actDepth } from './hunts-depth.js';
 
 /* THE BURNING TOWER'S PLACE OVER THE GROUNDS (2026-12-29: two of ten reviewers never found it, for only the Places menu named it): this hero's best floor there and
    how many it has, or the Level its door asks. A press opens its window; it is no ground, so it stands outside the list. */
-const TOWER_HTML = '<button type="button" class="hi-tower ik-panel"' + gotoAttr(targetOf({ kind: 'tower' })) + ' hidden><b></b><span></span><small></small></button>';
+const TOWER_HTML = '<button type="button" class="hi-tower ik-panel" data-door="tower"' + gotoAttr(targetOf({ kind: 'tower' })) + ' hidden><b></b><span></span><small></small></button>';
+/* THE ARENA'S, under it: its own window while the server offers it (../inside.js) */
+const ARENA = SHELL_WINDOWS.find((r) => r.id === 'arena');
+const ARENA_HTML = '<button type="button" class="hi-tower ik-panel" data-door="arena"' + gotoAttr({ win: 'arena' }) + ' hidden><b>' + esc(ARENA.label) + '</b></button>';
 function patchTower(el, cs) {
   const tw = towerOf(cs), gate = towerGateOf(cs), shut = !!gate && gate.level < gate.need;
   prop(el, 'hidden', !tw);
@@ -52,7 +57,7 @@ function patchTower(el, cs) {
 /** The window, built once per opening. `v`: { event, foot }, hunts.js's own: the world boss's place leads the grounds, where the approved list has room. */
 export function ironWindowHtml(v) {
   return '<div class="hw-hunts-cols"><section class="hi-grounds">'
-    + '<p class="hi-note hw-hunts-now"></p>' + v.event + TOWER_HTML
+    + '<p class="hi-note hw-hunts-now"></p>' + v.event + TOWER_HTML + ARENA_HTML
     + '<ul class="hw-hunt-list" role="listbox" aria-label="' + esc(t('hunts.win_list')) + '"></ul></section>'
     + '<section class="hi-map">' + chartHtml() + '<div class="hi-party" role="group" aria-label="' + esc(t('hunts.head_party')) + '"></div></section>'
     + '<section class="hw-hunt-detail" aria-label="' + esc(t('hunts.win_page')) + '">' + ironPageHtml(v) + '</section><p class="hi-nopick">' + esc(t('hunts.no_pick')) + '</p></div>';
@@ -161,7 +166,8 @@ export function patchGrounds(root, ctx, sc, v) {
       });
     },
   });
-  patchTower(root.querySelector('.hi-tower'), cs);
+  patchTower(root.querySelector('.hi-tower[data-door="tower"]'), cs);
+  prop(root.querySelector('.hi-tower[data-door="arena"]'), 'hidden', !rowOffered(ARENA, cs));
   patchParty(root.querySelector('.hi-party'), ctx, list.find((r) => r.hunt === sc.pick) || null);
   patchChart(root, cs, sc, { list, level: low, next, bests: v.bests });
 }

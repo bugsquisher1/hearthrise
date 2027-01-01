@@ -35,6 +35,7 @@ export const ANNEX_TEXT = Object.freeze({
   luck_at: 'Luck up to +{pct}%',
   burns_out: 'Fire burns out',
   auto_tip: 'Burns Remains as they drop, and spare Bones when a hunt begins, until the fire reaches this mark. Other Remains in bags or Storage must be burned by hand.',
+  powders: 'Flame Powders',
   auto_drops: 'Burned on Drop',
   auto_start: 'Burned at Hunt Start',
   auto_hand: 'Burned by Hand Only',

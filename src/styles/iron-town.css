@@ -11,6 +11,8 @@
 
 /* ── THE FRAME: the place, and the counter beside it; each side scrolls by itself, and the window never moves ── */
 :root[data-ui="iron"] .hs-win:is([data-hs-win="farm"], [data-hs-win="house"], [data-hs-win="havora"], [data-hs-win="hearth"], [data-hs-win="faction-join"]) .hs-win-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+:root[data-ui="iron"] .hs-win:is([data-hs-win="havora"], [data-hs-win="hearth"]) > .hs-win-body[hidden] { display: none; }
+:root[data-ui="iron"] .hs-win-body.is-page:is([data-hs-win="havora"], [data-hs-win="hearth"]) { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 :root[data-ui="iron"] [data-farm-door] { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; }
 :root[data-ui="iron"] .ti { position: relative; flex: 0 1 auto; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 372px; column-gap: calc(8 * var(--m-ap)); height: 732px; min-height: 0; margin: 0; color: var(--k-ink); font: 500 var(--t-body)/1.35 var(--f-ui); image-rendering: pixelated; }
 :root[data-ui="iron"] .ti [hidden] { display: none; }
@@ -159,17 +161,26 @@
 :root[data-ui="iron"] .ti-live.is-rise { transition: transform .4s ease-out; transform: translateY(var(--rise)); }
 @starting-style { :root[data-ui="iron"] .ti-live.is-rise { transform: none; } }
 :root[data-ui="iron"] .ti-live.is-grate { clip-path: polygon(30% 100%, 30% 70%, 38% 58%, 50% 52%, 62% 58%, 70% 70%, 70% 100%); }
-:root[data-ui="iron"] .ti-flags { position: relative; flex: none; display: grid; grid-template-columns: repeat(3, 112px); justify-content: space-evenly; height: 74px; padding-top: 9px; box-sizing: border-box; }
+:root[data-ui="iron"] .ti-flags { position: relative; flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: 90px; justify-content: space-evenly; height: 74px; padding-top: 9px; box-sizing: border-box; }
 :root[data-ui="iron"] .ti-flags > i { position: absolute; left: 0; right: 0; top: 0; z-index: 1; display: flex; justify-content: center; pointer-events: none; }
-:root[data-ui="iron"] .ti .ti-flag { position: relative; align-self: start; width: 112px; min-width: 0; min-height: 0; height: 62px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; cursor: pointer; }
+:root[data-ui="iron"] .ti .ti-flag { position: relative; align-self: start; width: 90px; min-width: 0; min-height: 0; height: 62px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; cursor: pointer; }
 :root[data-ui="iron"] .ti-flag > i { position: absolute; left: 0; top: 0; }
 :root[data-ui="iron"] .ti-flag[aria-selected="true"] > i:first-child, :root[data-ui="iron"] .ti-flag[aria-selected="false"] > i:nth-child(2) { display: none; }
 :root[data-ui="iron"] .ti-flag > b { position: absolute; left: 0; right: 0; top: 14px; text-align: center; white-space: nowrap; font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .05em; color: var(--k-map-bone); text-shadow: 0 1px 0 var(--k-void); }
-:root[data-ui="iron"] .ti-flag:last-child > b { top: 8px; padding: 0 calc(8 * var(--m-ap)); line-height: 1.05; white-space: normal; }   /* two words, two lines: on one they ran over the flag's edges */
+:root[data-ui="iron"] .ti-flag:is([data-tab="chest"], [data-tab="works"]) > b { top: 8px; padding: 0 calc(5 * var(--m-ap)); line-height: 1.05; white-space: normal; }   /* two words, two lines: on one they ran over the flag's edges */
 :root[data-ui="iron"] .ti-flag[aria-selected="true"] > b { top: 19px; color: var(--k-btn-hover); }
-:root[data-ui="iron"] .ti-flag[aria-selected="true"]:last-child > b { top: 13px; }
+:root[data-ui="iron"] .ti-flag:is([data-tab="chest"], [data-tab="works"])[aria-selected="true"] > b { top: 13px; }
 :root[data-ui="iron"] .ti-flag:hover > i { filter: brightness(1.18); }
 :root[data-ui="iron"] .ti-flag:hover > b { color: var(--k-btn-hover); }
+:root[data-ui="iron"] .ti-flag.is-ready::after { content: '!'; position: absolute; right: 2px; top: -2px; z-index: 2; width: 16px; height: 16px; background: var(--k-ember-3); color: var(--k-void); font: 700 var(--t-micro)/16px var(--f-ui); text-align: center; }
+/* a phone's list keeps a line for each */
+:root[data-phone] .ti-hearth :is(.ti-flags, .ti-corner) { display: none; }
+/* the Hearth Chest's page takes the whole window under its pennants: a picture of its own, and two columns (iron-chest.css) */
+:root[data-ui="iron"] .ti-chest { display: none; }
+:root[data-ui="iron"] .ti.is-chest { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 372px; }
+:root[data-ui="iron"] .ti.is-chest :is(.ti-scene, .ti-pan, .ti-foot) { display: none; }
+:root[data-ui="iron"] .ti.is-chest > .ti-counter { grid-area: 1 / 2; z-index: 1; }
+:root[data-ui="iron"] .ti.is-chest > .ti-chest { display: flex; flex-direction: column; grid-area: 1 / 1 / 3 / 3; min-height: 0; width: 800px; max-width: 100%; margin: 74px auto 0; }
 :root[data-ui="iron"] .ti-flag:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: 0; }
 :root[data-ui="iron"] .ti-havora .ti-note { margin: calc(2 * var(--m-ap)) 0 calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .ti-havora .ti-note.is-one { font-size: var(--t-micro); color: var(--k-count); }

@@ -166,6 +166,7 @@ export const ESTATE = {
   effect: 'Efeito',
   looks_only: 'Só aparência',
   tab_hearth: 'Fogueira',
+  tab_chest: 'Baú da Fogueira',
   tab_round: 'Taverna',
   tab_works: 'Obras da Cidade',
   loading: 'Carregando…',

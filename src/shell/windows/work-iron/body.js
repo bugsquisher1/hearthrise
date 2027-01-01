@@ -46,10 +46,14 @@ import { patchBoard, actBoard, orderXp, pickFor } from './order.js';
 import { suppliesHtml, patchSupplies } from './supplies.js';
 import { afterHtml, afterPress, patchAfter } from './after.js';
 import { watchTips, tipAttrs } from './tips.js';
+import { gotoAttr } from '../../goto.js';
+import { rowOffered } from '../../launcher.js';
+import { SHELL_WINDOWS } from '../../../data/shell-windows.js';
 import { tiersHtml, tiersAskHtml, patchTiers, actTiers, benchOf, TOOL_ITEMS } from './benches.js';
 
 /* THE RACK'S ORDER: the trades that ship, gathering first then making, as the prototype hung them */
 export const RACK = Object.freeze(['mining', 'woodcutting', 'fishing', 'farming', 'cooking', 'smithing', 'woodcrafting', 'artificing', 'runecutting']);
+const YARD = SHELL_WINDOWS.find((r) => r.id === 'training');
 const GATHER = Object.freeze(['mining', 'woodcutting', 'fishing', 'farming']);
 const viewOf = (sc) => sc.view || (sc.view = { hero: null, trade: null, pick: null, tiers: false, kit: false, blocks: false, ask: null, typing: 0 });
 
@@ -93,6 +97,7 @@ function build(root) {
     + '<div class="wk-steps" aria-hidden="true"></div><p class="wk-bn-next"></p><p class="wk-bn-all">' + IK.btn(t('bench.all_stations'), { act: 'wtiers', link: true, cls: 'wk-link' }) + '</p></div>'
     + '</div><div class="wk-board"></div></div>' + afterHtml()
     + '<div class="wk-foot"><span class="wk-dayw"></span>' + IK.btn(t('bench.buy_time'), { act: 'wblocks', cls: 'wk-buytime' }) + '<i class="ik-vdiv" aria-hidden="true"></i><span class="wk-resets"></span><span class="wk-gap"></span>'
+    + '<button type="button" class="hh-tool wk-yard"' + gotoAttr({ win: 'training' }) + ' hidden>' + esc(YARD.title) + '</button>'
     + '<span class="wk-goes">' + esc(t('bench.goes_to_storage')) + '</span>' + afterPress() + '</div>'
     + '<div class="wk-blocks" hidden>' + workBlocksPaneHtml() + '</div>'
     + '<section class="hw-hallmark" hidden></section>'
@@ -291,6 +296,7 @@ export function patchIron(root, ctx, st0) {
   /* THE FOOT: the picked hero's work day as the server counts it, run on by its clock while a job works; what is to come is a length */
   const srv = serverNowOf(cs), now = Number.isFinite(srv) ? srv : Date.now(), left = st.day ? workDayLeftAt(cs, now) : null;
   markup(root.querySelector('.wk-dayw'), !st.day ? '' : esc(t('bench.day_hero', { name: nameOf(cs) || '' })) + ' <b>' + esc(left > 0 ? span(left) : t('bench.day_none')) + '</b>');
+  prop(root.querySelector('.wk-yard'), 'hidden', !rowOffered(YARD, ctx.character));
   markup(root.querySelector('.wk-resets'), st.day ? esc(t('bench.resets_in')) + ' <b>' + esc(span((Math.floor(now / 86400000) + 1) * 86400000 - now)) + '</b>' : '');
   prop(root.querySelector('.wk-blocks'), 'hidden', !view.blocks);
   attr(root.querySelector('.wk-buytime'), 'aria-pressed', String(!!view.blocks));

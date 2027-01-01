@@ -14,7 +14,7 @@ export const SHELL_WINDOWS = {
   'Game Master': 'Mestre do Jogo',
   'Friends': 'Amigos',
   'Market': 'Mercado',
-  'Hearth': 'Fogueira',
+  'Great Hearth': 'Grande Fogueira',
   'Character': 'Personagem',
   'Inventory': 'Inventário',
   'Social': 'Social',

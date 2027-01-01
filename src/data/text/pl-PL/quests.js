@@ -114,7 +114,7 @@ export const QUESTS = {
   one_skill: 'Każda praca rozwija swoją profesję, a jej Poziom jest wspólny dla wszystkich twoich bohaterów. Osiągnij Poziom 11 w dowolnej profesji, aby odblokować nowe prace.',
   one_skill_in: 'Poziom 11 wymaga około 3h 30m pracy. Przed wyjściem z gry ustaw ilość na **Maks.** i niech praca trwa pod twoją nieobecność.',
   one_havora_t: 'Witaj w Havorze',
-  one_havora_g: 'Zajrzyj do okna Havora',
+  one_havora_g: 'Rozejrzyj się po Havorze',
   one_havora: 'Każde polowanie zaczyna się i kończy w Havorze, mieście wspólnym dla wszystkich graczy. Rozejrzyj się.',
   one_havora_in: 'Postaw kolejkę w Tawernie, a twoja drużyna przez pewien czas zada więcej obrażeń. Wpłaty na Budowy miejskie rozwijają Havorę dla wszystkich.',
   one_training_t: 'Trening czyni mistrza',

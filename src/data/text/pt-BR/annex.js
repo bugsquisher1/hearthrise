@@ -27,6 +27,7 @@ export const ANNEX = {
   luck_at: 'Sorte até +{pct}%',
   burns_out: 'O fogo se apaga',
   auto_tip: 'Queima os Restos assim que caem, e os Ossos de sobra no início da caçada, até o fogo chegar a esta marca. Os outros Restos nas bolsas ou no Depósito precisam ser queimados manualmente.',
+  powders: 'Pós de Chama',
   auto_drops: 'Queimados ao Cair',
   auto_start: 'Queimados no Início da Caçada',
   auto_hand: 'Queimados Só à Mão',

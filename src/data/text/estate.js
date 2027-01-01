@@ -182,8 +182,9 @@ export const ESTATE_TEXT = Object.freeze({
   effect: 'Effect',
   looks_only: 'Cosmetic only',
 
-  /* HAVORA: its three places */
+  /* THE GREAT HEARTH: its four pennants */
   tab_hearth: 'Hearth',
+  tab_chest: 'Hearth Chest',
   tab_round: 'Tavern',
   tab_works: 'Town Projects',
   loading: 'Loading…',

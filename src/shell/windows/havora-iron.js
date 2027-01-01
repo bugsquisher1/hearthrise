@@ -1,6 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/windows/havora-iron.js — HAVORA AS THREE PLACES (?ui=iron; the owner's approved Havora, 2026-12-22): three red pennants over the counter,
+// src/shell/windows/havora-iron.js — THE GREAT HEARTH'S OTHER PLACES (?ui=iron; the owner's approved Havora, 2026-12-22): red pennants over the counter,
 // and each opens a real place in the square: the Great Hearth, the Tavern with its front wall taken away, the lot where the Weighhouse Hall goes up.
+// The fire itself is ./hearth.js under the first pennant (./town-iron/pennants.js); the Hearth Chest under the second is the Tower's own page (./tower-iron/chest.js).
 //
 // ./havora/index.js fetches this drawing, its words and its sheet the first time Havora is drawn under the new interface. It sends nothing of its own:
 // the reads, the presses that buy, and the question each asks first stay in ./havora/index.js and ./havora/works.js, by the same names.
@@ -30,11 +31,17 @@ import { pickedOf } from './havora/index.js';
 import { worksScratch, giftRoom, actWorks } from './havora/works.js';
 import { buildFrame, paintScene, keepingFocus, saidHtml, afterHtml, actsHtml, askHtml } from './town-iron/frame.js';
 import { drawFor } from './town-iron/brush.js';
-import { drawHearth, drawHall, pennant, pennantPole, bowl, flamePip, crest, corner, tankardSign } from './town-iron/havora-scene.js';
+import { hangPennants, patchPennants, pressPennant } from './town-iron/pennants.js';
+import { drawHearth, drawHall, bowl, flamePip, crest, corner, tankardSign } from './town-iron/havora-scene.js';
 import { drawTavern, signsAt } from './town-iron/tavern-scene.js';
 import { outHunting } from '../training-words.js';
+import { bodyLoader } from '../body-loader.js';
+import { flameOf } from '../../session/flame-sections.js';
 
-const TABS = Object.freeze(['hearth', 'round', 'works']);
+const CHEST = bodyLoader(new URL('./tower-iron/chest.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
+/* the Hearth Chest's own scratch: what is picked there, and what the last one held */
+const CHESTS = new WeakMap();
+const chestOf = (cs) => { let c = CHESTS.get(cs); if (!c) { c = { key: null, pending: false, msg: '', result: null }; CHESTS.set(cs, c); } return c; };
 const { powder: POWDERS, round: ROUNDS } = SINK_RULES;
 
 /* ── WHAT BURNS AND WHO BOUGHT IT, at the server's own moment ── */
@@ -236,9 +243,14 @@ function build(root, again) {
   drawFor(root.ownerDocument);
   buildFrame(root, again);
   root.querySelector('.ti-scene').innerHTML = '<div class="ti-canvas"></div><div class="ti-over"></div>';
-  root.querySelector('.ti-counter').insertAdjacentHTML('afterbegin', '<div class="ti-flags" role="tablist"><i></i>' + TABS.map((id) => '<button type="button" role="tab" class="ti-flag" data-hs-act="tab" data-tab="' + id + '"><i></i><i></i><b>' + esc(t('estate.tab_' + id)) + '</b></button>').join('') + '</div>');
-  root.querySelector('.ti-flags > i').appendChild(pennantPole());
-  for (const f of root.querySelectorAll('.ti-flag')) f.querySelectorAll('i').forEach((i, n) => i.appendChild(pennant(n === 1)));
+  hangPennants(root);
+  root.insertAdjacentHTML('beforeend', '<div class="ti-chest"></div>');
+}
+
+function patchChestPage(host, ctx, repaint) {
+  if (!CHEST.body) { text(host, CHEST.words()); CHEST.load(repaint); return; }
+  if (!host.hasAttribute('data-built')) { attr(host, 'data-built', ''); text(host, ''); CHEST.body.buildChest(host, ctx); }
+  CHEST.body.patchChest(host, ctx, chestOf(ctx.character));
 }
 
 export function patchIron(root, ctx, sc, repaint) {
@@ -246,7 +258,10 @@ export function patchIron(root, ctx, sc, repaint) {
   const cs = ctx.character, ws = worksScratch(cs), scene = root.querySelector('.ti-scene'), w = scene.clientWidth >> 1, h = scene.clientHeight >> 1, now = nowOf(ctx, sc), tab = sc.tab;
   sc.short = h < 300;   // a 768 px screen: 266
   cls(root, 'is-pending', sc.pending || ws.pending);
-  for (const f of root.querySelectorAll('.ti-flag')) attr(f, 'aria-selected', String(f.getAttribute('data-tab') === tab));
+  patchPennants(root, ctx, tab);
+  const chest = root.querySelector('.ti-chest');
+  cls(root, 'is-chest', tab === 'chest');
+  if (tab === 'chest') { patchKeeper(root, false, false); patchChestPage(chest, ctx, repaint); return; }
   attr(scene, 'data-place', tab);
   const paint = tab === 'works' ? () => patchHallScene(scene, ctx, ws, w, h) : () => (tab === 'round' ? patchTavernScene : patchHearthScene)(scene, ctx, sc, now, w, h);
   if (w && h) paint();
@@ -274,6 +289,8 @@ function tipOf(cs, action) {
 /** A press this drawing answers itself: true when it did, else ./havora/index.js's own act has it. */
 export function actIron(ctx, body, sc, action, ev, el, repaint) {
   const cs = ctx.character, ws = worksScratch(cs);
+  if (action === 'tab' && ev.type === 'click' && el.getAttribute('data-tab') === 'hearth' && flameOf(cs)) { pressPennant(ctx, 'hearth'); return true; }
+  if (sc.tab === 'chest' && action !== 'tab') { const host = body.querySelector('.ti-chest'); return !CHEST.body || !host.hasAttribute('data-built') || CHEST.body.actChest(ctx, host, chestOf(cs), action, ev, el, repaint); }
   if (ev.type === 'mouseover') { if ((action === 'firetip' || action === 'fueltip') && fireOf(cs)) showHtml(ctx.doc, el, action, () => tipOf(cs, action)); return true; }
   if (ev.type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc); return true; }
   const give = () => { const asked = askUp(ws); actWorks(ctx, body, 'works-typed', ev, el, { giving: t('estate.donating'), gave: (r) => t('estate.donated_n', { gold: gold(r.amount) }) }); if (asked) ws.typed = ''; repaint(); return true; };

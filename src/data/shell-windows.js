@@ -128,11 +128,11 @@ export const SHELL_WINDOWS = Object.freeze([
   /* What gold buys in town (Tyler 2026-11-04; the designer's gold sinks section): Hearth powders, a round at the Tavern, later the Town Works. X is its shortcut (every
      other letter is taken and WASD walks; You died gave X up, a popup only the game opens). The Tavern on the map opens it on Round. Its label is the city's name, read from the one place it lives.
      Its glyph is the Hearth's fire: the castle is the Town group's own (LAUNCHER_GROUPS). */
-  Object.freeze({ id: 'havora', size: 'l', ironWidth: 1240, place: 'town', label: TOWN_NAME, key: 'x', group: 'town', glyph: 'uiFire', width: 420, object: 'ledger' }),
+  Object.freeze({ id: 'havora', size: 'l', ironWidth: 1240, place: 'town', label: TOWN_NAME, key: null, noShortcut: true, group: 'town', inside: 'hearth', pageOf: Object.freeze(['hearth']), glyph: 'uiFire', width: 420, object: 'ledger' }),
   /* THE HEARTH PANEL, the company's Inner Flame (21-flame-temper-imbue-loot.md section 1.5; lane/cloud-company-flame): its Level, height, Rare
      chance, Burn and the stoke rule. Shown only while the server sends the `flame` section (the inner_flame switch); the Hearth's stands
      open it (src/data/world/stations.js), and while it is dark they open the bag, as before. No key: every letter is taken. */
-  Object.freeze({ id: 'hearth', size: 'm', ironWidth: 1240, place: 'town', label: 'Hearth', title: 'The Great Hearth', key: null, noShortcut: true, group: 'town', section: 'flame', orElse: 'inventory',
+  Object.freeze({ id: 'hearth', size: 'l', ironWidth: 1240, place: 'town', label: 'Great Hearth', title: 'The Great Hearth', key: 'x', group: 'town', section: 'flame', orElse: 'inventory', pageOf: Object.freeze(['havora']),
     glyph: 'uiFlame', width: 400, object: 'ledger' }),
   /* The farm plots (P1 2026-10-22: no client door to farming). Per hero: each hero has its own plots on the server. */
   Object.freeze({ id: 'farm', size: 'l', ironWidth: 1240, label: 'Farm', key: 'j', group: 'town', glyph: 'uiSprout', width: 440, object: 'plain' }),
@@ -142,7 +142,7 @@ export const SHELL_WINDOWS = Object.freeze([
   /* Combat training (the designer's "2026-11-13 Combat training spec"): one combat skill for gold by the hour at the yard, or free
      on the house dummy. Shown only while the server sends the `training` section; the yard's dummies open it, and while it is
      hidden the yard opens Hunts, as before. No letter: the yard and the icon open it. */
-  Object.freeze({ id: 'training', size: 'm', ironWidth: 912, shortWidth: 1280, place: 'town', label: 'Training', title: 'Training Yard', key: null, noShortcut: true, group: 'town', section: 'training', orElse: 'hunts',
+  Object.freeze({ id: 'training', size: 'm', ironWidth: 912, shortWidth: 1280, place: 'town', label: 'Training', title: 'Training Yard', key: null, noShortcut: true, group: 'town', inside: 'skills-trade', section: 'training', orElse: 'hunts',
     glyph: 'uiSword', width: 420, object: 'ledger' }),
   /* The Burning Tower (Tyler 2026-11-14; the board's "2026-11-14 The Burning Tower"): the climb's start floors, this week's keys and the Hearth
      Chest, one window. Shown only while the server sends the `tower` section (the burning_tower switch); the Great Hearth's tap opens it
@@ -152,11 +152,11 @@ export const SHELL_WINDOWS = Object.freeze([
      (tower.css), so at 1440x900 the rules and the door both read whole above the bar; on a short World it rises as any window does */
   /* `menuTabs` (QA audit 2026-11-18 N2: the Hearth Chest was reached only through Burning Tower, then Chest): its own line in the Places menu,
      opening the window on its Chest tab */
-  Object.freeze({ id: 'tower', place: 'town', label: 'Burning Tower', title: 'The Burning Tower', key: null, noShortcut: true, group: 'town', section: 'tower', orElse: 'inventory',
+  Object.freeze({ id: 'tower', place: 'town', label: 'Burning Tower', title: 'The Burning Tower', key: null, noShortcut: true, group: 'town', inside: 'hunts', section: 'tower', orElse: 'inventory',
     glyph: 'uiFlame', size: 'm', ironWidth: 880, width: 660, object: 'ledger', menuTabs: Object.freeze([Object.freeze({ tab: 'chest', label: 'Hearth Chest', glyph: 'uiKey' })]) }),
   /* THE ARENA (Tyler 2026-12-26: "LETS GET THE PVP ARENA IN ASAP"): four heroes in loaned gear against saved parties, nothing at stake. Shown only while the
      server sends the `arena` section (its switch). Not a place of the town: a hero on a hunt may fight, since the arena reads names and looks alone. */
-  Object.freeze({ id: 'arena', size: 'l', ironWidth: 1180, label: 'Arena', key: null, noShortcut: true, group: 'town', section: 'arena', glyph: 'uiTrophy', width: 960, object: 'plain', over: true }),
+  Object.freeze({ id: 'arena', size: 'l', ironWidth: 1180, label: 'Arena', key: null, noShortcut: true, group: 'town', inside: 'hunts', section: 'arena', glyph: 'uiTrophy', width: 960, object: 'plain', over: true }),
   /* The setup builder (Tyler 2026-11-11): the setups column beside the HUD's own 2 x 10 slot grid, so it is as wide as Hunts. No icon of its
      own since the bar's groups (2026-11-16): the door beside the bar's setup name opens it (action-bar.js, drawn from this row: the
      glyph, the name, the key), so does Hunt prep under a ground's Go as, and P. Its glyph is a written plan (Tyler 2026-11-17: the

@@ -63,7 +63,9 @@ export function validateWindowRows(rows) {
     if (r.rise !== undefined && !(r.rise === true && !r.modal && !r.home)) throw new Error('shell windows: ' + r.id + ' rise is true on a docked row, or absent');
     /* a town window as tall as its approved drawing: it rises over the bar under ?ui=iron alone (review T03); the live one keeps to its place above it */
     if (r.ironRise !== undefined && !(r.ironRise === true && r.size && !r.rise && !r.modal && !r.home)) throw new Error('shell windows: ' + r.id + ' ironRise is true on a docked row with a size, or absent');
-    if (r.pageOf !== undefined && !(Array.isArray(r.pageOf) && r.pageOf.length && r.pageOf.every((x) => typeof x === 'string' && x !== r.id) && r.launcher === false)) throw new Error('shell windows: ' + r.id + ' pageOf lists its hosts, on a row with no launcher icon');
+    if (r.pageOf !== undefined && !(Array.isArray(r.pageOf) && r.pageOf.length && r.pageOf.every((x) => typeof x === 'string' && x !== r.id) && (r.launcher === false || r.inside || rows.some((h) => h.inside === r.id)))) throw new Error('shell windows: ' + r.id + ' pageOf lists its hosts, on a row with no launcher icon or one of a pair (inside)');
+    /* a computer's line for it stands inside that window (src/shell/inside.js) */
+    if (r.inside !== undefined && !(typeof r.inside === 'string' && r.inside !== r.id && r.group)) throw new Error('shell windows: ' + r.id + ' inside names another window, on a row of a group');
     if (r.place !== undefined && r.place !== 'town') throw new Error('shell windows: ' + r.id + " place is 'town' or absent");
     if (r.help !== undefined && !/^[a-z]+\.[a-z0-9_]+$/.test(r.help)) throw new Error('shell windows: ' + r.id + ' help names a text row');
     /* a group's menu holds icons: a row kept off the icon row has none to put there (launcher-menu.js barPlan names the group) */
@@ -75,6 +77,6 @@ export function validateWindowRows(rows) {
     if (!noKey) keys.set(r.key, r.id);
   }
   if (escapes > 1) throw new Error('shell windows: more than one escape row');
-  for (const r of rows) for (const x of (r.beside || []).concat(r.pageOf || [])) if (!byId.has(x)) throw new Error('shell windows: ' + r.id + ' names no window ' + x);
+  for (const r of rows) for (const x of (r.beside || []).concat(r.pageOf || [], r.inside || [])) if (!byId.has(x)) throw new Error('shell windows: ' + r.id + ' names no window ' + x);
   return byId;
 }

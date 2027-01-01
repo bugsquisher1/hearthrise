@@ -48,6 +48,7 @@ import { CFG, FOLLOW_TREE, inWin, topOf } from './step-cards.js';
 import { isFirst } from './iron-steps.js';
 import { itemIconHtml, itemNameFor } from './widgets/bits.js';
 import { inTownOnly } from './quest-door.js';
+import { hostIn, DOOR } from './inside.js';
 
 const REPORT_DUE_MS = 8000, REPORT = 'hunt-summary', CLAIM = '.hs-coach-claim';
 const ROWS = Object.freeze(Object.fromEntries(HUNT_TUTORIAL.map((r) => [r.id, r])));
@@ -111,6 +112,8 @@ const onScreen = (doc, sel) => [...(doc.querySelectorAll ? doc.querySelectorAll(
 function wayTo(ctx, win, id) {
   if (win === CFG) return ['.hb-slot.is-empty.is-plus', '.hb-slot.is-empty'];   // it opens on a slot of the Action Bar
   if (phoneLook(ctx.doc)) return ['.ph-menu [data-hs-open="' + win + '"]', '.ph-base [data-win="' + win + '"]', '.ph-base [data-win="menu"]'];
+  const host = hostIn(ctx.doc, win);
+  if (host) return [DOOR[win], ...wayTo(ctx, host, id)];   // its door stands inside that window
   const row = SHELL_WINDOWS.find((w) => w.id === win), group = row && 'group' in row ? row.group : null;
   if (row && 'launcher' in row && row.launcher === false) return ['.hi-dock [data-hs-open="' + win + '"]', '.hk-tasks [data-step="quest-' + id + '"]', '.hk-tasks-go[aria-expanded="false"]', '[data-hs-act="setups"]'];   // no icon of its own: its View in the Tasks list, once that is open (played 2026-12-30: the ring stayed on the list's icon and its card over the list), or an older look's corner of the Action Bar
   return ['.hs-launchers [data-hs-open="' + win + '"]', '.hi-dock [data-hs-open="' + win + '"]'].concat(group ? ['.hs-launchers [data-hs-group="' + group + '"]'] : []);
@@ -118,6 +121,8 @@ function wayTo(ctx, win, id) {
 
 /* the frame stands on the menu the window is in, so the card names it (reviewed 2026-12-28: "press Town" was never said) */
 function viaOf(ctx, win) {
+  const host = hostIn(ctx.doc, win);
+  if (host) return viaOf(ctx, host);
   const row = SHELL_WINDOWS.find((w) => w.id === win), has = (sel) => !!ctx.doc.querySelector(sel);
   if (!row || !('group' in row) || !(uiIron(ctx.doc) || phoneLook(ctx.doc))) return '';   // an older phone's row is icons without a name: the frame shows the press
   const group = phoneLook(ctx.doc) ? (has('.ph-base [data-win="' + win + '"]') ? null : 'menu') : row.group, menu = LAUNCHER_GROUPS.find((g) => g.id === group);
@@ -165,7 +170,7 @@ function openCard(ctx, q, top, stand) {
   const leader = ['returned', 'again'].includes(def.done.fact) ? leaderOf(ctx) : '';
   if (leader) return top && !here ? null : { ...ledCard(q, leader), win: here ? top : undefined };
   /* the player is busy in another window: the next quest waits until it is shut (reviewed 2026-12-28: a card over an open chest told them to close it) */
-  if (top && !here && !(ALSO_IN[q.id] || []).includes(top)) {
+  if (top && !here && top !== hostIn(ctx.doc, def.win) && !(ALSO_IN[q.id] || []).includes(top)) {
     /* ...but a step just paid in its own window leaves that window open: the next step rings its X, so the tutorial never goes quiet */
     const was = def.first && FIRST_STEPS[FIRST_STEPS.indexOf(def) - 1];
     return was && (was.win === top || (ALSO_IN[was.id] || []).includes(top)) ? { ...base(q), id: 'quest_' + q.id, part: 'shut', text: t('quests.shut'), win: top, near: false, rings: shutRing(ctx, top) } : null;

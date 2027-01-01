@@ -15,6 +15,7 @@ import { stepShuts } from '../session/quest-sections.js';
 import { leftOf, talentsOf } from '../session/talent-sections.js';
 import { glyphSvg } from './widgets/bits.js';
 import { barPlan, menuOpenOf, actMenu } from './launcher-menu.js';
+import { withoutInside, hostIn } from './inside.js';
 import { pointerFor, actCoach, rowRing, coachFactsOf, heldCard } from './launcher-coach.js';
 import { idleLit } from './idle-ring.js';
 import { t } from '../render/player-text.js';
@@ -67,14 +68,17 @@ const betterFor = (ctx, r) => { return r.id === 'inventory' && !outHunting(ctx.c
 const markHtml = (rows) => (rows.length ? '<span class="hs-launch-count is-ready" aria-hidden="true">!</span>' : '');
 const markWords = (rows) => rows.map(readyWords).join(', ');
 /* a menu's own line for a tab (`menuTabs`) carries that tab's mark, and its window's line the rest */
-const onLine = (r, m) => m.win === r.id && !(r.menuTabs || []).some((x) => x.tab === m.tab);
+const onLine = (ctx, r, m) => (m.win === r.id || onHost(ctx, m) === r.id) && !(r.menuTabs || []).some((x) => x.tab === m.tab);
+
+/* ...on a computer the window that holds the door carries it (./inside.js); the Hearth Chest stands in the Great Hearth */
+const onHost = (ctx, m) => (m.id === 'keys' && hostIn(ctx.doc, 'havora') ? 'hearth' : hostIn(ctx.doc, m.win));
 
 /** What waits behind a row's icon: { n, words }, n 0 for nothing. */
 function waitingOf(ctx, r, marks) {
   const hud = r.id === 'wiki' ? ironHud(ctx.doc) : null, titles = hud ? hud.titlesWaiting(ctx) : null;   // ?ui=iron: a Slayer title to claim, on the Book's (widgets/iron-slayer.js)
   if (titles) return titles;
   const p = pointsFor(ctx, r), n = p || betterFor(ctx, r);
-  const ready = n ? [] : marks.filter((m) => m.win === r.id);
+  const ready = n ? [] : marks.filter((m) => m.win === r.id || onHost(ctx, m) === r.id);
   if (ready.length) return { n: '!', words: markWords(ready) };
   return { n, words: !n ? '' : p ? t('away.card_talent_left', { count: n, n: String(n) }) : t('summary.equip_n', { count: n }) };
 }
@@ -91,7 +95,7 @@ const iconHtml = (ctx, r, on, ringed, marks) => {
 const readyAttrs = (label, ready) => (ready.length ? ' title="' + esc(markWords(ready)) + '" aria-label="' + esc(label + ', ' + markWords(ready)) + '"' : '');
 /* A member of a group's menu: its glyph, its name and its key (a touch screen has no keys: shell.css). */
 const itemHtml = (ctx, r, on, ringed, marks) => {
-  const key = keyLabel(keyOf(r)), ready = marks.filter((m) => onLine(r, m));
+  const key = keyLabel(keyOf(r)), ready = marks.filter((m) => onLine(ctx, r, m));
   return '<button type="button" role="menuitem" class="hs-launch-item' + (on ? ' is-open' : '') + '" data-hs-act="launch-pick" data-hs-open="' + esc(r.id) + '"'
     + readyAttrs(r.label, ready) + (ringed ? ' data-coach-ring=""' : '') + '>' + glyphSvg(ctx.glyphs, r.glyph) + '<span class="hs-launch-label">' + esc(r.label) + markHtml(ready) + '</span>'
     + (key ? '<span class="hs-launch-key" aria-hidden="true">' + esc(key) + '</span>' : '') + '</button>';
@@ -109,7 +113,7 @@ const appItemHtml = (ctx, p) => '<button type="button" role="menuitem" class="hs
 function groupHtml(ctx, e, open, ring, menu, too, marks) {
   const g = e.group, shown = menu === g.id;
   const on = e.rows.some((r) => open.has(r.id));
-  const inside = e.rows.some((r) => r.id === ring), ready = marks.filter((m) => e.rows.some((r) => r.id === m.win)), says = ready.length ? markWords(ready) : '';
+  const inside = e.rows.some((r) => r.id === ring), ready = marks.filter((m) => e.rows.some((r) => r.id === m.win || r.id === onHost(ctx, m))), says = ready.length ? markWords(ready) : '';
   return '<span class="hs-launch-group' + (shown ? ' is-menu' : '') + '" data-hs-group-box="' + esc(g.id) + '">'
     + '<button type="button" class="hs-launch is-group' + (on ? ' is-open' : '') + '" data-hs-group="' + esc(g.id) + '" data-hs-act="launch-group"'
     + ' aria-haspopup="menu" aria-expanded="' + shown + '" aria-label="' + esc(says ? g.label + ', ' + says : g.label) + '" data-tip="' + esc(says ? g.label + ' · ' + says : g.label) + '" data-key=""'
@@ -147,10 +151,10 @@ function soundHtml(ctx) {
  *  or moves a ring after it. The shell redraws the row only when this string changes (src/render/paint.js markup). */
 export function renderLaunchers(ctx) {
   const open = new Set(ctx.wm.openIds());
-  /* the new interface (?ui=iron) gives Talents its own socket: a card that points at Character's Talents tab rings that socket instead */
-  const rung = rowRing(ctx, open), ring = rung === 'character' && uiIron(ctx.doc) && (heldCard(ctx) || {}).anchor === 'talents' && !open.has('talents') ? 'talents' : rung;
   const menu = menuOpenOf(ctx);
-  const rows = launcherRows(ctx), too = rows.filter((r) => r.menuToo);
+  const rows = withoutInside(ctx.doc, launcherRows(ctx)), too = rows.filter((r) => r.menuToo);
+  /* the new interface (?ui=iron) gives Talents its own socket: a card that points at Character's Talents tab rings that socket instead */
+  const rung = rowRing(ctx, open), ring = rung === 'character' && uiIron(ctx.doc) && (heldCard(ctx) || {}).anchor === 'talents' && !open.has('talents') ? 'talents' : rung && !rows.some((r) => r.id === rung) ? hostIn(ctx.doc, rung) || rung : rung;
   const marks = marksFor(ctx), plan = barPlan(rows), icon = (r) => iconHtml(ctx, r, open.has(r.id), ring === r.id, marks), group = (e) => groupHtml(ctx, e, open, ring, menu, too, marks);
   /* ?ui=iron: the row stands as a dock at the bottom right (iron-dock.js), the purse alone at the top */
   const talents = ctx.wm.row && ctx.wm.row('talents');

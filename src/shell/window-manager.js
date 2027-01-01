@@ -317,9 +317,12 @@ export function createWindowManager(o) {
     return true;
   }
 
+  /* does `host` show its other side: the Great Hearth's pennants, each a window of its own by id */
+  const oneWith = (host) => { const page = pages.get(host); return !!page && (rows.get(page).inside === host || rows.get(host).inside === page); };
   function close(id) {
-    /* a page closes back to its host */
+    /* a page closes back to its host; one that is another side of the same place (`inside`) closes with it */
     const host = hostOf(id);
+    if (host && oneWith(host)) return close(host);
     if (host) { pages.delete(host); emit(); return true; }
     if (!open.includes(id) || leaving.has(id)) return false;
     for (const x of popupsOf(id)) if (!o.mayShut || o.mayShut(x)) close(x);
@@ -369,7 +372,7 @@ export function createWindowManager(o) {
   function toggle(id) {
     if (!isOpen(id)) { byHandNow = true; try { return openWindow(id); } finally { byHandNow = false; } }
     const seen = !covered(hostOf(id) || id);
-    if (pages.has(id)) { pages.delete(id); return seen ? (emit(), true) : focus(id); }   // it shows one of its pages: its own body again
+    if (pages.has(id) && !oneWith(id)) { pages.delete(id); return seen ? (emit(), true) : focus(id); }   // it shows one of its pages: its own body again
     const along = cameAlong.get(id), done = seen ? dismiss(id) : focus(id);
     return done && seen && along ? dismiss(along) || done : done;
   }
@@ -443,7 +446,7 @@ export function createWindowManager(o) {
   let clearedAt = -Infinity;
   function onEscape() {
     const l = live().filter((id) => !rows.get(id).startsOpen || mine.has(id));
-    if (l.length) return pages.has(l[l.length - 1]) ? back(l[l.length - 1]) : dismiss(l[l.length - 1]);
+    if (l.length) return pages.has(l[l.length - 1]) && !oneWith(l[l.length - 1]) ? back(l[l.length - 1]) : dismiss(l[l.length - 1]);
     /* the window this press was for closed itself a moment ago (clearWay): it opens no menu over the new fight (playtest loop 11, three times) */
     if (Date.now() - clearedAt < CLEARED_MS) return true;
     for (const r of rows.values()) if (r.escape) return openWindow(r.id);

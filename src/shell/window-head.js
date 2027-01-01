@@ -30,6 +30,7 @@ import { wordsOf } from '../data/glossary.js';
 import { glossListHtml, pressGloss } from '../render/gloss.js';
 import { IK } from '../render/iron-kit.js';
 import { uiIron } from '../render/ui-skin.js';
+import { hallOf } from './inside.js';
 
 /** The gold plates (shell.css THE ONE PRIMARY). */
 export const GOLD = '.hw-primary, .hh-tool.is-primary';
@@ -129,22 +130,22 @@ export function paintHead(frame, ctx, renderers) {
   const pageId = wm.pageIn(id);
   const render = renderers[id];
   /* a window's own inner page first (never while a page covers it), then the window manager's way back */
+  const page = pageId ? wm.row(pageId) : null, one = !!page && hallOf(ctx.doc, page) === hallOf(ctx.doc, row);   // two pages of one place: no way back to itself
   const inner = !pageId && render && typeof render.inner === 'function' ? render.inner(ctx, ownBody(frame)) : null;
-  const to = inner ? null : wm.backTo(id);
+  const to = inner || one ? null : wm.backTo(id);
   const back = frame.querySelector(':scope > .hs-win-head .hs-back');
   attr(back, 'hidden', !(inner || to));
   attr(back, 'data-hs-act', inner || null);
   const target = to && wm.row(to);
   attr(back, 'title', target ? t('windows.back_to', { window: target.title || target.label }) : null);
-  const page = pageId ? wm.row(pageId) : null;
   /* a window that names what it shows now (the Tower window on its Catacombs tab) says so through its renderer's `title`; else its row's */
   const own = render && typeof render.title === 'function' ? render.title(ctx) : null;
   attr(frame.querySelector(':scope > .hs-win-head .hs-close'), 'aria-label', t('coach.close_card', { title: own || row.label }));
   const crumb = frame.querySelector(':scope > .hs-win-head .hs-win-crumb');
-  attr(crumb, 'hidden', !page);
+  attr(crumb, 'hidden', !page || one);
   /* the arrow is text, so a reader gets "Hunts › Mill Cellar", not "HuntsMill Cellar" */
-  text(crumb, page ? (own || row.title || row.label) + ' › ' : '');
-  const says = page ? (page.title || page.label) : (own || row.title || row.label);
+  text(crumb, page && !one ? (own || row.title || row.label) + ' › ' : '');
+  const named = hallOf(ctx.doc, page || row), says = page ? (named.title || named.label) : (own || named.title || named.label);
   text(frame.querySelector(':scope > .hs-win-head .hs-win-name'), says);
   attr(frame, 'aria-label', says);   // a reader hears the window by the name it shows (./window-focus.js)
 }

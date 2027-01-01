@@ -29,6 +29,7 @@ import { autoFuelOf, hearthModel, tenth } from '../hearth-model.js';
 import { heroesOf, holdersOf, allRemains } from './hearth.js';
 import { showHtml, hideTip } from './item-tip.js';
 import { buildFrame, paintScene, keepingFocus, saidHtml, actsHtml, iconHtml } from './town-iron/frame.js';
+import { hangPennants, patchPennants, pressPennant } from './town-iron/pennants.js';
 import * as FORGE from './hearth-forge.js';
 import { drawFirebox, gaugeAt, throwIn, sparks } from './town-iron/firebox.js';
 import { outHunting } from '../training-words.js';
@@ -92,7 +93,7 @@ function sceneHtml(ctx, s, w, h) {
   const mark = (words, k) => `<i class="ti-mark" style="left:${(at.x + 10) * AP}px;top:${(at.foot - Math.round(tall * k)) * AP - 8}px">` + esc(words) + '</i>';
   return mark(t('annex.mark_full'), 1) + mark('2/3', 2 / 3) + mark('1/3', 1 / 3)
     + `<div class="ti-gauge" data-hs-act="flame-tip" data-tip="fire" style="left:${(at.x - 7) * AP}px;top:${(at.top - 3) * AP}px;height:${(tall + 6) * AP}px"></div>`
-    + '<div class="ti-rems">' + s.m.remains.map((r) => '<button type="button" class="ti-rem" data-hs-act="flame-pick" data-item="' + esc(r.id) + '" aria-pressed="' + (r === s.pick) + '">'
+    + IK.btn(t('annex.powders'), { act: 'flame-powders', cls: 'ti-corner' }) + '<div class="ti-rems">' + s.m.remains.map((r) => '<button type="button" class="ti-rem" data-hs-act="flame-pick" data-item="' + esc(r.id) + '" aria-pressed="' + (r === s.pick) + '">'
       + iconHtml(ctx.glyphs, r.id, whole(r.qty)) + '<b>' + esc(itemName(r.id)) + '</b></button>').join('') + '</div>';
 }
 
@@ -158,9 +159,11 @@ function pressHtml(s) {
 export function patchIron(root, ctx, sc, repaint) {
   if (!root.querySelector('.ti-scene')) {
     buildFrame(root, repaint);
+    hangPennants(root);
     root.querySelector('.ti-pan').setAttribute('data-hs-whole', '');
     root.querySelector('.ti-scene').innerHTML = '<div class="ti-canvas"></div><div class="ti-over"></div>';
   }
+  patchPennants(root, ctx, 'hearth');
   const s = readOf(ctx, sc), scene = root.querySelector('.ti-scene'), w = scene.clientWidth >> 2, h = scene.clientHeight >> 2;
   if (!s) return;
   const fire = sc.fire || (sc.fire = { full: 0, keep: null, draw: null }), full = s.full ? 1 : s.m.fill;
@@ -225,6 +228,8 @@ export function actIron(ctx, body, sc, action, ev, el, repaint) {
     return ev.type !== 'change';
   }
   if (ev.type !== 'click') return true;
+  if (action === 'tab') { pressPennant(ctx, el.getAttribute('data-tab')); return true; }
+  if (action === 'flame-powders') { ctx.wm.openTab('havora', 'hearth'); return true; }
   if (action.startsWith('forge-')) return FORGE.actForge(ctx, sc, action, el, repaint, () => sparks(body.querySelector('.ti-scene')));
   if (action === 'flame-tip') return true;
   if (action === 'flame-pick') { if (!sc.pending) { sc.pick = el.getAttribute('data-item'); sc.msg = ''; repaint(); } return true; }

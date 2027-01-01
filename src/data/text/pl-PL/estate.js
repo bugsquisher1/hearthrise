@@ -166,6 +166,7 @@ export const ESTATE = {
   effect: 'Efekt',
   looks_only: 'Tylko wygląd',
   tab_hearth: 'Palenisko',
+  tab_chest: 'Skrzynia Paleniska',
   tab_round: 'Tawerna',
   tab_works: 'Budowy miejskie',
   loading: 'Wczytywanie…',

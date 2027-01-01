@@ -146,11 +146,11 @@ renderHavora.patch = function patchHavora(body, ctx) {
   if (!cs || !root) return;
   const sc = scratchOf(cs);
   const want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('havora') : null;
-  if (want && TABS.some((tt) => tt.id === want)) { sc.tab = want; sc.msg = ''; }
+  if (want && (TABS.some((tt) => tt.id === want) || (want === 'chest' && uiIron(ctx.doc)))) { sc.tab = want; sc.msg = ''; }
   if (root.classList && root.classList.contains('is-iron')) {
     const again = () => { if (body.isConnected !== false) renderHavora.patch(body, ctx); };
     if (IRON.body) IRON.body.patchIron(root, ctx, sc, again); else { text(root, IRON.words()); IRON.load(again); }
-    if (sc.tab === WORKS_TAB.id) readWorksDue(ctx, worksScratch(cs)); else readSinksDue(ctx, sc);
+    if (sc.tab === WORKS_TAB.id) readWorksDue(ctx, worksScratch(cs)); else if (sc.tab !== 'chest') readSinksDue(ctx, sc);
     return;
   }
   for (const b of root.querySelectorAll('.hw-tab')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === sc.tab));

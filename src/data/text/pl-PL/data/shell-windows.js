@@ -14,7 +14,7 @@ export const SHELL_WINDOWS = {
   'Game Master': 'Mistrz Gry',
   Friends: 'Znajomi',
   Market: 'Targ',
-  Hearth: 'Palenisko',
+  'Great Hearth': 'Wielkie Palenisko',
   Character: 'Postać',
   Inventory: 'Ekwipunek',
   Social: 'Gracze',

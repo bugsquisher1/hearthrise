@@ -116,7 +116,7 @@ export const QUESTS_TEXT = Object.freeze({
   one_skill: 'Every job trains its skill, and all your heroes share that skill\'s Level. Reach Level 11 in any Work skill to open new jobs.',
   one_skill_in: 'Level 11 takes about 3h 30m of work. Before you log out, set the amount to **Max** and let the job run while you\'re away.',
   one_havora_t: 'Welcome to Havora',
-  one_havora_g: 'Open the Havora window',
+  one_havora_g: 'Look around Havora',
   one_havora: 'Every hunt begins and ends in Havora, a town you share with every other player. Take a look around.',
   one_havora_in: 'Buy a round at the Tavern and your party deals more damage for a while. Gifts to Town Projects build up Havora for everyone.',
   one_training_t: 'Practice Makes Perfect',

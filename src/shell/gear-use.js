@@ -21,11 +21,12 @@ import { baseOfCut } from '../data/gear-cuts.js';
 import { expandItemSlot } from '../data/gathering.js';
 import { itemLevelOf } from '../core/hunt/danger.js';
 import { bagOf, bankOf, equipmentOf, presetsOf, roleOf, rulesOf, shopOf, skillsOf } from '../session/item-sections.js';
-import { freePiecesOf, pieceById, storedPiecesOf, wornPieceOf } from '../session/piece-sections.js';
+import { freePiecesOf, pieceById, storedPiecesOf, wornPieceOf, wornPiecesOf } from '../session/piece-sections.js';
 import { levelOf } from '../session/character-sections.js';
 import { huntOf, settingsOf } from '../session/hunt-sections.js';
 import { huntGear } from './gear-gate.js';
 import './free-rares.js';
+import { partyOf } from './trait-plays.js';
 import { upgradeOf } from './widgets/upgrade-line.js';
 import { bestHero, itemOf, rowsFor } from './item-verdicts.js';
 import { plusOf, shownLevel } from './iron-stats.js';
@@ -91,7 +92,7 @@ export const bestFirst = (ids) => bySlot(ids.map((id) => ({ id }))).map((r) => r
 
 let kept = { key: '', read: null }, now = null;
 /**
- * ONE READ OF THE ACCOUNT, kept while its bags, worn sets, Levels, locks, Storage and Rares stand. A window paints some 200 squares in one go and nothing
+ * ONE READ OF THE ACCOUNT, kept while its bags, worn sets and their Traits, parties, Levels, locks, Storage and Rares stand. A window paints some 200 squares in one go and nothing
  * lands in between, so one paint asks once whether they still stand.
  * @returns {{ heroes: any[], all: boolean, plans: Map<any, any>, picks: Map<any, Set<string>>, who: Map<string, any>, spare: Map<any, Map<string, number>> }}
  *   `picks`: each hero's own picks (item ids, and a Rare's own id); `who`: item id or Rare id -> the hero it is the best upgrade for; `spare`: per hero, item -> copies
@@ -136,7 +137,7 @@ function accountOf(ctx) {
   const shop = (cs) => { const s = shopOf(cs); return s ? [...s.bids] : null; };
   /* a hero this page has not opened is not judged, so nothing in Storage is called spare or out of reach before all are */
   const all = !(ctx.account && typeof ctx.account.notOpen === 'function' && ctx.account.notOpen().length);
-  const key = JSON.stringify([all, bank, rares, heroes.map((h) => { const r = rulesOf(h); return [h.slot, equipmentOf(h), bagOf(h), (levelOf(h) || {}).level, skillsOf(h), roleOf(h), presetsOf(h), !!huntGear(h), r && [[...r.locked], r.loot], shop(h)]; })]);
+  const key = JSON.stringify([all, bank, rares, heroes.map((h) => { const r = rulesOf(h); return [h.slot, equipmentOf(h), wornPiecesOf(h), partyOf(h), bagOf(h), (levelOf(h) || {}).level, skillsOf(h), roleOf(h), presetsOf(h), !!huntGear(h), r && [[...r.locked], r.loot], shop(h)]; })]);
   return { heroes, bank, rares, all, key, stands: kept.key === key && kept.read.heroes.every((h, i) => h === heroes[i]) };
 }
 const looseOf = (heroes, bank) => [...new Set(heroes.flatMap((h) => (bagOf(h) || []).filter((r) => !lockedOn(h, r.id)).map((r) => r.id)).concat(bank.map((r) => r.id)))].filter(isGear);

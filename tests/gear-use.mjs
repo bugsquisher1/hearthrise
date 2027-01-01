@@ -182,7 +182,7 @@ async function check(o) {
   await tick();
 
   /* GU-IDLE: the reported party, a hammer, a sword and shield, a wand and a staff, and the two Rares from its Rares tab */
-  const idle = async (weapons, { add = [], ask = null, by = 0, friend = -1 } = {}) => {
+  const idle = async (weapons, { add = [], ask = null, by = 0, friend = -1, part = false } = {}) => {
     const P = (n, base, slot, rarity, il, traits, worn = null) => ({ id: '4b1c0000-0000-4000-8000-0000000001' + n, base, slot, rarity, traits: traits.map(([id, rank]) => ({ id, rank })), signature: null, il, worn: worn === null ? null : { slot: worn, equip_slot: slot }, escrow: null, sell: 100 });
     const gloves = P('01', 'steel_gauntlets', 'gloves', 'very_rare', 40, [['red_vein', 1], ['haul_in', 1]]), shield = P('02', 'coppercap_shield', 'shield', 'very_rare', 40, [['barred_door', 1], ['walled_in', 1]]);
     const pieces = [gloves, shield, P('03', 'mithril_gauntlets', 'gloves', 'rare', 60, [['burial_detail', 2]], 0), P('04', 'mithril_gauntlets', 'gloves', 'rare', 60, [['haul_in', 2]], 1),
@@ -194,6 +194,13 @@ async function check(o) {
     await tick();
     const r = o.read(world(l)), says = (p) => { const u = o.use(r, l[0], { id: p.base, piece: p }); return u.hero ? u.use + u.hero.slot : u.use; }, word = (p, i) => o.rows(pieceById(l[0], p.id), l)[i].verdict;
     const q = ask && pieces.find((p) => p.id.endsWith(ask));
+    if (part) {
+      const was = says(q);
+      l.forEach((h, i) => { h.s.party = { ...h.s.party, self_seat: 0, members: [{ ...h.s.party.members[i], seat: 0 }] }; h.s.party_people = [{ ...h.s.party_people[i], seat: 0 }]; });
+      await tick();
+      const r2 = o.read(world(l)), u = o.use(r2, l[0], { id: q.base, piece: q });
+      return [was, u.hero ? u.use + u.hero.slot : u.use, word(q, by)].join();
+    }
     return q ? [says(q), word(q, by)].join() : [says(gloves), word(gloves, 0), says(shield), word(shield, 1)].join();
   };
   const nobody = await idle(['hammer', 'shield', 'wand', 'staff']), bleeds = await idle(['hammer', 'shield', 'axe', 'staff']);
@@ -203,6 +210,9 @@ async function check(o) {
   /* an ally's Signature that bleeds sets the gloves off; an ally of another account is never read as bare */
   const FOUR = ['hammer', 'shield', 'bow', 'staff'], bare = await idle(FOUR), collar = await idle(FOUR, { add: [{ n: '11', base: 'spidersilk_choker', slot: 'necklace', signature: 'lurchers_collar', worn: 2 }] }), friend = await idle(FOUR, { friend: 2 });
   ok(/^keep,downgrade/.test(bare) && /^keep,tradeoff/.test(collar) && /^keep,tradeoff/.test(friend), 'GU-IDLE the gloves for bleeds read ' + J([bare, collar, friend]) + ' beside a bow, one in Lurcher\'s Collar, a friend\'s');
+  /* a hero that leaves the party takes what set the Trait off along: the arrow goes to the axe hero at the next paint, not at a reload (the outside reader, 2027-01-01) */
+  const parted = await idle(['hammer', 'axe'], { ask: '19', part: true, add: [{ n: '19', base: 'spidersilk_choker', slot: 'necklace', traits: [['red_vein', 3]], worn: null }, { n: '20', base: 'spidersilk_choker', slot: 'necklace', worn: 0 }, { n: '21', base: 'spidersilk_choker', slot: 'necklace', il: 60, worn: 1 }] });
+  ok(parted === 'up0,who1,same', 'GU-IDLE a Rare for bleeds beside an axe hero, then once they part, reads ' + parted);
   /* a party-wide Trait offered beside the hero's own of one key reaches the allies: a gain */
   const oath = await idle(FOUR, { ask: '12', by: 1, add: [{ n: '12', base: 'seam_jasper_band', slot: 'ring1', il: 60, traits: [['banded_oath', 1]], worn: null }, { n: '13', base: 'runebound_shield', slot: 'shield', traits: [['barred_door', 1]], worn: 1 },
     { n: '14', base: 'seam_jasper_band', slot: 'ring1', il: 60, worn: 1 }, { n: '15', base: 'seam_jasper_band', slot: 'ring2', il: 60, worn: 1 }] });

@@ -859,12 +859,12 @@ export const UNREAD_PATCHERS = {
     why: 'splices the four bodies its own (sig, pre, post) list names, md5 pinned before and after' },
   '3111-request-budget.sql': { patches: ['hr_access_check'],
     why: 'splices the one body it pins by md5 before and after' },
+  '3791-request-size.sql': { patches: ['hr_access_check'],
+    why: 'splices the request-size door into the one body it pins by md5 before and after (execute v_def), like 3111' },
+  '3792-request-length.sql': { patches: ['hr_access_check'],
+    why: 'splices the no-length refusal into the one body it pins by md5 before and after (execute v_def), like 3111' },
   '3317-work-item-lock.sql': { patches: ['hr_trade_open_of'],
     why: 'the same loop as 1705, over one body, whose signature and md5 stand in its own list of edits (v_edits)' },
-  '3791-request-size.sql': { patches: ['hr_access_check'],
-    why: 'one body, read by its literal signature into two variables at once (the definition and its md5), then edited and executed' },
-  '3792-request-length.sql': { patches: ['hr_access_check'],
-    why: 'the same read and edit as 3791, over the same one body' },
 };
 
 /**

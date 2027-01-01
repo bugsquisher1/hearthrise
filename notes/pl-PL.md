@@ -1,3 +1,14 @@
+## v0.3.62 — 2027-01-01 (Jaśniejsze pierwsze kroki)
+
+**Pierwsze kroki wyjaśniają więcej.** Mówią teraz, do czego służą Wigor i Czas pracy, dokąd trafia łup i jak przerwać ciężki atak bossa.
+
+**Poprawki**
+- Gra nie zacina się już na kilka sekund, gdy torby i Magazyn są pełne.
+- Polowania nie gubią z widoku wybranego łowiska, gdy pojawia się Boss świata.
+- Raport z polowania nie zasłania już paska akcji podczas wczytywania.
+- Ustawienia pokazują każde słowo przykładowej walki: żadne nie jest ucięte ani zasłonięte innym.
+- Gra zużywa mniej pamięci podczas długich sesji.
+
 ## v0.3.61 — 2026-12-31 (Lżejsze wczytywanie)
 
 **Gra pobiera mniej danych, zanim pojawi się miasto.** Okno Polowania i polowanie na żywo wczytują się teraz dopiero po pojawieniu się miasta.

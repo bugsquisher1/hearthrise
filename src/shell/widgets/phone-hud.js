@@ -125,12 +125,14 @@ const navHtml = (side) => NAV.filter((n) => n[1] === side).map(([id]) => '<butto
 const headHtml = '<header class="ph-head"><canvas width="' + FACE + '" height="' + FACE + '" aria-hidden="true"></canvas><h2></h2><span class="ph-lv"></span><dl>'
   + ['hp', 'mana', 'stam'].map((k) => '<div class="is-' + k + '"><dt></dt><dd></dd></div>').join('') + '</dl></header>';
 
+/* On a computer a word leads and windows share pictures. Here the picture leads, so each window has its own. */
+const PICTURES = Object.freeze({ 'hunt-party': 'uiHelm', tower: 'uiCastle', daily: 'uiGift', quests: 'uiQuests', 'patch-notes': 'uiBook', 'plan-share': 'uiMap' });
 /* MENU: every window the hero has, by its picture, four across; what waits in one is marked. The dock's own come first (iron-dock.js), then each group's. */
 function menuHtml(ctx) {
   const rows = launcherRows(ctx), talents = ctx.wm.row('talents'), plan = dockPlan(barPlan(rows), rowOffered(talents, ctx.character) ? talents : null), marks = marksFor(ctx), here = NAV.map((n) => n[0]);
   const n = (id) => marks.filter((m) => m.win === id).reduce((sum, m) => sum + m.n, 0), mark = (id) => (n(id) ? '<em>' + (n(id) > 99 ? '99+' : n(id)) + '</em>' : '');
   const cell = (attrs, picture, label, id) => '<button type="button" class="ph-cell" ' + attrs + '><span class="ph-pic">' + picture + '</span>' + mark(id) + '<b>' + esc(label) + '</b></button>';
-  const line = (r) => cell('data-hs-open="' + esc(r.id) + '"', glyphSvg(ctx.glyphs, r.glyph), r.label, r.id)
+  const line = (r) => cell('data-hs-open="' + esc(r.id) + '"', glyphSvg(ctx.glyphs, PICTURES[r.id] || r.glyph), r.label, r.id)
     + (r.menuTabs || []).map((m) => cell('data-ph="tab" data-win="' + esc(r.id) + '" data-tab="' + esc(m.tab) + '"', glyphSvg(ctx.glyphs, m.glyph), m.label, '')).join('');
   return '<div class="ph-cells">' + plan.sockets.filter((r) => !here.includes(r.id)).map((r) => cell('data-hs-open="' + esc(r.id) + '"', '<i data-nav="' + esc(DOCK_ICONS[r.id] || '') + '"></i>', r.label, r.id)).join('')
     + plan.words.map((e) => e.rows.filter((r) => !here.includes(r.id)).map(line).join('')

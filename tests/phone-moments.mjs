@@ -31,8 +31,9 @@
 //   PN-24 Inventory in a hunt: a cache looked at and left opens on the bag again, and Hunt Loot shows its finds, each with its rule beside it, upright and sideways
 //   PN-25 the last First Step with a hero at a job, sideways: Stop Job stands whole under the lesson that names it
 //   PN-26 a phone 360 wide: the names under Character, Inventory, Chat and Menu stand apart, in each language
+//   PN-28 no two windows share a picture in the Menu, and Report Player with nobody picked names a hold, not a click
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-77 | The coming update on the new phone screens - First Rare, First Steps, boss card, Work Queue, Depth Guide, Comparison
+// ci-step: in-page-98 | The coming update on the new phone screens - First Rare, First Steps, boss card, Work Queue, Depth Guide, Comparison
 // ci-run: node tests/phone-moments.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/phone-moments.mjs --mutate
 // mutant-anchors: src/styles/phone-moments.css src/styles/phone-lists.css src/shell/windows/storage-iron.js src/shell/windows/depth-guide.js src/render/phone-look.js src/shell/windows/hunts-depth.js src/styles/phone.css src/styles/phone-pages.css src/styles/phone-hud.css src/shell/widgets/phone-hud.js
@@ -298,6 +299,19 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     await o.ctx.close();
   }
 
+  if (runs('PN-28')) {
+    const o = await enter('PN-28', '', UPRIGHT, rest, quiet), at = '[data-hs-win="report-player"] .sm-none';
+    if (await menu(o, 'settings')) {
+      await o.page.locator('.ph-hearth').tap(); await o.page.waitForTimeout(400); await o.page.locator('.ph-base [data-win="menu"]').tap(); await o.page.waitForTimeout(500); await shot(o.page, 'menu-pictures');
+      const r = await o.page.evaluate(() => { const by = new Map(); for (const c of document.querySelectorAll('.ph-menu .ph-cell')) { const p = c.querySelector('.ph-pic').innerHTML; by.set(p, (by.get(p) || []).concat(c.querySelector('b').textContent)); } return [...by.values()]; });
+      if (r.flat().length < 12) o.say('CONTROL the menu reads ' + JSON.stringify(r)); for (const two of r.filter((x) => x.length > 1)) o.say('one picture for ' + two.join(' and '));
+      await o.page.evaluate(() => { const b = document.createElement('button'); b.setAttribute('data-hs-open', 'report-player'); document.querySelector('.hs-launchers').appendChild(b); b.click(); b.remove(); });
+      const words = await wait(o.page, (q) => { const e = document.querySelector(q + ':last-of-type'); return e && e.textContent; }, at) ? await o.page.evaluate(() => document.querySelector('[data-hs-win="report-player"] .sm-rp-end').textContent) : '';
+      if (!/Hold a player/.test(words) || /Right-click/.test(words)) o.say('how to report reads ' + JSON.stringify(words));
+    }
+    await o.ctx.close();
+  }
+
   if (runs('PN-22')) for (const [viewport, lang] of [[UPRIGHT, ''], [{ width: 734, height: 343 }, 'pt-BR']]) {
     const o = await enter('PN-22', lang, viewport, rest, quiet), W = '[data-hs-win="settings"] ';
     if (await menu(o, 'settings')) {
@@ -553,6 +567,8 @@ const MUTANTS = [
   ['PN-24 a find\'s rule falls under it', 'src/styles/phone-pages.css', '.hw-loot-row { display: grid;', '.hw-loot-row { gap: 0;'],
   ['PN-23 a low page cuts the hero', 'src/styles/phone-lists.css', '.so-pf { grid-template-columns: 148px minmax(0, 1fr); align-content', '.so-pf { align-content'],
   ['PN-22 Settings lists a computer panels', 'src/shell/settings-shown.js', "!(id === 'hud' && phoneLook(ctx.doc)) && ", ''],
+  ['PN-28 two windows share a picture', 'src/shell/widgets/phone-hud.js', 'PICTURES[r.id] || r.glyph', 'r.glyph'],
+  ['PN-28 a phone is told to right-click', 'src/shell/windows/small-iron/report.js', '!keylessOn(ctx)', 'true'],
   ['PN-21 the Arena keeps its tabs in one line', 'src/styles/phone-lists.css', '.ar-top > .ik-tabs { flex: 1 0 calc(100% + 28px); flex-wrap: wrap;', '.ar-top > .ik-tabs { flex: 1 0 calc(100% + 28px); flex-wrap: nowrap;'],
   ['PN-21 Boss Trials keeps the computer columns', 'src/styles/phone-lists.css', '.trl-in { display: flex; flex-direction: column; gap: 6px; }', '.trl-in { gap: 6px; }'],
   ['PN-20 the tutorial played again stops after its first page', 'src/shell/replay-cards.js', 'AT.set(ctx.character, at + 1);', 'AT.delete(ctx.character);'],

@@ -408,76 +408,6 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  in-page-77:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    env:
-      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-77|') }}
-    timeout-minutes: 80
-
-    steps:
-      - uses: actions/checkout@v4
-        env:
-          GIT_HTTP_LOW_SPEED_LIMIT: '1000000'
-          GIT_HTTP_LOW_SPEED_TIME: '60'
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Playwright + Chromium
-        uses: ./.github/actions/playwright-chromium
-
-      # SELF-REGISTERED GUARDS: generated, never hand-edited
-      - name: The phone screens - on by themselves and back to Classic by hand, the heroes, sheets, menu, Hunts and Hunt Report under a thumb, upright and sideways
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/phone-fight.mjs
-          node tools/mutant-gate.mjs node tests/phone-fight.mjs --mutate
-      - name: The coming update on the new phone screens - First Rare, First Steps, boss card, Work Queue, Depth Guide, Comparison
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/phone-moments.mjs
-          node tools/mutant-gate.mjs node tests/phone-moments.mjs --mutate
-      - name: Pictures after a dropped connection - a picture or frame asked for offline comes back with the line, no broken mark, no endless asking
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/pictures-back.mjs
-      - name: Settings under the new interface - every setting has a home and does what it says, presets, restore and undo
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/settings-iron.mjs
-          node tools/mutant-gate.mjs node tests/settings-iron.mjs --mutate
-      - name: A tablet draws the phone's screens upright and the computer's sideways, and a computer neither of its own accord
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/tablet.mjs
-          node tools/mutant-gate.mjs node tests/tablet.mjs --mutate
-      - name: Burning Tower under the new interface - who holds the start back, the press in view, one start a press, Leave asks first
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/tower-iron.mjs
-          node tools/mutant-gate.mjs node tests/tower-iron.mjs --mutate
-      - name: Words in Boxes by night - every kind of control pressed once at four sizes, English
-        if: ${{ !cancelled() }}
-        run: |
-          node tools/mutant-gate.mjs node tests/words-in-boxes.mjs --every --lang=en
-      # END SELF-REGISTERED GUARDS
-
-      - name: Upload failure artifacts
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-failure-in-page-77
-          path: |
-            tests/**/*.png
-            tests/**/*.log
-          if-no-files-found: ignore
-          retention-days: 7
-
   in-page-24:
     runs-on: ubuntu-latest
     needs: release-proven
@@ -1369,6 +1299,66 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: smoke-failure-in-page-3
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  in-page-77:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-77|') }}
+    timeout-minutes: 80
+
+    steps:
+      - uses: actions/checkout@v4
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: '1000000'
+          GIT_HTTP_LOW_SPEED_TIME: '60'
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      # SELF-REGISTERED GUARDS: generated, never hand-edited
+      - name: Pictures after a dropped connection - a picture or frame asked for offline comes back with the line, no broken mark, no endless asking
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/pictures-back.mjs
+      - name: Settings under the new interface - every setting has a home and does what it says, presets, restore and undo
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/settings-iron.mjs
+          node tools/mutant-gate.mjs node tests/settings-iron.mjs --mutate
+      - name: A tablet draws the phone's screens upright and the computer's sideways, and a computer neither of its own accord
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/tablet.mjs
+          node tools/mutant-gate.mjs node tests/tablet.mjs --mutate
+      - name: Burning Tower under the new interface - who holds the start back, the press in view, one start a press, Leave asks first
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/tower-iron.mjs
+          node tools/mutant-gate.mjs node tests/tower-iron.mjs --mutate
+      - name: Words in Boxes by night - every kind of control pressed once at four sizes, English
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tests/words-in-boxes.mjs --every --lang=en
+      # END SELF-REGISTERED GUARDS
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-77
           path: |
             tests/**/*.png
             tests/**/*.log
@@ -4383,6 +4373,48 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  in-page-97:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-97|') }}
+    timeout-minutes: 80
+
+    steps:
+      - uses: actions/checkout@v4
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: '1000000'
+          GIT_HTTP_LOW_SPEED_TIME: '60'
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      # SELF-REGISTERED GUARDS: generated, never hand-edited
+      - name: The phone screens - on by themselves and back to Classic by hand, the heroes, sheets, menu, Hunts and Hunt Report under a thumb, upright and sideways
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/phone-fight.mjs
+          node tools/mutant-gate.mjs node tests/phone-fight.mjs --mutate
+      # END SELF-REGISTERED GUARDS
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-97
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
   client-guards:
     runs-on: ubuntu-latest
     needs: release-proven
@@ -5552,6 +5584,48 @@ jobs:
           node tests/tower-window.mjs
           node tools/mutant-gate.mjs node tests/tower-window.mjs --mutate
       # END SELF-REGISTERED GUARDS
+
+  in-page-98:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-98|') }}
+    timeout-minutes: 80
+
+    steps:
+      - uses: actions/checkout@v4
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: '1000000'
+          GIT_HTTP_LOW_SPEED_TIME: '60'
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      # SELF-REGISTERED GUARDS: generated, never hand-edited
+      - name: The coming update on the new phone screens - First Rare, First Steps, boss card, Work Queue, Depth Guide, Comparison
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/phone-moments.mjs
+          node tools/mutant-gate.mjs node tests/phone-moments.mjs --mutate
+      # END SELF-REGISTERED GUARDS
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-98
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
 
   db-replay-17:
     runs-on: ubuntu-latest
@@ -8820,7 +8894,7 @@ jobs:
       # END SELF-REGISTERED GUARDS
 
   gate:
-    needs: [client-guards-10, client-guards-8, client-guards-9, in-page-96, release-proven, in-page-74, in-page-77, in-page-24, in-page-23, in-page-42, in-page-80, client-guards-7, in-page-70, in-page-2, in-page-13, in-page-43, in-page-78, in-page-41, in-page-73, economy-selftests-6, in-page-79, in-page-71, in-page-3, in-page-63, in-page-10, economy-selftests-5, in-page-45, utc-midnight-replay, perf, in-page-75, economy-selftests, in-page-21, in-page-72, pg17, in-page-22, in-page, in-page-44, in-page-58, perf-3, perf-5, in-page-76, perf-2, in-page-40, economy-selftests-8, in-page-25, pg17-lt, perf-4, in-page-11, in-page-60, in-page-19, in-page-17, in-page-14, db-replay-8, db-replay-4, in-page-15, in-page-59, economy-selftests-2, in-page-39, economy-selftests-7, in-page-8, in-page-46, economy-selftests-3, in-page-12, in-page-93, db-replay-16, pg17-load, db-replay-10, in-page-26, client-guards, in-page-61, db-replay-17, in-page-64, client-guards-4, in-page-20, db-replay-5, economy-selftests-4, edge, db-replay-7, in-page-9, db-replay-11, db-replay, client-guards-3, client-guards-2, in-page-91, in-page-92, in-page-94, in-page-95, db-replay-6, in-page-6, client-guards-6, db-replay-12, client-guards-5, db-replay-14, db-replay-15, db-replay-2, db-replay-3, in-page-7, settle-properties, artisan-selftest, db-replay-9, db-replay-13, db-replay-18, artisan-selftest-2, utc-midnight-replay-2]
+    needs: [client-guards-10, client-guards-8, client-guards-9, in-page-96, release-proven, in-page-74, in-page-24, in-page-23, in-page-42, in-page-80, client-guards-7, in-page-70, in-page-2, in-page-13, in-page-43, in-page-78, in-page-41, in-page-73, economy-selftests-6, in-page-79, in-page-71, in-page-3, in-page-77, in-page-63, in-page-10, economy-selftests-5, in-page-45, utc-midnight-replay, perf, in-page-75, economy-selftests, in-page-21, in-page-72, pg17, in-page-22, in-page, in-page-44, in-page-58, perf-3, perf-5, in-page-76, perf-2, in-page-40, economy-selftests-8, in-page-25, pg17-lt, perf-4, in-page-11, in-page-60, in-page-19, in-page-17, in-page-14, db-replay-8, db-replay-4, in-page-15, in-page-59, economy-selftests-2, in-page-39, economy-selftests-7, in-page-8, in-page-46, economy-selftests-3, in-page-12, in-page-93, db-replay-16, pg17-load, db-replay-10, in-page-26, in-page-97, client-guards, in-page-61, in-page-98, db-replay-17, in-page-64, client-guards-4, in-page-20, db-replay-5, economy-selftests-4, edge, db-replay-7, in-page-9, db-replay-11, db-replay, client-guards-3, client-guards-2, in-page-91, in-page-92, in-page-94, in-page-95, db-replay-6, in-page-6, client-guards-6, db-replay-12, client-guards-5, db-replay-14, db-replay-15, db-replay-2, db-replay-3, in-page-7, settle-properties, artisan-selftest, db-replay-9, db-replay-13, db-replay-18, artisan-selftest-2, utc-midnight-replay-2]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10

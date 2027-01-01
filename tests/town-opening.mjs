@@ -26,7 +26,7 @@ import { bootAnswer } from './_boot-answer.mjs';
 const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
 const read = (p) => readFile(join(ROOT, p), 'utf8');
 /* the World's first frame waits for window.__draw (never written to the tree) */
-const GATE = 'src/world/render/canvas-backend.js', gateAt = '    ready(state) {\n';
+const GATE = 'src/world/render/canvas-backend.js', gateAt = '    ready(state, building) {\n';
 const gate = async (text) => { const s = text || await read(GATE); if (!s.includes(gateAt)) throw new Error('town-opening: the hook anchor moved'); return s.replace(gateAt, gateAt + '      if (!window.__draw) return false;\n'); };
 /* TO-5: the frame the World's loop is started in, and the frame its first turn comes in (`__at`, counted by the page itself) */
 const LOOP = 'src/world/world-boot.js', loopAt = [['        running = true; last = 0;\n', 'start'], ['  function frame(t) {\n', 'turn']];

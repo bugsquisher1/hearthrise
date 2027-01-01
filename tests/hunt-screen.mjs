@@ -2300,9 +2300,9 @@ async function main() {
   const mine = (scope.all ? shard : shard.filter(([name]) => scope.keep.has(name))).filter(([name]) => !onlyWords || name.includes(onlyWords));
   if (onlyWords && !mine.length) { console.log('  ✗ --only ' + onlyWords + ' selects no mutant'); process.exit(1); }
   if (!scope.all) {
-    console.log('  scope: ' + mine.length + ' of ' + shard.length + ' mutant(s)' + tag + ' touched by this diff');
+    console.log('  scope: ' + mine.length + ' of ' + shard.length + ' mutant(s) touched by this diff');
     for (const [name] of mine) console.log('    ' + name + ' — ' + scope.why.get(name));
-    if (!mine.length) { console.log('hunt-screen --mutate' + tag + ': no mutant in this shard is touched by this diff (the nightly sweep runs them)'); process.exit(0); }
+    if (!mine.length) { console.log('hunt-screen --mutate: no mutant in this shard is touched by this diff (the nightly sweep runs them)'); process.exit(0); }
   } else if (process.env.HR_MUTANT_SCOPE) console.log('  scope: every mutant — ' + scope.why);
   const clean = await cleanControl(() => checks(null, null), { samePlain: true });
   console.log(clean.line);
@@ -2318,7 +2318,7 @@ async function main() {
     for (const [x, y] of pairs) text = text.replace(x, y);
     console.log(report(name, await judge(() => checks({ [file]: text }, null, { stopAtFirst: true, rules: rulesOf(name, caughtBy) })), counts));
   }
-  console.log(exitOf(counts) ? 'hunt-screen --mutate' + tag + ': ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)' : 'hunt-screen --mutate' + tag + ': ' + mine.length + '/' + mine.length + ' mutants caught, each by a named rule');
+  console.log(exitOf(counts) ? 'hunt-screen --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)' : 'hunt-screen --mutate: ' + mine.length + '/' + mine.length + ' mutants caught, each by a named rule');
   process.exit(exitOf(counts));
 }
 main();

@@ -46,6 +46,7 @@
 import { resolve as resolvePath } from 'node:path';
 import { spawn } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 /* the DevTools link AR-13 drives a hidden tab by: the world refuses this process's off-machine fetches, so the plain one is kept first */
@@ -144,12 +145,20 @@ async function hiddenTabWorld(account) {
   const { chromium } = await import('playwright');
   const { launchOptions } = await import('./_chrome.mjs'), { WALL } = await import('./_no-live.mjs');
   const exe = launchOptions({ headless: false }).executablePath || chromium.executablePath();
-  const port = 9300 + Math.floor(Math.random() * 600), dev = 'http://127.0.0.1:' + port;
-  const chrome = spawn(exe, ['--headless=new', '--remote-debugging-port=' + port, '--user-data-dir=' + mkdtempSync(join(tmpdir(), 'ar13-')), '--no-first-run',
+  const home = mkdtempSync(join(tmpdir(), 'ar13-'));
+  const chrome = spawn(exe, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + home, '--no-first-run',
     '--no-default-browser-check', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : []), WALL, '--window-size=1440,900', 'about:blank'], { stdio: 'ignore' });
-  let browser = null;
-  for (let i = 0; i < 240 && !browser; i++) { await new Promise((ok) => setTimeout(ok, 250)); browser = await chromium.connectOverCDP(dev).catch(() => null); }
-  if (!browser) { chrome.kill(); throw new Error('AR-13: its own browser did not open its port in a minute'); }
+  /* it picks a free port itself and writes it in its own folder: a port picked here could be another test's */
+  let browser = null, dev = '', why = 'it named no port', gone = '';
+  chrome.on('exit', (code, sig) => { gone = ' (it closed: ' + (sig || code) + ')'; });
+  for (let i = 0; i < 240 && !browser && !gone; i++) {
+    await new Promise((ok) => setTimeout(ok, 250));
+    const port = await readFile(join(home, 'DevToolsActivePort'), 'utf8').then((x) => x.split('\n')[0], () => '');
+    if (!port) continue;
+    dev = 'http://127.0.0.1:' + port;
+    browser = await chromium.connectOverCDP(dev).catch((e) => { why = String(e.message).split('\n')[0]; return null; });
+  }
+  if (!browser) { chrome.kill(); throw new Error('AR-13: its own browser did not answer: ' + why + gone); }
   const page = browser.contexts()[0].pages()[0];
   page.setDefaultTimeout(120000);
   page.on('pageerror', (e) => errors.push(account + ': ' + e.message));

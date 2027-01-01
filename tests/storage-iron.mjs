@@ -146,6 +146,10 @@ async function everyHero({ useForAll, shareSupplies, canUndo, undoShare } = SUPP
   const out = (name, slots, bag, bank = {}, hunt = true) => { const h = one(name, slots), was = h.read; h.read = (k) => (k === 'hunt' && hunt ? { session_id: 's', hunt_id: 'hasks_ford', session: { bag: Object.entries(bag).map(([item, left]) => ({ item, left })) } } : k === 'inventory' ? (hunt ? {} : bag) : k === 'bank' ? bank : was(k)); return h; };
   const store = { tomato_juice: 900 }, packed = out('packed', [at('turnip_juice', 40), at('carrot_juice', 30)], { turnip_juice: 300 }, store), took = out('took', [at('turnip_juice', 40)], { turnip_juice: 300, tomato_juice: 50 }, store), bare = out('bare', [], {}, {}, false), fed = out('fed', [], {}, store, false), party = [src, packed, took, bare, fed];
   const k = await shareSupplies(src, party), again = await shareSupplies(src, party), ate = [party.slice(1).map(food).join(' | '), names(k.without), k.later, again.set.length].join(' / ');
+  const offs = one('offs', [at('tomato_juice', 20), at('turnip_juice', 70, false)]), ate2 = out('ate2', [at('turnip_juice', 40)], { turnip_juice: 300 }, store), few = out('few', [at('turnip_juice', 40)], { turnip_juice: 300, tomato_juice: 30 }), two = [offs, ate2, few];
+  await shareSupplies(offs, two);
+  const kept = [food(ate2), food(few), canUndo(offs, two), (await shareSupplies(offs, two)).set.length, (await undoShare(offs, two)).set.length, food(ate2)].join(' / ');
+  if (kept !== 'tomato20 turnip40 / tomato20 turnip40 / true / 0 / 2 / turnip40') bad.push('ST-12 what a hunting hero packed, switched off on the copied hero: ' + kept);
   if (ate !== 'tomato80 turnip40 | tomato80 | tomato80 | tomato80 / bare / true / 0') bad.push('ST-12 heroes on a hunt and in town got ' + ate);
   return bad;
 }
@@ -416,6 +420,8 @@ const MUTANTS = [
   ['ST-12 a second press forgets the hero\'s own setup', 'src/shell/party-supply.js', 'was: kept ? old.was : now', 'was: now'],
   ['ST-12 a refused save loses the way back', 'src/shell/party-supply.js', 'given: kept ? [now, to] : [to]', 'given: [to]'],
   ['ST-12 a hunting hero is left without what it packed', 'src/shell/party-supply.js', 'if (!outHunting(h)) return rules;', 'if (h) return rules;'],
+  ['ST-12 a copied rule that is off takes the packed food away', 'src/shell/party-supply.js', '(w.enabled === false && of(own, w)) || w', 'w'],
+  ['ST-12 a few left count as enough for a hunt', 'src/shell/party-supply.js', 'inReach(h, w, PLENTY)', 'inReach(h, w)'],
   ['ST-12 a hero with nothing to eat goes unsaid', 'src/shell/party-supply.js', 'if (goesWithout(h, rules)) out.without.push(h);', ''],
   ['ST-10 a closed line comes back', 'src/shell/party-supply.js', '&& !hidden.includes(r.id)', ''],
   ['ST-6 the new Storage is drawn for everyone', 'src/shell/windows/storage.js', "if (uiIron(ctx.doc)) return '<div", "if (true) return '<div"],

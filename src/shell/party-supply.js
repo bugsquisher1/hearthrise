@@ -17,7 +17,7 @@ import { usableOf } from '../session/item-sections.js';
 import { answerWithin, serverBar } from './bar-draft.js';
 import { slotKind } from './bar-groups.js';
 import { outHunting } from './training-words.js';
-import { LOW, usedInHunts, WINDOW_KINDS } from './widgets/iron-supplies.js';
+import { usedInHunts, WINDOW_KINDS } from './widgets/iron-supplies.js';
 import { setOn, withSupply } from './widgets/iron-draft.js';
 
 /** Fewer than this in Storage is a leftover, not a supply for the party. */
@@ -96,11 +96,12 @@ function inReach(h, w, least = 0) {
 }
 
 /* The rules hero `h` gets from `rules`: the same ones. On a hunt that took none of the new food (or drink) along, what it did take stays behind them, or it
-   would eat nothing until it is home (the outside check, 2027-01-01: a healer stopped drinking with 207 Turnip Juice packed). */
+   would eat nothing until it is home (fewer than PLENTY is soon gone). A copied rule for the same item that is switched off gives its place to the hero's own (the outside check, 2027-01-01: a healer stopped drinking with 207 Turnip Juice packed). */
 function rulesFor(h, rules) {
   if (!outHunting(h)) return rules;
-  const dry = WINDOW_KINDS.filter((k) => !rules.some((w) => kindOf(w) === k && inReach(h, w, LOW)));
-  return rules.concat(rulesOf(serverBar(h)).filter((w) => dry.includes(kindOf(w)) && inReach(h, w) && !rules.some((r) => r.action.id === w.action.id)));
+  const dry = WINDOW_KINDS.filter((k) => !rules.some((w) => kindOf(w) === k && inReach(h, w, PLENTY)));
+  const own = rulesOf(serverBar(h)).filter((w) => dry.includes(kindOf(w)) && inReach(h, w)), of = (list, w) => list.find((x) => x.action.id === w.action.id);
+  return rules.map((w) => (w.enabled === false && of(own, w)) || w).concat(own.filter((w) => !of(rules, w)));
 }
 
 /* Out on a hunt, a food or drink of the player's own that this hunt did not take along is used from the next one (1176 tops up only what a hunt spends). */

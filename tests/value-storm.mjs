@@ -13,12 +13,16 @@
 //   VS-2  each account's gold moved by exactly the sum of its journal rows
 //   VS-3  each account's items moved by exactly what its journal rows say, item by item, and what the Market moved neither grew nor shrank
 //   VS-4  a key lands at most once: each verb has as many journal rows as it has keys that were answered ok
-//   VS-5  a Rare is in one place: listed when it is held for the Market, held when it is listed, never worn while held
+//   VS-5  a Rare is in one place: listed when it is held for the Market, held when it is listed, never worn while held, gone once it is sold
 //   VS-6  a hunt's window is saved once, however many saves arrive for it, and the next one starts where it ended
 //   VS-7  every key ends with an answer, no two presses deadlock, and no transaction is left open
+//   VS-8  the Market makes no gold: what it took and paid across every account, with what orders hold, is its tax and its fees
+// Every kind of press lands at least once: one that has not by the middle of the storm goes first in each round after it, with a Rare kept
+// back for it, and a storm that still owes one plays on for a few more rounds.
 // The per-minute counters are answered "allowed" here: a counter's row makes an account's presses queue, which would hide a missing lock.
 // mutant-anchors: supabase/migrations/1130-keys-under-lock.sql supabase/migrations/2026-12-15-account-gold.sql supabase/migrations/2027-01-12-market-account.sql
 // mutant-anchors: supabase/migrations/2027-03-21-scaled-hunts.sql supabase/migrations/1457-market-wanted.sql supabase/migrations/2027-04-27-tower-chest.sql
+// mutant-anchors: supabase/migrations/1072-piece-verbs.sql
 // ci-step: pg17 | Gold and items under resends, races and cut connections - the books balance (PostgreSQL 17)
 // ci-run: node tests/value-storm.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/value-storm.mjs --mutate
@@ -58,6 +62,12 @@ const MUTANTS = {
     fn: 'public.hr_market_want_cancel(uuid,integer,uuid,uuid)', edits: [["v_w.item_id, null, v_w.held, 0, 0, 0, 0, v_purse,", "v_w.item_id, null, 0, 0, 0, 0, 0, null,"]] },
   withdraw_leaves_the_stack: { rule: 'VS-3', why: 'a withdrawal puts the goods in the bag and leaves them in Storage',
     fn: 'public.hr_bank_move_stack(uuid,integer,text,bigint,text,integer)', edits: [['set qty = qty - p_qty, updated_at = now()', 'set updated_at = now()']] },
+  sold_rare_stays: { rule: 'VS-5', why: 'the store pays for a Rare and the Rare stays',
+    fn: 'public.hr_piece_sell(integer,uuid,bigint,uuid)', edits: [['delete from public.trait_pieces where id = v_p.id;', 'perform 1;']] },
+  buyer_pays_for_one: { rule: 'VS-8', why: 'the buyer pays for one of many and the seller is paid in full, and the journal agrees',
+    fn: 'public.hr_market_buy(uuid,integer,bigint,uuid,uuid,bigint,bigint,text)', edits: [['hr_purse_move(v_uid, -v_gross, 0)', 'hr_purse_move(v_uid, -v_row.ask_each, 0)'], ['p_qty, -v_gross, 0, 0', 'p_qty, -v_row.ask_each, 0, 0']] },
+  refund_doubled: { rule: 'VS-8', why: 'a cancelled Wanted order gives back twice what it held, and the journal agrees',
+    fn: 'public.hr_market_want_cancel(uuid,integer,uuid,uuid)', edits: [['hr_purse_move(v_uid, v_w.held, 0)', 'hr_purse_move(v_uid, 2 * v_w.held, 0)'], ['v_w.item_id, null, v_w.held, 0, 0, 0, 0, v_purse,', 'v_w.item_id, null, 2 * v_w.held, 0, 0, 0, 0, v_purse,']] },
 };
 
 async function world(m) {
@@ -84,6 +94,8 @@ async function world(m) {
     w.ask = Number(await w.one('select floor_each from public.hr_market_items where item_id = $1', [GOOD])) + 1;
     w.rares = await w.rows(`select p.id, p.user_id u, b.floor_ask::bigint f from public.trait_pieces p cross join lateral public.hr_market_piece_band(p.rarity, p.item_level, p.traits) b
       where p.user_id = any($1::uuid[]) and p.worn_slot is null and p.escrow is null and p.session_id is null and p.rarity = 'rare' order by p.id`, [TOWN]);
+    if (w.rares.length < 4) throw harness('only ' + w.rares.length + ' free Rares to play with');
+    w.kept = { list: w.rares.pop(), sell: w.rares.pop() };   // for a press that has not landed by the middle of the storm
     return w;
   } catch (e) { await w.close(); throw e; }
 }
@@ -128,6 +140,7 @@ const V = {
   pieceList: (u, p) => ({ verb: 'piece_list', go: async (c, k, cut) => first(await tx(c, null, 'select public.hr_market_piece_list($1::uuid, 0, $2::uuid, $3::uuid, $4::bigint)', [u, k, p.id, String(p.f)], cut)) }),
   pieceSell: (u, p) => ({ verb: 'piece_sell', go: async (c, k, cut) => first(await tx(c, u, 'select public.hr_piece_sell(0, $1::uuid, $2::bigint, $3::uuid)', [p.id, String(p.f), k], cut)) }),
 };
+const KINDS = ['bank_deposit', 'bank_withdraw', 'item_give', 'shop_buy', 'vendor_sell_many', 'market_list', 'market_buy', 'market_cancel', 'market_want_place', 'market_want_cancel', 'piece_list', 'piece_sell'];
 const GATES = {
   hero: ['select 1 from public.player_state where user_id = any($1::uuid[]) order by user_id, slot for update', [ALL]],
   purse: ['select 1 from public.account_wallet where user_id = any($1::uuid[]) order by user_id for update', [ALL]],
@@ -144,7 +157,8 @@ const HELD = `select u, item, sum(q)::bigint q from (
 async function books(w) {
   const items = {}; for (const r of await w.rows(HELD, [ALL])) items[r.u + ' ' + r.item] = Number(r.q);
   const gold = {}; for (const r of await w.rows('select user_id u, gold from public.account_wallet where user_id = any($1::uuid[])', [ALL])) gold[r.u] = Number(r.gold);
-  return { items, gold, listed: Number(await w.one('select coalesce(sum(qty), 0) from public.market_listings where item_id = $1', [GOOD])), mark: Number(await w.one('select coalesce(max(id), 0) from public.player_ledger')) };
+  return { items, gold, rares: Number(await w.one('select count(*) from public.trait_pieces where user_id = any($1::uuid[])', [TOWN])), held: Number(await w.one('select coalesce(sum(held), 0) from public.market_wanted')),
+    tax: Number(await w.one('select coalesce(sum(tax), 0) from public.market_sales')), listed: Number(await w.one('select coalesce(sum(qty), 0) from public.market_listings where item_id = $1', [GOOD])), mark: Number(await w.one('select coalesce(max(id), 0) from public.player_ledger')) };
 }
 /* What one journal row says its items did. Goods on the Market have left their owner in the journal, as an order's gold has. A moved stack is written on one side only (bank_*), and the store's supplies are eaten as bought. */
 function said(l) {
@@ -176,7 +190,8 @@ async function storm(m, seed = SEED) {
       }
     };
     const decided = (r) => r && !r.threw && r.error !== 'intent_in_flight';
-    for (let round = 0; round < ROUNDS; round++) {
+    const owed = () => KINDS.filter((v) => !keys.some((k) => k.p.verb === v && k.last && k.last.ok === true));
+    for (let round = 0; round < ROUNDS || (round < ROUNDS + 12 && owed().length); round++) {
       const listings = await w.rows('select id, user_id u, qty, ask_each a from public.market_listings order by posted_at, id'), wanted = await w.rows('select id, user_id u from public.market_wanted order by id');
       const u = pick(TOWN), other = pick(TOWN.filter((x) => x !== u)), two = pick([S, B]), presses = [];
       const l = listings.length ? pick(listings) : null, x = wanted.length ? pick(wanted) : null, rare = w.rares.length ? pick(w.rares) : null;
@@ -184,6 +199,11 @@ async function storm(m, seed = SEED) {
         () => V.shop(u, 0, n(1, 9)), () => V.sell(u, 0, n(1, 9)), () => V.sell(other, 0, n(1, 9)), () => V.list(u, n(5, 20), w.ask + n(0, 1)), () => V.want(other, n(3, 15), w.ask + n(0, 1)),
         () => (x ? V.unwant(x.u, x.id) : V.want(u, n(3, 15), w.ask)), () => (l ? V.cancel(l.u, l.id) : V.list(other, n(5, 20), w.ask)),
         () => (rare ? (rnd() < 0.5 ? V.pieceList(rare.u, rare) : V.pieceSell(rare.u, rare)) : V.shop(other, 0, 2))];
+      /* what has not landed yet goes first; a sale needs a listing and a cancelled order an open one, so without one it is made for the next round */
+      const owe = { bank_deposit: () => V.bank(u, 0, 'deposit', 1), bank_withdraw: () => V.bank(u, 0, 'withdraw', 1), item_give: () => V.give(two, 0, 1, 1), shop_buy: () => V.shop(u, 0, 1), vendor_sell_many: () => V.sell(u, 0, 1),
+        market_list: () => V.list(u, 5, w.ask), market_buy: () => (l ? V.buy(TOWN.find((t) => t !== l.u), l.id, Number(l.qty), Number(l.a)) : V.list(u, 5, w.ask)), market_cancel: () => (l ? V.cancel(l.u, l.id) : V.list(u, 5, w.ask)),
+        market_want_place: () => V.want(u, 3, w.ask), market_want_cancel: () => (x ? V.unwant(x.u, x.id) : V.want(u, 3, w.ask - 1)), piece_list: () => V.pieceList(w.kept.list.u, w.kept.list), piece_sell: () => V.pieceSell(w.kept.sell.u, w.kept.sell) };
+      if (round >= ROUNDS / 2) for (const v of owed()) presses.push(owe[v]());
       /* two buyers of one listing, when there is one: the whole stack each */
       if (l && rnd() < 0.3) presses.push(V.cancel(l.u, l.id));
       if (l && rnd() < 0.7) for (const b of TOWN.filter((t) => t !== l.u)) presses.push(V.buy(b, l.id, Number(l.qty), Number(l.a)));
@@ -251,6 +271,13 @@ async function storm(m, seed = SEED) {
     const stray = Number(await w.one(`select count(*) from public.trait_pieces p full join public.market_piece_listings l on l.piece_id = p.id
       where (p.escrow = 'market') is distinct from (l.id is not null) and (l.id is not null or p.escrow = 'market') or p.id is null or p.escrow is not null and p.worn_slot is not null`));
     if (stray) bad('VS-5', `${stray} Rare(s) are held for the Market and not on it, on it and not held, or worn while held`);
+    /* a Rare the store bought is gone, and no other came or went */
+    const sold = led.filter((l) => /^piece_sell:/.test(l.intent)).map((l) => l.intent.slice(11)), kept = Number(await w.one('select count(*) from public.trait_pieces where id::text = any($1::text[])', [sold]));
+    if (kept) bad('VS-5', `${kept} Rare(s) the store paid for are still held`);
+    if (b1.rares - b0.rares !== -sold.length) bad('VS-5', `the accounts' Rares moved ${b1.rares - b0.rares} and ${sold.length} were sold`);
+    /* VS-8 THE MARKET MAKES NO GOLD: what it took and paid across every account, with what orders hold, is its tax and its fees */
+    const mk = led.filter((l) => /^market_/.test(l.intent)), paid = mk.reduce((a, l) => a + Number(l.gold || 0), 0), fees = mk.reduce((a, l) => a + Number((l.meta && l.meta.fee) || 0), 0);
+    if (paid + (b1.held - b0.held) + (b1.tax - b0.tax) + fees !== 0) bad('VS-8', `the Market's gold is off by ${paid + (b1.held - b0.held) + (b1.tax - b0.tax) + fees} (moved ${paid}, held ${b1.held - b0.held}, tax ${b1.tax - b0.tax}, fees ${fees})`);
     for (const f of flights) {
       if (f.landed !== 1) bad('VS-6', `round ${f.round}'s window was saved ${f.landed} times (${f.said.join(', ')})`);
       if (f.from !== Number(world_)) bad('VS-6', `round ${f.round}'s window starts at swing ${f.from}, the one before ended at ${world_}`);
@@ -260,7 +287,7 @@ async function storm(m, seed = SEED) {
     const open = keys.filter((k) => !decided(k.last)); if (open.length) bad('VS-7', `${open.length} key(s) have no answer, the first ${open[0].p.verb}: ${js(open[0].last).slice(0, 120)}`);
     if (tally.deadlocks) bad('VS-7', `${tally.deadlocks} press(es) ended in a deadlock`);
     const left = Number(await w.one("select count(*) from pg_stat_activity where datname = current_database() and state like 'idle in transaction%'")); if (left) bad('VS-7', `${left} transaction(s) are still open`);
-    if (!red.length) for (const v of Object.keys(verbs)) if (!verbs[v].ok) throw harness(v + ' never landed, so the storm did not test it: ' + js((keys.find((k) => k.p.verb === v) || {}).last).slice(0, 200));
+    if (!red.length) for (const v of KINDS) if (!(verbs[v] || {}).ok) throw harness(v + ' never landed, so the storm did not test it: ' + js((keys.find((k) => k.p.verb === v) || { last: 'never pressed' }).last).slice(0, 200));
     return { red, note: `${tally.presses} presses of ${keys.length} keys (${tally.parked} waited on a gate, ${tally.cut} lost their connection, ${tally.lost} only their answer), ${flights.length} hunt windows, ${led.length} journal rows` };
   } finally { await w.close(); }
 }

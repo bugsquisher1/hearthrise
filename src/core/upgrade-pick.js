@@ -26,8 +26,7 @@ import { armourValues } from './mitigation.js';
 import { roleWeaponOf, wornRoleKey, WEIGHT_FOR_ROLE, suitedWeight, roleForWeapon, shootsItem, shotArmOf } from '../data/hunt-roles.js';
 import { GEAR_STEPS, POWER, TRAITS, fixedTraitsOf } from '../data/danger.js';
 import { itemLevelOf } from './hunt/danger.js';
-import { ammoStepsOf } from './hunt/amount.js';
-import { perkOf as supplyPerkOf } from '../data/supply-perks.js';
+import { AMMO_ORDER, ammoRungOf } from '../data/ammo-order.js';
 import { plusLevelsOf } from './gear-level.js';
 
 /* ── A WORN TRAIT PIECE IS WEIGHED IN THE ENGINE'S OWN STEPS (lane/piece-gear-fixes, 2026-11-27; gear-steps.js, 12-targets 8) ──
@@ -431,19 +430,9 @@ export function preferredWeight(chosen, equipment, role) {
 }
 
 
-/**
- * WHAT AMMO `next` IS TO A HERO WITH `now` LOADED (item ids; `now` null: none its weapon can use): the one rule Equip Upgrades, the company's Start and
- * every screen's verdict read. Ranked by the damage steps the fight reads, never by Required Level. Crafted ammo has an effect of its own that its steps
- * leave out (supply-perks.js: crafted Iron did 10 to 13% more of a Level 20 archer's damage than crafted Steel), so harder hitting ammo is the
- * player's own call over it. `stepsOf`: another reader of an id's steps, for a list that holds the Shop's.
- * @returns {'upgrade'|'tradeoff'|'downgrade'|'same'}
- */
-export function ammoSwap(now, next, stepsOf = ammoStepsOf) {
-  const more = stepsOf(next) - (now ? stepsOf(now) : 0);
-  return !more ? 'same' : more < 0 ? 'downgrade' : supplyPerkOf(now) ? 'tradeoff' : 'upgrade';
-}
-/** The hardest hitting of `ids` (ammo the hero can use), the first of equals, or null. */
-export const bestAmmo = (ids) => ids.reduce((a, id) => (a === null || ammoStepsOf(id) > ammoStepsOf(a) ? id : a), null);
+/** The best of `ids` (ammo the hero can use) by the played order (ammo-order.js): the highest rung, and the first its rung names. Or null.
+ * @param {string[]} ids @returns {string|null} */
+export const bestAmmo = (ids) => AMMO_ORDER.reduce((a, r) => r.find((id) => ids.includes(id)) || a, /** @type {string|null} */ (null));
 
 /**
  * WHAT "WEAR UPGRADES" PUTS ON: the pick, no words (the shell's upgrade-plan.js upgradePlan words it; the Start's server half,
@@ -471,10 +460,10 @@ export function pickUpgrades(o) {
   const ops = {}, picks = [], choices = [];
   /* the pick never changes the role (sameHands, sameOffhand), so one read serves it */
   ctx.role = ITEMS[worn.weapon] ? roleForWeapon(wornRoleKey(worn, ITEMS)) : null;
-  /* THE QUIVER (playtest 2026-12-06): the hardest hitting ammo the weapon uses and the hero meets, over none it can use or where ammoSwap calls it an upgrade */
+  /* THE QUIVER (playtest 2026-12-06): the best ammo the weapon uses and the hero meets, over none it can use or a lower rung (ammo-order.js) */
   const role = ctx.role, arm = shotArmOf(ITEMS[worn.weapon]);
   const shot = bestAmmo([...left.keys()].filter((id) => shootsItem(role, ITEMS[id], arm) && meets(ITEMS[id], ctx.skills, ctx.level)));
-  if (shot && (!shootsItem(role, ITEMS[worn.ammo], arm) || ammoSwap(worn.ammo, shot) === 'upgrade')) {
+  if (shot && (!shootsItem(role, ITEMS[worn.ammo], arm) || ammoRungOf(shot) > ammoRungOf(worn.ammo))) {
     picks.push({ slot: 'ammo', id: shot, replaces: worn.ammo || null, before: numbersOf(worn, ctx.level, true, ctx.skills), after: numbersOf({ ...worn, ammo: shot }, ctx.level, true, ctx.skills) });
     ops.ammo = worn.ammo = shot;
   }

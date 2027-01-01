@@ -30,6 +30,7 @@
     "node tests/alpha-windows-storage.mjs --shard-plan": "client-guards",
     "node tests/alpha-windows-work.mjs": "in-page-17",
     "node tests/alpha-windows-work.mjs --shard-plan": "client-guards",
+    "node tests/ammo-order.mjs": "economy-selftests-5",
     "node tests/anon-rate-gate.mjs": "economy-selftests-2",
     "node tests/apply-order-honesty.mjs": "db-replay-14",
     "node tests/apt-mirror-pick.mjs": "client-guards",

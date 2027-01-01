@@ -1863,7 +1863,7 @@ async function panelLeftovers(base) {
 
 /* THE FAST-FORWARD PLAYTEST'S FIXES (2026-12-06, lane/playtest-fixes), over the src at `base` so the `ff6:` mutants judge a planted copy.
    AW-80 Sell All junk never sells a carry-over part (the server's hr_carry_parts, tools/gen-carry-over.mjs), and its card says its use
-   AW-81 better ammo LOADS: the bag's press is Equip, and Equip upgrades (the bag's and the company Start's on the server) loads the hardest hitting
+   AW-81 better ammo LOADS: the bag's press is Equip, and Equip upgrades (the bag's and the company Start's on the server) loads the best
          the weapon looses and the hero meets, from the hero's own stack
    AW-82 packed own food the bar never names while it buys the store's: the bag's press is Add to Action Bar, which slots it in front of that store slot
    AW-83 the HUD's food counts only what the bar names; the rest is said as not on the bar
@@ -2048,7 +2048,7 @@ const MUTANTS = [
   ['ff6: ammo offers Add to Action Bar, never Equip', 'src/shell/windows/inventory/state.js', "  if (loadsAmmo(st, id)) return ['equip', equipWord(st.sc, 'ammo', id)];\n", ''],
   ['ff6: a whetstone has no Equip', 'src/shell/windows/inventory/state.js', " || honeOf({ ammo: id }, ITEMS) === id)", ')'],
   ['ff6: Equip upgrades leaves the quiver alone', 'src/core/upgrade-pick.js', '  if (shot && (!shootsItem(role, ITEMS[worn.ammo], arm)', '  if (false && shot && (!shootsItem(role, ITEMS[worn.ammo], arm)'],
-  ['ff6: the quiver loads a lower rung', 'src/core/upgrade-pick.js', 'a === null || ammoStepsOf(id) > ammoStepsOf(a) ? id : a', 'a === null || ammoStepsOf(id) < ammoStepsOf(a) ? id : a'],
+  ['ff6: the quiver loads a lower rung', 'src/core/upgrade-pick.js', 'r.find((id) => ids.includes(id)) || a,', 'a || r.find((id) => ids.includes(id)) || null,'],
   ['ff6: the company passes one arrow through Storage', 'src/core/upgrade-pick.js', " || (eq === 'ammo' && !(left.get(slot).get(id) > 0))) continue;", ') continue;'],
   ['ff6: packed food offers Eat while the bar buys the store\'s', 'src/shell/windows/inventory/state.js', "foodToBar(st, id) ? ['bar', t('prep.put_on_bar')] : ['eat', t('bar.verb_eat')]", "['eat', t('bar.verb_eat')]"],
   ['ff6: the town food socket leaves Storage out (qa 12-11)', 'src/shell/widgets/vitals-hub.js', '  if (!bank || !bank.length) return bag;', '  return bag;'],

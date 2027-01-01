@@ -582,7 +582,7 @@ export const weaponOfSet = (gear) => (gear && gear.weapon && ITEMS[gear.weapon] 
 
 /**
  * The ammo to load for the worn set `gear`, or null: nothing when its role does not shoot or what is loaded can be shot.
- * Of what `bag` ([{ id, qty }]) holds that the role can loose and the hero's `skills` meet, the hardest hitting (upgrade-pick.js bestAmmo; a stack
+ * Of what `bag` ([{ id, qty }]) holds that the role can loose and the hero's `skills` meet, the best (upgrade-pick.js bestAmmo; a stack
  * the server would refuse is never named). Display and intent only: the server checks the delta.
  */
 function shotToLoad(gear, bag, skills) {

@@ -100,10 +100,11 @@ try {
   step('RW-5 ...the characters screen lists four heroes and no empty slot', !!list && list.rows === 4 && list.empty === 0, JSON.stringify(list) + (shut && ', the press on Heroes: ' + shut));
   /* RW-7 (Tyler's playtest 2026-12-06: he scrolled to see his heroes): all four rows stand inside the screen with nothing to scroll, on a
      1280x720 desktop and on the phone query's 922x423 landscape (app.css .char-list) */
-  for (const vp of [{ width: 1280, height: 720 }, { width: 922, height: 423 }]) {
+  for (const [vp, row] of [[{ width: 1280, height: 720 }, '[data-id-hero]'], [{ width: 922, height: 423 }, '.char-row']]) {
     await p.page.setViewportSize(vp);
-    /* the phone's half of the page is fetched as the screen shrinks: judged once its rows are drawn, never on a busy machine's empty frame */
-    await p.page.waitForFunction(() => document.querySelectorAll('.char-row, [data-id-hero]').length === 4, null, { timeout: 15000 }).catch(() => null);
+    /* the phone's half of the page is fetched as the screen shrinks: judged once ITS OWN rows are drawn. Either kind counted until
+       2027-01-01, so the computer's four, still up for a moment, passed the wait and the empty frame after them was judged (look 53198141806) */
+    await p.page.waitForFunction((q) => document.querySelectorAll(q).length === 4, row, { timeout: 15000 }).catch(() => null);
     await p.page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     await p.shot('characters-' + vp.width + 'x' + vp.height);
     const fit = await p.page.evaluate(() => {

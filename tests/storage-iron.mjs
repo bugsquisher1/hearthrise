@@ -283,11 +283,13 @@ async function checks(overrides, shots, opts) {
         await page.waitForTimeout(900);
         if (height === 768) { await page.setViewportSize({ width, height }); await page.waitForTimeout(900); }   // it has room over the menu in its shorter form, and takes it
         await shot(page, 'storage-iron-low-' + width + 'x' + height + (lang ? '-hunt-' + lang : ''));
-        const r = await page.evaluate(([w, b]) => [w, b].map((q) => { const e = document.querySelector(q.trim() + ':not(.is-leaving)'); if (!e) return null;
+        const look = () => page.evaluate(([w, b]) => [w, b].map((q) => { const e = document.querySelector(q.trim() + ':not(.is-leaving)'); if (!e) return null;
           const f = e.getBoundingClientRect(), out = [], low = (e.querySelector('.stg') ? e.querySelector('.hs-win-body') : e).getBoundingClientRect().bottom;   // Storage's page ends where its window clips it
           for (const p of e.querySelectorAll('.stg-foot button, .stg-grow, .stg-say.is-said, .iv-foot button, .iv-store button')) { const c = p.getBoundingClientRect(); if (!c.width || p.closest('details:not([open])')) continue;
             const over = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2); if (c.bottom > f.bottom - 8 || c.bottom > low + 1 || !(over && (over === p || p.contains(over) || over.contains(p)))) out.push(p.textContent.trim().slice(0, 24) + ' ends ' + Math.round(c.bottom) + ' of ' + Math.round(f.bottom)); }
           return { out, n: e.querySelectorAll('.stg-grow, .iv-store button').length, in: f.bottom <= innerHeight && !(innerHeight === 768 && e.hasAttribute('data-hs-over-dock')) }; }), [W, B]);
+        let r = await look();
+        for (let n = 0; n < 12 && r.some((x) => x && x.out.length); n++) { await page.waitForTimeout(400); r = await look(); }   // the windows are still taking their shorter form (a loaded machine: over a second)
         if (!r[0] || !r[0].n || !r[0].in || !!r[1] !== both || (both && (!r[1].n || !r[1].in))) fails.push('ST-8 the windows read ' + JSON.stringify(r) + at);
         for (const x of r) if (x && x.out.length) fails.push('ST-8 out of its frame or covered: ' + x.out.join(', ') + at);
       }

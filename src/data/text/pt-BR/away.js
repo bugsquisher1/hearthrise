@@ -32,6 +32,8 @@ export const AWAY = {
   needs_death_some: '{name} morreu.',
   lead_died_party: 'Seus heróis morreram.',
   lead_died_rest: '{name} morreu. O grupo continua caçando.',
+  lead_died_times: '{name} morreu {n} vezes.',
+  lead_party_on: 'O grupo continua caçando.',
   lead_heals_out_one: 'A comida de {name} acabou, e a caçada terminou.',
   lead_heals_out_party: 'A comida do seu grupo acabou, e a caçada terminou.',
   lead_ammo_out_one: 'A munição de {name} acabou, e a caçada terminou.',

@@ -647,3 +647,4 @@
 {"id":"ff81a96f","on":"2026-12-31","move":{"town":{"gzipBytes":169}},"why":"review fixes, round six: a phone's boss stands beside the hunt bar (camera.js bossSide), so his head is never behind it"}
 {"id":"32939f67","on":"2027-01-01","move":{"town":{"gzipBytes":638}},"why":"review fixes: a Start pressed while ammo is saving waits for it, a night with two deaths is counted whole, idle heroes are named on the return card, and step 1 leads back to the Mill Cellar"}
 {"id":"fefb4550","on":"2027-01-01","move":{"town":{"gzipBytes":83}},"why":"the step card keeps its place beside a notice on a phone, and the ability tip rings the slot, the spell, then Save"}
+{"id":"12953c81","on":"2027-01-01","move":{"town":{"gzipBytes":79}},"why":"the return card counts a hero's deaths, and a waiting Start belongs to the hero it was pressed for"}

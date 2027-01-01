@@ -361,7 +361,7 @@ export function awayRecapFrom(cs, was, lastJob = null) {
     /* `place`: where the hero is NOW, as huntSaid prints it: the yard that took over, never the hunt that ended before it (v0.3.40 player check) */
     facts: { name, hunt, place, gone, lvFrom: from, lvTo: lv.level, xp: lv.xp - was.xp,
       ...(gold || { gold: null }), kills, best, finds,
-      train, died: diedAll(true), after: then, tookOver: over && !back, cameBack: !!back,
+      train, died: diedAll(true), after: then, tookOver: over && !back, cameBack: !!back, falls: deaths.length,
       /* `ask`: the session whose tally the line still waits for, one at a time; `deathSession`: a death during the absence (the card's Bless again) */
       ask: over && !a ? was.s : (mid || []).find((s) => !pastHuntOf(cs, s)) || null, deathSession: over ? (deathRow ? was.s : null) : h.ended && h.endReason === 'died' ? h.sessionId : null },
     stamp: was,

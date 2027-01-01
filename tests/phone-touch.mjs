@@ -3548,7 +3548,7 @@ const MUTANTS = [
   ['PH-36 a hunting hero is marked in town', 'src/app/character-strip.js', "{ hunting: 'attack', training", "{ hunting: 'uiCastle', training", ['four']],
   ['PH-32 the Depth Limit\'s row cuts the page over it', 'src/styles/windows.css', '{ row-gap: 2px; padding-block: 4px 6px; }', '{ row-gap: 2px; padding-block: 60px; }'],
   ['PH-32 the Depth Limit\'s number is a thin line to a thumb', 'src/styles/windows.css', '.hw-limit input { position: relative; height: 42px;', '.hw-limit input { position: relative; height: 16px;'],
-  ['PH-32 the Depth Limit\'s press goes under the screen once open', 'src/styles/windows.css', '.hw-limit-fold:not([hidden]) { display: block; }', '.hw-limit-fold:not([hidden]) { display: block; order: 1; }'],
+  ['PH-32 the Depth Limit\'s press goes under the screen once open', 'src/styles/windows.css', '.hw-hd-foot.is-limit-open > .hw-limit-fold { order: 0; }', '.hw-hd-foot.is-limit-open > .hw-limit-fold { order: 3; }'],
   ['PH-32 the Depth Limit\'s presses are 26 px on a phone', 'src/styles/windows.css', "  .hw-hd-foot .hw-limit .hh-seg::before { content: ''; position: absolute; inset: -3px 0 -13px; }\n", ''],
   ['PH-40 the list leaves its spare room blank', 'src/shell/window-fit.js', "    if (n) { el.style.setProperty(MORE, cut / n + 'px'); el.setAttribute(TRIM, ''); return; }", ''],
   ['PH-40 a creature\'s words stand under it on a phone', 'src/styles/windows.css', '  .hw-hunt-detail .hw-hd-mon { display: grid;', '  .hw-hunt-detail .hw-hd-mon { display: flex; flex-direction: column; row-gap: 24px;'],

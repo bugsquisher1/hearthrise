@@ -166,6 +166,7 @@ async function checks(overrides, want = null) {
     await page.waitForTimeout(400);
     const hud = await page.evaluate(() => !!document.querySelector('[data-hs-wshow="events"]'));
     await pressBar(page, 'settings');
+    await wait(page, () => !!document.querySelector('[data-row^="panel."]:not([hidden])'), null, 8000);   // its rows are in (a loaded machine: over half a second, and the plate's line was never looked for)
     await page.waitForTimeout(500);
     const settings = await page.evaluate(() => { const r = document.querySelector('[data-row="panel.events"]'); return !!r && !r.hasAttribute('hidden'); });
     return { hud, settings };

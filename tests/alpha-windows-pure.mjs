@@ -2038,7 +2038,7 @@ async function playtestRules(base) {
 }
 
 const MUTANTS = [
-  ['AW-27 Start asks nothing of a hero with no ammunition', 'src/shell/hunt-go.js', 'heroes.filter((h) => noShotWords(h))', 'heroes.filter(() => false)'],
+  ['plans: AW-27 Start asks nothing of a hero with no ammunition', 'src/shell/hunt-go.js', 'heroes.filter((h) => noShotWords(h))', 'heroes.filter(() => false)'],
   ['ff6: Training Buy is live on a short purse', 'src/shell/windows/training.js', 'Number.isSafeInteger(purse) && purse < price ? t(', 'false ? t('],
   ['ff6: Recruit shows before it is ready', 'src/shell/windows/recruits-pane.js', '!!o && o.ready === true', '!!o'],
   ['work switch: AW-WS an item names a tool or fitting no job makes yet', 'src/shell/item-lore.js', "if (!lit && KINDS[j.kind].ships === 'tools') continue;", ''],

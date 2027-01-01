@@ -231,7 +231,9 @@ export function endedLineOf(list, heroOf) {
   const back = toldLines(list).filter((a) => a.facts.cameBack), said = endsOf(list, heroOf);
   if (!back.length) return said;
   const name = back.map((a) => a.facts.name || t('away.your_hero')).join(', ');
-  return toldLines(list).every((a) => stateOf(a, heroOf(a)) === 'hunting') ? t('away.lead_died_rest', { name }) : t('away.lead_died_one', { name }) + ' ' + said;
+  const on = toldLines(list).every((a) => stateOf(a, heroOf(a)) === 'hunting'), times = back.length === 1 ? back[0].facts.falls : 1;
+  if (times > 1) return t('away.lead_died_times', { name, n: whole(times) }) + ' ' + (on ? t('away.lead_party_on') : said);
+  return on ? t('away.lead_died_rest', { name }) : t('away.lead_died_one', { name }) + ' ' + said;
 }
 function endsOf(list, heroOf) {
   /* AN END TOLD BEFORE THE PLAYER LEFT leads no return with news of its own (played through 2026-12-24: "Brannoc: Knocked out, no XP lost", ten hours old, over three jobs done) */

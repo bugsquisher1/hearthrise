@@ -90,7 +90,7 @@ function memStore(initial) {
 }
 
 async function runTests(mods) {
-  const { WM, WS, HUD, CS, AR, AL, AH, HA, XP, WH, SW, AW, AP, SM, HSUM, AN, PT, SHELL_CSS, HUNT_CSS, PS, CK, HT, SH, CL, WO } = mods;
+  const { WM, WS, HUD, CS, AR, AL, AH, HA, XP, WH, SW, AW, AP, SJ, SM, HSUM, AN, PT, SHELL_CSS, HUNT_CSS, PS, CK, HT, SH, CL, WO } = mods;
   const fails = [];
   const t = (id, fn) => { try { fn(); } catch (e) { fails.push(id + ': ' + e.message); } };
   /* an async rule (a read the alert centre waits on): run with the rest, judged before the verdict */
@@ -2256,8 +2256,22 @@ async function runTests(mods) {
       const full = awayLine(wide);
       eq([full && full.facts.looted, full && full.facts.paid, full && full.facts.gold, full && full.facts.kills], [2500 + 2600 + 1200, 850 + 900 + 200, 4350, 390 + 400 + 300 - 0], 'the gold and kills of all three hunts');
       ok(full.facts.died.split('Ashwick').length === 3, 'both deaths are said: ' + full.facts.died);
-      eq(AP.endedLineOf([full], () => again), 'Ashwick died. The party continues hunting.', 'the first line of the return');
+      eq(AP.endedLineOf([full], () => again), 'Ashwick died 2 times. The party continues hunting.', 'the first line of the return');
+      eq(AP.endedLineOf([line], () => cs), 'Ashwick died. The party continues hunting.', 'the first line after one death');
       wide.destroy();
+    });
+
+    ta('R3w a Start that waited for a small save does nothing once another hero is on screen (Security 2027-01-01)', async () => {
+      for (const same of [true, false]) {
+        const sc = { pending: 'x', quick: true, next: null }, hero = { slot: 0 }, ctx = { character: hero, peers: () => { asked++; return []; } };
+        let asked = 0;
+        SJ.HOLD_ACTS['start-without'](ctx, sc, () => {}, () => {});
+        ok(typeof sc.next === 'function' && !asked, 'the press did not wait');
+        if (!same) ctx.character = { slot: 1 };
+        sc.pending = null;
+        try { sc.next(); } catch { /* the stand-in hero holds no more than its slot */ }
+        eq(asked > 0, same, same ? 'the same hero: it goes' : 'another hero: nothing');
+      }
     });
 
     t('R3l a death during the absence offers the death popup\'s Bless Again on the away card while the hero lacks one (post-patch audit B5)', () => {
@@ -2526,7 +2540,7 @@ async function load(base) {
     CS: await import(u('src/session/residue.js')),
     AR: await import(u('src/shell/away-recap.js')),
     AL: await import(u('src/shell/alerts.js')),
-    AW: await import(u('src/shell/windows/away.js')), AP: await import(u('src/shell/away-party.js')),
+    AW: await import(u('src/shell/windows/away.js')), AP: await import(u('src/shell/away-party.js')), SJ: await import(u('src/shell/stop-jobs.js')),
     SM: await import(u('src/hunt-view/summary-model.js')),
     HSUM: await import(u('src/shell/windows/hunt-summary.js')),
     AN: await import(u('src/shell/widgets/analyzer.js')),
@@ -2769,6 +2783,8 @@ const MUTANTS = [
   { test: 'R3w', file: 'src/shell/away-recap.js', from: 'back = over ? cameBackFrom(cs, was, h) : null;', to: 'back = null;' },
   { test: 'R3w', file: 'src/shell/away-recap.js', from: 'yardPaidOf(cs, h) : 0, again);', to: 'yardPaidOf(cs, h) : 0);' },
   { test: 'R3w', file: 'src/shell/away-party.js', from: "a.facts.cameBack), said", to: "false), said" },
+  { test: 'R3w', file: 'src/shell/stop-jobs.js', from: 'if (ctx.character !== from) return;', to: '' },
+  { test: 'R3w', file: 'src/shell/away-recap.js', from: 'falls: deaths.length,', to: 'falls: 1,' },
   { test: 'R3w', file: 'src/shell/alerts.js', from: 'retell(cs, a, null); askPast(cs, a);', to: 'retell(cs, a, null);' },
   { test: 'R3w', file: 'src/shell/windows/away.js', from: '  if (f.cameBack && now) {', to: '  if (false) {' },
   { test: 'R3k', file: 'src/session/training-sections.js', from: "  return tr.lastStop && tr.lastStop.session === h.sessionId ? tr.lastStop.paid : null;", to: '  return tr.lastStop ? tr.lastStop.paid : 0;' },

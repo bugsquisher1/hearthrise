@@ -693,6 +693,7 @@ async function checks(overrides, shots, opts) {
       const lost = await read();
       await shot(page, 'work-iron-queue-missed-' + viewport.width);
       if (!lost.lost || lost.hit.length || lost.out.length || (!lang && !/^300 Cooked Shrimp not started: Missing Materials$/.test(lost.lost))) fails.push('WK-27 a job that could not start' + at + ' reads ' + JSON.stringify(lost));
+      await click(page, '[data-hs-act="wtrade"][data-trade="cooking"]', 500);   // the trade whose board had the press
       delete s.env.job_queue; await pushEnvelope(page, s); await page.waitForTimeout(500);
       const old = await read();
       if (old.add !== null || old.line !== null) fails.push('WK-27 a server without the queue' + at + ' reads ' + JSON.stringify(old));

@@ -123,9 +123,11 @@ export function actStopJobs(ctx, sc, repaint, party) {
   endJobs(ctx.account, jobHolders(cs, ctx.peers(), party), (send, busy, done) => runIntent(sc, repaint, send, busy, done, cs));
 }
 
-function actStartWithout(ctx, sc, repaint, go) {
-  if (sc.saving && !sc.pending) { sc.saving.go = () => actStartWithout(ctx, sc, repaint, go); return; }   // the Depth Limit just picked is saved first
-  if (sc.pending) { if (!startHeld(sc)) { sc.next = () => actStartWithout(ctx, sc, repaint, go); repaint(); } return; }   // it goes once the small change is saved (intent-words.js runQuick)
+/* `from`: the hero on screen at the press. One that waited for a save does nothing once another is shown. */
+function actStartWithout(ctx, sc, repaint, go, from = ctx.character) {
+  if (ctx.character !== from) return;
+  if (sc.saving && !sc.pending) { sc.saving.go = () => actStartWithout(ctx, sc, repaint, go, from); return; }   // the Depth Limit just picked is saved first
+  if (sc.pending) { if (!startHeld(sc)) { sc.next = () => actStartWithout(ctx, sc, repaint, go, from); repaint(); } return; }   // it goes once the small change is saved (intent-words.js runQuick)
   const cs = ctx.character, heroes = startsWithout(cs, jobHolders(cs, ctx.peers(), true));
   if (heroes.length) runIntent(sc, repaint, () => leaveAtJobs(ctx.account, cs, heroes), t('hunts.moving'), () => '', cs).then((r) => { if (r && r.ok) go(true); });
 }

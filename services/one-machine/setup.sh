@@ -7,7 +7,7 @@
 # Its owner can't be locked out: it asks for proof first (someone who may become root came in by key within a day, on port 22), and puts sign-in and the firewall back by
 # itself after 10 minutes, also after a restart, unless `confirm` has seen a new sign-in by key. Ports open to the world: 22, 80 and 443. Docker opens its own published ports
 # past this firewall, so compose.yml publishes two: the locked door, and the gate to this machine alone.
-set -eu
+set -eu; umask 022
 here=$(cd "$(dirname "$0")" && pwd); [ "$(id -u)" = 0 ] || { echo "run it as root (sudo)"; exit 2; }
 export DEBIAN_FRONTEND=noninteractive
 conf=/etc/ssh/sshd_config.d/00-hearthrise.conf; kept=/var/lib/hearthrise/setup; was=$kept/was; undo=$kept/undo.sh; sure=$kept/confirmed; unit=/etc/systemd/system/hearthrise-undo
@@ -23,17 +23,20 @@ open_for() {
     for want in 'passwordauthentication no' 'permitrootlogin no' 'kbdinteractiveauthentication no'; do grep -qx "$want" "$kept/seen" || echo "$u: not \"$want\""; done
   done
 }
+# every file sign-in reads, also one brought in from elsewhere
+files() ( cd /etc/ssh; all=sshd_config; seen=; while [ "$all" != "$seen" ]; do seen=$all; for f in $(awk 'tolower($1) == "include" {gsub(/"/, ""); for (i = 2; i <= NF; i++) print $i}' $all); do [ ! -f "$f" ] || case " $all " in *" $f "*) ;; *) all="$all $f";; esac; done; done; for f in $all; do case $f in /*) echo "$f";; *) echo "/etc/ssh/$f";; esac; done )
 walls() { ufw status verbose | grep -q '^Status: active' && ufw status verbose | grep -q 'deny (incoming)' && [ "$(ufw status | awk '$2 == "ALLOW" {print $1}' | sort -u | tr '\n' ' ')" = '22/tcp 443/tcp 80/tcp ' ]; }
+case ${1:-} in lock|confirm|undo) exec 9> /run/hearthrise-setup.lock; flock -n 9 || stop "another setup.sh is at work";; esac
 case ${1:-} in
 lock)
   . /etc/os-release; [ "$ID $VERSION_ID" = "ubuntu 24.04" ] || { echo "made for Ubuntu 24.04, this is $ID $VERSION_ID"; exit 2; }
   # PROOF FIRST. A key that only looks right (cut short, in a folder others may write to, for an account that has run out) has never opened the door
-  mkdir -p /run/sshd; sshd -t || stop "sign-in's own settings have a fault"
+  install -d -m 755 /run/sshd; sshd -t || stop "sign-in's own settings have a fault"
   who=; for u in $(came -1day); do [ "$u" != root ] && id "$u" >/dev/null 2>&1 && roots "$u" && who="$who $u"; done
   [ -n "$who" ] || stop "nobody who may become root has signed in with a key in the last day. Do that once (ssh -i <the key> <user>@<this machine>), then run this again"
   ports=$({ sshd -T | sed -n 's/^port //p'; systemctl show -p Listen ssh.socket 2>/dev/null | sed -n 's/^.*:\([0-9]*\) (Stream)$/\1/p'; } | sort -u | tr '\n' ' ')
   [ "$ports" = '22 ' ] || stop "sign-in listens on port ${ports% }, and the firewall would open 22 alone"
-  own=$(awk 'FNR == 1 {m = 0} tolower($1) == "match" {m = 1; next} m && tolower($1) ~ /^(passwordauthentication|kbdinteractiveauthentication|challengeresponseauthentication|permitrootlogin|pubkeyauthentication|include)/ && !(tolower($1) != "pubkeyauthentication" && tolower($2) == "no") {print FILENAME ": " $0}' /etc/ssh/sshd_config $(ls /etc/ssh/sshd_config.d/*.conf 2>/dev/null))
+  own=$(awk 'FNR == 1 {m = 0} tolower($1) == "match" {m = 1; next} m && tolower($1) ~ /^(passwordauthentication|kbdinteractiveauthentication|challengeresponseauthentication|permitrootlogin|pubkeyauthentication|include)/ && !(tolower($1) != "pubkeyauthentication" && tolower($2) == "no") {print FILENAME ": " $0}' $(files))
   [ -z "$own" ] || { echo "$own"; stop "a Match block above has a rule of its own for some users, and it would win over the lock. Take it out first"; }
 
   apt-get -qq update; apt-get -qqy -o Dpkg::Options::=--force-confold upgrade >/dev/null
@@ -103,6 +106,7 @@ confirm)
   [ -s "$kept/since" ] || { echo "the lock has not finished"; exit 1; }
   ok=; for u in $(came "@$(cat "$kept/since")"); do [ "$u" != root ] && roots "$u" && ok="$ok $u"; done
   [ -n "$ok" ] || { echo "nobody has signed in with a key since the lock: do it from a new window, then run this there. An open window proves nothing."; exit 1; }
+  case " $ok " in *" ${SUDO_USER:-none} "*) ;; *) echo "run it in that new window, through sudo of the one who signed in ($ok ): that shows they can still become root"; exit 1;; esac
   systemctl disable -q --now hearthrise-undo.timer; : > "$sure"; rm -rf "$was" "$unit.timer" "$unit.service" "$kept/since"; systemctl daemon-reload; echo "confirmed: the key opens it for$ok. The lock stays.";;
 undo)
   [ -d "$was" ] || { echo "no lock is waiting to be confirmed: nothing to undo"; exit 1; }; sh "$undo"; echo "sign-in and the firewall are as they were before the lock";;

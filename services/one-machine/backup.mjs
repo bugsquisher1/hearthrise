@@ -45,9 +45,9 @@ const walk = (dir, at = '', odd = null) => (existsSync(dir) ? readdirSync(dir, {
   if (e.name.endsWith('.part')) return [];
   try { if (e.isDirectory()) return walk(join(dir, e.name), `${at}${e.name}/`, odd); const s = statSync(join(dir, e.name)); return [{ key: at + e.name, size: s.size, at: s.mtimeMs }]; } catch (x) { if (!odd) throw x; odd.push(at + e.name); return []; }
 }) : []);
-/** What of the near copy may go: full copies past `days`, but never the newest two (one when the disk is filling), and the changes from before the oldest that stays. */
+/** What of the near copy may go: full copies past `days`, but never the newest two (one when the disk is filling; a list whose game is gone is no copy), and the changes from before the oldest that stays. */
 export function nearOld(all, now, days = 3, tight = false) {
-  const copies = all.filter((o) => o.key.endsWith('/whole')).map((o) => ({ line: o.key.split('/')[1], copy: o.key.split('/')[3] })).sort((a, b) => (a.copy < b.copy ? -1 : 1));
+  const has = new Set(all.map((o) => o.key)), copies = all.filter((o) => o.key.endsWith('/whole') && has.has(o.key.replace(/whole$/, 'base.tar.gz'))).map((o) => ({ line: o.key.split('/')[1], copy: o.key.split('/')[3] })).sort((a, b) => (a.copy < b.copy ? -1 : 1));
   const stay = copies.slice(tight ? -1 : -2).concat(tight ? [] : copies.slice(0, -2).filter((c) => now - timeOf(c.copy) < days * 24 * 60 * MIN)), first = Math.min(...stay.map((c) => timeOf(c.copy)));
   if (!stay.length) return [];
   return all.filter((o) => { const [top, line, what, copy] = o.key.split('/'); return top === 'line' && (what === 'base' ? timeOf(copy) < first && !stay.some((c) => c.line === line && c.copy === copy) : what === 'wal' && o.at < first - 10 * MIN); }).map((o) => o.key);

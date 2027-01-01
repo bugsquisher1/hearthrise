@@ -122,6 +122,7 @@ try {
     ok('NEAR what is past three days goes, and its changes with it', gone() === `base/${day(5)}/base.tar.gz base/${day(5)}/whole wal/W5 base/${day(4)}/base.tar.gz base/${day(4)}/whole wal/W4`, gone());
     ok('NEAR the newest two stay whatever their age, one when the disk is filling', m.nearOld(all.slice(0, 6), now).length === 0 && gone(3, true).includes(`base/${day(2)}`) && !gone(3, true).includes(`base/${day(1)}`) && m.nearOld(all.filter((x) => !x.key.endsWith('whole')), now).length === 0);
 
+    ok('NEAR a list whose game is gone is no copy: the whole one before it stays', !m.nearOld(all.filter((x) => ![1, 2].some((d) => x.key.endsWith(`${day(d)}/base.tar.gz`))), now, 3, true).some((k) => k.includes(day(4))));
     /* the sending program, alone with a store of its own: what can't be kept here must cost neither the good copy here nor the one that leaves */
     const T = await lockedStore(), B = at('near-b'), N = at('near-n'), seg = '00000001000000000000002', base = (c) => { mkdirSync(join(B, 'base', c), { recursive: true }); writeFileSync(join(B, 'base', c, 'base.tar.gz'), 'game'); writeFileSync(join(B, 'base', c, 'ended'), c); }, was = { ...process.env };
     try {

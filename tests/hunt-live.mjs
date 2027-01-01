@@ -95,7 +95,7 @@
 //   LV-FREE-SHOT A BOW ALWAYS HAS ITS FREE ARROWS, A CROSSBOW ITS BOLTS (2027-01-01): with none in the bag, or nothing loaded, the hero fights:
 //         on the server's commits (browser closed), and viewed, every commit matching.
 //   LV-YARD THE YARD NEVER ENDS FOR NO BLOWS (Tyler 2026-11-16: a yard session ended no_fight at ten minutes): a bare bow (nothing
-//         loaded, an empty bag and bar, the store shut) at the Ranged yard and a Mage with no runes at the Magic yard play past the
+//         loaded, an empty bag and bar, the store shut) and one with forty arrows at the Ranged yard and a Mage with no runes at the Magic yard play past the
 //         no-fight span. Browser closed: no end, the hero's blows land on the dummy, the skill keeps paying. Viewed: every commit matches.
 //   LV-SPELL A MONSTER'S GROUP STRIKE (Tyler 2026-11-08, lane/b-area-engine): every hero of a party of four, and a lone hero, is struck
 //         at every landing wherever it stands, on the server's commits (browser closed); viewed, every commit matches and the browser
@@ -2234,12 +2234,13 @@ function rules(M) {
   }
   { /* LV-YARD the yard never ends for no blows (Tyler 2026-11-16), viewed and with the browser closed */
     const SPAN = (M.HSD.NO_FIGHT_END_MIN + 2) * 60000;
-    for (const [hunt, role, skill, weapon] of [['training_yard_ranged', 'ranger', 'ranged', 'shortbow'], ['training_yard_magic', 'mage', 'magic', 'apprentice_wand']]) {
+    for (const [hunt, role, skill, weapon, ammo] of [['training_yard_ranged', 'ranger', 'ranged', 'shortbow'], ['training_yard_ranged', 'ranger', 'ranged', 'shortbow', 'iron_arrows'], ['training_yard_magic', 'mage', 'magic', 'apprentice_wand']]) {
       const mi = memberOf(M, 'a', 0, role, 30);
       mi.huntId = hunt;
       mi.equipment = { weapon };
-      /* nothing loaded, nothing carried, no runes, no food, an empty bar, and the store shut */
-      mi.huntSession = Object.assign({}, mi.huntSession, { bag: {}, supplySource: 'mine', onEmpty: 'end' });
+      /* nothing loaded, nothing carried, no runes, no food, an empty bar, and the store shut; or forty arrows, which the yard never spends: a hunt out of them ends */
+      if (ammo) mi.equipment.ammo = ammo;
+      mi.huntSession = Object.assign({}, mi.huntSession, { bag: ammo ? { [ammo]: { loaded: 40, left: 40, essential: true } } : {}, supplySource: 'mine', onEmpty: 'end' });
       mi.hero = M.SPAWN.heroSetup({ weaponType: M.HR.wornRoleKey(mi.equipment, M.ITEMS), options: {}, partyRoles: [role], bar: [] });
       const srv = server(M, [mi], { hunt });
       const E = M.LE.createLiveEngine({ items: M.ITEMS, monsters: M.MONSTERS });

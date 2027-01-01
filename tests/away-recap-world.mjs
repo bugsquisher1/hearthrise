@@ -378,7 +378,7 @@ try {
 
   if (want('AR-6d')) { // AR-6d B-09 as the audit played it: the page closes as soon as the hunt is up (no skip, no watched minute), eight hours away
     const p = await open('wren');
-    await p.createHero('Wren');
+    await p.createHero('Wrenna');
     await levelTo(p, 8, 200000);
     await p.enterHunt('meadowbrook_thicket');
     await p.page.waitForSelector('.ha-stats dd[data-stat="kills"]', { state: 'attached' });

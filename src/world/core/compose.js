@@ -708,7 +708,7 @@ export function composeFrame(map, book, state, view, tables, T) {
     const name = s.anims && (s.anims.idle ? 'idle' : s.anims.play ? 'play' : null);
     if (!name) continue;
     const n = book.frames(id, name, 's');
-    const i = Math.floor((Math.max(0, state.t || 0) * (s.anims[name].fps || 0)) / 1000) % n;
+    const i = Math.floor((Math.max(0, idleT) * (s.anims[name].fps || 0)) / 1000) % n;
     /* ...or a ONE-SHOT the server set off (state.ambientPlay, src/world/hearth-burn.js: the Hearth Chest's locks flash gold when its window
        opens), `age` ms in, in place of the loop and of any bump; a row whose sprite has no such clip keeps its loop, unbumped, meanwhile */
     const play = (state.ambientPlay && state.ambientPlay[a.id]) || null;

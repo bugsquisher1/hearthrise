@@ -13,9 +13,9 @@
 
 ## v0.3.63 — 2027-01-01 (Stabilniejsze wczytywanie)
 
-**Ponowne wczytywanie wraca szybciej.** Podczas ponownego wczytywania strona pobiera teraz jedną część naraz, a nie wszystko na raz, więc wraca szybciej nawet wtedy, gdy gra jest obciążona.
+**Lżejsze ponowne wczytywanie.** Podczas ponownego wczytywania strona pobiera teraz dane twoich bohaterów po jednym żądaniu naraz, a nie kilka jednocześnie. Po zerwaniu połączenia drużyna czterech potrzebuje jednego żądania zamiast trzech.
 
-**Gra łączy się ponownie sama.** Jeśli połączenie zostanie zerwane lub karta wybudzi się z uśpienia, łączy się ponownie w ciągu kilku sekund, bez ręcznego odświeżania.
+**Stabilniejsze ponowne łączenie.** Po zerwaniu połączenia gra łączy się ponownie w ciągu kilku sekund, a gracze, którzy stracili połączenie razem, wracają rozłożeni w czasie. Karta, która wybudza się z uśpienia, łączy się ponownie niemal natychmiast.
 
 ## v0.3.62 — 2027-01-01 (Jaśniejsze pierwsze kroki)
 

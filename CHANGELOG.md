@@ -20,9 +20,9 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 ## v0.3.63 — 2027-01-01 (Steadier Reloads)
 
-**Reloads come back sooner.** When you reload, the page now loads one piece at a time instead of all at once, so it returns faster even when the game is busy.
+**Lighter reloads.** A reload now asks for your heroes' data one request at a time instead of several at once. After a dropped connection, a party of four needs one request instead of three.
 
-**The game reconnects on its own.** If your connection drops or a tab wakes from sleep, it reconnects within a few seconds, with no manual reload.
+**Steadier reconnects.** After a dropped connection, the game reconnects within a few seconds, and players who dropped together come back spread out. A tab that wakes from sleep reconnects almost at once.
 
 ## v0.3.62 — 2027-01-01 (Clearer First Steps)
 

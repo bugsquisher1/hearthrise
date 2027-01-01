@@ -13,9 +13,9 @@
 
 ## v0.3.63 — 2027-01-01 (Recargas Mais Estáveis)
 
-**As recargas voltam mais rápido.** Ao recarregar, a página agora carrega uma parte de cada vez, em vez de tudo de uma vez, então ela volta mais rápido mesmo quando o jogo está ocupado.
+**Recargas mais leves.** Ao recarregar, a página agora pede os dados dos seus heróis uma requisição de cada vez, em vez de várias ao mesmo tempo. Depois que a conexão cai, um grupo de quatro precisa de uma requisição em vez de três.
 
-**O jogo se reconecta sozinho.** Se a sua conexão cair ou uma aba acordar do modo de espera, ele se reconecta em alguns segundos, sem recarregar manualmente.
+**Reconexões mais estáveis.** Depois que a conexão cai, o jogo se reconecta em alguns segundos, e os jogadores que caíram juntos voltam espalhados no tempo. Uma aba que acorda do modo de espera se reconecta quase na hora.
 
 ## v0.3.62 — 2027-01-01 (Primeiros Passos Mais Claros)
 

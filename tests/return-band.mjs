@@ -120,7 +120,7 @@ async function drawnRule({ fails, open, shot }) {
     await o.ctx.close();
   }
   const o = await open({ viewport: { width: 1366, height: 768 }, ...away(0), before: (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')) });
-  await o.page.waitForTimeout(800);
+  await wait(o.page, (q) => !!document.querySelector(q), HS, 5000);   // it opens by itself: on a slow machine L was pressed as it did, and shut it (run 53113909211)
   if (!(await o.page.$(HS))) await openWin(o.page, 'l', 'hunt-summary');
   if (!(await wait(o.page, (q) => !!document.querySelector(q), HS + '.rp-back', 8000))) fails.push('RB-4 CONTROL: no report without an absence');
   else if (await o.page.isVisible(HS + '.rp-back')) fails.push('RB-4 a report with no absence says ' + (await o.page.innerText(HS + '.rp-back')));
@@ -133,7 +133,7 @@ async function drawnRule({ fails, open, shot }) {
    2 px at a time through the height where its scrollbar comes. */
 async function stillRule({ fails, open }) {
   const o = await open({ viewport: { width: 1654, height: 898 }, bars: true, shippedFonts: true, ...away(HOUR), before: (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')) });
-  await o.page.waitForTimeout(800);
+  await wait(o.page, (q) => !!document.querySelector(q), HS, 5000);   // it opens by itself: on a slow machine L was pressed as it did, and shut it (run 53113909211)
   if (!(await o.page.$(HS))) await openWin(o.page, 'l', 'hunt-summary');
   if (!(await wait(o.page, (q) => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, HS + '.rp-back', 12000))) { fails.push('RB-12 CONTROL: no report'); await o.ctx.close(); return; }
   const moves = (settle) => o.page.evaluate(async ([q, ms]) => {

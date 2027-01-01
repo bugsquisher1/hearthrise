@@ -60,17 +60,20 @@ const want = (id) => !only || only.includes(id);
 const shots = args.includes('--shots') ? resolvePath(args[args.indexOf('--shots') + 1]) : null;
 const fails = [];
 const t0 = Date.now();
+let last = 'the start';
 const step = (name, ok, got) => {
+  last = name;
   console.log((ok ? '  ok   ' : '  RED  ') + name + (ok ? '' : ' -- ' + String(got).slice(0, 1600)) + '  (' + Math.round((Date.now() - t0) / 1000) + ' s)');
   if (!ok) fails.push(name);
 };
 const VIEW = { width: 1440, height: 900 };
 
 const world = await openWorld({ tickMs: false });
-const errors = [];
+const errors = [], played = [];
 const offsite = [];
 const open = async (account) => {
   const p = await world.play({ account, viewport: VIEW, shots });
+  played.push(p);
   p.page.on('pageerror', (e) => errors.push(account + ': ' + e.message));
   return p;
 };
@@ -583,6 +586,10 @@ try {
   step('AR-8 no page error', errors.length === 0, errors.join(' | '));
 } catch (e) {
   console.error(e);
+  /* last, so a log that keeps only the end says where: the step before it, this file's own line, and what each open page shows */
+  const line = /away-recap-world\.mjs:\d+/.exec(String(e && e.stack)), shown = [];
+  for (const p of played) if (!p.page.isClosed()) shown.push(p.email + ': ' + (await p.page.evaluate(() => document.visibilityState + ', ' + document.body.innerText.replace(/\s+/g, ' ').slice(0, 160)).catch((x) => String(x).slice(0, 80))));
+  console.error('STOPPED at ' + (line ? line[0] : 'an unknown line') + ', after "' + last + '". Open pages: ' + (shown.join(' | ') || 'none'));
   await world.close().catch(() => {});
   process.exit(2);
 }

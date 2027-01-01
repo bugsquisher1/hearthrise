@@ -2123,7 +2123,7 @@ async function fourInHunt(o, tag, fails, names, view) {
   if (pressed && pressed.need > f.box.width + 1) fails.push('PH-36 [' + tag + '] the press on slot ' + view + ' left tabs needing ' + pressed.need + ' px in a ' + Math.round(f.box.width) + ' px strip until a resize came (' + pressed.mode + ')');
   for (const t of f.tabs) if (!t.in || !t.hits || t.under || t.w < 44 || t.h < 38) fails.push('PH-36 [' + tag + '] ' + t.name + '\'s tab is cut, under the icon row or no thumb\'s press: ' + JSON.stringify(t) + ' box ' + JSON.stringify(f.box) + ' (' + f.mode + ')');
   if (f.nameSeen ? !!f.now : f.now !== f.viewed) fails.push('PH-36 [' + tag + '] the hero on screen is not named once: tab ' + f.nameSeen + ', Heroes ' + JSON.stringify(f.now) + ' for ' + f.viewed + ' (' + f.mode + ')');
-  await placeMarks(page, tag, fails, 'attack');
+  await placeMarks(page, tag, fails, 'uiSword');
 }
 
 /* PH-36 with the longest names the game takes: whole, whichever hero is on screen, and no tab over another; on a phone whose row can't hold

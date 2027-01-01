@@ -592,9 +592,7 @@ export class AccountSession {
     return new Promise((done) => {
       const bound = set(() => done(false), SIGN_OUT_LEAVE_MS);
       const end = (ok) => { clear(bound); done(ok); };
-      let ask;
-      try { ask = this.server.rpc('hr_presence_leave', {}); } catch (e) { end(false); return; }
-      Promise.resolve(ask).then((ans) => end(!!(ans && ans.ok)), () => end(false));
+      this.server.rpc('hr_presence_leave', {}).then((ans) => end(!!(ans && ans.ok)), () => end(false));   // a throw is a rejection here: the link is async (gm-wall.js)
     });
   }
 }

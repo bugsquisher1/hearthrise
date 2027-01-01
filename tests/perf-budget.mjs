@@ -227,8 +227,8 @@ const MUTANTS = [
     'const changed = frameChanged(list, fv);', 'const changed = (frameChanged(list, fv), true);', /^town paints/, 'scenario', 3],
   ['the World writes its banner\'s hidden every frame (panel 10-31: a style recalc every frame, 60 DOM changes a second, nothing moving)', 'src/world/world-boot.js',
     "idle.innerHTML = banner || ''; idle.hidden = !banner; }", "idle.innerHTML = banner || ''; }\n    idle.hidden = !banner;", /^town writes/, 'scenario', 3],
-  ['an open slot tip is rebuilt every display tick (panel 10-31: 12 DOM changes a second, 4 layouts)', 'src/shell/widgets/action-bar.js',
-    "if (TIP_SAYS.get(tip) !== says || tip.getAttribute('data-for') === null) {", 'if (tip) {', /^town writes/, 'scenario', 3],
+  ['an open slot tip is rebuilt every display tick (panel 10-31: 12 DOM changes a second, 4 layouts)', 'src/shell/widgets/iron-layers.js',
+    'if (html !== st.html) { tip.innerHTML', 'if (tip) { tip.innerHTML', /^town writes/, 'scenario', 3],
   ['the away stamp is written every minute again (beta cost 11-01: 1 of a hunt\'s 8.3 requests a minute, per hero)', 'src/shell/away-recap.js',
     'export const STAMP_EVERY_MS = AWAY_MIN_MS;', 'export const STAMP_EVERY_MS = 60 * 1000;', /^asks: .*away stamp/, 'scenario', 4],
   ['the online count is asked apart from the social poll again (beta cost 11-01: 2 requests a minute for nothing)', 'src/social/social-session.js',
@@ -976,7 +976,17 @@ function analyse(out, w0, o, srv) {
   const minutes = (out.now - w0.t) / 60000;
   const per = (k) => { const r = out.t[k]; return r ? { n: r.n, avg: r.ms / r.n, max: r.max, over: r.over } : null; };
   /* the analyzer: its session clock vs the hunt's real elapsed (the page and this process share the wall clock) */
-  const parse = (s) => { if (!s || !/\d/.test(s)) return null; const p = s.split(':').map(Number); return p.some((x) => !Number.isFinite(x)) ? null : p.reduce((a, b) => a * 60 + b, 0) * 1000; };
+  /* "7:05", or the new interface's own words: "45s" under a minute, then whole minutes ("7m", "1h 7m"), which stand still for a minute and are right to be up to one behind (`step`) */
+  const UNIT = { d: 86400, h: 3600, m: 60, s: 1 };
+  let step = 1000, told = 0;
+  const parse = (s) => {
+    if (!s || !/\d/.test(s)) return null;
+    const w = [...s.matchAll(/(\d+)\s*([dhms])(?![a-z])/g)];
+    if (w.length) { step = w.some((x) => x[2] === 's') ? 1000 : 60000; return w.reduce((n, x) => n + x[1] * UNIT[x[2]], 0) * 1000; }
+    const p = s.split(':').map(Number);
+    step = 1000;
+    return p.some((x) => !Number.isFinite(x)) ? null : p.reduce((a, b) => a * 60 + b, 0) * 1000;
+  };
   let behind = 0, backMs = 0, backs = 0, prev = null, stillMax = 0, stillFrom = null, lastKills = null;
   const deathWall = srv.S.endedAt;
   for (const [wall, perf, clk, kills] of out.samples) {
@@ -984,7 +994,8 @@ function analyse(out, w0, o, srv) {
     if (deathWall !== null && wall >= deathWall - 15000) break;
     const c = parse(clk);
     if (c === null) { prev = null; continue; }
-    behind = Math.max(behind, (wall - srv.start) - c);
+    behind = Math.max(behind, (wall - srv.start) - c - (step - 1000));
+    if (c !== prev) told++;
     if (prev !== null && c < prev - 250) { backs++; backMs = Math.max(backMs, prev - c); }
     prev = c;
     if (kills !== lastKills) { lastKills = kills; stillFrom = wall; } else if (stillFrom !== null) stillMax = Math.max(stillMax, wall - stillFrom);
@@ -1022,7 +1033,7 @@ function analyse(out, w0, o, srv) {
     logLines: Math.max(0, ...out.dom.map((d) => d[3])), addedPerMin: Math.round(out.added / minutes),
     groundInFrame: out.c.groundInFrame || 0, groundRemade: out.c.groundRemade || 0, ground: per('ground'), groundSlice: per('groundSlice'), tokenReadsInDraw: out.c.tokenReadsInDraw || 0,
     paintsInAnswers: out.c.shellPaintInEnvelope || 0, drawsInAnswers: out.c.drawInEnvelope || 0, drawsOffLoop: out.c.drawOffLoop || 0,
-    analyzerPerMin: Math.round((out.c.analyzer || 0) / minutes), analyzerBehindMs: Math.round(behind), analyzerBackMs: Math.round(backMs), analyzerBacks: backs, analyzerStillMs: stillMax,
+    analyzerPerMin: Math.round((out.c.analyzer || 0) / minutes), analyzerTold: told, analyzerBehindMs: Math.round(behind), analyzerBackMs: Math.round(backMs), analyzerBacks: backs, analyzerStillMs: stillMax,
     held: held.map(([a, g, page]) => { const m = out.marks.filter((x) => x[0] <= a).pop();
       return { at: Math.round(a - w0.t), after: m ? m[1] + ' +' + Math.round(a - m[0]) : 'start', gap: Math.round(g), page: Math.round(page),
         loaf: (out.loaf || []).filter((l) => l[0] < a + g && l[0] + l[1] > a),
@@ -1072,6 +1083,7 @@ function budgetFails(m) {
   if (!(m.domGrowth <= b.domGrowth)) f.push(`dom grew ${m.domGrowth} elements while hunting, the log's lines apart (budget ${b.domGrowth})`);
   if (!(m.logLines <= LOG_MAX_LINES)) f.push(`dom: the combat log shows ${m.logLines} lines (its cap is ${LOG_MAX_LINES})`);
   if (!(m.addedPerMin <= b.addedPerMin)) f.push(`dom churn: ${m.addedPerMin} nodes added per minute (budget ${b.addedPerMin})`);
+  if (!(m.analyzerTold >= 2)) f.push(`analyzer: CONTROL: its session clock was read at ${m.analyzerTold} time(s), so nothing was held to the hunt's own`);
   if (!(m.analyzerBehindMs <= b.analyzerBehindMs)) f.push(`analyzer clock up to ${m.analyzerBehindMs} ms behind the hunt (budget ${b.analyzerBehindMs})`);
   if (!(m.analyzerBackMs <= b.analyzerBackMs)) f.push(`analyzer clock ran back ${m.analyzerBackMs} ms (${m.analyzerBacks}x; budget ${b.analyzerBackMs})`);
   if (!(m.paintsInAnswers <= b.paintsInAnswers)) f.push(`repaint: ${m.paintsInAnswers} shell repaints inside server answers (budget ${b.paintsInAnswers})`);
@@ -1112,7 +1124,7 @@ function row(m) {
     + ` | ground ${ms(m.ground)} (${m.ground ? m.ground.n : 0}) slice ${ms(m.groundSlice)} (${m.groundSlice ? m.groundSlice.n : 0}) in-frame ${m.groundInFrame} again ${m.groundRemade} tokens-in-draw ${m.tokenReadsInDraw}`
     + ` | paints-in-answers ${m.paintsInAnswers} draws off-loop ${m.drawsOffLoop} (in answers ${m.drawsInAnswers}) sheets ${m.sheets.bitmap} bitmap/${m.sheets.img} img`
     + ` | still town: ${m.townPaintsPerS === undefined ? '-' : m.townPaintsPerS.toFixed(1)} paints/s ${m.townWritesPerS === undefined ? '-' : m.townWritesPerS.toFixed(1)} writes/s ${m.townRecalcPerS == null ? '-' : m.townRecalcPerS.toFixed(1)} recalcs/s`
-    + ` | analyzer ${m.analyzerPerMin}/min behind ${m.analyzerBehindMs} back ${m.analyzerBackMs}x${m.analyzerBacks} still ${m.analyzerStillMs}`
+    + ` | analyzer ${m.analyzerPerMin}/min read ${m.analyzerTold}x behind ${m.analyzerBehindMs} back ${m.analyzerBackMs}x${m.analyzerBacks} still ${m.analyzerStillMs}`
     + `\n  DEATH the hunt ended ${m.death && m.death.endedAt !== null && m.death.killWall !== null ? ((m.death.endedAt - m.death.killWall) / 1000).toFixed(1) + ' s after the kill' : 'never'}, the page then in ${(m.death && m.death.townScene) || 'no scene'}`
     + `\n  PB-REQ a hunt in view ${perMin(m.asks.hunt).toFixed(1)}/min ${JSON.stringify(m.asks.hunt.verbs)} over ${Math.round(m.asks.hunt.ms / 1000)} s; still town ${perMin(m.asks.town).toFixed(1)}/min ${JSON.stringify(m.asks.town.verbs)} over ${Math.round(m.asks.town.ms / 1000)} s; away stamps in view ${m.asks.hunt.stamps}, on the way out ${m.asks.stampsLeaving}`;
 }

@@ -4003,7 +4003,7 @@ const MUTANTS = [
     '    await this._leavePresence();\n    if (this.social) { this.social.destroy(); this.social = null; }\n    for (const slot of Array.from(this._chars.keys())) this.close(slot);\n'],
   ['[#78] an unanswered leave holds the sign-out', 'src/session/account-session.js', '      const bound = set(() => done(false), SIGN_OUT_LEAVE_MS);', '      const bound = 0;'],
   ['[#78] the leave is given no time to be heard', 'src/session/account-session.js', 'const SIGN_OUT_LEAVE_MS = 2500;', 'const SIGN_OUT_LEAVE_MS = 0;'],
-  ['[#78] a thrown leave holds the sign-out', 'src/session/account-session.js', "      try { ask = this.server.rpc('hr_presence_leave', {}); } catch (e) { end(false); return; }", "      ask = this.server.rpc('hr_presence_leave', {});"],
+  ['[#78] a failed leave holds the sign-out', 'src/session/account-session.js', "end(!!(ans && ans.ok)), () => end(false));", "end(!!(ans && ans.ok)), () => {});"],
   ['[#78] the leave names the heroes it had open', 'src/session/account-session.js', "this.server.rpc('hr_presence_leave', {})", "this.server.rpc('hr_presence_leave', { p_slots: [0, 1] })"],
   ["existing email told apart by its message","src/net/auth.js","  [/already (registered|exists)/i, 'signUpSent'],\n",""],
   ["existing email told apart by its code","src/net/auth.js","  user_already_exists: 'signUpSent', email_exists: 'signUpSent',","  user_already_exists: 'signUpFailed', email_exists: 'signUpFailed',"],

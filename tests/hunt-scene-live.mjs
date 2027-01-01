@@ -2502,7 +2502,10 @@ async function pageRules() {
   const start = Date.now() - 30000;
   const shift = (ms) => ms - T0 + start;
   const back = (ms) => ms - start + T0;
-  for (let t = T0 + 16000; t <= back(Date.now()); t += 16000) srv.commit(t);
+  /* the server plays on as it is asked, or the fight on screen stands still a few seconds in and its frames weigh nothing */
+  let played = T0;
+  const play = () => { for (; played + 16000 <= back(Date.now()); ) srv.commit(played += 16000); };
+  play();
   const shiftLive = (live) => {
     const l = clone(live);
     l.instance.settled_to_ms = shift(l.instance.settled_to_ms); l.instance.next_swing_at_ms = shift(l.instance.next_swing_at_ms);
@@ -2532,6 +2535,7 @@ async function pageRules() {
       /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
       if (name === 'hr_boot') return json(bootAnswer(r.request().postDataJSON() || {}, () => env()));
       if (name === 'hr_load') return json(env());
+      if (name === 'hr-accrue') play();
       if (name === 'hr-accrue') return json(Object.assign(env(), { accrued: false, reason: 'below_min_span', hunt_live: shiftLive(srv.live('a')) }));
       return json({ ok: true });
     });
@@ -2541,17 +2545,36 @@ async function pageRules() {
     await page.click('[data-app="play"][data-slot="0"]');
     await page.waitForSelector('.hs-launchers');
     await page.waitForTimeout(3000);
-    const game = await measureFrames(page);
+    /* the frame loop, not the first seconds' windows still coming: the page has asked for no file for a second */
+    let askedAt = Date.now();
+    page.on('request', (r) => { if (/\.(js|css|png|webp)(\?|$)/.test(r.url())) askedAt = Date.now(); });
+    for (let i = 0; i < 60 && Date.now() - askedAt < 1000; i++) await page.waitForTimeout(250);
+    /* one page at a time, each twice and in turn, the quieter reading of each: a neighbour on the machine that woke during one of them was told as the game's own
+       weight (2027-01-01: 22.3 ms beside the sim's 14.7 on GitHub, 14.0 beside 14.4 here) */
+    const quiet = (x, y) => (!x || y.busy < x.busy ? y : x), simOnce = async (shot) => {
+      const simPage = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+      await simPage.route('**/*', (r) => (r.request().url().startsWith('http://127.0.0.1:') ? r.continue() : r.fulfill({ status: 204, body: '' })));
+      await simPage.goto('http://127.0.0.1:' + port + '/prototypes/hunt-sim/index.html', { waitUntil: 'domcontentloaded' });
+      await simPage.waitForTimeout(2500);
+      const read = await measureFrames(simPage);
+      if (shot && process.env.HR_SHOTS) await simPage.screenshot({ path: join(process.env.HR_SHOTS, 'hunt-sim.png') });
+      await simPage.context().close();
+      return read;
+    };
+    const moved = [], read = async () => {   // the hero's HP as it is told while the frames are counted: a fight that stands still weighs nothing
+      await page.evaluate(() => { const w = /** @type {any} */ (window); w.__hp = new Set(); w.__look = setInterval(() => w.__hp.add((document.querySelector('.hi-vital.is-hp') || document.body).textContent), 100); });
+      const r = await measureFrames(page);
+      moved.push(await page.evaluate(() => { const w = /** @type {any} */ (window); clearInterval(w.__look); return w.__hp.size; }));
+      return r;
+    };
+    let game = await read();
     const text = await page.evaluate(() => (document.querySelector('.hi-vital.is-hp') || { title: '' }).title);   // a computer's action bar says it on the bar's tooltip
     if (process.env.HR_SHOTS) await page.screenshot({ path: join(process.env.HR_SHOTS, 'hunt-live.png') });
-    const simPage = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
-    await simPage.route('**/*', (r) => (r.request().url().startsWith('http://127.0.0.1:') ? r.continue() : r.fulfill({ status: 204, body: '' })));
-    await simPage.goto('http://127.0.0.1:' + port + '/prototypes/hunt-sim/index.html', { waitUntil: 'domcontentloaded' });
-    await simPage.waitForTimeout(2500);
-    const sim = await measureFrames(simPage);
-    if (process.env.HR_SHOTS) await simPage.screenshot({ path: join(process.env.HR_SHOTS, 'hunt-sim.png') });
+    let sim = await simOnce(true);
+    game = quiet(game, await read()); sim = quiet(sim, await simOnce(false));
     console.log(`  LV-4 page: game ${game.frames} frames/5 s, gap median ${game.gapMed.toFixed(1)} ms, busy ${game.busy.toFixed(1)} ms/frame; sim ${sim.frames} frames, gap ${sim.gapMed.toFixed(1)} ms, busy ${sim.busy.toFixed(1)} ms/frame; ${errors.length} error(s)`);
     if (!/ · \+\d+(\.\d)?\/s$/.test(text)) fails.push(`LV-3 the page's HP regen reads "${text}", want +N/s`);
+    if (moved.some((n) => n < 2)) fails.push('LV-4 CONTROL: the fight stood still while its frames were counted (HP read ' + moved.join(' and ') + ' way(s))');
     if (errors.length) fails.push('LV-4 page errors: ' + errors.slice(0, 3).join(' | '));
     if (!(game.gapMed <= BUDGET.gapMedianMs)) fails.push(`LV-4 the frame loop's median gap is ${game.gapMed.toFixed(1)} ms (budget ${BUDGET.gapMedianMs})`);
     const cap = sim.busy * BUDGET.simBusyFactor + BUDGET.simBusySlackMs;

@@ -20,7 +20,8 @@
 // ════════════════════════════════════════════════════════════════════════
 import { BOSS_CALLS, isGuarded } from '../../data/boss-calls.js';
 import { BOSS_CALL_WORDS } from '../../data/boss-call-words.js';
-import { BOSS_HALL_WORDS, roomOfHunt, isNamedAdd } from '../../data/boss-halls.js';
+import { roomOfHunt, isNamedAdd } from '../../data/boss-halls.js';
+import { BOSS_HALL_WORDS } from '../../data/boss-hall-words.js';
 import { MONSTERS } from '../../data/monsters.js';
 import { spellRow } from '../../data/monster-spells.js';
 import { hastenOf } from '../../data/foe-attacks.js';

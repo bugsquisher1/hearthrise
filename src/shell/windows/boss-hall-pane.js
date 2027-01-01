@@ -10,7 +10,8 @@
 // a leader whose party holds a key in another seat, and one label line says the loot. A server that has not said shows neither.
 // ════════════════════════════════════════════════════════════════════════
 import { text, prop, cls, rows, element } from '../../render/paint.js';
-import { BOSS_HALL_RULES, BOSS_HALL_WORDS, hallFromGround, roomOfHunt } from '../../data/boss-halls.js';
+import { BOSS_HALL_RULES, hallFromGround, roomOfHunt } from '../../data/boss-halls.js';
+import { BOSS_HALL_WORDS } from '../../data/boss-hall-words.js';
 import { isGuarded } from '../../data/boss-calls.js';
 import { BOSS_CALL_WORDS } from '../../data/boss-call-words.js';
 import { HUNT_INDEX } from '../../data/hunts.js';

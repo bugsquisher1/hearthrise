@@ -355,7 +355,7 @@ const MUTANTS = [
   { name: 'the food line reads only the viewed hero\'s bar', file: 'src/shell/windows/boss-hall-pane.js', from: '.flatMap((p) => said(p, null)));', to: '.flatMap(() => []));', want: /BH-1/ },
   { name: 'the hall lists none of the changes that win', file: 'src/shell/windows/boss-hall-pane.js', from: "rows(box.querySelector('.hw-hall-tips'), tipLines(hall, v.party),", to: "rows(box.querySelector('.hw-hall-tips'), [],", want: /BH-1/ },
   { name: 'the hall never says what wins', file: 'src/shell/windows/boss-hall-pane.js', from: "  prop(bars, 'hidden', !advice);", to: "  prop(bars, 'hidden', true);", want: /BH-1/ },
-  { name: 'the page never says where a key comes from', file: 'src/data/boss-halls.js', from: "none: 'Requires {key}{source}'", to: "none: 'Requires {key}'", want: /BH-1/ },
+  { name: 'the page never says where a key comes from', file: 'src/data/boss-hall-words.js', from: "none: 'Requires {key}{source}'", to: "none: 'Requires {key}'", want: /BH-1/ },
   { name: 'a member holding a key is not told it counts', file: 'src/shell/windows/boss-hall-pane.js', from: '(keys > 0 ? W.memberKey : held || W.refused.hall_leader)', to: '(held || W.refused.hall_leader)', want: /BH-1/ },
   /* ANY SEAT'S KEY AND THE DAILY PRIZE (lane/c-krell-daily): every line from the server's `boss_halls` section */
   { name: 'a leader whose party holds the key in another seat cannot press', file: 'src/shell/windows/boss-hall-pane.js', from: 'open: (keys > 0 || !!seatKey) &&', to: 'open: keys > 0 &&', want: /BH-5/ },

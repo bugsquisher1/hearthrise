@@ -178,7 +178,7 @@ export function faults({ door, signIn, TEXT, wants, rows, src, glossary, keyOf, 
 const FILLED = [
   /^src\/data\/server-words\.js /,                              // noticeLine: fill()
   /^src\/data\/boss-call-words\.js BOSS_CALL_WORDS\.(press|warnTitle|series|danger\.food)/,   // boss-call-pane.js callWords: putIn()
-  /^src\/data\/boss-halls\.js BOSS_HALL_WORDS\.loot\.table/,    // boss-hall-pane.js: putIn()
+  /^src\/data\/boss-hall-words\.js BOSS_HALL_WORDS\.loot\.table/,    // boss-hall-pane.js: putIn()
 ];
 
 async function world(code) {

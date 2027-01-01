@@ -392,7 +392,7 @@ export function reportProposal(r, bar, gear, imb = null, worn = null) {
   if (Object.keys(heal).length) out.heal = heal;
   if (Object.keys(took).length) out.took = took;
   for (const k of ['attacks', 'countered']) { const m = capped12(r[k], ID64, 16); if (Object.keys(m).length) out[k] = m; }
-  /* (4020-fight-length.sql) */
+  /* (4033-fight-length.sql) */
   if (Array.isArray(r.fights) && r.fights.length === 2 && r.fights.every((n) => nat(n) !== null && n <= MAX12)) out.fights = [...r.fights];
   const tr = {}, seen = isMap(r.tr) ? r.tr : {};
   for (const w of Array.isArray(worn) ? worn : []) {

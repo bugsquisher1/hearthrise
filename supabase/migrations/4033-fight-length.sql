@@ -1,8 +1,8 @@
 -- ═════════════════════════════════════════════════════════════
--- supabase/migrations/4020-fight-length.sql — THE HUNT REPORT TIMES THE PARTY'S FIGHTS (Tyler, 2026-12-31: "an average fight duration in the Party
+-- supabase/migrations/4033-fight-length.sql — THE HUNT REPORT TIMES THE PARTY'S FIGHTS (Tyler, 2026-12-31: "an average fight duration in the Party
 -- section of Hunt Analyzer").
 --
--- STATUS: supabase/migration-notes/4020-fight-length.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/4033-fight-length.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12), after 3591-trait-report.sql, the last writer of both bodies. BEFORE THE EDGE
 -- THAT SENDS THE KEY: hr_hunt_report_ok refuses a key it does not know, and a refused report refuses the window's settle.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
@@ -20,7 +20,7 @@ declare r record; v_def text; v_md5 text;
 begin
   for r in select * from (values ('public.hr_hunt_report_ok(jsonb)', '2b67955d4f68369c4dc5532f9f30263e'), ('public.hr_hunt_report_add(jsonb,jsonb)', '5f8ec991d713c7c2ad60579886a9ba60')) x(sig, pin) loop
     v_def := replace(pg_get_functiondef(r.sig::regprocedure), chr(13), '');
-    if strpos(v_def, 'FIGHT-LENGTH (4020-fight-length.sql)') > 0 then continue; end if;
+    if strpos(v_def, 'FIGHT-LENGTH (4033-fight-length.sql)') > 0 then continue; end if;
     v_md5 := md5(regexp_replace(v_def, '[[:space:]]+', ' ', 'g'));
     if v_md5 <> r.pin then raise exception 'PIN: % is neither the image this file was cut from nor its own: md5 % - another file moved it; re-derive', r.sig, v_md5; end if;
   end loop;
@@ -92,7 +92,7 @@ begin
            or exists (select 1 from jsonb_each(v_v) h where h.key !~ '^[a-z0-9_]{1,64}$'
                         or jsonb_typeof(h.value) <> 'number' or (h.value #>> '{}') !~ '^[0-9]{1,12}$') then return false; end if;
       when 'fights' then
-        -- FIGHT-LENGTH (4020-fight-length.sql): [packs cleared, ms those fights took], whole numbers of at most 12 digits
+        -- FIGHT-LENGTH (4033-fight-length.sql): [packs cleared, ms those fights took], whole numbers of at most 12 digits
         if jsonb_typeof(v_v) <> 'array' then return false; end if;
         if jsonb_array_length(v_v) <> 2 then return false; end if;
         if exists (select 1 from jsonb_array_elements(v_v) f where jsonb_typeof(f.value) <> 'number' or (f.value #>> '{}') !~ '^[0-9]{1,12}$') then return false; end if;
@@ -261,7 +261,7 @@ begin
     'held', greatest((a->>'held')::bigint, (b->>'held')::bigint),
     'died', case when coalesce((b->'died'->>'at')::bigint, -1) > coalesce((a->'died'->>'at')::bigint, -1) then b->'died' else a->'died' end,
     'heal', v_heal, 'took', v_took, 'sup', v_sup,
-    -- FIGHT-LENGTH (4020-fight-length.sql): packs and ms each added, read only when a side has the key
+    -- FIGHT-LENGTH (4033-fight-length.sql): packs and ms each added, read only when a side has the key
     'fights', case when jsonb_typeof(a->'fights') = 'array' or jsonb_typeof(b->'fights') = 'array' then jsonb_build_array(
       coalesce((a->'fights'->>0)::numeric, 0) + coalesce((b->'fights'->>0)::numeric, 0),
       coalesce((a->'fights'->>1)::numeric, 0) + coalesce((b->'fights'->>1)::numeric, 0)) end,
@@ -282,18 +282,18 @@ do $$
 declare v jsonb; r record; w jsonb; v_max int; v_smax int; v_fmax int;
 begin
   if not public.hr_hunt_report_ok('{"fights": [12, 288000], "took": {"0": 4}}'::jsonb) or not public.hr_hunt_report_ok('{"fights": [0, 999999999999]}'::jsonb) then
-    raise exception '4020 CHECK(a): a report with the pair was refused'; end if;
+    raise exception '4033 CHECK(a): a report with the pair was refused'; end if;
   for r in select x.p from (values ('{"fights": 3}'::jsonb), ('{"fights": {"n": 1}}'), ('{"fights": [1]}'), ('{"fights": [1, 2, 3]}'), ('{"fights": [-1, 2]}'), ('{"fights": [1.5, 2]}'),
       ('{"fights": ["1", 2]}'), ('{"fights": [1, null]}'), ('{"fights": [1, 1234567890123]}'), ('{"fight": [1, 2]}')) x(p) loop
-    if public.hr_hunt_report_ok(r.p) then raise exception '4020 CHECK(a): % was accepted', r.p; end if;
+    if public.hr_hunt_report_ok(r.p) then raise exception '4033 CHECK(a): % was accepted', r.p; end if;
   end loop;
   v := public.hr_hunt_report_add('{"fights": [3, 70000], "close": 2}'::jsonb, '{"fights": [1, 20000], "close": 1}'::jsonb);
-  if v is distinct from '{"fights": [4, 90000], "close": 3}'::jsonb or not public.hr_hunt_report_ok(v) then raise exception '4020 CHECK(b): the fold is %', v; end if;
+  if v is distinct from '{"fights": [4, 90000], "close": 3}'::jsonb or not public.hr_hunt_report_ok(v) then raise exception '4033 CHECK(b): the fold is %', v; end if;
   if public.hr_hunt_report_add('{}'::jsonb, '{"fights": [1, 20000]}'::jsonb) is distinct from '{"fights": [1, 20000]}'::jsonb
      or public.hr_hunt_report_add('{"fights": [1, 20000]}'::jsonb, '{"close": 1}'::jsonb) is distinct from '{"fights": [1, 20000], "close": 1}'::jsonb then
-    raise exception '4020 CHECK(b): one side alone does not fold'; end if;
+    raise exception '4033 CHECK(b): one side alone does not fold'; end if;
   v := public.hr_hunt_report_add('{"tr": {"a": 1}, "attacks": {"roost": 3}, "close": 2}'::jsonb, '{"tr": {"a": 3}, "attacks": {"roost": 2}}'::jsonb);
-  if v is distinct from '{"tr": {"a": 4}, "attacks": {"roost": 5}, "close": 2}'::jsonb then raise exception '4020 CHECK(c): a report without it folds as %', v; end if;
+  if v is distinct from '{"tr": {"a": 4}, "attacks": {"roost": 5}, "close": 2}'::jsonb then raise exception '4033 CHECK(c): a report without it folds as %', v; end if;
   v_max := public.hr_hunt_limit('report_falls_max');
   select step_max into v_smax from public.hr_danger_rules where id;
   select max(fall_pm) into v_fmax from public.hr_danger_stances;
@@ -314,12 +314,12 @@ begin
       'took', (select jsonb_object_agg(s::text, 999999999999) from generate_series(0, 9) s),
       'sup', (select jsonb_object_agg((v_smax - i * 100 - b)::text, jsonb_build_array(999999999999, 999999999999)) from generate_series(1, 32) b))
       from generate_series(1, 32) g);
-    if not public.hr_hunt_report_ok(w) then raise exception '4020 CHECK(e): the widest good window was refused'; end if;
+    if not public.hr_hunt_report_ok(w) then raise exception '4033 CHECK(e): the widest good window was refused'; end if;
     v := public.hr_hunt_report_add(v, w || jsonb_build_object('dry', (select jsonb_object_agg(lpad(i::text || d::text, 64, 'd'), 999999999999999) from generate_series(1, 40) d)));
   end loop;
-  if octet_length(v::text) > 32768 then raise exception '4020 CHECK(e): the widest folded report is % bytes, past its 32 KB CHECK', octet_length(v::text); end if;
+  if octet_length(v::text) > 32768 then raise exception '4033 CHECK(e): the widest folded report is % bytes, past its 32 KB CHECK', octet_length(v::text); end if;
   for r in select x.role, x.fn from (values ('anon', 'public.hr_hunt_report_ok(jsonb)'), ('authenticated', 'public.hr_hunt_report_ok(jsonb)'),
       ('anon', 'public.hr_hunt_report_add(jsonb,jsonb)'), ('authenticated', 'public.hr_hunt_report_add(jsonb,jsonb)')) x(role, fn) loop
-    if has_function_privilege(r.role, r.fn, 'execute') then raise exception '4020 CHECK(d): % can run %', r.role, r.fn; end if;
+    if has_function_privilege(r.role, r.fn, 'execute') then raise exception '4033 CHECK(d): % can run %', r.role, r.fn; end if;
   end loop;
 end $$;

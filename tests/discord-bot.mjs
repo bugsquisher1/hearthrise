@@ -330,9 +330,7 @@ async function chainRules(patches, last, only) {
 
 async function feedRules(db, { one, as, fail }) {
   const tick = () => one('select public.hr_bot_feed_tick()'), sweep = async () => { await db.exec('update public.hr_bot_feed_state set swept_at = null'); return tick(); };
-  /* a planted fault replays the chain only as far as its own file, where the list was still a bigint[]: a later file takes it as JSON */
-  const list = await one("select 'bigint[]'::regtype = any(proargtypes) from pg_proc where oid = (select max(oid) from pg_proc where proname = 'hr_bot_feed_take')");
-  const take = (told = [], more = true) => as('anon', 'select public.hr_bot_feed_take($1, $2, $3)', ['the key', list ? '{' + told + '}' : js(told), more]);
+  const take = (told = [], more = true) => as('anon', 'select public.hr_bot_feed_take($1, $2, $3)', ['the key', js(told), more]);
   const again = () => db.exec("update public.hr_bot_feed set state = 'told', sent_at = now() - interval '2 hours' where state = 'sent'");
   /* rows a settle writes, laid down as they are read: their own keys and triggers are not this guard's */
   const lay = async (sql, p) => { await db.exec('set session_replication_role = replica'); try { return await one(sql, p); } finally { await db.exec('set session_replication_role = origin'); } };

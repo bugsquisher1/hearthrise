@@ -48,7 +48,7 @@ import { pickWords } from './rare-picks.js';
 import { salvageLine } from '../../salvage-words.js';
 
 const SCRATCH = new WeakMap();
-const CAT_IDS = new Set(BAG_CATS.map(([id]) => id));
+const CAT_IDS = new Set(['rares', ...BAG_CATS.map(([id]) => id)]);   // 'rares': the new interface's own tab (rare-picks.js BAG_TABS)
 const SORT_IDS = new Set(BAG_SORTS.map(([id]) => id));
 
 /** This character's Inventory scratch (made on first use). */
@@ -103,13 +103,13 @@ export function stateOf(ctx) {
   const sc = scratchOf(cs);
   const list = items || [];
   /* a remembered Junk pick with no junk left reads All (bag-model.js catShown); setPref writes from prefsOf, never from this */
-  const saved = prefsOf(cs), prefs = Object.assign({}, saved, { cat: catShown(saved.cat, list) });
+  const saved = prefsOf(cs), iron = uiIron(ctx.doc), prefs = Object.assign({}, saved, { cat: saved.cat === 'rares' && !iron ? 'all' : catShown(saved.cat, list) });
   /* A character with no marks yet starts with everything already in the bag seen:
      "new" means new since the player last looked, not "never marked". */
   const stored = seenOf(cs);
   const seen = stored || Object.fromEntries(list.map((r) => [r.id, [r.qty, 0]]));
   /* the new interface's five tabs (?ui=iron, iron-kinds.js): the remembered kind opens its group */
-  const group = uiIron(ctx.doc) ? groupOf(prefs.cat) : null;
+  const group = !iron ? null : prefs.cat === 'rares' ? 'rares' : groupOf(prefs.cat);
   const shown = view(group ? list.filter((r) => inGroup(r.id, group)) : list, { cat: group ? 'all' : prefs.cat, query: sc.query, sort: prefs.sort, bids: shop ? shop.bids : null, seen, also: partTypeOf });
   const rules = rulesOf(cs), eq = equipmentOf(cs) || {}, upgrade = upgradeOf(cs);
   /* what no bulk press takes: this hero's upgrades and what another hero of the company has a use for (loot-for.js wantedOf, as Sell spare

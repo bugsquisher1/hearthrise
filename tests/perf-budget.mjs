@@ -248,8 +248,8 @@ const MUTANTS = [
     '  if (ctx.__casts) return ctx.__casts;\n  const out = { at: new Map(), struck: new Map() };\n  ctx.__casts = out;\n  const tl = cs && cs.timeline;\n  if (tl && typeof tl.subscribe === \'function\') tl.subscribe((ev) => {\n    const h = huntOf(cs);\n    if (h && ev) noteCast(out, ev, h.hero.unit, () => { const c = typeof tl.clientAt === \'function\' ? tl.clientAt(ev.atMs) : null; return Number.isFinite(c) ? c : ctx.now(); });', /^leak/, 'leak'],
   ['a hero\'s live scene keeps the pane that opened it (12-23: two whole screens held, 4,490 nodes for 2,250)', 'src/hunt-view/scene.js',
     'roster(readNow())', 'roster(o.read())', /^leak: the page holds/, 'leak'],
-  ['a window\'s loader keeps the last screen that asked for it, its file long here (12-23: ~1,050 nodes and 42 listeners held after a hero switch)', 'src/shell/body-loader.js',
-    '      if (door.body || (failed', '      if (then) told = then;\n      if (door.body || (failed', /^leak/, 'leak'],
+  ['a window\'s loader keeps the screen that asked for its file once it has come (two whole screens held: 4,562 nodes for 2,389)', 'src/shell/body-loader.js',
+    'const then = told; told = null; if (then) then();', 'const then = told; if (then) then();', /^leak/, 'leak'],
 ];
 
 /** The served copy of the client: every probe planted once (an anchor that moved is a harness error), then `extra`. */

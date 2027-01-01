@@ -72,7 +72,9 @@ const HELD_BY = Object.freeze({
   'src/shell/windows/hallmark-pane.js': 'src/shell/windows/work.js', 'src/shell/windows/time-rule-pane.js': 'src/shell/windows/work.js',
   /* a workstation tier's Buy asks once (1502-work-benches.sql), on the Work window's scratch (sc.benchAsk) */
   'src/shell/windows/work-bench.js': 'src/shell/windows/work.js',
-  'src/shell/windows/character/faction.js': 'src/shell/windows/character/state.js', 'src/shell/windows/company-pane.js': 'src/shell/windows/hunts.js',
+  'src/shell/windows/character/faction.js': 'src/shell/windows/character/state.js', 'src/shell/windows/company-pane.js': 'src/shell/windows/hunt-scratch.js',
+  /* Hunts' own scratch stands beside it since the window loads late (hunt-scratch.js) */
+  'src/shell/windows/hunts.js': 'src/shell/windows/hunt-scratch.js',
   'src/shell/windows/hunt-prep/setups.js': 'src/shell/windows/hunt-prep.js', 'src/shell/windows/hunt-prep/loadouts.js': 'src/shell/windows/hunt-prep.js', 'src/shell/windows/market/browse.js': 'src/shell/windows/market/state.js',
   /* the list that keeps up only looks whether a question stands on that scratch, and asks none */
   'src/shell/windows/market/current.js': 'src/shell/windows/market/state.js',

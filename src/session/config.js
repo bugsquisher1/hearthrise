@@ -31,9 +31,6 @@ export const SESSION_CONFIG = Object.freeze({
   retiredAuthKeys: Object.freeze(['hearthrise:supabaseSession']),
   /** A residue write waits this long for more changes before it is sent (one put per burst). */
   residueDebounceMs: 1500,
-  /** Reconnect delay bounds for a character's push channel. */
-  reconnectMinMs: 1000,
-  reconnectMaxMs: 60000,
   /** A delta frame that cannot be made whole (a join, a lost frame) asks the server for a whole one (hr_frame_rebase,
       1076-frame-delta.sql) at most this often: the deltas still in flight when it asked find no copy either. */
   frameRebaseMs: 5000,

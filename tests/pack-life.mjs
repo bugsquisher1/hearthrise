@@ -23,6 +23,7 @@
 //   PK-PAIR   one of a pair whose other the pull did not bring only watches
 //   PK-FIGHT  one that fights or walks is the engine's: what a pacer was off its tile closes within 1.3 seconds, and the rest of its pack is up
 //   PK-PASS   heroes who only pass: the pack is back at what it was doing
+//   PK-ONCE   the ground's floor is worked out once a hunt, never once a monster a frame (it was a tenth of a hunt's script, 2026-12-31)
 //   PK-AHEAD  walking to a pack at rest the camera is given that pack; walking away, standing, or with it up, none
 // ════════════════════════════════════════════════════════════════════════
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -149,12 +150,15 @@ async function rules(root) {
       }
     });
   }
+  const src = readFileSync(join(root, 'src/hunt-view/pack-life.js'), 'utf8'), reads = src.split('huntGroundOf(').length - 1;
+  if (reads !== 1 || !src.slice(src.indexOf('const read = '), src.indexOf('PL1, asked once')).includes('huntGroundOf(')) bad.push('PK-ONCE the ground is worked out in ' + reads + ' places, or outside the one read a hunt');
   if (packs < 100) bad.push('PK-DOES only ' + packs + ' packs were read');
   return [...new Set(bad)];
 }
 
 const L = 'src/hunt-view/pack-life.js', D = 'src/data/grounds/dens.js', T = 'src/data/world/pack-scenes.js', S = 'src/data/grounds/shape.js';
 const MUTANTS = [
+  ['the floor is worked out for every monster every frame (PK-ONCE)', L, 'const { spots } = places[p], live', 'const { spots } = places[p], { grid } = huntGroundOf(hunt), live'],
   ['a pocket lost what one of its pack does (PK-DOES)', T, "'spar e, spar w, lie w, pace 0 -2,", "'spar e, spar w, lie w,"],
   ['a ground keeps its rings (PK-DOES)', D, '  wickstead:', '  wickstead_was:'],
   ['one stands in the wood (PK-FLOOR)', D, "meadowbrook_thicket: '93", "meadowbrook_thicket: '00"],

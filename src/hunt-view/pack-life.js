@@ -64,20 +64,21 @@ function huntRows(g) {
 }
 
 export function createPackLife() {
-  let hunt = null, places = [], at = new Map(), way = [];   // at: a tile -> { p, i }; way: where the viewed hero stood these last WAY_MS
+  let hunt = null, places = [], grid = null, at = new Map(), way = [];   // at: a tile -> { p, i }; way: where the viewed hero stood these last WAY_MS
   const packs = new Map();   // pocket -> { near: heroes are at it, since, asked, roused: one of it was off to the fight, stood: each one's last frame on its tile }
   const units = new Map();   // unit -> { dx, dy: how far from its tile it was last drawn, at, p: the pocket it rests in }
   const read = (huntId) => {
     if (hunt === huntId) return;
     hunt = huntId; at = new Map(); packs.clear(); units.clear(); way = [];
     places = huntId && groundOfHunt(huntId) ? placesOf(huntId) : [];
+    grid = places.some(Boolean) ? huntGroundOf(huntId).grid : null;   // once a hunt: it is a pass over the whole map (PK-ONCE)
     places.forEach((pl, p) => { if (pl) pl.spots.forEach((s, i) => at.set(s.x + ',' + s.y, { p, i })); });
   };
   /* PL1, asked once a frame a pocket */
   const packOf = (p, heroes, now) => {
     const had = packs.get(p);
     if (had && had.asked === now) return had;
-    const { spots } = places[p], { grid } = huntGroundOf(hunt), live = had && now >= had.asked && now - had.asked <= STALE_MS;
+    const { spots } = places[p], live = had && now >= had.asked && now - had.asked <= STALE_MS;
     const near = (live && now - had.roused < ROUSED_MS) || heroes.some((h) => spots.some((s) => Math.hypot(s.x - h.x, s.y - h.y) <= SEES && los(grid, { x: Math.round(h.x), y: Math.round(h.y) }, s)));
     const pack = live && had.near === near ? had : { near, since: live ? now : -Infinity, asked: now, roused: live ? had.roused : -Infinity, stood: live ? had.stood : [] };
     pack.asked = now;

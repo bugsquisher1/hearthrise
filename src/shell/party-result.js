@@ -168,7 +168,7 @@ export const partyTimes = (cs, cur, peers, cardsOf) => {
 /** Patch the block with `list` (partyResultRows); hidden when it is empty. `head`: the run column's head (partySpotHead), '' for none; `times`: partyTimes. */
 export function patchPartyResult(el, doc, list, head = '', times = []) {
   if (!el) return;
-  el.hidden = !list.length;
+  prop(el, 'hidden', !list.length);
   prop(el.querySelector('.hsum-h-times'), 'hidden', !times.length);
   rows(el.querySelector('.hsum-times'), times.map((r, i) => ({ r, i })), { key: (x) => String(x.i), build: () => element(doc, '<div><dt></dt><dd></dd></div>'),
     patch: (row, { r }) => { text(row.children[0], r[0]); text(row.children[1], r[1]); } });

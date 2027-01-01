@@ -283,7 +283,7 @@ const ONLY = process.argv.includes('--only') ? { rules: process.argv[process.arg
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, ONLY ? Object.assign({}, opts, ONLY) : opts, () => pure(), async ({ fails, open, shot, runs }) => {
     const show = async (viewport, o) => {
-      const at = await open({ viewport, bars: !!o.bars, touch: !!o.phone, shippedFonts: true, before: async (p) => { await iron(p); if (o.phone) await p.addInitScript(() => localStorage.setItem('hr-phone-look', 'new')); if (o.lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); }, mutateEnv: account(o), each: o.each, residue: o.read && { coach: { read: o.read } } });
+      const at = await open({ viewport, bars: !!o.bars, touch: !!o.phone, shippedFonts: true, before: async (p) => { await iron(p); if (o.slow) await p.route(o.slow, async (r) => { await new Promise((ok) => setTimeout(ok, 1600)); await r.fallback(); }); if (o.phone) await p.addInitScript(() => localStorage.setItem('hr-phone-look', 'new')); if (o.lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); }, mutateEnv: account(o), each: o.each, residue: o.read && { coach: { read: o.read } } });
       if (o.answer) at.s.answer = Object.assign({}, at.s.answer, o.answer);
       const ok = at.up && await openWin(at.page, 'h', 'hunts') && (o.half || o.phone ? await wait(at.page, (w) => !!document.querySelector(w + '.hw-hunt') && !!document.querySelector('link[href*="hunts-iron.css"]'), W, 15000) : await drawn(at.page));
       return Object.assign(at, { ok });
@@ -785,6 +785,11 @@ async function checks(overrides, shots, opts) {
         await page.waitForTimeout(400);
         const want = road.flatMap((r, i) => (r.band[0] > 38 && road[i - 1].band[0] <= 38 ? ['Above Your Level', r.hunt] : [r.hunt])), open = await read();
         await shot(page, 'hunts-iron-road-' + viewport.width);
+        /* opened again its lines have their last height at once: the first time they shrink as the pay comes, which can bring a neighbour in by luck */
+        await openWin(page, 'h', 'hunts');
+        await page.waitForTimeout(400);
+        const again = await read();
+        if (again.pick !== open.pick || again.near.includes(false)) fails.push('HU-41 the recommended ground is not beside an easier and a harder one as the window opens again' + size + ' ' + JSON.stringify([again.pick, again.near, again.seen]));
         await page.click(W + '.hmap-tab[data-region="morrow_hills"]');
         await page.waitForTimeout(500);
         const next = await read();
@@ -1328,6 +1333,17 @@ async function checks(overrides, shots, opts) {
         await page.click(W + '.hl-tab[data-tab="rares"]');
         await page.waitForTimeout(200);
         odds.push(await page.evaluate((w) => Object.fromEntries([...document.querySelectorAll(w + '.hl-item')].map((e) => [e.dataset.item, ((x) => (/%/.test(x) ? parseFloat(x) / 100 : 1 / Number((x.match(/([\d,]+)\D*$/) || [])[1]?.replace(/,/g, ''))))(e.querySelector('small').textContent)])), W));
+        await done('HU-23', it);
+      }
+      /* his panel's file comes late and takes the list's room: the ground the window opened on still stands whole in the list (2026-12-31) */
+      {
+        const it = await show(SIZES[0], { events: true, slow: /world-boss-pane\.js/ }), { page } = it, late = it.ok && !(await seen(page, '.hw-boss'));
+        await page.waitForSelector(W + '.hw-boss', { timeout: 20000 }).catch(() => {});
+        await page.waitForTimeout(400);
+        const r = await page.evaluate((w) => { const l = document.querySelector(w + '.hw-hunt-list').getBoundingClientRect(), e = document.querySelector(w + '.hw-hunt[aria-selected="true"]'), b = e && e.getBoundingClientRect();
+          return b && { ground: e.dataset.hunt, whole: b.top >= l.top - 1 && b.bottom <= l.bottom + 1, at: [b.top, b.bottom, l.top, l.bottom].map(Math.round) }; }, W);
+        if (!late) fails.push('HU-23 CONTROL: his panel was there before the window stood');
+        if (!r || !r.whole) fails.push('HU-23 once his panel has come the ground the window opened on stands outside the list: ' + JSON.stringify(r));
         await done('HU-23', it);
       }
       /* a hero at a job: the reason, and Stop Job right under it, whole and inside the window (2026-12-27: the reason stood alone) */

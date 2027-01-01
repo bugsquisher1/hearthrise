@@ -643,3 +643,6 @@
 {"id":"2988b534","on":"2026-12-31","move":{"town":{"gzipBytes":225}},"why":"The fight's rules a page shares with the server keep one shape a unit and remember what the bar asked: about 20% less work, 0.2 KB."}
 {"id":"f55bd5ef","on":"2026-12-31","move":{"town":{"gzipBytes":67}},"why":"a hero's worn gear sums are kept per worn set (member.js wornPartsOf), not worked out again every swing"}
 {"id":"38dfcfdd","on":"2026-12-31","move":{"town":{"gzipBytes":442}},"why":"every effect of a worn item is one list (src/core/worn-effects.js) that the page's fight reads too"}
+{"id":"e41ca057","on":"2026-12-31","move":{"sign-in":{"gzipBytes":-46},"town":{"modules":-1,"gzipBytes":-46810,"files":-1}},"why":"a cut locked in by --boot-path-write: sign-in gzipBytes -46; town modules -1, gzipBytes -46810, files -1"}
+{"id":"817c69bc","on":"2026-12-31","move":{"sign-in":{"gzipBytes":-172},"town":{"modules":-5,"gzipBytes":-18802,"files":-5}},"why":"a cut locked in by --boot-path-write: sign-in gzipBytes -172; town modules -5, gzipBytes -18802, files -5"}
+{"id":"4b045168","on":"2026-12-31","move":{"sign-in":{"gzipBytes":-1},"town":{"gzipBytes":-27231}},"why":"a cut locked in by --boot-path-write: sign-in gzipBytes -1; town gzipBytes -27231"}

@@ -77,7 +77,14 @@ function pageEntries(ctx, kind, id, name) {
   return page ? { title: name, list: [[t('carry.book'), () => { ctx.wm.goTo(page.win, page); ctx.refresh(page.win); }]] } : null;
 }
 
-export function openItemMenu(ctx, el, place) {
+/* THE PRESS MAY HAVE BEEN DRAWN AGAIN: this file comes a moment after it, and the Shop's shelves are drawn anew with each answer. The one that stands there now is
+   meant: held to the old one, the menu had no Buy. */
+const SAYS = ['data-hs-act', 'data-offer', 'data-good', 'data-item', 'data-piece', 'data-it', 'data-monster', 'data-hunt'];
+const standing = (doc, el) => (el.isConnected ? el : doc.querySelector(SAYS.filter((k) => el.hasAttribute(k)).map((k) => '[' + k + '="' + CSS.escape(el.getAttribute(k)) + '"]').join('')));
+
+export function openItemMenu(ctx, pressed, place) {
+  const el = standing(ctx.doc, pressed);
+  if (!el) return;
   const mon = el.getAttribute('data-monster'), hunt = el.getAttribute('data-hunt');
   const m = mon && MONSTERS[mon] ? pageEntries(ctx, 'creature', mon, MONSTERS[mon].name) : hunt && HUNT_INDEX[hunt] ? pageEntries(ctx, 'ground', hunt, HUNT_INDEX[hunt].name) : itemEntries(ctx, el);
   if (!m || !m.list.length) return;

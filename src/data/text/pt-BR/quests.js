@@ -21,7 +21,7 @@ export const QUESTS = {
   out: 'Seu grupo vai mais fundo conforme vence. Nas salas mais fundas há inimigos mais fortes e itens melhores.',
   home_t: 'Volte à Cidade',
   shut: 'Feche a janela aberta para continuar.',
-  report_claim: 'Volte à cidade para receber sua recompensa.',
+  report_claim: 'Sua recompensa está pronta. Pressione **Voltar à Cidade** para recebê-la.',
   waits: 'Recompensa de Missão Grátis',
   via: 'Pressione **{menu}** e depois **{window}**.',
   in_town: 'Receba na cidade',

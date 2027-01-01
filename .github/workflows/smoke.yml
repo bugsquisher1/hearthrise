@@ -4721,6 +4721,13 @@ jobs:
         run: |
           node tests/door-aware-waits.mjs
           node tools/mutant-gate.mjs node tests/door-aware-waits.mjs --selftest
+      # tests/draw-cost.mjs
+      - name: A hunt's effects in few calls - the same picture, one matrix a camera step, dyes read once
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/draw-cost.mjs
+          node tools/mutant-gate.mjs node tests/draw-cost.mjs --mutate
       # tests/fallen-hero.mjs
       - name: A fallen hero - who killed it, what it does now, one press back to its party
         if: ${{ !cancelled() }}

@@ -12,7 +12,6 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/details.js';
 import '../data/text/late/quests.js';
-import '../data/text/late/phone.js';
 import { FIRST_STEPS, QUEST_BY_ID } from '../data/quests.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { levelOf } from '../session/character-sections.js';
@@ -143,7 +142,7 @@ const base = (q, here = false) => ({ id: 'quest_' + q.id, quest: q, title: say(q
 /* what a finished step changed, said on its Claim: the reason it was worth doing (Tyler 2026-12-30: "why their decisions matter") */
 const DONE = Object.freeze(['mill_cellar', 'bar', 'task', 'meal', 'gear', 'talents', 'again']);
 const beatKing = (cs) => ((callGateOf(cs, 'rat_king') || { have: 0 }).have > 0);
-const doneText = (ctx, q) => (DONE.includes(q.id) ? say(q, '_done') : q.id === 'sewer' ? say(q, beatKing(ctx.character) ? '_king' : '_done') : say(q, '_t'));
+const doneText = (ctx, q) => (DONE.includes(q.id) ? say(q, q.id === 'bar' && ctx.peers().length > 1 ? '_done_party' : '_done') : q.id === 'sewer' ? say(q, beatKing(ctx.character) ? '_king' : '_done') : say(q, '_t'));
 
 const PLACED = new WeakSet();   // the accounts whose first Talent Points were placed for them: the Claim says how, where they look at it
 function claimCard(ctx, q, top) {
@@ -172,9 +171,8 @@ export const olderText = (q, text) => (['meal', 'gear'].includes(q.id) ? say(q, 
 
 function openCard(ctx, q, top, stand) {
   const def = QUEST_BY_ID[q.id], row = def.card && ROWS[def.card], here = top === def.win;
-  /* the row brings its pages; its words, its Got It and its one-press start stay behind */
-  const led = row ? stand(ctx, { ...row, ...base(q, here), id: row.id, plain: def.first, start: undefined, stays: undefined, gotIt: undefined, hooks: row.hooks, ...(['hunted', 'returned'].includes(def.done.fact) ? { ring: { hunt: def.done.arg } } : {}) }) : null;
-  if (led && led.page) return led;
+  /* the row brings its rings; its words, its Got It and its one-press start stay behind */
+  const led = row ? stand(ctx, { ...row, ...base(q, here), id: row.id, start: undefined, stays: undefined, gotIt: undefined, hooks: row.hooks, ...(['hunted', 'returned'].includes(def.done.fact) ? { ring: { hunt: def.done.arg } } : {}) }) : null;
   if (q.id === 'imbue' && leechHeld(ctx.character)) {
     const inv = top === 'inventory';
     return !top || inv ? { ...base(q), part: 'wear', win: inv ? top : undefined, near: inv, rings: inv ? WEAR : wayTo(ctx, 'inventory', q.id) } : top === def.win ? { ...base(q), part: 'shut', win: top, near: false, rings: shutRing(ctx, top) } : null;

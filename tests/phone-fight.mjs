@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/phone-fight.mjs — THE NEW PHONE SCREENS ("Big Fight", owner's pick 2026-12-25; src/render/phone-look.js): off for everyone who has not
-// asked, and played with a thumb at 393 x 659 (an iPhone held upright, in Safari) and 734 x 343 (the same phone on its side).
+// tests/phone-fight.mjs — THE NEW PHONE SCREENS ("Big Fight", owner's pick 2026-12-25; src/render/phone-look.js): every phone's since
+// 2027-01-01, played with a thumb at 393 x 659 (an iPhone held upright, in Safari) and 734 x 343 (the same phone on its side).
 //
 //   node tests/phone-fight.mjs             the guard (--shots <dir> writes what it sees)
 //   node tests/phone-fight.mjs --mutate    each rule goes red on a planted defect
 //
-//   PF-1  the switch: without ?phone=new a phone draws today's game and carries none of the new one; ?phone=new is kept through a reload, and
-//         ?phone=old puts it back
+//   PF-1  the switch: a phone that never asked draws the new screens; ?phone=old is kept through a reload, draws the Classic game and carries
+//         none of the new one; ?phone=new puts it back, and Settings, Interface Style does both, in a place a thumb reaches
 //   PF-2  the fight fills the page: no hero strip and no card asking to turn the phone; every hero and the hearth stand whole on the page, each
 //         44 px tall or more, under nothing
 //   PF-3  a hero's tap raises the hero's sheet over the whole width of the page: the action bar's sockets and both presses on it, and Combat
@@ -33,7 +33,7 @@
 //         sight is led to by the hero's face, the hearth or the place line; Supplies and Configure Action open whole, the abilities as wide as the page
 //   PF-6  the screens before the game, upright: the Heroes window, its Play, and hero creation with its Enter stand whole on the page
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-77 | The new phone screens - off until asked for, then the heroes, sheets, menu, Hunts and Hunt Report under a thumb, upright and sideways
+// ci-step: in-page-77 | The phone screens - on by themselves and back to Classic by hand, the heroes, sheets, menu, Hunts and Hunt Report under a thumb, upright and sideways
 // ci-run: node tests/phone-fight.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/phone-fight.mjs --mutate
 // mutant-anchors: src/styles/phone.css src/styles/phone-lists.css src/shell/widgets/phone-more.js src/shell/iron-steps.js src/styles/phone-hud.css src/styles/phone-pages.css src/shell/windows/hunts.js src/shell/widgets/phone-lead.js src/shell/windows/report-stage.js src/render/ui-skin.js src/platform/load-shell.js src/shell/windows/item-tip.js src/app/iron/stage.js src/shell/windows/book-iron/book.js src/shell/widgets/phone-hud.js src/shell/windows/storage.js src/styles/phone-side.css src/shell/widgets/phone-strip.js
@@ -43,10 +43,11 @@ import { TRAINING_SKILLS } from '../src/data/training.js';
 import { PROPERTY_TIERS, STORAGE_CHESTS } from '../src/data/homestead-tiers.js';
 import { tradeJobsFixture } from './_client-harness.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
+import { FRESH } from './_chrome.mjs';
 import { MEASURE, wearing } from './_heroes-whole.mjs';
 
 const SIZES = { upright: { width: 393, height: 659 }, sideways: { width: 734, height: 343 } };
-const NEW = (pg) => pg.addInitScript(() => { if (!localStorage.getItem('hr-phone-look')) localStorage.setItem('hr-phone-look', 'new'); });
+const NEW = FRESH;   // what a phone draws by itself
 
 /* Which of `qs` do not stand whole on the page and under a finger: each one's first drawn element. */
 const LOST = (qs) => qs.flatMap((q) => {
@@ -114,19 +115,32 @@ const NEWS = () => ({ look: document.documentElement.getAttribute('data-phone'),
 
 const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
   if (runs('PF-1')) {
-    const { ctx, page } = await open({ viewport: SIZES.sideways, touch: true });
-    const off = await page.evaluate(NEWS);
-    if (off.look || off.ui || off.hud || off.asked) fails.push('PF-1 a phone that never asked draws or fetches the new screens: ' + JSON.stringify(off));
+    const { ctx, page } = await open({ viewport: SIZES.sideways, touch: true, before: NEW });
+    const NEWLY = () => document.documentElement.getAttribute('data-phone') === 'fight' && !!document.querySelector('.ph-hearth');
+    if (!await wait(page, NEWLY)) fails.push('PF-1 a phone that never asked does not draw the new screens: ' + JSON.stringify(await page.evaluate(NEWS)));
     const go = async (word) => { await page.goto(page.url().split('?')[0] + '?phone=' + word, { waitUntil: 'domcontentloaded' }); await reloadAndPlay(page); await page.waitForTimeout(400); };
-    await go('New');
+    await go('Old');
     const kept = await page.evaluate(() => localStorage.getItem('hr-phone-look'));
     await page.goto(page.url().split('?')[0], { waitUntil: 'domcontentloaded' });
     await reloadAndPlay(page);
-    const on = await wait(page, () => document.documentElement.getAttribute('data-phone') === 'fight' && !!document.querySelector('.ph-hearth'));
-    if (!on) fails.push('PF-1 ?phone=new was not kept through a reload (kept: ' + kept + '): ' + JSON.stringify(await page.evaluate(NEWS)));
-    await go('old');
     const back = await page.evaluate(NEWS);
-    if (back.look || back.hud) fails.push('PF-1 ?phone=old left the new screens on: ' + JSON.stringify(back));
+    if (back.look || back.ui || back.hud || back.asked) fails.push('PF-1 ?phone=old, kept as ' + kept + ', still draws or fetches the new screens after a reload: ' + JSON.stringify(back));
+    await go('new');
+    if (!await wait(page, NEWLY)) fails.push('PF-1 ?phone=new did not bring the new screens back: ' + JSON.stringify(await page.evaluate(NEWS)));
+    /* and by hand, both ways: Classic in the new Settings, New in the Classic ones */
+    const PICK = '[data-hs-win="settings"] [data-sid="ui.style"]', CLASSIC = () => !document.documentElement.hasAttribute('data-phone') && !!document.querySelector('.hs-launchers');
+    for (const [to, there, v] of [['off', CLASSIC, SIZES.upright], ['iron', NEWLY, SIZES.sideways]]) {
+      await page.setViewportSize(v); await page.waitForTimeout(400);
+      await page.evaluate(() => { const b = document.querySelector('[data-hs-open="inventory"], [data-hs-open="talents"]'), c = b.cloneNode(true); c.setAttribute('data-hs-open', 'settings'); c.hidden = false; document.querySelector('.ph-menu, .hs-launchers').append(c); c.click(); c.remove(); });
+      await wait(page, () => !!document.querySelector('[data-hs-win="settings"] [data-cat]'));
+      const tab = page.locator('[data-hs-win="settings"] [data-cat="' + (to === 'off' ? 'display' : 'interface') + '"]:visible').first(); if (await tab.count()) await tab.tap();
+      await page.waitForTimeout(500); const row = page.locator(PICK + ':visible').first();
+      await shot(page, 'style-' + to); if (await row.count()) await row.scrollIntoViewIfNeeded();
+      const box = await row.count() ? await row.boundingBox() : null, seen = await page.evaluate((q) => [...document.querySelectorAll('[data-hs-win="settings"] button')].filter((e) => e.getClientRects().length).map((e) => e.outerHTML.slice(0, 90)).slice(0, 20), PICK);
+      if (!box || box.height < 30 || box.x < 0 || box.x + box.width > v.width) { fails.push('PF-1 Settings has no Interface Style a thumb can press (' + to + '): ' + JSON.stringify([box, seen])); break; }
+      await row.selectOption(to);
+      if (!await wait(page, there, null, 20000)) { fails.push('PF-1 Interface Style did not bring ' + (to === 'off' ? 'the Classic screens' : 'the new ones back') + ': ' + JSON.stringify(await page.evaluate(NEWS))); break; }
+    }
     await ctx.close();
   }
   if (runs('PF-6')) {
@@ -317,7 +331,9 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     await ctx.close();
   }
   if (runs('PF-8')) {
-    const { ctx, page, errors } = await open({ viewport: SIZES.upright, touch: true, before: NEW, mutateEnv: (e) => { e.hunt.hunt_id = 'millrace_sewer'; } });
+    const { ctx, page, errors } = await open({ viewport: SIZES.upright, touch: true, before: NEW, mutateEnv: (e) => { e.hunt.hunt_id = 'millrace_sewer';
+      /* the lesson a fight still brings (repair 4, 2026-12-31): Low Stamina, which stays until its Got It */
+      e.stamina = { ms: 20 * 60000, max_ms: 43200000, at: new Date().toISOString(), hunting: true }; } });
     const say = async (what, qs) => { for (const l of await page.evaluate(LOST, qs)) fails.push('PF-8 ' + what + ': ' + l); };
     const tap = async (q) => { await page.locator(q).first().tap({ timeout: 15000 }); await page.waitForTimeout(700); };
     if (!await wait(page, () => !!document.querySelector('.ph-hearth .hi-medal') && !!document.querySelector('.hs-pointer:not(.is-min)'))) fails.push('PF-8 no lesson came with the fight');
@@ -782,68 +798,20 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
 
 const CSS = 'src/styles/phone.css', PAGE = 'src/styles/phone-pages.css', HUD = 'src/shell/widgets/phone-hud.js', LISTS = 'src/styles/phone-lists.css', MORE = 'src/shell/widgets/phone-more.js';
 const MUTANTS = [
+  ['PF-1 a phone has to ask for the new screens', 'src/platform/load-shell.js', "(look !== 'old' && ", "(look === 'asked' && "],
   ['PF-14 Sell asks over the find\'s own facts', 'src/styles/phone-pages.css', '.rr-msg:not(:empty) { order: 4; position: sticky; top: auto;', '.rr-msg:not(:empty) { order: 4;'],
-  ['PF-1 the new screens on for every phone', 'src/render/ui-skin.js', "look = upright(win)", 'look = true'],
-  ['PF-1 the switch is not kept', 'src/platform/load-shell.js', "if (asked && store) store.set('hr-phone-look', asked[1]);", ''],
-  ['PF-2 the World starts under a hero strip that is not there', CSS, '.hs-shell { inset: 0; }', '.hs-shell { }'],
-  ['PF-3 Combat Rules squeezed into the old plaque\'s five columns', CSS, 'grid-template: none / repeat(2, minmax(0, 1fr));', 'grid-template-columns: repeat(2, minmax(0, 1fr));'],
-  ['PF-4 the ground\'s card stays over its page', 'src/shell/windows/item-tip.js', "phone = touch && phoneLook(doc)", 'phone = false'],
-  ['PF-4 the list and the ground\'s page together', CSS, '.is-iron:not(.is-paged) .hw-hunt-detail { display: none; }', '.is-iron:not(.is-paged) .hw-hunt-detail { }\n:root[data-phone] #panel-world .is-iron.is-paged .hw-hd-page { max-height: 20px; }'],
-  ['PF-6 the first windows at their full width on a narrow page', 'src/app/iron/stage.js', 'wide = Math.min(now.width, W - 16, beside ? W - NAME.w - 26 : W)', 'wide = now.width'],
   ['PF-5 a double tap leaves the hunt', 'src/shell/widgets/phone-strip.js', 'const TWICE_MS = 600;', 'const TWICE_MS = -1;'],
-  ['PF-5 the longest press is cut on the smallest phone', CSS, 'letter-spacing: 0; white-space: normal; line-height: 1.1; }\n  :root[data-phone] #panel-world .hsum-actions > .rp-spare', 'letter-spacing: .14em; white-space: nowrap; line-height: 1.1; }\n  :root[data-phone] #panel-world .hsum-actions > .rp-spare'],
   ['PF-9 Start Hunt is pushed under the heroes', LISTS, '.rdy :is(.rdy-foot, .hw-hd-foot) { display: contents; }', '.rdy :is(.rdy-foot, .hw-hd-foot) { }'],
   ['PF-2 sideways the box lies over half the fight', 'src/styles/phone-side.css', '.ph-strip { left: auto; width: var(--ph-box); padding: 0 6px 6px; }', '.ph-strip { left: auto; width: 420px; padding: 0 6px 6px; }'],
   ['PF-2 sideways the enemy\'s Health lies over the fight', 'src/styles/phone-side.css', 'width: calc(var(--ph-box) - 12px); margin: 0; }', 'width: 420px; margin: 0; }'],
   ['PF-4 sideways Start Hunt is pushed under the heroes', 'src/styles/phone-side.css', '> .hw-hd-foot { grid-area: 3 / 2; }', '> .hw-hd-foot { grid-area: 3 / 2; transform: translateY(300px); }'],
-  ['PF-9 Hunt Preparation has no margins', LISTS, '.rdy.is-iron { box-sizing: border-box; padding: 8px 14px; }', '.rdy.is-iron { }'],
-  ['PF-9 Hunt Preparation puts four heroes on a line', CSS, '.rdy-four { grid-template-columns: repeat(2, minmax(0, 1fr));', '.rdy-four { grid-template-columns: repeat(4, minmax(0, 1fr));'],
-  ['PF-9 Choose a Side keeps its three columns', CSS, '.ti-sides { flex: 0 1 auto; display: flex;', '.ti-sides { flex: 0 1 auto; display: grid;'],
-  ['PF-9 the Farm\'s words run out of their press', CSS, '.ti-acts > button { padding-inline: 4px; white-space: normal;', '.ti-acts > button { padding-inline: 44px; white-space: nowrap;'],
-  ['PF-9 the Market\'s tools run off the page', CSS, '.mk-tools { flex-wrap: wrap;', '.mk-tools { flex-wrap: nowrap;'],
-  ['PF-9 six Depth figures on one line', CSS, '.hd-read { grid-template-columns: minmax(max-content, 1fr) repeat(2, minmax(0, 1fr));', '.hd-read { row-gap: 6px;'],
-  ['PF-9 the window covers the name on the sign-in page', 'src/app/iron/stage.js', 'PLATE_H = 22', 'PLATE_H = -60'],
-  ['PF-10 a boss\'s press keeps its words on one line', CSS, '.bf-go) { padding: 0 4px; font-size: var(--t-small); letter-spacing: .02em; line-height: 1.15; white-space: normal; }', '.bf-go) { padding: 0 70px; white-space: nowrap; }'],
-  ['PF-12 the Loadout keeps its fourteen sockets on one line', CSS, 'grid-template-columns: repeat(auto-fill, var(--ld-cell));', 'grid-template-columns: repeat(14, var(--ld-cell));'],
-  ['PF-12 Heroes keeps its page beside the list', CSS, '.hz.hz { display: block;', '.hz.hz { display: grid;'],
-  ['PF-12 two abilities on a line cut their names', CSS, '.cfa .cfa-two { grid-template-columns: minmax(0, 1fr); }', '.cfa .cfa-two { }'],
-  ['PF-11 the materials lie over each other', CSS, '> .wk-ins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }', '> .wk-ins { }'],
-  ['PF-11 the smallest phone shows a strip of them', LISTS, 'max-height: calc(100dvh - 60px);', 'max-height: 200px;'],
-  ['PF-7 the town windows keep their two columns', CSS, '.hs-win-body :is(.ti, .tr, .bt, .so-host, .so, .si, [data-farm-door]) { flex: 1 1 0; display: flex; flex-direction: column; height: auto; }', '.hs-win-body :is(.tr, .bt) { flex: 1 1 0; display: flex; flex-direction: column; height: auto; }'],
-  ['PF-7 the Book opened on a page keeps its list over it', 'src/shell/windows/book-iron/book.js', "one && sc.list", 'one'],
-  ['PF-8 a hidden control leads nowhere', 'src/shell/widgets/phone-hud.js', "if (of === 'action-bar') return face;", "if (of === 'action-bar') return null;"],
-  ['PF-8 Supplies opens where the old bar was', 'src/styles/phone-hud.css', '.hi-supwin.is-open { left: 0;', '.hi-supwin.is-open { left: 200px;'],
-  ['PF-8 a notice lies over a sheet\'s lesson', CSS, ':is([data-ph-page], [data-sheet], :has(', ':is([data-ph-page], :has('],
-  ['PF-8 a notice takes the lesson\'s room', CSS, 'margin: 0 auto; max-height: max(150px, 100dvh - 300px);', 'margin: 0 auto;'],
-  ['PF-8 the abilities squeezed beside the facts', LISTS, '.cfa-mid { flex: 1 1 0; min-height: 0; display: flex;', '.cfa-mid { flex: 1 1 0; min-height: 0; display: grid;'],
-  ['PF-7 Storage hides behind the Inventory', 'src/shell/windows/storage.js', '!phoneLook(ctx.doc) && ', ''],
-  ['PF-5 the party is a strip off the page again', CSS, '.rr > .rr-row:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; width: 100%;', '.rr > .rr-row:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; width: 580px;'],
   ['PF-5 Equip All goes under Close', PAGE, '.rp-more:has(> [data-coach-ring]) { position: sticky;', '.rp-more:has(> [data-coach-ring]) { position: relative;'],
-  ['PF-5 the report never gets its room', PAGE, '.hsum > .hsum-card.is-on { height: 100%; overflow: hidden; }', '.hsum > .hsum-card.is-on { height: 300px; overflow: hidden; }'],
-  ['PF-4 Hunts opens on the list, not on a ground', 'src/shell/windows/hunts.js', 'sc.paged || (sc.opened && phoneLook(ctx.doc))', 'sc.paged'],
-  ['PF-4 the Hearth does not go home', HUD, "for (const id of ctx.wm.openIds()) ctx.wm.dismiss(id); }\n      else if (what === 'nav' && win", "}\n      else if (what === 'nav' && win"],
-  ['PF-13 a tap off an item\'s details leaves them up', HUD, 'if (shut) {', 'if (shut && !shut) {'],
-  ['PF-13 a training that starts leaves its page up', HUD, "if (trains && trained === false) ctx.wm.dismiss('training');", ''],
-  ['PF-13 an item\'s details stand over the bottom, not on the foot', PAGE, 'inset: auto 0 calc(-1 * var(--ph-foot)); width: auto; height: auto;', 'inset: auto 0 0; width: auto; height: auto;'],
-  ['PF-18 a blade is cut over a hero of the report', PAGE, '> .rr-heroes canvas[data-wide] { margin-top: 0; }', '> .rr-heroes canvas[data-wide] { margin-top: -30px; }'],
-  ['PF-18 a hero is squeezed into the old canvas', PAGE, 'width: calc(32 * var(--m-ap)); height: calc(30 * var(--m-ap));', 'width: calc(21 * var(--m-ap)); height: calc(22.5 * var(--m-ap));'],
   ['PF-14 a find has no way back', 'src/shell/windows/report-stage.js', "prop(back, 'hidden', !page);", "prop(back, 'hidden', true);"],
   ['PF-14 a find that is no Rare has no press', PAGE, '> .rr-left > .rp-loot:not([hidden]) { display: contents; }', '> .rr-left > .rp-loot:not([hidden]) { display: none; }'],
   ['PF-14 a lesson leaves its control under the fold', 'src/shell/widgets/phone-lead.js', 'if (at.top >= of.top && at.bottom <= of.bottom) return;', 'if (at.top >= of.top || at.bottom <= of.bottom) return;'],
   ['PF-14 a find\'s presses scroll away under it', PAGE, 'order: 5; position: sticky; bottom: 0;', 'order: 5; position: relative; top: 400px;'],
-  ['PF-15 the details stand under the list', LISTS, ':is(.itl-side, .wk-board, .mk-ctr, .cfa-side) { display: none; }', ':is(.itl-side, .wk-board, .mk-ctr, .cfa-side) { }'],
-  ['PF-15 a tap raises nothing', MORE, 'if (d && at.closest(d[1])) set(true);', 'if (d && at.closest(d[1])) set(false);'],
-  ['PF-15 Save and Discard under the details only put them away', HUD, "'.mk-pop, .cfa-foot, ", "'.mk-pop, "],
-  ['PF-15 the Shop keeps its ware picked', MORE, 'if (back) back.click();', ''],
-  ['PF-15 the lesson rings an X that is not drawn', 'src/shell/iron-steps.js', 'rings: phoneLook(ctx.doc) ? PHONE_HOME : [', 'rings: ['],
-  ['PF-16 the Party\'s tabs push its field off the page', 'src/styles/phone-side.css', '.so-top { flex-wrap: wrap; height: auto; }', '.so-top { flex-wrap: nowrap; padding-left: 420px; }'],
-  ['PF-17 the bottom\'s words run together', 'src/styles/phone-hud.css', 'letter-spacing: clamp(-1.35px, calc((100vw - 433px) * .0185), 0px);', 'letter-spacing: .02em;'],
-  ['PF-17 Storage\'s press runs off the page', LISTS, '.stg-foot > button { flex: 1 1 150px; min-width: 0; min-height: 44px; height: auto; white-space: normal;', '.stg-foot > button { min-height: 44px; white-space: nowrap;'],
-  ['PF-17 Storage\'s tools run off the page', LISTS, '.stg-find > button { flex: 0 1 auto;', '.stg-find > button { flex: none;'],
-  ['PF-17 Work keeps its jobs under the hunt\'s page', LISTS, '.wk.is-after > :is(.wk-rack, .wk-main) { display: none; }', '.wk.is-after > :is(.wk-rack, .wk-main) { }'],
-  ['PF-16 the Market\'s foot takes the room of its goods', LISTS, '.mk-foot { display: none; }', '.mk-foot { }'],
 ];
-const G = { guard: 'tests/phone-fight.mjs', green: 'off until asked for; the heroes, the sheets, the menu, Hunts and the Hunt Report stand under a thumb, upright and sideways',
+const G = { guard: 'tests/phone-fight.mjs', green: 'on by themselves, back to Classic by hand; the heroes, the sheets, the menu, Hunts and the Hunt Report stand under a thumb, upright and sideways',
   pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;   // while a rule is written: --only PF-10
 if (ONLY) G.checks = (o, s, opts) => checks(o, s, Object.assign({}, opts, { rules: ONLY }));

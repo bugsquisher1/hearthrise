@@ -46,7 +46,7 @@ export function fightTip(id, val, s) {
   if (id === 'prep') return { name: t('bar.tip_prep'), line: t('bar.tip_prep_line'), key: keyLabel(keyOf(PREP)) };
   if (id === 'loadouts') return { name: t('windows.loadouts'), line: t('windows.loadouts_line'), key: keyLabel(keyOf(PREP)) };
   if (id === 'more') return { name: t('bar.tip_more'), line: t('bar.tip_more_line') };
-  if (id === 'target') return { name: t('prep.target'), line: t('bar.tip_target_line') };
+  if (id === 'target') return { name: t('prep.target'), line: t('bar.tip_target_rule') };
   /* the fold-out's settings: what each does, here and never as a standing paragraph under it (iron play-test P1-4) */
   if (id === 'first') return { name: t('bar.first_target'), line: t('bar.tip_first_line') };
   if (id === 'gold') return { name: t('prep.gold'), line: t('bar.tip_gold_line', { gold: whole(GOLD_FLOOR.max) }) };

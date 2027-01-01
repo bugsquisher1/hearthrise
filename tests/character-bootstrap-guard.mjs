@@ -86,7 +86,7 @@ const MIG = (f) => join(ROOT, 'supabase', 'migrations', f);
    root, verbatim, so C3/C4 compare src/data/start-kit.js with what the generator really ships. */
 function shippedKitSql() {
   const gen = readFileSync(join(ROOT, 'tools', 'gen-catalogues.mjs'), 'utf8');
-  const m = /^const OUT = join\(ROOT, 'supabase', 'migrations', '([^']+)'\);$/m.exec(gen);
+  const m = /^const OUT_NAME = '([^']+)';$/m.exec(gen);
   if (!m) { const e = new Error('tools/gen-catalogues.mjs names no OUT file'); e.harness = true; throw e; }
   const sql = readFileSync(MIG(m[1]), 'utf8').replace(/\r\n/g, '\n');
   const block = (t) => {

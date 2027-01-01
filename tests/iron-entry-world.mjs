@@ -22,6 +22,7 @@
 //   EW-12 in a browser on half the screen (955x936) and on a laptop's page (1280x720, 1536x730, 1280x593, 1440x900, 1911x936, 1920x1080) the weapons stand in even rows, on the tall ones each picked in turn, and no fighter's name lies on another in the three languages (the 50-party audit, 2026-12-26)
 //   EW-14 the first screen's one press recruits the three and leaves the four in town; Hunts, the Mill Cellar on the map and Start Hunt are each ringed in turn, and the server
 //         holds all four in the Mill Cellar
+//   EW-15 a color picked at hero creation is the hero's on the server
 //   EW-13 Create Account says how old a player must be, in the three languages
 // The lines themselves are mutation-proven by tests/iron-entry.mjs. mutant-anchors: none — a walk of the real game
 // ════════════════════════════════════════════════════════════════════════
@@ -93,6 +94,7 @@ try {
 
   await page.goto(world.url + '?ui=iron', { waitUntil: 'load' });
   await screen('sign-in');
+  step('EW-1 a computer starts with the caret in the first box', await page.waitForFunction(() => document.activeElement && document.activeElement.matches('[data-id-screen="sign-in"] input[name="email"], input[type="email"]'), null, { timeout: 3000 }).then(() => true, () => false), await page.evaluate(() => document.activeElement && document.activeElement.outerHTML.slice(0, 120)));
   await form({ email: MAIL, password: 'not-the-password' });
   const wrong = await says();
   step('EW-1 a wrong password is refused in words', wrong === W.msg_sign_in_failed && await page.inputValue('.id-win [name=email]') === MAIL, wrong);
@@ -234,10 +236,14 @@ try {
   step('EW-8 no word or press is cut in three languages', !lost8.length, lost8.join(' | '));
 
   await page.fill('[name=hero]', NAME);
+  /* EW-15 the colors picked here are the ones the server keeps */
+  await page.click('[data-id-region="head"][data-id-dye="8"]');
   await page.click('[data-id-enter]');
   await inGame();
   const made = await heroes(), held = (await world.db.query("select item_id from public.player_equipment where item_id = 'practice_bow'")).rows;
   step('EW-4 one hero, by its name, with the weapon picked', made.length === 1 && made[0].name === NAME && held.length === 1, JSON.stringify([made, held]));
+  const colors = (await world.db.query('select base_colors from public.player_outfits where slot = 0')).rows[0];
+  step('EW-15 the hood\'s color picked at creation is the hero\'s on the server', !!colors && colors.base_colors.head === 8, JSON.stringify(colors));
   step('EW-4 the game is in the new interface', await skin() === 'iron', await skin());
 
   await page.goto(world.url, { waitUntil: 'load' });

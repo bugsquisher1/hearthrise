@@ -11,6 +11,7 @@
 // Elemental Protection stand in their place. A hero's lifetime Kills have no section the client reads.
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/character.js';
+import '../../../data/text/late/sheet.js';
 import { SKILLS_DEF } from '../../../data/skills.js';
 import { MATERIAL_TIERS } from '../../../data/gear-tiers.js';
 import { ROAD_RULES } from '../../../data/roads.js';

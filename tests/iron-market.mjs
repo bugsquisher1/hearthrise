@@ -36,7 +36,6 @@
 //   IM-14 a small laptop (1366×641), in town and in a hunt, in three languages: the deal and its press in view on every tab that has one
 //   IM-9  a listing made after sign-in is watched: its sale is told once and the hero is read again for the gold; one read a minute; the same with the switch off (1803)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-22 | The Weighhouse under the new interface - every tab whole in view, one buy a listing, Traits asked by id, honest sums
 // ci-run: node tests/iron-market.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-market.mjs --mutate
@@ -140,7 +139,7 @@ const PAST_DEAL = (w) => { const d = [...document.querySelectorAll(w + '.mk-deal
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
     const start = async (rule, o = {}, viewport = { width: 1366, height: 768 }) => {
-      const A = await open({ viewport, before: o.live ? undefined : async (pg) => { await iron(pg); if (o.lang) await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); }, shippedFonts: !!o.lang, mutateEnv: (e) => { inTown(e, o); if (o.gold) { e.gold = o.gold; e.state = Object.assign({}, e.state, { gold: o.gold }); } if (o.dear) e.bank[DEAR] = 2; if (o.own) e.pieces = o.own; } });
+      const A = await open({ tablet: !!o.live, viewport, before: o.live ? undefined : async (pg) => { await iron(pg); if (o.lang) await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); }, shippedFonts: !!o.lang, mutateEnv: (e) => { inTown(e, o); if (o.gold) { e.gold = o.gold; e.state = Object.assign({}, e.state, { gold: o.gold }); } if (o.dear) e.bank[DEAR] = 2; if (o.own) e.pieces = o.own; } });
       A.s.answer = { 'hr-accrue': stub(A.s, o) };
       const root = o.live ? '.hw-mk .hw-tab' : '.hw-mk.is-iron .ik-tab';
       if (!A.up || !(await openWin(A.page, 'm', 'market')) || !(await wait(A.page, (x) => !!document.querySelector(x), W + root, 6000))) { fails.push(rule + ' the Market did not open'); return null; }

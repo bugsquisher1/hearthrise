@@ -12,6 +12,7 @@
 
 import { foldWork, isWorkKind, utcDayStart, workStateOf } from '../core/work-day.js';
 import { ITEMS } from '../data/items.js';
+import { TRADES } from '../data/trades.js';
 import { say } from '../data/lang.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -126,3 +127,9 @@ export function townFree(cs) {
   const out = isObj(hunt) && typeof hunt.session_id === 'string' && hunt.ended !== true;
   return !openJobOf(cs) && !out && !(isObj(st) && typeof st.active_kind === 'string' && st.active_kind !== 'idle');
 }
+
+/* THE COMPANY'S TRADES (09-crafting 4.17: a hero's trade Levels are its company's), as the server's `trade_jobs.trades` states them: the XP by
+   trade, and the best Level of the MAKING ones, which is what the Weighhouse's door reads (1079's hr_market_eligible: a gathering trade never
+   opens it), each null while it has not said. */
+export const tradesOf = (cs) => { const s = tradeJobsOf(cs); return s ? Object.entries(s.trades) : []; };
+export const benchLevelOf = (cs) => { const lv = tradesOf(cs).filter(([id]) => Object.hasOwn(TRADES, id) && TRADES[id].stage === 'make').map(([, r]) => r.level); return lv.length ? Math.max(...lv) : null; };

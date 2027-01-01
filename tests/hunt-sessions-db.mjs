@@ -68,9 +68,6 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MUTATE = process.argv.includes('--mutate');
 const MIG = '2026-10-21-hunt-sessions.sql';
 const CAT = '2026-10-21-hunt-sessions-catalogue.generated.sql';
-/* The FORWARD catalogue the generator writes today: the applied ones are history and are
-   superseded wholesale by this one, later in the chain. */
-const { OUT_NAME: CAT_NOW } = await import('../tools/gen-hunt-sessions.mjs');
 const MIG_TEXT = readFileSync(join(ROOT, 'supabase', 'migrations', MIG), 'utf8').replace(/\r\n/g, '\n');
 const UID = '00000000-0000-4000-8000-0000000c1d01';
 /* Lane C2's file that flips the kill switch on; K1 reads which side of it the chain stopped. */

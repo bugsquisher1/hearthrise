@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/app/glyphs-loader.js — THE ICON ATLAS, FETCHED ONCE AN ACCOUNT IS KNOWN.
 //
-// src/data/glyphs.js (window.HR_GLYPHS, 104 KB of baked game-icons paths) is
+// src/data/glyphs.js (window.HR_GLYPHS, 80 KB of baked game-icons paths) is
 // read only by the game screen (the character strip, the shell's launchers,
 // windows and HUD). The sign-in, characters and hero-creation screens draw no
 // glyph, so the page no longer parses it before the sign-in form (opt-review

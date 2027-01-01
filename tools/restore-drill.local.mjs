@@ -353,7 +353,12 @@ async function restoreInto(db, dir) {
   let loaded = 0;
   await db.exec('set session_replication_role = replica');
   const wipe = [...mine.keys()].filter((t) => !SECRET_COLS[t]).map((t) => `public.${qi(t)}`);
-  await db.exec(`truncate table auth.users, ${wipe.join(', ')}`);
+  /* A table outside public that names a player goes with it (hr_ops.journal_lines_was refused the truncate and ended every drill, found 2026-12-31):
+     the rebuild's copies of those are empty, and none of them is exported. */
+  const beside = (await db.query(`select distinct format('%I.%I', n.nspname, r.relname) as t from pg_constraint c join pg_class r on r.oid = c.conrelid
+    join pg_namespace n on n.oid = r.relnamespace join pg_class f on f.oid = c.confrelid join pg_namespace fn on fn.oid = f.relnamespace
+    where c.contype = 'f' and n.nspname <> 'public' and (c.confrelid = 'auth.users'::regclass or fn.nspname = 'public')`)).rows.map((r) => r.t);
+  await db.exec(`truncate table auth.users, ${[...beside, ...wipe].join(', ')}`);
   const au = kindRows(rows, 'auth')[0];
   await db.query('insert into auth.users (id, aud, role, instance_id) select id, aud, role, instance_id from json_populate_recordset(null::auth.users, $1::json)', [au.j || '[]']);
   for (const r of kindRows(rows, 'rows')) {
@@ -691,7 +696,7 @@ function report(posture, rto, results, muts, x) {
   if (muts) for (const [name, proof, ok] of muts) console.log(`  mutant ${name.padEnd(26)} -> ${proof} ${ok === true ? word(proof) : ok === false ? 'NOT CAUGHT' : ok}`);
   if (x) {
     console.log(`\nNOT CARRIED BY THIS PATH (source: ${x.src}): hr_server_secrets values; auth credentials/identities (ids only);`
-      + ` vault.secrets; the hr_engine_login password and Edge Function secrets (no backup carries them); Storage objects;`
+      + ` vault.secrets; the rows of tables outside public (hr_ops: the kept undo copies); the hr_engine_login password and Edge Function secrets (no backup carries them); Storage objects;`
       + ` unlogged tables restore EMPTY from a physical backup: ${x.unlogged.join(', ') || 'none'}.`);
     if (x.outside.length) console.log(`  outside public on production: ${x.outside.join(', ')}`);
     if (x.reverts.length) {

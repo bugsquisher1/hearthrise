@@ -79,6 +79,7 @@ import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
 import { OUT_FILE as CUR } from '../tools/gen-tally-tasks.mjs';
+import { dbRefused, planting } from './_mutant-verdict.mjs';
 
 const MIG = '2026-12-23-tally-tasks.sql';
 const CAT = '2026-12-23-tally-catalogue.generated.sql';
@@ -190,7 +191,7 @@ export const MUTANTS = {
   open_ends_at_row: { arm: 'TT-13', why: 'an open task finishes at the row\'s count',
     db: ['public.hr_tally_count(uuid,integer,uuid,jsonb)', 'select t.place, t.kills, t.target, c.monster_id', 'select t.place, t.kills, least(t.target, c.target) as target, c.monster_id'] },
   reapply_dupes: { arm: 'TT-11', why: 'a second apply re-seeds the section registry under a new key',
-    file: [MIG, "  ('tally', 'hr_tally_section',", "  ('tally_' || md5(clock_timestamp()::text), 'hr_tally_section',"] },
+    file: [MIG, "  ('tally', 'hr_tally_section',", "  ('tally_' || left(translate(md5(clock_timestamp()::text), '0123456789', 'ghijklmnop'), 8), 'hr_tally_section',"] },
 };
 
 /* THE MIGRATION'S OWN §8 MUST REFUSE TO APPLY a body that breaks its rules (each replays the chain to it). */
@@ -379,7 +380,8 @@ const ARMS = {
       const r = await take(db, U, CELLAR, 'light');
       if (!r || r.ok !== true) throw new Error('take refused: ' + JSON.stringify(r));
     } });
-    const exec = H.makeExec(db);
+    /* the settle's first database error is the one to read: it goes on after it, on a dead transaction */
+    const told = [], run = H.makeExec(db), exec = (...a) => run(...a).catch((e) => { told.push(e); throw e; });
     /* Three claims already paid today (rows the server itself would have written). */
     await db.query(`insert into public.hero_tally_claims (user_id, slot, day, ordinal, task_id, hunt_id, kills, gold, pick, item_id, qty)
                     select $1, 0, (now() at time zone 'UTC')::date, g, $2, 'mill_cellar', 1, 1, 'material', 'bones', 1 from generate_series(1, 3) g`, [U, CELLAR]);
@@ -389,7 +391,8 @@ const ARMS = {
     await go(h.from + 2 * 60000);
     await leaveAt(db, H, U, h.sid, h.from + 3 * 60000);
     let r = null;
-    for (let i = 0; i < 3; i++) { r = await go(h.from + 4 * 60000); if (!r || r.ended || r.outcome !== 'paid') break; }
+    try { for (let i = 0; i < 3; i++) { r = await go(h.from + 4 * 60000); if (!r || r.ended || r.outcome !== 'paid') break; } } catch (e) { throw told[0] || e; }
+    if (told.length) throw told[0];
     const ended = await one(db, 'select ended_at is not null from public.hunt_sessions where id = $1', [h.sid]);
     if (!ended) problems.push('CONTROL: the hunt did not end (' + (r && r.outcome) + '/' + (r && r.reason) + ')');
     if ((await payRows(db, U, CELLAR)).length) problems.push('a fourth task was paid on a day that had three');
@@ -975,9 +978,9 @@ async function runArm(db, M, X, id, mutant) {
         if (def.split(find).length !== 2) throw Object.assign(new Error(`mutant anchor not found once in ${fn}: ${find.slice(0, 80)}`), { harness: true });
         def = def.replace(find, () => repl);
       }
-      await db.exec(def);
+      await planting(() => db.exec(def));
     }
-    if (mutant && mutant.ddl) await db.exec(mutant.ddl);
+    if (mutant && mutant.ddl) await planting(() => db.exec(mutant.ddl));
     return await ARMS[id](db, M, X);
   } finally { await db.query('rollback'); }
 }
@@ -1041,8 +1044,8 @@ async function main() {
         p = await runArm(db, M, X, m.arm, m);
       }
     } catch (e) {
-      if (e && e.harness) { console.error(`✗ ${id}: harness: ${e.message}`); missed++; continue; }
-      p = ['threw: ' + String(e && e.message || e).slice(0, 200)];
+      if (!dbRefused(e)) { console.error(`✗ ${id}: HARNESS, not a catch: ${e && e.harness ? '' : 'it threw '}${String(e && e.message || e).slice(0, 300)}`); missed++; continue; }
+      p = ['the database refused: ' + e.message];
     }
     if (p.length) console.log(`✓ ${m.arm} goes red on ${id}: ${m.why}`);
     else { console.error(`✗ ${m.arm} stayed GREEN on ${id}: ${m.why}`); missed++; }

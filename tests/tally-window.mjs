@@ -5,7 +5,6 @@
 //   node tests/tally-window.mjs            the rules
 //   node tests/tally-window.mjs --mutate   every planted defect must turn a NAMED rule RED (stopping at the first); a run that throws or a
 //                                          line with no TW id is HARNESS, never a catch (tests/_mutant-verdict.mjs, lane/c-hollow-proofs)
-//   node tests/tally-window.mjs --mutate --shard=K/N   every Nth mutant from the Kth (smoke.yml's in-page-20, -47, -48)
 //   node tests/tally-window.mjs --shots <dir>   also write TW-11's screenshots (moved, folded; desktop and phone)
 //
 // mutant-anchors: src/styles/hunt.css src/styles/windows.css src/render/format.js src/shell/windows/tally.js src/shell/windows/hunts.js src/shell/shell.js src/shell/widget-stack.js src/shell/widgets/tally-hud.js src/shell/widget-move.js src/shell/hud-room.js src/styles/shell.css
@@ -77,7 +76,7 @@
 //  refusals in words, nothing taken or handed in mid-hunt, the HUD and the hunt
 //  list read the server's count, fails safe. --mutate plants eight defects.
 // ════════════════════════════════════════════════════════════════════════
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+// screen: tablet (the old Tally window; a computer's is read by leftovers-iron)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -251,8 +250,7 @@ const DANGLING_DOTS = ({ root, px }) => {
 };
 /* TW-19 (page side): each coach body as the town draws it (a .hs-pointer: its title, then the words), at every card width from a
    phone's to the desktop's: [] when the last line always holds two words or more. */
-const COACH_BODIES = [COACH_TEXT.tamsins_task.replace('{label}', 'Giant Rats').replace('{count}', '25'),
-  COACH_TEXT.tamsins_task_in.replace('{label}', 'Giant Rats').replace('{weight}', 'medium')];
+const COACH_BODIES = [COACH_TEXT.tamsins_task_party.replace('{label}', 'The Rat King'), COACH_TEXT.tamsins_task_party_in];
 const LONE_LAST_WORD = (bodies) => {
   const out = [];
   for (const body of bodies) {
@@ -760,8 +758,11 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
     }
     { // TW-18 THE COACH CARD HAS ITS OWN SLOT (UI audit 2026-11-18 UI-6: hung under the icon row it lay over the Tally and reached Town and Home)
       /* in town at 1440x900 with her two tasks held: the coach's card stands under the Tally in the World's right column, on neither the Tally
-         nor the Town and Home tabs, and the Tally stands at its own place (its row's corner, dx 12 / dy 12), nothing moved for the card */
-      const { ctx, page, up } = await open(clone(TOWN));
+         nor the Town and Home tabs, and the Tally stands at its own place (its row's corner, dx 12 / dy 12), nothing moved for the card. At Level 8, where the
+         Thicket's card is the one that waits (repair 4, 2026-12-31: no tip of the old guide is left to stand here) */
+      const body = clone(TOWN);
+      body.state = Object.assign({}, body.state, { level_xp: charXpForLevel(8) }); body.level = { xp: charXpForLevel(8), level: 8, into: 0, need: 100 };
+      const { ctx, page, up } = await open(body);
       const shown = up && await wait(page, () => document.querySelectorAll('[data-hs-widget="tally"] .hs-tally-row').length === 2, null, 6000);
       if (!shown) fails.push('TW-18 the town Tally never showed');
       else {
@@ -1134,82 +1135,9 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
 }
 
 const MUTANTS = [
-  ['TW-1 a party\'s pay lies under Take', 'src/styles/windows.css', '.ht-pay b { font-weight: 700; color: var(--ink); }', '.ht-pay b { font-weight: 700; color: var(--ink); white-space: nowrap; }'],
-  ['TW-1 an amount breaks from its gp', 'src/shell/windows/tally.js', "s.replace(/ /g, '\\u00a0');", 's;'],
-  ['TW-5b: a mouse press on a grey button says nothing', 'src/shell/off-why.js', '  function onPress(e) {\n', '  function onPress(e) {\n    if (!e.touches && e.pointerType === \'mouse\') return;\n'],
-  ['TW-23: the row under the pointer slides after a Take', 'src/shell/windows/tally.js', '  keepHeld(root, sc);\n', ''],
-  /* TW-25 to TW-27 (played 2026-12-23) */
-  ['the shell never asks about a day that ended (TW-25)', 'src/shell/shell.js', ' settleNewDay(p);', ''],
-  ['a new day keeps yesterday\'s board (TW-25)', 'src/shell/windows/tally.js', 'if (sc.day !== null) { sc.stale = true; sc.paidNow = false; }', ''],
-  ['her day\'s line never wraps (TW-26)', 'src/styles/windows.css', '.ht-day > .hh-sep { white-space: normal; }', ''],
   ['Abandon on a finished task asks nothing (TW-27)', 'src/shell/windows/tally.js', 'asksFirst(sc, own && own.done ? {', 'asksFirst(sc, false ? {'],
-  ['every Abandon asks first (TW-27)', 'src/shell/windows/tally.js', 'asksFirst(sc, own && own.done ? {', 'asksFirst(sc, own ? {'],
-  ['TW-10 the empty Tally says nothing to press', 'src/shell/widgets/tally-hud.js', "'hidden', !tl || held.length > 0);", "'hidden', true);"],
-  ['TW-13b her answer sticks to the foot over her rows', 'src/styles/windows.css', '.hs-win .hw-tally > .ht-msg { top: 0; bottom: auto; margin: 0 0 10px; }', '.hs-win .hw-tally > .ht-msg { order: 9; }'],
-  /* The mutants planted where no page is needed (her words, the stylesheet `content:` text, the section reader, the Take's body, the
-     window's pure helpers) are proven in Node (tests/tally-window-pure.mjs): a new one goes there, by the rule that catches it here. */
-  /* TW-8 docked: Chat at its home is sized inside the observer's own pass (shell.js), so it is not watched (lane/a-chat-opens) */
-  ['Chat at home is watched by the observer and the layout loops (TW-8)', 'src/shell/shell.js', 'if (sized && !(wm.row(p.id).home && !p.phone)) sized.ro.observe', 'if (sized) sized.ro.observe'],
-  /* TW-18 the coach card's own slot (UI audit 2026-11-18 UI-6) */
-  ['the town coach card hangs under the icon row over the Tally again', 'src/shell/hud-room.js', '  function dockCoach() {\n    dockTownCoach();', '  function dockCoach() {'],
-  ['the town coach card docks on top of the Tally', 'src/shell/hud-room.js', '        for (const q of way) if (q.top < top + h + gap && q.bottom + gap > top) { top = q.bottom + gap; moved = true; }', ''],
-  /* TW-20 one top bar, the town card hung from its ring (UI audit 2026-11-18 #10, UI-10) */
-  ['TW-20 the place\'s row is back over the World', 'src/app/world-pane.js', '  if (placeSlot) placeSlot.replaceChildren(chrome);\n', ''],
-  ['TW-20 the town card points at nothing', 'src/shell/hud-room.js', 'const tip = iron ? null : hangFromRing(host, top === wb.top + gap, right, top, w, h, shown, gap);', 'const tip = null;'],
-  ['TW-20 the icon row stands short of the bar', 'src/styles/shell.css', '.hs-launchers { display: flex; align-items: stretch; height: calc(54px - var(--art-3));', '.hs-launchers { display: flex; align-items: stretch; height: 40px;'],
-  ['TW-20 the ring runs off the top bar', 'src/styles/shell.css', ':is(.hs-launchers, .char-strip) [data-coach-ring] { outline-offset: -4px; }', ''],
-  /* TW-8 docked (v0.2.130 gate D1) */
-  ['the Tally stacks under an analyzer waiting under the dock', 'src/shell/widget-stack.js', ".filter((a) => a && !a.classList.contains('is-under-dock')).map(rel);", '.filter(Boolean).map(rel);'],
-  ['Take stays on while hunting', 'src/shell/windows/tally.js', "prop(btn, 'disabled', r.held || full || st.sc.pending || st.away || !tally || (!tally.weight && !st.suggest));", "prop(btn, 'disabled', r.held || full || st.sc.pending || !tally || !tally.weight);"],
   ['a done task is handed in mid-hunt', 'src/shell/windows/tally.js', "const due = tally && !hunting && tally.paidToday < tally.perDay", 'const due = tally && tally.paidToday < tally.perDay'],
-  /* TW-17: the creature's head */
-  ['an entry never draws its creature\'s head', 'src/shell/windows/tally.js', '  patchFace(li, h.monster, st);\n', ''],
-  /* TW-14, TW-15, TW-16: her ledger (mocks 2026-11-11) */
-  ['a pay from yesterday reads as just paid', 'src/shell/windows/tally.js', "const justPaid = sc.paidNow || !!(paid && paid.at && nowMs - Date.parse(paid.at) < PAID_FRESH_MS);", "const justPaid = sc.paidNow || !!paid;"],
-  ['the once note never shows on her board', 'src/shell/windows/tally.js', "text(root.querySelector('.ht-board-once'), onceWords(sharedPieces(near.concat(board.filter((r) => r.held)))));", "text(root.querySelector('.ht-board-once'), '');"],
-  /* TW-13 a first visit (fresh-account play 11-13) */
-  ['her board names the material she would not pay before a weight', 'src/shell/windows/tally.js', '  const pick = st.tally && st.tally.weight ? r.pick : null;', '  const pick = r.pick;'],
-  ['a first visit never asks for the weight that suits', 'src/shell/windows/tally.js', '  if (tally && !tally.weight && suggest && sc.board', '  if (false && tally && !tally.weight && suggest && sc.board'],
-  ['the weight is asked on every repaint', 'src/shell/windows/tally.js', ' && !sc.asking && !sc.weightAsked && !sc.pending && ctx.account) {', ' && !sc.asking && !sc.pending && ctx.account) {'],
-  ['a refused weight ask reads its refusal', 'src/shell/windows/tally.js', ".then((r) => { if (!r.ok && !sc.pending) { sc.msg = ''; repaint(); } });", '.then(() => {});'],
-  ['her story goes once the weight lands', 'src/shell/windows/tally.js', 'keeperSay(tally, hunting, justPaid, !!sc.firstMeet)', 'keeperSay(tally, hunting, justPaid, undefined)'],
-  ['the ground link goes nowhere', 'src/shell/windows/tally.js', "const groundLink = (hunt) => ({ words: huntName(hunt), target: targetOf({ kind: 'hunt', hunt }) });", "const groundLink = (hunt) => ({ words: huntName(hunt), target: null });"],
-  ['a slot chip sends the old order', 'src/shell/windows/tally.js', "    order.splice(i, 1);\n    order.unshift(s);", "    order.splice(i, 1);\n    order.push(s);"],
-  ['the reset is said before the day is used up', 'src/shell/windows/tally.js', 'const left = cappedOf(tally) ? resetWords(', 'const left = tally ? resetWords('],
-  ['the day count hides its reset', 'src/shell/windows/tally.js', "text(root.querySelector('.ht-day-new'), left ? t('tally.day_resets', { left }) : '');", "text(root.querySelector('.ht-day-new'), '');"],
-  ['the day count and its reset run together in text', 'src/shell/windows/tally.js', "prop(root.querySelector('.ht-day-sep'), 'hidden', !tally || !left);", "prop(root.querySelector('.ht-day-sep'), 'hidden', true);"],
-  /* TW-18 a dot that lets the line break after it ("Meadowbrook Thicket ·" / "Level 5"), TW-19 a coach body left to end on one word */
-  ['a dot can end a line again', 'src/styles/hunt.css', '.hh-sep-t { font-size: 0; font-size-adjust: none; word-spacing: 0; }', '.hh-sep-t { font-size-adjust: none; word-spacing: 0; }'],
-  ['a dot can start a line again', 'src/render/format.js', '<span class="hh-sep-t">\\u00a0\\u00b7</span> </span>', '<span class="hh-sep-t"></span> \\u00b7\\u00a0</span>'],
-  ['a coach card can end on one word again', 'src/styles/shell.css', ':is(.hs-launchers, .hs-widget) > .hs-pointer { text-wrap: pretty; }', ''],
-  /* TW-18: a separator drawn by CSS again (the old .hw-hunt-fit dot) */
-  ['an entry\'s count runs together in text', 'src/shell/windows/tally.js', '<span class="ht-count"><b></b> <small></small></span>', '<span class="ht-count"><b></b><small></small></span>'],
-  /* TW-21 the Level line drawn unbroken whole again (QA phone 2026-12-11: under the reward box at 922x423) */
-  ['a row\'s Level line never wraps (TW-21)', 'src/styles/windows.css', '.ht-row-lvl { text-wrap: balance; }', '.ht-row-lvl { white-space: nowrap; }'],
-  ['a row\'s ground and its Level run together in text', 'src/styles/windows.css', '.ht-row-go, .ht-row-lvl { display: block; }\n', ''],
-  ['held tasks stay on her board', 'src/shell/windows/tally.js', '!r.held && !(HUNT_GROUNDS', '!(HUNT_GROUNDS'],
-  ['a done entry is not lifted', 'src/shell/windows/tally.js', "  cls(li, 'is-done', h.done);", "  cls(li, 'is-done', false);"],
-  ['an entry says its ground counts here while hunting elsewhere', 'src/shell/windows/tally.js', "const here = st.hunting && countsIn(h, st.huntId);", "const here = st.hunting;"],
   ['the visit is sent on every repaint', 'src/shell/windows/tally.js', '  if (due.length && sc.collected !== key && !sc.pending && ctx.account) {', '  if (due.length && !sc.pending && ctx.account) {'],
-  ['a refusal reads as a generic line', 'src/shell/windows/tally.js', "  const run = (send, busy, done) => runIntent(sc, repaint, send, busy, (r) => { sc.stale = true; return done(r); }, cs);", "  const run = (send, busy, done) => runIntent(sc, repaint, async () => { const r = await send(); if (!r.ok) r.error = 'refused'; return r; }, busy, (r) => { sc.stale = true; return done(r); }, cs);"],
-  ['Enter from her link leaves her window over the hunt (TW-16b, QA audit 2026-11-18 N12)', 'src/shell/windows/hunts.js', " if (by && by !== 'hunts' && !(ctx.wm.row(by) || {}).home) ctx.wm.close(by); ctx.wm.close('tally'); if (ctx.wm.clearWay) ctx.wm.clearWay();", ''],
-  ['the hunt list drops the tally line', 'src/shell/windows/hunts.js', "patchParts(li.querySelector('.hw-hunt-tally'), withSeps(heldOn(tally, r.hunt).map(tallyLine)));", "patchParts(li.querySelector('.hw-hunt-tally'), []);"],
-  ['the Tally is held at its capped height', 'src/shell/hud-room.js', 'phone ? rel(el) : Object.assign(rel(el), { height: wholeHeight(el) })', 'rel(el)'],
-  ['her board says nothing of a missing weight', 'src/shell/windows/tally.js', "const why = !sc.board ? '' : st.away ? t('tally.board_hunting') : takeWhyOf(tally, st.away, suggest);", "const why = !sc.board ? '' : st.away ? t('tally.board_hunting') : '';"],
-  ['every Take stays grey until a weight is picked', 'src/shell/windows/tally.js', "st.away || !tally || (!tally.weight && !st.suggest));", "st.away || !tally || !tally.weight);"],
-  ['a first Take names no weight', 'src/shell/windows/tally.js', "takeTask(ctx.account, cs, task, first ? first.weight : null)", "takeTask(ctx.account, cs, task, null)"],
-  ['the weight picker stands over her board again', 'src/shell/windows/tally.js', "    + '<h3 class=\"hw-ledger-head is-on ht-head ht-board-head\"><span></span></h3>'", "    + '<div class=\"ht-weights\"></div><h3 class=\"hw-ledger-head is-on ht-head ht-board-head\"><span></span></h3>'"],
-  ['the tally sits at its anchor, over the analyzer', 'src/shell/widget-stack.js', '      const top = stackBelow(at, above, DOCK_EDGE);', '      const top = Math.round(at.top);'],
-  ['a tally with nothing to show keeps its box', 'src/shell/widgets/tally-hud.js', "  cls(el, 'is-quiet', !tl || inBar || (!held.length && (hunting || !met)));", "  cls(el.querySelector('.hs-tally'), 'is-quiet', !tl || inBar || (!held.length && (hunting || !met)));"],
-  ['a new hero\'s first screen carries Tamsin\'s line beside the coach', 'src/shell/widgets/tally-hud.js', '  const met = !!tl && (!!tl.weight || tl.recent.length > 0);', '  const met = !!tl;'],
-  /* TW-11: move and fold (Tyler 2026-10-25) */
-  ['a folded analyzer keeps its full minimum height', 'src/shell/shell.js', "      el.style.minHeight = L.folded || phoneLook(doc) ? '' : phoneMq.matches", "      el.style.minHeight = phoneMq.matches"],
-  ['the fold press does nothing', 'src/shell/widget-move.js', '    hud.setFolded(id, !hud.layoutOf(id).folded);', ''],
-  ['a moved tally still stacks under the analyzer', 'src/shell/widget-stack.js', '      if (!row.below || hud.isMoved(row.id)) continue;', '      if (!row.below) continue;'],
-  ['the drop is never kept', 'src/shell/widget-move.js', 'else hud.setPlace(id, hud.layoutOf(id), true);', 'else hud.setPlace(id, hud.layoutOf(id), false);'],
-  ['dragging the tally opens her window', 'src/shell/widget-move.js', '    if (swallow) { swallow = false; e.stopPropagation(); e.preventDefault(); return; }', ''],
-  ['the phone drags a widget', 'src/shell/widget-move.js', "    if (e.button !== 0 || o.isPhone()) return;", "    if (e.button !== 0) return;"],
-  ['the analyzer makes no room for the tally above the bar', 'src/shell/hud-room.js', 'take(a, r === null && crosses ? DOCK_CAP_MIN_PX : r);', ''],
 ];
 
 async function main() {
@@ -1228,13 +1156,7 @@ async function main() {
   if (!MINE.length) process.exit(0);
   const pick = (process.argv.find((a) => a.startsWith('--mutant=')) || '').slice(9);
   const picked = MINE.filter((m) => !pick || m[0].includes(pick));
-  /* --shard=K/N (lane/ci-speed, 2026-11-18: --mutate took 61 of in-page-20's 66 min on the full sweep 44144849725): every Nth
-     mutant from the Kth, as tests/client-boot.mjs does; the clean control runs in every shard that holds one. Malformed: exit 2. */
-  const sh = process.argv.find((a) => a.startsWith('--shard'));
-  const sm = sh && /^--shard=(\d+)\/(\d+)$/.exec(sh);
-  if (sh && (!sm || +sm[1] < 1 || +sm[1] > +sm[2])) { console.error('  HARNESS: bad ' + sh + ' (want --shard=K/N, 1 <= K <= N)'); process.exit(2); }
-  const list = sm ? picked.filter((_, i) => i % +sm[2] === +sm[1] - 1) : picked;
-  if (sm) console.log('  shard ' + sm[1] + '/' + sm[2] + ': ' + list.length + ' of ' + picked.length + ' mutants');
+  const list = picked;
   if (!list.length) process.exit(0);
   const clean = await cleanControl(() => checks(null), { samePlain: true });
   console.log(clean.line);

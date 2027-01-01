@@ -21,8 +21,8 @@
 //   FS-8  Tasks, Sound and the gold stand in the corner or beside the Hunt Analyzer, never in mid air in the first fight (played 2026-12-31)
 //   FS-6  no console errors, nothing left the machine, and the server refuses nothing. Three answers are no refusal of a press: the town's own look round told "hunting" while a hunt is open,
 //         Stop Job told "no_job" with no job left on that hero, and up to three plain reads in a play told 409 (the page re-reads the hero by itself)
-//   FS-12 the first boss's card names an ability that interrupts (Tyler, 2026-12-25: "teach the interrupt mechanic on the boss"), and it was on the screen (BOSS: the first hunt is played at its own pace with those weapons)
-//   FS-13 --phone: the new phone screens (?phone=new) under a finger, upright or sideways by --size: all of the above, no part of the card out of its frame or over another,
+//   FS-12 the first boss's card names an ability that interrupts (Tyler, 2026-12-25: "teach the interrupt mechanic on the boss"), and it was on the screen with nothing over it (BOSS: the first hunt is played at its own pace with those weapons, and with any on a small laptop)
+//   FS-13 --phone: the phone screens under a finger, upright or sideways by --size: all of the above, no part of the card out of its frame or over another,
 //         and a double tap on what opens a page never reaches what the page puts under the finger
 //   FS-7  every starting weapon the game has is played by one of the runs named here
 // ci-step: in-page-91 | The first day, played with a sword, axes, a club and a wand - all eight First Steps, pressing only what the game points at
@@ -175,7 +175,7 @@ const PLANTS = [
   ['the first quest pays nothing', null, { db: sql(CLAIMS, 'from public.hr_quest_gives(v_uid, p_slot, p_quest, v_owed) g', 'from public.hr_quest_gives(v_uid, p_slot, p_quest, v_owed) g where false') }, 'FS-4', 1],
   ['the first quest pays the wrong item', null, { db: async (db) => { await db.exec("create table public.zz_pays as select * from public.hr_quest_pays; update public.hr_quest_pays set item_id = 'bronze_helm' where quest_id = 'mill_cellar' and item_id like '%belt'");
     return () => db.exec('delete from public.hr_quest_pays; insert into public.hr_quest_pays select * from public.zz_pays; drop table public.zz_pays'); } }, 'FS-4', 1],
-  ['the ability step is done before the player does it', null, { db: sql(FACTS, "when 'bar' then exists", "when 'bar' then true or exists") }, 'FS-9', 2],
+  ['the ability step is done before the player does it', null, { db: sql(FACTS, "when 'bar' then return exists", "when 'bar' then return true or exists") }, 'FS-9', 2],
   ['the card says Shop while Hunts is ringed', 'src/data/text/quests.js', swap('Open **Hunts** and find the Mill Cellar', 'Open **Shop** and find the Mill Cellar'), 'FS-1', 1],
   ["the card's words cannot be seen", 'src/styles/iron-hud.css', css(':root .hs-pointer :is(.hs-coach-text, .hs-coach-title) { opacity: 0 !important; }'), 'FS-2', 1],
   ['the gold ring is never drawn', 'src/styles/iron-hud.css', css(':root [data-coach-ring][data-coach-ring], :root [data-coach-ring][data-coach-ring] * { outline: none !important; box-shadow: none !important; }'), 'FS-2', 1],
@@ -193,6 +193,7 @@ const PLANTS = [
   ["a dark box lies over the card's words", 'src/shell/quest-card.js', (text) => text + "\nsetInterval(() => { let d = document.getElementById('zz'); const h = [...document.querySelectorAll('.hs-pointer .hs-coach-text')].filter((e) => e.getClientRects().length).at(-1); if (!d) { d = document.createElement('div'); d.id = 'zz'; document.body.append(d); } if (!h) { d.style.display = 'none'; return; } const r = h.getBoundingClientRect(); d.style.cssText = 'position:fixed;z-index:99999;background:#111;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px'; }, 50);\n", 'FS-2', 1],
   ['a finished step shows its title and no words', 'src/data/text/quests.js', (text) => text.replace(/(\n {2}one_mill_cellar_done: )'(?:[^'\\]|\\.)*'/, "$1''"), 'FS-2', 1],
   ['the first boss names no ability', 'src/shell/quest-card.js', swap("text: boss ? bossSays(ctx) : t('quests.watch')", "text: boss ? 'It winds up before a heavy attack.' : t('quests.watch')"), 'FS-12', 1],
+  ["the gold lies over the boss card's title on a small laptop", 'src/shell/hud-room.js', swap(', cornersOf(worldHud.ownerDocument))', ')'), 'FS-12', 1, '1366x768', 'pt-BR'],
 ];
 /* and on a phone (played 2026-12-31): each of these stopped a first day there */
 const LISTS = 'src/styles/phone-lists.css', LOW = '734x343';
@@ -223,7 +224,7 @@ async function playWeapon(world, set, o = {}) {
 }
 async function play(world, set, { shots = SHOTS, until = 8, plant = null, account = 'first-' + set.replace(/_/g, '-'), name = 'Ayla ' + set.replace(/_/g, ' ').slice(0, 8), size = [W, H], locale = LOCALE, watch = true }, own) {
   const t0 = Date.now(), did = [], refused = [], pressed = new Set(), reloads = RELOADS.includes(set); let reread = 0;
-  const p = await world.play({ account, viewport: PHONE ? { width: 844, height: 390 } : { width: size[0], height: size[1] }, shots, locale, touch: PHONE });
+  const p = await world.play({ account, viewport: PHONE ? { width: 844, height: 390 } : { width: size[0], height: size[1] }, shots, locale, touch: PHONE, fresh: PHONE });
   /* every no the server gives, a 200 that says ok: false too. A plain read (it names no verb) may be told 409: the page re-reads the hero by itself (src/session/refusal.js) */
   const open = async (table, still) => (await world.db.query('select 1 from public.' + table + ' x join auth.users u on u.id = x.user_id where u.email = $1 and x.' + still, [p.email])).rows.length > 0;
   const asking = new Set(), ours = (r) => r.method() === 'POST' && (/quest_claim/.test(r.url()) || /"verb":/.test(r.postData() || ''));
@@ -241,13 +242,13 @@ async function play(world, set, { shots = SHOTS, until = 8, plant = null, accoun
   const sels = [...new Set(Object.values(WAYS).flat().map((r) => r.sel))];
   const look = () => page.evaluate(LOOK.replace('ROWS', JSON.stringify(sels)).replace('BIG', JSON.stringify(BIG)));
   const red = async (why) => { await p.shot('red'); throw new Red(set + ': ' + why + (did.length ? ' (after ' + did.slice(-3).join(', ') + ')' : '')); };
-  if (PHONE) await page.setViewportSize({ width: size[0], height: size[1] });   // the account is made sideways: today's sign-up page asks an upright phone to turn, until ?phone=new is on
+  if (PHONE) await page.setViewportSize({ width: size[0], height: size[1] });
   if (plant) await plant(page);
   /* held sideways, the list under the meal's lesson moves by itself as the page settles: no finger did, so the lesson brings its job back (a slow machine, 2027-01-01) */
   if (PHONE && size[0] > size[1]) await page.addInitScript(() => { let done = false; new MutationObserver(() => { const r = !done && document.querySelector('.wk-left [data-coach-ring]'); if (!r) return; done = true; setTimeout(() => { const l = r.closest('.wk-left'); if (l) l.scrollTop += 60; }, 1000); }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-coach-ring'] }); });
-  await page.goto(world.url + (PHONE ? '?phone=new' : '?ui=iron'), { waitUntil: 'load' });
+  await page.goto(world.url + (PHONE ? '' : '?ui=iron'), { waitUntil: 'load' });
   await create(page, name, set);
-  const most = new Map(), watches = watch && BOSS.includes(set) && locale === 'en-US'; let hunt0 = 0;
+  const most = new Map(), watches = watch && (BOSS.includes(set) || size[0] < 1440); let hunt0 = 0;
   let minutes = 0, last = '', since = Date.now(), asked = {}, finale = false, firstRare = false, boss = false, checked = 0, reloaded = '', fresh = false, sealed = set !== SEALED, before = null;
   /* what the account holds, by place: a hero's bag with what that hero wears (a reward can be put on at once), or Storage. `fell`: what the hunt's own journal says its
      monsters dropped since the reading `from`, read in the same statement, so a drop is in both or in neither */
@@ -286,8 +287,14 @@ async function play(world, set, { shots = SHOTS, until = 8, plant = null, accoun
     if (!sealed && step === 'sewer' && s.hunting) sealed = await sealRare(world, p.email);
     if (s.hunting && !hunt0) hunt0 = Date.now();
     if (step === 'mill_cellar' && watches) {   // the fight is short: every frame of it is read, not the moments this loop looks
-      const said = await page.evaluate(() => { if (!window.__boss) { window.__boss = []; const see = () => { const c = document.querySelector('.hs-pointer[data-coach="quest_watch_boss"] .hs-coach-text'), w = c && c.innerText.trim(); if (w && !window.__boss.includes(w)) window.__boss.push(w); requestAnimationFrame(see); }; see(); } return window.__boss; });
-      for (const words of said) { if (!boss) console.log('  the boss card after ' + Math.round((Date.now() - hunt0) / 1000) + ' s: ' + words); boss = true; if (!STOPS.some((n) => words.includes(n))) await red('FS-12 the first boss names no ability that interrupts: "' + words + '"'); }
+      const said = await page.evaluate(() => { if (!window.__boss) { window.__boss = []; const see = () => { const c = document.querySelector('.hs-pointer[data-coach="quest_watch_boss"]'), t = c && c.querySelector('.hs-coach-text'), w = t && t.innerText.trim();
+          /* what lies over it: its title, its words, and the press that folds it */
+          const lid = w && getComputedStyle(c).visibility !== 'hidden' ? [['title', '.hs-coach-title'], ['words', '.hs-coach-text'], ['fold', '.hs-coach-min']].filter(([, q]) => { const e = c.querySelector(q), b = e && e.getClientRects()[0]; if (!b) return false; const was = e.style.pointerEvents; e.style.pointerEvents = 'auto';   // the title lets presses through, so it is asked with them on
+            const out = [[.1, .5], [.3, .5], [.5, .5], [.7, .5], [.9, .5]].filter(([x, y]) => { const h = document.elementFromPoint(b.x + b.width * x, b.y + b.height * y); return !h || !c.contains(h); }).length > 1; e.style.pointerEvents = was; return out; }).map((x) => x[0]).join(' and ') : '';
+          /* half a second of it: a card on its way to its place is not judged */
+          window.__lid = lid ? (window.__lid || 0) + 1 : 0;
+          const line = w && [w, window.__lid > 30 ? lid : ''].join('|'); if (line && !window.__boss.includes(line)) window.__boss.push(line); requestAnimationFrame(see); }; see(); } return window.__boss; });
+      for (const [words, lid] of said.map((x) => x.split('|'))) { if (!boss) console.log('  the boss card after ' + Math.round((Date.now() - hunt0) / 1000) + ' s: ' + words); boss = true; if (lid) await red('FS-12 the first boss\'s card stands under something: its ' + lid + ' cannot be read'); if (locale === 'en-US' && !STOPS.some((n) => words.includes(n))) await red('FS-12 the first boss names no ability that interrupts: "' + words + '"'); }
     }
     const key = step + '|' + (s.card ? s.card.id + ' ' + s.card.words : '') + '|' + s.rings.map((r) => r.tag.slice(0, 120)).join();
     if (key !== last) { last = key; since = Date.now(); asked = {}; await page.waitForTimeout(400); continue; }
@@ -389,7 +396,7 @@ try {
     const only = opt('--plant'), [part, parts] = opt('--part', '1/1').split('/').map(Number), list = (PHONE ? PHONE_PLANTS : PLANTS).filter((r, i) => (!only || r[0].includes(only)) && i % parts === part - 1);
     for (const [n, r] of list.entries()) {
       const undo = r[2] && r[2].db ? await r[2].db(world.db) : null;
-      const why = await playWeapon(world, 'club', { until: r[4], plant: planted(r), account: 'plant-' + n, name: 'Ayla ' + 'abcdefghijklmnopqrstuvwxyz'[n % 26].repeat(3 + Math.floor(n / 26)), shots: null, watch: r[3] === 'FS-12', ...(r[5] ? { size: r[5].split('x').map(Number) } : {}) }).then(() => '', (e) => { if (!(e instanceof Red)) throw e; return e.message; });
+      const why = await playWeapon(world, 'club', { until: r[4], plant: planted(r), account: 'plant-' + n, name: 'Ayla ' + 'abcdefghijklmnopqrstuvwxyz'[n % 26].repeat(3 + Math.floor(n / 26)), shots: null, watch: r[3] === 'FS-12', ...(r[5] ? { size: r[5].split('x').map(Number) } : {}), ...(r[6] ? { locale: r[6] } : {}) }).then(() => '', (e) => { if (!(e instanceof Red)) throw e; return e.message; });
       if (undo) await undo();
       const right = r[3].split('|').some((id) => why.includes(': ' + id + (id.endsWith('-') ? '' : ' ')));
       if (!right) code = 1;

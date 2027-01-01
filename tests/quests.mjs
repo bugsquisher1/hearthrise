@@ -42,9 +42,12 @@
 //   Q-46 a job whose materials another hero carries asks for Move to Storage by name
 //   Q-45 the First Talents are paid only once Talents was opened, however the points were spent
 //   Q-43 Skip Tutorial never stands where a Claim just stood: a second click ended the tutorial (played 2026-12-31)
+//   Q-54 a step that starts a hunt names its real press, Start Hunt, in all three languages, and never the press that ends one
+//   Q-55 each First Step leads to the window its goal is done in, and rings something there
 //   Q-16 the first ground can be started until its quest is done; the tutorial's meal is one small batch; the Hearth's View leads during a hunt too
 //   Q-34 AN ACCOUNT OLDER THAN THE QUESTS (Tyler 2026-12-30: "yeah they can have the optional ones if it doesn't break anything"): no First Step listed or paid, every window and part of
 //        the screen as before, no card, ring or lesson put away unless it presses View; what it did long ago is claimed at once, all together
+//   Q-43 the list promises what the claim pays: since 3990 hr_quests_view holds hr_quest_gives' rules itself, so a later migration that writes one writes both
 //   Q-11 no card over a window it is not about; a followed quest shows with tips off; after the first reward a hunt has its warnings and no lessons
 // ci-step: client-guards | Quests - a new account is led by a short tutorial that pays, then by goals it picks, an older account loses nothing
 // ci-run: node tests/quests.mjs
@@ -53,7 +56,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { fileURLToPath } from 'node:url';
 import { START_BODY, STARTER_SETS } from '../src/data/start-kit.js';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { KITS, SERVER_ORDER } from './_quest-kits.mjs';
 import { QUESTS, FIRST_STEPS, SKIP_STEPS, OPEN_ANYWAY, HUD_FROM } from '../src/data/quests.js';
 import { ITEMS } from '../src/data/items.js';
@@ -95,10 +98,14 @@ const questRows = () => SERVER_ORDER.map((id) => QUESTS.find((q) => q.id === id)
 const payRows = () => QUESTS.flatMap((q) => q.pays.flatMap(([who, what, qty]) => (Object.hasOwn(KITS, what)
   ? Object.keys(KITS[what]).sort().map((set) => [q.id, who, set, KITS[what][set], qty]) : [[q.id, who, '', what, qty]])));
 
-/* what stands on the server: 3642 wrote the catalogue and hr_quest_fact again whole, 3692 the view again, and it edits the claim; the rest is 3592's */
+/* what stands on the server: 3990 wrote hr_quest_fact and the view last, 3642 the catalogue, 3692 edits the claim; the rest is 3592's */
 const file = (n) => readFileSync(new URL('../supabase/migrations/' + n, import.meta.url), 'utf8');
 const without = (sql, fn) => { const at = sql.indexOf('create or replace function public.' + fn + '('); return sql.slice(0, at) + sql.slice(sql.indexOf('end $fn$;', at)); };
-const SQL = file('3642-work-quests.sql') + file('3692-quests-for-all.sql') + ['hr_quest_fact', 'hr_quests_view'].reduce(without, file('3592-account-quests.sql'));
+const OVER = ['hr_quest_fact', 'hr_quests_view'];
+/* the migrations after 3990 that write what a quest gives in one of its two places only */
+const LATER = readdirSync(new URL('../supabase/migrations/', import.meta.url)).filter((n) => /^\d{4}-(?!\d\d-)/.test(n) && Number(n.slice(0, 4)) > 3990).map((n) => [n, file(n)]);
+const halfWritten = (list) => list.filter(([, sql]) => sql.includes('public.hr_quest_gives(') !== sql.includes('public.hr_quests_view(')).map(([n]) => n);
+const SQL = without(file('3642-work-quests.sql'), OVER[0]) + without(file('3692-quests-for-all.sql'), OVER[1]) + OVER.reduce(without, file('3592-account-quests.sql')) + file('3990-quests-lighter.sql');
 
 /* the rows an `insert into public.<table>` holds, each as its values */
 function sqlRows(sql, table) {
@@ -276,6 +283,7 @@ function run(x) {
   /* Q-40: a Claim said "Quest Complete" and the quest's name, and nothing of what the step was for (Tyler 2026-12-30) */
   const paidOf = (id, o) => at(Q(ids.slice(0, ids.indexOf(id)), open(id, true)), o) || {}, kingDown = { gates: { calls: { rat_king: { boss: 'rat_king', need: 5, have: 1, ok: false, short: null } } } };
   for (const id of ['mill_cellar', 'bar', 'task', 'meal', 'gear']) ok('Q-40', paidOf(id).claim === true && paidOf(id).text === QUESTS_TEXT['one_' + id + '_done'], id + ' is claimed with no word of what it changed: ' + JSON.stringify(paidOf(id).text));
+  ok('Q-40', at(Q(ids.slice(0, ids.indexOf('bar')), open('bar', true)), { many: true }).text === QUESTS_TEXT.one_bar_done_party, 'nothing in First Steps says how to switch heroes (Tyler, 2026-12-25)');
   ok('Q-40', paidOf('sewer').text === QUESTS_TEXT.one_sewer_done && paidOf('sewer', kingDown).text === QUESTS_TEXT.one_sewer_king, 'the Rat King waits deeper down once he is beaten, or is beaten before he is: ' + paidOf('sewer', kingDown).text);
   for (const id of ['farm', 'blessing', 'temper', 'loadout']) { const q = QUESTS.find((r) => r.id === id), c = at(Q(E8full, open(id)), { followed: id, top: [q.win] }); ok('Q-40', (!!c && c.text.startsWith(QUESTS_TEXT['one_' + id])), id + ' never says in its window what it is for: ' + JSON.stringify(c && c.text)); }
   /* Q-21: back from the first long hunt something leads (round 11: a phone player stood in the fight with no lead): the first Rare, once there is one; and nothing else does */
@@ -417,6 +425,17 @@ function run(x) {
   ok('Q-7', !!inside && inside.ring && inside.ring.hunt === 'millrace_sewer' && !inside.rings, 'inside Hunts nothing leads to The Sewer');
   const pay = at(Q(S, open('sewer', true)));
   ok('Q-7', !!pay && pay.claim === true && JSON.stringify(pay.rings).includes('coach-claim'), 'a finished quest has no Claim');
+  /* Q-54 and Q-55: "Leave Hunt" written for Start Hunt, and the action bar step sent to Talents, passed every test (found by planting both, 2026-12-31) */
+  for (const lang of ['en', 'pt-BR', 'pl-PL']) {
+    const said = (id) => (x.words.filter((r) => r.lang === lang && r.id === id).pop() || {}).text || '', start = said('hunts.enter_party'), off = OFFS.map(said);
+    const wrong = STARTS.filter((id) => !said(id).includes(id.startsWith('quests.') ? '**' + start + '**' : start) || off.some((w) => w && said(id).includes(w)));
+    ok('Q-54', start.length > 3 && off.every(Boolean) && !wrong.length, lang + ': a hunt is started by a press called something else: ' + wrong.map((id) => id + ' "' + said(id) + '"').join(', '));
+  }
+  FIRST_STEPS.forEach((q, i) => {
+    const before = Q(FIRST_STEPS.slice(0, i).map((r) => r.id), open(q.id)), c = at(before, { usual: { id: 'to_the_cellar', start: 'mill_cellar' } }), way = DONE_IN[q.done.fact];
+    ok('Q-55', !!way && !!c && (!c.quest || c.quest.id === q.id) && (c.win === way || (c.rings || []).some((r) => r.includes('data-hs-open="' + way + '"'))), q.id + ' is done in ' + way + ' and its card leads to ' + JSON.stringify(c && [c.win, c.rings]));
+    if (way === 'configure-action') ok('Q-55', !!c && (c.rings || []).every((r) => r.startsWith('.hb-slot')), 'an ability goes on the Action Bar, and the card rings ' + JSON.stringify(c && c.rings));
+  });
   const far = at(Q(ids, open('hearth', true)), { followed: 'hearth' }), there = at(Q(ids, open('hearth', true)), { top: ['hearth'], followed: 'hearth' });
   ok('Q-7', !far.claim && there.claim === true, 'a place to see is paid before it is seen');
   /* Q-14: gear for the heroes waits for the way home; what a Claim or a step pays is named, and pieces that differ by hero are one line of their kind */
@@ -462,7 +481,7 @@ function run(x) {
     ok('Q-33', lunch.rings.some((q) => q.includes('.hw-primary')) && lunch.text.startsWith(QUESTS_TEXT.one_eat), 'Packed Lunch has no way to a hunt: ' + JSON.stringify(lunch));
     const level10 = questsOf({ slot: 0, record: true, read: () => ({ claimed: FIRST_STEPS.map((q) => q.id).concat('rare', 'bestiary', 'havora', 'hearth'), open: SERVER_ORDER.filter((id) => ['thicket', 'farm', 'iron', 'fish', 'friend'].includes(id)).map((id) => ({ id, done: false, gives: [] })) }) });
     ok('Q-33', SERVER_ORDER.length === QUESTS.length && SERVER_ORDER.indexOf('fish') > SERVER_ORDER.indexOf('maze') && listedQuests(level10)[0].id === 'fish', 'a Work quest holds back a late recruit\'s gear, or the list follows the server\'s order');
-    ok('Q-33', x.sql.includes("when 'worked' then exists (select 1 from public.company_trade_xp x where x.user_id = p_user and (p_arg is null or x.trade_id = p_arg) and x.xp >= p_n)"), 'the server judges a Work quest by something else than goods made'); }
+    ok('Q-33', x.sql.includes("when 'worked' then return exists (select 1 from public.company_trade_xp x where x.user_id = p_user and (p_arg is null or x.trade_id = p_arg) and x.xp >= p_n);"), 'the server judges a Work quest by something else than goods made'); }
   /* Q-30: a friend made or a clan joined comes with no hero's answer: the hero is read again, once, and never before there is one (played with two accounts 2026-12-30) */
   {
     const read = (id, friends, clan) => { let n = 0; const cs = { ...hero({ level: 16, quests: Q(ids.slice(0, 8), open(id)) }), load: async () => { n += 1; } };
@@ -502,9 +521,13 @@ function run(x) {
   ok('Q-11', at(Q(S, open('sewer')), { tips: false }) === null && !!at(Q(ids, open('fish')), { tips: false, followed: 'fish' }), 'with the tips away the followed quest is silent, or another speaks');
   const out = (claimed) => x.put(hero({ level: 6, quests: Q(claimed, open('sewer')), hunt: { session_id: 'a', hunt_id: 'millrace_sewer', ended: false } }));
   const put = out(['mill_cellar']);
-  ok('Q-11', !!put && put.has('king_ahead') && put.has('sewer_target') && put.has('goal') && !put.has('stamina_low') && !put.has('load_shot_hunt') && out([]) === null, 'a hunt is broken into by lessons, or its warnings are gone');
+  ok('Q-11', !!put && put.has('cook_first') && put.has('talent_point') && put.has('goal') && !put.has('stamina_low') && !put.has('load_shot_hunt') && !(out([]) || new Set()).has('goal'), 'a hunt is broken into by lessons, or its warnings are gone');
+  /* home early from the Mill Cellar: no card names a window a later quest still keeps shut (an outside checker, 2027-01-01: "Open Talents" with no Talents button); once its quest is there it may */
+  const town = (n) => { const cs = hero({ level: 4, quests: Q(ids.slice(0, n), open(ids[n])), been: 'mill_cellar' }), p = x.put(cs, [cs]) || new Set(); return ['talent_point', 'cook_first', 'sewer_task'].filter((id) => p.has(id)).join(); };
+  ok('Q-11', town(0) === 'talent_point,cook_first,sewer_task' && !town(ids.indexOf('talents')).includes('talent_point') && !town(ids.indexOf('again')), 'a tip names a window that is still shut, or is gone once it opens: ' + JSON.stringify(ids.slice(0, 8).map((_, n) => town(n))));
   /* Q-34: an account older than the quests */
   { const older = (...rows) => ({ claimed: [], open: rows, led: false }), side1 = QUESTS.filter((q) => !q.first), did = side1.map((q) => open(q.id, true)), of1 = (level, ...rows) => questsOf(hero({ level, quests: older(...rows) }));
+    ok('Q-43', !halfWritten(x.later || LATER).length, 'a migration changes what a quest pays or what the list promises, never both: ' + halfWritten(x.later || LATER).join());
     ok('Q-34', x.sql.includes('then 1 else 9 end') && SERVER_ORDER.slice(0, 8).join() === ids.join() && x.sql.includes('v_q.ord < v_from') && x.sql.includes("'led', v_from = 1"), 'the server gives an older account a First Step');
     for (const lv of [1, 5, 8, 15, 40]) ok('Q-34', eq(seen(lv, older(...did)), seen(lv)) && !x.parts([hero({ level: lv, quests: older(...did) })]).length, 'a Level ' + lv + ' account older than the quests lost a window or a part of its screen');
     ok('Q-34', of1(40, ...did).step === 0 && !currentQuest(of1(40, ...did)) && x.put(hero({ level: 40, quests: { ...older(open('eat')), claimed: ['cook'] }, hunt: { session_id: 'a', hunt_id: 'millrace_sewer', ended: false } })) === null, 'an older account is led, or its hunt loses its lessons');
@@ -528,6 +551,11 @@ const NAMES = Object.fromEntries(['en', 'pt-BR', 'pl-PL'].map((lang) => {
 }));
 const isName = (lang, name) => { const n = NAMES[lang], s = name.toLowerCase(); return /^(?:\d+|\{\w+\})$/.test(name) || n.said.has(s) || n.like.some((re) => re.test(name)) || n.ends.some((e) => e.endsWith(' ' + s)) || (lang === 'pl-PL' && n.stems.has(stem(name))); };
 const strangers = (rows) => rows.flatMap((r) => [...r.text.matchAll(GOLD)].filter((m) => !isName(r.lang, m[1])).map((m) => r.lang + ' ' + r.id + ' "' + m[1] + '"'));
+/* every line that sends a player to start a hunt (the Rat King is called out, by a press of his own), and the presses that end one */
+const STARTS = QUESTS.filter((q) => q.win === 'hunts' && q.id !== 'ratking' && ['cellar', 'returned', 'again', 'hunted'].includes(q.done.fact)).map((q) => 'quests.one_' + q.id + '_in').concat('coach.go_below_in', 'coach.iron_start', 'coach.iron_start_in', 'coach.iron_start_party_in');
+const OFFS = ['configure.leave'];
+/* where each First Step's goal is done */
+const DONE_IN = { cellar: 'hunts', bar: 'configure-action', returned: 'hunts', talents: 'talents', task: 'tally', trade: 'skills-trade', bought: 'shop', again: 'hunts' };
 const say_ = (id) => t('quests.one_' + id + '_in');
 const press = (ctx, id) => actQuest(ctx, 'quest-claim', { type: 'click', target: { closest: () => ({ getAttribute: () => id, getBoundingClientRect: () => ({ left: 0, top: 0, width: 0 }), closest: () => null }) } });
 const real = { pay: press, coach: questCoach, once: atOnce, words: WORDS, marked, moment: momentOf, finale: finaleOf, find: firstFind, wearers: wearersOf, food: mealFacts, beside: besideSpot, fits: fitsAcross, older: olderText, deep: depthFactsOf, sql: SQL, first: firstPickWaits, keeps: keepsLimit, shuts: shutsAfter, choices: choicesOf, shows: pathShows, card: questCard, pays: payRows, ringed: ringedOnHud, cur: currentQuest, put: lessonsPut, parts: laterParts, town: inTownOnly, foot: questFootHtml, free: freeInSteps, invite: patchInvite, recruit: () => renderRecruit(), replay: canReplay, meal: mealNow, of: questsOf, css: [['iron', CSS('iron-hud')], ['phone', CSS('shell')], ['notices', CSS('windows')]] };
@@ -571,6 +599,7 @@ if (process.argv.includes('--selftest')) {
     ['the Rare card names no piece', { ...real, card: (...r) => { const c = questCard(...r); return c && c.id === 'quest_in_hand' ? { ...c, rings: [] } : c; } }, 'Q-33']);
   plants.push(['an older account led by First Steps', { ...real, parts: (hs) => laterParts(hs.map((h) => ({ ...h, read: (k) => { const v = h.read(k); return k === 'quests' && v ? { ...v, led: true } : v; } }))) }, 'Q-34'],
     ['a quest speaks to an older account unasked', { ...real, coach: (ctx) => questCard(ctx, questsOf(ctx.character), { tips: true, followed: 'rare', stand: (_, c) => c }, () => ({ own: true })) }, 'Q-34'],
+    ['a later migration pays otherwise than the list says', { ...real, later: [['4000-x.sql', 'create or replace function public.hr_quest_gives(p_user uuid)']] }, 'Q-43'],
     ['First Steps paid to an older account', { ...real, sql: SQL.replace('v_q.ord < v_from', 'false') }, 'Q-34'], ['Claim All picks the weapon where one hero is open', { ...real, once: () => true }, 'Q-24'], ['a place seen long ago is walked to again', { ...real, once: (q, hs) => atOnce({ ...q, past: false }, hs) }, 'Q-34']);
   plants.push(['the boss card names no ability', { ...real, card: (...a) => { const c = questCard(...a); return c && c.id === 'quest_watch_boss' ? { ...c, text: 'Your heroes\' abilities can interrupt it before it lands.' } : c; } }, 'Q-47'],
     ['Hunts at Tamsin\'s step has no card', { ...real, card: (...a) => { const c = questCard(...a); return c && c.part === 'shut' && c.win === 'hunts' ? null : c; } }, 'Q-53'], ['the X is rung as the Claim shuts the window', { ...real, pay: () => {} }, 'Q-53']);
@@ -578,6 +607,8 @@ if (process.argv.includes('--selftest')) {
     ['a button renamed under its gold name', { ...real, words: WORDS.concat({ lang: 'en', id: 'x', text: 'Press **Begin Hunt**.' }) }, 'Q-35'], ['the marks drawn as they are written', { ...real, marked: (s) => s }, 'Q-35'],
     ['the choice of two stays over the player\'s own rules', { ...real, moment: (a) => momentOf(a, []) }, 'Q-36'], ['no better moment is offered', { ...real, moment: () => null }, 'Q-36'],
     ['a Rare promised to a party that has one', { ...real, finale: (c) => { const f = finaleOf(c); return { ...f, ahead: [{ id: 'rare' }, ...f.ahead] }; } }, 'Q-37'], ['Your First Rare opens for every account', { ...real, find: (c) => ({ id: c.character.read('pieces').pieces[0].id }) }, 'Q-38'], ['the Shop\'s food reads as the hero\'s own', { ...real, food: (...a) => { const f = mealFacts(...a); return f && { ...f, rows: f.rows.map(([k, , b]) => [k, b, b]) }; } }, 'Q-39'], ['a deeper kill pays the same', { ...real, deep: (h) => depthFactsOf(h).map((r) => ({ ...r, xp: 1 })) }, 'Q-39'],
+    ['the first hunt is started with Leave Hunt', { ...real, words: WORDS.map((r) => (r.lang === 'en' && r.id === 'quests.one_mill_cellar_in' ? { ...r, text: r.text.replace('Start Hunt', 'Leave Hunt') } : r)) }, 'Q-54'],
+    ['the action bar step leads to Talents', { ...real, card: (...a) => { const c = questCard(...a); return c && c.quest && c.quest.id === 'bar' ? { ...c, win: 'talents' } : c; } }, 'Q-55'],
     ['a card off the screen counts as whole', { ...real, fits: () => true }, 'Q-42'],
     ['an older phone reads the computer\'s words', { ...real, older: (q, text) => text }, 'Q-41'],
     ['it recommends whoever leads', { ...real, wearers: (...a) => wearersOf(...a).reverse() }, 'Q-38'],

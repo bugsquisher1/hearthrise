@@ -1,28 +1,29 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/tablet.mjs — A TABLET DRAWS THE SCREENS THERE ARE (src/render/phone-look.js): with the new phone look on, the phone's held upright or under
-// 1024 px wide, the computer's held sideways. Off until the device asks, as on a phone.
+// tests/tablet.mjs — A TABLET DRAWS THE SCREENS THERE ARE (src/render/phone-look.js): the phone's held upright or under
+// 1024 px wide, the computer's held sideways. Every tablet's since 2027-01-01, unless its player went back to Classic.
 //
 //   node tests/tablet.mjs [--only TB-1,TB-2] [--mutate] [--shots DIR]
 //
-//   TB-1  nobody who has not asked sees a change: a tablet keeps today's interface, both ways
+//   TB-1  a tablet whose player went back to Classic keeps it, both ways
 //   TB-2  sideways: the computer's interface; every window stands inside the page, no key is named, and Close answers a finger beside its picture
 //   TB-3  upright: the phone's pages, on a small, a common and a large tablet: each fills the page, nothing wider than it, a ground's press as wide as the page above the
 //         heroes, and the bag has as many pockets to a row as fit
 //   TB-4  turned in the hand, the hunt goes on in the other screens, whole: never one's bottom with the other's bars
 //   TB-5  a narrow tablet held sideways is a phone held sideways: the heroes a column at the left edge, the hunt's numbers one at the right
 //   TB-6  sign in and the Heroes window, upright: the picture reaches the page's foot, the window stands in the middle of it, and the game's name whole over the window
-//   TB-7  a computer's window taller than it is wide, which asked for nothing, keeps the first screens it had: the window beside the fire, the art at its own size (the lead, 2027-01-01)
+//   TB-7  a computer's window taller than it is wide, which asked for nothing, keeps the first screens it had: the window beside the fire, the art at its own size; made as small as a phone it never takes the phone's (the lead, 2027-01-01)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-77 | A tablet draws the phone's screens upright and the computer's sideways, off until asked for
+// ci-step: in-page-77 | A tablet draws the phone's screens upright and the computer's sideways, and a computer neither of its own accord
 // ci-run: node tests/tablet.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/tablet.mjs --mutate
 // mutant-anchors: src/app/iron/stage.js src/render/ui-skin.js src/styles/iron.css src/styles/phone.css src/styles/phone-side.css src/styles/phone-pages.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { FRESH } from './_chrome.mjs';
 
 const SIDE = { width: 1180, height: 735 }, UP = { width: 820, height: 1080 };
-const NEW = (pg) => pg.addInitScript(() => localStorage.setItem('hr-phone-look', 'new'));
+const NEW = FRESH;   // what a tablet draws by itself
 const LOOK = () => ({ ui: document.documentElement.getAttribute('data-ui') || '', phone: document.documentElement.getAttribute('data-phone') || '', faces: document.querySelectorAll('.ph-face').length, dock: [...document.querySelectorAll('.hi-dock')].filter((e) => e.getClientRects().length).length });
 /* opens the window `id` whether or not its press is in sight, once what stood open is shut */
 const OPEN = (id) => { for (const x of document.querySelectorAll('.hs-win .hs-close')) x.click(); const b = document.querySelector('.ph-menu [data-hs-open="talents"]') || document.querySelector('[data-hs-open="inventory"]'), c = b.cloneNode(true); c.setAttribute('data-hs-open', id); b.after(c); c.click(); c.remove(); };
@@ -42,7 +43,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
   if (runs('TB-1')) for (const v of [SIDE, UP]) {
     const o = await enter('TB-1', v, { before: undefined });
     await wait(o.page, () => !!document.querySelector('.hs-launchers')); const l = await o.page.evaluate(LOOK);
-    if (l.ui || l.phone || l.faces) o.say('a tablet that asked for nothing draws ' + JSON.stringify(l));
+    if (l.ui || l.phone || l.faces) o.say('a tablet whose player went back to Classic draws ' + JSON.stringify(l));
     await o.ctx.close();
   }
 
@@ -106,6 +107,8 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
       await front.waitForTimeout(700); await shot(front, 'tall-computer');
       const a = await front.evaluate(() => { const r = document.querySelector('.id-win').getBoundingClientRect(); return { up: document.querySelector('.idoor').classList.contains('is-up'), left: Math.round(r.left), right: Math.round(innerWidth - r.right), zoom: document.querySelector('.id-name').style.getPropertyValue('--z') }; });
       if (a.up || a.left < 2 * a.right || a.zoom !== '1') o.say('a tall window on a computer draws the phone\'s sign-in: ' + JSON.stringify(a));
+      await front.setViewportSize({ width: 420, height: 700 }); await front.waitForTimeout(400);
+      if (await front.evaluate(() => ['data-upright', 'data-phone'].some((k) => document.documentElement.hasAttribute(k)))) o.say('a computer\'s window as small as a phone takes the phone\'s screens');
     }
     await door.close(); await o.ctx.close();
   }
@@ -140,11 +143,12 @@ const MUTANTS = [
   ['TB-3 the bag keeps five to a row', 'src/styles/phone-pages.css', 'repeat(auto-fill, 66px)', 'repeat(5, 66px)'],
   ['TB-4 turning it changes only the styles', 'src/render/ui-skin.js', '(drawn !== was || (look && drawn))', '(drawn !== was)'],
   ['TB-5 a low tablet stacks the bottom', 'src/styles/phone-side.css', '@media (orientation: landscape) {', '@media (max-height: 420px) {'],
+  ['TB-7 a computer gets the phone\'s screens', 'src/platform/load-shell.js', "(look !== 'old' && !win.matchMedia('(hover: hover) and (pointer: fine)').matches)", "look !== 'old'"],
   ['TB-7 a tall computer window gets the new screens', 'src/app/iron/stage.js', '(look && H > W)', 'H > W'],
   ['TB-6 the picture stops short of the foot', 'src/app/iron/stage.js', ', Math.floor(W / 360), Math.ceil(H / SQUARE.h))', ')'],
   ['TB-6 the window stands aside', 'src/app/iron/stage.js', ' || (look && H > W), tall', ', tall'],
 ];
-const G = { guard: 'tests/tablet.mjs', green: 'off until asked for; a tablet draws the phone\'s screens upright and the computer\'s sideways, whole, and changes as it is turned', pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
+const G = { guard: 'tests/tablet.mjs', green: 'a tablet draws the phone\'s screens upright and the computer\'s sideways, whole, and changes as it is turned', pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;   // while a rule is written
 if (ONLY) G.checks = (o, s, opts) => checks(o, s, Object.assign({}, opts, { rules: ONLY }));
 process.exit(process.argv.includes('--mutate') ? await mutate(G) : await plain(G));

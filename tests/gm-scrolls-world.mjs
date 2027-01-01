@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// ci-step: in-page-79 | Scrolls of Wrongful Death, played - the Deaths page, the notice, the scroll used
+// ci-run: node tools/mutant-gate.mjs node tests/gm-scrolls-world.mjs
 // ════════════════════════════════════════════════════════════════════════
 // tests/gm-scrolls-world.mjs — SCROLLS OF WRONGFUL DEATH, PLAYED: the Game Master's Deaths page, the notice a player gets, and the scroll used in the Inventory
 // of both looks (tools/qa/local-world.mjs). The server's rules are tests/gm-scrolls.mjs's.

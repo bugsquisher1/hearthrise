@@ -39,6 +39,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { wait, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { FRESH } from './_chrome.mjs';
 import { tradeJobsFixture } from './_client-harness.mjs';
 import { chestSection } from './_chest-section.mjs';
 import { world as towerWorld } from './_tower-world.mjs';
@@ -50,7 +51,7 @@ import { charXpForLevel } from '../src/core/xp.js';
 const REPLAY = JSON.parse(readFileSync(new URL('./death-replay.fixture.json', import.meta.url), 'utf8'));   // a real answer (death-replay-db.mjs)
 const CACHE = 'cache_mosslight_glade', OFFER = { id: '22222222-2222-4222-8222-222222222222', item: CACHE, offers: [{ kind: 'gear', item: 'adept_belt_fine', qty: 1 }, { kind: 'coin', qty: 6864 }, { kind: 'trait', trait: 'last_light', rank: 1, slot: 'boots', base: 'iron_boots' }] };
 const UPRIGHT = { width: 393, height: 659 }, SMALL = { width: 375, height: 553 };
-const NEW = (lang) => (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-phone-look', 'new'); if (l) localStorage.setItem('hr.lang', l + '@1'); }, lang);
+const NEW = (lang) => async (pg) => { await FRESH(pg); if (lang) await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); };
 const RARE = { id: 'aaaaaaaa-0000-4000-8000-000000000001', base: 'bronze_platelegs', slot: 'pants', rarity: 'rare', traits: [{ id: 'sluice_rush', rank: 1 }], signature: null, il: 1, ground: 'millrace_sewer', depth: 1, found_by: 'Aldric', locked: false, sell: 90, at_ms: 1760702390000, worn: null, escrow: null };
 const fell = (kills) => (e) => {
   e.hunt = Object.assign({}, e.hunt, { hunt_id: 'millrace_sewer', ended: false, session: Object.assign({}, e.hunt.session, { hunt: 'millrace_sewer', tally: { kills: 9, gold: 20, xp: 200, loot: { bones: 9 }, first_kills: kills } }) });
@@ -343,7 +344,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
           if (r.top < 0 || r.left < 0 || r.right < 0 || r.over > 0 || r.cut > 1) o.say('page ' + (n + 1) + ' stands ' + JSON.stringify(r));
           await o.press('.hs-pointer [data-hs-act="coach-got"]', 34); await o.page.evaluate(() => document.querySelector('.hs-pointer [data-hs-act="coach-got"]').click()); await o.page.waitForTimeout(250);
         }
-        if (n !== 16) o.say('the tutorial played again has ' + n + ' pages');
+        if (n !== 13) o.say('the tutorial played again has ' + n + ' pages');
       }
     }
     await o.ctx.close();
@@ -554,7 +555,7 @@ const MUTANTS = [
   ['PN-22 Settings lists a computer panels', 'src/shell/settings-shown.js', "!(id === 'hud' && phoneLook(ctx.doc)) && ", ''],
   ['PN-21 the Arena keeps its tabs in one line', 'src/styles/phone-lists.css', '.ar-top > .ik-tabs { flex: 1 0 calc(100% + 28px); flex-wrap: wrap;', '.ar-top > .ik-tabs { flex: 1 0 calc(100% + 28px); flex-wrap: nowrap;'],
   ['PN-21 Boss Trials keeps the computer columns', 'src/styles/phone-lists.css', '.trl-in { display: flex; flex-direction: column; gap: 6px; }', '.trl-in { gap: 6px; }'],
-  ['PN-20 the tutorial played again stops after its first page', 'src/shell/coach-replay.js', 'AT.set(ctx.character, at + 1);', 'AT.delete(ctx.character);'],
+  ['PN-20 the tutorial played again stops after its first page', 'src/shell/replay-cards.js', 'AT.set(ctx.character, at + 1);', 'AT.delete(ctx.character);'],
   ['PN-19 the line lies across the fight', 'src/styles/phone-hud.css', '> .conn-line { top: auto; bottom: calc(var(--ph-foot) + 12px); }', '> .conn-line { bottom: auto; }'],
   ['PN-18 the party has its bars twice', L, '.so-seat :is(.ik-bar, .so-nobar) { display: none; }', '.so-seat .so-nobar { display: none; }'],
   ['PN-18 a hero\'s name stands over the party', 'src/shell/widgets/phone-hud.js', 'OURS.has(open) || ', ''],

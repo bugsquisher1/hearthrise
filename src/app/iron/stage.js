@@ -66,8 +66,7 @@ export function createStage(win, version) {
   self.layout = () => {
     if (!now || !el.isConnected) return;
     const { w: W, h: H } = self.size(), tight = W <= TIGHT_W;
-    /* a page held upright has no room beside the window: it stands across the page, and the square shows over it. With the new phone look on (off until
-       the owner says yes) every page taller than it is wide is one, and the square is large enough to reach its foot */
+    /* a page held upright has no room beside the window: it stands across the page, and the square shows over it. On a phone or a tablet (phone-look.js) every page taller than it is wide is one, and the square is large enough to reach its foot */
     const look = upright(win), up = W < now.width + 214 || (look && H > W), tall = look ? Math.max(1, Math.floor(W / 360), Math.ceil(H / SQUARE.h)) : 1;
     /* a phone held sideways: the whole name stands beside the window (it read EARTHRISE, 2027-01-01) */
     const beside = look && !up && !!now.door && H <= 540, wide = Math.min(now.width, W - 16, beside ? W - NAME.w - 26 : W);

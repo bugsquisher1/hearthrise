@@ -6,9 +6,9 @@
 
 export const MOBILE_QUERY = '(max-width: 540px), (max-height: 540px) and (max-width: 1024px)';
 
-/** Did the device ask for the new phone look (./phone-look.js)? */
+/** Does this device play the new phone look (./phone-look.js)? Every phone and tablet does, unless its player went back. */
 export const upright = (win) => !!win.document?.documentElement?.getAttribute?.('data-upright');
 
 /** The live list `win` is a phone by (none without matchMedia). Once `upright`, a tablet held
     upright, or too narrow for the computer's screens, is one too. No stylesheet writes that half: they go by data-phone. */
-export const phoneList = (win) => win?.matchMedia?.(MOBILE_QUERY + (upright(win) ? ', (hover: none) and (orientation: portrait), (hover: none) and (max-width: 1023px)' : ''));
+export const phoneList = (win) => win?.matchMedia?.(MOBILE_QUERY + (upright(win) ? ', (pointer: coarse) and (orientation: portrait), (pointer: coarse) and (max-width: 1023px)' : ''));

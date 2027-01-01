@@ -44,7 +44,7 @@ export async function readWindows(o) {
     return winOf(id);
   };
   const tabsOf = (w) => $$('[role="tab"], .hw-tab', w).filter((e) => e.offsetParent);
-  const onNow = (e) => e.getAttribute('aria-selected') === 'true' || e.classList.contains('is-on');
+  const onNow = (e) => e.getAttribute('aria-selected') === 'true' || e.classList.contains('is-on') || (e.hasAttribute('aria-current') && e.getAttribute('aria-current') !== 'false');   // the page that is open: its own press changes nothing
   /* its middle is on the glass and nothing lies over it */
   const seen = (e, w, r = e.getBoundingClientRect()) => {
     if (!e.offsetParent || r.width < 1 || r.height < 1) return false;
@@ -120,6 +120,8 @@ export async function readWindows(o) {
         e.scrollIntoView({ block: 'center', behavior: 'instant' }); at = under();
         for (const [p, top, left] of held) { p.scrollTop = top; p.scrollLeft = left; }
       }
+      const ask = at && at.closest('[role="dialog"]');   // a question open in the window lies over the page until it is answered
+      if (ask && ask !== w && w.contains(ask) && !ask.contains(e)) continue;
       if (at && w.contains(at) && !e.contains(at) && !at.contains(e) && at.closest('button') && at.closest('button') !== e) hit('covered', name(e) + ' lies under ' + name(at.closest('button')));
     }
     /* a label and value row, as drawn: the label and its value apart (tests/plain-words.mjs valueSentence) */

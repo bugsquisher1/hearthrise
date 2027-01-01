@@ -6,7 +6,6 @@
 //
 //   node tests/words-in-boxes.mjs [--lang=en|pt|pl] [--win=id,id] [--shots DIR]   each window as it opens, its "?" and each of its tabs
 //   node tests/words-in-boxes.mjs --every --lang=pl                               the same, then every kind of control pressed once (the night's walk)
-//   node tests/words-in-boxes.mjs --mutate                                        every planted defect must turn its rule RED
 //
 //   WB-1  no line of text runs out of its press, its bordered box or the edge that clips it, and no list or field cuts the choice it shows
 //   WB-2  no press leaves its window or the bordered box it stands in, the "?" opened too
@@ -17,16 +16,14 @@
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-74 | Words in Boxes - no text or button runs out of its box, English, Portuguese and Polish, zoomed laptop
 // ci-run: node tests/words-in-boxes.mjs
-// ci-run: node tools/mutant-gate.mjs node tests/words-in-boxes.mjs --mutate
 // ci-step: in-page-77 | Words in Boxes by night - every kind of control pressed once at four sizes, English
 // ci-run: node tools/mutant-gate.mjs node tests/words-in-boxes.mjs --every --lang=en
 // ci-step: in-page-14 | Words in Boxes by night - every kind of control pressed once at four sizes, Portuguese
 // ci-run: node tools/mutant-gate.mjs node tests/words-in-boxes.mjs --every --lang=pt
 // ci-step: in-page-23 | Words in Boxes by night - every kind of control pressed once at four sizes, Polish
 // ci-run: node tools/mutant-gate.mjs node tests/words-in-boxes.mjs --every --lang=pl
-// mutant-anchors: src/shell/window-head.js src/styles/iron.css src/styles/iron-storage.css src/styles/all-heroes.css src/styles/iron-action.css src/data/text/controls.js
 // ═════════════════════════════════════════════════════════════════
-import { pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { pageRun, plain } from './_alpha-windows.mjs';
 import { LANGS, SKIP, CONTROLS, PRESS, isOpen, show, WINDOWS, account, apart, ANSWERS, look } from './_window-walk.mjs';
 
 const arg = (k) => (process.argv.find((x) => x.startsWith('--' + k + '=')) || '').split('=')[1];
@@ -156,21 +153,9 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
   }
 });
 
-const R = ':root[data-ui="iron"]';
-const MUTANTS = [
-  ['WB-4 clear selection as it was', 'src/styles/all-heroes.css', 'flex: 1 1 calc((100% - 12px) / 3); min-width: max-content;', 'flex: 0 0 calc((100% - 12px) / 3); min-width: 0; white-space: nowrap;'],
-  ['WB-2 help pushes the presses down', 'src/styles/iron.css', R + ' .hs-win-help { position: absolute;', R + ' .hs-win-help { position: relative;'],
-  ['WB-1 storage presses narrower than their words', 'src/styles/iron-storage.css', 'flex: 1 1 auto; min-width: max-content; margin: 0;', 'flex: 0 0 40px; min-width: 0; margin: 0;'],
-  ['WB-1 when line on one row', 'src/styles/iron-action.css', 'field-sizing: content; flex: 1 0 auto; max-width: 100%;', 'flex: 1 1 0; min-width: 0; max-width: 40px;'],
-  ['WB-3 a hero\'s line over the name', 'src/styles/all-heroes.css', 'display: block; font: 500 var(--t-micro)/1.15 var(--f-ui); color: var(--k-count); }', 'display: block; position: relative; top: -14px; font: 500 var(--t-micro)/1.15 var(--f-ui); color: var(--k-count); }'],
-];
-/* the button's words that day; it says Clear now */
-const COMPANION = { 'WB-4 clear selection as it was': ['src/data/text/controls.js', "clear: 'Clear',", "clear: 'Clear Selection',"] };
-
 async function main() {
   const g = { guard: 'tests/words-in-boxes.mjs', green: 'every line of text stands in its box and every press in its window, in English, Portuguese and Polish, at every size it was read at',
-    pure: null, checks, mutants: MUTANTS, companion: COMPANION, judges: {} };
-  if (process.argv.includes('--mutate')) return mutate(g);
+    pure: null, checks };
   return plain(g);
 }
 

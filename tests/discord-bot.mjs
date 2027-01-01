@@ -30,7 +30,7 @@
 //               tool refuses a bot that can do more than its job
 //   DB-EVENTS   an event that is only for testers is never listed; one for everyone is
 //
-// mutant-anchors: services/discord-bot/handler.js services/discord-bot/commands.js services/discord-bot/feed.js services/discord-bot/picture.js services/discord-bot/roles.js supabase/migrations/2240-discord-bot.sql supabase/migrations/2241-discord-feed.sql supabase/migrations/2242-discord-link.sql
+// mutant-anchors: services/discord-bot/handler.js services/discord-bot/commands.js services/discord-bot/feed.js services/discord-bot/picture.js services/discord-bot/roles.js supabase/migrations/2240-discord-bot.sql supabase/migrations/2241-discord-feed.sql supabase/migrations/2242-discord-link.sql supabase/migrations/3790-bot-lists-as-text.sql
 // ci-step: db-replay-11 | The Discord bot - only Discord gets in, quiet channels stay quiet, no private data in an answer
 // ci-run: node tests/discord-bot.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/discord-bot.mjs --mutate
@@ -329,7 +329,9 @@ async function chainRules(patches, last) {
 
 async function feedRules(db, { one, as, fail }) {
   const tick = () => one('select public.hr_bot_feed_tick()'), sweep = async () => { await db.exec('update public.hr_bot_feed_state set swept_at = null'); return tick(); };
-  const take = (told = [], more = true) => as('anon', 'select public.hr_bot_feed_take($1, $2::bigint[], $3)', ['the key', '{' + told + '}', more]);
+  /* a planted fault replays the chain only as far as its own file, where the list was still a bigint[]: a later file takes it as JSON */
+  const list = await one("select 'bigint[]'::regtype = any(proargtypes) from pg_proc where oid = (select max(oid) from pg_proc where proname = 'hr_bot_feed_take')");
+  const take = (told = [], more = true) => as('anon', 'select public.hr_bot_feed_take($1, $2, $3)', ['the key', list ? '{' + told + '}' : js(told), more]);
   const again = () => db.exec("update public.hr_bot_feed set state = 'told', sent_at = now() - interval '2 hours' where state = 'sent'");
   /* rows a settle writes, laid down as they are read: their own keys and triggers are not this guard's */
   const lay = async (sql, p) => { await db.exec('set session_replication_role = replica'); try { return await one(sql, p); } finally { await db.exec('set session_replication_role = origin'); } };
@@ -433,7 +435,7 @@ async function linkRules(db, { one, as, fail }) {
   const player = async (id, sql) => { await db.query("select set_config('request.jwt.claim.sub', $1, false)", [id]); try { return await as('authenticated', sql); } finally { await db.query("select set_config('request.jwt.claim.sub', '', false)"); } };
   const code = async (id) => { const r = await player(id, 'select public.hr_discord_code_new(0)'); if (!r.ok) throw new Error('HARNESS: no code: ' + js(r)); return r.code; };
   const link = (discord, c, key = 'the key') => as('anon', 'select public.hr_bot_link($1, $2, $3)', [key, discord, c]);
-  const take = (done = []) => as('anon', 'select public.hr_bot_roles_take($1, $2::jsonb)', ['the key', js(done)]);
+  const take = (done = []) => as('anon', 'select public.hr_bot_roles_take($1, $2)', ['the key', js(done)]);
   const due = () => db.exec('update public.hr_discord_link set checked_at = null'), calm = () => db.exec('delete from public.hr_rate_counters');
   const who = (id) => one('select discord_id from public.hr_discord_link where user_id = $1', [id]);
 

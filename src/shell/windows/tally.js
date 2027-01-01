@@ -27,7 +27,6 @@ import { tallyPartyOf, setFollow } from '../../session/tally-party.js';
 import { huntOf, partyOf, settingsOf, serverNowOf } from '../../session/hunt-sections.js';
 import { huntName, partyMembershipOf } from '../../session/party-sections.js';
 import { equipmentOf, bagRoomOf, depotOf } from '../../session/item-sections.js';
-import { ROLE_WORDS } from '../../data/hunt-tutorial.js';
 import { suitedWeight } from '../../data/hunt-roles.js';
 import { ITEMS } from '../../data/items.js';
 import { wornWeightOf } from '../hunt-ground-facts.js';
@@ -158,7 +157,7 @@ export function suggestedWeight(worn, role) {
   const weight = wears || suitedWeight(role, ITEMS[(worn || {}).weapon]);
   if (!weight) return null;
   const said = lower(weightWord(weight));   // the player's word for it, never the row's own ("medium" stood in the Polish line)
-  return { weight, words: wears ? t('tally.suggest_worn', { weight: said }) : t('tally.suggest_role', { weight: said, role: ROLE_WORDS[role] }) };
+  return { weight, words: wears ? t('tally.suggest_worn', { weight: said }) : t('tally.suggest_role', { weight: said, role: t('tally.role_' + role) }) };
 }
 
 /** The line over her board, or '': what holds every Take off. A weight that suits (`suggest`: suggestedWeight) is said once, on her pick line. Hunting has its own line. Pure. */

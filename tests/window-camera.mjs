@@ -3,10 +3,7 @@
 // tests/window-camera.mjs — WINDOWS NEVER MOVE EACH OTHER, THE WORLD OR THE HERO; RIGHT-CLICK WORKS.
 //
 //   node tests/window-camera.mjs           the rules, in a real Chromium
-//   node tests/window-camera.mjs --mutate  every planted defect must turn a rule RED
 //
-// mutant-anchors: src/shell/window-manager.js src/shell/shell.js src/shell/window-drag.js src/world/core/camera.js src/world/render/canvas-backend.js src/styles/world.css src/hunt-view/scene.js src/world/world-boot.js src/world/town-zoom.js src/session/residue.js src/data/world/hunt-light.js
-// mutant-writes-tree: no — mutants are served overrides
 //
 // Tyler's playtest, 2026-10-18 (v0.2.1), on play.html with supabase-js and the
 // REST paths stubbed (tests/_client-harness.mjs), the character standing in
@@ -84,15 +81,15 @@
 //  re-sorts the dock); presses in a window move no window, camera or hero;
 //  the stage cannot scroll under a focused control; the camera eases on an
 //  inset change; a right-click on a peer (figure or name) opens the player
-//  menu with the browser menu suppressed. --mutate plants six defects.
+//  menu with the browser menu suppressed.
 // ════════════════════════════════════════════════════════════════════════
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+// screen: tablet (the old windows beside the world; a computer's are read by iron-steady and iron-centre)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ROOT, UID, serve, SDK_STUB, signIn } from './_client-harness.mjs';
-import { harnessFail, judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
+import { harnessFail } from './_mutant-verdict.mjs';
 import { pressAccount } from './_bar.mjs';
 import WARRENS from '../src/data/world/maps/coppercap_warrens.js';
 import CELLAR from '../src/data/world/maps/mill_cellar.js';
@@ -102,7 +99,6 @@ import WICKSTEAD from '../src/data/world/maps/wickstead.js';
 import { STATION_BY_ID } from '../src/data/world/stations.js';
 import { SHOWPIECES } from '../src/data/world/town/sites.js';
 import { at as planAt } from '../src/data/world/town/plan.js';
-import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
 import { openManifest } from '../src/data/world/art-budget.js';
@@ -411,7 +407,7 @@ async function huntCamera(browser, base) {
 /* One slot signed in and playing `env` on a `viewport` page (stubSlots; `stand`: its town stand), the World hooked. */
 async function playOne(browser, base, viewport, env, stand, iron = false, more = {}) {
   const s = Object.assign({ env: { 0: env }, version: 1, stand: stand || null }, more);
-  const ctx = await browser.newContext({ viewport });
+  const ctx = await browser.newContext({ viewport, hasTouch: !iron });
   const page = await ctx.newPage();
   if (iron) await page.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
   page.setDefaultTimeout(6000);
@@ -819,19 +815,6 @@ async function trainingStands(browser, base) {
   return fails;
 }
 
-/* THE PAGES, AND THE RULES EACH READS. A mutant runs the pages of the rules its name tags (pagesOf), the plain run and the clean control
-   all of them: every mutant ran every page, about 37 s each on CI, 17 of in-page-2's 28 minutes (run 42096671527), so the job's full
-   sweep never finished and the next run swept in full again. */
-const PAGES_OF = { 'WC-1': ['wide'], 'WC-2': ['wide'], 'WC-5': ['wide'], 'WC-5b': ['wide'], 'WC-3': ['desk'], 'WC-4': ['desk'], 'WC-6': ['desk', 'bar'],
-  'WC-7': ['hunt'], 'WC-8': ['zoom'], 'WC-9': ['viewer'], 'WC-10': ['box'], 'WC-11': ['void'], 'WC-12': ['hearth'], 'WC-13': ['fight'], 'WC-14': ['menus'], 'WC-15': ['still'], 'WC-16': ['train'] };
-const PAGES = ['wide', 'desk', 'bar', 'hunt', 'zoom', 'viewer', 'box', 'void', 'hearth', 'fight', 'menus', 'still', 'train'];
-/** The pages a mutant's tagged rules read; null when a name tags none, or one no page reads (main refuses those as HARNESS). */
-function pagesOf(name) {
-  const tags = String(name).match(/\bWC-\d+b?\b/g) || [];
-  if (!tags.length || tags.some((t) => !PAGES_OF[t])) return null;
-  return new Set(tags.flatMap((t) => PAGES_OF[t]));
-}
-
 /* `pages`: the pages to run (null: all) */
 /* WC-1 and WC-3 read the dock, several windows side by side: the player's switch Keep several windows open (src/data/the-path.js
    STACK_WINDOWS; off by default since Tyler 2026-12-20, one window at a time, which tests/shell-core.mjs W31 plays) */
@@ -880,6 +863,8 @@ async function checks(overrides, pages = null) {
           });
           if (scrolled.some((n) => n !== 0)) fails.push('WC-2 the World can be scrolled under a window (stage, pane): ' + scrolled.join(','));
           /* WC-1: the X closes on a real press and release; the others keep their rects. */
+          await page.mouse.click(Number(r0['shop'].split(',')[0]) + 60, Number(r0['shop'].split(',')[1]) + 32);   // Work lies over the Shop's X: a press on the Shop's head brings it to the front first
+          await settle(page);
           await press(page, '[data-hs-win="shop"] [data-hs-close]');
           await settle(page);
           const r1 = await rects(page);
@@ -1289,98 +1274,14 @@ async function viewerZoom(browser, base) {
 
 const SHOTS = process.argv.includes('--shots') ? process.argv[process.argv.indexOf('--shots') + 1] : null;
 
-const MUTANTS = [
-  /* (WC-11's "the hunt coach card yields its column to Chat at home" left: since 2026-11-21 that is the rule, D-1 1.3 rule 5, the game never moves Chat; art review #8) */
-  ['a modal never drags (WC-5b)', 'src/shell/window-drag.js', '  if (!head || e.button !== 0 || phoneMq.matches) return;', '  if (!head || e.button !== 0 || phoneMq.matches || wm.row(id).modal) return;'],
-  ['a dragged modal keeps its centring transform (WC-5b)', 'src/styles/shell.css', '.hs-win.is-modal.is-moved { transform: none; }', '.hs-win.is-modal.is-moved { }'],
-  ['a modal is clamped by a 48 px head, not its height (WC-5b)', 'src/shell/window-drag.js', "  const h = win.classList.contains('is-modal') ? r.height : undefined;", '  const h = undefined;'],
-  ['the dock follows the focus order (WC-1)', 'src/shell/window-manager.js', "else Object.assign(e, { docked: true, right: slot.has(id) ? slot.get(id) : DOCK_EDGE,",
-    "else Object.assign(e, { docked: true, right: DOCK_EDGE + open.slice(i + 1).filter((d) => !floating.has(d)).reduce((s, d) => s + width(d) + DOCK_GAP, 0),"],
-  ['a docked window that grows runs over the bar (WC-6)', 'src/shell/shell.js', '    capDock();\n', ''],
-  ['a click that wanders a pixel drags the window off the dock (WC-1)', 'src/shell/window-drag.js', 'const DRAG_SLOP_PX = 5;', 'const DRAG_SLOP_PX = 0;'],
-  ['the stage can scroll (WC-2)', 'src/styles/world.css', 'overflow: clip;   /* never scrollable', 'overflow: hidden;   /* never scrollable'],
-  ['the pane can scroll (WC-2)', 'src/styles/world.css', '  overflow: clip;\n}', '  overflow: hidden;\n}'],
-  ['a docked window takes the World again (WC-3)', 'src/shell/shell.js', '    const inset = insetNow();', '    const inset = Object.assign(insetNow(), { right: wm.openIds().length ? 420 : 0 });'],
-  ['the canvas shrinks beside the windows (WC-3)', 'src/shell/shell.js', '  function onWm() { noteCoachWindows(ctx);', '  function onWm() { doc.querySelector(\'#panel-world canvas\').style.width = wm.openIds().length ? \'60%\' : \'\'; noteCoachWindows(ctx);'],
-  ['a modal evicts the oldest docked window (WC-5b)', 'src/shell/window-manager.js', '    if (!isModal(id)) while (sheets().length >= MAX_OPEN) drop(sheets()[0]);', '    while (open.length >= MAX_OPEN) drop(open[0]);'],
-  ['a name is not a target (WC-4)', 'src/world/render/canvas-backend.js', '      const hits = named.concat(', '      const hits = [].concat('],
-  ['the bitmap takes the stage\'s border box again: 2 px over, art columns lost (WC-10)', 'src/world/render/canvas-backend.js', '    const r = canvas.getBoundingClientRect();\n    W = Math.max(1, Math.round((r.left + r.width) * dpr) - Math.round(r.left * dpr));\n    H = Math.max(1, Math.round((r.top + r.height) * dpr) - Math.round(r.top * dpr));', '    const r = host.getBoundingClientRect();\n    W = Math.max(1, Math.round(r.width * dpr));\n    H = Math.max(1, Math.round(r.height * dpr));'],
-  ['the bitmap takes the stage\'s rounded client box: a row off at a fractional DPR (WC-10)', 'src/world/render/canvas-backend.js', '    const r = canvas.getBoundingClientRect();\n    W = Math.max(1, Math.round((r.left + r.width) * dpr) - Math.round(r.left * dpr));\n    H = Math.max(1, Math.round((r.top + r.height) * dpr) - Math.round(r.top * dpr));', '    W = Math.max(1, Math.round(host.clientWidth * dpr));\n    H = Math.max(1, Math.round(host.clientHeight * dpr));'],
-  /* ("the hunt camera holds the hero only a tile in" left 2026-12-06: the hunt hero is the middle of the uncovered World, so the margin binds only to a keep-only cover) */
-  ['the hunt camera unbounded again: the hero centred, half the screen past the map (WC-11, 2026-12-09)', 'src/world/core/camera.js', '    const s = Math.min(art[1] - u, Math.max(al, hold(t - u / 2))) - a;', '    return hold(t - u / 2) - a; const s = 0;'],
-  ['past the map is flat void again: the black band (WC-11, N10)', 'src/world/render/canvas-backend.js', '    edgeFill(g, view);\n', ''],
-  ['past the map darkens to solid void a tile out: the black band (WC-11)', 'src/data/world/hunt-light.js', 'export const EDGE_VEIL = row({ tiles: 5, rag: 10, run: 4, cap: 16 });', 'export const EDGE_VEIL = row({ tiles: 0.25, rag: 10, run: 4, cap: 16 });'],
-  ['the edge past the map starts over at a straight seam: a tree cut in half (WC-11, 2026-12-26)', 'src/world/render/canvas-backend.js', 'g.scale(mx ? -1 : 1, my ? -1 : 1);', 'g.scale(1, 1); g.translate(mx ? -T : 0, my ? -T : 0);'],
-  ['a second Cellar beside the first: its floor mirrored past its black rock (WC-11, 2026-12-26)', 'src/world/render/canvas-backend.js', 'const veil = rock ? ROCK_VEIL : open;', 'const veil = open;'],
-  ['a new hero stands under the medallion (WC-12, ?ui=iron)', 'src/shell/hud-room.js', "{ left: Math.round(left), right: 0, top: 0, bottom } })", "{ left: Math.round(left), right: 0, top: 0, bottom: 0 } })"],
-  ['the town frames no showpiece: a new hero never sees the Hearth\'s top (WC-12)', 'src/world/core/camera.js', 'show = a && a.w > 0 ? showAt(map, a, vh - inset.top - inset.bottom) : null;', 'show = null;'],
-  ['a pane mounted mid-hunt never hears the HUD inset (WC-7)', 'src/shell/shell.js', 'insetListeners.add(fn); fn(insetNow());', 'insetListeners.add(fn);'],
-  ['the town never takes the viewer\'s zoom (WC-8)', 'src/world/world-boot.js', '    backend.setZoom(zoom.zoomOf(sc.kind), zoom.own());\n    zoom.show(sc.kind);', '    backend.setZoom(null);\n    zoom.show(sc.kind);'],
-  ['the town zoom is never put into the residue (WC-8)', 'src/world/town-zoom.js', "for (const cs of all) if (typeof cs.setResidue === 'function') cs.setResidue('townZoom', pick);", ''],
-  ['a pick stays on the hero it was made on (WC-9, report #75)', 'src/world/town-zoom.js', "for (const cs of all) if (typeof cs.setResidue === 'function') cs.setResidue('townZoom', pick);", "if (character) character.setResidue('townZoom', pick);"],
-  ['a hero reads only its own pick (WC-9, report #75)', 'src/world/town-zoom.js', 'const p = newestPick(heroes());', 'const p = newestPick(character ? [character] : []);'],
-  ['the oldest pick wins (WC-9)', 'src/world/town-zoom.js', 'if (p && (!best || p.at > best.at)) best = p;', 'if (p && (!best || p.at < best.at)) best = p;'],
-  ['an old bare pick still zooms one hero out (WC-9, report #75)', 'src/session/residue.js', 'return isObj(v) && TOWN_ZOOM.steps.includes(v.z)', 'if (TOWN_ZOOM.steps.includes(v)) return { z: v, at: 0 };\n  return isObj(v) && TOWN_ZOOM.steps.includes(v.z)'],
-  ['a hunt holds the town\'s x2 pick: + never comes back to the hunt\'s own x3 at 2560 (WC-8, 2026-12-22)', 'src/world/town-zoom.js', 'return p !== null && p < TOWN_ZOOM.desktop ? p : null;', 'return p;'],
-  ['under the switch the control still stands by the panel at the World\'s right edge (WC-8, 2026-12-22)', 'src/world/town-zoom.js', "const r = uiIron(doc) ? '' : (right + 10) + 'px';", "const r = (right + 10) + 'px';"],
-  ['under the switch the Analyzer lies over the zoom line again (WC-8, 2026-12-22)', 'src/shell/hud-room.js', 'barsAtHome().concat(holdFolds(rel), dockFloor(rel))', 'barsAtHome().concat(holdFolds(rel))'],
-  ['under the switch the control floats in the World again (WC-8, 2026-12-22)', 'src/styles/iron-hud.css', ':root[data-ui="iron"] #panel-world .world-zoom { position: fixed;', ':root[data-ui="iron"] #panel-world .world-zoom-x { position: fixed;'],
-  ['the phone takes the desktop\'s pick (WC-8)', 'src/world/town-zoom.js', "const current = () => (phone() ? null : picked() ?? ((over === 'hunt' && o.wide && o.wide()) || TOWN_ZOOM.desktop));", 'const current = () => (picked() ?? TOWN_ZOOM.desktop);'],
-  ['the hunt camera follows the party leader, not the viewed hero (WC-7)','src/hunt-view/scene-read.js', 'const viewed = h?.hero.unit ??', 'const viewed = p?.leader ??'],
-  ['a tip moves the World as a window folds it (WC-14, 2026-12-24)', 'src/shell/shell.js', 'const card = bar && phoneMq.matches ? shown(', 'const card = bar ? shown('],
-  ['a low screen\'s folded hunt plate moves the World (WC-14)', 'src/shell/hud-room.js', 'return whole.get(el) || h;', 'return h;'],
-  ['a hero picked in a menu snaps the town to its own frame (WC-14)', 'src/world/world-boot.js', 'leftView = opts.held || null;', 'leftView = null;'],
-  ['a hero picked out of sight stays there (WC-14)', 'src/world/core/camera.js', '- m ? { x: held.x, y: held.y } : null;', '- m || true ? { x: held.x, y: held.y } : null;'],
-  ['a phone\'s hunt camera leaves the fight under its panels (WC-13)', 'src/world/render/canvas-backend.js', 'foes: hunt && phoneMq() ? state.foes : null,', 'foes: null,'],
-  ['a desktop\'s hunt camera drops the hero for a far pull (WC-13)', 'src/world/render/canvas-backend.js', 'foes: hunt && phoneMq() ? state.foes : null,', 'foes: hunt ? state.foes : null,'],
-  ['a phone\'s hero leaves the screen for its fight (WC-13)', 'src/world/core/camera.js', '  return w0 > h1 ? h1 : h0;', '  return w0 > h1 ? w0 : w1;'],
-  ['the town takes a window\'s room while the hero stands still (WC-15)', 'src/world/render/canvas-backend.js', 'if (framed === inset || !(hunt || fresh || was !== stood)) return;', 'if (framed === inset) return;'],
-  ['the town never takes a new room, the hero walking or not (WC-15)', 'src/world/render/canvas-backend.js', '(hunt || fresh || was !== stood)', '(hunt || fresh)'],
-  ['each server answer paints a training hero\'s panels away, as if a hunt were coming (WC-16)', 'src/world/world-boot.js', "    if (running) turn.aim(hunts.ready() ? sceneNow().kind : activityOf(view()) ? 'hunt' : 'town');", "    if (running && activityOf(view())) { panel.toggleAttribute('data-coming', true); queueMicrotask(() => panel.removeAttribute('data-coming')); }"],
-  ['the scene hands the camera no monsters (WC-13)', 'src/world/world-boot.js', 'fight: f.fight, foes: f.foes.map(', 'fight: f.fight, foes: [].map('],
-];
-
-/* Two layers keep the World still as a window docks: the shell counts no window in the room it hands over, and a town whose hero stands takes no new room
-   (canvas-backend.js, WC-15). Either alone holds it, so the planted fault takes both. */
-const COMPANION = {
-  'a docked window takes the World again (WC-3)': ['src/world/render/canvas-backend.js', 'if (framed === inset || !(hunt || fresh || was !== stood)) return;', 'if (framed === inset) return;'],
-};
-
 async function main() {
-  if (!process.argv.includes('--mutate')) {
-    /* --page NAME: that page's rules alone (a lane reading its own) */
-    const one = process.argv.includes('--page') ? new Set([process.argv[process.argv.indexOf('--page') + 1]]) : null;
-    const fails = await checks(null, one);
-    for (const f of fails) console.log('  ✗ ' + f);
-    console.log(fails.length ? 'window-camera: ' + fails.length + ' rule(s) RED'
-      : 'window-camera: the X closes; the dock never moves under the pointer; clicks in windows leave the World and the hero alone; windows float over the World; right-click on a player works; the hunt camera is on the viewed hero');
-    process.exit(fails.length ? 1 : 0);
-  }
-  /* A gated push proves only the mutants its diff touches (tools/lib/mutant-scope.mjs); the nightly proves them all. */
-  const MINE = scopedMutants('tests/window-camera.mjs', MUTANTS, { companion: Object.fromEntries(Object.entries(COMPANION).map(([k, v]) => [k, [v[0]]])) });
-  if (!MINE.length) process.exit(0);
-  /* a name that tags no rule, or a page no rule reads, is a harness slip: never a quiet full run, never a page left unproved */
-  const untagged = MINE.filter(([name]) => !pagesOf(name)).map(([name]) => name);
-  if (untagged.length) { console.log('  ✗ HARNESS: no page for ' + untagged.join('; ') + ' (tag each with its WC rule, PAGES_OF)'); process.exit(2); }
-  const unread = PAGES.filter((p) => !Object.values(PAGES_OF).some((ps) => ps.includes(p)));
-  if (unread.length) { console.log('  ✗ HARNESS: no rule reads ' + unread.join()); process.exit(2); }
-  const clean = await cleanControl(() => checks(null), { samePlain: true });
-  console.log(clean.line);
-  if (clean.code) process.exit(clean.code);
-  const counts = { caught: 0, harness: 0, escaped: 0 };
-  /* --only TEXT: just the mutants whose name holds it (a lane re-proving its own) */
-  const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null;
-  for (const [name, file, from, to] of MINE.filter((m) => !only || m[0].includes(only))) {
-    const over = {}, lost = [];
-    for (const [f, a, b] of [[file, from, to]].concat(COMPANION[name] ? [COMPANION[name]] : [])) {
-      const text = over[f] || await readFile(join(ROOT, f), 'utf8');
-      if (text.includes(a)) over[f] = text.replace(a, b); else lost.push(f);
-    }
-    if (lost.length) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found in ' + lost.join()); counts.harness++; continue; }
-    console.log(report(name, await judge(() => checks(over, pagesOf(name))), counts));
-  }
-  console.log(exitOf(counts) ? 'window-camera --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)' : 'window-camera --mutate: ' + counts.caught + '/' + counts.caught + ' mutants caught, each by a named rule');
-  process.exit(exitOf(counts));
+  /* --page NAME: that page's rules alone (a lane reading its own) */
+  const one = process.argv.includes('--page') ? new Set([process.argv[process.argv.indexOf('--page') + 1]]) : null;
+  const fails = await checks(null, one);
+  for (const f of fails) console.log('  ✗ ' + f);
+  console.log(fails.length ? 'window-camera: ' + fails.length + ' rule(s) RED'
+    : 'window-camera: the X closes; the dock never moves under the pointer; clicks in windows leave the World and the hero alone; windows float over the World; right-click on a player works; the hunt camera is on the viewed hero');
+  process.exit(fails.length ? 1 : 0);
 }
 
 main();

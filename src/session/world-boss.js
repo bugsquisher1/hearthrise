@@ -9,7 +9,7 @@
 // Points, the pool, the marks and what they pay are the server's. An ok answer IS the character (rule 11); a refusal re-reads it once (A20).
 // ════════════════════════════════════════════════════════════════════════
 import { askVia } from './intent-ledger.js';
-import { afterRefusal } from './quoted-ask.js';
+import { afterRefusal, rereadAll } from './quoted-ask.js';
 import { refusalOf } from './refusal.js';
 import { partyPeersOf, settleTownActivity, seatsOf, toldFirst } from './party-intents.js';
 import { SESSION_CONFIG } from './config.js';
@@ -73,7 +73,7 @@ export function press(account, cs, verb, rpc, peers, before, onWait, args) {
       return Object.assign(r, { verb: r.verb || verb, seats: seatsOf(body) });
     }
     if (cs.status !== 'closed') await cs.load(body);
-    await Promise.all(Array.from(new Set(peers())).filter((o) => o && o !== cs && o.status !== 'closed').map((o) => o.load()));
+    await rereadAll(Array.from(peers()).filter((o) => o !== cs));
     return { ok: true, paid: isObj(body.paid) ? body.paid : null };
   });
 }

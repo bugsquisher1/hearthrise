@@ -101,7 +101,7 @@ const STRIP_HTML = '<ol class="char-tabs"></ol>'
 /* WHERE A HERO IS, ON ITS ROLE GLYPH (QA phone pass 2026-12-11: a phone's tabs are glyphs alone, so after the leader's Leave nothing on screen
    said the other three hunt on): a sword pip for a fight, a target for training, the Town group's castle for town; drawn where the doing line is not (app.css). */
 const ROLE_HTML = '<span class="char-role" aria-hidden="true"><span class="char-roleglyph"></span><i class="char-where" hidden></i></span>';
-const WHERE_GLYPH = Object.freeze({ hunting: 'attack', training: 'uiTarget', idle: 'uiCastle', busy: 'uiCastle' });
+const WHERE_GLYPH = Object.freeze({ hunting: 'uiSword', training: 'uiTarget', idle: 'uiCastle', busy: 'uiCastle' });
 
 const TAB_HTML = '<li class="char-tab-row"><button type="button" class="char-tab" data-app="show">'
   + ROLE_HTML

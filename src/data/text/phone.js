@@ -14,7 +14,5 @@ export const PHONE_TEXT = Object.freeze({
   /* a lesson about another hero: the four stand at the bottom here, where a computer has tabs at the top or a Party list */
   talents_hero: '{name} has Talent Points to spend. Select **{name}** at the bottom of the screen.',
   bar_hero: 'This party has a hero with one ability. Select **{name}** at the bottom of the screen to add a second.',
-  tank: 'Challenge forces nearby enemies to attack {name} instead of the rest of the party. Select {name} at the bottom of the screen to see it on the Action Bar.',
-  bars: 'Select {name} at the bottom of the screen to set that hero\'s Action Bar and Combat Rules.',
   gear_wear: '**{press}** puts it on your hero.',
 });

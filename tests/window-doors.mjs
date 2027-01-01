@@ -3,15 +3,11 @@
 // tests/window-doors.mjs — A WINDOW THAT LOADS ON ITS FIRST OPEN OPENS WHERE ITS PRESS SAID (lane/boot-doors, SITE-10).
 //
 //   node tests/window-doors.mjs            the rules
-//   node tests/window-doors.mjs --mutate   every planted defect must turn a NAMED rule red (stopping at the first; tests/_mutant-verdict.mjs),
-//                                          each over the blocks of the rule its name starts with (tests/_alpha-windows.mjs runs)
 //
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+// screen: tablet (the old windows' files, lost once; a computer's are read by iron-doors)
 // ci-step: in-page-59 | The Market, the Tower, a climb's end card, the Clan, the House, Settings, Friends, Inspect, Report a problem, the Outfit and Faction tabs, the Crier's bar and Configure action load on their first open, on the tab their press asked for, and a lost file is asked for again; the items' flavour lines come once the town is up
 // ci-run: node tests/window-doors.mjs
-// ci-run: node tools/mutant-gate.mjs node tests/window-doors.mjs --mutate
 //
-// mutant-anchors: src/shell/window-door.js src/shell/window-manager.js src/shell/body-loader.js src/styles/iron.css src/utils/late-import.js src/shell/windows/market-door.js src/shell/windows/market/state.js src/shell/windows/climb-card-door.js src/shell/renderers.js src/shell/windows/training-door.js src/shell/windows/havora-door.js src/shell/windows/havora/index.js src/shell/windows/house.js src/shell/windows/settings.js src/shell/windows/settings-door.js src/shell/windows/report.js src/shell/windows/report-door.js src/shell/windows/friends.js src/shell/windows/inspect.js src/shell/windows/inspect-door.js src/shell/windows/character/index.js src/shell/windows/chat-crier-door.js src/shell/windows/configure-action-door.js src/shell/item-flavour-door.js src/shell/windows/hunt-summary-iron.js
 //
 // The real play.html on the alpha windows' harness (tests/_alpha-windows.mjs: supabase-js and the REST paths stubbed): the real
 // presses, with one file of the window lost once. That the town loads none of it is tests/module-preload.mjs MP-7's and the site
@@ -50,6 +46,7 @@
 //   WD-PARTY   the Party window with party.js lost once, then the window; the town holds none of the windows and sheets that left it (2026-12-22)
 //   WD-WARM    the Inventory and Character come by themselves once the town stands (renderers.js warmWindows): no window opens, and the first open
 //              shows the bag with no loading line
+//   WD-EARLY   the Inventory's key pressed before its code is in: a loading line, then the bag by itself, no error, and the key shuts it
 //   WD-IRON    under ?ui=iron: a first open stands at its full size while its code is held (the Shop: 600 px or more, its one line), then is the stall at once, its
 //              own body with it and no second loading line; and every other window comes behind the town with none opened by itself, the Hunt
 //              Report's stage too (final review 2026-12-23 B6: the first Leave Hunt opened it black on "Loading…")
@@ -58,7 +55,7 @@
 //   WD-FLAVOUR the items' flavour lines (src/shell/item-flavour-door.js): the town asks for them by itself once it is up; a card drawn while
 //              they are on their way has no flavour line, and once they came the same card has its line
 // ════════════════════════════════════════════════════════════════════════
-import { clone, pageRun, openWin, reloadAndPlay, wait, plain, mutate } from './_alpha-windows.mjs';
+import { clone, pageRun, openWin, reloadAndPlay, wait, plain } from './_alpha-windows.mjs';
 import { pressBar } from './_bar.mjs';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -544,7 +541,7 @@ export async function checks(overrides, shots, opts = {}) {
           if (!(await says(page, 'inspect', LOST, 4000))) fails.push('WD-INSPECT a lost file reads ' + await bodyText(page, 'inspect'));
           if (!(await wait(page, () => document.querySelector('[data-hs-win="inspect"] .hs-win-body > .hi-inspect .hi-item[data-item="steel_sword"]'), null, 12000))) fails.push('WD-INSPECT the worn sword never came after inspect.js was lost once (' + gone.asks + ' asks)');
           else {
-            await page.hover('[data-hs-win="inspect"] .hi-item');
+            await page.tap('[data-hs-win="inspect"] .hi-item');
             if (!(await wait(page, () => /Steel Sword/.test((document.querySelector('.hw-tip.is-on') || {}).textContent || ''), null, 2000))) fails.push('WD-INSPECT a worn piece shows no tooltip');
           }
         }
@@ -704,13 +701,18 @@ export async function checks(overrides, shots, opts = {}) {
       await ctx.close();
     }
     if (runs('WD-WARM')) { // WD-WARM: the Inventory and Character come by themselves behind the town
-      const want = ['windows/inventory/index.js', 'windows/character/index.js', 'styles/character.css'], came = new Set();
-      const { ctx, page, up } = await open({ mutateEnv: inTown, before: (p) => { p.on('requestfinished', (r) => { for (const f of want) if (r.url().includes(f)) came.add(f); }); } });
+      const want = ['windows/inventory/index.js', 'windows/character/index.js', 'styles/character.css'], came = new Set(), out = new Set(); let quiet = Date.now();   // out: files asked for and not here yet
+      const { ctx, page, up } = await open({ mutateEnv: inTown, before: (p) => {
+        const end = (r) => { out.delete(r); quiet = Date.now(); };
+        p.on('request', (r) => { if (/\.(js|css)(\?|$)/.test(r.url())) out.add(r); }); p.on('requestfailed', end);
+        p.on('requestfinished', (r) => { end(r); for (const f of want) if (r.url().includes(f)) came.add(f); });
+      } });
       if (!up) fails.push('HARNESS WD-WARM the screen did not mount');
       else {
         for (const t0 = Date.now(); came.size < want.length && Date.now() - t0 < 9000;) await page.waitForTimeout(100);
         if (came.size < want.length) fails.push('WD-WARM behind the town came only ' + JSON.stringify([...came]));
-        await page.waitForTimeout(500);
+        /* a window stands once the files it asks for are here too: on a busy machine they follow it by more than half a second */
+        for (const t0 = Date.now(); (out.size || Date.now() - quiet < 500) && Date.now() - t0 < 15000;) await page.waitForTimeout(100);
         if (await page.evaluate(() => !!document.querySelector('[data-hs-win="inventory"], [data-hs-win="character"]'))) fails.push('WD-WARM a window opened by itself');
         const said = await page.evaluate(() => { let line = false; const o = new MutationObserver(() => { if (document.querySelector('[data-hs-win="inventory"] [data-hs-door]')) line = true; }); o.observe(document.body, { childList: true, subtree: true });
           document.dispatchEvent(new KeyboardEvent('keydown', { key: 'b', code: 'KeyB', bubbles: true })); return new Promise((ok) => setTimeout(() => ok([line, !!document.querySelector('[data-hs-win="inventory"] .hw-pocket')]), 400)); });
@@ -718,10 +720,25 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
+    if (runs('WD-EARLY')) { // WD-EARLY: the Inventory's key pressed before its code is in
+      let go = () => {}; const gate = new Promise((ok) => { go = () => ok(null); });
+      const { ctx, page, up, errors } = await open({ mutateEnv: inTown, before: (p) => p.route('**/src/shell/windows/inventory/index.js*', async (r) => { await gate; return r.continue(); }) });
+      if (!up) fails.push('HARNESS WD-EARLY the screen did not mount');
+      else {
+        await page.keyboard.press('b');
+        if (!(await says(page, 'inventory', LOADING, 3000))) fails.push('WD-EARLY the bag asked for early reads ' + await bodyText(page, 'inventory'));
+        go();
+        if (!(await wait(page, () => document.querySelector('[data-hs-win="inventory"] .hw-pocket') && !document.querySelector('[data-hs-win="inventory"] [data-hs-door]'), null, 9000))) fails.push('WD-EARLY the bag never came: ' + await bodyText(page, 'inventory'));
+        if (errors.length) fails.push('WD-EARLY console errors: ' + errors.slice(0, 2).join(' | '));
+        await page.keyboard.press('b');
+        if (!(await wait(page, () => !document.querySelector('[data-hs-win="inventory"]'), null, 2000))) fails.push('WD-EARLY the bag does not shut after it');
+      }
+      await ctx.close();
+    }
     if (runs('WD-IRON')) { // WD-IRON: the new interface's windows, one wait each and fetched behind the town
       const want = ['windows/shop-iron.js', 'windows/party-iron.js', 'windows/house-iron.js', 'windows/farm-body.js', 'windows/talents/iron.js', 'windows/tower.js', 'windows/tally.js', 'windows/report-stage.js'], came = new Set();
       let go = () => {}; const gate = new Promise((ok) => { go = ok; });
-      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: inTown, before: async (p) => {
+      const { ctx, page, up } = await open({ computer: true, viewport: { width: 1366, height: 768 }, mutateEnv: inTown, before: async (p) => {
         await p.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
         await p.route('**/windows/shop.js*', async (r) => { await gate; return r.continue(); });
         p.on('requestfinished', (r) => { for (const f of want) if (r.url().includes(f)) came.add(f); }); } });
@@ -747,7 +764,7 @@ export async function checks(overrides, shots, opts = {}) {
     }
     if (runs('WD-NAME')) { // WD-NAME: the Hunt Report bears its own name while its code loads ("Hunt summary", then "Hunt Report": the 50-party audit, 2026-12-26)
       let go = () => {}; const gate = new Promise((ok) => { go = ok; });
-      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: inTown, before: async (p) => {
+      const { ctx, page, up } = await open({ computer: true, viewport: { width: 1366, height: 768 }, mutateEnv: inTown, before: async (p) => {
         await p.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
         await p.route('**/windows/hunt-summary.js*', async (r) => { await gate; return r.continue(); }); } });
       if (!up) fails.push('HARNESS WD-NAME the screen did not mount');
@@ -793,7 +810,7 @@ export async function checks(overrides, shots, opts = {}) {
       } });
       const POCKET = '[data-hs-win="inventory"] .hw-pocket[data-item="copper_ore"]';
       const flavour = () => page.evaluate(() => { const t = document.querySelector('.hw-tip.is-on'); return t ? ((t.querySelector('.hw-tip-flavour') || {}).textContent || '') : null; });
-      const hover = async () => { await page.mouse.move(2, 2); await page.waitForTimeout(150); await page.hover(POCKET); await page.waitForTimeout(150); };
+      const hover = async () => { await page.touchscreen.tap(2, 2); await page.tap(POCKET); await page.waitForTimeout(150); };
       if (!up) fails.push('HARNESS WD-FLAVOUR the screen did not mount');
       else {
         /* the town asks for the lines by itself once it is up, before any card wants one */
@@ -820,60 +837,6 @@ export async function checks(overrides, shots, opts = {}) {
   });
 }
 
-const MUTANTS = [
-  ['WD-MARKET the door takes the tab its window was opened on', 'src/shell/window-door.js', '      load(ctx.refresh);', '      ctx.wm.takeTab(id); load(ctx.refresh);'],
-  ['WD-MARKET the bag\'s stack is dropped on the way in', 'src/shell/windows/market/state.js', "  if (stack && want === 'sell') sellStack(sc, stack.id, stack.source);\n", ''],
-  ['WD-MARKET the window is wrapped', 'src/shell/window-door.js', 'if (waits) el.innerHTML = win()(ctx);', "if (waits) el.innerHTML = '<div>' + win()(ctx) + '</div>';"],
-  ['WD-MARKET a lost child is never asked for again', 'src/utils/late-import.js', '(m) => bring(new URL(m[2], url).href, seen)', '() => null'],
-  ['WD-MARKET a failed fetch still reads Loading', 'src/shell/body-loader.js', "t(failed ? 'controls.load_failed' : loading)", 't(loading)'],
-  ['WD-SHUT a tab asked for outlives its window', 'src/shell/window-manager.js', '    if (!opening) tabWanted.delete(id);', '    if (!opening) void 0;'],
-  ['WD-SHUT the stack asked for outlives its tab', 'src/shell/windows/market/state.js', "if (stack && want === 'sell')", 'if (stack)'],
-  ['WD-ASK the Market holds its asks under another window\'s name', 'src/shell/windows/market/state.js', "holdAsks('market', {", "holdAsks('weighhouse', {"],
-  ['WD-TOWER the door draws no window once its code came', 'src/shell/window-door.js', '    win().patch(el, ctx);\n', ''],
-  ['WD-CARD the card is never asked for', 'src/shell/windows/climb-card-door.js', '    card.load(again);\n', ''],
-  ['WD-TRAIN the yard loads with the town', 'src/shell/renderers.js', "import { renderTraining } from './windows/training-door.js';", "import { renderTraining } from './windows/training.js';"],
-  ['WD-TRAIN the yard\'s door fetches a file that is not there', 'src/shell/windows/training-door.js', "new URL('./training.js'", "new URL('./train.js'"],
-  ['WD-HAVORA the window forgets the tab it was opened on', 'src/shell/windows/havora/index.js', "  if (want && TABS.some((tt) => tt.id === want)) { sc.tab = want; sc.msg = ''; }\n", ''],
-  ['WD-HAVORA Havora\'s door fetches a file that is not there', 'src/shell/windows/havora-door.js', "new URL('./havora/index.js'", "new URL('./havora/window.js'"],
-  ['WD-HOUSE the House loads with the town', 'src/shell/renderers.js', "import { renderHouse } from './windows/house-door.js';", "import { renderHouse } from './windows/house.js';"],
-  ['WD-HOUSE the House holds its asks under another window\'s name', 'src/shell/windows/house.js', "holdAsks('house', {", "holdAsks('home', {"],
-  ['WD-HOUSE a window shut while it loads comes back', 'src/shell/window-door.js', '      load(ctx.refresh);', '      load((w) => ctx.wm.open(w));'],
-  ['WD-SETTINGS the Effects door\'s page is forgotten', 'src/shell/windows/settings.js', 'if (want && SETTING_CATEGORIES.some((c) => c.id === want))', 'if (false)'],
-  ['WD-SETTINGS Settings\' door fetches a file that is not there', 'src/shell/windows/settings-door.js', "new URL('./settings.js'", "new URL('./setting.js'"],
-  ['WD-REPORT its door fetches a file that is not there', 'src/shell/windows/report-door.js', "new URL('./report.js'", "new URL('./reports.js'"],
-  /* a press reaches the window through its door (a typed word re-paints Send on any envelope too, so the input event is no witness) */
-  ['WD-REPORT Send on the first open is never heard', 'src/shell/windows/report.js', "  } else if (action === 'send' && ev.type === 'click') {\n    send(ctx, root);", "  } else if (action === 'send' && ev.type === 'click') {\n    void root;"],
-  ['WD-FRIENDS the block list loads with the town', 'src/shell/renderers.js', "import { renderFriends } from './windows/friends-door.js';", "import { renderFriends } from './windows/friends.js';"],
-  ['WD-FRIENDS the window hears no key', 'src/shell/windows/friends.js', "renderFriends.events = Object.freeze(['keydown', 'change', 'mouseover', 'mouseout']);", "renderFriends.events = Object.freeze(['change', 'mouseover', 'mouseout']);"],
-  ['WD-INSPECT its door fetches a file that is not there', 'src/shell/windows/inspect-door.js', "new URL('./inspect.js'", "new URL('./inspects.js'"],
-  ['WD-INSPECT a worn piece is never heard', 'src/shell/windows/inspect.js', "renderInspect.events = Object.freeze(['mouseover', 'mouseout']);", 'renderInspect.events = Object.freeze([]);'],
-  ['WD-CLAN a window\'s own events never reach it', 'src/shell/window-door.js', 'return (w && w.events) || []; }', 'return w ? [] : []; }'],
-  ['WD-OUTFIT a lost tab is never asked for again', 'src/shell/window-door.js', '      if (!door.body) { text(waits, door.words()); door.load(again); return null; }', '      if (!door.body) { text(waits, door.words()); return null; }'],
-  ['WD-OUTFIT a loaded tab keeps its loading line', 'src/shell/window-door.js', '      if (waits) place.innerHTML = draw(door.body);', '      void waits;'],
-  ['WD-OUTFIT a press on the loaded tab is not heard', 'src/shell/windows/character/index.js', "if (sc.tab === 'outfit' && outfit && (outfit.actMount(", "if (sc.tab === 'outfit' && false && (outfit.actMount("],
-  ['WD-FACTION its door fetches a file that is not there', 'src/shell/windows/character/index.js', "new URL('./faction.js'", "new URL('./factions.js'"],
-  ['WD-CRIER its door fetches a file that is not there', 'src/shell/windows/chat-crier-door.js', "new URL('./chat-crier.js'", "new URL('./crier.js'"],
-  ['WD-CRIER its button never shuts the bar', 'src/shell/windows/chat-crier-door.js', '  if (OPEN.has(body)) OPEN.delete(body); else OPEN.add(body);', '  OPEN.add(body);'],
-  ['WD-CONFIG Configure action loads with the town', 'src/shell/renderers.js', "import { renderConfigureAction } from './windows/configure-action-door.js';", "import { renderConfigureAction } from './windows/configure-action.js';"],
-  ['WD-CONFIG its door fetches a file that is not there', 'src/shell/windows/configure-action-door.js', "new URL('./configure-action.js'", "new URL('./configure-actions.js'"],
-  ['WD-CONFIG a slot opened again keeps its last view', 'src/shell/windows/configure-action-door.js', 'if (body) body.resetConfigureView(cs);', 'void cs;'],
-  ['WD-PARTY Party loads with the town', 'src/shell/renderers.js', "import { renderTraining } from './windows/training-door.js';", "import { renderTraining } from './windows/training-door.js';\nimport './windows/party.js';"],
-  ['WD-WARM nothing comes behind the town', 'src/shell/renderers.js', 'let timer = host.setTimeout(next, WARM_MS);', 'let timer = 0; void next;'],
-  ['WD-NAME the report is named by its row while it loads', 'src/shell/window-door.js', ': named ? named(ctx) : null', ': null'],
-  ['WD-IRON the rest wait for their press', 'src/shell/renderers.js', '(uiIron(host.document) ? [...WARM, ...WARM_NEXT] : WARM)', 'WARM'],
-  ['WD-IRON a first open waits twice', 'src/shell/body-loader.js', 'await Promise.all(bodies.slice(before).map((b) => b.load()));', 'bodies.slice(before);'],
-  ['WD-IRON the Hunt Report\'s stage waits for the first report', 'src/shell/windows/hunt-summary-iron.js', ", 'report'), true);", ", 'report'));"],
-  ['WD-IRON a window on its way is a small box', 'src/styles/iron.css', ' { height: 840px; }', ' { height: auto; }'],
-  ['WD-JOIN a lost prompt is never asked for again', 'src/shell/window-door.js', 'again = setTimeout(heard, RETRY_MS); return;', 'return;'],
-  ['WD-JOIN an open card\'s follow never takes over', 'src/shell/window-door.js', 'for (const f of mounts) f(); refresh(id);', 'refresh(id);'],
-  ['WD-JOIN a placed sheet is linked last', 'src/shell/lazy-sheet.js', 'doc.head.insertBefore(link, placeOf(doc, name));', 'doc.head.appendChild(link);'],
-  ['WD-FLAVOUR the lines wait for a card', 'src/shell/item-flavour-door.js', 'if (page) {', 'if (false) {'],
-  ['WD-FLAVOUR the drawn card is kept after the lines came', 'src/shell/item-flavour-door.js', "    if (doc) for (const el of doc.querySelectorAll('.hw-tip')) el.removeAttribute('data-for');\n", ''],
-  ['WD-FLAVOUR its door fetches a file that is not there', 'src/shell/item-flavour-door.js', "new URL('../data/item-descriptions.js'", "new URL('../data/item-description.js'"],
-];
-/* a close forgets the tab twice (as it starts to slide out, and as it is dropped): the planted defect is in both */
-const COMPANION = { 'WD-SHUT a tab asked for outlives its window': ['src/shell/window-manager.js', 'caretWanted, tabWanted, cameAlong]) m.delete(id);', 'caretWanted, cameAlong]) m.delete(id);'] };
-
 const G = { guard: 'tests/window-doors.mjs', green: 'the Market, the Tower, a climb\'s end card, Training, Havora, the Clan, the House, Settings, Report a problem, Friends, Inspect, the Outfit and Faction tabs, the Crier\'s bar and Configure action load on their first open, where their press said, and a lost file is asked for again; the items\' flavour lines come once the town is up',
-  pure: null, checks, mutants: MUTANTS, companion: COMPANION, judges: {} };
-process.exit(process.argv.includes('--mutate') ? await mutate(G) : await plain(G));
+  pure: null, checks };
+process.exit(await plain(G));

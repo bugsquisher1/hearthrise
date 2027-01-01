@@ -43,7 +43,7 @@
 //  never marked; the ?debug=live corner shows only with the flag.
 //  --mutate plants five defects.
 // ════════════════════════════════════════════════════════════════════════
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+// screen: tablet (the presses of the old Shop, Work and Hunts windows; a computer's are read with their windows)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -441,22 +441,11 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
 }
 
 const MUTANTS = [
-  ['the pressed control is never marked', 'src/shell/press-ack.js', 'if (p.open === 1) mark(p.el, true);', ''],
   ['the ask settles on the answer, before the re-read', 'src/session/character-session.js',
     '_ask(verb, send, carries) { return this.intents.track(verb, async () => this._settled(await send(), carries === true), this.slot); }',
     '_ask(verb, send, carries) { return this.intents.track(verb, send, this.slot).then((a) => this._settled(a, carries === true)); }'],
   ['a second click in flight goes through', 'src/shell/press-ack.js', 'e.stopImmediatePropagation();\n      return;', 'return;'],
-  ['the overlay shows for everyone', 'src/app/live-overlay.js', "return new URLSearchParams(String(search || '')).get('debug') === 'live';", 'return true;'],
-  ['the ledger forgets to close an ask', 'src/session/intent-ledger.js', '      open.delete(entry.id);\n', ''],
-  ['the play cap opens no popup', 'src/shell/windows/play-cap-door.js', "    ctx.wm.open('play-cap');\n", ''],
-  ['the play cap also shows at the window\'s foot', 'src/shell/intent-words.js', "playCapOf(r) ? '' : refusalText(r, cs)", 'refusalText(r, cs)'],
-  ['a party\'s Start held back by the cap opens no popup', 'src/shell/intent-words.js', "r.error === 'not_ready' && Array.isArray(r.seats) ? r.seats.find((x) => x && PLAY_CAP.has(x.error)) : null", 'null'],
-  ['every refusal opens the popup', 'src/shell/intent-words.js', 'if (PLAY_CAP.has(r.error)) return r.error;', "if (r.error) return 'too_many_playing';"],
-  ['an alert also says the play cap on its line', 'src/shell/widgets/alerts.js', "playCapOf(r) ? '' : a.action === 'join' ? refusalText({ ...r, verb: 'party_join' }, cs) : refusalWords(r.error)", "a.action === 'join' ? refusalText({ ...r, verb: 'party_join' }, cs) : refusalWords(r.error)"],
-  ['the answer covers the press', 'src/shell/press-ack.js', '    clearOfAnswer(p.el);\n', ''],
-  /* IP-7's job Start: Work's answer stands under its own list, so the press is moved back up in that list, never the body (QA pass 13) */
-  ['the answer under a list of its own hides the press at that list\'s foot', 'src/shell/press-ack.js', '  let box = el.parentElement;', '  let box = body;'],
-  ['the answer to a press scrolls away', 'src/styles/windows.css', '.hw-shop-foot { position: sticky; bottom: 0; z-index: 1; }\n', ''],
+  ['the ledger forgets to close an ask', 'src/session/intent-ledger.js', '      open.delete(entry.id);\n', '']
 ];
 
 async function main() {

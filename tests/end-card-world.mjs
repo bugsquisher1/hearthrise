@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// ci-step: in-page-78 | The end card, played - junk sold, always sold, the next buy, against the server
+// ci-run: node tools/mutant-gate.mjs node tests/end-card-world.mjs
 // ════════════════════════════════════════════════════════════════════════
 // tests/end-card-world.mjs — THE END CARD SELLS AND NAMES THE NEXT BUY, PLAYED: THE REAL GAME, NO PRODUCTION.
 //
@@ -6,8 +8,8 @@
 //
 // Balance program L03 (docs/design/balance-program/30-plan.md; economy dive change 1: hunt one paid 130 gold in coin and left 501 unsold, and
 // one real new player sold nothing in 12 hours). tools/qa/local-world.mjs: the real play.html and hr-accrue engine on the replayed chain, a
-// brand-new account from the sign-in screen. Needs Node 23.6+ and, on a machine's first run, minutes to replay the chain, so it is a manual
-// tool (tests/guards-unregistered.json); the rules are mutation-proven in CI by tests/hunt-summary.mjs T7, T8, T9 and T1.
+// brand-new account from the sign-in screen. Needs Node 23.6+ and, on a machine's first run, minutes to replay the chain, so it runs
+// every night; the rules are mutation-proven in CI by tests/hunt-summary.mjs T7, T8, T9 and T1.
 //   EC-1  a fresh hero's Mill Cellar ends itself at Level 5; its end card's Back in town holds "Sell junk for N gp", N the server's own
 //         answer: the card is what the server's projection (hr_state_of) gives the same module, and the press is ONE vendor_sell_many
 //   EC-2  the press pays N and only N: the account wallet moves by N, the junk leaves the server's bag, and the purse and bag the page
@@ -18,7 +20,8 @@
 //   EC-6  the next hunt (the Sewer, the card's Next ground), left with the page open, home with Rat Tail again: the card's sale is the
 //         server projection's, the planned junk in it as the plan's and never offered again, and (no ground outgrown) a chore is the gold press
 //   EC-7  no console error, nothing left the machine
-// mutant-anchors: none — a manual walk of the real game; the rules are mutation-proven in tests/hunt-summary.mjs
+// mutant-anchors: none — a walk of the real game; the rules are mutation-proven in tests/hunt-summary.mjs
+// screen: tablet (the chores under the card, Always Sell These and Next buy, are the old report's; a computer's sells from its foot, tests/early-iron.mjs)
 // ════════════════════════════════════════════════════════════════════════
 import { resolve as resolvePath, join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';

@@ -27,6 +27,8 @@ const PINNED = new WeakMap();
 const atFoot = (list) => list.scrollTop + list.clientHeight >= list.scrollHeight - 4;
 /** Is this log following its newest line? */
 export const isPinned = (list) => PINNED.get(list) || atFoot(list);
+/** Follow `list` from now on. True when its first lines need no scroll here: its box's watcher takes it to its foot once it is laid out, before it is shown
+    (asked for at once, a screen half built was laid out for it, 3 ms of a hero switch). */
 export function keepPinned(list) {
   PINNED.set(list, true);
   let last = 0;
@@ -38,6 +40,7 @@ export function keepPinned(list) {
   }, { passive: true });
   const RO = list.ownerDocument.defaultView && list.ownerDocument.defaultView.ResizeObserver;
   if (typeof RO === 'function') new RO(() => { if (PINNED.get(list)) list.scrollTop = list.scrollHeight; }).observe(list);
+  return typeof RO === 'function';
 }
 
 function prefsOf(cs) {
@@ -77,8 +80,7 @@ export function patchCombat(pane, ctx) {
   const all = cs ? logFor(cs).lines() : [];
   const shown = all.filter((l) => !prefs.off.has(l.type) && (prefs.scope === 'party' || l.units.includes(me)));
   const list = pane.querySelector('.hc-log.is-combat');
-  if (!PINNED.has(list)) keepPinned(list);
-  const atBottom = isPinned(list);
+  const atBottom = !(!PINNED.has(list) && keepPinned(list)) && isPinned(list);
   rows(list, shown, {
     key: (l) => l.key,
     build: (l) => element(ctx.doc, '<li class="hc-line is-' + esc(l.type) + (l.quiet ? ' is-quiet' : '') + '"></li>'),

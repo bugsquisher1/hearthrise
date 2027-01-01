@@ -61,6 +61,8 @@ const REPO = 'bugsquisher1/hearthrise';
 export const MACHINES = Object.freeze({ least: 2, most: 24 });
 /* A look is planned to end in 48 minutes and stops at 90: what took longer than its last time still ends (52420464738 cut off 52 of 265 at 55). */
 const MINUTES = 90, PLANNED = 48;
+/* ...but the machine that measures a whole world alone (JOINED): 65 minutes by the full run's parts, and past 90 on a slow one (53111731108). Its job's limit is 130. */
+const WORLD_MINUTES = 120;
 /* Three guards share a machine's four cores, and each then takes about this many times its own time (51983041018: 25 of 29 done in 55 min). */
 const BESIDE = 1.5;
 /* Of those three, two at most drive a browser and two at most replay the database: the pool holds the rest back, whatever stands free. */
@@ -337,7 +339,6 @@ async function main(argv) {
   if (argv.includes('--measure')) return measure(argv.slice(argv.indexOf('--measure') + 1));
   const at = (f) => (argv.includes(f) ? argv[argv.indexOf(f) + 1] : null);
   if (argv.includes('--remote')) return remote(at('--base'));
-  const minutes = Number(at('--minutes')) || MINUTES;
   const jobs = Number(at('--jobs')) || Math.min(6, Math.max(2, Math.floor(availableParallelism() / 2)));
   const [, k, n] = /^--shard=(\d+)\/(\d+)$/.exec(argv.find((x) => x.startsWith('--shard=')) || '--shard=1/1') || [];
   if (!k || +k < 1 || +k > +n) { console.error('before-release: want --shard=K/N with 1 <= K <= N'); return 2; }
@@ -353,7 +354,7 @@ async function main(argv) {
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `machines=${JSON.stringify(Array.from({ length: m }, (_, i) => i + 1))}\ncount=${m}\n`);
     return p.bad ? 1 : 0;
   }
-  const mine = shardOf(whole, +k, +n);
+  const mine = shardOf(whole, +k, +n), minutes = Number(at('--minutes')) || (mine.some((r) => r.need === 'parts') ? WORLD_MINUTES : MINUTES);
   const cannot = mine.filter((r) => r.need && !met(r.need));
   const fit = mine.filter((r) => !cannot.includes(r));
   const room = fitsIn(fit, jobs, minutes);

@@ -198,6 +198,14 @@ const slug = '-open-' + ids[0].replace(/_/g, '-') + '-', say = 'STAGED, NOT APPL
 const whose = ids.length > 1 ? 'their' : 'its', after = ' rows. Apply in number order, after the hr-accrue deploy that carries the opening. EDGE-ORDER: after. ' + ids.map(CLOSE_AGAIN).join(' ');
 /** Point one whole-catalogue generator at a new file, write it, and give it its STAGED note. */
 function whole(/** @type {string} */ tool, /** @type {string} */ to, /** @type {string} */ what) {
+  /* a list that is its own file (supabase/current/lists): the migration carries the rows the opening moved (tools/changed-rows.mjs) */
+  const list = (/const OUT_NAME = '\.\.\/current\/lists\/([a-z-]+)\.sql'/.exec(readFileSync(join(ROOT, tool), 'utf8')) || [])[1];
+  if (list) {
+    node(tool);
+    console.log(node('tools/changed-rows.mjs', '--name', to, list).trim());
+    if (existsSync(join(MIG, to)) && !existsSync(join(NOTES, to + '.json'))) registerNew(ROOT, to, say.replace('the whole ', 'the rows that moved in the ') + what + ' with ' + whose + after);
+    return;
+  }
   const names = /(const OUT_NAME = '|const OUT_FILE = '|const OUT = join\(ROOT, 'supabase', 'migrations', ')\d{4}-[^']+\.generated\.sql'/;
   if (!names.test(readFileSync(join(ROOT, tool), 'utf8'))) die(tool + ' names its file some other way');
   edit(tool, (s) => s.replace(names, '$1' + to + '\''));   // a second run finds its own name there and writes the file again

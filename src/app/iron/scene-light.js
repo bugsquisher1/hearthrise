@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/app/iron/scene-light.js — NIGHT ON THE HEARTH SQUARE: the day picture (assets/ui/iron/door/square.png, the town's own renderer) graded to
+// src/app/iron/scene-light.js — NIGHT ON THE HEARTH SQUARE: the day picture (assets/ui/iron/door/square.webp, the town's own renderer) graded to
 // dusk and lit by its fire and its lamps, on the art's own pixel grid (?ui=iron; owner-approved prototype 2026-12-22).
 //
 //   lightAt(x, y, h)        the light on one art pixel, h the fire's strength

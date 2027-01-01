@@ -4,6 +4,7 @@
 // line asks once more on the same button (titles.js actTitles, which sends every press here). What the hero holds stands first.
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/character.js';
+import '../../../data/text/late/sheet.js';
 import { IK } from '../../../render/iron-kit.js';
 import { TITLES } from '../../../data/titles.js';
 import { titlesOf } from '../../../session/character-sections.js';

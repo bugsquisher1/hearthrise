@@ -145,7 +145,6 @@ const NAMES = [
   ['away.card_summary', [SHELL_WINDOWS.find((w) => w.id === 'hunt-summary').label]],
   ['hunts.plan_saved', ['away.carry_press']], ['hunts.plan_tip', ['away.carry_press']], ['hunts.ir_plan_saved', ['summary.rp_start_next']], ['hunts.ir_plan_tip', ['summary.rp_start_next']],
   ['shop.market_closed_body', ['market.my_listings']], ['widgets.more_fight_settings', ['bar.tip_more']],
-  [card('loot_rules').text, ['satchel.this_hunt']], [card('loot_rules').inWindow, ['satchel.this_hunt']],
   [help.text, ['shop.sell_junk', 'stall.sell_spare_none', 'controls.dispatch_loot']],
 ];
 const isId = (s) => /^[a-z]+\.[a-z_]+$/.test(s), hashed = (s) => s.replace(/\d+(?:[.,]\d+)*/g, '#');
@@ -214,11 +213,11 @@ function checks(o = {}) {
   hear(later.win, 'iron');
   if (!drawsNothing(later.state()) || later.told.length || later.kept[UI_TEAM_KEY] !== 'iron') fail('US-10', 'turned on, an open page must keep today\'s until it loads again: ' + JSON.stringify([later.state(), later.told, later.kept]));
   const offers = (x) => (o.offered || styleOffered)(fakePage(x).win);
-  if (offers({ stored: null }) || offers({ stored: 'iron', team: 'off' }) || offers({ stored: 'iron', phone: true, computer: false }) || ['iron', 'off', null].some((stored) => offers({ stored, team: 'iron' }))) fail('US-10', 'Interface Style is offered where there is nothing to pick');
-  if (['iron', 'off', null].some((stored) => !offers({ stored, team: 'iron', computer: false })) || !offers({ stored: 'iron', computer: false })) fail('US-10', 'Interface Style is missing where the player can pick');
-  const swap = fakePage({ stored: null, team: 'iron', search: '?ui=iron&friend=abcdefghij' });
+  if (offers({ stored: null }) || offers({ stored: 'iron', team: 'off' }) || offers({ stored: 'iron', team: 'off', phone: true, computer: false }) || ['iron', 'off', null].some((stored) => offers({ stored, team: 'iron' }))) fail('US-10', 'Interface Style is offered where there is nothing to pick');
+  if (['iron', 'off', null].some((stored) => [false, true].some((phone) => !offers({ stored, phone, team: 'iron', computer: false }) || !offers({ stored, phone, computer: false })))) fail('US-10', 'Interface Style is missing where the player can pick');
+  const swap = fakePage({ stored: null, team: 'iron', search: '?ui=iron&friend=abcdefghij&phone=new' });
   (o.setStyle || setStyle)(swap.win, 'off');
-  if (swap.kept[UI_SKIN_KEY] !== 'off' || swap.went.join() !== 'https://h.test/play.html?friend=abcdefghij') fail('US-10', 'a pick must be kept and the page loaded again without the address\'s own ?ui=: ' + JSON.stringify([swap.kept, swap.went]));
+  if (swap.kept[UI_SKIN_KEY] !== 'off' || swap.kept['hr-phone-look'] !== 'old' || swap.went.join() !== 'https://h.test/play.html?friend=abcdefghij') fail('US-10', 'a pick must be kept and the page loaded again without the address\'s own ?ui= and ?phone=: ' + JSON.stringify([swap.kept, swap.went]));
   /* US-2 */
   for (const [f, text] of Object.entries(css)) for (const sel of unscoped(text)) fail('US-2', f + ': "' + sel + '" is not scoped :root[data-ui="iron"]');
   /* US-3 */

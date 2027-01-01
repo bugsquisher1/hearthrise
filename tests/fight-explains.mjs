@@ -6,7 +6,7 @@
 //   node tests/fight-explains.mjs --mutate      every planted defect must turn its rule red
 //   node tests/fight-explains.mjs --shots <dir> also writes 1366x657 and 844x390 pictures
 //
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+// screen: tablet (the old hunt bar and its panels; a computer's is read by iron-hud)
 // ci-step: in-page-60 | The fight screen explains itself
 // ci-run: node tests/fight-explains.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/fight-explains.mjs --mutate
@@ -56,8 +56,8 @@ async function checks(overrides, shots) {
   const fails = [];
   const { server, port } = await serve(overrides);
   const browser = await leaseBrowser(chromium);
-  const open = async (viewport, env, touch = false) => {
-    const ctx = await browser.newContext({ viewport, hasTouch: touch });
+  const open = async (viewport, env) => {
+    const ctx = await browser.newContext({ viewport });
     const page = await ctx.newPage(), s = { env, version: 1, calls: [] };
     const next = () => withServerLevel(Object.assign(clone(s.env), { version: ++s.version }));
     await page.route('**/src/vendor/supabase-js-*.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: SDK_STUB }));
@@ -87,7 +87,7 @@ async function checks(overrides, shots) {
   const CTL = (id, val) => '.hb-plaque [data-tip-for="' + id + '"]' + (val ? '[data-val="' + val + '"]' : '');
   try {
     for (const [tag, viewport] of [['1366x657', { width: 1366, height: 657 }], ['844x390', { width: 844, height: 390 }]]) {
-      const phone = tag === '844x390', { ctx, page, s } = await open(viewport, cellarHero(), phone);
+      const phone = tag === '844x390', { ctx, page, s } = await open(viewport, cellarHero());
       await page.waitForTimeout(400);
       /* FE-1 */
       const cap = await page.evaluate(() => {
@@ -127,7 +127,7 @@ async function checks(overrides, shots) {
           await at.hover();
           const said = await tipOf(page);
           if (!re.test(said)) fails.push('FE-2 ' + where + ' hovered says ' + JSON.stringify(said));
-          if (id === 'prep' && !/Shortcut: P/.test(said)) fails.push('FE-2 Hunt prep names no key');
+          if (/Shortcut/.test(said)) fails.push('FE-2 ' + where + ' names a key on a touch screen');
           if (id === 'stance' && val === 'offensive') await shot(page, '2-tip-style-' + tag);
           if (id === 'distance') await shot(page, '2-tip-distance-' + tag);
           if (id === 'prep') await shot(page, '2-tip-prep-' + tag);

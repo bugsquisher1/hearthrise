@@ -135,7 +135,7 @@
 //  its arm) and two text defects the file's own §8 must refuse.
 // ════════════════════════════════════════════════════════════════════════
 import { wholeViewOrRerun } from './pack/whole.mjs';
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -519,7 +519,9 @@ export const WORLD_FIELDS_READ = Object.freeze({
    with Spirit Blades and the sword used alone archived. */
 /* 3630-five-ultimates-hunt-sessions-catalogue (ultimates-five, 2026-12-29; five Ultimate Abilities weaker than what they block): 3571 is applied before it and this forward file carries it
    whole. Only hr_hunt_abilities moves: Don't Let Go stands beside Finishing Throw and All Together beside Raking Shot. EDGE-ORDER: either. */
-export const OUT_NAME = '3630-five-ultimates-hunt-sessions-catalogue.generated.sql';
+/* SINCE 2026-12-31 THE WHOLE LIST IS supabase/current/lists/hunt-sessions.sql and no migration carries it whole: after this generator ran,
+   node tools/changed-rows.mjs --new <slug> hunt-sessions writes the migration of the rows that changed. The files named above are history. (The name is read from supabase/migrations.) */
+export const OUT_NAME = '../current/lists/hunt-sessions.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -2625,6 +2627,7 @@ if (isMain(import.meta.url) && wholeViewOrRerun(import.meta.url, OUT_NAME)) {
       }
       console.log('gen-hunt-sessions --check: catalogue matches src/data');
     } else {
+      await mkdir(dirname(OUT), { recursive: true });
       await writeFile(OUT, wanted);
       console.log(`wrote ${OUT}`);
     }

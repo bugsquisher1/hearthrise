@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// ci-step: in-page-79 | The Game Master's Events page, played - and a player beside it in Portuguese
+// ci-run: node tools/mutant-gate.mjs node tests/gm-events-world.mjs
 // ════════════════════════════════════════════════════════════════════════
 // tests/gm-events-world.mjs — THE EVENTS PAGE, PLAYED: a real page, the real engine and a player beside it who plays in Portuguese (tools/qa/local-world.mjs).
 //

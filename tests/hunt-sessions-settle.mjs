@@ -1741,7 +1741,7 @@ async function q(db, sql, params) { return (await db.query(sql, params)).rows; }
 async function one(db, sql, params) { const r = await q(db, sql, params); return r[0] ? Object.values(r[0])[0] : undefined; }
 const makeExec = (db) => async (text, params) => {
   await db.exec('set role hr_engine');
-  try { return (await db.query(text, params)).rows; } finally { await db.exec('reset role'); }
+  try { return (await db.query(text, params)).rows; } finally { await db.exec('reset role').catch(() => {}); /* the statement's own error is the one to read */ }
 };
 const asUser = (db, uid) => db.query(`select set_config('request.jwt.claim.sub', $1, true)`, [uid]);
 const idem = () => crypto.randomUUID();

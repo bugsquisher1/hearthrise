@@ -29,6 +29,7 @@
 import { wait, pageRun, plain, mutate, pushEnvelope } from './_alpha-windows.mjs';
 import { waitWin } from './_client-harness.mjs';
 import { MONSTERS } from '../src/data/monsters.js';
+import { charXpForLevel } from '../src/core/xp.js';
 
 const CARD = 'src/shell/windows/boss-card.js', REPORTS = 'src/shell/boss-reports.js';
 
@@ -54,7 +55,9 @@ const TALLY = { kills: 9, gold: 20, xp: 200, loot: { bones: 9, bronze_helm: 1, l
 const hunting = (boss, hunt) => (e) => { e.hunt = Object.assign({}, e.hunt, { hunt_id: hunt, ended: false, session: Object.assign({}, e.hunt.session, { hunt, tally: Object.assign({}, TALLY, { first_kills: [boss] }) }) }); };
 const cellarDone = (e) => {
   e.hunt = Object.assign({}, e.hunt, { hunt_id: 'mill_cellar', ended: true, session: Object.assign({}, e.hunt.session, { hunt: 'mill_cellar', end_reason: 'outgrown', ended_at: e.now, phase: 'ended', tally: TALLY }) });
-  e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null });
+  /* Level 8: in town the next step (Meadowbrook Thicket) waits to be told, so the card has one to stand alone over (repair 4 cut the Level 7 one, 2026-12-31) */
+  const xp = charXpForLevel(8);
+  e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, level_xp: xp }); e.level = { xp, level: 8, into: 0, need: charXpForLevel(9) - xp };
 };
 const LOOK = () => {
   const c = document.querySelector('.bc'), up = !!c && !c.hidden && c.getClientRects().length > 0; if (!up) return { up, cues: window.__cues };

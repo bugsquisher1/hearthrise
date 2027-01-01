@@ -1041,7 +1041,7 @@ export function createCanvasBackend(o) {
       return Array.from(sets).filter((s) => !o.arrived(s));
     },
     /** May the next sync draw? A new map's (or zoom's) view first bakes its ground, WARM_MS a frame; the frame after draws. So does a view over a chunk its sheet just filled. */
-    ready(state) {
+    ready(state, building) {
       if (!zoomSettled && map && canvas && map.kind === 'hunt' && !state.framed) {
         zoomSettled = true;
         if (dirty) measure();
@@ -1053,7 +1053,7 @@ export function createCanvasBackend(o) {
       const t0 = win.performance.now(), until = t0 + (paintedAt > -Infinity ? WARM_MS : DARK_MS);
       const shown = chunksOf(viewOf(state, t0).view, 0);
       if (ground.whole(shown)) { hold = !paint.warm(map, state, viewOf(state, t0).view, T, () => win.performance.now() < until); return !hold; }
-      ground.bake(shown, until);
+      if (!building) ground.bake(shown, until);   // the frame a hero's whole screen is built in has no room for a slice: its loop bakes from the next one
       return false;
     },
     sync(state) { if (map && canvas) draw(state); },

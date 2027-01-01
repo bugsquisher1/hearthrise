@@ -25,6 +25,7 @@ import { huntOf } from './hunt-sections.js';
 import { trainingOf } from '../data/training.js';
 import { dangerOf } from './danger-sections.js';
 import { nameOf } from './item-sections.js';
+import { rereadAll } from './quoted-ask.js';
 
 const out = (h) => { const x = huntOf(h); return !!x && !x.ended; };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -94,7 +95,7 @@ async function leaveAll(heroes, o) {
   for (let i = 0; heroes.some(out); i++) {
     if (i >= tries) return { ok: false, error: 'still_hunting' };
     await pause();
-    await Promise.all(heroes.map((h) => h.load()));
+    await rereadAll(heroes);
   }
   return { ok: true };
 }
@@ -207,13 +208,13 @@ async function planEnd(account, cs, heroes, o) {
     const p = ownPlanOf(cs);
     if (p && p.state === 'done') {
       const all = typeof account.characters === 'function' ? account.characters() : heroes;
-      await Promise.all(all.filter((h) => h && h.status !== 'closed' && typeof h.load === 'function' && !heroes.includes(h)).map((h) => h.load()));
+      await rereadAll(all.filter((h) => !heroes.includes(h)));
       const res = p.result;
       return { ok: true, cameHome: true, joined: (res && res.joined) || [], passed: (res && res.passed) || [], ...(res && res.invited ? { invited: res.invited } : {}) };
     }
     if (p && p.state === 'dropped') return { ok: false, error: p.why || 'refused', cameHome: true, name: nameOf(cs) };
     if (!p || i >= tries) return { ok: true, pending: true };
     await pause();
-    await Promise.all(heroes.filter((h) => h && h.status !== 'closed' && typeof h.load === 'function').map((h) => h.load()));
+    await rereadAll(heroes);
   }
 }

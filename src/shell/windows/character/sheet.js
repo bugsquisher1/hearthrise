@@ -15,6 +15,7 @@
 // XP bar) have no line at all.
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/character.js';
+import '../../../data/text/late/sheet.js';
 import { HUNT_ROLES } from '../../../data/hunt-roles.js';
 import { COMBAT_BALANCE } from '../../../core/combat.js';
 import { talentCritPct } from '../../../session/talent-sections.js';

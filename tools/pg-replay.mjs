@@ -146,6 +146,40 @@ export async function chainTemplate({ log = () => {} } = {}) {
 }
 
 /**
+ * THE CHAIN AS ITS FILES LEAVE IT, none of the harness's switches after it, through one file: a database of its own (tools/start-file.mjs reads it).
+ * Built once per byte-identical chain and kept. { name, port, query(text) -> rows, close() }.
+ */
+export async function rawChain({ through, log = () => {} }) {
+  await ensureServer();
+  const files = await chainFiles(), part = files.slice(0, files.findIndex(([n]) => n === through) + 1);
+  if (!part.length) throw new Error(`pg-replay: ${through} is not in the chain`);
+  const start = [...await sessionSql(), await readFile(join(ROOT, 'tests', 'sql', 'pglite-fixture.sql'), 'utf8'), (await replayPieces()).scaffold];
+  const sources = [];
+  for (const [file, path] of part) sources.push([file, (await readFile(path, 'utf8')).replace(/\r\n/g, '\n')]);
+  const h = createHash('sha256');
+  for (const x of ['raw:1', ...start, ...sources.flat()]) h.update(x).update('\0');
+  const name = 'hr_raw_' + h.digest('hex').slice(0, 16), admin = connect('postgres');
+  try {
+    if (!(await admin`select 1 from pg_database where datname = ${name}`).length) {
+      await admin.unsafe(`drop database if exists ${name}_wip`);
+      await admin.unsafe(`create database ${name}_wip`);
+      const db = connect(name + '_wip'), t0 = Date.now();
+      try {
+        for (const s of start) await db.unsafe(s);
+        for (const [file, text] of sources) {
+          try { await db.unsafe(`begin;\n${text}\ncommit;`); } catch (e) { throw new Error(`pg-replay: ${file} failed to apply: ${String(e.message).split('\n')[0]}`); }
+        }
+      } finally { await db.end({ timeout: 5 }); }
+      await admin.unsafe(`alter database ${name}_wip rename to ${name}`);
+      log(`pg-replay: built ${name} (${part.length} files) in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+    }
+  } finally { await admin.end({ timeout: 5 }); }
+  const db = connect(name);
+  await db.unsafe(`set time zone 'UTC'`);
+  return { name, port: PORT, query: (text) => db.unsafe(text), close: () => db.end({ timeout: 5 }) };
+}
+
+/**
  * A FRESH DATABASE with the whole chain applied, on PostgreSQL 17, in PGlite's shape:
  * { query(text, params) -> { rows }, exec(text), close() }. One connection (session state — role, GUCs, an open
  * transaction — persists between calls, as on PGlite). `template`: clone that chain database instead (a BEFORE build kept

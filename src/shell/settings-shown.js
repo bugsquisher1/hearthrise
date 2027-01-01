@@ -9,8 +9,8 @@ import { gmOf } from '../session/character-sections.js';
 import { write } from './settings-model.js';
 import { keylessOn } from './key-words.js';
 
-/* What only a computer's screen draws: its movable panels, its several windows, its look. The new phone screens draw none of it, so none is offered there. */
-const DESK = new Set(['ui.hudWindow', 'ui.style', 'ui.windowOpacity', 'ui.stackWindows', 'panel.effects']);
+/* What only a computer's screen draws: its movable panels, its several windows, its dimmed windows. The new phone screens draw none of it, so none is offered there. */
+const DESK = new Set(['ui.hudWindow', 'ui.windowOpacity', 'ui.stackWindows', 'panel.effects']);
 /** Does this screen have the settings page `id`? A phone has no movable panels, and a touch screen no keys. */
 export const pageShown = (ctx, id) => !(id === 'hud' && phoneLook(ctx.doc)) && !(id === 'controls' && keylessOn(ctx));
 

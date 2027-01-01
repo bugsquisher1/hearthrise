@@ -19,7 +19,7 @@
 // answered re-reads this hero once (quoted-ask.js afterRefusal) and resolves { ok: false, error, verb } for intent-words.js.
 // ════════════════════════════════════════════════════════════════════════
 import { askVia } from './intent-ledger.js';
-import { afterRefusal } from './quoted-ask.js';
+import { afterRefusal, rereadOthers } from './quoted-ask.js';
 import { refusalOf } from './refusal.js';
 import { newIdem } from './catch-up.js';
 import { STOKE_KEEPS, flameOf } from './flame-sections.js';
@@ -33,11 +33,6 @@ const COUNT_MAX = 100000;
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const usable = (account, cs) => !!account && !!account.server && typeof account.server.rpc === 'function'
   && !!cs && cs.status !== 'closed' && Number.isInteger(cs.slot);
-
-function rereadOthers(account, cs) {
-  const all = account && typeof account.characters === 'function' ? account.characters() : [];
-  return Promise.all(all.filter((o) => o !== cs && o && o.status !== 'closed' && typeof o.load === 'function').map((o) => o.load()));
-}
 
 /* the answer's envelope taken as this hero, then the account's other heroes read again (their `flame` section moved too) */
 async function landed(account, cs, b, more = false) {

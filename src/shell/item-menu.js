@@ -5,7 +5,7 @@
 //   openItemMenu(ctx, el, place)   the menu for what is under the press. Nothing to offer: no menu. watch-doors.js fetches this file on the first
 //                           right-click no window took, or the first finger held on one.
 //     an item (data-item, data-it, or a Rare of the account's by data-piece or the Shop's data-good):
-//                             Buy, Sell         on the Shop's shelf and counter: picks it there, where its price and its own press are
+//                             Buy, Sell         on the Shop's shelf and counter: picks it there, where its price and its own press are. No Sell on a locked item or one it doesn't buy
 //                             Item Details      a thing this hero holds or wears, open in the Inventory (?ui=iron)
 //                             List on Market    a stack in this hero's bag, or a Rare in hand
 //                             View in Book      an item a creature drops (?ui=iron)
@@ -59,7 +59,7 @@ function itemEntries(ctx, el) {
   const cs = ctx.character, at = (k) => el.getAttribute(k), rare = at('data-piece') || (/^piece:(.+)/.exec(at('data-good') || '') || [])[1], own = rare ? ((piecesOf(cs) || {}).pieces || []).find((p) => p.id === rare) || null : null, id = own ? own.base : at('data-item') || at('data-it');
   if (!cs || !ITEMS[id] || el.matches('.iv-item')) return null;
   const held = heldAs(cs, id, own), social = ctx.account && ctx.account.social, act = at('data-hs-act'), sale = saleOf(cs, held, own), page = pageOf(ctx, 'item', id), list = [];
-  const stall = el.closest('[data-hs-win="shop"]') && !el.disabled ? { ware: 'controls.buy', good: 'controls.sell' }[act] : null;
+  const stall = el.closest('[data-hs-win="shop"]') && !el.disabled && !el.closest('.sp-lot.is-off') ? { ware: 'controls.buy', good: 'controls.sell' }[act] : null;
   if (stall) list.push([t(stall), () => { if (!el.matches('.is-sel, [aria-pressed="true"]')) el.click(); }]);
   if (held && uiIron(ctx.doc)) list.push([t('details.title'), () => {
     ctx.show('inventory');
@@ -82,15 +82,23 @@ function pageEntries(ctx, kind, id, name) {
 const SAYS = ['data-hs-act', 'data-offer', 'data-good', 'data-item', 'data-piece', 'data-it', 'data-monster', 'data-hunt'];
 const standing = (doc, el) => (el.isConnected ? el : doc.querySelector(SAYS.filter((k) => el.hasAttribute(k)).map((k) => '[' + k + '="' + CSS.escape(el.getAttribute(k)) + '"]').join('')));
 
-export function openItemMenu(ctx, pressed, place) {
-  const el = standing(ctx.doc, pressed);
-  if (!el) return;
+const menuOf = (ctx, el) => {
   const mon = el.getAttribute('data-monster'), hunt = el.getAttribute('data-hunt');
-  const m = mon && MONSTERS[mon] ? pageEntries(ctx, 'creature', mon, MONSTERS[mon].name) : hunt && HUNT_INDEX[hunt] ? pageEntries(ctx, 'ground', hunt, HUNT_INDEX[hunt].name) : itemEntries(ctx, el);
+  return mon && MONSTERS[mon] ? pageEntries(ctx, 'creature', mon, MONSTERS[mon].name) : hunt && HUNT_INDEX[hunt] ? pageEntries(ctx, 'ground', hunt, HUNT_INDEX[hunt].name) : itemEntries(ctx, el);
+};
+
+export function openItemMenu(ctx, pressed, place) {
+  let el = standing(ctx.doc, pressed);
+  const m = el && menuOf(ctx, el);
   if (!m || !m.list.length) return;
   hideTip(ctx.doc);
   openFloatMenu(ctx.doc, '<b class="hw-menu-title">' + esc(m.title) + '</b>' + m.list.map(([words], i) => '<button type="button" role="menuitem" class="hw-mi" data-hs-act="' + i + '">' + esc(words) + '</button>').join(''), place, {
-    label: m.title, alive: () => el.isConnected, onClose: () => {},
-    onAct: (i) => { closeFloatMenu(ctx.doc); m.list[Number(i)][1](); },
+    label: m.title, alive: () => !!(el = el && standing(ctx.doc, el)), onClose: () => {},
+    /* what stands there NOW answers the press: the Shop may have drawn its shelf again or sold the item since the menu opened (checker E, 2026-12-31) */
+    onAct: (i) => {
+      closeFloatMenu(ctx.doc);
+      const now = el && standing(ctx.doc, el), same = now && (menuOf(ctx, now) || { list: [] }).list.find(([words]) => words === m.list[Number(i)][0]);
+      if (same) same[1]();
+    },
   });
 }

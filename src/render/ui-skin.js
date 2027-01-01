@@ -3,7 +3,7 @@
 //
 // THE TEAM'S SWITCH is status.json's `ui` (tools/site-status.mjs ui; src/net/site-status.js uiOf), so it turns with no release:
 //   absent     off for a player who never picked (today's interface)
-//   "iron"     on for every computer (COMPUTER_QUERY: a mouse), a tablet and a phone keep today's
+//   "iron"     on for every computer (COMPUTER_QUERY: a mouse); a phone and a tablet go by ./phone-look.js, on for each since 2027-01-01
 //   "off"      off for everyone, whatever they picked: a page that draws it goes back to today's within minutes, with no reload
 // THE DEVICE'S OWN PICK beats all but "off". A computer has no way back (owner 2026-12-29): only ?ui=iron counts. On a touch
 // screen: Settings (Interface Style, ./ui-style.js), or in the address
@@ -19,7 +19,7 @@
 //         draws it. No server number, intent or RPC changes in a skin.
 //   SIZE  a window row's `size` ('s' | 'm' | 'l', src/data/shell-windows.js) sets its width under the switch
 //         (window-manager.js IRON_SIZES); 'l' lies over the dock like `over`. Every window fits 1366×768.
-//   PHONE unless the device picked the new phone look (./phone-look.js) a phone keeps today's layout and sheets, with the new wording. data-ui is the
+//   PHONE a phone draws the new phone look (./phone-look.js); one whose player went back keeps the Classic layout and sheets, with the new wording. data-ui is the
 //         skin DRAWN, so every CSS rule and every uiIron() read agree; a size class that changes under the page (a window dragged small, a fold opened,
 //         a tablet turned) redraws it and tells the page (UI_SKIN_EVENT), which mounts the game again in that skin (src/app/boot.js).
 // A display preference of this device: nothing gates or spends on it.

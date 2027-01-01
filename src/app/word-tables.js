@@ -90,7 +90,7 @@ import { HUD_WIDGETS as data_hud_widgets_HUD_WIDGETS } from '../data/hud-widgets
 import { HOTKEYS as data_hunt_hud_HOTKEYS, USE_LINES as data_hunt_hud_USE_LINES, WEAPON_WORDS as data_hunt_hud_WEAPON_WORDS } from '../data/hunt-hud.js';
 import { HUNT_ROLES as data_hunt_roles_HUNT_ROLES } from '../data/hunt-roles.js';
 import { END_CARD_COPY as data_hunt_sessions_END_CARD_COPY, END_REASON_COPY as data_hunt_sessions_END_REASON_COPY, EVENT_COPY as data_hunt_sessions_EVENT_COPY, TIMELINE_COPY as data_hunt_sessions_TIMELINE_COPY } from '../data/hunt-sessions.js';
-import { HUNT_TUTORIAL as data_hunt_tutorial_HUNT_TUTORIAL, ROLE_WORDS as data_hunt_tutorial_ROLE_WORDS } from '../data/hunt-tutorial.js';
+import { HUNT_TUTORIAL as data_hunt_tutorial_HUNT_TUTORIAL } from '../data/hunt-tutorial.js';
 import { CALLED_HUNTS as data_hunts_CALLED_HUNTS, HALL_HUNTS as data_hunts_HALL_HUNTS, HUNTS as data_hunts_HUNTS, HUNT_INDEX as data_hunts_HUNT_INDEX } from '../data/hunts.js';
 import { IMBUE_RULES as data_imbue_rules_IMBUE_RULES } from '../data/imbue-rules.js';
 import { IMBUE_DESC as data_imbuements_IMBUE_DESC, IMBUE_ITEMS as data_imbuements_IMBUE_ITEMS } from '../data/imbuements.js';
@@ -269,7 +269,7 @@ export const WORD_TABLES = [
   data_hunt_hud_HOTKEYS, data_hunt_hud_USE_LINES, data_hunt_hud_WEAPON_WORDS,
   data_hunt_roles_HUNT_ROLES,
   data_hunt_sessions_END_CARD_COPY, data_hunt_sessions_END_REASON_COPY, data_hunt_sessions_EVENT_COPY, data_hunt_sessions_TIMELINE_COPY,
-  data_hunt_tutorial_HUNT_TUTORIAL, data_hunt_tutorial_ROLE_WORDS,
+  data_hunt_tutorial_HUNT_TUTORIAL,
   data_hunts_CALLED_HUNTS, data_hunts_HALL_HUNTS, data_hunts_HUNTS, data_hunts_HUNT_INDEX,
   data_imbue_rules_IMBUE_RULES,
   data_imbuements_IMBUE_DESC, data_imbuements_IMBUE_ITEMS,

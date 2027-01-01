@@ -5,13 +5,11 @@
 // The real modules, no browser and no database. Each arm is a place where a newcomer was lost:
 //   FD-HOME    the Hunt Report after the Cellar leads home (cooking, Talents and the first task stand there), never straight to The Sewer; not with
 //              the tips off, not while it still offers recruits, not once the Sewer was hunted; the report then hides its own way to a ground
-//   FD-ROOMS   every weapon a hero can start with has its two lessons (Tyler 2026-12-26: "one per trip to town"): a second ability, asked for in town once
-//              the first ground is behind the party, and the interrupt, before the Rat King. Each names an ability that weapon has at Level 1, the
-//              interrupt interrupts, the card rings a slot, and it goes once the bar answers
-//   FD-STEPS   what a thing is comes before the first press on it (Tyler 2026-12-25: "step. by. step."): every page belongs to a card, has its title and
-//              words, and is read once with a Next press; the welcome has no ring and the tutorial its own button; one said over the World waits
-//              for the window over it. The Mill Cellar is the tutorial's: Hunts tags it and never recommends it
-//   FD-REPLAY  past the Mill Cellar's Levels its row plays the tutorial's pages again, first to last, and ends (Tyler 2026-12-25)
+//   FD-ROOMS   every weapon a hero can start with has a second ability and an interrupt it can use at Level 1, and the interrupt interrupts. Quest `bar` and
+//              the first boss's card name them (tests/quests.mjs Q-47)
+//   FD-STEPS   the tutorial's card goes straight to its own button, in the middle of the screen. The Mill Cellar is the tutorial's: Hunts tags it and never
+//              recommends it (what a thing is before the first press on it: tests/quests.mjs)
+//   FD-REPLAY  past the Mill Cellar's Levels its row reads First Steps again in the quests' own words, first to last, all eight, and ends (Tyler 2026-12-25)
 //   FD-FOUR    "The four heroes start together and fight the rats after one screen" (Tyler 2026-12-26): a new party of any make walks the Mill Cellar's five
 //              rooms in order and without a wait, nobody dies, and the Gnawler's death ends it with all four at Level 5; a save each 10 s or 30 s ends alike
 //   FD-FIRST   the first screen opens for an account whose recruits wait and whose hero has earned nothing, and for no other; the tutorial's own Start
@@ -23,9 +21,9 @@
 //   FD-BOSS    a boss whose death ends the hunt: the browser looks for that end at once, his loot is seen before the report, and no tip stands over it
 //   FD-TASK    Hunts opens on the ground of a task that is held and unfinished, inside its Levels; the player's coach and a death come before it
 //   FD-UNLOCK  the next ground or the Tower, and the next ability, are the nearest ones ahead, and what opened is what the hunt's Levels opened
-//   FD-AWAY    a party's first real hunt says early that it runs on with the game closed, and the Hunt Analyzer says until when: the first hero out of stamina
+//   FD-AWAY    the Hunt Analyzer says until when a hunt runs on with the game closed: the first hero out of stamina
 //              when all come home together, and nothing in the Mill Cellar, on the way home, in the Tower or in town (2026-12-27)
-//   FD-CARDS   Mana, party gear, the Rat King's call, Bold and what a Seal is: each at its own moment and not a moment before
+//   FD-SEAL    what a Seal is, said by the Hunt Report with the first ones and never after
 //
 //   node tests/first-day.mjs            the guard
 //   node tests/first-day.mjs --mutate   each planted defect must turn its own arm red
@@ -34,7 +32,7 @@
 // ci-run: node tests/first-day.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/first-day.mjs --mutate
 // mutant-anchors: src/shell/iron-steps.js src/shell/windows/report-stage.js src/data/cellar-lessons.js src/data/hunt-tutorial.js src/session/tally-sections.js src/shell/widgets/iron-stamina.js
-// mutant-anchors: src/session/tutorial-sections.js src/data/ground-rates.js src/session/recruit-sections.js src/shell/coach-start.js src/shell/coach-trips.js src/shell/coach-pages.js src/shell/coach-replay.js src/shell/hunt-list.js src/shell/next-unlock.js src/shell/windows/report-side.js src/session/boss-hold.js src/session/live-link.js src/hunt-view/hero-roster.js src/shell/launcher-coach.js src/shell/coach-rest.js
+// mutant-anchors: src/session/tutorial-sections.js src/data/ground-rates.js src/session/recruit-sections.js src/shell/coach-start.js src/shell/coach-trips.js src/shell/coach-foot.js src/shell/coach-replay.js src/shell/replay-cards.js src/shell/hunt-list.js src/shell/next-unlock.js src/shell/windows/report-side.js src/session/boss-hold.js src/session/live-link.js src/hunt-view/hero-roster.js src/shell/launcher-coach.js src/shell/coach-rest.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -82,9 +80,6 @@ export async function rules(base) {
       return [set, [...new Set(ids.map((id) => ITEMS[id]).filter((x) => x.slot === 'weapon').map((x) => disciplineOf(roleKeyOf(x, off))))]];
     }));
     is('FD-ROOMS', 'CONTROL: the ways to start', [starts.size, [...starts.values()].flat()], [10, ['shield', 'dual_axe', 'club', 'destruction', 'ranged', 'crossbow', 'restoration', 'javelin', 'scythe', 'grimoire', 'spirit_blades']]);
-    const slot = (id, conditions = []) => ({ type: 'ability', id, conditions, enabled: true, usable: true, count: null });
-    const food = { type: 'consume', id: 'cooked_shrimp', conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 60 }], enabled: true, usable: true, count: 150 };
-    const wind = { metric: 'target_winding_up', op: 'eq', value: true };
     for (const [set, ds] of starts) for (const d of ds) {
       const row = WEAPON_LESSONS[d], who = set + ' (' + d + ')';
       if (!row) { fails.push('FD-ROOMS ' + who + ' has no lessons'); continue; }
@@ -94,63 +89,41 @@ export async function rules(base) {
         else if ((a.unlock || 1) > 1) fails.push('FD-ROOMS ' + who + ' is asked for ' + a.n + ' at Level 1, locked until ' + a.unlock);
       }
       if (ABILITIES[row.stop] && !(ABILITIES[row.stop].interrupts === true)) fails.push('FD-ROOMS ' + who + ' is told ' + ABILITIES[row.stop].n + ' can interrupt the Gnawler, and it cannot');
-      const n = (id) => ABILITIES[id].n, base0 = { sessionId: 'fd', inParty: true, name: 'Wren', self: 0, discipline: d, skillXp: {}, upgrades: [], read: new Set(), visited: new Set(['mill_cellar', 'millrace_sewer']) };
-      const town = (more) => ({ ...base0, charLevel: 7, levelXp: 9000, huntId: null, slots: [slot(row.start), food, null], ...more });
-      const crowd = only('crowd_ability', town());
-      if (!crowd || !crowd.text.includes(n(row.crowd)) || crowd.barSlot !== 2) fails.push('FD-ROOMS ' + who + ': the second ability\'s card reads ' + JSON.stringify(crowd && [crowd.text, crowd.barSlot]));
-      if (only('crowd_ability', town({ slots: [slot(row.start), food, slot(row.crowd)] }))) fails.push('FD-ROOMS ' + who + ': the second ability\'s card stands over a bar that answers it');
-      if (only('crowd_ability', town({ visited: new Set(['mill_cellar']) })) || only('crowd_ability', town({ huntId: 'millrace_sewer' }))) fails.push('FD-ROOMS ' + who + ': a second ability is asked for before The Sewer, or in a hunt');
-      const full = [slot(row.start), food, slot(row.crowd), ...(row.stop === row.crowd ? [] : [null])];
-      const king = (more) => ({ ...base0, charLevel: 6, levelXp: 6000, huntId: 'millrace_sewer', huntMs: 300000, unitKinds: new Set(['rat_king']), slots: full, tally: { held: 0, paid: 0, weight: true, tasks: {}, paidTasks: [] }, ...more }), stop = only('king_ahead', king());
-      if (!stop || !stop.text.includes(n(row.stop)) || !Number.isInteger(stop.barSlot) || stop.needs !== 'target_winding_up')
-        fails.push('FD-ROOMS ' + who + ': the Rat King\'s card reads ' + JSON.stringify(stop && [stop.text, stop.textIn, stop.barSlot]));
-      if (only('king_ahead', king({ kingCall: { ok: false, need: 10, won: 1 } })) || !only('king_ahead', king({ kingCall: { ok: false, need: 10, won: 0 } }))) fails.push('FD-ROOMS ' + who + ': the Rat King\'s card comes back once he is beaten, or not before');
-      const ready = only('king_ahead', king({ slots: [slot(row.start), food, slot(row.crowd), slot(row.stop, [wind])] }));
-      if (!ready || ready.needs) fails.push('FD-ROOMS ' + who + ': the Rat King\'s card asks for an interrupt that waits for the wind-up already');
     }
   }
 
   /* FD-STEPS */
   {
-    const P = await imp('src/shell/coach-pages.js'), { PAGES } = await imp('src/data/tutorial-pages.js'), { t } = await imp('src/render/player-text.js'), H = await imp('src/shell/hunt-list.js');
-    const ctx = (open = []) => ({ character: { read: () => null, record: { data: {}, residue: {} } }, doc: { querySelectorAll: () => [{ getClientRects: () => [1] }], querySelector: () => null }, wm: { rows: () => [], openIds: () => open } });
-    for (const [id, pages] of Object.entries(PAGES)) {
-      if (!card(id)) { fails.push('FD-STEPS pages for a card that is none: ' + id); continue; }
-      for (const p of pages) for (const k of ['pg_' + p.id + '_t', 'pg_' + p.id]) { const s = t('coach.' + k, { skill: 'Stagger' }); if (!s || /coach\.|[{}]/.test(s) || s.length > 110) fails.push('FD-STEPS ' + k + ' reads ' + JSON.stringify(s)); }
-    }
-    const c = ctx(), first = card('to_the_cellar'), seen = [];
-    for (let i = 0; i < 9; i++) { const x = P.pagedCard(c, first); if (!x.page) { seen.push(x.start); break; } seen.push(x.page); P.turnPage(c, x); }
-    is('FD-STEPS', 'the tutorial\'s card, straight to its button', seen, ['mill_cellar']);
-    const task = card('sewer_task'), told = [];
-    for (let i = 0; i < 4; i++) { const x = P.pagedCard(c, task); told.push(x.page || x.id); if (!x.page) break; P.turnPage(c, x); }
-    is('FD-STEPS', 'a page read once, then its card', told, ['tasks', 'sewer_task']);
-    is('FD-STEPS', 'a page about the World with a window over it', P.pagedCard(ctx(['hunt-summary']), card('cook_first')).page || null, null);
-    /* a page in the middle of the screen never lies on a fight: it waits for town (third party audit 70) */
-    const out = ctx(); out.doc.querySelectorAll = () => [];
-    out.character.read = (k) => (k === 'hunt' ? { session_id: 'h1', hunt_id: 'sewer' } : null);
-    is('FD-STEPS', 'a page in the middle of a fight', [P.pagedCard(out, card('talent_point')).page || null, P.pagedCard(c, card('talent_point')).page], [null, 'talents']);
-    is('FD-STEPS', 'the foot of a page and of the button', [/coach-got/.test(P.stepFoot({ page: 'tasks', got: 'Next' })), /coach-start/.test(P.stepFoot(P.pagedCard(c, first)))], [true, true]);
+    const P = await imp('src/shell/coach-foot.js'), H = await imp('src/shell/hunt-list.js');
+    const c = { character: { read: () => null, record: { data: {}, residue: {} } } }, first = P.startCard(c, card('to_the_cellar'));
+    is('FD-STEPS', 'the tutorial\'s card, straight to its button', [first.start, first.rings, P.inMiddle(first, false), /coach-start/.test(P.stepFoot(first))], ['mill_cellar', [], true, true]);
     const rows = H.huntRows(), cellar = rows.find((r) => r.hunt === 'mill_cellar'), pays = Object.fromEntries(rows.map((r) => [r.hunt, r.hunt === 'mill_cellar' ? 1000 : 1]));
     is('FD-STEPS', 'the Mill Cellar in Hunts: its tag, and whether it is recommended where it pays most', [H.adviceTag(cellar, null, null), H.recommendation([1], rows, pays).row.hunt === 'mill_cellar'], ['Tutorial', false]);
   }
 
   /* FD-REPLAY */
   {
-    const R = await imp('src/shell/coach-replay.js'), { COACH_TEXT } = await imp('src/data/text/coach.js'), said = Object.keys(COACH_TEXT).filter((k) => /^pg_.*_t$/.test(k)).map((k) => k.slice(3, -2));
+    const O = await imp('src/shell/coach-replay.js'), R = await imp('src/shell/replay-cards.js'), { FIRST_STEPS } = await imp('src/data/quests.js'), { QUESTS_TEXT } = await imp('src/data/text/quests.js'), { COACH_TEXT } = await imp('src/data/text/coach.js'), F = await imp('src/shell/coach-foot.js');
     const cs = { read: () => undefined, record: { data: {}, residue: {} } }, open = ['hunts'], ctx = { character: cs, wm: { rows: () => [], openIds: () => open.slice(), close: (id) => open.splice(open.indexOf(id), 1) } };
-    is('FD-REPLAY', 'who is offered the tutorial again', [R.canReplay(ctx, { tutorial: true }, [{}]), R.canReplay(ctx, { tutorial: true }, []), R.canReplay(ctx, { tutorial: false }, [{}])], [true, false, false]);
+    is('FD-REPLAY', 'who is offered the tutorial again', [O.canReplay(ctx, { tutorial: true }, [{}]), O.canReplay(ctx, { tutorial: true }, []), O.canReplay(ctx, { tutorial: false }, [{}])], [true, false, false]);
     is('FD-REPLAY', 'a page before the press', R.replayCard(ctx), null);
-    R.startReplay(ctx);
+    O.startReplay(ctx); R.begin(ctx);   // begin: what the press fetches
     const read = [], ids = new Set();   // each page its own card: under one id the box kept the first page on screen (played 2026-12-25)
-    for (let c = R.replayCard(ctx); c && read.length < 40; c = R.replayCard(ctx)) { read.push(c.page); ids.add(c.id); if (!c.text || /\{/.test(c.text)) fails.push('FD-REPLAY the page ' + c.page + ' reads ' + c.text); R.replayPress(ctx, 'coach-got'); }
-    is('FD-REPLAY', 'the pages, first to last, then none', [read, read.every((id) => said.includes(id)), open, ids.size], [[...R.REPLAY], true, [], R.REPLAY.length]);
-    R.startReplay(ctx); R.replayPress(ctx, 'coach-close');
-    is('FD-REPLAY', 'End Tutorial', R.replayCard(ctx), null);
+    try {
+      for (let c = R.replayCard(ctx); c && read.length < 40; c = R.replayCard(ctx)) { read.push(c.title); ids.add(c.id); if (!c.text || !c.title || /[{}]|coach\.|quests\./.test(c.title + c.text)) fails.push('FD-REPLAY the page ' + c.id + ' reads ' + c.title + ': ' + c.text); if (!/coach-got/.test(F.stepFoot(c)) || !/coach-close/.test(F.stepFoot(c)) || !F.inMiddle(c, false)) fails.push('FD-REPLAY the page ' + c.id + ' has no Next, no End Tutorial, or no place'); c.replay(ctx, 'coach-got'); }
+    } catch (e) { fails.push('FD-REPLAY a page could not be read: ' + e.message); }   // a line that wants a name throws
+    is('FD-REPLAY', 'the pages, first to last, then none', [read.length, open, ids.size], [R.REPLAY.length, [], R.REPLAY.length]);
+    is('FD-REPLAY', 'all eight First Steps under their own names, in order', [...new Set(read)].filter((x) => !['Interrupts', QUESTS_TEXT.replay_roles_t, QUESTS_TEXT.replay_heroes_t].includes(x)), FIRST_STEPS.map((q) => QUESTS_TEXT['one_' + q.id + '_t']));
+    /* ...and they explain: a name in gold, or a Press, asks for something that was done long ago (an outside checker, 2027-01-01: "Press Take"); a portrait is always there */
+    const asks = R.REPLAY.filter(([, key]) => { const w = (key.startsWith('quests.') ? QUESTS_TEXT : COACH_TEXT)[key.split('.')[1]]; return !w || /\*\*|\b(Accept|Select|Open|Visit) |\bthis\b|Press (?!a hero's portrait)/.test(w); });
+    is('FD-REPLAY', 'no page of a replay gives an order', asks, []);
+    R.begin(ctx); const up = F.againCard(ctx); if (up) up.replay(ctx, 'coach-close');
+    is('FD-REPLAY', 'the first card of a replay on the screen, and none after End Tutorial', [up && up.title, F.againCard(ctx)], [QUESTS_TEXT.one_mill_cellar_t, null]);
   }
 
   /* FD-BOSS */
   {
-    const H = await imp('src/session/boss-hold.js'), P = await imp('src/shell/coach-pages.js'), { LiveLink } = await imp('src/session/live-link.js'), { SHOW_MS, END_MS, OPENS_MS } = H.BOSS_HOLD;
+    const H = await imp('src/session/boss-hold.js'), P = await imp('src/shell/coach-foot.js'), { LiveLink } = await imp('src/session/live-link.js'), { SHOW_MS, END_MS, OPENS_MS } = H.BOSS_HOLD;
     const cs = (hunt) => ({ read: (k) => (k === 'hunt' ? hunt : null) }), over = { session_id: 's1', hunt_id: 'mill_cellar', ended: true, session: { end_reason: 'outgrown' } }, T0 = 1e12;
     const at = (hunt, ended, seen = ended) => { const c = cs(hunt); H.noteBossFell(c, 's1', T0); H.noteBossFell(c, 's1', T0 + seen); return H.bossHoldLeft(c, T0 + ended); };
     is('FD-BOSS', 'his end a second after his fall, and long after', [at(over, 1000), at(over, 20000)], [SHOW_MS - 1000, END_MS]);
@@ -158,7 +131,7 @@ export async function rules(base) {
     const c = cs(over); H.noteBossFell(c, 's1', T0); H.bossHoldLeft(c, T0);
     is('FD-BOSS', 'the next step while his loot falls, as the report opens, and after', [SHOW_MS - 1, SHOW_MS + OPENS_MS - 1, SHOW_MS + OPENS_MS].map((ms) => H.bossEnding(c, T0 + ms)), [true, true, false]);
     const now = Date.now(), d = cs(over); H.noteBossFell(d, 's1', now); H.bossHoldLeft(d, now);
-    is('FD-BOSS', 'a card over his loot', P.pagedCard({ character: d, doc: { querySelector: () => null }, wm: { rows: () => [], openIds: () => [] } }, card('cook_first')), null);
+    is('FD-BOSS', 'a card over his loot', P.startCard({ character: d }, card('cook_first')), null);
     const roster = (await imp('src/hunt-view/hero-roster.js')).createRoster(), look = (viewed) => roster({ viewed, units: new Map(), heroes: new Map(), people: new Map() }).viewed;
     is('FD-BOSS', 'the hero drawn before the hunt has units, in it, and while it is held over', [look(null), look(3), look(null)], [null, 3, 3]);
     /* the browser looks for the hunt's end as soon as his death is saved, where his death ends it */
@@ -288,38 +261,18 @@ export async function rules(base) {
     is('FD-AWAY', 'the party comes home together with its first hero out', until({}, 12 * H, true, [2 * H, 9 * H]), 2);
     is('FD-AWAY', 'the Mill Cellar, a hunt over, one on its way home, a Tower wing, no stamina left', [until({ hunt_id: 'mill_cellar' }, 12 * H, false), until({ ended: true }, 12 * H, false),
       until({ session: { leave_at: new Date(T0 + 5000).toISOString() } }, 12 * H, false), until({ hunt_id: 'unmarked_bone_wing' }, 12 * H, false), until({}, 0, false)], [null, null, null, null, null]);
-    const at = (s, read) => (T.currentCard({ charLevel: 5, levelXp: 5000, huntId: 'millrace_sewer', sessionId: 'fd', inParty: true, self: 0, slots: [], huntMs: s * 1000, visited: new Set(['mill_cellar']), read: new Set(read) }) || {}).id;
-    is('FD-AWAY', 'the second thing the first real hunt says', at(40, ['help_page', 'sewer_party']), 'sewer_away');
   }
 
-  /* FD-CARDS */
+  /* FD-SEAL */
   {
-    const drink = { type: 'consume', id: 'thin_turnip_juice', store: null, conditions: [{ metric: 'self_mana_pct', op: 'lt', value: 30 }], enabled: true, usable: true, count: null };
-    const hunt = { charLevel: 5, huntId: 'millrace_sewer', sessionId: 'fd', inParty: false, discipline: 'destruction', slots: [drink, null], store: [{ id: 'thin_turnip_juice', price: 3 }] };
-    const drank = (n) => ({ ...hunt, supplies: n ? [{ item: 'thin_turnip_juice', source: 'store', count: n }] : [] });
-    const mana = only('first_drink', drank(1));
-    if (!mana || !/\bmana\b/i.test(mana.text)) fails.push('FD-CARDS Mana, with a drink just drunk, reads ' + JSON.stringify(mana && mana.text));
-    if (only('first_drink', drank(0))) fails.push('FD-CARDS Mana is told before the hero drank');
-    const town = { charLevel: 20, huntId: null, inParty: true, self: 0, slots: [], visited: new Set(['mill_cellar', 'millrace_sewer']) };
-    const row = (id, on, offs) => {
-      const c = only(id, { ...town, ...on });
-      if (!c || !c.text || c.text === c.title) fails.push('FD-CARDS ' + id + ' at its moment reads ' + JSON.stringify(c && c.text));
-      for (const [why, off] of offs) if (only(id, { ...town, ...on, ...off })) fails.push('FD-CARDS ' + id + ' shows ' + why);
-    };
-    row('party_outfit', { outfit: { pieces: 3, total: 900 } }, [['for two pieces', { outfit: { pieces: 2, total: 900 } }], ['with nothing priced', { outfit: null }], ['during a hunt', { huntId: 'millrace_sewer' }]]);
-    row('king_call', { kingCall: { ok: true, need: 10 } }, [['before his wins open it', { kingCall: { ok: false, need: 10 } }], ['with the server silent', { kingCall: null }], ['at Level 17', { charLevel: 17 }],
-      ['to a lone hero', { inParty: false }], ['during a hunt', { huntId: 'millrace_sewer' }]]);
-    row('bold_choice', { charLevel: 24, floored: 'millrace_sewer', danger: { limit: 25 } }, [['before the last safe Depth was held', { floored: '' }], ['with the server silent', { floored: null }],
-      ['to a party already past the safe Depths', { danger: { limit: 26 } }], ['at Level 20', { charLevel: 20 }], ['to a lone hero', { inParty: false }]]);
     const { sealsSaid } = await imp('src/shell/windows/report-side.js'), sec = (n) => ({ pieces: Array.from({ length: n }, () => ({})) });
-    is('FD-CARDS', 'what a Seal is, said with one waiting, none waiting, three opened, four opened, no section', [sealsSaid(1, sec(0)), sealsSaid(0, sec(0)), sealsSaid(1, sec(3)), sealsSaid(1, sec(4)), sealsSaid(1, null)], [true, false, true, false, false]);
+    is('FD-SEAL', 'what a Seal is, said with one waiting, none waiting, three opened, four opened, no section', [sealsSaid(1, sec(0)), sealsSaid(0, sec(0)), sealsSaid(1, sec(3)), sealsSaid(1, sec(4)), sealsSaid(1, null)], [true, false, true, false, false]);
   }
   return fails;
 }
 
 const MUTANTS = [
   ['the report leads home over the recruits it offers', 'src/shell/iron-steps.js', ' || !reportWaits(ctx)) return null;', ') return null;', 'FD-HOME'],
-  ['a second ability is asked for before The Sewer', 'src/data/hunt-tutorial.js', "lesson: 'abilities', hooks: ABILITY_HOOKS, when: [IN_TOWN, { kind: 'in_party' }, FIRST_WEEK, FIRST_BEHIND]", "lesson: 'abilities', hooks: ABILITY_HOOKS, when: [IN_TOWN, { kind: 'in_party' }, FIRST_WEEK]", 'FD-ROOMS'],
   ['the first hunt pays the four too little for Level 5', 'src/data/ground-rates.js', 'xpPm: 2000', 'xpPm: 700', 'FD-FOUR'],
   ['the first screen opens over a hero who has hunted', 'src/session/recruit-sections.js', 'lv && lv.xp === 0', 'lv', 'FD-FIRST'],
   ['the Game Master gets the first screen', 'src/session/recruit-sections.js', ' && !gmOf(cs) ? o', ' ? o', 'FD-GM'],
@@ -331,16 +284,16 @@ const MUTANTS = [
   ['a second lesson on the same trip', 'src/data/hunt-tutorial.js', 'if (r.lesson && !facts.huntId && facts.lesson && facts.lesson !== r.lesson) continue;', '', 'FD-TRIPS'],
   ['FD-TRIPS the trip\'s lesson never reaches the card', 'src/session/tutorial-sections.js', "lesson: typeof o.lesson === 'string' && ID.test(o.lesson) ? o.lesson : null,", '', 'FD-TRIPS'],
   ['every hero teaches its own lesson', 'src/shell/coach-trips.js', 'for (const c of [cs, ...open]) {', 'for (const c of [cs]) {', 'FD-TRIPS'],
-  ['a tip stands over the boss\'s loot', 'src/shell/coach-pages.js', 'bossEnding(ctx.character, Date.now())', 'false', 'FD-BOSS'],
+  ['a tip stands over the boss\'s loot', 'src/shell/coach-foot.js', 'bossEnding(ctx.character, Date.now())', 'false', 'FD-BOSS'],
   ['the hero stands at the entrance again while the loot falls', 'src/hunt-view/hero-roster.js', 'else read.viewed = mine;', '', 'FD-BOSS'],
   ['the report covers the boss\'s loot', 'src/session/boss-hold.js', 'Math.max(s.first + BOSS_HOLD.SHOW_MS, at + BOSS_HOLD.END_MS)', 'at', 'FD-BOSS'],
   ['the end his death brings waits for the next poll', 'src/session/live-link.js', 'this.engine.endsOnBoss()) {', 'false) {', 'FD-BOSS'],
   ['the end waits for the poll when a rat outlives him', 'src/session/live-link.js', 'this._noteBossEnd(now);\n', '\n', 'FD-BOSS'],
-  ['the replay never ends', 'src/shell/coach-replay.js', 'else AT.delete(ctx.character);', '', 'FD-REPLAY'],
-  ['a page lies on the fight', 'src/shell/coach-pages.js', '!(out && !p.win && !p.hooks) && ', '', 'FD-STEPS'],
-  ['a page stands over a window it is not about', 'src/shell/coach-pages.js', '(!win && top)', 'false', 'FD-STEPS'],
+  ['a step is missing from the tutorial played again', 'src/shell/replay-cards.js', "  ['quests.one_gear_t', 'quests.replay_gear'],\n", '', 'FD-REPLAY'],
+  ['the replay says Press Take', 'src/shell/replay-cards.js', "'quests.replay_task'", "'quests.one_task_in'", 'FD-REPLAY'],
+  ['the replay reads a line that names a hero', 'src/shell/replay-cards.js', "'quests.replay_trees'", "'quests.one_talents_in'", 'FD-REPLAY'],
+  ['the replay never ends', 'src/shell/replay-cards.js', 'else { AT.delete(ctx.character); AGAIN.delete(ctx.character); }', '', 'FD-REPLAY'],
   ['the tutorial is recommended', 'src/shell/hunt-list.js', '!r.tutorial && pays && Object', 'pays && Object', 'FD-STEPS'],
-  ['a page is never read', 'src/shell/coach-pages.js', 'TURNED.get(cs).add(card.page);', '', 'FD-STEPS'],
   ['the report sends a new party on to The Sewer', 'src/shell/iron-steps.js', ": { title: t('early.gs_next_home'), text: t('early.gs_report_home') };", ': null;', 'FD-HOME'],
   ['the report that leads home keeps its way to a ground', 'src/shell/windows/report-stage.js', 'if (step) { way.lead = false; way.ground = null; }', '', 'FD-HOME'],
   ['the scythe is asked for the club\'s Sweeping Blow', 'src/data/cellar-lessons.js', "scythe: row('reap', 'full_circle', 'long_cut')", "scythe: row('reap', 'turning_cut', 'long_cut')", 'FD-ROOMS'],
@@ -353,13 +306,7 @@ const MUTANTS = [
   ['the Tower is no unlock', 'src/shell/next-unlock.js', "  .concat([{ hunt: null, name: () => t('coach.tower_title'), level: TOWER_RULES.minLevel }])", '  ', 'FD-UNLOCK'],
   ['the hour is the hero\'s own, though all come home together', 'src/shell/widgets/iron-stamina.js', 'party.leaveTogether === true', 'party.leaveTogether === null', 'FD-AWAY'],
   ['the Mill Cellar is said to hunt all night', 'src/shell/widgets/iron-stamina.js', ' || Number.isInteger(ground.endsAtLevel)', '', 'FD-AWAY'],
-  ['Offline Hunting waits for minute twelve', 'src/data/hunt-tutorial.js', 'when: SEWER_AT(15)', 'when: SEWER_AT(720)', 'FD-AWAY'],
-  ['Mana is told before the first drink', 'src/data/hunt-tutorial.js', "when: [HUNTING, { kind: 'drank' }]", 'when: [HUNTING]', 'FD-CARDS'],
-  ['the Rat King\'s card comes back with him beaten', 'src/data/hunt-tutorial.js', '!f.kingCall || !(f.kingCall.won > 0)', 'true', 'FD-ROOMS'],
-  ['the Rat King is called out before his wins open it', 'src/data/hunt-tutorial.js', '!!f.kingCall && f.kingCall.ok === true', '!!f.kingCall', 'FD-CARDS'],
-  ['a higher Depth Limit is offered to a party that has one', 'src/data/hunt-tutorial.js', " && !!f.danger && !(f.danger.limit > SAFE_DEPTH)", '', 'FD-CARDS'],
-  ['party gear is offered for one piece', 'src/data/hunt-tutorial.js', "{ kind: 'outfit_ready', n: 3 }", "{ kind: 'outfit_ready', n: 1 }", 'FD-CARDS'],
-  ['what a Seal is, said for good', 'src/shell/windows/report-side.js', ' && sec.pieces.length <= FIRST_SEALS;', ';', 'FD-CARDS'],
+  ['what a Seal is, said for good', 'src/shell/windows/report-side.js', ' && sec.pieces.length <= FIRST_SEALS;', ';', 'FD-SEAL'],
 ];
 
 async function main() {

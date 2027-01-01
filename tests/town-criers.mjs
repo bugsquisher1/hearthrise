@@ -416,14 +416,15 @@ async function pureRules(M) {
     const L = M.launcher;
     /* the cards read are the ACCOUNT's (src/session/account-coach.js, 1039): every hero of it, and every reload, holds the same coach */
     const coach = {};
-    const taught = new M.accountCoach.AccountCoach(null, { read: ['styles', 'tamsins_task'] });
+    const taught = new M.accountCoach.AccountCoach(null, { read: ['sewer_task'] });
     const ctxOf = (cs, peers) => { if (!cs.accountCoach) cs.accountCoach = taught; for (const x of peers || []) if (!x.accountCoach) x.accountCoach = taught;
       return { character: cs, account: { characters: () => peers || [cs] }, wm: { openIds: () => [], rows: () => [], isOpen: () => false }, now: () => 1000 }; };
-    /* past the first three days (src/shell/coach-rest.js firstTownOf: under Level 25 a Got it in town quiets nothing, 2026-12-25): the quiet
-       below is the rule from there on */
-    /* (a helmet in the bag: its first card is Equip Upgrades, which a server fact finishes) */
-    const geared = (h) => { h.set('inventory', { bronze_helm: 1 }); h.set('equipment', { weapon: 'practice_sword' }); return h; };
-    const cs = geared(hero(M, { residue: { coach }, lv: 26 }));
+    /* (a bow and arrows in the bag, none loaded: No Ammunition, a card a server fact finishes. At Level 26, past the tutorial and the first three days
+       (src/shell/coach-rest.js firstTownOf: before that a Got it in town quiets nothing), a Talent Point is the tip and the next goal the one after it) */
+    const geared = (h) => { h.set('inventory', { bronze_arrows: 50 }); h.set('equipment', { weapon: 'shortbow' }); h.set('hunt_settings', { preset: 1, role: 'ranger', discipline: 'ranged', slots: [], store: [] });
+      h.set('hunt_bests', { min_ms: 600000, grounds: { mill_cellar: {}, millrace_sewer: {} }, latest: null }); return h; };
+    const pointed = (h) => { h.set('talents', { live: true, level: 26 }); return h; };
+    const cs = geared(hero(M, { residue: { coach }, lv: 5 }));
     const card = L.heldCard(ctxOf(cs));
     if (!card || card.gotIt) { fail('TC-7 the fresh hero past the two Got it cards holds no card a server fact finishes: ' + JSON.stringify(card && card.id)); }
     else {
@@ -437,14 +438,16 @@ async function pureRules(M) {
       /* ...and passed by, not held: the next card whose conditions hold shows, or none (2026-11-18: a hidden card held every later one) */
       const after = L.heldCard(ctxOf(cs));
       if (after && after.id === card.id) fail('TC-7 the card is still held after Got it');
-      /* A TIP HOLDS UNTIL ITS SITUATION CHANGES (QA pass 16 A: each Got it raised the next tip at once, three in a minute): the card the press would
-         raise waits for this visit (it is there: the same hides without the quiet mark show it), and shows on the next visit (below) */
-      const c0 = cs.record.residue.coach || {};
-      const loud = geared(hero(M, { residue: { coach: { hid: c0.hid, hidIn: c0.hidIn } }, lv: 26 }));
-      const raised = L.heldCard(ctxOf(loud));
-      if (!raised || raised.id === card.id || c0.quiet !== raised.id) fail('TC-7 Got it kept no card quiet: ' + JSON.stringify([c0, raised && raised.id]));
-      if (after) fail('TC-7 Got it raised the next tip at once: ' + JSON.stringify(after.id));
-      if (L.heldCard(ctxOf(geared(reloaded(M, cs))))) fail('TC-7 the quiet card shows after a reload on the same visit');
+      /* A TIP HOLDS UNTIL ITS SITUATION CHANGES (QA pass 16 A: each Got it raised the next tip at once, three in a minute): what the press would
+         raise waits for this visit (it is there: the same reads without the quiet mark show it), and through a reload */
+      const read = new M.accountCoach.AccountCoach(null, { read: ['sewer_task'] }), own = (h) => { h.accountCoach = read; return ctxOf(h); };
+      const late = pointed(hero(M, { residue: { coach }, lv: 26 })), tip = L.heldCard(own(late));
+      if (!tip || tip.id !== 'talent_point') fail('TC-7 CONTROL: a Level 26 hero with a Talent Point holds ' + JSON.stringify(tip && tip.id));
+      L.actCoach(own(late), {}, 'coach-got', { type: 'click', target: { closest: () => ({ getAttribute: () => 'talent_point' }) } });
+      const c0 = late.record.residue.coach || {}, raised = L.heldCard(own(pointed(hero(M, { residue: { coach: {} }, lv: 26 }))));
+      if (!raised || raised.id === 'talent_point' || !c0.quiet) fail('TC-7 Got it kept no card quiet: ' + JSON.stringify([c0, raised && raised.id]));
+      if (L.heldCard(own(late))) fail('TC-7 Got it raised the next tip at once: ' + JSON.stringify(L.heldCard(own(late)).id));
+      if (L.heldCard(own(pointed(reloaded(M, late))))) fail('TC-7 the quiet card shows after a reload on the same visit');
       const again = geared(reloaded(M, cs));
       const back = L.heldCard(ctxOf(again));
       if (back && back.id === card.id) fail('TC-7 the card came back after a reload');
@@ -458,7 +461,7 @@ async function pureRules(M) {
       L.actCoach(ctxOf(fresh, [fresh, peer]), {}, 'coach-off', { type: 'click', target: on });
       if (!(fresh.record.residue.tips && fresh.record.residue.tips.on === false) || !(peer.record.residue.tips && peer.record.residue.tips.on === false)) fail('TC-7 Don\'t show tips did not turn the switch off for every open hero: ' + JSON.stringify([fresh.record.residue.tips, peer.record.residue.tips]));
       /* (the tutorial's own way on stays: a door the hunt waits at, the page and button that start it. A hero past it holds nothing, 2026-12-25) */
-      const quiet = (c) => c === null || !!(c.door || c.start || c.page), old = geared(hero(M, { residue: { coach: {} }, lv: 26 }));
+      const quiet = (c) => c === null || !!(c.door || c.start || c.page), old = pointed(hero(M, { residue: { coach: {} }, lv: 26 }));
       if (!L.heldCard(ctxOf(old))) fail('TC-7 CONTROL: the hero past the tutorial holds no card with tips on');
       L.actCoach(ctxOf(old), {}, 'coach-off', { type: 'click', target: on });
       if (L.heldCard(ctxOf(old)) !== null) fail('TC-7 a hero past the tutorial holds a card with tips off');

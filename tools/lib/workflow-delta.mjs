@@ -51,8 +51,8 @@ export function frameFile(path, uses = []) {
 }
 
 /* A guard command the gate meets word for word in its own argv: the program, one script path written in full (no `.`, `..` or empty
-   segment), and flags. No quotes, expansions, pipes, env prefixes, continued lines, Node flags, or a second command as an argument. */
-export const PLAIN_CMD = /^(?:node tools\/mutant-gate\.mjs )?(?:node (?:tests|tools)(?:\/\w[\w.-]*)+\.m?js|bash (?:\w[\w.-]*\/)*\w[\w.-]*\.sh)(?: --[a-z][a-z-]*(?:=[\w./:,-]+)?)*$/;
+   segment), and flags, each with its value behind a `=` but `--part K/N`. No quotes, expansions, pipes, env prefixes, continued lines, Node flags, or a second command as an argument. */
+export const PLAIN_CMD = /^(?:node tools\/mutant-gate\.mjs )?(?:node (?:tests|tools)(?:\/\w[\w.-]*)+\.m?js|bash (?:\w[\w.-]*\/)*\w[\w.-]*\.sh)(?: --part \d+\/\d+| --[a-z][a-z-]*(?:=[\w./:,-]+)?)*$/;
 const CANCELLED = '        if: ${{ !cancelled() }}';
 /* A guard by its command, set-up by what it does: the other chain guards of its job read the snapshot it checked (CI-SHAPE-4). */
 const SETUP = Object.freeze(['tests/pglite-template.mjs']);

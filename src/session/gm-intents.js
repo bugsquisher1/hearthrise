@@ -34,6 +34,7 @@
 // A grant re-reads the account's open heroes: the purse is theirs too.
 // ════════════════════════════════════════════════════════════════════════
 import { askGm, throughLock } from './gm-lock.js';
+import { rereadAll } from './quoted-ask.js';
 
 const key = () => globalThis.crypto.randomUUID();
 
@@ -100,7 +101,7 @@ export async function gmStop(account, cs, target, slot, reason) {
 
 async function granted(account, r) {
   if (r.ok && account && typeof account.characters === 'function') {
-    await Promise.all(account.characters().filter((o) => o && o.status !== 'closed' && typeof o.load === 'function').map((o) => o.load()));
+    await rereadAll(account.characters());
   }
   return r;
 }

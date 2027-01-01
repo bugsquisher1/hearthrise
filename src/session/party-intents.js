@@ -49,7 +49,7 @@ import { huntOf } from './hunt-sections.js';
 import { trainingOf } from '../data/training.js';
 import { companyPlanOf } from './company-sections.js';
 import { askVia } from './intent-ledger.js';
-import { afterRefusal } from './quoted-ask.js';
+import { afterRefusal, rereadAll } from './quoted-ask.js';
 import { openSeats, takeWhole } from './join-read.js';
 import { t } from '../data/player-text.js';
 import { limitFirst } from './danger-intents.js';
@@ -86,8 +86,8 @@ async function settled(cs, ans, reread) {
   const b = ans && ans.body && typeof ans.body === 'object' ? ans.body : {};
   if (ans && ans.ok && b.ok === true) {
     const envs = b.envelopes && typeof b.envelopes === 'object' && !Array.isArray(b.envelopes) ? b.envelopes : {};
-    await Promise.all(Array.from(new Set(reread)).filter((o) => o && o.status !== 'closed')
-      .map((o) => (Object.prototype.hasOwnProperty.call(envs, String(o.slot)) && takeWhole(o, envs[o.slot]) ? true : o.load())));
+    await rereadAll(Array.from(new Set(reread)).filter((o) => o && o.status !== 'closed'
+      && !(Object.prototype.hasOwnProperty.call(envs, String(o.slot)) && takeWhole(o, envs[o.slot]))));
     /* 1051 hr_party_seat_own: while either hero hunts the answer is ok with `pending` (it joins at the next Start), no seat now (QA pass 2) */
     const out = b.pending === true ? { ok: true, pending: true } : { ok: true };
     /* 1127-party-start-leaves-away.sql: a Start names the seats it left in town (away, seat kept), by the names the server read */
@@ -142,7 +142,7 @@ export async function leaveTraining(heroes, o = {}) {
   for (let i = 0; yard.some(training); i++) {
     if (i >= tries) return { ok: false, error: 'still_hunting' };
     await pause();
-    await Promise.all(yard.map((h) => (typeof h.load === 'function' ? h.load() : null)));
+    await rereadAll(yard);
   }
   return { ok: true };
 }
@@ -254,7 +254,7 @@ export async function inviteOwn(account, cs, otherSlot, later) {
 
 /** The one read of every hero a several-seat press touched (`later`, inviteOwn): once each, when its last seat is answered. */
 export async function readSeated(touched) {
-  await Promise.all(Array.from(touched).filter((o) => o.status !== 'closed').map((o) => o.load()));
+  await rereadAll(touched);
   touched.clear();
 }
 
@@ -458,7 +458,7 @@ export async function afterLeave(account, cs, send) {
   const peers = partyPeersOf(account, cs).filter((o) => o !== cs);
   return askVia(cs, 'party_reread', async () => {
     const r = await send();
-    if (r && r.ok) await Promise.all(peers.filter((o) => o.status !== 'closed').map((o) => o.load()));
+    if (r && r.ok) await rereadAll(peers);
     return r;
   });
 }

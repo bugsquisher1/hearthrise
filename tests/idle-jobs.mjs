@@ -47,7 +47,7 @@ const STEP = (name, ...cmds) => `      - name: ${name}\n        if: \${{ !cancel
 const PUSH_IF = "${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}";
 const IDLE_IF = (j) => `\${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|${j}|') }}`;
 const JOB = (id, cond, ...steps) => `  ${id}:\n    runs-on: ubuntu-latest\n    needs: release-proven\n    env:\n      HR_OWN_SWEEP: \${{ needs.release-proven.outputs.sweep }}\n    if: ${cond}\n    timeout-minutes: 30\n\n    steps:\n${SETUP}${steps.join('\n')}\n`;
-const GOLD = `${GATED}node tests/account-gold.mjs --mutate`; const LOOK = `${GATED}node tests/hunt-screen.mjs --mutate --shard=2/13`;
+const GOLD = `${GATED}node tests/account-gold.mjs --mutate`; const LOOK = `${GATED}node tests/hunt-summary.mjs --mutate --shard=2/13`;
 const NIGHT = `${GATED}node tests/mutant-control.mjs`;
 const HEAD = 'name: smoke\non:\n  push:\n    branches: [main]\n\nenv:\n  HR_RELEASE_PROOFS: protected-only\n\njobs:\n'
   + "  release-proven:\n    if: ${{ github.event_name != 'pull_request' }}\n    runs-on: ubuntu-latest\n    timeout-minutes: 130\n\n    steps:\n      - name: Look\n        run: node tools/release-proven.mjs\n\n";
@@ -133,6 +133,7 @@ function arms({ V, P, I, W, M, parse }) {
   const plain = plus('gold', GOLD, `${GOLD}\n          node tests/town-read.mjs`); const behind = plus('gold', GOLD, `${GOLD}\n          ${GATED}node tests/town-read.mjs`);
   const odd = [
     ['a command after another', [GOLD, `${GOLD} && node tests/town-read.mjs`]], ['a variable for the step', ['        run: |', "        env:\n          HR_MUTANT_GATE: 'all'\n        run: |"]],
+    ['a file behind a part', [GOLD, `${GOLD} --part 1/2 tests/town-read.mjs`]], ['a word behind another flag', [GOLD, `${GOLD} --only 1/2`]],
     ['a variable for the job', ['    timeout-minutes: 30', '    env:\n      HR_RELEASE_PROOFS: all\n    timeout-minutes: 30']], ['another action', ['      - uses: actions/setup-node@v4', '      - uses: someone/tests@v1\n\n      - uses: actions/setup-node@v4']],
     ['another machine', ['ubuntu-latest', 'self-hosted']], ['another need', ['needs: release-proven', 'needs: [release-proven, day]']], ['another install', ['npm install --no-audit --no-fund', 'npm install --no-audit --no-fund && npm test']],
     ['a step no reader knows', [GOLD, `${GOLD}\n\n      - run: >\n          node tests/town-read.mjs`]], ['another shell', ['        run: |', '        shell: bash\n        run: |']],
@@ -170,7 +171,7 @@ function arms({ V, P, I, W, M, parse }) {
     ['IDLE-SKIP', 'the jobs whose proofs wait are named, and no other', () => named() === ALL3],
     ['IDLE-SKIP', 'the gate is green on the run that skipped them', () => green({ list: ALL3 })],
     ['IDLE-SKIP', 'a rehearsal of a lane skips them too', () => named({}, REHEARSE) === ALL3 && green({ list: ALL3, env: REHEARSE })],
-    ['IDLE-EDIT', 'an edited protected test keeps its job; an edited look test\'s waits', () => named({ files: ['tests/account-gold.mjs', 'tests/hunt-screen.mjs'] }) === '|look|night|'],
+    ['IDLE-EDIT', 'an edited protected test keeps its job; an edited look test\'s waits', () => named({ files: ['tests/account-gold.mjs', 'tests/hunt-summary.mjs'] }) === '|look|night|'],
     ['IDLE-EDIT', 'forced: the job of an edited test skipped is red', () => forced(edited, 'gold')],
     ['IDLE-PLAIN', 'a plain test keeps its job', () => named({ text: plain }) === '|look|night|' && named({ text: behind }) === '|look|night|'],
     ['IDLE-PLAIN', 'forced: a job with a plain test skipped is red', () => forced({ text: plain }, 'gold') && forced({ text: behind }, 'gold')],
@@ -178,6 +179,7 @@ function arms({ V, P, I, W, M, parse }) {
     ...odd.flatMap(([what, [from, to]]) => { const w = { text: plus('gold', from, to) }; return [
       ['IDLE-READ', `${what} keeps the job`, () => !named(w).includes('|gold|')],
       ['IDLE-READ', `forced: ${what}, skipped, is red`, () => forced(w, 'gold')]]; }),
+    ['IDLE-READ', 'a proof cut in parts, `--part K/N`, waits like any other', () => named({ text: plus('look', LOOK, `${GATED}node tests/hunt-screen.mjs --selftest --part 1/2`) }) === ALL3],
     ['IDLE-READ', 'two readers that find other commands keep the job', () => {
       const r = I.idleJobs({ text: TEXT, jobs: parse(plain), planOf: (j) => M.planOf(ENV, j, I.pinnedIo(repo(), I.readPin(first().pin))), decide: M.decide });
       return !r.idle.has('gold') && r.idle.has('look'); }],
@@ -283,6 +285,8 @@ const MUTANTS = [
   ['IDLE-EDIT', 'the plan is not asked', IJ, '!d || d.run !== false', 'false'],
   ['IDLE-PLAIN', 'a plain command is no command', IJ, 'if (c === unwrapGate(c)) return', 'if (c === unwrapGate(c)) return null; if (false) return'],
   ['IDLE-READ', 'a command with more on its line passes', IJ, 'if (!PLAIN_CMD.test(c)) return', 'if (false) return'],
+  ['IDLE-READ', 'a part is a command nobody knows', WD, ' --part \\d+\\/\\d+| ', ' '],
+  ['IDLE-READ', 'any flag takes a word', WD, ' --part \\d+\\/\\d+| ', ' --[a-z]+ \\d+\\/\\d+| '],
   ['IDLE-READ', 'a line nobody knows is passed over', IJ, 'if (!m || !Object.hasOwn(keys, key) || !keys[key].test(value)) return { why: `a line this reader does not know (${l.trim()})` };', 'if (!m) continue;'],
   ['IDLE-READ', 'any action is setup', IJ, "if (key === 'uses' && !USES.has(value)) return", 'if (false) return'],
   ['IDLE-READ', 'one reader is enough', IJ, "if (other.join('\\n') !== cmds.join('\\n'))", 'if (false)'],

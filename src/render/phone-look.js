@@ -1,14 +1,15 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/render/phone-look.js — THE NEW PHONE SCREENS' SWITCH ("Big Fight", owner's pick 2026-12-25): the new interface on a phone, laid out for
-// a hand and played upright. Off for everyone until the owner has played it on a phone and said yes.
+// a hand and played upright or sideways. ON for every phone and tablet (owner 2027-01-01); a computer never draws it unless asked.
 //
-//   ?phone=new   on for this device (kept in the device store, so a reload keeps it)
-//   ?phone=old   off again
+//   Settings, Interface Style (./ui-style.js), or in the address:
+//   ?phone=old   the Classic screens on this device (kept in the device store, so a reload keeps them)
+//   ?phone=new   the new ones again
 //
 // src/platform/load-shell.js reads the switch before the first paint (the card that asks to turn the phone goes by it) and writes data-upright on
 // <html>. While it stands, and only under the phone query (./mobile-query.js), ./ui-skin.js writes data-phone="fight" beside data-ui="iron":
 // src/styles/phone.css lays the screen out by it and src/shell/widgets/phone-hud.js draws the heroes along the bottom.
-// A TABLET with the switch on has no screens of its own: upright, or under 1024 px wide, it draws these; sideways the computer's (./mobile-query.js phoneList).
+// A TABLET has no screens of its own: upright, or under 1024 px wide, it draws these; sideways the computer's (./mobile-query.js phoneList).
 // A display preference of this device: nothing gates or spends on it.
 // ════════════════════════════════════════════════════════════════════════
 

@@ -88,7 +88,7 @@
 /* the heat of a spent point arrives: the talent stays dark until then, then flares once */
 :root[data-ui="iron"] .itl .is-landing > .itl-art { animation: itl-land .9s both ease-out; }
 @keyframes itl-land { 0%, 40% { filter: brightness(.5) saturate(.4); } 52% { filter: brightness(2.3) saturate(1.2); } 100% { filter: none; } }
-@media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .itl :is(.itl-n::after, .is-landing > .itl-art, .itl-points > b) { animation: none; } }
+@media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .itl .itl-n.is-available::after, :root[data-ui="iron"] .itl :is(.is-landing > .itl-art, .itl-points > b) { animation: none; } }
 :root[data-ui="iron"] .itl-stop { position: absolute; width: 20px; height: 18px; padding: 0; border: 0; background: none; cursor: pointer; }
 :root[data-ui="iron"] .itl-stop.is-cur::before { content: ''; position: absolute; inset: 0; outline: 2px solid var(--k-tl-cur); outline-offset: -1px; }
 :root[data-ui="iron"] .itl-stop:focus-visible { outline: 2px solid var(--k-tl-cur); }

@@ -60,6 +60,7 @@ export { actStoreRow } from './store-row.js';
 export { actItem } from './item-acts.js';
 import { storeRowHtml, patchStoreRow } from './store-row.js';
 import { settleAtStore } from './store-side.js';
+import { fittedHere } from '../../window-fit.js';
 import { roomOver } from '../../iron-place.js';
 import { phoneLook } from '../../../render/phone-look.js';
 import { outHunting } from '../../training-words.js';
@@ -255,10 +256,12 @@ export function fitIronBag(root, repaint) {
 const FITTING = new WeakSet();
 /* THE SHORT FORM NEVER ANSWERS ITS OWN CAP (UI audit 2026-12-27: at 1366x641 in town one press of Equip Upgrades left the bag at four rows for good). In town a
    window too tall for the room over the action bar stands over it, and a short one is held above it (window-fit.js), so once short the bag had only the
-   short form's room. The most room it was given stands while the screen and the window's place do; a hunt lets nothing over the bar. */
+   short form's room. The most room it was given stands while the screen and the window's place do; a hunt lets nothing over the bar.
+   A paint between the browser's resize and the shell's pass reads the last size's room: kept as this screen's, the bag stood tall for good and Expand Bag hung out of its frame (ST-8). */
 const TALL = new WeakMap();   // the page -> { at, cap }
 function tallCap(root, frame, view, cap) {
   if (!root.querySelector('.iv-store.is-town')) { TALL.delete(root); return cap; }
+  if (!fittedHere(frame)) return cap;
   const at = [view.innerWidth, view.innerHeight, frame.style.left, frame.style.top, frame.classList.contains('is-floating')].join(), had = TALL.get(root);
   const most = had && had.at === at ? Math.max(had.cap, cap) : cap;
   if (most < Infinity) TALL.set(root, { at, cap: most });

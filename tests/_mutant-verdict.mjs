@@ -646,3 +646,12 @@ if (isMain(import.meta.url) && process.argv.includes('--selftest')) {
   console.log(bad ? `_mutant-verdict --selftest: ${bad} FAILED` : '_mutant-verdict --selftest: a throw before the rule, a thrown run, an unnamed fail and AW-x are HARNESS, each naming the guard line that threw; a named rule is a catch; the old any-fail rule is caught; a case runner\'s throwing mutant (a copy that cannot load, a case that throws) and its fixture line read NOT caught, and the old `!!why` score is caught');
   process.exit(bad ? 1 : 0);
 }
+
+/* A DATABASE ARM'S THROW (2026-12-31: seven --selftest runners counted ANY throw as a catch, a plant's own typo too). What the running server answers a
+   planted fault with is a catch: a value it cannot read (class 22), a row its own constraints refuse (class 23) or a check in its own file that raises (P0001 and the HR codes). Anything
+   else never judged the rule: a syntax error, a missing name, a transaction already dead, a plant the database would not take (planting). */
+export const dbRefused = (e) => !!e && !e.harness && /^(?:2[23]...|P0001|HR...)$/.test(String(e.code || ''));
+/** Put a plant in: an error here is the plant's, never an answer. */
+export async function planting(run) {
+  try { return await run(); } catch (e) { throw Object.assign(new Error('the plant would not go in: ' + String((e && e.message) || e)), { harness: true }); }
+}

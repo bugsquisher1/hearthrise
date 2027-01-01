@@ -4,6 +4,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/character.js';
 import '../../../data/text/late/ironhud.js';
+import '../../../data/text/late/sheet.js';
 import { ABILITIES, moveName } from '../../../data/abilities.js';
 import { COMBAT_BALANCE } from '../../../core/combat.js';
 import { critChancePm } from '../../../core/hunt/amount.js';

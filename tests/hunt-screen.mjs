@@ -666,6 +666,8 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           await pushEnvelope(page, s);
           if (gone && await wait(page, () => !!document.querySelector('[data-sec="loot"] .ha-line[data-key="slime_gel"] img'), null)) lootBack++;
         }
+        /* the count of icons ends here: the next ask is this test's own, and a World that is not drawing has let its pictures go (atlas.js), so it may fetch */
+        const again = pngs.slice(repaintPngs);
         const oneAtlas = await page.evaluate(async () => {
           const v = new URL(document.querySelector('script[type="module"]').src).searchParams.get('v');
           const m = await import('/src/world/atlas.js?v=' + v);
@@ -678,7 +680,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         if (rebuilt !== 2) fails.push('HS-17 the bar did not empty when the server sent none (' + rebuilt + '/2), so the rebuild was never exercised');
         if (lootBack !== 2) fails.push('HS-17 the slime gel loot line did not leave and come back (' + lootBack + '/2), so its return was never exercised');
         if (repaintPngs) fails.push('HS-17 five repaints fetched images: ' + pngs.slice(0, repaintPngs).join(', '));
-        if (pngs.length > repaintPngs) fails.push('HS-17 an icon that left and came back fetched its image again: ' + pngs.slice(repaintPngs).join(', '));
+        if (again.length) fails.push('HS-17 an icon that left and came back fetched its image again: ' + again.join(', '));
         if (!oneAtlas) fails.push('HS-17 the hunt atlas asked for three times was not one decoded image');
         if (shots) {
           await page.screenshot({ path: join(shots, 'hunt-1440x900-log.png') });

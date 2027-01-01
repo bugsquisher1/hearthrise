@@ -85,7 +85,9 @@ async function main() {
     await p.reload();
     if (await page.$('[data-app="play"]')) await page.click('[data-app="play"]');
     await page.waitForSelector('.hs-launchers');
-    await page.click('[data-hs-open="hunts"]');
+    /* by its key: the press closes the report and draws the button again under the pointer, and the driver pressed on for a button the open window hides (2027-01-01) */
+    await page.waitForFunction(() => { const b = document.querySelector('[data-hs-open="hunts"]'); return !!b && getComputedStyle(b).visibility === 'visible'; }, null, { timeout: 30000 });
+    await page.keyboard.press('h');
     await page.click('.hw-hunt[data-hunt="mill_cellar"]');
     await page.click('.hw-hunt-enter');
     await page.waitForSelector('[data-hs-act="leave"]');

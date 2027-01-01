@@ -102,6 +102,7 @@ import { at as planAt } from '../src/data/world/town/plan.js';
 import { pinFonts } from './_test-fonts.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
 import { openManifest } from '../src/data/world/art-budget.js';
+import { FIRST_STEPS } from '../src/data/quests.js';
 
 const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
 /* WC-11: the cellar patrol's east corner (its path's second corner), a panel's width from the art's east edge */
@@ -654,13 +655,15 @@ async function stillInMenus(browser, base) {
     }
   };
   {
+    /* the card of First Steps' step for gear: the old tip that stood here left with the old tutorial (repair 4) */
+    const withCard = (env, more) => Object.assign(env, { quests: { led: true, claimed: FIRST_STEPS.slice(0, FIRST_STEPS.findIndex((q) => q.id === 'gear')).map((q) => q.id), open: [{ id: 'gear', done: false, gives: [] }] } }, more);
     const tag = 'WC-14 [1911x936]', stands = { 0: at(1, hx, hy), 1: at(2, hx + 4, hy), 2: at(3, hx - 28, hy + 8) };
-    const { ctx, page, errors, up } = await playOne(browser, base, { width: 1911, height: 936 }, null, stands[0], true, { env: { 0: partyOutEnv(0), 1: partyOutEnv(1), 2: Object.assign(partyOutEnv(1), { name: 'Tam', party: null, hunt: null }) }, stands });
+    const { ctx, page, errors, up } = await playOne(browser, base, { width: 1911, height: 936 }, null, stands[0], true, { env: { 0: withCard(partyOutEnv(0)), 1: withCard(partyOutEnv(1)), 2: withCard(partyOutEnv(1), { name: 'Tam', party: null, hunt: null }) }, stands });
     try {
       if (!up || !(await wait(page, () => window.__world.stats().kind === 'town' && document.querySelectorAll('.char-tab[data-slot]').length > 2, null, 20000))) { fails.push('HARNESS ' + tag + ' the town did not mount with three heroes'); return fails; }
       await page.click('[data-hs-win="hunt-summary"] [data-hs-close]').catch(() => {});
       await page.waitForTimeout(800);
-      if (!(await page.evaluate(() => { const c = document.querySelector('.is-hunt-topbar.is-coach-docked > .hs-pointer:not(.is-min)'); return !!c && c.offsetWidth > 0; }))) fails.push('HARNESS ' + tag + ' no tip stands in the left column');
+      if (!(await page.evaluate(() => { const c = document.querySelector('.is-hunt-topbar.is-coach-docked > .hs-pointer[data-tutorial="quest_gear"]:not(.is-min)'); return !!c && c.offsetWidth > 0; }))) fails.push('HARNESS ' + tag + ' no First Steps card stands in the left column: ' + (await page.evaluate(() => [...document.querySelectorAll('.hs-pointer')].map((e) => e.parentElement.className + ' > ' + e.className + ' ' + e.getAttribute('data-tutorial')).join())));
       await menus(page, tag);
       const pick = (slot) => async () => { await page.click('.char-tab[data-slot="' + slot + '"]'); await wait(page, (sl) => { const t = document.querySelector('.char-tab[data-slot="' + sl + '"]'); return !!t && t.matches('.is-shown, [aria-current], [aria-pressed="true"], [aria-selected="true"]'); }, slot); };
       await page.keyboard.press('b');

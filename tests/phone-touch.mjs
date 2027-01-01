@@ -16,7 +16,7 @@
 //
 // mutant-anchors: src/styles/character.css src/render/format.js src/shell/widgets/vitals-hub.js src/shell/windows/inventory/grid.js src/shell/windows/hunts.js src/shell/window-head.js src/app/hero-create.js src/shell/context-menu.js src/styles/market.css src/shell/launcher-coach.js src/shell/coach-rest.js src/shell/widgets/party-panel.js src/shell/windows/item-tip.js src/shell/windows/party.js src/shell/windows/storage.js src/styles/hunt.css src/shell/time-offer-card.js src/shell/widget-stack.js src/styles/windows.css src/styles/shell.css src/styles/app.css src/shell/shell.js src/shell/shell-hud.js play.html src/shell/windows/configure-action.js src/shell/action-facts.js src/data/text/bar.js src/shell/widgets/hunt-topbar.js src/shell/widgets/analyzer.js src/shell/windows/settings.js src/data/hud-widgets.js src/shell/windows/characters.js src/shell/widgets/action-bar.js src/shell/launcher-names.js src/shell/off-why.js src/shell/windows/tally.js src/shell/windows/shop.js src/app/world-pane.js src/app/sign-in.js src/app/boot.js src/net/connection.js src/shell/windows/boss-hall-pane.js src/shell/windows/inventory/index.js src/shell/hud-room.js src/shell/windows/work.js src/styles/work.css src/shell/windows/work-jobs.js src/shell/settings-model.js src/data/text/heroes.js src/shell/premium-words.js src/data/text/hud.js
 // mutant-writes-tree: no — page mutants are served overrides
-// mutant-rule-functions: townPick shopAnswer characterTabs huntBag townBarWords huntsWholeRows bagReach configureFits analyzerToggles analyzerOverTown portrait settingsTouch tallEnough bagByTouch coachFits coachOffFight barFits desktopBar staminaBuy coachSheet coachSheetHunting gotItRests huntBarApart fourTabs huntBarWords huntBarClear towerBarWords workCatsReach seatsInView cardComesBack partyActs tappedItem createDoor heroDoor groundPage groundBackHunting detailsTabs detailsTotals offerPrice wordsFit partyFolds barPresses weighhouse sorts partyInvite menuSending inviteToast sheetWords mouseWordsAndTargets stripReach inviteByPress slotPage chatFoot touchMeaning touchHunt alertStack townCard waitWords leaveWords doorRule hallDoor barBesideSheet keylessScreen workFirstPress workOutHunting workOffPress placeholdersFit placeholdersInTown sheetInHunt rules
+// mutant-rule-functions: townPick shopAnswer characterTabs huntBag townBarWords huntsWholeRows bagReach configureFits analyzerToggles analyzerOverTown portrait settingsTouch tallEnough bagByTouch coachFits coachOffFight barFits desktopBar staminaBuy coachSheet coachSheetHunting gotItRests firstStepStands huntBarApart fourTabs huntBarWords huntBarClear towerBarWords workCatsReach seatsInView cardComesBack partyActs tappedItem createDoor heroDoor groundPage groundBackHunting detailsTabs detailsTotals offerPrice wordsFit partyFolds barPresses weighhouse sorts partyInvite menuSending inviteToast sheetWords mouseWordsAndTargets stripReach inviteByPress slotPage chatFoot touchMeaning touchHunt alertStack townCard waitWords leaveWords doorRule hallDoor barBesideSheet keylessScreen workFirstPress workOutHunting workOffPress placeholdersFit placeholdersInTown sheetInHunt rules
 // mutant-runner-functions: main
 //
 // QA's phone playtest (2026-10-24) scored mobile 4/10. play.html with supabase-js and the REST paths stubbed
@@ -211,6 +211,10 @@ import { HEROES_TEXT } from '../src/data/text/heroes.js';
 import { HUD_TEXT } from '../src/data/text/hud.js';
 import { HUD as HUD_PT } from '../src/data/text/pt-BR/hud.js';
 import { HUD as HUD_PL } from '../src/data/text/pl-PL/hud.js';
+import { FIRST_STEPS, QUESTS } from '../src/data/quests.js';
+import { QUESTS_TEXT } from '../src/data/text/quests.js';
+import { QUESTS as QUESTS_PT } from '../src/data/text/pt-BR/quests.js';
+import { QUESTS as QUESTS_PL } from '../src/data/text/pl-PL/quests.js';
 import { HEROES as HEROES_PLW } from '../src/data/text/pl-PL/heroes.js';
 import { COACH_TEXT } from '../src/data/text/coach.js';
 import { COACH as COACH_PT } from '../src/data/text/pt-BR/coach.js';
@@ -1060,15 +1064,37 @@ async function gotItRests(page, tag, fails) {
   await page.waitForTimeout(500);
   const next = await shown();
   if (next && next.id === first) fails.push('PH-18 [' + tag + '] CONTROL: Got it on ' + first + ' left it standing');
-  /* in the first days (under Level 25) the next step stands at once; past them it waits (tests/tutorial-once.mjs TO-13). Blessings is the last card of the Shop's (repair 4,
-     2026-12-31), so the sheet is given back whole and the next step, the Thicket's, stands in town */
-  else if (next) fails.push('PH-18 [' + tag + '] after Got it the Shop still holds ' + JSON.stringify(next));
+  /* in the first days (under Level 25) the next step stands at once; past them it waits (tests/tutorial-once.mjs TO-13). It is a What Next line, each of which takes two lines here (the
+     one-line tip the old 90 px were for left with repair 4): at most those two, and off the sheet, the Action Bar and the screen's edges */
+  else if (!next || next.min) fails.push('PH-18 [' + tag + '] after Got it a new hero\'s next step reads ' + JSON.stringify(next));
   else {
-    await page.keyboard.press('Escape');
-    await wait(page, () => document.querySelector('.hs-pointer:not(.is-min)[data-tutorial="into_the_thicket"]'), null, 4000);
-    const town = await page.evaluate(() => { const p = Array.from(document.querySelectorAll('.hs-pointer[data-tutorial]')).find((e) => e.getClientRects().length); return p && { id: p.getAttribute('data-tutorial'), min: p.classList.contains('is-min') }; });
-    if (!town || town.id !== 'into_the_thicket' || town.min) fails.push('PH-18 [' + tag + '] after Got it a new hero\'s next step reads ' + JSON.stringify(town));
+    const r = await page.evaluate(() => { const p = document.querySelector('[data-hs-win="shop"] .hs-win-coach .hs-pointer'), w = p.querySelector('.hs-coach-text'), a = window.__r(p), meets = (q) => { const e = document.querySelector(q), b = e && e.getClientRects().length ? window.__r(e) : null; return b && a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5; };
+      return { lines: Math.round(window.__r(w).height / parseFloat(getComputedStyle(w).lineHeight)), over: ['[data-hs-win="shop"] .hs-win-body', '[data-hs-win="shop"] .hs-win-head', '[data-hs-widget="action-bar"]'].filter(meets), on: a.left >= -0.5 && a.top >= -0.5 && a.right <= innerWidth + 0.5 && a.bottom <= innerHeight + 0.5,
+        bar: !!document.querySelector('[data-hs-widget="action-bar"]'), body: !!document.querySelector('[data-hs-win="shop"] .hs-win-body') }; });
+    if (r.lines > 2 || r.over.length || !r.on || !r.bar || !r.body) fails.push('PH-18 [' + tag + '] the next step ' + next.id + ' beside the Shop: ' + JSON.stringify(r));
   }
+}
+/* as the server sends it: the steps before `id` claimed, `id` open */
+const stepsAt = (id) => ({ led: true, claimed: FIRST_STEPS.slice(0, FIRST_STEPS.findIndex((q) => q.id === id)).map((q) => q.id), open: [{ id, done: false, gives: [] }] });
+/* A NEW HERO'S NEXT STEP IS FIRST STEPS (repair 4: the tips a Got it led on to left with the old tutorial). Its card stands whole on the screen with a press of its own or a ring on
+   the one that comes next, in town and beside the Shop, and nothing on it sends it away: no Got it and no close, and its dash leaves its tab, which opens it again */
+async function firstStepStands(page, tag, fails, step) {
+  const card = (at) => page.evaluate((q) => { const p = [...document.querySelectorAll(q)].find((e) => e.getClientRects().length), r = p && window.__r(p); return p ? { id: p.getAttribute('data-tutorial'), min: p.classList.contains('is-min'), away: !!p.querySelector('[data-hs-act="coach-got"], [data-hs-act="coach-close"]'),
+    on: r.left >= -0.5 && r.top >= -0.5 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5, next: [...p.querySelectorAll('[data-hs-act="coach-start"]'), ...document.querySelectorAll('[data-coach-ring]')].map((e) => e.getAttribute('data-hs-act') || e.getAttribute('data-hs-open')) } : null; }, at);
+  const first = step === FIRST_STEPS[0].id, want = first ? 'to_the_cellar' : 'quest_' + step;
+  const reads = async (at, where, press) => { const c = await card(at); if (!c || c.id !== want || c.min || c.away || !c.on || !c.next.includes(press)) fails.push('PH-18 [' + tag + '] a new hero on step ' + step + ', ' + where + ', has no next step that stays: ' + JSON.stringify(c)); return !!c; };
+  const open = first ? 'coach-start' : 'launch-group';
+  if (!(await reads('.hs-pointer', 'in town', open)) || first) return;   // the first hunt's card has no dash either
+  await page.click('.hs-pointer .hs-coach-min', { timeout: 2500 }).catch(() => null);
+  await page.waitForTimeout(400);
+  const tab = await card('.hs-pointer');
+  if (!tab || tab.id !== want || !tab.min) fails.push('PH-18 [' + tag + '] step ' + step + ' folded leaves no tab: ' + JSON.stringify(tab));
+  await page.click('.hs-pointer .hs-coach-tab', { timeout: 2500 }).catch(() => null);
+  await page.waitForTimeout(400);
+  await reads('.hs-pointer', 'opened again from its tab', open);
+  await pressBar(page, 'shop').catch(() => null);
+  await page.waitForTimeout(900);
+  await reads('[data-hs-win="shop"] .hs-pointer', 'in the Shop', 'buy');
 }
 /* ── PH-19 ── Summary and Leave apart; the fold's tab off the Details panel's close. */
 async function huntBarApart(page, tag, fails) {
@@ -1475,7 +1501,7 @@ async function detailsTotals(page, tag, fails) {
    title is the one launcher.js drew (keepLastWords: its last two words held by a no-break space); then every title of three words or more,
    through the page's own keepLastWords, is drawn in the card a word to a span, and its last line must hold at least two words. */
 async function titlesBalance(page, sel, tag, fails) {
-  const titles = HUNT_TUTORIAL.map((c) => [c.id, c.title]).filter(([, t]) => typeof t === 'string' && t.trim().split(/ +/).length >= 3);
+  const titles = HUNT_TUTORIAL.concat(QUEST_CARDS).map((c) => [c.id, c.title]).filter(([, t]) => typeof t === 'string' && t.trim().split(/ +/).length >= 3);
   const out = await page.evaluate(async ([q, list]) => {
     const p = document.querySelector(q); if (!p) return null;
     /* the module as the page imports it: the same ?v= as its own scripts, so it is the same (served) file launcher.js runs */
@@ -1508,7 +1534,7 @@ async function titlesBalance(page, sel, tag, fails) {
   }, [sel, titles]);
   if (out === null) { fails.push('PH-27 [' + tag + '] CONTROL: no open card'); return; }
   if (out.control) { fails.push('PH-27 [' + tag + '] CONTROL: ' + out.control); return; }
-  if (out.n < 8 || out.wrapped < 3) { fails.push('PH-27 [' + tag + '] CONTROL: ' + out.n + ' titles, ' + out.wrapped + ' wrap, so the rule proves nothing'); return; }
+  if (out.n < 20 || out.wrapped < 3) { fails.push('PH-27 [' + tag + '] CONTROL: ' + out.n + ' titles, ' + out.wrapped + ' wrap, so the rule proves nothing'); return; }
   if (out.bad.length) fails.push('PH-27 [' + tag + '] a title ends on one word: ' + out.bad.join('; '));
 }
 /* `hunting`: the card under the hunt bar. It shows only the cards a hunt can show (none gated on being in town: those are held to the
@@ -1521,18 +1547,24 @@ async function titlesBalance(page, sel, tag, fails) {
    back to the length each room holds, the guard for a longer line (a translation, a longer name): the layout reads the words the page draws.
    SAID ONCE, NO TIP IS EXCUSED (2026-12-23): the tips of two sentences (98 characters, 293 three times over) pass what a room holds, and a card
    past its room's length was left out of the rule. So every row of the tips, in English, Portuguese and Polish with a long name in each gap, is
-   also read once, whole, in every room, whatever its length.
-   THE FLOORS below only prove that the lists were read: 58 of the 74 cards left with repair 4 (2026-12-31), so 7 cards a hunt can show, 10 titles of three words or more
-   and 149 rows of tips are all there is. */
+   also read once, whole, in every room, whatever its length. */
 const GAPS = Object.freeze({ pct: '100', n: '100', mana: '100', gold: '100,000', level: '100', count: '100', hp: '100', slot: 'slot 10' });
-const TIP_ROWS = Object.entries({ en: COACH_TEXT, pt: COACH_PT, pl: COACH_PL }).flatMap(([lang, pack]) => Object.entries(pack)
-  .filter(([k, v]) => typeof v === 'string' && !k.endsWith('_title') && v.length > 40).map(([k, v]) => ({ id: lang + ' ' + k, words: v.replace(/\{(\w+)\}/g, (m, g) => GAPS[g] || 'Meadowbrook Thicket') })));
-async function wordsFit(page, sel, field, under, tag, where, fails, hunting = false) {
+const LANGS = { en: [COACH_TEXT, QUESTS_TEXT], pt: [COACH_PT, QUESTS_PT], pl: [COACH_PL, QUESTS_PL] };
+const rowsIn = (at, keep) => Object.entries(LANGS).flatMap(([lang, packs]) => Object.entries(packs[at]).filter(([k, v]) => typeof v === 'string' && !k.endsWith('_title') && v.length > 40 && keep(k))
+  .map(([k, v]) => ({ id: lang + ' ' + k, words: v.replace(/\*\*|__/g, '').replace(/\{(\w+)\}/g, (m, g) => GAPS[g] || 'Meadowbrook Thicket') })));
+/* WHAT TEACHES NOW (repair 4): the quests' cards took the old tips' place, so their words are read in the rooms they stand in, each in the card a quest draws: a step in town, what to
+   press inside its window, and under the hunt bar what a hunt can say (a Claim, a place to see, the lesson while it fights, the way home) */
+const INSIDE = /_(in|follow|list)$/, IN_HUNT = /^one_\w+_done(_party)?$|^watch$|^(rare|armor)_back$/;   // the boss's own lesson (watch_boss) is a computer's only (quest-card.js cardNow)
+const QUEST_ROWS = { town: rowsIn(1, (k) => k.startsWith('one_') && !k.endsWith('_t') && !INSIDE.test(k) && !IN_HUNT.test(k)), sheet: rowsIn(1, (k) => k.startsWith('one_') && INSIDE.test(k)), hunt: rowsIn(1, (k) => IN_HUNT.test(k)) };
+const QUEST_CARDS = Object.freeze(QUESTS.map((q) => ({ id: 'quest_' + q.id, title: QUESTS_TEXT['one_' + q.id + '_t'], text: QUESTS_TEXT['one_' + q.id], inHunt: !!q.first || !!q.visit || q.id === 'rare' })));
+const TIP_ROWS = rowsIn(0, () => true);
+async function wordsFit(page, sel, field, under, tag, where, fails, hunting = false, quests = null) {
   const inTown = (c) => (c.when || []).some((w) => w && w.kind === 'in_town');
   const thrice = (s) => Array(3).fill(s).join(' ');
-  const rows = HUNT_TUTORIAL.filter((c) => typeof c.text === 'string' && !(hunting && inTown(c))).map((c) => ({ id: c.id, title: c.title, words: thrice((field === 'in' && (c.textIn || c.inWindow)) || c.text), lines: hunting }));
-  if (hunting && rows.length < 6) { fails.push('PH-27 [' + tag + ' ' + where + '] CONTROL: only ' + rows.length + ' cards a hunt can show'); return; }
-  if (TIP_ROWS.length < 120) { fails.push('PH-27 [' + tag + ' ' + where + '] CONTROL: only ' + TIP_ROWS.length + ' rows of tips'); return; }
+  const once = (quests === 'sheet' ? [] : TIP_ROWS).concat(quests ? QUEST_ROWS[quests] : []);
+  const rows = (quests === 'sheet' ? [] : HUNT_TUTORIAL.concat(hunting ? QUEST_CARDS.filter((c) => c.inHunt) : [])).filter((c) => typeof c.text === 'string' && !(hunting && inTown(c))).map((c) => ({ id: c.id, title: c.title, words: thrice((field === 'in' && (c.textIn || c.inWindow)) || c.text), lines: hunting }));
+  if (hunting && rows.length < 20) { fails.push('PH-27 [' + tag + ' ' + where + '] CONTROL: only ' + rows.length + ' cards a hunt can show'); return; }
+  if (TIP_ROWS.length + QUEST_ROWS.town.length + QUEST_ROWS.hunt.length + QUEST_ROWS.sheet.length < 150 || (quests && QUEST_ROWS[quests].length < 15)) { fails.push('PH-27 [' + tag + ' ' + where + '] CONTROL: only ' + once.length + ' rows of tips and quests'); return; }
   const out = await page.evaluate(([q, list, cap, once]) => {
     const p = document.querySelector(q); if (!p) return null;
     if (p.classList.contains('is-middle')) return ['CONTROL: the card in the middle of the screen, not the one that stands here'];
@@ -1549,7 +1581,7 @@ async function wordsFit(page, sel, field, under, tag, where, fails, hunting = fa
     }
     b.textContent = keep[0]; t.textContent = keep[1];
     return bad;
-  }, [sel, rows, under, TIP_ROWS]);
+  }, [sel, rows, under, once]);
   if (out === null) fails.push('PH-27 [' + tag + ' ' + where + '] CONTROL: no open card');
   else if (out.length) fails.push('PH-27 [' + tag + ' ' + where + '] cut: ' + out.join('; '));
 }
@@ -3266,9 +3298,15 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       const o = await open(SMALLEST, ALPHA, (env) => reading(env, 'to_the_cellar', 0));
       if (o.up) { await coachSheet(o.page, tag, fails); await shot(o.page, 'coach-in-hunts-' + tag); await done(o, tag); } else fails.push('PH-18 [' + tag + '] the town did not mount');
       /* the Blessing card comes only where a hero can die (RD-Q3 a, lane/first-hour-rewrite): this hero's plan is Bold */
-      const c = await open(SMALLEST, ALPHA, (env) => { reading(env, 'bless', charXpForLevel(8)); longBag(env); env.danger = { risk: 'bold', limit: 35, held: {}, playing: null };
+      const c = await open(SMALLEST, ALPHA, (env) => { reading(env, 'bless', charXpForLevel(5)); longBag(env);
+        /* an account from before the quests: with none of them the What Next line leads on, and no armor trained yet is its next step, in the Shop too */
+        env.skills = Object.assign({}, env.skills, { defense: { xp: 0, level: 1, frac: 0 } }); env.danger = { risk: 'bold', limit: 35, held: {}, playing: null };
         env.blessings = { tiers: [1, 2, 3].map((tier) => ({ tier, permille: 320, price: 0, held: false })), permille: 0, free_until: 30 }; });
       if (c.up) { await gotItRests(c.page, tag, fails); await done(c, tag); } else fails.push('PH-18 [' + tag + '] the town did not mount');
+      for (const step of [FIRST_STEPS[0].id, 'gear']) {
+        const n = await open(SMALLEST, ALPHA, (env) => { townOnly(env); longBag(env); env.quests = stepsAt(step); env.state = Object.assign({}, env.state, { level_xp: step === 'gear' ? charXpForLevel(5) : 0 }); });
+        if (n.up) { await firstStepStands(n.page, tag, fails, step); await shot(n.page, 'first-steps-' + step + '-' + tag); await done(n, tag); } else fails.push('PH-18 [' + tag + '] a new hero\'s town did not mount');
+      }
       const h = await open(SMALLEST, HUNT);
       if (h.up) { await coachSheetHunting(h.page, tag, fails); await done(h, tag); } else fails.push('PH-18 [' + tag + '] the hunt did not mount');
     }
@@ -3383,8 +3421,9 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
     }
     for (const [vp, town, sheet, hunt] of run('cards') ? [[SMALL_PHONES[0], 999, 290, 185], [SMALL_PHONES[1], 200, 200, 160]] : []) { // PH-27
       const tag = tagOf(vp);
-      const o = await open(vp, ALPHA, (env) => reading(env, 'into_the_thicket', charXpForLevel(8)));   // past the tutorial, whose cards stand in the middle at a width of their own (2026-12-25)
-      if (o.up) { await wordsFit(o.page, '.hs-launchers > .hs-pointer:not(.is-min)', 'text', town, tag, 'town', fails); await shot(o.page, 'card-town-' + tag); await done(o, tag); } else fails.push('PH-27 [' + tag + '] the town did not mount');
+      const step = (env) => { townOnly(env); longBag(env); env.quests = stepsAt('gear'); env.state = Object.assign({}, env.state, { level_xp: 5000 }); };   // Level 5, past the first hunt: its cards stand in the middle, at a width of their own (2026-12-25)
+      const o = await open(vp, ALPHA, step);
+      if (o.up) { await wordsFit(o.page, '.hs-launchers > .hs-pointer:not(.is-min)', 'text', town, tag, 'town', fails, false, 'town'); await shot(o.page, 'card-town-' + tag); await done(o, tag); } else fails.push('PH-27 [' + tag + '] the town did not mount');
       const m = await open(vp, ALPHA, (env) => reading(env, 'to_the_cellar', 0));
       if (m.up) { await middleFits(m.page, tag, fails); await shot(m.page, 'card-middle-' + tag); await done(m, tag); } else fails.push('PH-27 [' + tag + '] the town did not mount');
       const w = await open(vp, ALPHA, (env) => reading(env, 'to_the_cellar', 0));
@@ -3395,8 +3434,16 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
         await wordsFit(w.page, '[data-hs-win="hunts"] .hs-win-coach .hs-pointer:not(.is-min)', 'in', sheet, tag, 'beside a sheet', fails);
         await shot(w.page, 'card-sheet-' + tag); await done(w, tag);
       } else fails.push('PH-27 [' + tag + '] the town did not mount');
+      const q = await open(vp, ALPHA, step);
+      if (q.up) {
+        await pressBar(q.page, 'shop').catch(() => null);
+        await wait(q.page, () => document.querySelector('[data-hs-win="shop"] .hs-win-coach .hs-pointer:not(.is-min)'), null, 4000);
+        await q.page.waitForTimeout(400);
+        await wordsFit(q.page, '[data-hs-win="shop"] .hs-win-coach .hs-pointer[data-tutorial^="quest_"]:not(.is-min)', 'text', sheet, tag, 'a quest beside a sheet', fails, false, 'sheet');
+        await shot(q.page, 'card-quest-' + tag); await done(q, tag);
+      } else fails.push('PH-27 [' + tag + '] the town did not mount');
       const h = await open(vp, HUNT, (env) => { env.state = Object.assign({}, env.state, { level_xp: 0 }); }, { settle: 800 });
-      if (h.up) { await wordsFit(h.page, '.hs-widget.is-hunt-topbar > .hs-pointer:not(.is-min)', 'text', hunt, tag, 'under the hunt bar', fails, true); await shot(h.page, 'card-hunt-' + tag); await done(h, tag); } else fails.push('PH-27 [' + tag + '] the hunt did not mount');
+      if (h.up) { await wordsFit(h.page, '.hs-widget.is-hunt-topbar > .hs-pointer:not(.is-min)', 'text', hunt, tag, 'under the hunt bar', fails, true, 'hunt'); await shot(h.page, 'card-hunt-' + tag); await done(h, tag); } else fails.push('PH-27 [' + tag + '] the hunt did not mount');
     }
     if (run('cards')) { // PH-27 at the desktop: no title ends on one word
       const d = await open({ width: 1440, height: 900 }, HUNT, (env) => { env.state = Object.assign({}, env.state, { level_xp: 0 }); }, { settle: 800 });
@@ -3516,6 +3563,9 @@ const MUTANTS = [
   ['PH-9 Buy stays on when a refill cannot be bought', 'src/shell/widgets/stamina-buy.js', "prop(go, 'disabled', !!why || s.pending);", "prop(go, 'disabled', s.pending);"],
   ['PH-9 Buy stays on while the refill is in flight', 'src/shell/widgets/stamina-buy.js', "prop(go, 'disabled', !!why || s.pending);", "prop(go, 'disabled', !!why);"],
   ['PH-11 no way to sign out on a phone', 'src/data/shell-windows.js', "  Object.freeze({ app: 'sign-out', text: 'controls.sign_out', iron: 'account.sign_out', glyph: 'uiDoor' }),\n", ''],
+  ["PH-18 a new hero's step is gone beside an open window", 'src/shell/quest-card.js', '  return openCard(ctx, q, top, o.stand);\n}', '  return top ? null : openCard(ctx, q, top, o.stand);\n}'],
+  ['PH-18 a step can be sent away', 'src/shell/launcher-coach.js', 'const foot = card.quest && !card.shuts ? questFootHtml(card) : card.replay', 'const foot = card.replay'],
+  ["PH-27 a quest's room beside a sheet is a line short", 'src/styles/shell.css', '.hs-coach-text { max-height: calc(round(down, 100vh - 256px', '.hs-coach-text { max-height: calc(round(down, 100vh - 274px'],
   ['PH-22 Back to sign in falls off the screen', 'src/styles/app.css', '  .auth-card[data-auth="create"] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 10px; }\n', ''],
 ];
 

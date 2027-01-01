@@ -85,6 +85,7 @@ import { ROOT, serve, SDK_STUB, waitWin } from './_client-harness.mjs';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { COACH_TEXT } from '../src/data/text/coach.js';
+import { QUESTS_TEXT } from '../src/data/text/quests.js';
 import { pinFonts } from './_test-fonts.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
@@ -250,7 +251,9 @@ const DANGLING_DOTS = ({ root, px }) => {
 };
 /* TW-19 (page side): each coach body as the town draws it (a .hs-pointer: its title, then the words), at every card width from a
    phone's to the desktop's: [] when the last line always holds two words or more. */
-const COACH_BODIES = [COACH_TEXT.tamsins_task_party.replace('{label}', 'The Rat King'), COACH_TEXT.tamsins_task_party_in];
+/* (the party's tip, and First Steps' own task, which took the one-hero tip's place with repair 4) */
+const COACH_BODIES = [COACH_TEXT.tamsins_task_party.replace('{label}', 'The Rat King'), COACH_TEXT.tamsins_task_party_in,
+  ...['one_task', 'one_task_in', 'one_task_done'].map((k) => QUESTS_TEXT[k].replace(/\*\*/g, ''))];
 const LONE_LAST_WORD = (bodies) => {
   const out = [];
   for (const body of bodies) {

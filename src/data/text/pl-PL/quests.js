@@ -62,7 +62,7 @@ export const QUESTS = {
   one_talents_placed: 'Bohaterowie zdobywają Punkty talentów z każdym Poziomem, a każdy punkt ich wzmacnia. Otwórz **Talenty**, aby zobaczyć, czego się nauczyli.',
   one_talents_auto: 'Każde drzewko talentów czyni z bohatera innego wojownika. Nowe punkty trafiają do zaznaczonego drzewka, a poniżej Poziomu 40 możesz zresetować Talenty za darmo.',
   one_talents_hero: '{name} ma Punkty talentów do wydania. Wybierz **{name}** u góry ekranu.',
-  one_talents_follow: 'Każde drzewko to inny styl walki dla tego bohatera: {name}. Wybierz jedno i kliknij **Rozwijaj to drzewko talentów**. Punkty będą wydawane teraz i po każdym nowym Poziomie.',
+  one_talents_follow: 'Każde drzewko to inny styl walki dla tego bohatera: {name}. Wybierz jedno i kliknij **Rozwijaj to drzewko talentów**. Punkty trafią do niego teraz i z każdym Poziomem.',
   one_task_t: 'Praca dla Tamsin',
   one_task_g: 'Weź zlecenie od Tamsin',
   one_task: 'Oczyszczony młyn należy do Tamsin. Za pokonane potwory płaci złotem i przedmiotami. Weź swoje pierwsze zlecenie.',

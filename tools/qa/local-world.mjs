@@ -95,6 +95,7 @@ import { createContext, runInContext } from 'node:vm';
 import { readBuild, stampFile, stampKind } from '../lib/version-stamp.mjs';
 import { narrowSheet, narrowable } from '../lib/css-narrow.mjs';
 import { testStatus } from '../site-status.mjs';
+import { RECRUIT_GIVEN } from '../../src/data/recruits.js';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..', '..'));
 const PRODUCTION_REF = 'nezapsylztqbbwuwembx';
@@ -1085,12 +1086,18 @@ async function play(world, { account, viewport = { width: 1280, height: 720 }, t
        player meets it, and `{ hunt: true }` goes on into the Mill Cellar by the presses the coach names. The default refuses the page's
        one take (the server never sees it), for the walks that start with no task: the game's own refusal path. Harness only. */
     async createHero(name, slot = 0, set = 'club', { hunt = false, task = hunt, quests = false } = {}) {
+      /* a recruit takes the first of these names nobody has, in an order the account's random id sets: a test hero called Wren was refused
+         "name taken" in some runs and not in others (GitHub's three looks of 2027-01-01) */
+      if (RECRUIT_GIVEN.includes(name)) throw new Error('local-world: createHero("' + name + '") is a name recruits take (RECRUIT_GIVEN, src/data/recruits.js): pick another');
       if (!quests) await this.endQuests();
       const FIRST = /\/rest\/v1\/rpc\/hr_tally_accept(\?|$)/;
       const refuse = (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'harness_town' }) });
       if (!task) await page.route(FIRST, refuse);
       await makeHero(page, name, slot, set);
-      await page.waitForSelector('#panel-world[data-slot="' + slot + '"] .world-stage canvas');
+      await page.waitForSelector('#panel-world[data-slot="' + slot + '"] .world-stage canvas').catch(async (e) => {
+        e.message += ' (the creation screen says "' + await page.evaluate(() => (document.querySelector('.auth-message') || {}).textContent || '').catch(() => '') + '")';
+        throw e;
+      });
       await page.waitForSelector('.hs-launchers');
       if (!task) await page.unroute(FIRST, refuse);
       if (hunt) await this.enterHunt('mill_cellar');

@@ -2682,7 +2682,7 @@ async function worldRun(shots) {
   const bad = [];
   try {
     const p = await world.play({ account: 'carry', viewport: { width: 1440, height: 900 }, shots });
-    await p.createHero('Wren');
+    await p.createHero('Wrenna');
     const uid = (await q('select id from auth.users where email = $1', [p.email]))[0].id;
     /* a second hero, as a buyer of the slot holds it (a fixture: the slot price is not this test's subject) */
     await ownHeroSlots((sql, a) => world.db.query(sql, a), uid, 1);
@@ -2711,7 +2711,7 @@ async function worldRun(shots) {
     const shot = await p2.shot('return-card');
     const text = await p2.page.evaluate(() => document.querySelector('.haway-carry')?.innerText.replace(/\s+/g, ' ') || '');
     console.log('  return card: ' + text + (shot ? '  (' + shot + ')' : ''));
-    if (!live || !/Wren: Mill Cellar, Normal\. From Storage: 16 Cooked Shrimp\./.test(text) || !/Bryn: Mill Cellar, Normal\. From Storage: 16 Cooked Shrimp\./.test(text)) bad.push('CO-WORLD the card reads ' + JSON.stringify(text));
+    if (!live || !/Wrenna: Mill Cellar, Normal\. From Storage: 16 Cooked Shrimp\./.test(text) || !/Bryn: Mill Cellar, Normal\. From Storage: 16 Cooked Shrimp\./.test(text)) bad.push('CO-WORLD the card reads ' + JSON.stringify(text));
     else {
       await p2.page.click('[data-hs-win="away"] [data-hs-act="away-carry"]');
       await p2.page.waitForFunction(() => !document.querySelector('[data-hs-win="away"]'), null, { timeout: 60000 }).catch(() => {});

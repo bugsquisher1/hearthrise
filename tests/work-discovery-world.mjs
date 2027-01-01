@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// ci-step: in-page-80 | Town work found in the first hour, played
+// ci-run: node tools/mutant-gate.mjs node tests/work-discovery-world.mjs
 // ════════════════════════════════════════════════════════════════════════
 // tests/work-discovery-world.mjs — TOWN WORK, FOUND IN THE FIRST HOUR, PLAYED (lane/work-discovery; blind audit 2026-12-07: town work
 //   worked but nobody found it, no card named it in 85 minutes and the Work icon was an unlabeled pick).
@@ -6,7 +8,7 @@
 //   node tests/work-discovery-world.mjs [--shots DIR] [--viewport 1440x900]     exit 0 green, 1 red, 2 harness
 //
 // tools/qa/local-world.mjs: the real play.html and engine on the replayed chain. Only this process's in-memory database moves.
-// A manual walk (tests/guards-unregistered.json); the card order is pinned in CI by tests/hunt-core/sewer.mjs.
+// A walk, played by night (in-page-80); the card order is pinned in CI by tests/hunt-core/sewer.mjs.
 //
 //   WD-1  the row's Work button reads "Work", and the Places menu lists Work
 //   WD-2  the Cellar, the recruits, the Sewer: four heroes hunt it (tests/next-step-world.mjs walks this part in detail)
@@ -15,7 +17,8 @@
 //   WD-5  the card is Cook food; Work's Cook Shrimp Start runs a job on the server
 //   WD-6  the job ends inside 20 minutes (Job done and Collect if the player is there first, else the server collects it)
 //   WD-7  the card is Back to your party; Hunts -> The Sewer -> Enter puts the hero back in the Sewer
-// mutant-anchors: none — a manual walk of the real game
+// screen: tablet (the coach's cards and the Places menu lead it; a computer is led by its Tasks list, tests/early-iron.mjs)
+// mutant-anchors: none — a walk of the real game
 // ════════════════════════════════════════════════════════════════════════
 import { mkdirSync } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';

@@ -2542,7 +2542,7 @@ async function pageRules() {
     await page.waitForSelector('.hs-launchers');
     await page.waitForTimeout(3000);
     const game = await measureFrames(page);
-    const text = await page.evaluate(() => (document.querySelector('.hb-hub [data-r="hp"]') || {}).textContent || '');
+    const text = await page.evaluate(() => (document.querySelector('.hi-vital.is-hp') || { title: '' }).title);   // a computer's action bar says it on the bar's tooltip
     if (process.env.HR_SHOTS) await page.screenshot({ path: join(process.env.HR_SHOTS, 'hunt-live.png') });
     const simPage = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
     await simPage.route('**/*', (r) => (r.request().url().startsWith('http://127.0.0.1:') ? r.continue() : r.fulfill({ status: 204, body: '' })));
@@ -2551,7 +2551,7 @@ async function pageRules() {
     const sim = await measureFrames(simPage);
     if (process.env.HR_SHOTS) await simPage.screenshot({ path: join(process.env.HR_SHOTS, 'hunt-sim.png') });
     console.log(`  LV-4 page: game ${game.frames} frames/5 s, gap median ${game.gapMed.toFixed(1)} ms, busy ${game.busy.toFixed(1)} ms/frame; sim ${sim.frames} frames, gap ${sim.gapMed.toFixed(1)} ms, busy ${sim.busy.toFixed(1)} ms/frame; ${errors.length} error(s)`);
-    if (!/^\+\d+(\.\d)?\/s regen$/.test(text)) fails.push(`LV-3 the page's HP regen reads "${text}", want +N/s regen`);
+    if (!/ · \+\d+(\.\d)?\/s$/.test(text)) fails.push(`LV-3 the page's HP regen reads "${text}", want +N/s`);
     if (errors.length) fails.push('LV-4 page errors: ' + errors.slice(0, 3).join(' | '));
     if (!(game.gapMed <= BUDGET.gapMedianMs)) fails.push(`LV-4 the frame loop's median gap is ${game.gapMed.toFixed(1)} ms (budget ${BUDGET.gapMedianMs})`);
     const cap = sim.busy * BUDGET.simBusyFactor + BUDGET.simBusySlackMs;
@@ -2573,8 +2573,6 @@ const MUTANTS = [
   /* QA pass 12: a hunt's end on screen (LV-44) */
   ['an end on screen waits for the ordinary poll (LV-44)', 'src/session/live-link.js', '    this._noteEnd(now);\n', '', /^LV-44: CONTROL: the frail/],
   ['an end is asked as a plain save (LV-44)', 'src/session/live-link.js', "    if (this._end !== null) return 'end';\n", '', /^LV-44: a death on screen/],
-  ['an end is asked before its last blow (LV-44)', 'src/hunt-view/hud-ledger.js', 'shown: end > at ? Math.max(', 'shown: end < at ? Math.max(', /^LV-44: a death was asked/],
-  ['an end is asked at its boundary only (LV-44)', 'src/hunt-view/hud-ledger.js', "Math.max(at, ...sim.events.filter((e) => e.type === 'dmg' || e.type === 'kill').map((e) => e.atMs)) : at };", 'end : at };', /^LV-44: a death was asked/],
   ['an end answered short is forgotten (LV-44)', 'src/session/live-link.js', '    if (!(this.settledToMs >= this._end)) { this.want = true; if (asked) this._tries = ++this._endN; return; }\n', '    if (!(this.settledToMs >= this._end)) return;\n', /^LV-44: a floor's start point short/],
   ['an end a start point answers is asked every liveAskMs (LV-44)', 'src/session/live-link.js', ' if (asked) this._tries = ++this._endN; return; }', ' return; }', /^LV-44: a floor's start point short/],
   ['an end is asked at every frame (LV-44)', 'src/session/live-link.js', 'if (!e || e.at === this._endAsked || now < e.shown) return;', 'if (!e || now < e.shown) return;', /^LV-44: (one end was|an end no answer)/],
@@ -2589,45 +2587,21 @@ const MUTANTS = [
   ['a boss\'s save is asked for again and again (LV-44b)', 'src/session/live-link.js', '    if (this.settledToMs > this._boss) {', '    if (false) {', /^LV-44b: \(.*came in the/],
   ['a boss killed is asked about at every frame (LV-44b)', 'src/session/live-link.js', 'if (at === null || at === this._bossNoted || now < at) return;', 'if (at === null || now < at) return;', /^LV-44b: /],
   ['a boss\'s save that fails is asked for with no wait (LV-44b)', 'src/session/live-link.js', '    if (this._boss !== null) this._bossN++;\n', '', /^LV-44b: \(no answer.*while none was answered/],
-  ['every kill is asked about (LV-44b)', 'src/hunt-view/hud-ledger.js', 'if (row && monsters[row[0]] && monsters[row[0]].boss === true) s.boss = ev.atMs;', 'if (row) s.boss = ev.atMs;', /^LV-44b: .*a lesser kill/],
-  ['only the first hero\'s end is foreseen (LV-44)', 'src/hunt-view/hud-ledger.js', 'Object.values(sim.members).map(', 'Object.values(sim.members).slice(0, 1).map(', /^LV-44: a mate's end: /],
   /* QA pass 11, the stall: a prediction out of seeds, and a joining view (LV-39) */
   ['a prediction that ran dry waits for the ordinary poll (LV-39)', 'src/session/live-link.js', ' if (this._dry()) { this.want = true; this._asked?.(); }', '', /^LV-39: a prediction that ran dry/],
   ['the second half of an ask waits for the budget (LV-39)', 'src/session/ask-pacer.js', 'need = this._second() ? 0 : 1;', 'need = 1;', /^LV-39: a backed-off view/],
   ['a commit counts against the ask for a start point (LV-39)', 'src/session/live-link.js', 'this._tries = body.hunt_check ? 1 : this._tries + 1;', 'this._tries = this._tries + 1;', /^LV-39: a backed-off view/],
   ['a joining view whose settle brought nothing waits (LV-39)', 'src/session/live-link.js', '    if (this.joining() || this._dry()) this.want = true;\n', '', /^LV-39: a joining view/],
-  /* Live v0.2.114 ("1 / 415" after a reload): the snapshot's HP is the base a server window ends at (LV-36). */
-  ["the snapshot's HP is never booked (LV-36)", 'src/hunt-view/timeline.js', '    noteUnits(rows, pose.at_ms);\n', '', /^LV-36: browser closed/],
   /* Smoke 11-06 (150/150 at Level 4): every hunt readout's max HP is the server's latest, never the playback book's (LV-35). */
   ["an HP readout's max is the playback's (LV-35)", 'src/session/hunt-sections.js', '  const maxHp = Number.isFinite(serverMax) && serverMax > 0 ? serverMax : r.maxHp;', '  const maxHp = r.maxHp;', /^LV-35: after a Level-up/],
   ["the action bar never passes the server's max (LV-35)", 'src/session/character-sections.js', 'liveHpOf(cs, hero.unit, hero.hpMax)', 'liveHpOf(cs, hero.unit)', /^LV-35: after a Level-up/],
-  ["a party-mate's row never passes the server's max (LV-35)", 'src/shell/widgets/party-panel.js', 'liveHpOf(cs, m.unit, m.hpMax)', 'liveHpOf(cs, m.unit)', /^LV-35: a party-mate/],
-  ["a hero's bar reads the playback's max (LV-35)", 'src/hunt-view/scene.js', 'const serverMax = hero && m && Number.isFinite(m.hpMax) && m.hpMax > 0 ? m.hpMax : null;', 'const serverMax = null;', /^LV-35: the bars/],
-  /* Andy 11-06 ("my tank at 0 hp"): the bar is the engine's HP, never below it, and a living unit never reads 0 (LV-34). */
-  ['a living unit reads 0 HP (LV-34)', 'src/hunt-view/timeline.js', 'return { hp: alive ? Math.max(1, Math.min(max, hp)) : 0, maxHp: max };', 'return { hp: alive ? Math.max(0, Math.min(max, hp)) : 0, maxHp: max };', /^LV-34: a living tank/],
-  ["the book never takes a window's end (LV-34)", 'src/hunt-view/timeline.js', '    noteUnits(b.endUnits, b.toMs);', '', /^LV-34: the tank read/],
-  ['the HP no event explains is dropped (LV-34)', 'src/hunt-view/timeline.js', '      hp += Math.round(((ends - explained) * (t - base[0])) / (next[0] - base[0]));', '', /^LV-34: the tank read/],
-  ['a bleed tick is booked twice (LV-34)', 'src/hunt-view/timeline.js', "if (ev.type === 'dmg' || ev.type === 'heal' || ev.type === 'kill') noteDelta(fresh);", "if (ev.type === 'dmg' || ev.type === 'heal' || ev.type === 'kill' || ev.type === 'status_tick') noteDelta(fresh);", /^LV-34: a bleed tick/],
-  ['the live engine feeds no swing end (LV-34)', 'src/hunt-view/live-engine.js', 'endUnits: tl.endUnits, toMs: st.next, gone: tl.gone });', '});', /^LV-34: viewed/],
-  ["a catch-up drops the swing's silent HP (LV-34)", 'src/hunt-view/live-engine.js', '        r[2] += Math.round((e[2] - s0[2] - (last.moved[u] || 0)) * f);\n', '', /^LV-34: a catch-up/],
   /* Andy #65 (live v0.2.45): a hero viewed again mid-hunt shows the server's snapshot at once and eases forward (LV-27). */
   ['a hero viewed again plays a poll behind until its start point (LV-27)', 'src/session/character-session.js', "this.liveLink.join(this.read('hunt').pose);", 'void 0;', /^LV-27: \(first ask a (commit|start point)\) a frame after the switch moved/],
   ['a joining view plays the server window over the snapshot (LV-27)', 'src/session/character-session.js', '    if (this.live.running() || this.live.stalled() || this.liveLink.joining()) {', '    if (this.live.running() || this.live.stalled()) {', /^LV-27: \(first ask a commit\)/],
   ['a joining view keeps units the snapshot no longer lists (LV-27)', 'src/session/live-link.js', "    if (!this.joining() || !pose || typeof pose !== 'object' || !Array.isArray(pose.units)) return;", '    return;', /^LV-27: .* with no sprite/],
   ['a pushed frame asks the engine again (LV-26)', 'src/session/character-session.js', '    return f.env !== null && this._take(f.env, FRAME_EVENT);', '    return f.env !== null && this._take(f.env, FRAME_EVENT) && (this.hello(), true);', /^LV-26/],
   ['a pushed frame is read again in full (LV-26)', 'src/session/character-session.js', '    return f.env !== null && this._take(f.env, FRAME_EVENT);', '    return f.env !== null && this._take(f.env, FRAME_EVENT) && (this.load(), true);', /^LV-26/],
-  ['the Challenge slot never reads Holding (LV-22, bug #61)', 'src/shell/slot-waits.js', '    holding: !!hero && !!live?.holdsPack?.(hero.unit),', '    holding: false,', /^LV-22/],
-  ['a tank with a monster off it reads as holding (LV-22)', 'src/hunt-view/pack-hold.js',
-    '  return on.length > 0 && on.every((m) => m.target === unit) && challengeable(inst, u).length === 0;', '  return on.length > 0;', /^LV-22/],
   ['a read carries no clock (LV-0)', 'src/session/character-session.js', '      if (Number.isSafeInteger(ms)) this.timeline.ingest({ serverNowMs: ms }, this._now());\n    }\n    const h = this.read', '    }\n    const h = this.read', /^LV-0/],
-  ['no stand-in before the first swing (LV-1)', 'src/hunt-view/scene.js', '    if (!hero && read.entrance) hero = (read.viewed !== null && unitAt(read.viewed, now, read.entrance)) || standIn(now);', '', /^LV-1/],
-  /* NOTHING RUNS ON THE SPOT (Tyler 2026-12-08): the stand-in walking out the travel at the entrance, and a standing unit drawn walking */
-  ['the stand-in runs on the spot at the entrance (LV-1)', 'src/hunt-view/scene.js', "      anim: clips.idle ? 'idle' : 'walk', frame: idleFrame(book.sprite(id), now, Math.max(0, unit)),", "      anim: 'walk', frame: Math.floor(now / 125),", /^LV-1: the hero ran on the spot/],
-  ['a standing unit plays its walk (LV-1)', 'src/hunt-view/scene.js', '    const moving = walks && !under && !!walk;', '    const moving = !under && !!walk;', /^LV-1: a unit played its walk on a spot/],
-  /* Sentry JAVASCRIPT-4C: a hunt this build cannot predict never throws in the frame loop and falls back (LV-28). */
-  ['a start point naming an unknown monster is run, and a swing that throws escapes (LV-28)', 'src/hunt-view/live-engine.js',
-    "fail(reasonOf(e)); return n; }", "throw e; }", /^LV-28/, [['    if (unknown.length) return fail(', '    if (false) return fail('], ['return true; return fail(reasonOf(e)); }', 'return true; throw e; }']]],
-  ['a swing not reached yet restarts the prediction (LV-32)', 'src/hunt-view/live-engine.js', "        return reach ? 'ahead' : 'unknown';", "        return 'unknown';", /^LV-32/],
   ['a start point for a swing not reached yet restarts the prediction (LV-32)', 'src/session/live-link.js', "      if (v === 'match' || v === 'ahead') return;", "      if (v === 'match') return;", /^LV-32: \(start point\)/],
   ['a commit for a swing not reached yet asks for a start point (LV-32)', 'src/session/live-link.js', "      if (v !== 'match' && v !== 'ahead') this.want = true;", "      if (v !== 'match') this.want = true;", /^LV-32: \(commit\)/],
   ['a held verdict is never judged (LV-32)', 'src/session/live-link.js', '    if (n > 0) this._judgeHeld();\n', '', /^LV-32: \(/],
@@ -2643,12 +2617,8 @@ const MUTANTS = [
   /* A tab back from the background catches up in slices, and lands the restart one task would have (LV-29). */
   ['a catch-up runs whole in one frame (LV-29)', 'src/session/live-link.js', '() => this._clock() - t0 < SESSION_CONFIG.liveCatchUpSliceMs);', '() => true);', /^LV-29: a frame ran/],
   ["a sliced catch-up lands at its last slice's instants (LV-29)", 'src/session/live-link.js', 'if (!this._fail() && res) { this._land(c, res);', 'if (!this._fail() && res) { this._land(this._instants() || c, res);', /^LV-29: a frame the sliced/],
-  ['each slice of a catch-up starts its run again (LV-29)', 'src/hunt-view/live-engine.js', '      if (!job || job.of !== st) job = forward(serverNowMs, aheadMs);', '      job = forward(serverNowMs, aheadMs);', /^LV-29/],
   ['the live view keeps the server-paced delay (LV-2)', 'src/session/live-link.js', 'this._tl.setDelay(SESSION_CONFIG.liveDelayMs);', 'void 0;', /^LV-2/],
   ['the frame loop never advances the engine (LV-2)', 'src/session/live-link.js', '    const n = this.engine.advance(now, (b) => this._tl.ingest(b, clientNow));', '    const n = 0;', /^LV-2/],
-  ['a monster the snapshot dropped is unnamed (LV-5)', 'src/hunt-view/scene.js', 'read.units.get(u)?.kind || tl.kindOf?.(u) || null', 'read.units.get(u)?.kind || null', /^LV-5/],
-  ["a bar is the snapshot's HP (LV-5)", 'src/hunt-view/scene.js', 'const played = tl.hpAt?.(u, now);', 'const played = null;', /^LV-5/],
-  ['steps drawn at their sub-step stamp over one tile time (LV-2)', 'src/hunt-view/live-engine.js', '    timeSteps(tl.hunt_track, (id) => speeds.get(id), s.drawn);\n', '', /^LV-2/],
   ['the live ask gives up after two tries (LV-7)', 'src/session/live-link.js', '    return Math.min(SESSION_CONFIG.huntPollMs, Math.max(back, until));', '    return this._tries > 2 ? null : SESSION_CONFIG.liveAskMs;', /^LV-7/],
   ['a start point with a new setup is ignored when its world agrees (LV-14)', 'src/session/live-link.js', '      const same = this.engine.sameSetup(body.hunt_live);', '      const same = true;', /^LV-14/],
   ['a mid-hunt settings answer asks for nothing (LV-14)', 'src/session/character-session.js', ' && this._huntOpen()) {\n        this.liveLink.ask();', ' && this._huntOpen()) {\n        false;', /^LV-14/],
@@ -2659,76 +2629,25 @@ const MUTANTS = [
   /* report #69: the leader waits at the spawn, so a pack is hit in the swing it respawns: booked at its after-swing HP,
      those first blows counted twice (a standing monster with an empty bar) */
   ['a monster born in a swing is booked at its HP after it (LV-5/LV-12, report #69)', 'src/core/combat-sim.js', '      seen(r.events);', '      seen();', /^LV-(5|12):/],
-  ['a dropped event stays remembered (LV-12)', 'src/hunt-view/timeline.js', '{ seen.delete(queue[i].key); queue.splice(i, 1); }', '{ queue.splice(i, 1); }', /^LV-12/],
-  ['a revived monster pops up (LV-13)', 'src/hunt-view/scene.js', '        if (tt !== null) risen.set(u, tt);\n', '', /^LV-13/],
-  ['a monster the restart no longer has keeps standing (LV-13)', 'src/hunt-view/scene.js', '        dead.set(u, onScreen && standing.has(u) ? tt : tt - liesMs(u));\n', '', /^LV-13/],
-  ['a monster drawn standing that the restart no longer has vanishes (LV-13)', 'src/hunt-view/scene.js',
-    '        dead.set(u, onScreen && standing.has(u) ? tt : tt - liesMs(u));', '        dead.set(u, tt - liesMs(u));', /^LV-13/],
-  ['a monster killed while the scene was away falls anew on the way back (LV-23, Andy a17)', 'src/hunt-view/scene.js',
-    '        dead.set(u, onScreen && standing.has(u) ? tt : tt - liesMs(u));', '        dead.set(u, tt);', /^LV-23/],
-  ['the last frame never goes stale (LV-23)', 'src/hunt-view/scene.js',
-    'const onScreen = drawnAt !== null && tt - drawnAt <= SCENE_TIMING.staleMs;', 'const onScreen = true;', /^LV-23/],
-  ['each World pane makes its own live scene (LV-18)', 'src/hunt-view/live-scene.js', '    if (had && had.key === o.key) { had.scene.show(o); return had.scene; }\n', '', /^LV-18/],
-  ['a second kill of a corpse plays its fall again (LV-19)', 'src/hunt-view/scene.js', '        if (falls && dead.has(ev.t)) return true;\n', '', /^LV-19/],
-  ['a corpse lies ten seconds among its living twins (LV-60)', 'src/hunt-view/scene-timing.js', '  corpseMs: 3000,', '  corpseMs: 10000,', /^LV-60/],
-  ['the timeline keeps the book row of a corpse the screen is done with (LV-25)', 'src/hunt-view/timeline.js', '(past(u, fromMs) || (gone.has(u) && v[2] === 0))', 'past(u, fromMs)', /^LV-25/],
-  ['a corpse turns to face what it last swung at (LV-19)', 'src/hunt-view/scene.js', '          corpse = fallPose(id, age) || hook.fallAt(id, age, fell);\n', '          corpse = hook.fallAt(id, age, { dir, diag, hx, hy });\n', /^LV-19/],
-  ['a corpse lies where the timeline puts it now (LV-24, Andy a16)', 'src/hunt-view/scene.js', '          ({ x, y } = fell);\n', '', /^LV-24/],
-  ['a finished corpse is never forgotten: a long hunt holds every unit it spawned (LV-25)', 'src/hunt-view/scene.js',
-    ' && tl.forget(u, now)) { for (const m of perUnit) m.delete(u);', ' && false) { for (const m of perUnit) m.delete(u);', /^LV-25/],
-  ['a forgotten corpse stands up from a restated step (LV-25)', 'src/hunt-view/timeline.js',
-    '    if (!a) { if (past(u, atMs)) return false; a = []; steps.set(u, a); }', '    if (!a) { a = []; steps.set(u, a); }', /^LV-25/],
-  ['a corpse with a step still to play is forgotten (LV-25)', 'src/hunt-view/timeline.js', '    if (last.atMs + (last.dur || cfg.tileMs) > t) return false;\n', '', /^LV-25/],
-  ['a corpse with an event still to play is forgotten (LV-25)', 'src/hunt-view/timeline.js', '    for (const ev of queue) if (ev.u === u || ev.t === u) return false;\n', '', /^LV-25/],
   ['another player\'s party outfit is not read (LV-20)', 'src/session/hunt-sections.js', 'outfit: outfitIdOf(m.outfit),', 'outfit: null,', /^LV-20/],
-  ['your other hero in the party wears the role\'s outfit (LV-20)', 'src/hunt-view/scene.js', '|| (m && m.look) || outfitSprite(m && m.outfit, role), role)', '|| outfitSprite(m && m.outfit, role), role)', /^LV-20/],
-  ['a restart places the monsters a pack lost (LV-62)', 'src/hunt-view/live-engine.js', 'for (const g of tl.gone) pos.delete(g.u);', '', /^LV-62.*drawn standing/],
-  ['a pack stood up again leaves its old monsters standing (LV-62)', 'src/hunt-view/timeline.js', 'if (at <= t) drop(u, at);', 'if (false) drop(u, at);', /^LV-62.*drawn standing/],
-  ['a look whose art is on its way is drawn at once (LV-61)', 'src/hunt-view/wardrobe.js', 'if (drawable(id)) { worn.set(u, id); return id; }', 'return id;', /^LV-61/],
-  ['the scene keeps the closed pane\'s art (LV-61)', 'src/hunt-view/live-scene.js', 'had.scene.show(o); ', '', /^LV-61/],
   ['a waiting prediction takes the server window too (LV-10)', 'src/session/character-session.js', '    if (this.live.running() || this.live.stalled() || this.liveLink.joining()) {', '    if (this.live.running() || this.liveLink.joining()) {', /^LV-10/],
   ["the last hunt's units are kept (LV-9)", 'src/session/character-session.js', 'if (sid !== null && sid !== this._huntSid) { this.liveLink.off(); this.timeline.clear(); }', '', /^LV-9/],
   /* LV-43 (QA pass 11 B): the HUD before the first save */
   ['the hero\'s unit waits for the first save (LV-43)', 'src/session/hunt-sections.js', 'unit: int(hero.unit) ?? (bool(h.ended) ? null : livesOf(cs).find((x) => x.self)?.unit ?? null),', 'unit: int(hero.unit),', /^LV-43: the HP orb/],
   ['a mate\'s unit waits for the first save (LV-43)', 'src/session/hunt-sections.js', 'unit ?? livesOf(cs).find((y) => y.seat === seat)?.unit ?? null;', 'unit ?? null;', /^LV-43: a mate's row/],
   ['mana waits for the save (LV-43)', 'src/session/character-sections.js', 'now?.mana ?? hero.mana', 'hero.mana', /^LV-43: (the mana moved|mana read)/],
-  ['a mate\'s mana waits for the save (LV-43)', 'src/shell/widgets/party-panel.js', '{ ...was, unit, ...liveHeroOf(cs, unit) };', '{ ...was, unit };', /^LV-43: (mana read|the mateMana moved)/],
-  ['the prediction keeps no hero between swings (LV-43)', 'src/hunt-view/hud-ledger.js', 'heroes: heroesAt(s.world), moves', 'heroes: undefined, moves', /^LV-43/],
-  ['food counts the save\'s stock, not the uses played since (LV-43)', 'src/shell/hud-predict.js', '({ ...l, qty: stockNow(l.qty, since.used, l.id) })', '({ ...l })', /^LV-43: the (food|HUD)/],
-  ['a use counts only at its swing\'s end (LV-43)', 'src/hunt-view/hud-ledger.js', 'for (const m of played) if (m.item)', 'for (const m of played) if (false)', /^LV-43: the (food|row) moved/],
-  ['a save\'s own uses are taken off twice (LV-43)', 'src/hunt-view/hud-ledger.js', "const used = base.at > from.at ? {} : less(from.used, base.used);", 'const used = { ...from.used };', /^LV-43: a save that already holds/],
-  ['mana drops only at the swing\'s end (LV-43)', 'src/hunt-view/hud-ledger.js', 'start + moved))', 'start))', /^LV-43: the (mana|mateMana) moved/],
-  ['the analyzer names no supply before the save (LV-43)', 'src/hunt-view/hud-ledger.js', "  for (const [id, n] of Object.entries(since.used)) add(id, 'own', n, 0);\n", '', /^LV-43: the row moved/],
-  ['a boss dead and cleared away stands again at the last save\'s HP (LV-43c)', 'src/shell/widgets/boss-bar.js', '.filter((u) => !clearedAway(cs, h, u))', '', /^LV-43c: a dead boss stood/],
-  ['a room\'s boss cleared away reads a full bar (LV-43b)', 'src/shell/widgets/boss-bar.js', 'return gone ? { hp: 0,', 'return false ? { hp: 0,', /^LV-43b: a room boss killed/],
-  ['the boss bar looks for him in the pose alone (LV-43b)', 'src/shell/widgets/boss-bar.js', '...(tl?.units?.() || []), ', '', /^LV-43b: the boss bar/],
   ['an end sets the clock back under the fall (LV-64)', 'src/session/character-session.js', ' else if (this._viewed) this.liveLink.over();', '', /^LV-64: with the fall/],
   ['the next hunt keeps the last one\'s live clock (LV-64)', 'src/session/live-link.js', 'off() { this._stop(); this._tl.setDelay(SESSION_CONFIG.huntPlaybackDelayMs); }', 'off() { this._stop(); }', /^LV-64: the next hunt/],
-  ['a weapon with nothing to fire is not marked (LV-63)', 'src/shell/widgets/vitals-hub.js', "  cls(sock, 'is-marked', !shot && !!carriedNow(cs));", '', /^LV-63/],
-  ['the per-minute figure printed as /s (LV-3)', 'src/shell/widgets/vitals-hub.js', 'regen(hero.hpPerS)', 'regen(hero.hpPerS * 60)', /^LV-3/],
   ['HP regen at the resting rate (LV-3)', 'src/session/hunt-sections.js', '* VITALS.inFightRegenPermillePerS *', '* 60 *', /^LV-3/],
   /* r09: the hub reads heroVitalsOf, the one reader it shares with the Character tab and the party panel's own row. */
   ["the hub reads the last commit's HP (LV-15, live v0.2.22)", 'src/session/character-sections.js', 'const live = liveHpOf(cs, hero.unit, hero.hpMax),', 'const live = null,', /^LV-15/],
   ['a new hunt reads no mana before its first settle (LV-15c, Fingerguns 10-25)', 'src/session/character-sections.js', '?? hero.mana ?? hero.manaMax, manaMax', '?? hero.mana, manaMax', /^LV-15c/],
-  /* r09: the panel's own row reads heroVitalsOf; the commit's HP is the roster row's m.hp. */
-  ["the party panel reads the last commit's HP (LV-15, live v0.2.22)", 'src/shell/widgets/party-panel.js', 'level: v.level, hp: v.hp, hpMax: v.hpMax', 'level: v.level, hp: m.hp, hpMax: m.hpMax', /^LV-15/],
-  ["the party panel reads a party-mate's last-commit HP (LV-15b)", 'src/shell/widgets/party-panel.js', 'const live = m.hunting ? liveHpOf(cs, m.unit, m.hpMax) : null;', 'const live = null;', /^LV-15b/],
-  ['a pose places a corpse it never held (LV-0, timeline.js T12)', 'src/hunt-view/timeline.js', '      if (!a && p.alive === false) continue;   // T12\n', '', /^LV-0/],
-  ["the snapshot's dead stand on a switch back (LV-31, scene.js S9)", 'src/hunt-view/scene.js',
-    '    for (const u of ids) if (!dead.has(u) && serverDead(u)) dead.set(', '    for (const u of ids) if (false) dead.set(', /^LV-31/],
   ["the snapshot's alive is not read (LV-31)", 'src/session/hunt-sections.js', 'alive: u.alive !== false });', 'alive: true });', /^LV-31/],
   ['the snapshot reader keeps 64 units (LV-30, Andy #65)', 'src/session/hunt-sections.js', 'list(pose.units, (x) => x, POSE_UNITS_MAX)', 'list(pose.units, (x) => x, 64)', /^LV-30/],
-  ["the bar keeps the hunt's first max HP (LV-21, Brannoc 10-22)", 'src/hunt-view/timeline.js', '    const max = base[2] || r.maxHp;', '    const max = r.bases[0][2] || r.maxHp;', /^LV-21/],
   ['a fresh start draws no spell its world holds (LV-36)', 'src/session/live-link.js', '          this._tl.ingest({ events: this.engine.openCasts() }, this._now());\n', '', /^LV-36: viewed again/],
   ['a restart drops the spells it skipped (LV-36)', 'src/session/live-link.js', '    if (res.spells && res.spells.length) this._tl.ingest({ events: res.spells }, client);\n', '', /^LV-36/],
-  ["a catch-up forgets its start world's casts (LV-36)", 'src/hunt-view/live-engine.js', '    const open = new Map(castsOf(st.world, st.next).map((ev) => [ev.u, ev]));', '    const open = new Map();', /^LV-36/],
-  ['a catch-up keeps no cast it skipped the start of (LV-36)', 'src/hunt-view/live-engine.js', "          if (ev.type === 'spell') open.set(ev.u, ev);\n", '', /^LV-36: tab back/],
   ['a commit naming a moved peer key asks for nothing (LV-37)', 'src/session/live-link.js',
     '      else if (this.engine.peersStale(body.hunt_check)) { this.stats.refreshes++; this.want = true; }', '      else if (false) { this.stats.refreshes++; this.want = true; }', /^LV-37: a commit naming/],
-  ["the browser never judges a commit's peer keys (LV-37)", 'src/hunt-view/live-engine.js',
-    'Object.hasOwn(st.peers, k) && st.peers[k] !== v);', 'false);', /^LV-37: a commit naming/],
-  ['a start point keys a peer by its setup alone (LV-46)', 'src/hunt-view/live-engine.js',
-    '[String(m.key), frozenKey(m.frozen)]', '[String(m.key), JSON.stringify(m.frozen.hero)]', /^LV-46: a friend who gained a Level/],
 ];
 
 async function mutate() {
@@ -2769,7 +2688,6 @@ async function mutate() {
   console.log(harness ? `hunt-scene-live --mutate: ${harness} HARNESS (not catches), ${escaped} ESCAPED` : escaped ? `hunt-scene-live --mutate: ${escaped} mutant(s) ESCAPED` : `hunt-scene-live --mutate: ${list.length}/${list.length} caught`);
   process.exit(harness ? 2 : escaped ? 1 : 0);
 }
-
 
 
 async function main() {

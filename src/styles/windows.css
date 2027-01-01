@@ -1077,6 +1077,7 @@
   .hw-tip > :not(.hw-tip-stats) { break-inside: avoid; }
   /* On touch it stands in the World beside the sheet (item-tip.js). */
   :root.is-touch .hw-tip { box-sizing: border-box; width: min(460px, calc(52vw - 16px)); columns: 150px; }
+  .hw-tip-line.is-row { display: flex; gap: 8px; }   /* a short fact beside its label, not under it: with both under, the last ones ran past the card's foot unseen */
   /* This hunt on the sheet: the plan's menu under the item's name (playtest 2026-10-29: beside it, the name read one
      word a line). */
   .hw-loot-row { flex-wrap: wrap; padding: 4px 0; }

@@ -1,11 +1,13 @@
 #!/usr/bin/env node
+// ci-step: in-page-79 | The language, played - picked, kept over a reload, a second device, every window measured
+// ci-run: node tools/mutant-gate.mjs node tests/lang-world.mjs
 // ════════════════════════════════════════════════════════════════════════
 // tests/lang-world.mjs — THE LANGUAGE TOGGLE, PLAYED: A FRESH ACCOUNT, THE REAL GAME, NO PRODUCTION (lane/pt-br, Tyler 2026-12-17).
 //
 //   node tests/lang-world.mjs [--lang pl-PL] [--shots DIR]     exit 0 green, 1 red, 2 harness (Portuguese unless told; DIR also gets every window and its words)
 //
-// tools/qa/local-world.mjs: the real play.html and engine on the replayed chain, a brand-new account from the sign-in screen. A manual walk
-// (tests/guards-unregistered.json); the rules are mutation-proven in CI by tests/lang-toggle.mjs and tests/lang-pack.mjs.
+// tools/qa/local-world.mjs: the real play.html and engine on the replayed chain, a brand-new account from the sign-in screen. Run every night;
+// the rules are mutation-proven in CI by tests/lang-toggle.mjs and tests/lang-pack.mjs.
 //
 //   LW-1  an English browser: the game is in English; Settings > Language > the language reloads the page in it, the hero still there
 //   LW-2  the pick survives a reload, and the server holds it for the hero
@@ -15,11 +17,11 @@
 //   LW-6  THE FIT: in the language, at 1440x900 and on a phone (922x423), no window's text is cut that its English is not, and nothing is wider than the screen
 //   LW-7  no page errors, nothing left the machine
 //   LW-8  nothing a window says is the English of a text that reads otherwise in the language, and no "[one|few|many]" or {placeholder} shows
-// mutant-anchors: none — a manual walk of the real game
+// mutant-anchors: none — a walk of the real game
 // ════════════════════════════════════════════════════════════════════════
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';
-import { openWorld } from '../tools/qa/local-world.mjs';
+import { openWorld, SIGN_IN } from '../tools/qa/local-world.mjs';
 import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
 
 const args = process.argv.slice(2);
@@ -88,7 +90,7 @@ async function cutPlaces(page, name = '') {
           break;
         }
       }
-      for (const e of win.querySelectorAll('[title], [aria-label], [placeholder], [data-tip]')) for (const a of ['title', 'aria-label', 'placeholder', 'data-tip']) if (e.getAttribute(a)) words.push(e.getAttribute(a).trim());
+      for (const e of win.querySelectorAll('[title], [aria-label], [placeholder], [data-tip]')) for (const a of ['title', 'aria-label', 'placeholder', 'data-tip']) if (e.getAttribute(a) && !(a === 'data-tip' && e.matches('.cfa-slot'))) words.push(e.getAttribute(a).trim());   // a slot of Configure Action holds its card's key there, never words
       return { out, words, wide: document.documentElement.scrollWidth - window.innerWidth };
     }, w.id);
     for (const [k, t] of r.out) if (!cut.has(k)) cut.set(k, t);
@@ -112,6 +114,7 @@ try {
   await pickLanguage(p, LANG);
   step('LW-1 the pick reloads the page in ' + SAYS.name + ', the hero still there', (await langOf(p.page)) === LANG + ' ' + LANG && /Marlow/.test(await p.text()), await langOf(p.page));
   await open(p.page, 'hunts');
+  for (let i = 0; i < 20 && !SAYS.ground.test(await p.text()); i++) await p.page.waitForTimeout(500);   // its code comes with the first press
   step('LW-1 the Hunts window reads ' + SAYS.ground.source, SAYS.ground.test(await p.text()), (await p.text()).slice(0, 300));
   await p.shot('cacadas');
 
@@ -149,12 +152,12 @@ try {
   step('LW-5 a browser set to it: ' + SAYS.name + ' from the first screen', (await langOf(guest.page)) === LANG + ' ' + LANG, await langOf(guest.page));
   await guest.page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
   await guest.page.reload({ waitUntil: 'load' });
-  await guest.page.waitForSelector('form[data-auth="sign-in"]');
+  await guest.page.waitForSelector(SIGN_IN);
   const door = await guest.text();
   await guest.shot('door');
   await guest.page.click('button[data-lang="en"]');
-  await guest.page.waitForFunction(() => /Sign in/.test((document.querySelector('form[data-auth="sign-in"]') || {}).textContent || ''), null, { timeout: 30000 }).catch(() => {});
-  step('LW-5 the sign-in screen in it, its switch turns it English', SAYS.door.test(door) && /Sign in/.test(await guest.text()), door.slice(0, 200));
+  await guest.page.waitForFunction((q) => /Sign in/i.test((document.querySelector(q) || {}).textContent || ''), SIGN_IN, { timeout: 30000 }).catch(() => {});
+  step('LW-5 the sign-in screen in it, its switch turns it English', SAYS.door.test(door) && /Sign in/i.test(await guest.text()), door.slice(0, 200));
 
   for (const size of ['wide', 'phone']) {
     const en = english[size], pt = other[size];

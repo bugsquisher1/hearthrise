@@ -9,7 +9,7 @@
 //   minifyModules  every ES module of the site, one by one (esbuild transform), at TARGET. A classic script (no import or
 //                  export: the platform scripts, the glyph atlas), src/vendor/ (pinned by name and sha384) and AS_IS stay
 //                  byte for byte.
-//   minifyStylesheet  every src/ stylesheet, comments and whitespace out and nothing else (THE STYLESHEETS below).
+//   minifyStylesheet  every src/ stylesheet, comments and whitespace out, selectors narrowed, and nothing else (THE STYLESHEETS below).
 //   bundleGame    the page's module graph from src/app/boot.js, with splitting: the sign-in half becomes boot.js and the
 //                  chunks it imports, every literal import() becomes its own chunk under src/chunks/, and code two of them
 //                  share is one chunk, so each module still runs once. RUNTIME_MODULES (a module imported by a URL built at
@@ -44,12 +44,15 @@ import { readFileSync } from 'node:fs';
 import { join, posix, relative, sep } from 'node:path';
 import { createRequire } from 'node:module';
 import { stampModule } from './version-stamp.mjs';
+import { narrowSheet } from './css-narrow.mjs';
 
 export const TARGET = 'es2020';
 export const SUPPORTED = Object.freeze({ 'import-attributes': true });
 export const VENDOR = 'src/vendor/';
 export const ENTRY = 'src/app/boot.js';
 export const GAME_LIST = 'src/app/game-modules.js';
+/** The new interface's first screens and HUD: boot.js awaits both on a computer before it mounts anything (iron/entry-door.js, iron-door.js). */
+export const IRON_ENTRIES = Object.freeze(['src/app/iron/entry.js', 'src/shell/widgets/iron-hud.js']);
 export const CHUNKS = 'src/chunks/';
 
 /* Read as text, not run as a module: minifying it would change what its reader parses. */
@@ -78,6 +81,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/wear-room.js': 'src/shell/widgets/upgrade-line.js imports it by URL when Equip Upgrades meets a full bag (the 50-party audit, 2026-12-26)',
   'src/shell/equip-across.js': 'src/shell/company-chores.js imports it by URL when the Hunt Report\'s Equip has pieces to take from other heroes\' bags',
   'src/shell/make-room.js': 'src/shell/windows/company-pane.js imports it by URL when a start is refused for a full bag or would go with one nearly full (the 50-party audit, 2026-12-26)',
+  'src/shell/calm-loops.js': 'src/shell/watch-doors.js imports the small fires\' stepping by URL once the shell stands: until then they only cost more',
   'src/shell/item-menu.js': 'src/shell/watch-doors.js imports the item menu by URL on the first right-click no window took',
   'src/shell/party-outfit.js': 'src/shell/coach-outfit.js imports the Shop\'s own plan by URL the first time a tip asks if the party has pieces to buy',
   'src/shell/windows/hearth-forge.js': 'the Great Hearth imports the Hearthforge tab by URL on its first open, while its switch is on',
@@ -281,17 +285,17 @@ export function minifyScript(esbuild, text) {
 }
 
 /* THE STYLESHEETS (lane/css-minify, 2026-11-28): every published src/**.css is served with its comments and its whitespace
-   gone, nothing else. Whitespace only, on purpose: esbuild's full CSS minify also merges and drops rules and rewrites values,
+   gone and its selectors narrowed (./css-narrow.mjs: the same elements, found faster), nothing else. Whitespace only, on purpose: esbuild's full CSS minify also merges and drops rules and rewrites values,
    and measured on the 12 stylesheets that buys 80 bytes of gzip past this (125.7 -> 59.7 KB, full minify 59.6). No target, so
    nothing is lowered. The repository keeps the source; every guard that reads CSS reads the source. build-site SITE-11 holds
-   each served stylesheet to its source rule for rule (cssRules), and holds it minified. */
+   each served stylesheet to its narrowed source rule for rule (cssRules), and holds it minified. */
 const CSS_OPTIONS = Object.freeze({ loader: 'css', minifyWhitespace: true, legalComments: 'none' });   // ASCII out: an escape stays an escape
 
 /** Is this site file a stylesheet the delivery minifies? */
 export const minifiableCss = (rel) => rel.startsWith('src/') && rel.endsWith('.css') && !rel.startsWith(VENDOR);
 
 /** One stylesheet, as served. */
-export const minifyStylesheet = (esbuild, text) => esbuild.transformSync(text, CSS_OPTIONS).code;
+export const minifyStylesheet = (esbuild, text) => esbuild.transformSync(narrowSheet(text), CSS_OPTIONS).code;
 
 /** A served stylesheet still written to be read: a comment, or a line break inside it. */
 export const cssUnminified = (text) => /\/\*|\n[\s\S]*\S/.test(text.replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, '""'));
@@ -356,9 +360,9 @@ const toRoot = (rel) => '../'.repeat(rel.split('/').length - 1);
 /**
  * THE BUNDLE. `siteDir` holds the site as built (every module stamped at `version`); returns the files the bundle writes over
  * it, each stamped, with the lists the page needs.
- * @returns {Promise<{ files: Map<string, string>, entries: string[], signIn: string[], game: string[], inputs: Map<string, string> }>}
+ * @returns {Promise<{ files: Map<string, string>, entries: string[], signIn: string[], game: string[], iron: string[], inputs: Map<string, string> }>}
  *   files: site path -> text; signIn: the entry and every chunk its static graph reaches; game: every other chunk (the list
- *   boot.js preloads); inputs: source module -> the output that holds it.
+ *   boot.js preloads); iron: what the new interface's two entries load past those; inputs: source module -> the output that holds it.
  */
 export async function bundleGame(esbuild, siteDir, version, read = (rel) => readFileSync(join(siteDir, ...rel.split('/')), 'utf8')) {
   const abs = (rel) => join(siteDir, ...rel.split('/'));
@@ -428,13 +432,16 @@ export async function bundleGame(esbuild, siteDir, version, read = (rel) => read
   const reached = new Set([ENTRY]);
   for (const f of reached) for (const t of loads.get(f) || []) reached.add(t);
   const game = Array.from(files.keys()).filter((f) => f.startsWith(CHUNKS) && reached.has(f) && !signIn.has(f)).sort();
-  return { files, entries, signIn: Array.from(signIn), game, inputs, needs };
+  /* what a computer's first screen waits for past them (IRON_ENTRIES), so boot.js asks for it beside the game half and not one round after another */
+  const iron = new Set(IRON_ENTRIES.filter((f) => files.has(f)));
+  for (const f of iron) for (const t of graph.get(f) || []) iron.add(t);
+  return { files, entries, signIn: Array.from(signIn), game, iron: Array.from(iron).filter((f) => !signIn.has(f) && !game.includes(f)).sort(), inputs, needs };
 }
 
 /** src/app/game-modules.js as the bundled site serves it: the chunks behind the sign-in screen, preloaded by boot.js at its own stamp. The
     source's list names the modules; this one names what the bundle made of them, and says no more: every byte is loaded before the sign-in form. */
-export function gameListText(game) {
-  return 'export const GAME_MODULES = Object.freeze(' + JSON.stringify(game) + ');\n';
+export function gameListText(game, iron = []) {
+  return 'export const GAME_MODULES = ' + JSON.stringify(game) + ',\n  IRON_MODULES = ' + JSON.stringify(iron) + ';\n';
 }
 
 /** play.html with its generated preload block naming `signIn` (the entry and its chunks) instead of the source's modules. */

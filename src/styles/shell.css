@@ -553,6 +553,7 @@
   background: none; color: var(--bg-0);
   font-family: var(--f-display); font-weight: 700; font-size: var(--t-small); letter-spacing: .06em;
 }
+.auth-submit.is-primary:not(:disabled) { background: var(--gold) padding-box; }   /* the first screen: its words are dark, so gold lies under the plate until the plate's picture has come */
 .hw-primary:hover:not(:disabled), .hh-tool.is-primary:hover:not(:disabled) { background: none; color: var(--bg-0); filter: brightness(1.08); }
 .hw-primary:active:not(:disabled), .hh-tool.is-primary:active:not(:disabled) { border-image-source: url('../../assets/ui/gold-plate-down.png'); }
 /* Off reads off (play pass 11-28): no gold plate at all, a flat steel slab with a dim word, so a blocked Enter never looks pressable. */

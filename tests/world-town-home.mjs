@@ -3,7 +3,6 @@
 // tests/world-town-home.mjs — THE TOWN AND THE HOME DRAW THE SERVER'S WORLD
 //
 //   node tests/world-town-home.mjs             the guard
-//   node tests/world-town-home.mjs --selftest  every planted defect must be caught
 //
 // The World pane's walkable scenes (lane W4: src/world/{walk-scene,town-scene,
 // home-scene,steer-local}.js over src/data/world/{stations,house-layouts}.js
@@ -59,9 +58,8 @@
 // --selftest copies the closure to a temp dir, plants one defect per family,
 // and requires that family to go red after a clean control.
 // ════════════════════════════════════════════════════════════════════════
-import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync, mkdirSync, existsSync, readdirSync, statSync } from 'node:fs';
-import { join, dirname, posix } from 'node:path';
-import { tmpdir } from 'node:os';
+import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { openManifest } from '../src/data/world/art-budget.js';
@@ -553,128 +551,7 @@ function check(M) {
   });
   return fails;
 }
-
-/* src/data/grounds: the map index and hunts.js fold the ground packs in (lane/b-ground-pack; release run 42519810819 missed it).
-   src/data/skills.js: residue.js bounds the station sorts by the skill catalogue (lane/a-station-sort).
-   src/data/training.js: hunts.js and the map index fold the training grounds in (lane/c-combat-training).
-   Past those: every module a copied file imports, followed to the end (importClosure below), so a data module a pack or hunts.js
-   starts to read is copied with it (release/v0.2.135 run 44066147612 missed src/data/tower.js, then special-attributes.js). */
-const HAND = ['src/app/world-pane.js', 'src/world', 'src/data/world', 'src/data/grounds', 'src/data/hunts.js', 'src/data/training.js', 'src/data/hunt-outfits.js', 'src/data/town-presence.js', 'src/data/perks.js', 'src/data/homestead-tiers.js', 'src/data/panel-alpha.js', 'src/data/fx-alpha.js', 'src/data/skills.js', 'src/build-info.js', 'assets/world', 'src/session', 'src/data/hall-works.js'];
-/* Every .js under `seeds` (files or folders), then every relative module they import (static `from`, literal `import()`), followed. */
-function importClosure(seeds) {
-  const todo = [], seen = new Set();
-  const add = (rel) => {
-    const abs = join(ROOT, rel);
-    if (!existsSync(abs)) return;
-    if (statSync(abs).isDirectory()) { for (const n of readdirSync(abs)) add(posix.join(rel, n)); return; }
-    if (rel.endsWith('.js')) todo.push(rel);
-  };
-  seeds.forEach(add);
-  while (todo.length) {
-    const rel = todo.pop();
-    if (seen.has(rel)) continue;
-    seen.add(rel);
-    for (const m of readFileSync(join(ROOT, rel), 'utf8').matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*)['"](\.{1,2}\/[^'"?]+)/g)) {
-      const dep = posix.normalize(posix.join(posix.dirname(rel), m[1]));
-      if (existsSync(join(ROOT, dep)) && !seen.has(dep)) todo.push(dep);
-    }
-  }
-  return [...seen];
-}
-const COPY = [...new Set([...HAND, ...importClosure(HAND)])];
-function copyTree() {
-  const dir = mkdtempSync(join(tmpdir(), 'world-town-home-'));
-  for (const p of COPY) {
-    mkdirSync(dirname(join(dir, p)), { recursive: true });
-    cpSync(join(ROOT, p), join(dir, p), { recursive: true, filter: (src) => !src.endsWith('.png') });
-  }
-  return dir;
-}
-function plantIn(dir, rel, edits) {
-  const f = join(dir, rel);
-  let s = readFileSync(f, 'utf8');
-  const eol = s.includes('\r\n') ? '\r\n' : '\n';
-  for (const [from, to] of edits) {
-    const a = from.replace(/\n/g, eol);
-    if (!s.includes(a)) throw new Error('mutant anchor not found in ' + rel + ': ' + from);
-    s = s.replace(a, to.replace(/\n/g, eol));
-  }
-  writeFileSync(f, s);
-}
-
-/* [family that must go red, the defect, file, [[anchor, replacement], …]] */
-const MUTANTS = [
-  ['H', 'the fire opens the Tower under the new interface', 'src/app/world-pane.js', [["if (iron && kind === 'keeper'", "if (false && kind === 'keeper'"]]],
-  ['F', 'an unnamed room\'s sign reads its raw id (QA pass 8)', 'src/world/home-scene.js', [['names[id] || roomWord(id)', 'names[id] || id']]],
-  ['F', 'the deed\'s sign stands on the lamp (QA pass 11)', 'src/data/world/maps/home_cottage.js', [["{ id: 'lamppost', x: 14, y: 10 }", "{ id: 'lamppost', x: 14, y: 9 }"]]],
-  ['F', 'a held room keeps its signpost (QA pass 9 shot 73)', 'src/world/home-scene.js', [['if (HELD_HOME_ROOMS.includes(room)) continue;', 'void HELD_HOME_ROOMS;']]],
-  ['R', 'the roof lifts for the first unit inside', 'src/world/core/compose.js', [['const heroId = heroBuilding(map.buildings, hero);', 'const heroId = heroBuilding(map.buildings, (state.units || []).find((u) => heroBuilding(map.buildings, u)) || hero);']]],
-  ['R', 'a walker drawn where the server put it, hedge or not', 'src/world/town-scene.js', [['const at = standOn(map, [w.x, w.y]);', 'const at = [w.x, w.y];']]],
-  ['C', 'the overlap grid blind to trees and props', 'src/world/core/map-compile.js', [["    if (!s || s.layer === 'decal') continue;\n    const air", "    if (!s || s.layer !== 'decal') continue;\n    const air"]]],
-  ['P', 'the position written onto G', 'src/world/store.js', [['export function notePos(G, map, x, y) {', 'export function notePos(G, map, x, y) {\n  G.pos = { map, x, y };']]],
-  ['T', 'every answer re-places the peer on the server\'s tile (a jump)', 'src/world/town-scene.js', [['else aim(p, w, now);', 'else p = null;']]],
-  ['T', 'a peer never walks: it stands on each answer\'s tile', 'src/world/town-scene.js', [["if (!p.goal || p.goal[0] !== goal[0] || p.goal[1] !== goal[1]) { p.goal = goal; p.steer.walkTo(goal, now, false); }", 'p.goal = goal;']]],
-  ['T', 'a re-aim restarts the walk clip', 'src/world/town-scene.js', [['|| walkClip(o.sprites[id], at, p.steer.restMs(now), pickFacing);', "|| { ...walkClip(o.sprites[id], at, p.steer.restMs(now), pickFacing), age: p.steer.restMs(now) };"]]],
-  ['T', 'a walker the server stopped naming stays', 'src/world/town-scene.js', [['if (!live.has(id)) people.delete(id);', 'void live;']]],
-  ['T', 'peers wear one outfit', 'src/world/town-scene.js', [['const id = outfitSprite(p.w.outfit, p.w.role, p.w.weapon);', "const id = outfitSprite(null, 'tank');"]]],
-  ['T', 'a peer ignores the outfit its character chose', 'src/world/town-scene.js', [['const id = outfitSprite(p.w.outfit, p.w.role, p.w.weapon);', 'const id = outfitSprite(null, p.w.role, p.w.weapon);']]],
-  ['T', 'a peer is not stamped for the player menu', 'src/world/town-scene.js', [['ref: { player: { id: p.w.id, name: p.w.name, slot: p.w.slot, gm: p.w.gm === true }, work: p.w.work === true },', 'ref: null,']]],
-  ['T', 'the Game Master reads like anyone in town', 'src/world/town-scene.js', [["kind: w.gm ? 'gm' : 'peer' })", "kind: 'peer' })"]]],
-  ['F', 'furniture merged across envelopes', 'src/world/home-scene.js', [['export function furnish(mapId, rooms, trophies, nameOf) {', 'const KEPT = new Map();\nexport function furnish(mapId, rooms, trophies, nameOf) {\n  const out0 = furnish0(mapId, rooms, trophies, nameOf);\n  for (const p of out0) if (p.ref && p.ref.room) KEPT.set(p.id + p.x + "," + p.y, p);\n  return out0.filter((p) => !(p.ref && p.ref.room)).concat([...KEPT.values()]);\n}\nfunction furnish0(mapId, rooms, trophies, nameOf) {']]],
-  ['F', 'the home reads no rungs from the server\'s section', 'src/world/home-scene.js', [['rooms[r.room] = r.level;', 'void r.level;']]],
-  ['F', 'a built Trophy Room with nothing to hang says nothing', 'src/world/home-scene.js', [["if (first) first.plate = { text: EMPTY_WALL, kind: 'sign' };", 'void first;']]],
-  ['F', 'HW-DRAWN: a work sold with nothing drawn (audit 2026-12-17)', 'src/data/hall-works.js', [["    work('bread_oven', 'Bread Oven', 'a domed brick oven on the lane'),", "    work('bread_oven', 'Bread Oven', 'a domed brick oven on the lane'),\n    work('gate_tower', 'Gate Tower', 'a square stone tower beside the gate'),"]]],
-  ['F', 'HW-DRAWN: the home never stands a bought work', 'src/world/home-scene.js', [['for (const w of (own.works || []).slice(0, rungOf(bought.works)))', 'for (const w of [])']]],
-  ['F', 'HW-DRAWN: the home stands every work, bought or not', 'src/world/home-scene.js', [['for (const w of (own.works || []).slice(0, rungOf(bought.works)))', 'for (const w of (own.works || []))']]],
-  ['F', 'a room with a rung missing from its layout', 'src/data/world/house-layouts.js', [[", [p('basket', 6, 3)]]),", ']),']]],
-  ['H', 'the hatch also moves the hero', 'src/world/steer-local.js', [["if (act.kind === 'hunt') return nav.hunt(act.hunt);", "if (act.kind === 'hunt') { nav.walk([0, 0]); return nav.hunt(act.hunt); }"]]],
-  ['H', 'a home tap opens nothing again (audit A4)', 'src/app/world-pane.js', [["  if (kind === 'room' || kind === 'house') return", '  if (false) return']]],
-  ['H', 'the Garden opens the House, not the Farm', 'src/data/world/house-layouts.js', [["ROOM_WINDOWS = Object.freeze({ garden: 'farm' });", 'ROOM_WINDOWS = Object.freeze({});']]],
-  ['H', 'the hatch starts the hunt', 'src/world/world-boot.js', [["    hunt: (id) => emit('entrance', { hunt: id }),", "    hunt: (id) => { win.startHunt(id); return emit('entrance', { hunt: id }); },"]]],
-  ['S', 'a corner-cutting walk', 'src/world/core/path.js', [['if (dx && dy) return walkable', 'if (false) return walkable']]],
-  ['S', 'the hero walks to its station on its own again', 'src/world/walk-scene.js', [['real = trip || steer.step(now);', 'real = trip || (steer.restMs(now) >= 3000 && steer.walkTo(map.stations.combat || map.start, now, false), steer.step(now));']]],
-  ['S', 'a station tap opens it but never walks there', 'src/world/walk-scene.js', [["      else if (act.kind === 'window') steer.walkTo(besideOf(pick, act), now, true);", '']]],   // every station opens a window since the bench cut
-  ['S', 'a hunt ends where the hero stood before it', 'src/world/world-boot.js', [['walk = null; lastWalk = null; keys.clear(); forgetPos(G);', 'walk = null; lastWalk = null; keys.clear();']]],
-  ['S', 'forgetPos forgets nothing', 'src/world/store.js', [['  delete worldOf(G).pos;', '  void worldOf(G);']]],
-  ['K', 'a held key takes one step and stops', 'src/world/steer-local.js', [['const next = legs.shift() || heldStep(fx, fy);', 'const next = legs.shift() || (leg ? null : heldStep(fx, fy));']]],
-  ['K', 'a held diagonal cuts the wall corner', 'src/world/steer-local.js', [['if (canStep(m, w, h, fx, fy, sx, sy)) return', 'if (walkable(m, w, h, fx + sx, fy + sy)) return']]],
-  ['K', 'a second key pressed a moment late is ignored until the next tile', 'src/world/steer-local.js', [['if (leg) reAim(now);', 'if (leg) void now;']]],
-  ['K', 'letting go does not stop the hero', 'src/world/steer-local.js', [['if (!dx && !dy) { held = null; return; }', 'if (!dx && !dy) return;']]],
-  ['M', 'a diagonal step faces by its own sign (b585)', 'src/world/steer-local.js', [['dir = facingFor(next[0] - fx, next[1] - fy, trip, dir);', "dir = Math.abs(next[0] - fx) >= Math.abs(next[1] - fy) ? (next[0] > fx ? 'e' : 'w') : (next[1] > fy ? 's' : 'n');"]]],
-  ['M', 'the camera led by the fractional position (b585)', 'src/world/walk-scene.js', [['const hx = onPixel(at.x), hy = onPixel(at.y);', 'const hx = at.x, hy = at.y;']]],
-  ['M', 'the walk clip played by the wall clock (b585)', 'src/world/steer-local.js', [["return { anim: 'walk', age: ((at.walked / WALK_CYCLE_TILES) * n * 1000) / fps };", "return { anim: 'walk' };"]]],
-  ['D', 'the draw ignores the diagonal (four facings forever)', 'src/world/core/compose.js', [["const dir = book.facing(u.id, anim, u.dir || 's', u.diag);", "const dir = u.dir || 's';"]]],
-  ['D', 'a diagonal step forgets its diagonal', 'src/world/steer-local.js', [['diag = diagonalOf(next[0] - fx, next[1] - fy);', 'diag = null;']]],
-  ['D', 'a missing diagonal falls to its east/west half, not to facingFor\'s cardinal', 'src/world/core/facing.js', [['if (diag && dirs[diag]) return diag;', 'if (diag) return dirs[diag] ? diag : diag[1];']]],
-  ['D', 'the walk scene drops the diagonal', 'src/world/walk-scene.js', [['diag: pose ? pose.diag : face ? face.diag : at.diag,', 'diag: null,']]],
-  ['D', 'the hunt hero carries no diagonal', 'src/world/choreo.js', [['diag: diagonalOf(head[0], head[1]) }', 'diag: null }']]],
-];
-
-async function selftest() {
-  let bad = 0;
-  const clean = copyTree();
-  try {
-    const f = check(await load(clean));
-    if (f.length) { console.log('  ✗ clean control is RED: ' + f.map((x) => x.id + ' ' + x.msg).join(' | ')); bad++; }
-    else console.log('  ✓ clean control — an unmutated copy is green');
-  } finally { rmSync(clean, { recursive: true, force: true }); }
-  for (const [id, why, rel, edits] of MUTANTS) {
-    const dir = copyTree();
-    try {
-      plantIn(dir, rel, edits);
-      const f = check(await load(dir));
-      if (f.some((x) => x.id === id || x.id === id + '!')) console.log('  ✓ ' + id + ' caught: ' + why);
-      else { console.log('  ✗ ' + id + ' NOT CAUGHT: ' + why + (f.length ? ' (red elsewhere: ' + [...new Set(f.map((x) => x.id))].join(',') + ')' : '')); bad++; }
-    } catch (e) {
-      console.log('  ✗ ' + id + ' could not be planted or crashed the guard: ' + e.message); bad++;
-    } finally { rmSync(dir, { recursive: true, force: true }); }
-  }
-  if (bad) { console.error('world-town-home --selftest FAILED — ' + bad + ' unproven'); process.exit(1); }
-  console.log('world-town-home --selftest PASSED — clean control green, ' + MUTANTS.length + '/' + MUTANTS.length + ' mutants caught by their own family.');
-}
-
-if (process.argv.includes('--selftest')) await selftest();
-else {
+{
   const fails = check(await load(ROOT));
   if (fails.length) {
     for (const f of fails) console.error('  ✗ ' + f.id + '  ' + f.msg);

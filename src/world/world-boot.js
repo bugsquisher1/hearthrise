@@ -264,6 +264,13 @@ export async function bootWorld(panel, opts) {
     if (gone) return;   // a sheet landing after the pane closed ends here; sync() checks again
     await backend.prepare(mapOf(id), artOf(id) || undefined, slices);
   };
+  /* A ground left behind lets its sheets go: the town, the map on screen and the one before keep theirs. A worn set is in no map's needs, so it stays. */
+  let mapWas = null, mapNow = null;
+  function keepSheets(id) {
+    [mapWas, mapNow] = [mapNow, id];
+    const stay = new Set([SCENE_MAPS.town, mapWas, mapNow].flatMap((m) => needs.get(m) || []));
+    sheets.only(stay, new Set(Array.from(needs.values()).flat()));
+  }
   const homeNow = createHomeReader(character);
   /* THE FIRST SCENE OPENS WHOLE: made ready before the first frame (another grid's scene opens on the Common
      while its own art loads, route below). */
@@ -289,6 +296,7 @@ export async function bootWorld(panel, opts) {
   const zoom = opts.frame ? { ...townZoom, zoomOf: () => opts.frame(stage).zoom, own: () => true } : townZoom;
   const edges = createHeroEdges({ character, peers: opts.peers });   // whose edge stands out, and how strongly
   const idleMotion = createIdleMotion({ win, character, peers: opts.peers });   // the player's Idle animations switch, read each frame
+  let building = false;   // a hero's whole screen is being built in this frame, and this World's loop follows it (sync)
   let running = false, raf = 0, last = 0, frames = 0, scene = null, roofAlpha = {};
   wakeWorn = () => { if (!running) sync(); };
   let walk = null, lastWalk = null;
@@ -488,7 +496,7 @@ export async function bootWorld(panel, opts) {
       return null;
     }
     if (!scene || sc.map !== scene.map || sc.kind !== scene.kind) {
-      if (!scene || sc.map !== scene.map) { backend.setMap(mapOf(sc.map), artOf(sc.map) || undefined); roofAlpha = {}; }
+      if (!scene || sc.map !== scene.map) { backend.setMap(mapOf(sc.map), artOf(sc.map) || undefined); roofAlpha = {}; keepSheets(sc.map); }
       scene = sc;
       turn.route(sc);
     }
@@ -534,7 +542,7 @@ export async function bootWorld(panel, opts) {
     cast.seeThrough = seeThrough.step(map, cast.hero, dt);
     if (viewSheets.held(sc.map, cast)) return;   // a sheet this frame draws is on its way: the last frame stays on screen
     /* a new map's (or zoom's) first view bakes its ground a slice a frame first: the last frame stays meanwhile */
-    if (!backend.ready(cast)) return;
+    if (!backend.ready(cast, building)) return;
     turn.drawing(scene);
     /* the hero's own label in town reads as a stranger's does: "Marlow", "the Wolfer" under it */
     backend.sync(Object.assign({ name: sc.kind === 'hunt' ? null : name, title: sc.kind === 'hunt' ? null : G.playerTitle, roofAlpha, t: now, edges: edges.now(), stillIdle: idleMotion.still() }, cast));
@@ -656,7 +664,9 @@ export async function bootWorld(panel, opts) {
     if (gone) return;
     if (running) turn.aim(hunts.ready() ? sceneNow().kind : activityOf(view()) ? 'hunt' : 'town');   // a hunt just begun, before this answer paints its panels; training is in town
     if (panel.classList.contains('active') && !(running && live())) {
+      building = !frames && live();
       try { step(0); } catch (e) { failedFrame(e); }
+      building = false;
     }
     if (live()) {
       if (!running) {

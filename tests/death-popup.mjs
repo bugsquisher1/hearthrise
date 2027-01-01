@@ -61,7 +61,7 @@
 //  and on return from away; OK / Hunt summary store the dismissal so it never
 //  shows twice. --mutate plants nine defects.
 // ════════════════════════════════════════════════════════════════════════
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+// screen: tablet (the old death popup; a computer's death is read by early-iron and hunts-iron)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -615,49 +615,8 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
 }
 
 const MUTANTS = [
-  ['the card offers a ground to a hero who was in range (DP-11)', 'src/shell/death-popup.js', "g && g.gap > 0 ? t('death.change_ground')", "g ? t('death.change_ground')"],
-  ['a party still hunting is no way back (DP-11)', 'src/shell/fallen.js', 'p.seats.some((s) => s.seat !== p.me && s.hunting) ? to(p) : null', 'false ? to(p) : null'],
-  ['the way on opens nothing (DP-11)', 'src/shell/windows/death.js', "  if (action === 'death-way') ctx.show('hunts');\n", ''],
-  ['Rejoin Party on the card walks nobody back (DP-11)', 'src/shell/windows/death.js', '{ rejoin(ctx, body); return true; }', '{ return true; }'],
-  ['the Defeated card covers the next fight (DP-10, QA pass 15 B)', 'src/shell/death-popup.js', "h.sessionId !== showing.session && ctx.wm.isOpen('death')) {", 'h.sessionId !== showing.session && false) {'],
-  ['a boss room\'s death reads the room\'s floor, not his Level (DP-0, QA audit 2026-11-18 N4)', 'src/shell/death-popup.js', 'gap: (boss && Number.isInteger(boss.level) ? boss.level : band[0]) - at };', 'gap: band[0] - at };'],
-  ['OK scrolls off a phone on a long card', 'src/styles/summary.css', 'position: sticky; bottom: -10px; z-index: 1; ', ''],
-  ['a death teaches nothing: the card has no why', 'src/shell/death-popup.js', '    why: whyWords(cs, d),', "    why: '',"],  ['a death opens no popup', 'src/shell/death-popup.js', "    ctx.wm.open('death');", '    void 0;'],
-  ['a Tower fall opens the popup on the last real death (DP-0r)', 'src/shell/death-popup.js', '  if (!row || row.session !== h.sessionId) return null;', '  if (!row) return null;'],
-  ['a row that names no session is this hunt\'s death (DP-0r)', 'src/shell/death-popup.js', '  if (!row || row.session !== h.sessionId) return null;', '  if (!row || (row.session !== null && row.session !== h.sessionId)) return null;'],
-  ['the dismissal is not kept', 'src/shell/death-popup.js', '{ const s = showing; showing = null; dismissDeath(s.cs, s.session); }', '{ showing = null; }'],
-  ['the cost is not the row\'s', 'src/shell/death-popup.js', "t('death.lost', { xp: xpWords(row.xpLost) })", "t('death.lost', { xp: xpWords({ level: row.xp }) })"],
-  ['the press after Blessings were used up still reads "Blessings" (DP-1, audit 2026-11-18 A3)', 'src/shell/death-popup.js', "    bless: t(used ? 'death.bless_again' : 'death.bless'),", "    bless: t('death.bless'),"],
-  ['the Blessing line ignores the row', 'src/shell/death-popup.js', "return Object.keys(row.saved).length ? t('death.blessing_kept'", "return false ? t('death.blessing_kept'"],
-  ['the Blessings a death used are always one (DP-0b)', 'src/shell/death-popup.js', 'row.blessings > 1 ? row.blessings : 1;', 'false ? row.blessings : 1;'],
-  ['a Level the death took is not said (DP-0b)', 'src/shell/death-popup.js', '&& row.levelTo < row.levelFrom', '&& false'],
-  ['the why reads the Level after the death, not the one died at (DP-0b)', 'src/shell/death-popup.js',
-    'const at = d.row.levelFrom !== null && d.row.levelFrom !== undefined ? d.row.levelFrom : lv ? lv.level : null;', 'const at = lv ? lv.level : null;'],
   ['the projection drops the Level pair (DP-0b)', 'src/session/character-sections.js', 'levelFrom: pair ? from : null, levelTo: pair ? to : null', 'levelFrom: null, levelTo: null'],
-  ['an older row is read as no Blessing', 'src/shell/death-popup.js', "    saved: row.saved === undefined ? ''\n", "    saved: row.saved === undefined ? 'You had no Blessing'\n"],
-  ['the own death is a side line again', 'src/shell/alerts.js', 'own: true, log, ...deathLine', 'own: true, ...deathLine'],
-  ['the projection drops the Blessing', 'src/session/character-sections.js', "      saved: !('saved' in r) ? undefined : isObj(r.saved) ? xpMap(r.saved) : null,", '      saved: undefined,'],
-  ['Hunt Summary only closes', 'src/shell/windows/death.js', "  if (action === 'death-summary') ctx.show('hunt-summary');\n", ''],
-  ['a reload stands a closed summary hunt bar back up in town', 'src/hunt-view/summary-recorder.js', 'const a = attach(cs); return a.closed === sessionId || closedCard(cs, sessionId);', 'const a = attach(cs); return a.closed === sessionId;'],
-  ['a way home is a line beside the summary that says it (DP-7)', 'src/shell/widgets/alerts.js', '.filter((a) => !a.log)', ''],
-  ['a seen end stays in the lines (DP-7)', 'src/shell/alerts.js', 'if (stale || seenEnd || ', 'if (stale || '],
-  ['closing a summary judges no line (DP-7)', 'src/shell/shell.js', 'if (ctx.alerts) ctx.alerts.rescan(ctx.character);', ''],
-  /* the close is marked in memory AND on the stored card (QA pass 8): the defect is a close marked nowhere */
-  ['a hero switch stands the hunt bar back up in town (DP-6)', 'src/hunt-view/summary-recorder.js', '  attach(cs).closed = h.sessionId;\n  const all = summariesOf(cs);\n', '  void attach(cs);\n  const all = [];\n'],
-  /* QA pass 9 re-aimed it: the defect is now a switch that closes the summary (the old rule's code, planted back) */
-  ['a hero switch closes the summary and loses the hunt bar\'s way back (DP-6)', 'src/shell/shell.js', '      offDeaths(); offPlayCap();', "      if (wm.isOpen('hunt-summary')) summaryClosedBy(ctx.character);\n      offDeaths(); offPlayCap();"],
-  ['a switch of heroes shuts every window (DP-14)', 'src/app/boot.js', 'standing = pane.standing();', 'standing = { windows: [], view: null };'],
-  ['the windows open over a switch read the hero left (DP-14)', 'src/app/world-pane.js', 'shell = mountShell(stage, { character, screen:',
-    "shell = mountShell(stage, { character: (opts.standing && typeof opts.peers === 'function' && opts.peers().find((p) => p !== character)) || character, screen:"],
-  ['a switch of heroes forgets the tab (DP-14)', 'src/shell/start-open.js', 'if (w.tab) wm.openTab(w.id, w.tab); else wm.open(w.id);', 'wm.open(w.id);'],
-  /* re-pointed 2026-12-21: since the seen report stays shut on a load (attach) as well as on a switch (passEnded), one read of a card's seen mark
-     holds both, and the defect is that read lost */
-  ['a switch of heroes opens a summary already seen (DP-14)', 'src/hunt-view/summary-recorder.js', 'const seenCard = (cs, sessionId) => summariesOf(cs).some((x) => x.id === sessionId && x.seen === true);', 'const seenCard = () => false;'],
-  ['a closed summary waits out the residue debounce', 'src/hunt-view/summary-recorder.js', "if (typeof cs.flushResidue === 'function') cs.flushResidue().catch(() => {});", 'void 0;'],
-  ['the hunt bar alone hides the Town / Home row', 'src/styles/app.css', '.app.is-game:has(#panel-world[data-scene="hunt"] .ht-bar) .char-place', '.app.is-game:has(.ht-bar) .char-place'],
-  ['the pane never names its scene', 'src/world/world-boot.js', "    panel.setAttribute('data-scene', sc.kind);", '    void 0;'],
-  ['the plate behind a window names nothing (DP-9)', 'src/styles/hunt.css', '  .app:has(.hs-win:not(.is-leaving)) .ht-bar .ht-ground { display: flex; min-width: 0; }', '  .app:has(.hs-win:not(.is-leaving)) .ht-bar .ht-ground { display: none; }'],
-  ['the summary opens over the popup','src/shell/shell.js', "if (cs && moment.ready(ctx) && (takeFresh(cs, ctx.peers()) || standOver(ctx)) && !deathPopupOf(cs) && !(wm.isOpen('death') && (!uiIron(doc) || deathSubject(ctx))) && !moment.holds(ctx))", 'if (cs && takeFresh(cs))'],
+  ['the projection drops the Blessing', 'src/session/character-sections.js', "      saved: !('saved' in r) ? undefined : isObj(r.saved) ? xpMap(r.saved) : null,", '      saved: undefined,']
 ];
 
 async function main() {

@@ -47,6 +47,8 @@ export { characterListHtml, loadingCardHtml } from './character-list.js';
 export { drawRosterFaces } from './roster-faces.js';
 export { paintWhatsNew } from './whats-new.js';
 export { createAlertCenter } from '../shell/alerts.js';
+export { mountOffWhy } from '../shell/off-why.js';
+export { mountLauncherNames } from '../shell/launcher-names.js';
 export { mountMarketWatch } from '../shell/market-watch.js';
 export { mountOfferWatch } from '../shell/offer-watch.js';
 export { mountReleaseNews } from '../shell/release-news.js';

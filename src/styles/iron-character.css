@@ -177,8 +177,8 @@
 :root[data-ui="iron"] .ic-find { display: flex; align-items: center; gap: calc(6 * var(--m-ap)); margin-bottom: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-find > .ik-search { flex: 1; min-width: 0; }
 :root[data-ui="iron"] .ic-check { flex: none; display: flex; align-items: center; gap: calc(3 * var(--m-ap)); cursor: pointer; color: var(--k-label); }
-:root[data-ui="iron"] .ic-looks { display: flex; flex-wrap: wrap; align-items: flex-end; align-content: flex-start; gap: calc(3 * var(--m-ap)); flex: 0 1 auto; min-height: 0; margin: 0; padding: var(--m-ap); overflow-y: auto;
-  list-style: none; }
+:root[data-ui="iron"] .ic-looks { display: flex; flex-wrap: wrap; align-items: flex-end; align-content: flex-start; gap: calc(3 * var(--m-ap)); flex: 0 1 auto; min-height: 0; margin: 0; padding: var(--m-ap); overflow: hidden auto;
+  list-style: none; }   /* a look's picture is wider than its card: the last one gave the list a sideways bar */
 :root[data-ui="iron"] .ic-card { position: relative; display: block; box-sizing: border-box; width: calc(38 * var(--m-ap)); height: calc(46 * var(--m-ap)); padding: 0; background: none; cursor: pointer; }
 :root[data-ui="iron"] .ic-card.is-wide { width: calc(56 * var(--m-ap)); height: calc(60 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-card > canvas { position: absolute; left: calc(50% - 34 * var(--m-ap)); bottom: calc(-2 * var(--m-ap)); width: calc(64 * var(--m-ap)); height: calc(60 * var(--m-ap)); }

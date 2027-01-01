@@ -45,16 +45,14 @@ import { createServerLink } from '../session/server.js';
 import { renderAuthScreen, AUTH_BRAND, firstMode, rememberHere } from './sign-in.js';
 import { renderBannedNotice, renderClosedNotice } from './closed-notice.js';
 import { startObservability, track, trackOnce, useHeroReaders } from '../net/observability.js';
-import { GAME_MODULES } from './game-modules.js';
+import { GAME_MODULES, IRON_MODULES } from './game-modules.js';
 import { loadGlyphs } from './glyphs-loader.js';
 import { startDiagnostics } from '../net/diagnostics.js';
 import { mountPressAck } from '../shell/press-ack.js';
-import { mountOffWhy } from '../shell/off-why.js';
-import { mountLauncherNames } from '../shell/launcher-names.js';
 import { connection, mountConnectionLine } from '../net/connection.js';
 import { liveOverlayWanted, mountLiveOverlay } from './live-overlay.js';
 import { mountNewVersion } from './new-version.js';
-import { frameOf, mountDevicePx, sizePicked, SIZE_PARTS } from '../render/device-px.js'; import { mountUiSkin, UI_SKIN_EVENT, uiIron } from '../render/ui-skin.js'; import { mountStreamer, shownEmail } from '../render/streamer.js';
+import { frameOf, mountDevicePx, sizePicked, SIZE_PARTS } from '../render/device-px.js'; import { asks, COMPUTER_QUERY, mountUiSkin, UI_SKIN_EVENT, uiIron } from '../render/ui-skin.js'; import { mountStreamer, shownEmail } from '../render/streamer.js';
 import { raiseBackdrop } from './auth-backdrop.js';
 import { say, pageLang } from '../data/lang.js';
 import { keepTrying } from '../net/retry.js';
@@ -86,7 +84,8 @@ function preloadGame(doc) {
   if (preloaded) return; preloaded = true;
   /* at this module's own stamp (the site build writes one on every import): a preload at any other key is a second fetch */
   const stamp = new URL(import.meta.url).search;
-  for (const path of GAME_MODULES) {
+  /* a computer's own screens beside them: asked for once the game half had run, they came one round after another (2026-12-31: 1.3 s at 80 ms) */
+  for (const path of asks(doc.defaultView, COMPUTER_QUERY) ? GAME_MODULES.concat(IRON_MODULES) : GAME_MODULES) {
     const link = doc.createElement('link');
     link.rel = 'modulepreload';
     link.href = path + stamp;
@@ -321,7 +320,7 @@ function startApp(win, site) {
       if (s === 'lost' || s === 'held') gone = true;
       else if (s === 'ok' && gone) { gone = false; if (account) account.backOnline(); }
     });
-    watchers = [{ destroy: offLine }, G.mountPicturesBack(doc), mountPressAck(doc, account.intents), G.mountSoundWatch(win, account), mountConnectionLine(doc, undefined, { words: (s) => lostWords(s, online(), site.last()), ask: (s) => (s === 'lost' && online() ? site.get(false) : null) }), mountOffWhy(doc), mountLauncherNames(doc), G.mountMarketWatch(win, account, alerts), G.mountSocialWatch(account, alerts),
+    watchers = [{ destroy: offLine }, G.mountPicturesBack(doc), mountPressAck(doc, account.intents), G.mountSoundWatch(win, account), mountConnectionLine(doc, undefined, { words: (s) => lostWords(s, online(), site.last()), ask: (s) => (s === 'lost' && online() ? site.get(false) : null) }), G.mountOffWhy(doc), G.mountLauncherNames(doc), G.mountMarketWatch(win, account, alerts), G.mountSocialWatch(account, alerts),
       G.mountOfferWatch(account, alerts), G.mountReleaseNews(account, alerts, createdAtOf(auth)), G.mountSplitWatch(account, alerts), G.mountBackRowWatch(account, alerts), G.mountTownCriers(win, account), G.mountNoticeWatch(win, account), G.mountIronWatch(win, account, alerts)];   // the town criers' tips in Global chat (display only, never sent)
     if (liveOverlayWanted(win.location.search)) watchers.push(mountLiveOverlay(win, account));
     account.social.chat.followAlerts(alerts);   // the alerts are also the chat's System lines
@@ -429,10 +428,10 @@ function startApp(win, site) {
   /* Play one hero, then open `others` beside it (a press: every hero the roster holds; a reload: the ones the tab had
      open). False when it could not open. */
   async function play(slot, others = rosterSlots) {
-    const a = account;
+    const a = account; a.comes(others);
     const r = await a.open(slot);
     if (!r.ok) {
-      openWhy = r.reason;
+      a.comes([]); openWhy = r.reason;
       const m = root.querySelector('.auth-message');
       if (m) m.textContent = r.reason === 'limit' ? G.fullWords(r.limit)
         : r.reason === 'error' ? G.askWords('open') : say('Your hero didn\'t load. Try again soon.');

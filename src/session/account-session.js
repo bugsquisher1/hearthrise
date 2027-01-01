@@ -74,6 +74,7 @@ import { itemRowsOf } from './account-items.js';
 import { startRead, dropPre, adopt, seed } from './join-read.js';
 import { lastClimbOf } from './tower-sections.js';
 import { AccountCoach } from './account-coach.js';
+import { behindWall } from './gm-wall.js';
 import { heardNews } from './tab-bus.js';
 
 /* What the account's characters share: the depot (2026-11-27-account-depot.sql) and the
@@ -128,12 +129,12 @@ export class AccountSession {
        tab's sign-in: src/net/auth.js 'switched'); this account's purse, Storage, roster and heroes stay its own, and its
        server link sends nothing as that one (auth.tokensFor). */
     this.uid = o.auth.userId();
-    this.server = o.server;
+    this.server = behindWall(o.server);   // a Game Master's page asks nothing the server refuses it (gm-wall.js)
     /** The asks in flight (intent-ledger.js): the server link's, shared with every CharacterSession. */
     this.intents = (o.server && o.server.intents) || createIntentLedger();
     this.config = o.config || SESSION_CONFIG;
     this.tabId = tabSessionId(o.tab, this.config);
-    this._tab = o.tab || null; this._device = o.device || null;
+    this._tab = o.tab || null; this._device = o.device || null; this._coming = [];   // the heroes this load still opens (comes)
     this._ending = false;
     this._channel = o.channel || null;
     this._timers = o.timers || {};
@@ -148,7 +149,7 @@ export class AccountSession {
     this._pre = new Map();           // slot -> its push topic joined before the start read, until that hero opens on it (join-read.js)
     this._bootSocial = null;         // the start read's social snapshot, until the social side starts on it (takeBootSocial)
     /* WHAT THE COACH HAS TAUGHT is the account's (1039-account-coach.sql): one store, every open hero reads it and repaints on it. */
-    this.coach = new AccountCoach(o.server || null);
+    this.coach = new AccountCoach(this.server || null);
     this.coach.subscribe(() => this.redraw('coach'));
     /* THIS LOGIN'S OTHER TABS (tab-bus.js, audit 2026-11-29 R-22): versions told and heard, a newer one re-read from the server, never applied */
     this._bus = o.tabBus || null;
@@ -300,10 +301,13 @@ export class AccountSession {
   lastOpen() { const d = openOf(this._device, this.userId, this.config); return openOf(this._tab, this.userId, this.config) || (d && { ...d, device: true }); }
   forgetOpen() { for (const st of [this._tab, this._device]) if (st) st.remove(this.config.openKey); }
 
+  /** The heroes about to be opened beside the first: kept with the open ones until openOthers has answered, or a reload in between brought back one hero of four. */
+  comes(slots) { this._coming = slots; }
+
   /* This tab's open heroes and the shown one, kept in the tab store and the device's for the next load (lastOpen); not while signing out. */
   _keepOpen() {
     if (this._ending) return;
-    for (const st of [this._tab, this._device]) if (st) st.set(this.config.openKey, JSON.stringify({ uid: this.userId, slots: this.characters().map((c) => c.slot), viewed: this.viewed }));
+    for (const st of [this._tab, this._device]) if (st) st.set(this.config.openKey, JSON.stringify({ uid: this.userId, slots: [...new Set(this.characters().map((c) => c.slot).concat(this._coming))], viewed: this.viewed }));
   }
 
   /** Show another open character. Only the pointer moves; every CharacterSession is left exactly as it was. */
@@ -507,7 +511,7 @@ export class AccountSession {
     /* each _open takes its seat (or answers 'limit', sending nothing) before its first await, in slot-list
        order, so the limit holds however many start together */
     await Promise.all(want.map((slot) => this._openOnce(slot)));
-    return this.characters().map((c) => c.slot);
+    this.comes([]); this._keepOpen(); return this.characters().map((c) => c.slot);
   }
 
   /**

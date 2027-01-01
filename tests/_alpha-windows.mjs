@@ -37,7 +37,7 @@
 //                            AW-70b AW-97 AW-104
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
-import { leaseBrowser, launchOptions } from './_chrome.mjs';
+import { leaseBrowser, launchOptions, TABLET } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
 import { mkdtempSync, cpSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -207,7 +207,7 @@ const WORN = process.env.HR_WORN ? await import('./_heroes-whole.mjs') : null;
 
 /** One guard's page rules: its pure rules first when nothing is planted (a page mutant never runs them), then ONE stub
     server serving `overrides` in place of their files and ONE Chromium, and `body({ fails, open, shot, runs })` runs the rules in
-    their order. `open(o)` is a fresh context signed in to the fixture character (o.viewport, o.touch: a touch screen, o.mutateEnv, o.residue);
+    their order. `open(o)` is a fresh context signed in to the fixture character (o.viewport, o.touch: a phone's touch, o.tablet: a screen with no mouse, which draws the old windows, o.computer: a mouse in a guard of those, o.mutateEnv, o.residue);
     `shot(page, name)` writes a visual-gate screenshot under --shots. The fail lines.
     `runs(...ids)`: a guard that puts each block behind the rule ids it reads (`if (runs('WD-HOUSE')) { … }`) lets a page mutant run only
     the blocks of its rules (mutate passes `rules`, rulesOf: the rule on record as its catch and every rule its name holds), not every
@@ -225,7 +225,7 @@ export async function pageRun(overrides, shots, { stopAtFirst = false, rules = n
   let barred = null;
   const withBars = async () => (barred = barred || await chromium.launch(launchOptions({ headless: true, ignoreDefaultArgs: ['--hide-scrollbars'] })));
   const open = async (o = {}) => {
-    const ctx = await (o.bars ? await withBars() : browser).newContext({ viewport: o.viewport || { width: 1440, height: 900 }, ...(o.scale ? { deviceScaleFactor: o.scale } : {}), ...(o.touch ? { hasTouch: true, isMobile: true } : {}) });
+    const ctx = await (o.bars ? await withBars() : browser).newContext({ viewport: o.viewport || { width: 1440, height: 900 }, ...(o.scale ? { deviceScaleFactor: o.scale } : {}), ...(o.touch ? { hasTouch: true, isMobile: true } : o.tablet ? TABLET : o.computer ? { hasTouch: false } : {}) });
     const page = await ctx.newPage();
     /* a browser lists 250 files and stops: past them "never asked for" reads true of anything (LO-3's mutant escaped, 2026-12-23) */
     await page.addInitScript(() => performance.setResourceTimingBufferSize(5000));
@@ -271,9 +271,11 @@ export async function pageRun(overrides, shots, { stopAtFirst = false, rules = n
 // g = { guard: 'tests/alpha-windows-x.mjs', green: what its plain run proves, pure: () => fails | null (its pure rules),
 //       checks: (overrides, shots, opts) => fails | null (its page rules), mutants: its MUTANTS, companion: its COMPANION,
 //       judges: { name prefix: (over, file) => fails } (a mutant so named is judged by a pure rule on a planted src, never the page) }
+/* The judge a mutant's name begins with, by its whole rule: 'RB-1' took RB-12, and the pure rule let it by (2026-12-31). */
+const judgeIn = (g, name) => Object.keys(g.judges).find((p) => name.startsWith(p) && !(/\d$/.test(p) && /^\d/.test(name.slice(p.length))));
 const nameOf = (g) => g.guard.replace(/^tests\//, '').replace(/\.mjs$/, '');
 
-/** The plain run (and --pure, --shots <dir>). Exit code. */
+/** The plain run (and --pure, --shots <dir>, --only SI-2,SI-18: those page rules alone, and it says so). Exit code. */
 export async function plain(g, argv = process.argv) {
   const name = nameOf(g);
   const at = argv.indexOf('--shots');
@@ -281,10 +283,11 @@ export async function plain(g, argv = process.argv) {
   if (shots) await mkdir(shots, { recursive: true });
   const pureOnly = argv.includes('--pure');
   if (pureOnly && !g.pure) { console.log(name + ' --pure: no pure rules here (its rules are in the page)'); return 0; }
-  const fails = pureOnly || !g.checks ? await g.pure() : await g.checks(null, shots);
+  const only = argv.includes('--only') ? String(argv[argv.indexOf('--only') + 1] || '').split(',').filter(Boolean) : null;
+  const fails = pureOnly || !g.checks ? await g.pure() : await g.checks(null, shots, only ? { rules: only } : undefined);
   for (const f of fails) console.log('  ✗ ' + f);
   const tag = pureOnly ? ' --pure' : '';
-  console.log(fails.length ? name + tag + ': ' + fails.length + ' rule(s) RED' : name + tag + ': ' + (pureOnly ? 'the pure rules hold' : g.green) + (shots ? ' (shots in ' + shots + ')' : ''));
+  console.log(fails.length ? name + tag + ': ' + fails.length + ' rule(s) RED' : name + tag + ': ' + (pureOnly ? 'the pure rules hold' : only ? 'only ' + only.join(', ') + ' was played' : g.green) + (shots ? ' (shots in ' + shots + ')' : ''));
   return fails.length ? 1 : 0;
 }
 
@@ -315,7 +318,7 @@ export async function mutate(g, argv = process.argv) {
   const one = (argv.find((x) => x.startsWith(ONE)) || '').slice(ONE.length);
   if (one) {   // the child: judge exactly this pure mutant, say its verdict, exit with its copy of src
     const m = g.mutants.find(([n]) => n === one);
-    const by = m && Object.keys(g.judges).find((p) => one.startsWith(p));
+    const by = m && judgeIn(g, one);
     const p = m && plantOf(g, one, m[1], m[2], m[3], (f) => readFileSync(join(ROOT, f), 'utf8'));
     const v = !m || !by ? { kind: 'harness', why: 'no pure mutant named ' + one }
       : p.missing ? { kind: 'harness', why: 'anchor not found in ' + p.missing } : await judge(() => g.judges[by](p.over, m[1]));
@@ -333,7 +336,7 @@ export async function mutate(g, argv = process.argv) {
   const shard = (argv.find((x) => x.startsWith('--shard=')) || '').slice(8);
   const mine = scopedMutants(g.guard, picked, { companion: Object.fromEntries(Object.entries(g.companion).map(([k, v]) => [k, [v[0]]])), tag: shard ? ' (shard ' + shard + ')' : '' });
   if (!mine.length) return 0;
-  const judgeOf = (n) => Object.keys(g.judges).find((p) => n.startsWith(p));
+  const judgeOf = (n) => judgeIn(g, n);
   const pureOnly = mine.every(([n]) => judgeOf(n));
   const clean = await cleanControl(() => (pureOnly ? g.pure() : g.checks(null, null)), { samePlain: !pureOnly && !!g.checks });
   console.log(clean.line);
@@ -370,7 +373,7 @@ export const isLayout = ([, file], companion) => /\.css$/.test(file) || !!(compa
 async function stillShows(g) {
   const name = nameOf(g);
   const caught = caughtRules(g.guard);
-  const mine = g.mutants.filter((m) => isLayout(m, g.companion[m[0]]) && !Object.keys(g.judges).some((p) => m[0].startsWith(p)));
+  const mine = g.mutants.filter((m) => isLayout(m, g.companion[m[0]]) && !judgeIn(g, m[0]));
   if (!mine.length) { console.log(name + ' ' + STILL + ': no planted fault here is a stylesheet\'s'); return 0; }
   const read = (f) => readFileSync(join(ROOT, f), 'utf8');
   /* the rule on record alone when there is one: a name may tell of others in passing */

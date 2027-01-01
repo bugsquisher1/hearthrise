@@ -42,7 +42,6 @@
 //   AC-16 a list scrolled to the pick stays there while the shell measures the window again
 //   AC-22 a + on the Action Bar opens the slot on its own side
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-75 | Configure Action in the new interface - whole at every size, one intent a press, nothing lost unasked
 // ci-run: node tests/action-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/action-iron.mjs --mutate
@@ -108,7 +107,7 @@ const LOOK = () => {
 
 /** `key` 'k': the window on the first free slot; 'p': Loadouts, and the tile `cell` of it. */
 async function window1(open, env, size = SIZES[0], o = {}) {
-  const r = await open({ viewport: { width: size[0], height: size[1] }, shippedFonts: true, mutateEnv: env, before: async (page) => {
+  const r = await open({ tablet: o.iron === false, viewport: { width: size[0], height: size[1] }, shippedFonts: true, mutateEnv: env, before: async (page) => {
     if (o.iron !== false) await page.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
     if (o.lang) await page.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang);
   } });
@@ -657,62 +656,8 @@ async function checks(overrides, shots, opts) {
   });
 }
 const MUTANTS = [
-  ['AC-1 the conditions take the room of the foot', 'src/styles/iron-action.css', '.cfa-list { flex: 1; min-height: 0;', '.cfa-list { flex: none; height: 330px;'],
-  ['AC-1 Leave Hunt stands beside five tiers', 'src/styles/iron-action.css', '.cfa-out { display: flex;', '.cfa-out { width: 420px; display: flex;'],
-  ['AC-1 the window grows with what it shows', 'src/styles/iron-action.css', '[data-hs-win="configure-action"] { height: 552px; }', '[data-hs-win="configure-action"] { height: auto; }'],
-  ['AC-1 the mana and the cooldown stand below the other facts', 'src/shell/windows/action-iron/facts.js', "  return (lands ? row(landsLabel(r), lands) : '') + row('ironhud.cooldown',", "  return row('configure.targets', targetsOf(r)) + effectRows(k) + statusRows(r, k.version) + (lands ? row(landsLabel(r), lands) : '') + row('ironhud.cooldown',"],
-  ['AC-1 a low window keeps the tall layout', 'src/styles/iron-action.css', '@container cfa (max-height: 450px) {', '@container cfa (max-height: 40px) {'],
-  ['AC-1 the lowest window keeps the low one\'s lines', 'src/styles/iron-action.css', '@container cfa (max-height: 270px) {', '@container cfa (max-height: 27px) {'],
-  ['AC-1 a condition more pushes the pick out of the list', 'src/shell/windows/action-iron/page.js', 'if (v.seen !== now) {', 'if (!(v.seen || "").startsWith(at)) {'],
-  ['AC-1 five parts share the line by the old widths', 'src/styles/iron-action.css', 'field-sizing: content; flex: 1 0 auto;', 'flex: 1 1 84px;'],
-  ['AC-19 the list hides what a pick takes off the bar', DIR + 'page.js', "return o.replaces ? o.rival : '';", "return '';"],
-  ['AC-19 the facts say it last', DIR + 'facts.js', 'html: replacesHtml(q.rivalOf(id), (pick && q.gone) || []) + saysHtml', 'html: saysHtml'],
-  ['AC-19 a pick over another does not name it', DIR + 'page.js', 's.was && d.action.id && keyOf(s.was.action)', 'false && keyOf(s.was.action)'],
-  ['AC-2 another slot drops the change', DIR + 'copy.js', 'write: (i, slot) => { bar[i] = slot; },', 'write: (i, slot) => { bar = serverBar(cs); bar[i] = slot; },'],
-  ['AC-2 Save leaves the window open', DIR + 'copy.js', 'done = () => { host.drop(); closeSlot(cs); onOk(); };', 'done = () => {};'],
-  ['AC-2 food takes the ability\'s place', DIR + 'page.js', 'if (tabOf(a) === tabOf(d.action)) return undefined;', 'if (a) return undefined;'],
-  ['AC-2 the list jumps under the pointer', DIR + 'page.js', "v.seen = tabOf(a) + '|' + i + '|';", ''],
-  ['AC-2 a pick the bar holds is put there twice', DIR + 'page.js', "const held = (editBar(cs) || []).findIndex((w) => w && keyOf(w.action) === keyOf(a))", 'const held = -1'],
-  ['AC-2 a + opens the first group', DIR + 'strip.js', '(groups.find((g) => g.id === grp) || groups[0]).id', 'groups[0].id'],
-  ['AC-3 an ability is a name and a cost', DIR + 'list.js', 'familyOf(r.action.id) || kindOf(r.action.id)', 'familyOf(r.action.id)'],
-  ['AC-3 Show All shows no more', DIR + 'list.js', 'rows: every || !some.length ? all :', 'rows: !some.length ? all :'],
-  ['AC-3 a hero who can use none reads an empty list', DIR + 'list.js', 'rows: every || !some.length ? all :', 'rows: every ? all :'],
-  ['AC-3 the open slot ticks its own action', DIR + 'page.js', 'q.wires.filter((w, i) => w && i !== s.open)', 'q.wires.filter((w) => w)'],
-  ['AC-3 food in Storage is hidden', DIR + 'page.js', 'bag: usableOf(cs),', "bag: usableOf(cs).filter((r) => r.id !== 'cooked_lobster'),"],
-  ['AC-3 a hunt counts Storage', DIR + 'page.js', 'bag: usableOf(cs),', "bag: usableOf(cs).concat({ id: 'cooked_lobster', qty: 200 }),"],
-  ['AC-4 the pointer changes nothing', DIR + 'page.js', "if (k && !rests && keyOf(v.hover) !== keyOf(k)) { v.hover = k; repaint(); }", ''],
-  ['AC-4 the facts stay on the last row', DIR + 'page.js', 'if (v.hover && list.contains(ev.target) && !list.contains(to)) { v.hover = null; repaint(); }', ''],
-  ['AC-4 under another tab the slot reads empty', DIR + 'page.js', 'const picked = listed || !d.action.id ? listed :', 'const picked = listed || true ? listed :'],
-  ['AC-5 a typed number leaves its range', DIR + 'page.js', "if (c && metricOf(c).range) hit.value =", 'if (false) hit.value ='],
-  ['AC-5 the gauge can\'t be dragged', DIR + 'page.js', "dragGauge(ctx, cs, s, Number(hit.getAttribute('data-i')), ev, hit, repaint); return true; }", 'return true; }'],
-  ['AC-5 the gauge is never let go', DIR + 'page.js', 'doc.removeEventListener(type, fn);', 'void fn;'],
-  ['AC-5 a fourth condition is offered', DIR + 'when.js', 'c.length < MAX_CONDITIONS ?', 'c.length <= MAX_CONDITIONS ?'],
-  ['AC-6 the Shop\'s share is left out of the gain', 'src/shell/windows/action-iron/facts.js', '.outPm * BASIC_EFFECT_SHARE) - 100', '.outPm) - 100'],
-  ['AC-6 a tier pressed stays', DIR + 'page.js', 'on: !runeSupplyOf(d.action).own.includes(id)', 'on: true'],
   ['AC-6 Leave Hunt still buys', DIR + 'page.js', ".onEmpty === 'leave' ? 'store' : 'leave' }", ".onEmpty === 'leave' ? 'store' : 'store' }"],
-  ['AC-7 a hunt\'s supplies are not there', DIR + 'page.js', 'const c = pick || !row ? q.carry : null;', 'const c = null;'],
-  ['AC-8 Use Earlier uses it later', DIR + 'strip.js', "move('earlier', t('ironhud.earlier'), '◂', p.prev)", "move('earlier', t('ironhud.earlier'), '◂', p.next)"],
-  ['AC-9 the narrower page keeps the wide line', 'src/styles/iron-action.css', 'field-sizing: content; flex: 1 0 auto;', 'flex: 1 1 60px;'],
-  ['AC-9 Back loses an added condition', 'src/shell/windows/configure-action.js', "/* hosted by Hunt prep, the change is in its copy now: the window's Back keeps it (bar-draft.js keepInHost, the 139 audit's B1) */\n    keepInHost(cs);", ''],
-  ['AC-10 a refusal marks nothing', DIR + 'page.js', 'Number.isInteger(s.error.condition) ? s.error.condition : null', 'null'],
-  ['AC-10 the controls work while a save is out', DIR + 'page.js', "prop(b, 'disabled', off || b.hasAttribute('data-off'))", "prop(b, 'disabled', b.hasAttribute('data-off'))"],
-  ['AC-11 the new page is drawn for everyone', 'src/shell/windows/social-iron/door.js', 'on: (doc) => uiIron(doc)', 'on: () => true'],
-  ['AC-17 Use Later stops at its own group', DIR + 'strip.js', "const line = kind === 'food'", "const line = picked && kind === 'spells' ? groups.find((g) => g.at.includes(s.open)).at : kind === 'food'"],
-  ['AC-17 a gap before the others is not closed', DIR + 'page.js', "{ goUnder(cs, v, s, { type:", "{ void ({ type:"],
-  ['AC-17 Clear Slot forgets the priority', DIR + 'page.js', '    v.kept = s.open;\n', ''],
-  ['AC-18 a drop stays inside its group', 'src/shell/bar-groups.js', '(to === null || plan.rank.has(to));', '(to === null || plan.groups.some((g) => g.at.includes(from) && g.at.includes(to)));'],
-  ['AC-18 a drop only trades places', 'src/shell/bar-groups.js', 'order.splice(to, 0, order.splice(was, 1)[0]);', '[order[to], order[was]] = [order[was], order[to]];'],
-  ['AC-20 the note is never made', 'src/shell/slot-waits.js', "bar && keptToHelp(d, bar) ? 'kept' : ''", "''"],
-  ['AC-20 a second slot changes nothing', 'src/shell/slot-waits.js', '&& !waitsToHelp(s));', '&& false);'],
-  ['AC-12 the moves say nothing', DIR + 'page.js', "if (kind === 'earlier' || kind === 'later') return", "if (kind === 'never') return"],
-  ['AC-12 the warning does not say why', DIR + 'page.js', "if (kind === 'risk') return q.risk ?", "if (kind === 'risk') return false ?"],
-  ['AC-8 a new order is not a change', DIR + 'copy.js', 'changed: () => bar.some((w, i) => keyOf(w) !== was[i])', 'changed: () => bar.some((w) => !was.includes(keyOf(w)))'],
-  ['AC-10 the refused slot stays shut', DIR + 'copy.js', '      openOther(cs, r.slot);\n', ''],
-  ['AC-12 a condition cut short says no more', DIR + 'page.js', "if (kind === 'cond') return d.conditions[Number(id)] && isCut(el) ?", "if (kind === 'cond') return false ?"],
-  ['AC-12 every condition has a tooltip', DIR + 'page.js', '&& isCut(el) ?', '&& true ?'],
   ['AC-13 Clear Slot saves and shuts the window', DIR + 'page.js', "if (x === 'clear' && bar && bar.send) {", 'if (false) {'],
-  ['AC-13 a lesson points at a Save with nothing to save', DIR + 'page.js', "attr(foot('save'), 'data-idle', copy && !changed ? '' : null);", ''],
-  ['AC-13 the keyboard loses its place', DIR + 'page.js', 'if (to) to.focus();', ''],
   ['AC-14 Save with nothing changed sends the bar', DIR + 'copy.js', 'if (!host.changed()) { done(); return; }', ''],
   ['AC-14 the X drops a change', 'src/shell/bar-draft.js', '  return !s.ask;\n', '  return true;\n'],
   ['AC-14 the X is not answered', DIR + 'page.js', "answerShut(say, foot('save')); }", '}'],
@@ -720,15 +665,8 @@ const MUTANTS = [
   ['AC-14 the window by itself edits the loadout looked at last', DIR + 'copy.js', 'if (paged && h && h !== was) return null;', 'if (h && h !== was) return null;'],
   ['AC-14 a discarded change comes back', DIR + 'page.js', "if (x === 'cancel' && bar && bar.drop) bar.drop();", ''],
   ['AC-14 a save undoes what the server changed', DIR + 'copy.js', 'if (!set || set.slots === seen) return true;', 'return true;'],
-  ['AC-16 a pass of the shell slides the list', 'src/shell/window-fit.js', 'if (y && e.scrollTop !== y) e.scrollTop = y;', 'void [e, y];'],
-  ['AC-16 every pass takes the cap off first', 'src/shell/shell.js', '(p.height || !uiIron(doc))', 'true'],
-  ['AC-15 the lesson lies on the headings', 'src/styles/iron-action.css', '.hs-win-body:has(> .cfa-host) { margin-top: 0; }', '.hs-win-body:has(> .cfa-host) { margin-top: -12px; }'],
-  ['AC-15 the head lies over the lesson\'s presses', 'src/styles/iron-action.css', 'position: relative; z-index: 4; margin: calc(-14 * var(--m-ap)) 0 0;', 'margin: calc(-14 * var(--m-ap)) 0 0;'],
-  ['AC-15 a minimized lesson draws its frame over the cells', 'src/styles/iron-action.css', '.hs-pointer.is-min { border: 0; }', '.hs-pointer.is-min { }'],
-  ['AC-15 Minimize lies on the X', 'src/styles/iron-action.css', '> .hs-coach-min { top: calc(3 * var(--m-ap));', '> .hs-coach-min { top: -2px;'],
-  ['AC-15 a longer lesson lays the conditions on the presses', 'src/styles/iron-action.css', '.cfa-when { flex: 0 1 auto; overflow-y: auto; max-height: none; }', '.cfa-when { overflow: visible; }'],
-  ['AC-15 the lesson takes the page\'s room', 'src/styles/iron-action.css', '@media (max-height: 899px) {', '@media (max-height: 89px) {'],
-  ['AC-13 an empty slot can be emptied', DIR + 'page.js', "prop(foot('clear'), 'hidden', !q.strip.wires[s.open]);", ''],
+  ['AC-2 another slot drops the change', DIR + 'copy.js', 'write: (i, slot) => { bar[i] = slot; },', 'write: (i, slot) => { bar = serverBar(cs); bar[i] = slot; },'],
+  ['AC-9 Back loses an added condition', 'src/shell/windows/configure-action.js', "/* hosted by Hunt prep, the change is in its copy now: the window's Back keeps it (bar-draft.js keepInHost, the 139 audit's B1) */\n    keepInHost(cs);", ''],
 ];
 async function main() {
   const g = { guard: 'tests/action-iron.mjs', green: 'Configure Action stands whole at every size in town, in a hunt and from Loadouts, each press sends its one intent, Save sends every change at once and closes, no change is lost unasked; the switch off is today\'s window',

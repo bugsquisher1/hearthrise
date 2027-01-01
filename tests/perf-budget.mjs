@@ -173,8 +173,12 @@ const MUTANTS = [
     '  function step(dt) {\n    const G = view();\n', '  function step(dt) {\n    { const b = Math.floor(performance.now() / 20000); if (b !== step.b) { step.b = b; const t = performance.now(); while (performance.now() - t < 200); } }\n    const G = view();\n', /^long frame/, 'scenario', 4],
   ['an unbounded log (the combat log keeps every line, rendered in the log)', 'src/hunt-view/combat-log.js',
     '    if (lines.length > LOG_MAX_LINES) lines.splice(0, lines.length - LOG_MAX_LINES);\n', '', /^(heap|dom)/, 'scenario', 4],
+  ['a hero switch: the page\'s settings cleared before the old screen is off it (PB-ONCE)', 'src/shell/shell.js',
+    '      shell.remove(); screen.remove();\n      clearPlayPrefs(ctx.doc);', '      clearPlayPrefs(ctx.doc);\n      shell.remove(); screen.remove();', /^once: \d+ of the page/, 'leak'],
+  ['a hero switch: the widgets written again as the mount ends (PB-ONCE)', 'src/shell/shell.js',
+    'aside.waits(row))).length) paintWidgets();', 'aside.waits(row))).length + 1) paintWidgets();', /^once: a hero's widgets/, 'leak'],
   ['every answer repaints the shell and draws the World again inside it (live v0.2.23)', 'src/app/world-pane.js',
-    'const offChar = character.subscribe(() => { if (!queued) { queued = true; queueMicrotask(repaint); } });',
+    'const offChar = character.subscribe(() => { if (!queued) { queued = true; if (!mounting) queueMicrotask(repaint); } });',
     'const offChar = character.subscribe(() => { if (runtime) runtime.sync(); shell.paint(); });', /^repaint/],
   ['the World draws a frame on every answer although its loop runs', 'src/world/world-boot.js',
     "if (panel.classList.contains('active') && !(running && live())) {", "if (panel.classList.contains('active')) {", /^repaint/, 'scenario', 4],
@@ -686,6 +690,33 @@ async function pixelRule(browser, extra) {
    The real client on the same scripted hunt, read with Chromium's own count of DOM nodes and listeners after a forced GC:
    the document's live count cannot see a detached tree. No element handle is kept across the acts (page.click only): a
    handle a test holds retains the tree it is in, and looks exactly like the leak this measures. */
+/* A HERO SWITCH DOES EACH THING ONCE (2026-12-31: a switch held 100 to 126 ms). Counted, not timed, so a busy machine changes nothing. In the task that puts the
+   next hero's screen up: its widgets are written once, and the page's own settings are cleared with the old screen already off it (cleared first, the whole old page was styled
+   again to be thrown away). The third, its canvases let go a few at a time, is tests/shell-core.mjs L3. */
+async function onceRule(page, hop) {
+  /* with Chat open on both heroes: a window that opens with the screen writes the widgets as it opens, and the mount is not to write them again */
+  const chat = () => !!document.querySelector('[data-hs-win="chat"]');
+  for (const i of [1, 0]) { await hop(i); if (!await page.evaluate(chat)) { await page.keyboard.press('Enter'); await page.waitForFunction(chat, null, { timeout: 5000 }); } }
+  await page.evaluate(() => {
+    const O = window.__once = { passes: 0, early: 0 };
+    const S = CSSStyleDeclaration.prototype, root = document.documentElement, set = S.setProperty, drop = S.removeProperty, off = Element.prototype.removeAttribute;
+    let mount = 0;   // the widgets' writes in one unbroken call (a repaint that follows close behind is its own)
+    const party = (st) => { const w = document.querySelector('[data-hs-widget="party"]'); return !!w && w.style === st; };
+    S.setProperty = function (name, ...a) { if (name === '--hs-op' && party(this)) { if (!mount++) queueMicrotask(() => { O.passes = Math.max(O.passes, mount); mount = 0; }); } return set.call(this, name, ...a); };
+    const cleared = () => { if (document.querySelector('.hs-shell')) O.early++; };
+    S.removeProperty = function (name) { if (this === root.style && this.getPropertyValue(name)) cleared(); return drop.call(this, name); };
+    root.removeAttribute = function (name) { if (this.hasAttribute(name)) cleared(); return off.call(this, name); };
+    O.stop = () => { S.setProperty = set; S.removeProperty = drop; delete root.removeAttribute; };
+  });
+  await hop(1); await hop(0);
+  const o = await page.evaluate(() => { const { passes, early, stop } = window.__once; stop(); return { passes, early }; });
+  console.log('  PB-ONCE a hero switch: ' + JSON.stringify(o));
+  const f = [];
+  if (o.passes !== 1) f.push(`once: a hero's widgets were written ${o.passes} times in the task that put them up (once)`);
+  if (o.early) f.push(`once: ${o.early} of the page's settings were cleared with the old screen still on it: the browser styles all of it again to throw it away`);
+  return f;
+}
+
 async function leakRule(extra) {
   const pw = await import('playwright');
   const srv = await makeServer();
@@ -739,6 +770,7 @@ async function leakRule(extra) {
     const c2 = await count();
     per('hero switch in a hunt', c1, c2, 10);
     if (!(c2.nodes <= BUDGET.leakHeldNodes)) fails.push(`leak: the page holds ${c2.nodes} DOM nodes in a hunt with two heroes seen (budget ${BUDGET.leakHeldNodes}: an old screen is kept)`);
+    fails.push(...await onceRule(page, hop));   // last: it opens Chat, and the counts above are of a page without it
     if (errors.length) fails.push('leak: page errors: ' + errors.slice(0, 3).join(' | '));
     return fails;
   } finally { srv.close(); await browser.close(); server.close(); }
@@ -858,7 +890,8 @@ async function scenario(o) {
     const recalcs = async () => { if (!cdp) return null; await cdp.send('Performance.enable'); return (await cdp.send('Performance.getMetrics')).metrics.find((x) => x.name === 'RecalcStyleCount').value; };
     const recalc0 = await recalcs();
     const paint0 = await page.evaluate(() => { const P = window.__perf;
-      const li = document.querySelector('.hb-slot[data-slot="19"]'); if (li) li.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      const li = document.querySelector('.hb-slot[data-slot="19"]') || [...document.querySelectorAll('.hb-slot')].find((e) => e.getClientRects().length);   // the new bar stands only the slots a hero has
+      if (li) li.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
       P.writes = 0; P.wrote = new MutationObserver((ms) => { for (const m of ms) P.writes += 1 + m.addedNodes.length; });
       P.wrote.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
       return P.c.paint || 0; });

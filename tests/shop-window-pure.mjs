@@ -285,6 +285,46 @@ async function pure(base) {
     if (!back || back.total !== press.total) fails.push('SH-15 back on the first hero the tip says ' + JSON.stringify(back) + ', the press ' + press.total);
     globalThis.requestIdleCallback = idle;
   }
+  /* SH-15 */
+  {
+    const { outfitFact } = await imp('src/shell/coach-outfit.js'), list = teamOf({}), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    let reads = 0, came = 0;
+    const moved = [];   // whether the coach is asked to draw again: only when what the tip says is another
+    for (const h of list) { const real = h.read; h.read = (k) => { if (k === 'inventory') { reads++; } return real(k); }; }
+    const ask = () => outfitFact(list[0], list, (m) => { came++; moved.push(m); }), fresh = () => { for (const h of list) h.record = { residue: {} }; };
+    ask();
+    for (let i = 0; i < 60 && !came; i++) await wait(50);
+    /* the page's idle moments, given one at a time: the bags each of them reads */
+    const line = [], turns = [], idle = globalThis.requestIdleCallback;
+    globalThis.requestIdleCallback = /** @type {any} */ ((fn) => line.push(fn));
+    const give = (n) => { for (; n > 0 && line.length; n--) { const was = reads; line.shift()(); turns.push(reads - was); } };
+    reads = 0; came = 0;
+    for (let i = 0; i < 4; i++) { fresh(); ask(); }
+    const drawn = reads;
+    give(99);
+    const got = ask(), want = O.outfitPlan(O.outfitHeroes(list[0], list), 90000);
+    if (drawn !== 0) fails.push('SH-15 four answers read the bags ' + drawn + ' times while they are drawn');
+    if (came !== 1) fails.push('SH-15 four answers in a row were weighed ' + came + ' times');
+    if (turns.length < 7) fails.push('SH-15 two heroes were weighed in ' + turns.length + ' moment(s): ' + JSON.stringify(turns));
+    if (!got || !want || got.pieces !== want.buys.length || got.total !== want.total) fails.push('SH-15 the tip says ' + JSON.stringify(got) + ', the press ' + JSON.stringify(want && [want.buys.length, want.total]));
+    if (moved.pop() !== true) fails.push('SH-15 the first weighing did not draw the coach again');
+    fresh(); ask(); give(99);
+    if (moved.pop() !== false) fails.push('SH-15 an answer that changes nothing in the tip draws the coach again');
+    /* an answer that lands half way is the one told */
+    list[0].read('equipment').weapon = 'iron_sword'; fresh(); ask(); give(3);
+    list[1].read('equipment').weapon = 'iron_sword'; fresh(); ask(); give(99);
+    const later = ask(), now = O.outfitPlan(O.outfitHeroes(list[0], list), 90000);
+    if (moved.pop() !== true) fails.push('SH-15 a tip with fewer pieces does not draw the coach again');
+    if (line.length || !later || later.pieces !== now.buys.length || now.buys.length !== want.buys.length - 2) fails.push('SH-15 after an answer half way the tip says ' + JSON.stringify(later) + ', the press ' + now.buys.length);
+    /* the player turns to another hero before it is weighed: both are told, so neither keeps the tip of an older purse (the checker, 2026-12-31) */
+    const told = [], as = (i) => outfitFact(list[i], list, () => { told.push(i); });
+    fresh(); as(0); as(1); give(99);
+    if (told.sort().join() !== '0,1') fails.push('SH-15 two heroes asked and ' + JSON.stringify(told) + ' were told');
+    as(0); give(99);
+    const back = as(0), press = O.outfitPlan(O.outfitHeroes(list[0], list), 90000);
+    if (!back || back.total !== press.total) fails.push('SH-15 back on the first hero the tip says ' + JSON.stringify(back) + ', the press ' + press.total);
+    globalThis.requestIdleCallback = idle;
+  }
   /* ...both hands' rings in one press (playtest loop 17: a second "Buy 4" followed every party buy) */
   const rings = NB.gearPicks({ purse: 5000, level: 12, skills: {}, equipment: {}, prefer: 'medium', chosen: null, pieces: null, bag: [], shop: { offers: [{ offer: 'equip.banded_signet', item: 'banded_signet', kind: 'gear', price: 390 }] } });
   if (rings.map((p) => p.slot + ':' + p.id).sort().join() !== 'ring1:banded_signet,ring2:banded_signet') fails.push('SH-8 an empty pair of hands gets rings ' + JSON.stringify(rings.map((p) => p.slot)));

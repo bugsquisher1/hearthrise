@@ -53,12 +53,32 @@ function unitRows(doc, version) {
   return rows;
 }
 
+/* WHAT A PAGE DRAWS OF A CREATURE STANDING STILL: its idle clip, the middle of its swing and its corpse (book-iron/pictures.js POSES). Cut out of the sheet and
+   kept, so the sheet itself can go (./images.js): a sheet is about 14 MB in memory, and Hunts and the Book read one or more for every ground (2026-12-31). */
+const STILLS = Object.freeze({ idle: (fs) => fs, attack: (fs) => [fs[Math.floor(fs.length / 2)]], corpse: (fs) => fs.slice(0, 1) });
+/** `row`'s stills on one canvas of their own: { image, row }, the row naming them where they now lie. */
+export function stillsOf(doc, image, row) {
+  const [w, h] = row.frame, from = [], anims = {};
+  for (const [clip, pick] of Object.entries(STILLS)) {
+    if (!row.anims[clip]) continue;
+    const dirs = {};
+    for (const [d, frames] of Object.entries(row.anims[clip].dirs)) if (frames.length) dirs[d] = pick(frames).map((at) => [(from.push(at) - 1) * w, 0]);
+    anims[clip] = { ...row.anims[clip], dirs };
+  }
+  const c = doc.createElement('canvas'), across = Math.max(1, Math.floor(4096 / w));
+  c.width = Math.min(from.length, across) * w; c.height = Math.ceil(from.length / across) * h;
+  const g = c.getContext('2d'), place = (i) => [(i % across) * w, Math.floor(i / across) * h];
+  from.forEach(([x, y], i) => g.drawImage(image, x, y, w, h, ...place(i), w, h));
+  for (const a of Object.values(anims)) for (const [d, frames] of Object.entries(a.dirs)) a.dirs[d] = frames.map(([x]) => place(x / w));
+  return { image: c, row: { ...row, anims } };
+}
+
 /** The art of creatures `ids` (sprite ids): loads only the sheets that carry them (a set's page: art-budget.js sheetOf); resolves to the shared map. */
 export async function creatureArt(doc, version, ids) {
-  const by = await unitRows(doc, version);
-  const want = (ids || []).filter((id) => !ART.has(id) && by.has(id));
-  await Promise.all(Array.from(new Set(want.map((id) => by.get(id).sheet))).map((sheet) => loadAtlasImage({ doc, version }, sheet).then((image) => {
-    for (const [id, r] of by) if (r.sheet === sheet) ART.set(id, { image, row: r.row });
+  const by = await unitRows(doc, version), want = new Map();   // sheet -> the ids to cut out of it
+  for (const id of ids || []) if (!ART.has(id) && by.has(id)) { const { sheet } = by.get(id); want.set(sheet, (want.get(sheet) || new Set()).add(id)); }
+  await Promise.all(Array.from(want, ([sheet, of]) => loadAtlasImage({ doc, version }, sheet).then((image) => {
+    for (const id of of) if (!ART.has(id)) ART.set(id, stillsOf(doc, image, by.get(id).row));
   }, () => null)));
   return ART;
 }

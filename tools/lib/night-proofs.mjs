@@ -22,6 +22,7 @@ import { PROOF_FLAG, guardFileOf, isGated, touchedBy, unwrapGate } from './guard
 import { runKey } from './workflow-delta.mjs';
 
 /** The plain runs that wait for the night: the command, as smoke.yml has it behind the gate -> why, and what still runs by day. */
+const WALK = 'a walk of the whole game in a browser, minutes each; by day the rules it walks are proven in their own tests';
 export const NIGHT_RUNS = Object.freeze({
   'node tests/lineup-v4.mjs --measure --shard=1/3': 'whole hunts by every mix of four, an hour of them: party balance, which no release waits for',
   'node tests/lineup-v4.mjs --measure --shard=2/3': 'whole hunts by every mix of four, an hour of them: party balance, which no release waits for',
@@ -38,6 +39,31 @@ export const NIGHT_RUNS = Object.freeze({
   'node tests/utc-midnight-replay.mjs --night --shard=2/4': 'ten more seconds around midnight; three clock times run by day',
   'node tests/utc-midnight-replay.mjs --night --shard=3/4': 'ten more seconds around midnight; three clock times run by day',
   'node tests/utc-midnight-replay.mjs --night --shard=4/4': 'ten more seconds around midnight; three clock times run by day',
+  'node tests/all-heroes-world.mjs': WALK,
+  'node tests/away-recap-world.mjs': WALK,
+  'node tests/bag-expand-world.mjs': WALK,
+  'node tests/bug-digest-world.mjs': WALK,
+  'node tests/char-wipe-world.mjs': WALK,
+  'node tests/day-skip-world.mjs': WALK,
+  'node tests/end-card-world.mjs': WALK,
+  'node tests/gm-events-world.mjs': WALK,
+  'node tests/gm-notices-world.mjs': WALK,
+  'node tests/gm-scrolls-world.mjs': WALK,
+  'node tests/gm-tools-world.mjs': WALK,
+  'node tests/hearth-forge-world.mjs': WALK,
+  'node tests/honor-roll-world.mjs': WALK,
+  'node tests/lang-world.mjs': WALK,
+  'node tests/next-step-world.mjs': WALK,
+  'node tests/rare-open-world.mjs': WALK,
+  'node tests/recruits-world.mjs': WALK,
+  'node tests/signature-upgrade-world.mjs': WALK,
+  'node tests/slot-doors-world.mjs': WALK,
+  'node tests/temper-pane-world.mjs': WALK,
+  'node tests/tower-world.mjs': WALK,
+  'node tests/town-shows-world.mjs': WALK,
+  'node tests/town-works-world.mjs': WALK,
+  'node tests/work-board-world.mjs': WALK,
+  'node tests/work-discovery-world.mjs': WALK,
 });
 
 const SCREEN = 'how a screen looks and answers';
@@ -46,63 +72,22 @@ const PACE = 'balance and pace';
 const SPEED = 'how fast a page is';
 /** The tests whose proofs always wait for the night: the guard file -> what it judges. Every other test is protected. */
 export const OPEN = Object.freeze({
-  'tests/alpha-windows-frame.mjs': SCREEN,
-  'tests/alpha-windows-hunts.mjs': SCREEN,
   'tests/alpha-windows-pure.mjs': SCREEN,
-  'tests/alpha-windows-return.mjs': SCREEN,
   'tests/alpha-windows-storage.mjs': SCREEN,
   'tests/alpha-windows-work.mjs': SCREEN,
-  'tests/boss-call-window.mjs': SCREEN,
-  'tests/catacombs-window.mjs': SCREEN,
-  'tests/character-window.mjs': SCREEN,
-  'tests/death-popup.mjs': SCREEN,
-  'tests/faction-window.mjs': SCREEN,
   'tests/farm-window.mjs': SCREEN,
-  'tests/field-contrast.mjs': SCREEN,
-  'tests/hero-names-iron.mjs': SCREEN,
-  'tests/hud-reachable.mjs': SCREEN,
   'tests/hunt-floor-warning.mjs': SCREEN,
-  'tests/hunt-screen.mjs': SCREEN,
   'tests/hunt-summary.mjs': SCREEN,
-  'tests/interface-size.mjs': SCREEN,
-  'tests/iron-centre.mjs': SCREEN,
-  'tests/iron-item-look.mjs': SCREEN,
-  'tests/iron-languages.mjs': SCREEN,
-  'tests/iron-top.mjs': SCREEN,
-  'tests/live-events-window.mjs': SCREEN,
-  'tests/party-ui.mjs': SCREEN,
-  'tests/phone-touch.mjs': SCREEN,
-  'tests/pictures-back.mjs': SCREEN,
-  'tests/preset-names.mjs': SCREEN,
-  'tests/question-rows.mjs': SCREEN,
-  'tests/talents-iron.mjs': SCREEN,
   'tests/say-why.mjs': SCREEN,
   'tests/services-window.mjs': SCREEN,
   'tests/shell-core.mjs': SCREEN,
-  'tests/tally-window.mjs': SCREEN,
-  'tests/top-bar.mjs': SCREEN,
-  'tests/tower-window.mjs': SCREEN,
-  'tests/wiki-window.mjs': SCREEN,
-  'tests/window-camera.mjs': SCREEN,
-  'tests/window-doors.mjs': SCREEN,
-  'tests/window-focus.mjs': SCREEN,
-  'tests/device-px.mjs': WORLD,
-  'tests/hunt-scene.mjs': WORLD,
-  'tests/hunt-scene-live.mjs': WORLD,
-  'tests/outfit-masks.mjs': WORLD,
-  'tests/town-walk.mjs': WORLD,
   'tests/strike-lays.mjs': WORLD,
-  'tests/art-in-frames.mjs': SCREEN,
-  'tests/words-in-boxes.mjs': SCREEN,
   'tests/world-assets.mjs': WORLD,
-  'tests/world-core.mjs': WORLD,
-  'tests/world-town-home.mjs': WORLD,
   'tests/balance-calibration.mjs': PACE,
   'tests/balance-guard.mjs': PACE,
   'tests/level-curve.mjs': PACE,
   'tests/lineup-v4.mjs': PACE,
   'tests/start-kit-pace.mjs': PACE,
-  'tests/perf-budget.mjs': SPEED,
 });
 
 /* ON A RELEASE THAT IS ITS OWN SWEEP TOO (2026-12-28). v0.3.58's first full run went red in 13 parts and 10 of them were nothing but a planted fault of a
@@ -120,12 +105,7 @@ export function waitsOnSweep(cmd, guard = guardFileOf(cmd), { open = OPEN, buys 
    these windows, so every one of the tests goes on running by day. Nobody changes the old windows now, and their planted faults were about 500 of
    the night's machine-minutes: one of these proofs runs when something it reads changed (the look before a release asks it), never every night.
    They go with the old windows, once a phone has the new ones. */
-export const OLD_LOOK = Object.freeze([
-  'alpha-windows-frame', 'alpha-windows-hunts', 'alpha-windows-return', 'alpha-windows-storage', 'boss-call-window', 'catacombs-window',
-  'character-window', 'death-popup', 'device-px', 'faction-window', 'field-contrast', 'hud-reachable', 'hunt-screen', 'live-events-window',
-  'party-ui', 'preset-names', 'question-rows', 'say-why', 'tally-window', 'top-bar', 'tower-window', 'town-walk', 'wiki-window', 'window-camera',
-  'window-doors', 'window-focus'
-].map((n) => `tests/${n}.mjs`));
+export const OLD_LOOK = Object.freeze(['alpha-windows-storage', 'say-why'].map((n) => `tests/${n}.mjs`));
 /** Is this a proof the nightly leaves to the look before a release? Pure. */
 export const restsAtNight = (cmd, guard = guardFileOf(cmd), old = OLD_LOOK) => !!guard && old.includes(norm(guard)) && PROOF_FLAG.test(unwrapGate(cmd));
 

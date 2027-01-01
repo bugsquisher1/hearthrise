@@ -11,17 +11,18 @@
     },
     "recommendation": "document the 1024px form; converge the 900px and 640px rules onto it"
   },
-  "measured": "2026-12-29",
+  "measured": "2026-12-31",
   "canonical": [
     {
       "query": "(max-width: 540px), (max-height: 540px) and (max-width: 1024px)",
-      "count": 41,
+      "count": 42,
       "files": {
         "app.css": 7,
         "arena.css": 1,
         "book.css": 2,
         "carry.css": 1,
         "character.css": 1,
+        "daily.css": 1,
         "death-replay.css": 1,
         "forge.css": 1,
         "gift.css": 1,
@@ -44,13 +45,15 @@
     },
     {
       "query": "(prefers-reduced-motion: reduce)",
-      "count": 31,
+      "count": 34,
       "files": {
         "app.css": 2,
         "boss-card.css": 1,
         "carry.css": 1,
+        "daily.css": 1,
         "early.css": 1,
         "forge.css": 1,
+        "hunt.css": 1,
         "iron-chest.css": 1,
         "iron-door.css": 2,
         "iron-hud.css": 2,
@@ -64,7 +67,7 @@
         "phone-hud.css": 1,
         "phone.css": 1,
         "report.css": 2,
-        "shell.css": 3,
+        "shell.css": 4,
         "tower.css": 1,
         "windows.css": 2,
         "world.css": 1
@@ -75,7 +78,7 @@
     },
     {
       "query": "(max-height: 899px)",
-      "count": 26,
+      "count": 28,
       "files": {
         "arena.css": 1,
         "boss-iron.css": 1,
@@ -85,7 +88,7 @@
         "hunts-iron.css": 1,
         "iron-action.css": 1,
         "iron-chat.css": 1,
-        "iron-hud.css": 1,
+        "iron-hud.css": 2,
         "iron-inventory.css": 1,
         "iron-market.css": 1,
         "iron-shop.css": 1,
@@ -96,7 +99,7 @@
         "iron-town.css": 3,
         "iron-work.css": 2,
         "iron.css": 4,
-        "report.css": 1
+        "report.css": 2
       },
       "spellings": [
         "(max-height: 899px)"
@@ -113,19 +116,6 @@
       },
       "spellings": [
         "(max-height: 420px)"
-      ]
-    },
-    {
-      "query": "(max-width: 1180px)",
-      "count": 5,
-      "files": {
-        "hunt-ready.css": 1,
-        "iron-door.css": 1,
-        "report.css": 2,
-        "shell.css": 1
-      },
-      "spellings": [
-        "(max-width: 1180px)"
       ]
     },
     {
@@ -149,6 +139,18 @@
       },
       "spellings": [
         "(orientation: portrait) and (max-height: 600px)"
+      ]
+    },
+    {
+      "query": "(max-width: 1180px)",
+      "count": 4,
+      "files": {
+        "hunt-ready.css": 1,
+        "report.css": 2,
+        "shell.css": 1
+      },
+      "spellings": [
+        "(max-width: 1180px)"
       ]
     },
     {
@@ -204,6 +206,16 @@
       },
       "spellings": [
         "(min-width: 2300px) and (min-height: 1200px)"
+      ]
+    },
+    {
+      "query": "(max-height: 760px)",
+      "count": 1,
+      "files": {
+        "work.css": 1
+      },
+      "spellings": [
+        "(max-height: 760px)"
       ]
     },
     {

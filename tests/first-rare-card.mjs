@@ -12,6 +12,7 @@
 //   FR-C5  a Rat King who dropped none has the card as before
 //   FR-C6  a new account's first Rare from anywhere has its window (src/shell/windows/your-first-rare.js): whole at 1280x593 in English and Polish, its press sends one hunt equip
 //   FR-C8  ...and none where every hero wears better in that slot: no window, and the coach goes on
+//   FR-C9  a First Step's Claim on the coach's card can be read and pressed: whole, on top, its words 4.5 to 1 or better in the picture, and it sends one claim
 //   FR-C7  the last step's Claim is First Steps Complete (src/shell/windows/first-steps-done.js): whole at 1280x593 in English and Polish, its press sends one claim
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-45 | The first Rare - on the Rat King's card, its Trait explained, put on in the fight, and the card waits for it
@@ -57,6 +58,22 @@ const PAYS = [['cooked_shrimp', 100], ['hunter_necklace', 4], ['traveler_cape', 
 const WHOLE = (q) => { const el = document.querySelector(q); if (!el) return ['no ' + q];
   return [...el.querySelectorAll('h2, h3, p, b, span, em, td, th, button')].filter((e) => e.getClientRects().length && e.textContent).filter((e) => { const b = e.getBoundingClientRect();
     return b.top < 0 || b.left < 0 || b.bottom > innerHeight || b.right > innerWidth || (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline'); }).map((e) => e.textContent.slice(0, 40)); };
+/* how far the words of a press stand out, read from the picture itself: the brightest and the darkest twentieth of its middle, as WCAG counts contrast. A press that is faded, covered or painted in its own color can't pass */
+async function inkOf(page, l) {
+  const png = (await page.screenshot({ clip: { x: l.x + 4, y: l.y + 4, width: l.w - 8, height: l.h - 8 } })).toString('base64'), blank = await page.context().newPage();
+  const seen = await blank.evaluate(async (src) => {
+    const img = new Image(); img.src = 'data:image/png;base64,' + src; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height).data, lum = [], one = (v) => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    for (let i = 0; i < d.length; i += 4) lum.push(0.2126 * one(d[i]) + 0.7152 * one(d[i + 1]) + 0.0722 * one(d[i + 2]));
+    lum.sort((a, b) => a - b); const at = (p) => lum[Math.floor(p * (lum.length - 1))];
+    return (at(0.95) + 0.05) / (at(0.05) + 0.05);
+  }, png);
+  await blank.close();
+  return Math.round(seen * 10) / 10;
+}
+/* in town, no hunt open: the coach's card is free for the Claim */
+const TOWN = (e) => { for (const k of ['hunt', 'hunt_track', 'hunt_events', 'hunt_analyzer', 'party']) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null }); };
 const UP = () => { const c = document.querySelector('.bc'); return !!c && !c.hidden; };
 const LOOK = () => {
   const c = document.querySelector('.bc'), r = c && c.querySelector('.bc-rare'), shown = (e) => !!e && e.getClientRects().length > 0, say = (q) => { const e = r && r.querySelector(q); return shown(e) ? e.textContent : ''; };
@@ -117,6 +134,19 @@ async function checks(overrides, shots, opts) {
       ok(!at.errors.some((e) => /pageerror/.test(e)), id + ' the page threw: ' + at.errors.join(' | ').slice(0, 300));
       await at.ctx.close();
     }
+    if (runs('FR-C9')) for (const [viewport, lang] of [[{ width: 1280, height: 593 }, ''], [{ width: 1440, height: 810 }, 'pl-PL']]) {
+      const tag = 'FR-C9 ' + viewport.width + ' ' + (lang || 'en') + ' ', q = '.hs-coach-claim', asked = [];
+      const at = await open({ viewport, shippedFonts: true, before: IRON(lang), mutateEnv: (e) => { led([], [{ id: STEPS[0], done: true, gives: [{ slot: 0, item: 'gloves', qty: 1 }] }])(e); e.pieces.pieces = []; TOWN(e); } });
+      at.s.answer = Object.assign({}, at.s.answer, { hr_quest_claim: (b) => { asked.push(b); return Object.assign({ ok: true }, at.s.env); } });
+      ok(await wait(at.page, (s) => { const b = document.querySelector(s); return !!b && b.getClientRects().length > 0; }, q), tag + 'a finished step has no Claim');
+      await at.page.waitForTimeout(1500);
+      const l = await at.page.evaluate((s) => { const e = document.querySelector(s), b = e && e.getBoundingClientRect(); return e && { x: b.left, y: b.top, w: b.width, h: b.height, font: parseFloat(getComputedStyle(e).fontSize), text: e.textContent, top: e.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)), on: b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight }; }, q);
+      const seen = l && l.on ? await inkOf(at.page, l) : 0; await shot(at.page, tag.trim().replace(/ /g, '-'));
+      ok(!!l && l.on && l.top && l.w >= 44 && l.h >= 24 && l.font >= 12 && l.text.length > 2 && seen >= 4.5, tag + 'the Claim can\'t be read: ' + JSON.stringify({ ...l, contrast: seen }));
+      await at.page.click(q, { timeout: 5000 }).catch(() => null);
+      ok(await wait(at.page, () => true) && asked.length === 1 && asked[0].p_quest === STEPS[0], tag + 'the press sent ' + JSON.stringify(asked).slice(0, 300));
+      await at.ctx.close();
+    }
     if (runs('FR-C8')) {
       const at = await open({ viewport: { width: 1280, height: 593 }, shippedFonts: true, before: IRON(''), mutateEnv: (e) => { led([], [{ id: STEPS[0], done: false, gives: [] }])(e); e.equipment = Object.assign({}, e.equipment, { pants: 'mithril_platelegs' }); } });
       await at.page.waitForTimeout(6000);
@@ -147,6 +177,7 @@ const MUTANTS = [
   ['FR-C4 the card closes over it', RARE, "host.toggleAttribute('data-open', step.state === 'free' && !step.why)", "host.toggleAttribute('data-open', false)"],
   ['FR-C6 its press does nothing', 'src/shell/windows/your-first-rare.js', 'if (up.busy) return;', 'return;'],
   ['FR-C8 it is offered over better gear', 'src/shell/windows/your-first-rare.js', ' && betterOn(cs, p)', ''],
+  ['FR-C9 the Claim is nearly invisible', 'src/shell/quest-card.js', 'class="hs-coach-got hs-coach-claim" data-hs-act', 'class="hs-coach-got hs-coach-claim" style="opacity:.12" data-hs-act'],
   ['FR-C7 its press does nothing', 'src/shell/windows/first-steps-done.js', 'if (claim.disabled) return;', 'return;'],
   ['FR-C4 the card never closes again', RARE, "host.toggleAttribute('data-open', step.state === 'free' && !step.why)", "host.toggleAttribute('data-open', true)"],
 ];

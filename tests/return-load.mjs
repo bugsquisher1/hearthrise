@@ -6,7 +6,6 @@
 //   node tests/return-load.mjs --mutate  every planted defect must turn a rule RED
 //   --only RL-3[,RL-5] | --only <a mutant's name fragment>   a local re-check
 //
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // ci-step: in-page | Return load - the worker keeps the versioned files (sw.js, play.html)
 // ci-run: node tests/return-load.mjs
 // ci-step: in-page-60 | Return load mutants (sw.js, play.html)
@@ -61,7 +60,7 @@ const BRAKE = '/src/platform/sw-killswitch.js';
 const KILL_FILE = 'src/platform/sw-killswitch.js';
 const WORKER_FILE = 'sw.js';
 const GAME_LIST = 'src/app/game-modules.js';
-const BACKDROP = 'assets/brand/hearth-square.png';
+const BACKDROP = 'assets/ui/iron/door/square.png';   // what a computer's sign-in screen draws first (src/app/iron/scene.js)
 const MAX_AGE = 1;
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };

@@ -46,6 +46,8 @@ async function pure(base) {
     cpSync(join(base, 'tools'), join(tmp, 'tools'), { recursive: true });
     for (const d of [MIG, NOTES, 'home']) mkdirSync(join(tmp, d), { recursive: true });
     for (const f of [...OLD, NEW, OTHER]) { cpSync(join(ROOT, MIG, f), join(tmp, MIG, f)); cpSync(join(ROOT, NOTES, f + '.json'), join(tmp, NOTES, f + '.json')); }
+    /* in this tree the newer file is not live yet, whatever its real note says by now (3990 was applied on 2027-01-01) */
+    writeFileSync(join(tmp, NOTES, NEW + '.json'), JSON.stringify({ ...readSidecar(tmp, NEW), note: 'STAGED' }, null, 1) + '\n');
     writeFileSync(join(tmp, 'home/.supabase-token'), 'made-up'); writeFileSync(join(tmp, 'live.mjs'), LIVE);
     let n = 0;
     const apply = (file, bodies) => new Promise((done) => {

@@ -15,6 +15,8 @@
 //         the hero does not; the Shop's own act first; a pick closes it
 //   RC-6  a hunting ground and a creature in a window open their page of the Book, and an item a creature drops its own
 //   RC-7  a finger held on a ware of the Shop opens the same menu (a tablet, a phone on its side), and the release picks nothing; a tap still picks
+//   RC-8  the Shop's open menu answers for what stands there at the press: a shelf drawn again is still sold from, a sold item's menu does nothing; a
+//         locked Rare has no Sell
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-74 | A right-click opens the game's own menu or nothing, on every screen
 // ci-run: node tests/right-click.mjs
@@ -23,7 +25,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, pageRun, plain, mutate, LEVEL_5_XP } from './_alpha-windows.mjs';
 
-const B = '[data-hs-win="inventory"] ', S = '[data-hs-win="shop"] ', RARE = '44444444-4444-4444-8444-444444444444';
+const B = '[data-hs-win="inventory"] ', S = '[data-hs-win="shop"] ', RARE = '44444444-4444-4444-8444-444444444444', LOCKED = '55555555-5555-4555-8555-555555555555';
 const iron = (pg) => pg.addInitScript(() => {
   localStorage.setItem('hr-ui-skin', 'iron');
   /* after every handler of the page's: did anything take the browser's menu away? */
@@ -33,7 +35,7 @@ const iron = (pg) => pg.addInitScript(() => {
 const town = (e) => {
   for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
   e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, bank_cap: 100, level_xp: LEVEL_5_XP * 400 });
-  e.pieces = { pieces: [{ id: RARE, base: 'steel_helm', slot: 'helmet', rarity: 'rare', traits: [{ id: 'last_file', rank: 2 }], il: 40, worn: null, escrow: null, sell: 18886 }], sell_left: 20, give_left: 3 };
+  e.pieces = { pieces: [{ id: RARE, base: 'steel_helm', slot: 'helmet', rarity: 'rare', traits: [{ id: 'last_file', rank: 2 }], il: 40, worn: null, escrow: null, sell: 18886 }, { id: LOCKED, base: 'steel_boots', slot: 'feet', rarity: 'rare', traits: [{ id: 'last_file', rank: 2 }], il: 40, worn: null, escrow: null, sell: 9000, locked: true }], sell_left: 20, give_left: 3 };
   e.shop = Object.assign({}, e.shop, { offers: [{ offer: 'gear.banded_signet', item: 'banded_signet', kind: 'gear', price: 180 }] });
 };
 const right = async (page, q, o) => { await page.click(q, Object.assign({ button: 'right', timeout: 4000 }, o)); await page.waitForTimeout(350); };
@@ -152,6 +154,36 @@ async function checks(overrides, shots, opts) {
         }
       }
     }
+    if (runs('RC-8')) {
+      await page.mouse.click(5, 450);
+      await esc(page);
+      const sell = S + '.sp-sign[data-tab="sell"]', lot = S + '.sp-lot:not(.is-off) .ik-sock[data-good^="item:"]', kept = S + '.ik-sock[data-good="piece:' + LOCKED + '"]';
+      if (!await page.$(sell)) await openWin(page, 'v', 'shop');
+      await page.click(sell);
+      if (!await wait(page, (q) => q.every((x) => !!document.querySelector(x)), [lot, kept], 4000)) fails.push('RC-8 CONTROL: no stack to sell, or no locked Rare');
+      else {
+        const open8 = async (q) => { await right(page, q); await wait(page, () => !!document.querySelector('.hw-menu.is-on'), null, 3000); return menu(page); };
+        /* the shelf changes and the menu is pressed in one turn: nothing else can have closed it */
+        const press = (q, words, gone) => page.evaluate(([x, w, g]) => {
+          for (const e of document.querySelectorAll(x)) { if (g) e.remove(); else e.replaceWith(e.cloneNode(true)); }
+          const b = [...document.querySelectorAll('.hw-menu.is-on .hw-mi')].find((m) => m.textContent === w);
+          if (b) /** @type {HTMLElement} */ (b).click();
+          return !!b;
+        }, /** @type {[string, string, boolean]} */ ([q, words, gone]));
+        const locked = await open8(kept);
+        if (!locked || locked.all.includes('Sell') || !locked.all.includes('Item Details')) fails.push('RC-8 a locked Rare\'s menu in the Shop reads ' + JSON.stringify(locked));
+        await esc(page);
+        const id = await page.$eval(lot, (e) => e.getAttribute('data-good')), one = S + '.ik-sock[data-good="' + id + '"]';
+        await open8(one);
+        const sent = await press(one, 'Sell', false);
+        await page.waitForTimeout(400);
+        if (!sent || !await page.$(one + '[aria-pressed="true"]')) fails.push('RC-8 Sell on a shelf drawn again picks nothing (' + id + ')');
+        await open8(one);
+        if (!await press(one, 'Item Details', true)) fails.push('RC-8 CONTROL: no Item Details to press');
+        await page.waitForTimeout(600);
+        if (await details(page)) fails.push('RC-8 the menu of an item that just sold opened "' + await details(page) + '"');
+      }
+    }
     if (runs('RC-6')) {
       await page.mouse.click(5, 450);
       await esc(page);
@@ -209,9 +241,11 @@ const MUTANTS = [
   ['RC-3 an empty square has a menu', INV + 'thing-menu.js', "'.hw-slot:not(.is-empty)'", "'.nothing'"],
   ['RC-4 Item Details opens under a stack\'s menu', INV + 'item-facts.js', 'sc.menu ? sc.menu.was : sc.cursor', 'sc.cursor'],
   ['RC-4 a menu shut keeps its item picked', INV + 'actions.js', 'if (sc.menu) { sc.cursor = sc.menu.was; ', 'if (sc.menu) { '],
-  ['RC-5 a ware drawn again before its menu is up has no Buy', 'src/shell/item-menu.js', 'const el = standing(ctx.doc, pressed);', 'const el = pressed;'],
+  ['RC-5 a ware drawn again before its menu is up has no Buy', 'src/shell/item-menu.js', 'let el = standing(ctx.doc, pressed);', 'let el = pressed;'],
   ['RC-5 no item menu outside the bag', 'src/shell/watch-doors.js', 'e.defaultPrevented ? null :', 'true ? null :'],
   ['RC-5 a Rare on the Shop\'s counter is taken for a plain item', 'src/shell/item-menu.js', " || (/^piece:(.+)/.exec(at('data-good') || '') || [])[1]", ''],
+  ['RC-8 the menu answers for the shelf it was opened on', 'src/shell/item-menu.js', 'const now = el && standing(ctx.doc, el), same', 'const now = pressed, same'],
+  ['RC-8 a locked Rare offers Sell', 'src/shell/item-menu.js', " && !el.closest('.sp-lot.is-off') ?", ' ?'],
   ['RC-7 a held finger opens nothing', 'src/shell/watch-doors.js', "(e.type === 'contextmenu' || !el.closest(OWN_HOLD))", "e.type === 'contextmenu'"],
   ['RC-6 a ground has no page', 'src/shell/item-menu.js', "ground: grounds.has(id) && 'grounds'", "ground: ''"],
 ];

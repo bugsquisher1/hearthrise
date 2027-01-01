@@ -17,6 +17,7 @@
 //   BR-WORDS  the line and the Book name the condition as Configure Action does, in every language
 //   BR-ONCE   never again for that hero: not later in the hunt, not after a reload, not once 64 newer alerts would have pushed its mark out
 //   BR-PRESS  Configure Action opens on the helper: its first empty slot, on a full bar its first attack
+//   BR-AMMO   Select Ammo opens the hero's slot and the line stays: only a hero who can shoot takes it down (an outside checker, 2027-01-01)
 // ════════════════════════════════════════════════════════════════════════
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -101,13 +102,23 @@ const RULES = {
     }
     M.W.renderAlerts.patch = patch; return !bad.length || bad.join(' | ');
   },
+  'BR-AMMO': async (M) => {
+    const patch = M.W.renderAlerts.patch, w = world(), p = page(M, w), went = []; M.W.renderAlerts.patch = () => {};
+    p.c.say(w.all[1], { id: 'low:s:noshot', kind: 'low', session: 's', text: 'Scythe cannot attack without ammunition.', action: 'ammo', button: 'Select Ammo', stays: true, transient: true });
+    const up = () => p.c.list().filter((a) => a.action === 'ammo'), ctx = { account: w.account, alerts: p.c, peers: () => w.all, character: w.all[1], wm: null, goTo: (slot, win) => went.push(slot + ' ' + win) };
+    const press = async (act) => M.W.renderAlerts.act(ctx, { querySelector: () => null, getAttribute: () => null }, act, { type: 'click' }, { getAttribute: () => up()[0].key });
+    await press('alert-do'); const stays = up().length; await press('alert-x'); const closed = up().length;
+    p.close(); M.W.renderAlerts.patch = patch;
+    return (went.length === 1 && stays === 1 && closed === 0) || 'went ' + went.join() + ', up after the press ' + stays + ', after its X ' + closed;
+  },
 };
 
-const BW = 'src/shell/back-row-watch.js', AB = 'src/shell/widgets/action-bar.js';
+const AW = 'src/shell/widgets/alerts.js', BW = 'src/shell/back-row-watch.js', AB = 'src/shell/widgets/action-bar.js';
 const MUTANTS = [
   ['BR-SAID it is said at once', BW, 'now() - since >= CUT_OFF_MS', 'true'],
   ['BR-SAID it is said on the hero on screen', BW, 'alerts.say(line.to,', 'alerts.say(account.character(account.viewed),'],
   ['BR-ONCE the mark ages out', BW, 'for (const cs of account.characters()) keepTold(cs);', ''],
+  ['BR-AMMO the press takes the line away', AW, "if (a.action === 'ammo') {", "if (a.action === 'ammo') { close();"],
   ['BR-PRESS a full bar opens on its first slot', AB, "&& STRIKES.includes((ABILITIES[x.action.id] || {}).target)", ''],
   ['BR-PRESS it takes a used slot first', AB, 'free >= 0 ? free : bar.findIndex', 'false ? free : bar.findIndex'],
 ];

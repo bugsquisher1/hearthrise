@@ -69,6 +69,9 @@ import { uiIron } from '../../render/ui-skin.js';
 import { findGroup } from '../alert-prefs.js';
 import { gold } from '../../render/format.js';
 
+/** The player's own hero a line is about. */
+const heroOf = (ctx, a) => ctx.peers().find((p) => p.slot === a.slot);
+
 /* THE CLAN'S INTENTS load with the Clan window (on need: the town's boot path, SITE-10). An invite's Accept asks for them by URL when it is
    pressed, the same module the window then shares (tools/lib/site-delivery.mjs RUNTIME_MODULES; lane/signin-weight). */
 const CLAN_INTENTS = new URL('../../session/clan-intents.js', import.meta.url).href + new URL(import.meta.url).search;
@@ -89,8 +92,8 @@ export const rankKept = (s) => String(s).replace(/ (?=(?:I{1,3}|IV|VI{0,3}|IX)(?
 const ASKS = new WeakMap();
 const asksOf = (el) => { let s = ASKS.get(el); if (!s) { s = holdAsks('alerts', { msg: '', msgAt: null, asked: null }); ASKS.set(el, s); } return s; };
 const askOf = (ctx, a) => {
-  if (a.action === 'rejoin') { const o = ctx.peers().find((p) => p.slot === a.slot), ask = o ? rejoinAsk(ctx.account, o, wayBackOf(ctx.account, o)) : null; return ask && { key: ask.key + a.key, words: ask.words }; }
-  const cs = a.action === 'restart' && a.session ? ctx.peers().find((p) => p.slot === a.slot) : null, h = cs ? huntOf(cs) : null;
+  if (a.action === 'rejoin') { const o = heroOf(ctx, a), ask = o ? rejoinAsk(ctx.account, o, wayBackOf(ctx.account, o)) : null; return ask && { key: ask.key + a.key, words: ask.words }; }
+  const cs = a.action === 'restart' && a.session ? heroOf(ctx, a) : null, h = cs ? huntOf(cs) : null;
   const ask = h && h.sessionId === a.session ? goAskOf(cs, h.huntId, { bold: boldJoin(ctx.account, cs, h.huntId) }) : null;
   return ask && { key: ask.key + a.key, words: ask.words };
 };
@@ -116,7 +119,7 @@ function addSeal(row, a) {
 /* "Returning to town to join…" is over once that hero sits in another party than the one it left (`leaves`, null for none; review 2026-12-28) */
 function arrived(ctx, a) {
   if (a.leaves === undefined && a.kind !== 'notworn') return false;
-  const cs = ctx.peers().find((p) => p.slot === a.slot);
+  const cs = heroOf(ctx, a);
   if (a.kind === 'notworn') return !!cs && !stillOff(cs, a.left || []).length;   // put on since
   const p = cs ? partyMembershipOf(cs) : null;
   return !!p && p.id !== a.leaves;
@@ -176,7 +179,7 @@ export function renderAlerts() {
 const toSummary = (ctx, a) => {
   if (a.action !== 'restart' && a.action !== 'show') return false;
   if (a.action === 'restart' && !a.session) return true;
-  const cs = ctx.peers().find((p) => p.slot === a.slot), h = huntOf(cs);
+  const cs = heroOf(ctx, a), h = huntOf(cs);
   return a.action === 'restart' ? !!partyMembershipOf(cs) : !!h && h.ended;
 };
 
@@ -195,7 +198,7 @@ export function alertDoor(ctx, a, armed) {
  * follows no leader). Pure: { shown, checked, label }.
  */
 export function followBox(ctx, a) {
-  const cs = a && a.action === 'tallytake' && !a.ownTake && ctx && typeof ctx.peers === 'function' ? ctx.peers().find((p) => p.slot === a.slot) : null;
+  const cs = a && a.action === 'tallytake' && !a.ownTake && ctx && typeof ctx.peers === 'function' ? heroOf(ctx, a) : null;
   const party = cs ? tallyPartyOf(cs) : null;
   return { shown: !!party, checked: !!party && party.follow, label: party ? t('tally.follow') : '' };
 }
@@ -236,7 +239,7 @@ renderAlerts.patch = function patchAlerts(el, ctx) {
     patch: (li, a) => {
       const armed = asks.msgAt === a.key && askUp(asks), msg = armed ? asks.msg : a.msg;
       const line = li.querySelector('.hw-alert-text');
-      if (li.classList.contains('is-find')) { for (const k of ['lead', 'name', 'traits']) text(line.querySelector('.hw-find-' + k), a.find[k]); text(line.querySelector('.hw-find-note'), msg || rowNeed(ctx.peers().find((p) => p.slot === a.slot), a.piece.base)); }
+      if (li.classList.contains('is-find')) { for (const k of ['lead', 'name', 'traits']) text(line.querySelector('.hw-find-' + k), a.find[k]); text(line.querySelector('.hw-find-note'), msg || rowNeed(heroOf(ctx, a), a.piece.base)); }
       else text(line, uiIron(ctx.doc) ? rankKept(withNote(a.text, msg)) : withNote(a.text, msg));
       const go = li.querySelector('.hw-alert-do'), { words, off, hidden } = alertDoor(ctx, a, armed);
       text(go, words);
@@ -265,7 +268,7 @@ renderAlerts.patch = function patchAlerts(el, ctx) {
  * on an alert's), and the line goes only once the server said yes.
  */
 async function settle(ctx, el, a, send) {
-  const cs = ctx.peers().find((p) => p.slot === a.slot);
+  const cs = heroOf(ctx, a);
   if (!cs) return;
   ctx.alerts.mark(a.key, true, '');
   renderAlerts.patch(el, ctx);
@@ -303,6 +306,7 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
   const a = shownAlerts(ctx).find((x) => x.key === key);
   if (!a) return;
   const close = () => { for (const k of a.keys || [key]) ctx.alerts.dismiss(k); };
+  const setUp = (ready) => { if (ctx.goTo) ctx.goTo(a.slot, ready(heroOf(ctx, a)) ? 'configure-action' : 'hunt-prep'); };
   if (action === 'alert-x') { if (a.split) closeSplit(ctx.account, a.split); close(); return; }
   /* A rare find's card: made here, copied or saved; the line stays (the player may share it again). */
   if (action === 'alert-share') {
@@ -318,7 +322,7 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
      before the repaint puts back the server's value; the line's controls are off until the answer, whose envelope says the new value. The card
      stays for its own Take or No thanks; a refusal says why on the line. */
   if (action === 'alert-follow') {
-    const on = !!btn.checked, cs = ctx.peers().find((p) => p.slot === a.slot);
+    const on = !!btn.checked, cs = heroOf(ctx, a);
     if (!cs || !followBox(ctx, a).shown || a.pending) return;
     ctx.alerts.mark(a.key, true, '');
     renderAlerts.patch(el, ctx);
@@ -366,6 +370,9 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
     if (ctx.goTo) ctx.goTo(at, 'hunt-summary');
     return;
   }
+  /* a hero with nothing to shoot: Configure Action on that hero's ammunition; with no slot free for it, Preparation. The line stays: it goes once
+     the hero can shoot (../alerts.js), and a pick that fires nothing took it away (played 2027-01-01) */
+  if (a.action === 'ammo') { setUp(readyAmmo); return; }
   if (a.action !== 'restart' && a.action !== 'rejoin') {
     close();
     /* a private message opens on its own conversation */
@@ -383,9 +390,7 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
     if (a.kind === 'friend' && ctx.wm && uiIron(ctx.doc)) { ctx.wm.openTab('friends', 'requests'); return; }
     /* a friend's Bold pick on an unblessed hero: Shop on Services, for the hero on screen when it is one the line names */
     if (a.action === 'bless' && ctx.wm && ctx.character && (a.slots || [a.slot]).includes(ctx.character.slot)) { ctx.wm.openTab('shop', 'services'); return; }
-    /* a hero with nothing to shoot: Configure Action on that hero's ammunition; with no slot free for it, Preparation */
-    if (a.action === 'ammo') { const cs = ctx.peers().find((p) => p.slot === a.slot); if (cs && ctx.goTo) ctx.goTo(a.slot, readyAmmo(cs) ? 'configure-action' : 'hunt-prep'); return; }
-    if (a.action === 'helpbar') { const cs = ctx.peers().find((p) => p.slot === a.slot); if (cs && ctx.goTo) ctx.goTo(a.slot, readyHelp(cs) ? 'configure-action' : 'hunt-prep'); return; }
+    if (a.action === 'helpbar') { setUp(readyHelp); return; }
     /* the party's line is said once, by whichever own hero heard it: it never takes a party mate off the screen (QA pass 10), nor does a mate's Seal */
     const here = !!ctx.character && !!ctx.account && opensHere(a, ctx.character, ctx.account.character(a.slot));
     /* a pair that stepped out for a friend: its leader's Hunts (`go`, party-end-lines.js steppedOutOf) */

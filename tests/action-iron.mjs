@@ -545,6 +545,8 @@ const kept = scene('AC-20', () => L.kits(), async (page, s, must) => {
   must(String(sentBar) === 'true,false', 'the bar sent does not hold both', sentBar);
 });
 
+/* the Save a lesson points at: the quest's second ability (First Steps, step 2) is the one that does now, as quest-card.js finds it */
+const RING = /bar: \[inWin\(CFG, '[^']*(\[data-x="save"\][^']*)'\)/.exec(readFileSync(new URL('../src/shell/quest-card.js', import.meta.url), 'utf8'))[1];
 /* played 2026-12-30: every + of the HUD opened the first side's slot */
 const sides = scene('AC-22', () => L.kitsInHunt(), async (page, s, must) => {
   await page.keyboard.press('Escape'); await settle(page);
@@ -561,10 +563,10 @@ const empty = scene('AC-13', () => L.kits(), async (page, s, must) => {
   const off = (n) => page.evaluate((q) => { const b = document.querySelector(q); return b.hidden || b.disabled || !b.getClientRects().length; }, foot(n));
   must(await off('cancel') && await off('clear') && !await page.locator(C + '.cfa-when:visible').count(), 'an empty slot can be emptied, discarded or given conditions');
   await supply(page, 5);
-  must(await off('cancel') && !await off('clear') && !await one(page, C + '.cfa-say'), 'a slot with nothing changed can be discarded, can\'t be emptied, or says Unsaved Changes');
+  must(await off('cancel') && !await off('clear') && !await one(page, C + '.cfa-say') && !await page.locator(C + RING).count(), 'a slot with nothing changed can be discarded, can\'t be emptied, says Unsaved Changes, or a lesson points at its Save');
   await press(page, foot('clear'));
   const lit = await page.evaluate(() => { const e = document.querySelector('.cfa-slot.is-on'); return e && e.getAttribute('data-slot') + ':' + e.getAttribute('data-grp') + (e.classList.contains('is-empty') ? ':empty' : ''); });
-  must(lit === '5:drink:empty' && !bars(s).length && await one(page, C + '.cfa-say') === 'Unsaved Changes' && await off('clear') && await page.locator(C + '[data-x="save"]:not([disabled])').count() === 1, 'a cleared slot is not the one open, empty and unsaved', [lit, bars(s).length, await one(page, C + '.cfa-say')]);
+  must(lit === '5:drink:empty' && !bars(s).length && await one(page, C + '.cfa-say') === 'Unsaved Changes' && await off('clear') && await page.locator(C + RING).count() === 1, 'a cleared slot is not the one open, empty and unsaved', [lit, bars(s).length, await one(page, C + '.cfa-say')]);
   const focus = await page.evaluate(() => (document.activeElement.closest('.cfa') ? document.activeElement.getAttribute('data-focus') : null));
   must(focus === 'slot.5', 'Clear Slot drops the keyboard\'s place', focus);
   await press(page, foot('save')); await settle(page, 400);
@@ -658,6 +660,7 @@ async function checks(overrides, shots, opts) {
 const MUTANTS = [
   ['AC-6 Leave Hunt still buys', DIR + 'page.js', ".onEmpty === 'leave' ? 'store' : 'leave' }", ".onEmpty === 'leave' ? 'store' : 'store' }"],
   ['AC-13 Clear Slot saves and shuts the window', DIR + 'page.js', "if (x === 'clear' && bar && bar.send) {", 'if (false) {'],
+  ['AC-13 a lesson points at a Save with nothing to save', DIR + 'page.js', "'data-idle', copy && !changed ? '' : null)", "'data-idle', null)"],
   ['AC-14 Save with nothing changed sends the bar', DIR + 'copy.js', 'if (!host.changed()) { done(); return; }', ''],
   ['AC-14 the X drops a change', 'src/shell/bar-draft.js', '  return !s.ask;\n', '  return true;\n'],
   ['AC-14 the X is not answered', DIR + 'page.js', "answerShut(say, foot('save')); }", '}'],

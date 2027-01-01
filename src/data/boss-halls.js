@@ -122,13 +122,13 @@ export const BOSS_HALL_WORDS = Object.freeze({
   warnTitle: 'Fight {boss}?',
   /* LABELS, one a line (Tyler 2026-11-14), the same shape as a called room's (boss-calls.js warn). */
   warn: Object.freeze([
-    'Hits hard\n50% HP: summons minions that target non-tanks{guard}\n25% HP: hits even harder{haste}\n{ends}',
+    'Hits hard\n50% HP: summons adds that target non-tanks{guard}\n25% HP: hits even harder{haste}\n{ends}',
     'Uses {whose} {key}, win or lose\nTime limit: {minutes}m',
   ]),
   /* {whose} in the line above: this hero's own key, or the seat's the server names (any seat's key opens the hall) */
   whose: Object.freeze({ own: 'your', seat: '{name}\'s' }),
   /* the same label as a called room's (boss-calls.js warnGuard): what his adds do, never a move to turn off */
-  warnGuard: ' and shield the boss until the minions die',
+  warnGuard: ' and shield the boss until the adds die',
   /* WHAT WINS (lane/d-march-balance, the v0.2.132 re-play: 0 of 6 on the bars a party is handed). A hall that names a store food (`storeFloor`)
      says it, and its bar line (`words.bars`, label style), under the key line; {food} the store food. A bar under it is told in red by the
      one weak-food rule, naming the slot (src/shell/weak-food.js, the ground pages' own sentence; boss-hall-pane.js foodShortWords).
@@ -156,8 +156,8 @@ export const BOSS_HALL_WORDS = Object.freeze({
   bar: Object.freeze({ soon: '{spell} in {s}s', casting: '{spell} is coming', named: '{pct}%', namedRage: 'Enraged' }),
   /* The combat log's line when his adds come with a named add among them (src/hunt-view/combat-log.js), after his name. */
   log: Object.freeze({
-    named: 'summons {names} and minions to attack non-tanks',
-    namedGuarded: 'summons {names} and minions to shield the boss and attack non-tanks',
+    named: 'summons {names} and adds to attack non-tanks',
+    namedGuarded: 'summons {names} and adds to shield the boss and attack non-tanks',
     namedOnly: 'summons {names} to attack non-tanks',
     namedOnlyGuarded: 'summons {names} to shield the boss and attack non-tanks',
   }),

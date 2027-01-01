@@ -276,6 +276,7 @@ function run(x) {
   /* Q-40: a Claim said "Quest Complete" and the quest's name, and nothing of what the step was for (Tyler 2026-12-30) */
   const paidOf = (id, o) => at(Q(ids.slice(0, ids.indexOf(id)), open(id, true)), o) || {}, kingDown = { gates: { calls: { rat_king: { boss: 'rat_king', need: 5, have: 1, ok: false, short: null } } } };
   for (const id of ['mill_cellar', 'bar', 'task', 'meal', 'gear']) ok('Q-40', paidOf(id).claim === true && paidOf(id).text === QUESTS_TEXT['one_' + id + '_done'], id + ' is claimed with no word of what it changed: ' + JSON.stringify(paidOf(id).text));
+  ok('Q-40', at(Q(ids.slice(0, ids.indexOf('bar')), open('bar', true)), { many: true }).text === QUESTS_TEXT.one_bar_done_party, 'nothing in First Steps says how to switch heroes (Tyler, 2026-12-25)');
   ok('Q-40', paidOf('sewer').text === QUESTS_TEXT.one_sewer_done && paidOf('sewer', kingDown).text === QUESTS_TEXT.one_sewer_king, 'the Rat King waits deeper down once he is beaten, or is beaten before he is: ' + paidOf('sewer', kingDown).text);
   for (const id of ['farm', 'blessing', 'temper', 'loadout']) { const q = QUESTS.find((r) => r.id === id), c = at(Q(E8full, open(id)), { followed: id, top: [q.win] }); ok('Q-40', (!!c && c.text.startsWith(QUESTS_TEXT['one_' + id])), id + ' never says in its window what it is for: ' + JSON.stringify(c && c.text)); }
   /* Q-21: back from the first long hunt something leads (round 11: a phone player stood in the fight with no lead): the first Rare, once there is one; and nothing else does */
@@ -502,7 +503,10 @@ function run(x) {
   ok('Q-11', at(Q(S, open('sewer')), { tips: false }) === null && !!at(Q(ids, open('fish')), { tips: false, followed: 'fish' }), 'with the tips away the followed quest is silent, or another speaks');
   const out = (claimed) => x.put(hero({ level: 6, quests: Q(claimed, open('sewer')), hunt: { session_id: 'a', hunt_id: 'millrace_sewer', ended: false } }));
   const put = out(['mill_cellar']);
-  ok('Q-11', !!put && put.has('cook_first') && put.has('talent_point') && put.has('goal') && !put.has('stamina_low') && !put.has('load_shot_hunt') && out([]) === null, 'a hunt is broken into by lessons, or its warnings are gone');
+  ok('Q-11', !!put && put.has('cook_first') && put.has('talent_point') && put.has('goal') && !put.has('stamina_low') && !put.has('load_shot_hunt') && !(out([]) || new Set()).has('goal'), 'a hunt is broken into by lessons, or its warnings are gone');
+  /* home early from the Mill Cellar: no card names a window a later quest still keeps shut (an outside checker, 2027-01-01: "Open Talents" with no Talents button); once its quest is there it may */
+  const town = (n) => { const cs = hero({ level: 4, quests: Q(ids.slice(0, n), open(ids[n])), been: 'mill_cellar' }), p = x.put(cs, [cs]) || new Set(); return ['talent_point', 'cook_first', 'sewer_task'].filter((id) => p.has(id)).join(); };
+  ok('Q-11', town(0) === 'talent_point,cook_first,sewer_task' && !town(ids.indexOf('talents')).includes('talent_point') && !town(ids.indexOf('again')), 'a tip names a window that is still shut, or is gone once it opens: ' + JSON.stringify(ids.slice(0, 8).map((_, n) => town(n))));
   /* Q-34: an account older than the quests */
   { const older = (...rows) => ({ claimed: [], open: rows, led: false }), side1 = QUESTS.filter((q) => !q.first), did = side1.map((q) => open(q.id, true)), of1 = (level, ...rows) => questsOf(hero({ level, quests: older(...rows) }));
     ok('Q-34', x.sql.includes('then 1 else 9 end') && SERVER_ORDER.slice(0, 8).join() === ids.join() && x.sql.includes('v_q.ord < v_from') && x.sql.includes("'led', v_from = 1"), 'the server gives an older account a First Step');

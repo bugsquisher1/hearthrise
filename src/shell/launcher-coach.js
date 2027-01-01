@@ -213,7 +213,7 @@ function serverCard(ctx) {
   /* tips off: nothing shown and nothing rung (the server's chain still moves on its own facts) */
   if (cs && !tipsOn(ctx)) { HELD.delete(cs); const must = cardNow(ctx, cs, coachFactsOf(cs, ctx.account || null)); return must && must.start ? { ...must, aside: true } : null; }   // but the tutorial's own button, at the side with its dash
   /* a card hidden with Got it is never the pointer's, nor HELD for its reading time: a press always acts ("Fights on its own" ignored Got it, 2026-11-20) */
-  let sh = cs ? coachFactsOf(cs, ctx.account || null) : undefined; const put = cs && lessonsPut(cs); if (put) sh = { ...sh, hid: new Set([...(sh.hid || []), ...put]) };
+  let sh = cs ? coachFactsOf(cs, ctx.account || null) : undefined; const put = cs && lessonsPut(cs, ctx.peers ? ctx.peers() : [cs]); if (put) sh = { ...sh, hid: new Set([...(sh.hid || []), ...put]) };
   const without = (past) => pointerCardOf(cs, { ...sh, hid: new Set([...((sh && sh.hid) || []), ...past]) }), card = pastRested(ctx, cardNow(ctx, cs, sh), without);
   if (card && quietOn(cs, card)) { HELD.delete(cs); return pacedBehind(cs, card, without); }
   const now = typeof ctx.now === 'function' ? ctx.now() : null;

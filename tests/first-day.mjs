@@ -103,15 +103,20 @@ export async function rules(base) {
 
   /* FD-REPLAY */
   {
-    const O = await imp('src/shell/coach-replay.js'), R = await imp('src/shell/replay-cards.js'), { FIRST_STEPS } = await imp('src/data/quests.js'), { QUESTS_TEXT } = await imp('src/data/text/quests.js'), F = await imp('src/shell/coach-foot.js');
+    const O = await imp('src/shell/coach-replay.js'), R = await imp('src/shell/replay-cards.js'), { FIRST_STEPS } = await imp('src/data/quests.js'), { QUESTS_TEXT } = await imp('src/data/text/quests.js'), { COACH_TEXT } = await imp('src/data/text/coach.js'), F = await imp('src/shell/coach-foot.js');
     const cs = { read: () => undefined, record: { data: {}, residue: {} } }, open = ['hunts'], ctx = { character: cs, wm: { rows: () => [], openIds: () => open.slice(), close: (id) => open.splice(open.indexOf(id), 1) } };
     is('FD-REPLAY', 'who is offered the tutorial again', [O.canReplay(ctx, { tutorial: true }, [{}]), O.canReplay(ctx, { tutorial: true }, []), O.canReplay(ctx, { tutorial: false }, [{}])], [true, false, false]);
     is('FD-REPLAY', 'a page before the press', R.replayCard(ctx), null);
     O.startReplay(ctx); R.begin(ctx);   // begin: what the press fetches
     const read = [], ids = new Set();   // each page its own card: under one id the box kept the first page on screen (played 2026-12-25)
-    for (let c = R.replayCard(ctx); c && read.length < 40; c = R.replayCard(ctx)) { read.push(c.title); ids.add(c.id); if (!c.text || !c.title || /[{}]|coach\.|quests\./.test(c.title + c.text)) fails.push('FD-REPLAY the page ' + c.id + ' reads ' + c.title + ': ' + c.text); if (!/coach-got/.test(F.stepFoot(c)) || !/coach-close/.test(F.stepFoot(c)) || !F.inMiddle(c, false)) fails.push('FD-REPLAY the page ' + c.id + ' has no Next, no End Tutorial, or no place'); c.replay(ctx, 'coach-got'); }
+    try {
+      for (let c = R.replayCard(ctx); c && read.length < 40; c = R.replayCard(ctx)) { read.push(c.title); ids.add(c.id); if (!c.text || !c.title || /[{}]|coach\.|quests\./.test(c.title + c.text)) fails.push('FD-REPLAY the page ' + c.id + ' reads ' + c.title + ': ' + c.text); if (!/coach-got/.test(F.stepFoot(c)) || !/coach-close/.test(F.stepFoot(c)) || !F.inMiddle(c, false)) fails.push('FD-REPLAY the page ' + c.id + ' has no Next, no End Tutorial, or no place'); c.replay(ctx, 'coach-got'); }
+    } catch (e) { fails.push('FD-REPLAY a page could not be read: ' + e.message); }   // a line that wants a name throws
     is('FD-REPLAY', 'the pages, first to last, then none', [read.length, open, ids.size], [R.REPLAY.length, [], R.REPLAY.length]);
-    is('FD-REPLAY', 'all eight First Steps under their own names, in order', [...new Set(read)].filter((x) => x !== 'Interrupts'), FIRST_STEPS.map((q) => QUESTS_TEXT['one_' + q.id + '_t']));
+    is('FD-REPLAY', 'all eight First Steps under their own names, in order', [...new Set(read)].filter((x) => !['Interrupts', QUESTS_TEXT.replay_roles_t, QUESTS_TEXT.replay_heroes_t].includes(x)), FIRST_STEPS.map((q) => QUESTS_TEXT['one_' + q.id + '_t']));
+    /* ...and they explain: a name in gold, or a Press, asks for something that was done long ago (an outside checker, 2027-01-01: "Press Take"); a portrait is always there */
+    const asks = R.REPLAY.filter(([, key]) => { const w = (key.startsWith('quests.') ? QUESTS_TEXT : COACH_TEXT)[key.split('.')[1]]; return !w || /\*\*|\b(Accept|Select|Open|Visit) |\bthis\b|Press (?!a hero's portrait)/.test(w); });
+    is('FD-REPLAY', 'no page of a replay gives an order', asks, []);
     R.begin(ctx); const up = F.againCard(ctx); if (up) up.replay(ctx, 'coach-close');
     is('FD-REPLAY', 'the first card of a replay on the screen, and none after End Tutorial', [up && up.title, F.againCard(ctx)], [QUESTS_TEXT.one_mill_cellar_t, null]);
   }
@@ -284,8 +289,9 @@ const MUTANTS = [
   ['the report covers the boss\'s loot', 'src/session/boss-hold.js', 'Math.max(s.first + BOSS_HOLD.SHOW_MS, at + BOSS_HOLD.END_MS)', 'at', 'FD-BOSS'],
   ['the end his death brings waits for the next poll', 'src/session/live-link.js', 'this.engine.endsOnBoss()) {', 'false) {', 'FD-BOSS'],
   ['the end waits for the poll when a rat outlives him', 'src/session/live-link.js', 'this._noteBossEnd(now);\n', '\n', 'FD-BOSS'],
-  ['a step is missing from the tutorial played again', 'src/shell/replay-cards.js', "  ['gear', 'quests.one_gear'],\n", '', 'FD-REPLAY'],
-  ['the replay reads a line that names a hero', 'src/shell/replay-cards.js', "'quests.one_talents_auto'", "'quests.one_talents_in'", 'FD-REPLAY'],
+  ['a step is missing from the tutorial played again', 'src/shell/replay-cards.js', "  ['quests.one_gear_t', 'quests.replay_gear'],\n", '', 'FD-REPLAY'],
+  ['the replay says Press Take', 'src/shell/replay-cards.js', "'quests.replay_task'", "'quests.one_task_in'", 'FD-REPLAY'],
+  ['the replay reads a line that names a hero', 'src/shell/replay-cards.js', "'quests.replay_trees'", "'quests.one_talents_in'", 'FD-REPLAY'],
   ['the replay never ends', 'src/shell/replay-cards.js', 'else { AT.delete(ctx.character); AGAIN.delete(ctx.character); }', '', 'FD-REPLAY'],
   ['the tutorial is recommended', 'src/shell/hunt-list.js', '!r.tutorial && pays && Object', 'pays && Object', 'FD-STEPS'],
   ['the report sends a new party on to The Sewer', 'src/shell/iron-steps.js', ": { title: t('early.gs_next_home'), text: t('early.gs_report_home') };", ': null;', 'FD-HOME'],

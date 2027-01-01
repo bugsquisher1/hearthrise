@@ -594,7 +594,7 @@ const cases = {
     if (bc.title !== 'Bless Before Going Deeper' || bc.text !== 'Open the Shop, go to Services and press Bless. A Blessing reduces the XP lost on death.') return 'the Blessing card reads ' + JSON.stringify([bc.title, bc.text]);
     /* in a hunt: stamina nearly out, food that will run out within the hour, a bow with nothing loaded */
     const out = (more) => home(5, { huntId: 'millrace_sewer', ...(more || {}) });
-    if (!only('stamina_low', out({ staminaMs: 60000 })) || only('stamina_low', out()) || only('stamina_low', home(5, { staminaMs: 60000 }))) return 'Low Stamina comes at the wrong moment';
+    if (!only('stamina_low', out({ staminaMs: 59 * 60000 })) || only('stamina_low', out({ staminaMs: 61 * 60000 })) || only('stamina_low', out()) || only('stamina_low', home(5, { staminaMs: 60000 }))) return 'Low Stamina comes at the wrong moment';
     const ate = (n, left, min) => out({ supplies: [{ item: 'cooked_shrimp', source: 'own', count: n }], carried: { ...M.kit.START_INVENTORY, cooked_shrimp: left }, huntMs: min * 60000 });
     if (!only('first_eat', ate(6, 5, 60)) || only('first_eat', ate(6, 7, 60)) || only('first_eat', ate(5, 1, 60))) return 'Low Food: with 5, 7 and too few meals it reads ' + [ate(6, 5, 60), ate(6, 7, 60), ate(5, 1, 60)].map((f) => only('first_eat', f)).join();
     if (only('first_eat', { ...ate(6, 5, 60), slots: [] })) return 'Low Food is said of a bar with no food on it';
@@ -1214,6 +1214,8 @@ const mutants = [
     edits: [['src/data/hunt-tutorial.js', '    if (past && !r.reactive) continue;\n', '']] },
   { name: 'a card the player finished stays up (Save looks ignored)', case: 'coach-hold',
     edits: [['src/shell/launcher-coach.js', '  if (!had || had.card.id === card.id) return show(card, had ? had.since : now);\n', '  if (!had || had.card.id === card.id) return show(card, had ? had.since : now);\n  if (had) return had.card;\n']] },
+  { name: 'Low Stamina speaks in the last minute, not the last hour', case: 'kept-cards-at-their-moment',
+    edits: [['src/data/hunt-sessions.js', 'export const STAMINA_LOW_MIN = 60;', 'export const STAMINA_LOW_MIN = 1;']] },
   { name: 'the Cellar is talked over again', case: 'kept-cards-at-their-moment',
     edits: [['src/data/hunt-tutorial.js', '  if (facts.huntId === CELLAR) return null;   // the Mill Cellar is a fight\n', '']] },
   { name: 'no ring on the icon a card starts at', case: 'coach-ring',

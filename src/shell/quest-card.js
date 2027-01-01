@@ -142,7 +142,7 @@ const base = (q, here = false) => ({ id: 'quest_' + q.id, quest: q, title: say(q
 /* what a finished step changed, said on its Claim: the reason it was worth doing (Tyler 2026-12-30: "why their decisions matter") */
 const DONE = Object.freeze(['mill_cellar', 'bar', 'task', 'meal', 'gear', 'talents', 'again']);
 const beatKing = (cs) => ((callGateOf(cs, 'rat_king') || { have: 0 }).have > 0);
-const doneText = (ctx, q) => (DONE.includes(q.id) ? say(q, '_done') : q.id === 'sewer' ? say(q, beatKing(ctx.character) ? '_king' : '_done') : say(q, '_t'));
+const doneText = (ctx, q) => (DONE.includes(q.id) ? say(q, q.id === 'bar' && ctx.peers().length > 1 ? '_done_party' : '_done') : q.id === 'sewer' ? say(q, beatKing(ctx.character) ? '_king' : '_done') : say(q, '_t'));
 
 const PLACED = new WeakSet();   // the accounts whose first Talent Points were placed for them: the Claim says how, where they look at it
 function claimCard(ctx, q, top) {

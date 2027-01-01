@@ -1,3 +1,9 @@
+## v0.3.63 — 2027-01-01 (Recargas Mais Estáveis)
+
+**As recargas voltam mais rápido.** Ao recarregar, a página agora carrega uma parte de cada vez, em vez de tudo de uma vez, então ela volta mais rápido mesmo quando o jogo está ocupado.
+
+**O jogo se reconecta sozinho.** Se a sua conexão cair ou uma aba acordar do modo de espera, ele se reconecta em alguns segundos, sem recarregar manualmente.
+
 ## v0.3.62 — 2027-01-01 (Primeiros Passos Mais Claros)
 
 **Os Primeiros Passos explicam mais.** Agora dizem para que servem o Vigor e o Tempo de Serviço, para onde vai o seu saque e como interromper o ataque pesado de um chefe.

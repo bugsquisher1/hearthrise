@@ -1,3 +1,9 @@
+## v0.3.63 — 2027-01-01 (Stabilniejsze wczytywanie)
+
+**Ponowne wczytywanie wraca szybciej.** Podczas ponownego wczytywania strona pobiera teraz jedną część naraz, a nie wszystko na raz, więc wraca szybciej nawet wtedy, gdy gra jest obciążona.
+
+**Gra łączy się ponownie sama.** Jeśli połączenie zostanie zerwane lub karta wybudzi się z uśpienia, łączy się ponownie w ciągu kilku sekund, bez ręcznego odświeżania.
+
 ## v0.3.62 — 2027-01-01 (Jaśniejsze pierwsze kroki)
 
 **Pierwsze kroki wyjaśniają więcej.** Mówią teraz, do czego służą Wigor i Czas pracy, dokąd trafia łup i jak przerwać ciężki atak bossa.

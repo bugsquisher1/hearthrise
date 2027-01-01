@@ -7,13 +7,13 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 ## v0.3.64 — 2027-01-01 (One Tutorial)
 
-**First Steps is now the only tutorial.** Replay Tutorial shows the same steps. The old tips are gone, except for a few that warn you, such as Low Food.
+**First Steps is now the only tutorial.** Replay Tutorial shows the same steps. Most old tips are gone. A few stay, such as Low Food.
 
 **Smoother to play.** The sign-in screen downloads less, and the game pauses less when you switch heroes or a hero dies.
 
 **Fixes**
-- Gear is marked as an upgrade only when it clearly is one. Equip Upgrades leaves a Trade-off alone.
-- A Trait your hero and party can't use no longer makes an item an upgrade.
+- A Rare no hero wears is marked as an upgrade only when it clearly is one. Equip Upgrades leaves a Trade-off alone.
+- A Trait your hero and party can't use no longer makes a Rare an upgrade.
 - The warning for a hero out of ammunition stays until the hero can shoot.
 - With Idle Animations off, the town's water, smoke, and fire stay still.
 - The game uses less memory after you visit several hunting grounds.

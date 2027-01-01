@@ -2,8 +2,9 @@
 // src/session/gm-wall.js — A GAME MASTER'S PAGE DOESN'T ASK WHAT THE SERVER REFUSES IT.
 //
 // A Game Master's account is walled (2027-03-13-gm-tools.sql: hr_gm_wall_allow names what it may ask), yet every page load asked five things of
-// it unprompted, and the server refused and logged each (2026-12-31). behindWall(server) is the account's own link: once an answer says the
+// it unprompted, and the server refused and logged each (2026-12-31). behindWall(server) is under the account's own link: once an answer says the
 // account is a Game Master's, those five are answered here with the server's own refusal, and nothing is sent.
+// It stands inside the line of full reads (one-load.js), never around it: an answer held a moment past its turn there had a hero read twice (OL-7).
 // The wall itself is the server's. A name left off this list is only asked and refused as before; tests/gm-tools.mjs GM-DOOR holds each name to it.
 // ════════════════════════════════════════════════════════════════════════
 

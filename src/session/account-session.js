@@ -131,8 +131,7 @@ export class AccountSession {
        tab's sign-in: src/net/auth.js 'switched'); this account's purse, Storage, roster and heroes stay its own, and its
        server link sends nothing as that one (auth.tokensFor). */
     this.uid = o.auth.userId();
-    /* its full reads leave one at a time (one-load.js), and a Game Master's page asks nothing the server refuses it (gm-wall.js). The line stands
-       outside the wall: an answer held a moment longer than its turn in the line had a hero read twice (OL-7) */
+    /* its full reads leave one at a time (one-load.js), and a Game Master's page asks nothing the server refuses it (gm-wall.js, which says why in this order) */
     this.server = oneLoadLink(behindWall(o.server));
     /** The asks in flight (intent-ledger.js): the server link's, shared with every CharacterSession. */
     this.intents = (o.server && o.server.intents) || createIntentLedger();
@@ -295,8 +294,7 @@ export class AccountSession {
 
   /** The account's heroes this tab does NOT have open, as the roster last read them: [{ slot, name, level, doing }] in
       slot order, the server's rows (a hero still to be named is no hero yet), [] before the first read. A reload reopens only
-      what this tab had open (lastOpen), so the strip lists these as one-press opens (src/app/character-strip.js): "only
-      showed 3 chars" (Andy 2026-11-09, a work PC whose tab had never opened the fourth). */
+      what this tab had open (lastOpen), so the strip lists these as one-press opens (src/app/character-strip.js). */
   notOpen() {
     return (this._roster || []).filter((r) => r.exists && !this._chars.has(r.slot))
       .map((r) => ({ slot: r.slot, name: r.name, level: r.level, doing: r.doing }));
@@ -586,12 +584,10 @@ export class AccountSession {
   }
 
   /* SIGNED OUT IS NOT ONLINE (report #78; 2027-03-26-signout-presence.sql). The server holds this account's heroes "open in a
-     client" and the account "online" for 75 s after its last social poll, so the players-online count and a friend's dot outlived
-     a sign-out by a minute. ONE ask with no argument (the server reads who asks from the token), after the poll has stopped (a
-     later one would stamp the heroes again) and before the login is forgotten. A hero that hunts or works keeps playing: the
-     server reads that from the hero's own state, never from this stamp.
-     IT NEVER HOLDS THE SIGN-OUT: a refusal, a network failure or a throw is what happened before this existed (the stamps age
-     out), and an answer that has not come in SIGN_OUT_LEAVE_MS is not waited for. */
+     client" and the account "online" for 75 s after its last social poll. ONE ask with no argument (the server reads who asks from
+     the token), after the poll has stopped (a later one would stamp the heroes again) and before the login is forgotten. A hero
+     that hunts or works keeps playing: the server reads that from the hero's own state, never from this stamp.
+     IT NEVER HOLDS THE SIGN-OUT: after a refusal, a failure or SIGN_OUT_LEAVE_MS without an answer the stamps age out. */
   _leavePresence() {
     const set = this._timers.setTimer || ((fn, ms) => setTimeout(fn, ms));
     const clear = this._timers.clearTimer || ((t) => clearTimeout(t));

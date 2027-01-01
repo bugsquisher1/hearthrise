@@ -36,7 +36,13 @@ export const SCHEMA = {
   },
 };
 
-/* `sql` is a postgres.js connection signed in as hr_engine; `ask` stands in for callClaude in a test. */
+/* The engine's login holds no rights of its own (noinherit): each statement takes the engine's role in its own transaction, as hr-accrue's do. */
+export const asEngine = (login) => ({ unsafe: (text, params) => login.begin(async (tx) => {
+  await tx`set local role hr_engine`;
+  return tx.unsafe(text, params);
+}) });
+
+/* `sql` is a postgres.js connection as asEngine gives it; `ask` stands in for callClaude in a test. */
 export async function runDigest({ id, sql, spend, ask = callClaude, ...rest }) {
   const batch = (await sql.unsafe('select public.hr_bug_digest_take($1::bigint) as r', [id]))[0].r;
   if (!batch || batch.ok !== true) return { ok: false, reason: (batch && batch.error) || 'db' };

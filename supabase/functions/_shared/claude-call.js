@@ -20,7 +20,7 @@ const PROMPT_EXTRA = 2000;
 
 const defaultEnv = (name) => (typeof Deno !== 'undefined' ? Deno.env.get(name) : undefined);
 
-/* The two calls as this module wants them. `sql` is a postgres.js connection signed in as hr_engine. */
+/* The two calls as this module wants them. `sql` runs each statement as hr_engine (bug-digest/digest.js asEngine). */
 export function spendDoors(sql) {
   return {
     reserve: async (feature, model, inMax, outMax) => {

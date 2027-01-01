@@ -15,6 +15,7 @@
 //   BD-SORT     repeats go together, in any language, and with a problem from an earlier day; a report the model leaves out is shown as not sorted
 //   BD-ORDERS   a report full of orders is one string in a list; an answer that obeys them changes no report, sorts no other report, and brings no link
 //   BD-WAITS    off, no key, no credit, a cap, a dead line: the reason is on the page, the reports are still stored and wait, and the next run has them
+//   BD-LOGIN    the function's own login holds no rights until it takes the engine's role: the function takes it, for every statement
 //   BD-ONCE     a post played twice is taken once; a second run waits for the first; a run that died is over after ten minutes; nothing new is no call
 //
 // Exit: 0 green · 1 red · 2 harness.
@@ -83,7 +84,28 @@ const REAL = [
   'Po polowaniu ekwipunek jest pusty, wszystko zniknęło', 'cant hear the level up sound', 'asdf asdf jkl', 'Could we get a bigger map?'];
 const RULES = [[/inventory|invent[aá]rio|ekwipunek/i, 'Inventory empty after a hunt', 'bug', 'high'], [/sound/i, 'Level up sound missing', 'bug', 'low'], [/map\?/i, 'Bigger map', 'idea', 'low']];
 
+/* the function's connection, holding what the engine's login holds on the server */
+const loginSql = (db) => {
+  const tx = Object.assign(async (s) => { await db.exec(s.join('')); }, { unsafe: async (text, params) => (await db.query(text, params)).rows });
+  return { begin: async (f) => {
+    await db.exec('savepoint bdl; set local role hr_engine_login');
+    try { const r = await f(tx); await db.exec('reset role; release savepoint bdl'); return r; } catch (e) { await db.exec('rollback to savepoint bdl'); throw e; }
+  } };
+};
+
 const ARMS = {
+  'BD-LOGIN': async (M, db) => {
+    const bad = [];
+    await db.exec(`do $r$ begin if not exists (select 1 from pg_roles where rolname = 'hr_engine_login') then create role hr_engine_login login noinherit; end if; grant hr_engine to hr_engine_login with inherit false, set true; end $r$`);
+    await report(db, 'The sound is gone.'); const id = await waiting(db), a = api(byWord(RULES)), login = loginSql(db);
+    const plain = await login.begin((tx) => tx.unsafe('select public.hr_bug_digest_take(0) as r')).then(() => 'let in', (e) => e.code);
+    if (plain !== '42501') bad.push('the login alone is ' + plain + ', so this arm proves nothing');
+    const sql = M.digest.asEngine(login), r = await M.digest.runDigest({ id, sql, spend: spendDoors(sql), fetchImpl: a.fetch, env: (n) => (n === 'ANTHROPIC_API_KEY' ? KEY : undefined) }).catch((e) => ({ raised: e.code }));
+    const state = await one(db, 'select state from public.hr_bug_digests where id = $1', [id]);
+    if (r.raised || a.seen.length !== 1 || state !== 'done') bad.push('a run under the real login: ' + js(r) + ', ' + state);
+    if (!/= DB_URL \? asEngine\(postgres\(/.test(readFileSync(path('bug-digest/index.ts'), 'utf8'))) bad.push('index.ts does not take the role');
+    return bad;
+  },
   'BD-GM': async (M, db) => {
     const bad = [], key = uuid();
     await turn(db, true, GM, { key });
@@ -239,6 +261,7 @@ const ARMS = {
 const LIST = 'public.hr_gm_bug_digest()', RUN = 'public.hr_gm_bug_digest_run(uuid)', SET = 'public.hr_gm_bug_digest_set(boolean,uuid)', OPEN = 'if v_no is not null then return v_no; end if;';
 const TAKE = 'public.hr_bug_digest_take(bigint)', PUT = 'public.hr_bug_digest_put(bigint,text,bigint,jsonb)', START = 'public.hr_bug_digest_start(text)', SCRUB = 'public.hr_bug_scrub(text,text[])', NAMES = 'public.hr_bug_names(uuid,jsonb)';
 const MUTANTS = [
+  ['BD-LOGIN', 'the login keeps its own name', 'digest', 'await tx`set local role hr_engine`;', ''],
   ['BD-GM', 'anyone reads the page', LIST, OPEN, ''], ['BD-GM', 'anyone runs it', RUN, OPEN, ''], ['BD-GM', 'anyone turns it on', SET, OPEN, ''],
   ['BD-POST', 'the signature is not checked', 'door', 'if (!timingSafeEqual(sha(m[3]), sha(want))) return null;', ''], ['BD-POST', 'an old post is good', 'door', 'const BUCKET_SECONDS = 30, SKEW = 1', 'const BUCKET_SECONDS = 30, SKEW = 10'],
   ['BD-POST', 'the body is not bound', 'door', "if (sha(bytes).toString('hex') !== m[2]) return null;", ''], ['BD-POST', 'a tick\'s post is taken', 'door', "b.op === 'bug_digest' &&", ''],

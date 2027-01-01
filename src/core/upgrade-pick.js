@@ -27,6 +27,7 @@ import { roleWeaponOf, wornRoleKey, WEIGHT_FOR_ROLE, suitedWeight, roleForWeapon
 import { GEAR_STEPS, POWER, TRAITS, fixedTraitsOf } from '../data/danger.js';
 import { itemLevelOf } from './hunt/danger.js';
 import { AMMO_ORDER, ammoRungOf } from '../data/ammo-order.js';
+import { startShots } from './hunt/start-shots.js';
 import { plusLevelsOf } from './gear-level.js';
 
 /* ── A WORN TRAIT PIECE IS WEIGHED IN THE ENGINE'S OWN STEPS (lane/piece-gear-fixes, 2026-11-27; gear-steps.js, 12-targets 8) ──
@@ -437,10 +438,10 @@ export const bestAmmo = (ids) => AMMO_ORDER.reduce((a, r) => r.find((id) => ids.
 /**
  * WHAT "WEAR UPGRADES" PUTS ON: the pick, no words (the shell's upgrade-plan.js upgradePlan words it; the Start's server half,
  * supabase/functions/hr-accrue/company-wear.js, wears its `ops`).
- * @param {{ bag: {id:string, qty:number}[], equipment: object, skills: object|null, level: number|null, prefer?: string|null, chosen?: string|null, pieces?: object|null, free?: any[]|null, start?: boolean, asRare?: Function }} o
+ * @param {{ bag: {id:string, qty:number}[], equipment: object, skills: object|null, level: number|null, prefer?: string|null, chosen?: string|null, pieces?: object|null, free?: any[]|null, held?: Record<string, number>, shots?: number, start?: boolean, asRare?: Function }} o
  *        all from the server's state (the bag, the worn set, the skills with their xp, the Level, `chosen`: dressWeight's, the only weight a worn piece is moved to, `prefer`: preferredWeight's, which settles a tie, and `pieces`: the Trait
  *        pieces this hero wears, { equip slot: { base, rarity, traits, signature } }, weighed in steps: the header above bestFor's helpers;
- *        `free`: the account's free Rares this hero may put on, freeInput's)
+ *        `free`: the account's free Rares this hero may put on, freeInput's; `held`: ammoHeld's; `shots`: startShots')
  * @returns {{ ops: object, picks: {slot:string, id:string, piece?:string, replaces:string|null, before:any, after:any, moved?:boolean, ends?:number, byHand?:boolean}[],
  *             choices: {slot:string, ids:string[], keeps?:string, lost?:any[], gainFrom?:any, gainTo?:any}[] }}  `ops` is the ONE `equip` delta;
  *             a pick with `piece` (a free Rare's id, `id` its base) is no part of it: it goes on by its own verb (hr_piece_wear)
@@ -460,10 +461,14 @@ export function pickUpgrades(o) {
   const ops = {}, picks = [], choices = [];
   /* the pick never changes the role (sameHands, sameOffhand), so one read serves it */
   ctx.role = ITEMS[worn.weapon] ? roleForWeapon(wornRoleKey(worn, ITEMS)) : null;
-  /* THE QUIVER (playtest 2026-12-06): the best ammo the weapon uses and the hero meets, over none it can use or a lower rung (ammo-order.js) */
+  /* THE QUIVER (playtest 2026-12-06): the best ammo the weapon uses and the hero meets, over none it can use or a lower rung (ammo-order.js). Crafted ammo
+     in use goes off only for a stack that lasts the shots a Start packs, or as long as it would itself: 1,000 Iron Arrows went off for a single Rune
+     Arrow, and the Shop's that follow it hit no harder than Iron and cost gold each. The free rung is never used up, so anything better goes over it */
   const role = ctx.role, arm = shotArmOf(ITEMS[worn.weapon]);
-  const shot = bestAmmo([...left.keys()].filter((id) => shootsItem(role, ITEMS[id], arm) && meets(ITEMS[id], ctx.skills, ctx.level)));
-  if (shot && (!shootsItem(role, ITEMS[worn.ammo], arm) || ammoRungOf(shot) > ammoRungOf(worn.ammo))) {
+  const now = shootsItem(role, ITEMS[worn.ammo], arm) ? ammoRungOf(worn.ammo) : -1, has = (id) => num(o && o.held ? o.held[id] : left.get(id)), packs = num(o && o.shots) || startShots(null);
+  const up = [...left.keys()].filter((id) => shootsItem(role, ITEMS[id], arm) && meets(ITEMS[id], ctx.skills, ctx.level) && ammoRungOf(id) > now);
+  const shot = bestAmmo(up.filter((id) => ammoRungOf(id) > 0 && has(id) >= (now > 0 ? Math.min(packs, has(worn.ammo)) : packs))) || (now > 0 ? null : bestAmmo(up));
+  if (shot) {
     picks.push({ slot: 'ammo', id: shot, replaces: worn.ammo || null, before: numbersOf(worn, ctx.level, true, ctx.skills), after: numbersOf({ ...worn, ammo: shot }, ctx.level, true, ctx.skills) });
     ops.ammo = worn.ammo = shot;
   }
@@ -521,7 +526,15 @@ export function wearInputOf(read, slot) {
   const chosen = dressWeight(equipment);
   const role = isObj(set) && typeof set.role === 'string' ? set.role : null;
   return { bag, equipment, skills, level, chosen, prefer: preferredWeight(chosen, equipment, role), pieces: wornPiecesIn(read('pieces'), slot, equipment),
-    keeps: loadoutNeeds(read('hunt_presets'), isObj(set) ? set.discipline : null, equipment) };
+    held: ammoHeld(inv, read('bank'), read('hunt')), shots: startShots(set), keeps: loadoutNeeds(read('hunt_presets'), isObj(set) ? set.discipline : null, equipment) };
+}
+
+/** How much ammo a hunt can spend, { item: n }, from the envelope's sections: the bag's (a locked stack is spent too), Storage's, which tops a hunt up by
+    itself, and an open hunt's own, where Enter moved the worn ammo. Pure. */
+export function ammoHeld(inv, bank, hunt) {
+  const n = /** @type {Record<string, number>} */ ({}), open = isObj(hunt) && hunt.ended !== true && isObj(hunt.session) && Array.isArray(hunt.session.bag) ? hunt.session.bag : [];
+  for (const s of [inv, bank, ...open.filter(isObj).map((l) => ({ [l.item]: l.left }))]) for (const [id, q] of Object.entries(isObj(s) ? s : {})) if (ammoRungOf(id) >= 0 && Number.isSafeInteger(q) && q > 0) n[id] = (n[id] || 0) + q;
+  return n;
 }
 
 /**
@@ -580,11 +593,11 @@ export function companyWearLines(heroes) {
   }
   for (const { slot, input } of heroes) {
     const pool = new Map();
-    for (const [s2, m] of left) for (const id of m.keys()) { const n = s2 === slot ? m.get(id) : spare(s2, id); if (n > 0) pool.set(id, (pool.get(id) || 0) + n); }
+    /* (ammo from the hero's own stack only) */
+    for (const [s2, m] of left) for (const id of m.keys()) { const n = s2 === slot ? m.get(id) : ITEMS[id] && ITEMS[id].slot === 'ammo' ? 0 : spare(s2, id); if (n > 0) pool.set(id, (pool.get(id) || 0) + n); }
     const plan = pickUpgrades(Object.assign({}, input, { start: true, bag: [...pool].map(([id, qty]) => ({ id, qty })), equipment: worn.get(slot) }));
     for (const [eq, id] of Object.entries(plan.ops)) {
-      /* ammo from the hero's own stack only */
-      if (typeof id !== 'string' || worn.get(slot)[eq] === id || (eq === 'ammo' && !(left.get(slot).get(id) > 0))) continue;
+      if (typeof id !== 'string' || worn.get(slot)[eq] === id) continue;
       const own = (left.get(slot).get(id) || 0) > 0;
       const donor = own ? null : [...left].find(([s2]) => s2 !== slot && spare(s2, id) > 0);
       if (!own && !donor) continue;

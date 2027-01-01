@@ -12,6 +12,8 @@
 //   KR-3 THE PLAYER'S OWN PICK ASKS ONCE when it changes the role, in Item Details, its menu and the Hunt Report, naming the role; a piece that keeps it goes on at once.
 //   KR-4 THE QUIVER: for a bow and a crossbow, over every ammo worn (none and the other weapon's too) and every ammo in the bag, Equip Upgrades loads what stands
 //        on a higher rung of ammo-order.js and nothing else (a Level 20 archer's crafted Iron Arrows went off for weaker Steel). The order: tests/ammo-order.mjs.
+//   KR-6 ENOUGH OF IT: crafted ammo in use goes off only for better ammo that lasts the shots a Start packs for the hero's own Action Bar (or as long as its
+//        own stack), the bag, Storage and an open hunt's bag counted, in the page's read and the server's (1,000 Iron Arrows went off for one Rune Arrow).
 //
 // ci-step: client-guards | Equip presses - none changes a hero's weapon kind or role by itself, and a pick that does asks first
 // ci-run: node tests/keep-the-role.mjs
@@ -84,6 +86,34 @@ async function pure(base) {
   }
   must(pairs === 2 * (15 * 7 - 7), 'KR-4 looked at ' + pairs + ' pairs');
 
+  /* KR-6: the same envelope read by the server (wearInputOf) and by the page (wearInput) */
+  const L = await u('src/shell/widgets/upgrade-line.js'), { startShots } = await u('src/core/hunt/start-shots.js');
+  const shot = (id) => ({ id: 's_' + id, action: { type: 'ability', id }, conditions: [], enabled: true });
+  const stock = (worn, inventory, o = {}) => {
+    const env = { inventory, bank: o.bank || {}, equipment: { weapon: 'longbow', ammo: worn }, skills: { ranged: { xp: 1, level: 80 } }, level: { xp: 1, level: 80, into: 0, need: 100 }, hunt: o.hunt || null,
+      hunt_settings: { preset: 1, discipline: 'ranged', slots: o.slots || [] }, bag_rules: o.rules || null, pieces: { pieces: [] } };
+    const read = (k) => env[k], got = [C.pickUpgrades(C.wearInputOf(read, 0)), C.pickUpgrades(L.wearInput({ slot: 0, read, record: null }))].map((p) => p.ops.ammo || null);
+    must(got[0] === got[1], 'KR-6 the server loads ' + got[0] + ' and the page ' + got[1] + ' for ' + JSON.stringify([worn, inventory, o]));
+    return got[0];
+  };
+  const packs = startShots({ discipline: 'ranged', slots: [] }), more = startShots({ discipline: 'ranged', slots: [shot('precision_shot')] }), iron = (n, id = 'rune_arrows') => ({ iron_arrows: 1000, [id]: n });
+  must(packs === 301 && more > packs, 'KR-6 a Start packs ' + packs + ' shots for swings alone and ' + more + ' with Precision Shot');
+  const inHunt = { hunt: { session_id: 'h', ended: false, session: { bag: [{ item: 'iron_arrows', left: 290 }] } } };
+  for (const [say, got, want] of [
+    ['1 Rune over 1,000 Iron', stock('iron_arrows', iron(1)), null], ['one short of a Start over 1,000 Iron', stock('iron_arrows', iron(packs - 1)), null],
+    ['a Start\'s Rune over 1,000 Iron', stock('iron_arrows', iron(packs)), 'rune_arrows'],
+    ['the same with Precision Shot on the bar', stock('iron_arrows', iron(packs), { slots: [shot('precision_shot')] }), null],
+    ['enough for Precision Shot too', stock('iron_arrows', iron(more), { slots: [shot('precision_shot')] }), 'rune_arrows'],
+    ['1 Rune in the bag and the rest in Storage', stock('iron_arrows', iron(1), { bank: { rune_arrows: packs - 1 } }), 'rune_arrows'],
+    ['40 Rune over the last 12 Iron', stock('iron_arrows', { iron_arrows: 12, rune_arrows: 40 }), 'rune_arrows'],
+    ['40 Rune over 12 Iron and 900 in Storage', stock('iron_arrows', { iron_arrows: 12, rune_arrows: 40 }, { bank: { iron_arrows: 900 } }), null],
+    ['40 Rune over a locked 1,000 Iron', stock('iron_arrows', iron(40), { rules: { locked: ['iron_arrows'] } }), null],
+    ['40 Rune in a hunt with 290 Iron left', stock('iron_arrows', { rune_arrows: 40 }, inHunt), null],
+    ['1 Rune and 1,000 Mithril over 1,000 Iron', stock('iron_arrows', { ...iron(1), mithril_arrows: 1000 }), 'mithril_arrows'],
+    ['1 Rune and 1,000 Mithril over Bronze', stock('bronze_arrows', { rune_arrows: 1, mithril_arrows: 1000 }), 'mithril_arrows'],
+    ['5 Rune over Bronze', stock('bronze_arrows', { rune_arrows: 5 }), 'rune_arrows'],
+  ]) must(got === want, 'KR-6 ' + say + ' loads ' + got + ', not ' + want);
+
   /* KR-2 */
   const hero = (slot, eq) => ({ cs: { slot }, slot, name: 'H' + slot, level: 80, skills: SKILLS, eq, bag: [], pieces: {}, role: B.roleOfSet(eq) });
   const all = Object.values(ARMS).map((eq, i) => hero(i, eq));
@@ -134,10 +164,18 @@ const W = 'src/shell/', PICK = 'src/core/upgrade-pick.js';
 const MUTANTS = [
   ['KR-1 a pick takes any weapon', PICK, "!(slot === 'weapon' && !sameHands(id, cur, worn))", 'true'],
   ['KR-1 a pick takes any off-hand', PICK, '!(STYLE_SLOTS.has(slot) && !sameOffhand(id, cur, worn))', 'true'],
-  ['KR-4 crafted ammo never comes off', PICK, 'ammoRungOf(shot) > ammoRungOf(worn.ammo)', "ITEMS[worn.ammo].tier === 1"],
-  ['KR-4 ammo on one rung is swapped', PICK, 'ammoRungOf(shot) > ammoRungOf(worn.ammo)', 'ammoRungOf(shot) >= ammoRungOf(worn.ammo)'],
-  ['KR-4 ammo is ranked by Required Level alone', PICK, 'ammoRungOf(shot) > ammoRungOf(worn.ammo)', 'ITEMS[shot].reqLv > ITEMS[worn.ammo].reqLv'],
-  ['KR-4 the other weapon\'s ammo stays loaded', PICK, '!shootsItem(role, ITEMS[worn.ammo], arm) ||', '!worn.ammo ||'],
+  ['KR-4 crafted ammo never comes off', PICK, ' && ammoRungOf(id) > now)', ' && now < 1)'],
+  ['KR-4 ammo on one rung is swapped', PICK, ' && ammoRungOf(id) > now)', ' && ammoRungOf(id) >= now && id !== worn.ammo)'],
+  ['KR-4 ammo is ranked by Required Level alone', PICK, ' && ammoRungOf(id) > now)', ' && (now < 0 || ITEMS[id].reqLv > ITEMS[worn.ammo].reqLv))'],
+  ['KR-4 the other weapon\'s ammo stays loaded', PICK, 'shootsItem(role, ITEMS[worn.ammo], arm) ? ammoRungOf(worn.ammo) : -1', 'ammoRungOf(worn.ammo)'],
+  ['KR-6 one better arrow takes a full stack off', PICK, '(now > 0 ? null : bestAmmo(up))', 'bestAmmo(up)'],
+  ['KR-6 a worn stack never gives way early', PICK, 'now > 0 ? Math.min(packs, has(worn.ammo)) : packs', 'packs'],
+  ['KR-6 a handful goes on before a full stack', PICK, 'ammoRungOf(id) > 0 && has(id) >= (now', 'now > 0 && has(id) >= (now'],
+  ['KR-6 the Action Bar\'s shots are left out', 'src/core/hunt/start-shots.js', '    perHour += ', '    perHour += 0 * '],
+  ['KR-6 the server leaves Storage out', PICK, "ammoHeld(inv, read('bank'), read('hunt'))", "ammoHeld(inv, null, read('hunt'))"],
+  ['KR-6 the page leaves Storage out', W + 'widgets/upgrade-line.js', "accountSection(cs, 'bank'), cs", 'null, cs'],
+  ['KR-6 the page packs for the swings alone', W + 'widgets/upgrade-line.js', "startShots(cs.read('hunt_settings'))", 'startShots(null)'],
+  ['KR-6 an open hunt\'s ammo is left out', PICK, 'isObj(hunt) && hunt.ended !== true', 'false'],
   ['KR-2 another kind of weapon reads as an Upgrade', W + 'item-verdicts.js', "row.offRole || row.otherArm) ? 'tradeoff'", "row.offRole) ? 'tradeoff'"],
   ['KR-2 another kind of weapon lights its press', W + 'item-verdicts.js', ' && !row.otherArm', ''],
   ['KR-2 another role lights its press', W + 'item-verdicts.js', " && row.verdict !== 'build'", ''],

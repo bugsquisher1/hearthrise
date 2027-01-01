@@ -12,7 +12,7 @@
 // is cut to the hunt's rules, a Rare's too (gear-gate.js huntPlan); at the Training
 // Yard the button is off and the line says so.
 // ════════════════════════════════════════════════════════════════════════
-import { bagCapOf, bagOf, equipmentOf, skillsOf, roleOf, rulesOf } from '../../session/item-sections.js';
+import { accountSection, bagCapOf, bagOf, equipmentOf, skillsOf, roleOf, rulesOf } from '../../session/item-sections.js';
 import { levelOf } from '../../session/character-sections.js';
 import { settingsOf } from '../../session/hunt-sections.js';
 import { wornPiecesOf, freePiecesOf } from '../../session/piece-sections.js';
@@ -24,6 +24,8 @@ import { upgradePlan, upgradeWords, preferredWeight, dressWeight } from '../upgr
 import { huntGear, huntPlan } from '../gear-gate.js';
 import { t } from '../../render/player-text.js';
 import { huntEquip } from '../../session/hunt-equip-intents.js';
+import { ammoHeld } from '../../core/upgrade-pick.js';
+import { startShots } from '../../core/hunt/start-shots.js';
 import { whyLine } from './why-line.js';
 import { lateImport } from '../../utils/late-import.js';
 
@@ -51,7 +53,7 @@ export function wearInput(cs, over) {
   const eq = (over && over.equipment) || equipmentOf(cs) || {}, rules = rulesOf(cs), chosen = dressWeight(eq);
   /* a stack the player locked is never on the pick, as the server's own read leaves it (upgrade-pick.js wearInputOf) */
   return { bag: ((over && over.bag) || bagOf(cs) || []).filter((r) => !(rules && rules.locked.has(r.id))), equipment: eq, skills: skillsOf(cs), level: lv ? lv.level : null, pieces: wornPiecesOf(cs),
-    free: over ? [] : freeFor(cs), chosen, prefer: preferredWeight(chosen, eq, s ? s.role : null) };
+    free: over ? [] : freeFor(cs), ...(over ? null : { held: ammoHeld(cs.read('inventory'), accountSection(cs, 'bank'), cs.read('hunt')), shots: startShots(cs.read('hunt_settings')) }), chosen, prefer: preferredWeight(chosen, eq, s ? s.role : null) };
 }
 
 /** This character's plan, from what the server sent (empty `ops` when nothing is better); a tie between armor weights

@@ -54,6 +54,7 @@ import { ITEMS } from '../src/data/items.js';
 import { SUPPLIES } from '../src/data/supplies.js';
 import { HUNT_ROLES, shootsItem } from '../src/data/hunt-roles.js';
 import { honeOf, ammoPerShot } from '../src/core/ammo.js';
+import { startShots } from '../src/core/hunt/start-shots.js';
 
 const U = H.UIDS[0];
 const B = '00000000-0000-4000-8000-000000117502';
@@ -473,6 +474,9 @@ export function ammoRed(x) {
       out.push(`RS-AMMO ${name}: the hunt set out with ${r.carried} and Storage kept ${r.storage} of ${AMMO_STOCK}, want ${n} carried (${AMMO_STOCK - n} kept)`);
     }
   }
+  /* the page's and the engine's own count of the same (src/core/hunt/start-shots.js), which Equip Upgrades holds better ammo to */
+  const js = [['hunters_mark'], ['hunters_mark', 'precision_shot']].map((bar) => startShots({ discipline: 'ranged', slots: bar.map((id) => ({ action: { type: 'ability', id } })) }));
+  if (js[0] !== x.bow.carried || js[1] !== x.casts.carried) out.push(`RS-AMMO start-shots.js packs ${js} shots, and the server ${[x.bow.carried, x.casts.carried]}`);
   if (!(want.stone < 20) || !(want.casts > want.bow)) out.push(`RS-AMMO harness: the data's own numbers read whetstone ${want.stone}, bow ${want.bow}, casts ${want.casts}`);
   return out;
 }

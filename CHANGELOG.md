@@ -5,6 +5,12 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.63 — 2027-01-01 (Steadier Reloads)
+
+**Reloads come back sooner.** When you reload, the page now loads one piece at a time instead of all at once, so it returns faster even when the game is busy.
+
+**The game reconnects on its own.** If your connection drops or a tab wakes from sleep, it reconnects within a few seconds, with no manual reload.
+
 ## v0.3.62 — 2027-01-01 (Clearer First Steps)
 
 **First Steps explains more.** It now says what stamina and Work Time are for, where your loot goes, and how to interrupt a boss's heavy attack.

@@ -664,7 +664,11 @@ async function stillInMenus(browser, base) {
       await page.click('[data-hs-win="hunt-summary"] [data-hs-close]').catch(() => {});
       await page.waitForTimeout(800);
       if (!(await page.evaluate(() => { const c = document.querySelector('.is-hunt-topbar.is-coach-docked > .hs-pointer[data-tutorial="quest_gear"]:not(.is-min)'); return !!c && c.offsetWidth > 0; }))) fails.push('HARNESS ' + tag + ' no First Steps card stands in the left column: ' + (await page.evaluate(() => [...document.querySelectorAll('.hs-pointer')].map((e) => e.parentElement.className + ' > ' + e.className + ' ' + e.getAttribute('data-tutorial')).join())));
+      /* the frame the shell hands the World: the town holds still since 2026-12-25 and takes a new frame at the hero's next step, so a card read again shows here first */
+      await page.evaluate(() => { window.__insets = []; window.addEventListener('hearthrise:shell-inset', (e) => window.__insets.push(e.detail)); });
       await menus(page, tag);
+      const frames = await page.evaluate(() => window.__insets);
+      if (frames.length) fails.push(tag + ' the camera got ' + frames.length + ' new frames as windows opened and closed: ' + JSON.stringify(frames.slice(0, 2)));
       const pick = (slot) => async () => { await page.click('.char-tab[data-slot="' + slot + '"]'); await wait(page, (sl) => { const t = document.querySelector('.char-tab[data-slot="' + sl + '"]'); return !!t && t.matches('.is-shown, [aria-current], [aria-pressed="true"], [aria-selected="true"]'); }, slot); };
       await page.keyboard.press('b');
       await page.waitForTimeout(500);

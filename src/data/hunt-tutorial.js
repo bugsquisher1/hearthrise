@@ -586,8 +586,8 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('first_spell', 'Add a Spell',
     'Press an empty slot, then Abilities.',
     'action_bar', { kind: 'any', of: [READ, { kind: 'rune_spell_on' }] }, { gotIt: true, when: [HUNTING, FIRST_BEHIND, { kind: 'rune_spell_none' }],
-      /* deepest first: the first on screen is ringed (launcher.js ringPlan), so the ring walks tab -> spell -> Save: a picked spell has its store rune on already */
-      hooks: ['[data-hs-win="configure-action"] [data-x="save"]:not([disabled])', '[data-hs-win="configure-action"] [data-store="{store}"]', '[data-hs-win="configure-action"] [data-x="pick"][data-id="{spell}"]',
+      /* deepest first: the first on screen is ringed (launcher.js ringPlan), so the ring walks tab -> spell -> its store rune, where that is not on yet -> Save (played 2027-01-01: Save was ringed over an empty slot) */
+      hooks: ['[data-hs-win="configure-action"]:has([data-x="pick"][data-id="{spell}"][aria-selected="true"]) [data-store="{store}"][aria-pressed="false"]', '[data-hs-win="configure-action"]:has([data-x="pick"][data-id="{spell}"][aria-selected="true"]) [data-x="save"]:not([disabled])', '[data-hs-win="configure-action"] [data-x="pick"][data-id="{spell}"]',
         '[data-hs-win="configure-action"] [data-x="tab"][data-tab="spells"]'] }),
   /* THE HELP PAGE, POINTED AT (the panel: "the best thing you've written, buried behind a gear icon"). */
   step('help_page', 'Help',

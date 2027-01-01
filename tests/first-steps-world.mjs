@@ -13,7 +13,7 @@
 //   FS-2  it can be seen (its opacity with every box around it), it is on the screen, nothing covers it (four of five points in it), it is not switched off, the gold ring is drawn, and the
 //         card's own words can be read
 //   FS-3  a second press on the same spot never hits something that costs the player (COSTS): what stands under the pointer is watched after every press
-//   FS-4  every step pays on the FIRST press of Claim, exactly what src/data/quests.js says to each hero, and as much lands in the bag or Storage; eight steps, in order, then First Steps Complete
+//   FS-4  every step pays on the FIRST press of Claim, exactly what src/data/quests.js says to each hero, and as much lands in the bag or Storage, whatever a hunt drops meanwhile; eight steps, in order, then First Steps Complete
 //   FS-9  no step is finished before the player did what it asks (DOES)
 //   FS-10 the card is back after a reload at every new step (every second weapon; the others never reload)
 //   FS-11 a sealed Rare in the first Sewer hunt leads on to "Your First Rare" and out of it (SEALED: it is random by drops, so one weapon always gets one)
@@ -83,6 +83,8 @@ const WAYS = {
 /* the press that IS the step: its Claim before that press means the step finished by itself */
 const DOES = { mill_cellar: START, bar: '[data-x="save"]', sewer: START, talents: '[data-hs-act="tl-auto-on"]', task: '[data-hs-act="take"]', meal: '[data-hs-act="work-go"]', gear: '[data-hs-act="outfit"]', again: START };
 const all = Object.keys(STARTER_SETS), RELOADS = all.filter((_, i) => i % 2 === 0), SEALED = 'dual_axes';
+/* the last Claim is pressed while the hunt runs: on this weapon's play the hunt's loot always lands between the two readings of the bags (2027-01-01: by luck it was red) */
+const LOOT_LANDS = 'club';
 
 /* what quest `q` pays the heroes of this account, from the game's own list and never from the server's tables: ["slot item qty"] */
 const owedBy = (q, heroes, by) => QUEST_BY_ID[q].pays.flatMap(([who, what, qty]) => heroes.filter((h) => who === 'each' || h.slot === by).map((h) => h.slot + ' ' + (KITS[what] ? KITS[what][h.set] : what) + ' ' + qty)).sort();
@@ -170,6 +172,8 @@ const PLANTS = [
   ['the first fifteen plain reads are refused', null, { page: tells('**/functions/v1/hr-accrue*', (b) => { try { return !JSON.parse(b).verb; } catch { return false; } }, 15, 409, 'version_conflict') }, 'FS-6', 1],
   ['every card says step 1 of 8', 'src/shell/quest-card.js', swap('n: FIRST_STEPS.findIndex((r) => r.id === q.id) + 1', 'n: 1'), 'FS-2', 2],
   ['a Claim also brings 500 Big Bones', null, { db: sql(CLAIMS, LOCK, LOCK + " insert into public.player_inventory as pi (user_id, slot, item_id, qty) values (v_uid, p_slot, 'big_bones', 500) on conflict (user_id, slot, item_id) do update set qty = pi.qty + 500;") }, 'FS-4', 1],
+  /* one more of what the hunt is dropping at that moment: only the hunt's own journal tells it from loot */
+  ['the last Claim also brings one of the bones the hunt drops', null, { db: sql(CLAIMS, LOCK, LOCK + " if p_quest = 'again' then insert into public.player_inventory as pi (user_id, slot, item_id, qty) values (v_uid, p_slot, 'bones', 1) on conflict (user_id, slot, item_id) do update set qty = pi.qty + 1; end if;") }, 'FS-4', 8],
   ["a dark box lies over the card's words", 'src/shell/quest-card.js', (text) => text + "\nsetInterval(() => { let d = document.getElementById('zz'); const h = [...document.querySelectorAll('.hs-pointer .hs-coach-text')].filter((e) => e.getClientRects().length).at(-1); if (!d) { d = document.createElement('div'); d.id = 'zz'; document.body.append(d); } if (!h) { d.style.display = 'none'; return; } const r = h.getBoundingClientRect(); d.style.cssText = 'position:fixed;z-index:99999;background:#111;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px'; }, 50);\n", 'FS-2', 1],
   ['a finished step shows its title and no words', 'src/data/text/quests.js', (text) => text.replace(/(\n {2}one_mill_cellar_done: )'(?:[^'\\]|\\.)*'/, "$1''"), 'FS-2', 1],
   ['the first boss names no ability', 'src/shell/quest-card.js', swap("text: boss ? bossSays(ctx) : t('quests.watch')", "text: boss ? 'It winds up before a heavy attack.' : t('quests.watch')"), 'FS-12', 1],
@@ -215,17 +219,22 @@ async function play(world, set, { shots = SHOTS, until = 8, plant = null, accoun
   await create(page, name, set);
   const most = new Map(), watches = watch && (BOSS.includes(set) || size[0] < 1440); let hunt0 = 0;
   let minutes = 0, last = '', since = Date.now(), asked = {}, finale = false, firstRare = false, boss = false, checked = 0, reloaded = '', fresh = false, sealed = set !== SEALED, before = null;
-  /* what the account holds, by place: a hero's bag with what that hero wears (a reward can be put on at once), or Storage */
-  const holds = async () => new Map((await world.db.query("with me as (select id from auth.users where email = $1), h as (select 'bag ' || slot as at, item_id, qty from public.player_inventory where user_id = (select id from me) union all select 'bag ' || slot, item_id, 1 from public.player_equipment where user_id = (select id from me) and equip_slot <> 'ammo' union all select 'storage', item_id, qty from public.account_bank where user_id = (select id from me)) select at, item_id, sum(qty)::int as qty from h where item_id is not null group by 1, 2", [p.email])).rows.map((r) => [r.at + ' ' + r.item_id, r.qty]));
+  /* what the account holds, by place: a hero's bag with what that hero wears (a reward can be put on at once), or Storage. `fell`: what the hunt's own journal says its
+     monsters dropped since the reading `from`, read in the same statement, so a drop is in both or in neither */
+  const holds = async (from = null) => {
+    const rows = (await world.db.query("with me as (select id from auth.users where email = $1), h as (select 'bag ' || slot as at, item_id, qty from public.player_inventory where user_id = (select id from me) union all select 'bag ' || slot, item_id, 1 from public.player_equipment where user_id = (select id from me) and equip_slot <> 'ammo' union all select 'storage', item_id, qty from public.account_bank where user_id = (select id from me)) select at, item_id, sum(qty)::int as qty, 'has' as what from h where item_id is not null group by 1, 2 union all select 'bag ' || l.slot, i.key, sum(i.value::int)::int, 'fell' from public.player_ledger l, jsonb_each_text(l.meta->'delta'->'i') i where l.user_id = (select id from me) and l.id > $2::bigint and l.kind = 'combat' and l.intent = 'accrue' and i.value::int > 0 group by 1, 2 union all select '', '', (select coalesce(max(id), 0)::int from public.player_ledger), 'mark'", [p.email, from ? from.mark : null])).rows;
+    const of = (what) => new Map(rows.filter((r) => r.what === what).map((r) => [r.at + ' ' + r.item_id, r.qty]));
+    return Object.assign(of('has'), { fell: of('fell'), mark: rows.find((r) => r.what === 'mark').qty });
+  };
   const payRight = async (q) => {
     const heroes = (await world.db.query("select ps.slot::int as slot, coalesce(k.set_id, 'tank') as set from public.player_state ps join auth.users u on u.id = ps.user_id left join public.account_kits k on k.user_id = ps.user_id and k.grant_key = 'hero:' || ps.slot where u.email = $1", [p.email])).rows;
     const got = (await world.db.query("select l.slot::int as slot, l.item_id, l.qty::int as qty, l.meta->>'to' as dest, (l.meta->>'by')::int as by from public.player_ledger l join auth.users u on u.id = l.user_id where u.email = $1 and l.intent = 'quest_pay:' || $2", [p.email, q])).rows;
     const want = owedBy(q, heroes, got.length ? got[0].by : 0), is = got.map((r) => r.slot + ' ' + r.item_id + ' ' + r.qty).sort();
     if (want.join() !== is.join()) return 'pays [' + is + '] where the game says [' + want + ']';
-    const now = await holds(), sum = new Map(); for (const r of got) { const at = (r.dest || 'bag ' + r.slot) + ' ' + r.item_id; sum.set(at, (sum.get(at) || 0) + r.qty); }
-    for (const [at, qty] of sum) { const more = (now.get(at) || 0) - (before.get(at) || 0); if (more !== qty) return 'pays ' + qty + ' and ' + more + ' came (' + at + ')'; }
+    const now = await holds(before), fell = (at) => now.fell.get(at) || 0, sum = new Map(); for (const r of got) { const at = (r.dest || 'bag ' + r.slot) + ' ' + r.item_id; sum.set(at, (sum.get(at) || 0) + r.qty); }
+    for (const [at, qty] of sum) { const more = (now.get(at) || 0) - (before.get(at) || 0); if (more < qty || more > qty + fell(at)) return 'pays ' + qty + ' and ' + more + ' came (' + at + ')'; }
     /* (never more than that hero had before: a hunt hands back the arrows it did not use a moment after it ends, 49 of 50 on a Grimoire's play) */
-    if (q !== 'gear') for (const [at, qty] of now) if (!sum.has(at) && qty > (before.get(at) || 0) && qty > (most.get(at) || 0)) return 'also brought ' + (qty - (before.get(at) || 0)) + ' that no reward names (' + at + ')';
+    if (q !== 'gear') for (const [at, qty] of now) if (!sum.has(at) && qty > (before.get(at) || 0) + fell(at) && qty > (most.get(at) || 0) + fell(at)) return 'also brought ' + (qty - (before.get(at) || 0) - fell(at)) + ' that no reward names (' + at + ')';
     return '';
   };
   const paid = async () => (await world.db.query('select quest_id from public.account_quests q join auth.users u on u.id = q.user_id where u.email = $1', [p.email])).rows.map((r) => r.quest_id);
@@ -290,6 +299,9 @@ async function play(world, set, { shots = SHOTS, until = 8, plant = null, accoun
     if (press.tag.includes(DOES[step].replace(/^\[|\]$/g, ''))) pressed.add(step);
     firstRare ||= press.tag.includes('data-yr');
     before = await holds(); fresh = false; for (const [at, qty] of before) most.set(at, Math.max(qty, most.get(at) || 0));
+    if (set === LOOT_LANDS && press.tag.includes('data-fsd="claim"')) {
+      for (let i = 0; !(await holds(before)).fell.size; i++) { if (i > 9) await red('HARNESS no loot landed before the last Claim'); await world.skip(3); await page.waitForTimeout(3000); }
+    }
     did.push(step + ': ' + (press.words || press.tag.slice(0, 80)));
     await page.evaluate(([x, y, costs]) => { window.__under = []; window.__watch = true; const tick = () => { const e = document.elementFromPoint(x, y), b = e && e.closest(costs); if (b && !b.disabled && !b.closest('[data-coach-ring]')) window.__under.push(b.innerText.trim() || b.className); if (window.__watch) requestAnimationFrame(tick); }; setTimeout(tick, 60); }, [press.x, press.y, COSTS]);
     await page.mouse.click(press.x, press.y);

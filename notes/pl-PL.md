@@ -1,3 +1,22 @@
+## v0.3.64 — 2027-01-01 (Jeden samouczek)
+
+**Pierwsze kroki są teraz jedynym samouczkiem.** Powtórz samouczek pokazuje te same kroki. Większość dawnych wskazówek zniknęła. Kilka zostało, na przykład ta o małej ilości jedzenia.
+
+**Gra działa płynniej.** Ekran logowania pobiera mniej danych, a gra zatrzymuje się na krócej, gdy zmieniasz bohatera lub gdy bohater ginie.
+
+**Poprawki**
+- Rzadki przedmiot, którego nie nosi żaden bohater, jest oznaczany jako ulepszenie tylko wtedy, gdy jest wyraźnie lepszy. Załóż ulepszenia pomija Rzadkie przedmioty oznaczone jako Kompromis.
+- Cecha, której twój bohater i drużyna nie mogą użyć, nie czyni już Rzadkiego przedmiotu ulepszeniem.
+- Ostrzeżenie o braku amunicji zostaje, dopóki bohater nie będzie mógł strzelać.
+- Gdy Animacje spoczynku są wyłączone, woda, dym i ogień w mieście stoją w miejscu.
+- Gra używa mniej pamięci po odwiedzeniu kilku łowisk.
+
+## v0.3.63 — 2027-01-01 (Stabilniejsze wczytywanie)
+
+**Ponowne wczytywanie wraca szybciej.** Podczas ponownego wczytywania strona pobiera teraz jedną część naraz, a nie wszystko na raz, więc wraca szybciej nawet wtedy, gdy gra jest obciążona.
+
+**Gra łączy się ponownie sama.** Jeśli połączenie zostanie zerwane lub karta wybudzi się z uśpienia, łączy się ponownie w ciągu kilku sekund, bez ręcznego odświeżania.
+
 ## v0.3.62 — 2027-01-01 (Jaśniejsze pierwsze kroki)
 
 **Pierwsze kroki wyjaśniają więcej.** Mówią teraz, do czego służą Wigor i Czas pracy, dokąd trafia łup i jak przerwać ciężki atak bossa.

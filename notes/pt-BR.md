@@ -1,3 +1,22 @@
+## v0.3.64 — 2027-01-01 (Um Só Tutorial)
+
+**Os Primeiros Passos agora são o único tutorial.** Rever Tutorial mostra os mesmos passos. A maioria das dicas antigas saiu. Algumas ficam, como a de pouca comida.
+
+**Jogo mais fluido.** A tela de entrada baixa menos dados, e o jogo para por menos tempo quando você troca de herói ou quando um herói morre.
+
+**Correções**
+- Um Raro que nenhum herói usa só é marcado como melhoria quando é claramente melhor. Equipar Melhorias não mexe em um Raro marcado como Troca.
+- Um Traço que o seu herói e o grupo não podem usar não faz mais um Raro contar como melhoria.
+- O aviso de herói sem munição fica na tela até o herói poder atirar.
+- Com Animações de Repouso desligadas, a água, a fumaça e o fogo da cidade ficam parados.
+- O jogo usa menos memória depois que você visita várias áreas de caça.
+
+## v0.3.63 — 2027-01-01 (Recargas Mais Estáveis)
+
+**As recargas voltam mais rápido.** Ao recarregar, a página agora carrega uma parte de cada vez, em vez de tudo de uma vez, então ela volta mais rápido mesmo quando o jogo está ocupado.
+
+**O jogo se reconecta sozinho.** Se a sua conexão cair ou uma aba acordar do modo de espera, ele se reconecta em alguns segundos, sem recarregar manualmente.
+
 ## v0.3.62 — 2027-01-01 (Primeiros Passos Mais Claros)
 
 **Os Primeiros Passos explicam mais.** Agora dizem para que servem o Vigor e o Tempo de Serviço, para onde vai o seu saque e como interromper o ataque pesado de um chefe.

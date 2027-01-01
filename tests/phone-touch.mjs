@@ -2365,6 +2365,15 @@ async function cardComesBack(o, tag, fails) {
     if (!held.up || !held.words || over) fails.push('PH-39 [' + tag + '] a notice stands where ' + id + ' waits: ' + JSON.stringify({ ...held, over }));
   }
   await wear(was);
+  /* ...nor a step of First Steps (reviewed 2026-12-31: "finished Cook Rat Meat" hid the next one under a second hero's Summary) */
+  const step = (on) => page.evaluate((x) => { const c = document.querySelector('[data-hs-widget="hunt-topbar"] > .hs-pointer'); if (x) { const e = document.createElement('small'); e.className = 'hs-quest-step'; c.appendChild(e); } else c.querySelectorAll('.hs-quest-step').forEach((e) => e.remove()); window.dispatchEvent(new Event('resize')); }, on);
+  await step(true); await page.waitForTimeout(700);
+  const ask = await look(); if (ask.up) fails.push('PH-39 [' + tag + '] a party invite waits behind a step of First Steps');
+  const kind = (k) => page.evaluate((x) => { const l = document.querySelector('.hw-alert'), was = l.getAttribute('data-kind'); l.setAttribute('data-kind', x); window.dispatchEvent(new Event('resize')); return was; }, k), was2 = await kind('work');
+  await page.waitForTimeout(700);
+  const led = await look(), lies = await page.evaluate(() => { const l = document.querySelector('.hw-alert'); return !!l && getComputedStyle(l).visibility === 'visible'; });
+  if (!led.up || !led.words || lies) fails.push('PH-39 [' + tag + '] a notice hides a step of First Steps, or lies over it: ' + JSON.stringify({ ...led, lies }));
+  await kind(was2); await step(false);
   await page.waitForTimeout(700);
   await page.click('.hw-alert-x', { timeout: 2500 }).catch(() => null);
   if (!(await wait(page, () => !Array.from(document.querySelectorAll('.hw-alert')).some((e) => e.getClientRects().length), null, 4000))) { fails.push('PH-39 [' + tag + '] CONTROL: the alert did not go'); return; }
@@ -3559,6 +3568,8 @@ const MUTANTS = [
   ['PH-38 a phone seat keeps the desktop\'s mana bar', 'src/styles/hunt.css', '.is-thin .hp-main > .hh-gauge.is-mana { height: 5px; }\n', ''],
   ['PH-39 a card an alert hid stays hidden', 'src/shell/shell.js', "      w.classList.toggle('is-short-room', !!alert && room < SHORT_ROOM);", "      if (!!alert && room < SHORT_ROOM) w.classList.add('is-short-room');"],
   ['PH-39 a notice takes the room of the Mill Cellar\'s tip', 'src/shell/shell.js', ' && !worldHud.querySelector(\'.hs-pointer:is([data-tutorial^="cellar_"], [data-tutorial^="quest_home"], [data-tutorial^="quest_claim_"]):not(.is-min)\')', ''],
+  ['PH-39 a notice hides a step of First Steps', 'src/shell/shell.js', "!!card.querySelector('.hs-quest-step') && ", 'false && '],
+  ['PH-39 a notice lies over a step of First Steps', 'src/styles/windows.css', '  .app:has(.is-step-first) .hs-widget.is-alerts { visibility: hidden; }', '  '],
   ['PH-39 a notice lies over a Claim', 'src/styles/windows.css', ', [data-tutorial^="quest_claim_"]):not(.is-min)) .hs-widget', '):not(.is-min)) .hs-widget'],
   ['PH-39 a notice lies over the Mill Cellar\'s tip', 'src/styles/windows.css', '  .app:has(.hs-pointer:is([data-tutorial^="cellar_"], [data-tutorial^="quest_home"], [data-tutorial^="quest_claim_"]):not(.is-min)) .hs-widget.is-alerts { visibility: hidden; }\n', ''],
   ['PH-39 the camera never hears the card came back', 'src/shell/shell.js', "    if (card) widgets.push({ anchor: phoneLook(doc)", "    if (false) widgets.push({ anchor: phoneLook(doc)"],

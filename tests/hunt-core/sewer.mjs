@@ -647,7 +647,7 @@ const cases = {
     /* A spell costs runes: the ring walks deeper as the player goes (deepest first; launcher.js ringPlan takes the first on screen) */
     const off = fresh(floor + 1, { huntId: 'meadowbrook_thicket', visited: new Set(['mill_cellar', 'meadowbrook_thicket']), read: new Set(seen) });
     const offer = M.tut.cardFor(M.tut.currentCard(off), off);
-    if (offer.id !== 'first_spell' || !/data-x="save"/.test(offer.hooks[0]) || !/data-store/.test(offer.hooks[1]) || !/data-id/.test(offer.hooks[2]) || !/data-tab/.test(offer.hooks[3])) return 'A spell costs runes rings ' + JSON.stringify(offer.hooks);
+    if (offer.id !== 'first_spell' || !/data-store/.test(offer.hooks[0]) || !/data-x="save"/.test(offer.hooks[1]) || ![0, 1].every((i) => /:has\(\[data-x="pick"\]\[data-id="\w+"\]\[aria-selected="true"\]\)/.test(offer.hooks[i])) || !/data-id/.test(offer.hooks[2]) || !/data-tab/.test(offer.hooks[3])) return 'A spell costs runes rings ' + JSON.stringify(offer.hooks);
     /* the press it names is a tab Configure action has (Abilities, Food & drink, Ammo): "then Runes" named none (designer re-read 2026-11-11) */
     if (!offer.text.includes(', then open Abilities and ') || /open Runes/.test(offer.text)) return 'the spell offer names a tab that is not there: ' + offer.text;
     return null;
@@ -2530,7 +2530,7 @@ const mutants = [
   { name: 'a bow with nothing loaded says nothing', case: 'first-hour-never-walls',
     edits: [['src/data/hunt-tutorial.js', "no_shot: (p, f) => (f.ammo === undefined || !Array.isArray(f.slots) || !f.carried ? null : !canShoot(f)),", 'no_shot: () => false,']] },
   { name: 'the coach rings the Runes tab for ever', case: 'first-hour-never-walls',
-    edits: [['src/data/hunt-tutorial.js', "hooks: ['[data-hs-win=\"configure-action\"] [data-x=\"save\"]:not([disabled])', '[data-hs-win=\"configure-action\"] [data-store=\"{store}\"]', '[data-hs-win=\"configure-action\"] [data-x=\"pick\"][data-id=\"{spell}\"]',\n        '[data-hs-win=\"configure-action\"] [data-x=\"tab\"][data-tab=\"spells\"]'] }),", "hooks: ['[data-hs-win=\"configure-action\"] [data-x=\"tab\"][data-tab=\"spells\"]', '[data-hs-win=\"configure-action\"] [data-x=\"pick\"][data-id=\"{spell}\"]',\n        '[data-hs-win=\"configure-action\"] [data-store=\"{store}\"]'] }),"]] },
+    edits: [['src/data/hunt-tutorial.js', "hooks: ['[data-hs-win=\"configure-action\"]:has([data-x=\"pick\"][data-id=\"{spell}\"][aria-selected=\"true\"]) [data-store=\"{store}\"][aria-pressed=\"false\"]', '[data-hs-win=\"configure-action\"]:has([data-x=\"pick\"][data-id=\"{spell}\"][aria-selected=\"true\"]) [data-x=\"save\"]:not([disabled])', '[data-hs-win=\"configure-action\"] [data-x=\"pick\"][data-id=\"{spell}\"]',\n        '[data-hs-win=\"configure-action\"] [data-x=\"tab\"][data-tab=\"spells\"]'] }),", "hooks: ['[data-hs-win=\"configure-action\"] [data-x=\"tab\"][data-tab=\"spells\"]', '[data-hs-win=\"configure-action\"] [data-x=\"pick\"][data-id=\"{spell}\"]',\n        '[data-hs-win=\"configure-action\"] [data-store=\"{store}\"]'] }),"]] },
   { name: 'the card never advances past the first unmet step', case: 'tutorial-walk-through',
     edits: [['src/data/hunt-tutorial.js', '    if (judge(r.done, facts, { openedIn, id: r.id }) !== false) continue;\n', '']] },
   { name: 'the first kill does not finish its card', case: 'tutorial-walk-through',

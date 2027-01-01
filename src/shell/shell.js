@@ -315,18 +315,18 @@ export function mountShell(root, o) {
 
   /* --coach-room per host: its foot to the bar's top (or the World's foot), the phone's cap on the card. Where card and alert
      share a column (a hunt's right edge; in town, the World's half beside an open sheet, where the stack steps over to the
-     card), to the alert's top, so the invite's Join is never under the card (phone-touch PH-24, 844x390). */
+     card), to the alert's top, so the invite's Join is never under the card (phone-touch PH-24, 844x390). A step of First Steps
+     with no room keeps its place and the notice waits (reviewed 2026-12-31: "finished Cook Rat Meat" hid the next one), but never another player's ask. */
   function roomForCoach() {
     const bar = worldHud.querySelector('[data-hs-widget="action-bar"]');
     const floor = bar && bar.offsetWidth ? bar.getBoundingClientRect().top : worldHud.getBoundingClientRect().bottom;
     const alert = phoneMq.matches && !worldHud.querySelector('.hs-pointer:is([data-tutorial^="cellar_"], [data-tutorial^="quest_home"], [data-tutorial^="quest_claim_"]):not(.is-min)') && screenHud.querySelector('.hw-alerts:not(.is-empty)');   // the Cellar, the way home and a Claim wait for their tip: a notice waits behind it (windows.css)
     const at = alert && alert.getBoundingClientRect();
     for (const w of [worldHud, screenHud].flatMap((b) => Array.from(b.querySelectorAll(COACH_HOSTS)))) {
-      const card = alert && w.querySelector('.hs-pointer');
-      const cr = card && card.getBoundingClientRect();
+      const card = alert && w.querySelector('.hs-pointer'), cr = card && card.getBoundingClientRect();
       const beside = !!cr && cr.width > 0 && cr.right > at.left && cr.left < at.right;
       const shared = alert && (w.matches('.is-hunt-topbar') || beside) ? at.top - 8 : floor;
-      const room = Math.max(0, Math.floor(Math.min(floor, shared) - w.getBoundingClientRect().bottom));
+      let room = Math.max(0, Math.floor(Math.min(floor, shared) - w.getBoundingClientRect().bottom)); const first = !!alert && room < SHORT_ROOM && !!card && !!card.querySelector('.hs-quest-step') && !alert.querySelector(':is([data-kind="invite"], [data-kind="friend"])'); if (first) room = Math.max(0, Math.floor(floor - w.getBoundingClientRect().bottom)); w.classList.toggle('is-step-first', first);
       w.classList.toggle('is-short-room', !!alert && room < SHORT_ROOM);
       if (w.style.getPropertyValue('--coach-room') !== room + 'px') w.style.setProperty('--coach-room', room + 'px');
     }

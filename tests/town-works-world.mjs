@@ -102,8 +102,8 @@ try {
   const canWalk = !!here;
   if (canWalk) {
     await coachAway();
-    /* on the high street, east of the lot: the whole building stands in frame between the top bar and the action bar */
-    const there = await goTile(127, 57);
+    /* on the high street, east of the lot, beside the bench: the whole building stands in frame between the top bar and the action bar */
+    const there = await goTile(126, 57);
     step('WW-1 the hero walks to the high street beside the lot', there, JSON.stringify((await walkOf() || {}).cell));
   }
   for (const [t, art, name] of stageArt) {
@@ -140,7 +140,7 @@ try {
   await page.click(WIN + ' [data-amount="1000"]');
   await page.waitForTimeout(400);
   await page.click(WIN + ' [data-amount="1000"]');   // a gift asks first, then goes
-  const gave = await waitText(WIN + ' .hh-intent-msg', /Gave 1,000 gp/);
+  const gave = await waitText(WIN + ' .hh-intent-msg', /1,000 gp donated/);
   const footings = await worksArt('havora_weighhouse_footings');
   step('WW-3 a press gives 1,000 gp', gave && (await purse()) === before - 1000, JSON.stringify({ msg: await textOf(WIN + ' .hh-intent-msg'), purse: await purse(), before }));
   step('WW-5 a gift across a stage swaps the map for this viewer', footings, JSON.stringify((await walkOf() || {}).works));
@@ -155,7 +155,9 @@ try {
   await p.shot('works-gave');
   await page.fill(WIN + ' .hv-works-amount', '700');
   await page.click(WIN + ' [data-hs-act="works-typed"]');
-  await waitText(WIN + ' .hh-intent-msg', /Gave 700 gp/);
+  await page.waitForTimeout(400);
+  await page.click(WIN + ' [data-hs-act="works-typed"]');
+  await waitText(WIN + ' .hh-intent-msg', /700 gp donated/);
   await p.reload();
   await page.waitForSelector('.hs-launchers [data-hs-group="' + groupOf('havora') + '"]', { timeout: 30000 });
   await pressBar(page, 'havora');
@@ -166,9 +168,10 @@ try {
 
   // ── WW-4 ──
   const purse4 = await purse();
-  await page.fill(WIN + ' .hv-works-amount', '24000');
+  const LEFT = TOWN_WORKS.weighhouse.perDay - 1700;   // the two gifts above
+  await page.fill(WIN + ' .hv-works-amount', String(LEFT + 1000));
   await page.click(WIN + ' [data-hs-act="works-typed"]');
-  const overWords = await waitText(WIN + ' .hh-intent-msg', /Remaining Daily Limit: 23,300 gp/);
+  const overWords = await waitText(WIN + ' .hh-intent-msg', new RegExp('Remaining Daily Limit: ' + gpOf(LEFT) + ' gp'));
   step('WW-4 over today\'s cap says why and charges nothing', overWords && (await purse()) === purse4, JSON.stringify({ msg: await textOf(WIN + ' .hh-intent-msg'), purse: await purse(), was: purse4 }));
   /* on screen, not just in the page: at this size the window ends under the buttons */
   const onScreen = await page.evaluate(([w, m]) => { const a = document.querySelector(w).getBoundingClientRect(), b = document.querySelector(m).getBoundingClientRect(); return b.height > 0 && b.top >= a.top && b.bottom <= a.bottom; }, [WIN, WIN + ' .hh-intent-msg']);
@@ -202,7 +205,7 @@ try {
   await scrollTo(false);
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.waitForTimeout(600);
-  const maxWords = await waitText(WIN + ' .hv-works-max', /Donate Remaining Limit: 23,300 gp/);
+  const maxWords = await waitText(WIN + ' .hv-works-max', new RegExp('Donate Remaining Limit: ' + gpOf(LEFT) + ' gp'));
   step('WW-4 the last button names what\'s left today', maxWords, await textOf(WIN + ' .hv-works-max'));
 
   // ── WW-5 ──
@@ -210,7 +213,7 @@ try {
   await page.keyboard.press('Enter');
   await page.waitForSelector('[data-hs-win="chat"] .hc-field', { timeout: 15000 });
   await page.click('[data-hs-win="chat"] [data-tab="system"]');
-  const heard = await page.waitForFunction(() => Array.from(document.querySelectorAll('[data-hs-win="chat"] .hc-line.is-system')).filter((l) => /The Weighhouse has its footings\./.test(l.textContent)).length === 1, null, { timeout: 15000 }).then(() => true, () => false);
+  const heard = await page.waitForFunction(() => Array.from(document.querySelectorAll('[data-hs-win="chat"] .hc-line.is-system')).filter((l) => /The Weighhouse Hall has its footings\./.test(l.textContent)).length === 1, null, { timeout: 15000 }).then(() => true, () => false);
   step('WW-5 the System tab says the town\'s line, once, naming no hero', heard, await textOf('[data-hs-win="chat"]'));
   await page.waitForTimeout(300);
   await p.shot('system-line');

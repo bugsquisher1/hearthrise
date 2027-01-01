@@ -5,6 +5,17 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.62 — 2027-01-01 (Clearer First Steps)
+
+**First Steps explains more.** It now says what stamina and Work Time are for, where your loot goes, and how to interrupt a boss's heavy attack.
+
+**Fixes**
+- The game no longer freezes for a few seconds when your bags and Storage are full.
+- Hunts keeps the hunting ground you picked in view when the World Boss appears.
+- The Hunt Report no longer covers the Action Bar while it loads.
+- Settings shows every word of the sample fight, with none cut off or on top of another.
+- The game uses less memory the longer you play.
+
 ## v0.3.61 — 2026-12-31 (Lighter to Load)
 
 **The game downloads less before the town appears.** Hunts and the live hunt now load after the town.

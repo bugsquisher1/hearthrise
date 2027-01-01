@@ -33,9 +33,8 @@
 //         Buy lists still hold only the Shop's offers
 //   AW-31 THE CLEAN RETURN (designer walk 2026-10-25 #5, #6; Tyler 2026-10-25 Services in the Shop): a hero leaving the
 //         Cellar gets the summary as the one notice (no analyzer, party panel, hunt bar or "has ended" toast); its main press is
-//         the tutorial card's next step ("Next: Sell what only pays coin", Hunt again second), which opens the Shop with
-//         the card inside it while the hunt bar leaves with the summary; the ring walks the Sell tab -> Sell all loot ->
-//         the confirmation's Sell, and the confirmation is in view inside the window (it sat under a long list); no
+//         the Back in town Sell step, Hunt again second, with no tip saying the sale a second time; the Shop opens with no hunt
+//         bar and no card, and the sale's confirmation is in view inside the window (it sat under a long list); no
 //         Services icon, and R opens the Shop on its Services tab (stamina and Blessings), closed or open
 //   AW-66 THE SUMMARY'S ANSWER IS THE PRESS'S (party panel 2026-11-03): at 1366x620, on a card tall enough to scroll, the line lies on no press (it
 //         stood on the gold "Next:" plate, whose foot read as a half-filled progress bar), "Setting out." goes once the hunt it set out on is over,
@@ -77,7 +76,7 @@ async function checks(overrides, shots, opts) {
     /* mutant-rules-start */
     if (runs('AW-78', 'AW-31', 'AW-98', 'AW-105', 'AW-105b', 'AW-105c')) { // AW-78 ONE GOLD PRESS ON THE WAY HOME (UX flow audit 2026-11-11, flow C; Tyler: after 4 h the summary's gold button was still the first tutorial card)
       /* The AW-31 hero (Level 5, no gear in the bag, the bar's lessons read) comes home from the Cellar with the fixture's loot plan: Rat Tail and
-         Slime Gel marked Sell, Sticky Core marked Sell but locked. The card waiting is "Sell what only pays coin". */
+         Slime Gel marked Sell, Sticky Core marked Sell but locked. No card of the coach's is left for it (repair 4, 2026-12-31): the Back in town rows alone say what to do. */
       const home5 = (e) => {
         e.state = Object.assign({}, e.state, { level_xp: LEVEL_5_XP });
         for (const id of ['bronze_sword', 'steel_sword', 'iron_helm', 'iron_platebody', 'shortbow']) delete e.inventory[id];
@@ -92,9 +91,8 @@ async function checks(overrides, shots, opts) {
         s.env.state = Object.assign({}, s.env.state, { active_kind: 'idle', active_id: null });
         await pushEnvelope(page, s);
         await waitWin(page, 'hunt-summary', 3000);
-        /* the ring is drawn on the card's own tick, which a busy machine runs late */
-        await page.waitForFunction(() => document.querySelector('[data-coach-ring]'), null, { timeout: 5000 }).catch(() => {});
-        await page.waitForTimeout(300);
+        /* a ring is drawn on the card's own tick, so a wrong one is given the time to show */
+        await page.waitForTimeout(1500);
         const look = () => page.evaluate(() => {
           const w = document.querySelector('[data-hs-win="hunt-summary"]');
           const shown = (b) => !b.hidden && b.getClientRects().length > 0;
@@ -111,13 +109,12 @@ async function checks(overrides, shots, opts) {
         });
         const before = await look();
         /* the Sell step is the one gold press: its count and value are the server's (31 Rat Tail at 6, 12 Slime Gel at 5), the locked Sticky Core left out;
-           the coach's next step is a press, not the gold one, and the card rings the row it is about */
+           no Next press and no ring: the old tip that said the Sell row again is gone, and nothing may say it a second time */
         /* (the rows after it are Deposit Materials, Tyler 2026-12-23: what is left in the bag for the crafts; the Next ground line, a Level 5 back from the Cellar: the Hunts list recommends the Sewer, tests/hunt-summary.mjs T6; and the Next buy
            line, this hero's bare helmet slot and where its weight's helmet comes from, AW-98's row; neither is ever gold) */
         if (JSON.stringify(before.gold) !== '["town:sell"]' || JSON.stringify(before.steps) !== '["sell","materials","ground","buy"]') fails.push('AW-78 the gold presses on the summary are ' + JSON.stringify(before));
         if (before.title !== 'Sell Junk for 246 gp' || before.words !== 'Marked Sell: Rat Tail and Slime Gel') fails.push('AW-78 the Sell row reads ' + JSON.stringify([before.title, before.words]));
-        if (before.next !== 'Next: Sell Junk') fails.push('AW-78 the card\'s next step is not a press on the summary: ' + JSON.stringify(before.next));
-        if (JSON.stringify(before.ring) !== '["town:sell"]') fails.push('AW-78 the return card rings ' + JSON.stringify(before.ring) + ', want the summary\'s Sell row');
+        if (before.next !== null || before.ring.length) fails.push('AW-78 the Sell row is said a second time: ' + JSON.stringify([before.next, before.ring]) + ', want no Next press and no ring');
         if (shots) await shot(page, 'alpha-1440x900-back-in-town');
         /* the press: ONE vendor_sell_many naming the plan's stacks whole; the server's answer (the stacks gone) turns the row to Done, and Hunt again is gold */
         s.onEdge = (body) => { if (body.verb === 'vendor_sell_many') { delete s.env.inventory.rat_tail; delete s.env.inventory.slime_gel; } };
@@ -315,48 +312,69 @@ async function checks(overrides, shots, opts) {
     }
 
     if (runs('AW-99')) { // AW-99 HUNTS OPENS ON THE GROUND THE COACH NAMES (re-aimed from the Depth Limit card, which left with the old tips: repair 4, 2026-12-31)
-      /* A Level 10 hero home from the Sewer, every card read: the What Next line names a ground, Hunts opens on that ground's page with the ring on its
-         press, and another ground picked by hand stays open with the ring gone from the first (beta audit 2026-12-18). */
+      /* A hero home from the Sewer, every card read. At Level 10 the one card left is the Thicket's (it ends on the hunt, never on a read): the summary's
+         Next press names it and opens Hunts on that ground, the card inside, the ring on its press. At Level 12 that card is past and the What Next line
+         names a ground. Either way another ground picked by hand stays open, and the ring goes to the named ground's line (beta audit 2026-12-18). */
       const TUT = (await import(pathToFileURL(join(ROOT, 'src/data/hunt-tutorial.js')).href)).HUNT_TUTORIAL;
-      const L8 = (await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href)).charXpForLevel(10);
-      const dressed = (e) => {
-        e.state = Object.assign({}, e.state, { level_xp: L8, active_kind: 'idle', active_id: null });
-        e.equipment = Object.assign({}, e.equipment, { helmet: 'bronze_helm', body: 'bronze_platebody' });
-        e.hunt = Object.assign({}, e.hunt, { hunt_id: 'millrace_sewer', ended: true, session: { end_reason: 'left', ended_at: '2026-10-25T00:20:00Z', phase: 'ended' } });
-        e.hero_slots = [0];
-      };
-      const { ctx, page, errors, up } = await open({ mutateEnv: dressed, residue: { coach: { read: TUT.map((r) => r.id) } } });
-      if (!up) fails.push('AW-99 the page did not mount');
-      else {
-        for (let i = 0; i < 4 && await page.evaluate(() => document.querySelectorAll('[data-hs-win]:not(.is-leaving):not([data-hs-win="chat"])').length > 0); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(150); }
-        await page.waitForTimeout(300);
-        const card = await page.evaluate(() => { const p = document.querySelector('.hs-pointer[data-tutorial]'); return p ? { id: p.getAttribute('data-tutorial'), text: (p.querySelector('.hs-coach-text') || {}).textContent || null } : null; });
-        const named = (/^goal_hunt_([a-z_]+)/.exec((card && card.id) || '') || [])[1];
-        if (!named || !/^Open Hunts and start /.test(card.text)) fails.push('AW-99 in town the coach shows ' + JSON.stringify(card));
-        if (shots) await shot(page, 'alpha-1440x900-first-goal');
-        if (!(await openWin(page, 'h', 'hunts'))) fails.push('AW-99 Hunts did not open');
+      const { charXpForLevel } = await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href);
+      for (const at of [10, 12]) {
+        const dressed = (e) => {
+          e.state = Object.assign({}, e.state, { level_xp: charXpForLevel(at), active_kind: 'idle', active_id: null });
+          e.equipment = Object.assign({}, e.equipment, { helmet: 'bronze_helm', body: 'bronze_platebody' });
+          e.hunt = Object.assign({}, e.hunt, { hunt_id: 'millrace_sewer', ended: true, session: { end_reason: 'left', ended_at: '2026-10-25T00:20:00Z', phase: 'ended' } });
+          e.hero_slots = [0];
+          /* what the server says each ground pays this hero: Wickstead most, so Hunts recommends it */
+          if (at === 12) e.gold_estimate = { level: at, grounds: { millrace_sewer: { open: 0, pay: 500, xp: 1, gold: 1 }, wickstead: { open: 0, pay: 700, xp: 1, gold: 1 } } };
+        };
+        const { ctx, page, errors, up } = await open({ mutateEnv: dressed, residue: { coach: { read: TUT.map((r) => r.id) } } });
+        const bad = (words) => fails.push('AW-99 at Level ' + at + ' ' + words);
+        if (!up) bad('the page did not mount');
         else {
-          await page.waitForTimeout(400);
-          /* the ring and the page it stands on: the ringed Steady press, and the ground the open page is */
-          const ringed = () => page.evaluate(() => {
-            const go = document.querySelector('[data-hs-win="hunts"] .hw-hunt-detail .hw-hunt-enter');
-            return { page: go ? go.getAttribute('data-hunt') : null,
-              on: Array.from(document.querySelectorAll('[data-hs-win="hunts"] [data-coach-ring]')).map((e) => (e.classList.contains('hw-hunt-enter') ? 'enter:' : e.classList.contains('hw-hunt') ? 'line:' : e.className + ':') + (e.getAttribute('data-hunt') || '')) };
-          });
-          const first = await ringed();
-          if (JSON.stringify(first.on) !== JSON.stringify(['enter:' + named]) || first.page !== named) fails.push('AW-99 in Hunts the ring stands on ' + JSON.stringify(first) + ', want ' + named + '\'s page, the ring on its press');
-          if (shots) await shot(page, 'alpha-1440x900-first-goal-hunts');
-          const other = named === 'wickstead' ? 'meadowbrook_thicket' : 'wickstead';
-          await page.click('[data-hs-win="hunts"] .hw-hunt[data-hunt="' + other + '"]');
-          await page.waitForTimeout(500);
-          const picked = await ringed();
-          if (picked.page !== other || JSON.stringify(picked.on) !== '["enter:' + other + '"]') fails.push('AW-99 a ground picked by hand reads ' + JSON.stringify(picked) + ', want ' + other + '\'s page with the ring on its Start Hunt (the Depth Limit is set on whichever ground is picked, 2026-12-26)');
+          const NEXT = '[data-hs-win="hunt-summary"] [data-hs-act="coach-next"]';
+          let byPress = false;
+          if (at === 10) {
+            await waitWin(page, 'hunt-summary', 3000);
+            await page.waitForTimeout(300);
+            const next = await page.evaluate((q) => { const b = document.querySelector(q); return b && b.getClientRects().length ? b.textContent : null; }, NEXT);
+            if (next !== 'Next: Enter Meadowbrook Thicket') bad('the summary\'s Next press reads ' + JSON.stringify(next));
+            else {
+              byPress = true;
+              await page.click(NEXT);
+              if (!(await wait(page, () => !document.querySelector('[data-hs-win="hunt-summary"]:not(.is-leaving)'), null, 3000))) bad('the Next press left the summary open');
+              if (!(await waitWin(page, 'hunts', 3000))) bad('the Next press did not open Hunts');
+              await page.waitForTimeout(400);
+            }
+          } else {
+            for (let i = 0; i < 4 && await page.evaluate(() => document.querySelectorAll('[data-hs-win]:not(.is-leaving):not([data-hs-win="chat"])').length > 0); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(150); }
+            await page.waitForTimeout(300);
+          }
+          const card = await page.evaluate(() => { const p = document.querySelector('.hs-pointer[data-tutorial]'); return p ? { id: p.getAttribute('data-tutorial'), text: (p.querySelector('.hs-coach-text') || {}).textContent || null } : null; });
+          const named = at === 10 ? (card && card.id === 'into_the_thicket' ? 'meadowbrook_thicket' : null) : (/^goal_hunt_([a-z_]+)/.exec((card && card.id) || '') || [])[1];
+          if (!named || !(at === 10 ? /^Press Enter on Meadowbrook Thicket\.$/ : /^Open Hunts and start /).test(card.text)) bad('the coach shows ' + JSON.stringify(card));
+          if (shots) await shot(page, 'alpha-1440x900-first-goal-' + at);
+          if (!byPress && !(await openWin(page, 'h', 'hunts'))) bad('Hunts did not open');
+          else if (named) {
+            await page.waitForTimeout(400);
+            /* the ring and the page it stands on: the ringed press, and the ground the open page is */
+            const ringed = () => page.evaluate(() => {
+              const go = document.querySelector('[data-hs-win="hunts"] .hw-hunt-detail .hw-hunt-enter');
+              return { page: go ? go.getAttribute('data-hunt') : null,
+                on: Array.from(document.querySelectorAll('[data-hs-win="hunts"] [data-coach-ring]')).map((e) => (e.classList.contains('hw-hunt-enter') ? 'enter:' : e.classList.contains('hw-hunt') ? 'line:' : e.className + ':') + (e.getAttribute('data-hunt') || '')) };
+            });
+            const first = await ringed();
+            if (JSON.stringify(first.on) !== JSON.stringify(['enter:' + named]) || first.page !== named) bad('in Hunts the ring stands on ' + JSON.stringify(first) + ', want ' + named + '\'s page, the ring on its press');
+            if (shots) await shot(page, 'alpha-1440x900-first-goal-hunts-' + at);
+            const other = named === 'wickstead' ? 'meadowbrook_thicket' : 'wickstead';
+            await page.click('[data-hs-win="hunts"] .hw-hunt[data-hunt="' + other + '"]');
+            await page.waitForTimeout(500);
+            const picked = await ringed();
+            if (picked.page !== other || JSON.stringify(picked.on) !== JSON.stringify(['line:' + named])) bad('a ground picked by hand reads ' + JSON.stringify(picked) + ', want ' + other + '\'s page with the ring on ' + named + '\'s line');
+          }
+          if (errors.length) bad('console errors: ' + errors.join(' | ').slice(0, 300));
         }
-        if (errors.length) fails.push('AW-99 console errors: ' + errors.join(' | ').slice(0, 300));
+        await ctx.close();
       }
-      await ctx.close();
     }
-
 
     if (runs('AW-74')) { // AW-74 a seed says what the server still needs before it sells it, and its Buy is off (1089-shop-seed-gate.sql, audit 2026-11-29 R-14)
       const seeds = (e) => {
@@ -486,10 +504,10 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
-    if (runs('AW-31', 'AW-78')) { // AW-31 THE CLEAN RETURN (designer walk 2026-10-25 #5), THE CARD'S NEXT STEP, THE SALE IN VIEW (#6), SERVICES IN THE SHOP
+    if (runs('AW-31', 'AW-78')) { // AW-31 THE CLEAN RETURN (designer walk 2026-10-25 #5), THE SALE IN VIEW (#6), SERVICES IN THE SHOP
       /* A Level 5 hero in the Cellar with loot and no gear in its bag (the bar's lessons read, a bar with nothing left to
-         teach), so the card waiting in town is "Sell what only pays coin"; 25 more priced loot stacks make the Sell list
-         run past the Shop's fold. */
+         teach), so no card waits in town (the Next press is AW-99's); 25 more priced loot stacks make the Sell list run
+         past the Shop's fold. */
       const MORE = ['small_fang', 'giant_rat_hide', 'venom_sac', 'hive_wasp_stinger', 'goblin_ear', 'goblin_totem', 'magic_essence', 'rune_frag', 'coal',
         'bat_wing', 'night_fang', 'oak_log', 'iron_ore', 'spider_eye', 'bear_claw', 'dire_fang', 'alpha_fang', 'willow_log', 'troll_hide', 'iron_bar',
         'steel_bar', 'hell_ember', 'dark_sigil', 'brute_plate', 'cracked_spellstone'];
@@ -525,21 +543,19 @@ async function checks(overrides, shots, opts) {
         const town = await look();
         /* ...and no hunt bar: with the summary open it would hold only a Summary press for it (first-hour playtest 10-29 #10) */
         if (town.analyzer || town.party || town.bar || town.toast || !town.summary) fails.push('AW-31 back in town the screen holds more than the summary: ' + JSON.stringify(town));
-        /* the card's next step is a press on the summary, never its gold one (AW-78): the Back in town Sell step is gold here, Hunt again is not */
-        if (town.next !== 'Next: Sell Junk' || town.againMain !== false) fails.push('AW-31 the summary\'s presses read ' + JSON.stringify(town) + ', want "Next: Sell junk" shown and Hunt Again not gold');
+        /* the Back in town Sell step is the gold press here (AW-78), Hunt again is not, and no tip says the sale again */
+        if (town.next !== null || town.againMain !== false) fails.push('AW-31 the summary\'s presses read ' + JSON.stringify(town) + ', want no Next press and Hunt Again not gold');
         if (shots) await shot(page, 'alpha-1440x900-return-summary');
-        /* pressed: the summary goes, the hunt bar leaves with it, and the Shop opens with the card inside it, the Sell tab ringed */
-        await page.click('[data-hs-win="hunt-summary"] [data-hs-act="coach-next"]');
-        const inShop = await (await waitWin(page, 'shop', 3000)) && await wait(page, () => !document.querySelector('[data-hs-win="hunt-summary"]:not(.is-leaving)'), null, 3000);
+        /* the summary shut and the Shop opened: no hunt bar comes back, and the Shop holds no card and no ring */
+        await page.keyboard.press('Escape');
+        const shut = await wait(page, () => !document.querySelector('[data-hs-win="hunt-summary"]:not(.is-leaving)'), null, 3000);
+        const inShop = await openWin(page, 'v', 'shop');
         await page.waitForTimeout(400);
         const after = await look();
-        const card = await page.evaluate(() => { const p = document.querySelector('[data-hs-win="shop"] > .hs-win-coach .hs-pointer'); return p ? p.getAttribute('data-tutorial') : null; });
-        if (!inShop || after.bar || card !== 'sell_loot') fails.push('AW-31 the next step left ' + JSON.stringify({ inShop, bar: after.bar, card }) + ', want the Shop open with "Sell what only pays coin" in it and no hunt bar');
-        const r0 = await ringed();
-        if (r0.join() !== 'sell') fails.push('AW-31 in the Shop the ring is on ' + JSON.stringify(r0) + ', want the Sell tab');
+        const card = await page.evaluate(() => { const p = document.querySelector('[data-hs-win="shop"] .hs-pointer'); return p ? p.getAttribute('data-tutorial') : null; });
+        if (!shut || !inShop || after.bar || card) fails.push('AW-31 the summary shut and the Shop opened left ' + JSON.stringify({ shut, inShop, bar: after.bar, card }) + ', want the Shop alone, no hunt bar and no card');
         await page.click('[data-hs-win="shop"] .hw-tab[data-tab="sell"]');
         await page.waitForTimeout(400);
-        if ((await ringed()).join() !== 'sell-loot') fails.push('AW-31 on the Sell tab the ring is on ' + JSON.stringify(await ringed()) + ', want Sell All loot');
         /* the confirmation is in view inside the window (it sat under the list, below the fold), by the Shop's own doing:
            measured in the same task as the press, before the coach's ring (which scrolls to what it rings) can land */
         const cf = await page.evaluate(() => {
@@ -552,7 +568,7 @@ async function checks(overrides, shots, opts) {
         });
         if (!cf.on || cf.top < cf.boxTop || cf.bottom > cf.boxBottom) fails.push('AW-31 the sale\'s confirmation is out of view: ' + JSON.stringify(cf));
         await page.waitForTimeout(400);
-        if ((await ringed()).join() !== 'sell-confirm') fails.push('AW-31 with the confirmation open the ring is on ' + JSON.stringify(await ringed()) + ', want its Sell');
+        if ((await ringed()).length) fails.push('AW-31 at the sale a ring stands on ' + JSON.stringify(await ringed()) + ', want none');
         if (shots) await shot(page, 'alpha-1440x900-shop-sell-confirm');
         /* "Decide once" rings a loot rule on a stack that only pays coin, never on Bones (played 2026-10-25) */
         await openWin(page, 'b', 'inventory');
@@ -893,6 +909,9 @@ async function checks(overrides, shots, opts) {
         for (const id of ['bronze_sword', 'steel_sword', 'iron_helm', 'iron_platebody', 'shortbow']) delete e.inventory[id];
         e.hunt_settings = Object.assign({}, e.hunt_settings, { slots: [], bar: [] });
         e.party = null;
+        /* the card whose ring stands on a row of the end card: Blessings, for a hero hunting where it can die (the Sell row's tip left with repair 4) */
+        e.danger = { limit: 30, playing: null };
+        e.blessings = { held: [], permille: 0, free_until: 30, tiers: [{ tier: 1, permille: 500, price: 0, held: false }] };
         e.time_blocks = { hunt: { kind: 'hunt', available: true, why: null, ms: 0, max_ms: 36000000, ceiling_ms: 50400000, block_ms: 7200000, price: 1400, n: 1, bought: 0, per_day: 2, level: 10 } };
       };
       const { ctx, page, s, errors, up } = await open({ viewport: { width: 1280, height: 480 }, mutateEnv: home, residue: { coach: { read: ['bar_intro'] } } });
@@ -1024,6 +1043,10 @@ const MUTANTS = [
   ['AW-112 a Rare sells on its first press', 'src/shell/windows/shop.js', '    sc.confirm = s && !s.why ? { piece: s.piece.id, total: s.price } : null;\n', '    if (s && !s.why) sellPiece(ctx.account, cs, s.piece);\n'],
   ['AW-112 the Sell names a price of its own', 'src/shell/windows/shop.js', 'return { left: sec.sellLeft, pieces: freePiecesOf(cs).map((p) => ({ piece: p, price: p.sell,', 'return { left: sec.sellLeft, pieces: freePiecesOf(cs).map((p) => ({ piece: p, price: p.sell + 1,'],
   ['AW-112 the day\'s sales spent, a Rare still sells', 'src/shell/windows/shop.js', "sec.sellLeft <= 0 ? t('bag.piece_sales_spent') : null", 'null'],
+  /* re-aimed on the cards repair 4 kept (2026-12-31) */
+  ['AW-99 the summary\'s Next press opens no window', 'src/shell/windows/hunt-summary.js', 'const win = card ? coachWindow(card) : null;', 'const win = null;'],
+  ['AW-99 the summary says no next step', 'src/shell/windows/hunt-summary.js', "prop(next, 'hidden', !card);", "prop(next, 'hidden', true);"],
+  ['AW-106 the coach\'s ring scrolls the end card down', 'src/shell/launcher-coach.js', 'const land = target && !onReport(target) ? LANDED.get(target) : null;', 'const land = target ? LANDED.get(target) : null;'],
 ];
 
 const COMPANION = {

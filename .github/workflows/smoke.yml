@@ -75,126 +75,10 @@ env:
   HR_RELEASE_PROOFS: protected-only
 
 # ── THE MATRIX (cleanup slice 8a, 2026-09-07) ───────────────────────────────
-# This was ONE sequential job of 58 commands. The b514 run took 50.2 minutes
-# and was CANCELLED by its own `timeout-minutes: 50` — a red build with no
-# failing assertion in it, which is the most misleading way a gate can fail,
-# and the second time this workflow has raised that number rather than the
-# question underneath it.
-#
-# The steps are now partitioned by what they NEED, into THIRTEEN jobs that run in
-# parallel, so the wall clock is the slowest family rather than the sum:
-#
-#   job                  needs                      MEASURED   timeout (= x2)
-#   in-page              a real Chromium            ~15.5 min * 30
-#   economy-selftests    an applied migration chain  15.8 min  32
-#   db-replay            an applied migration chain   5.8 min  16 [1][5]
-#   db-replay-4          an applied migration chain   6.9 min  16 [5]
-#   db-replay-2          an applied migration chain  10.8 min  19 [1][4]
-#   db-replay-3          an applied migration chain  10.4 min  21 [4][6]
-#   db-replay-5          an applied migration chain   9.7 min  20 [6][8]
-#   db-replay-6          an applied migration chain  10.0 min  21 [7]
-#   db-replay-7          an applied migration chain  10.6 min  22 [7]
-#   db-replay-8          an applied migration chain   9.0 min  20 [8]
-#   utc-midnight-replay  an applied migration chain   6.85 min 14 [2]
-#   client-guards        nothing but this repo        4.3 min   9 [3]
-#   edge                 the live gateway              0.5 s    5 (floor)
-#
-# [1] db-replay SPLIT IN TWO 2026-09-20 (b550 follow-up): the GitHub run for
-#     7b509de8 (branch next) cancelled db-replay at its own 14-min timeout —
-#     mid "Gem unlock buy", with Recipe learn and Projected key set never
-#     run — even though nothing measured in it was failing. The family the
-#     2026-09-07 line ([228.0 s]) described predates most of the guards now
-#     in it (rejections journal, buff queue, renown projection, restore
-#     census, town presence, world finds projection, gem unlock buy, recipe
-#     learn, projected key set) and was never re-measured whole. Re-measured
-#     2026-09-20 from the GitHub run for 7b509de8's own steps (782 s through
-#     World finds projection) plus the three steps that never ran, measured
-#     locally on a box independently cross-checked against that same run
-#     (Retreat apply: 19.9 s local vs 19 s on GitHub) — Gem unlock buy 100.4 s,
-#     Recipe learn 73.8 s, Projected key set 2.4 s — for a real family total of
-#     960 s (16.0 min), well past the "~10 min per job" guideline. Split by
-#     family at the Buff queue / Renown projection boundary, PGlite snapshot
-#     cache verification repeated FIRST in the new job per CI-SHAPE-4 (no
-#     command may run in two jobs, so it is a second, independent
-#     verification, not a shared one): db-replay 465 s (7.75 min) x2 = 15.5,
-#     rounded up to 16; db-replay-2 552 s (9.2 min) x2 = 18.4, rounded up to
-#     19. No single step regressed — the whole family measured 20-35% slower
-#     on this GitHub run than on an earlier one the same day (7120434), which
-#     is shared-runner variance, not a code change (the two commits between
-#     them touch only smoke.yml/ci-shape.baseline.json/lane-done.mjs
-#     comments); the split is sized off the SLOWER, more conservative run.
-# [2] SPLIT OUT of db-replay 2026-09-19 (b550) — see the utc-midnight-replay
-#     job's own header comment for the measurement and the cancelled run that
-#     forced it.
-# [3] client-guards RE-MEASURED 2026-09-20: the 2.0-min line was never revised
-#     after the b550 guard wave. GitHub runs for ab7572e7 and 7120434 (branch
-#     next) both completed the full family at 255-258 s (4.3 min); the run for
-#     7b509de8 was cancelled by the old 5-min (300 s) timeout mid "hr_state_of
-#     final body" — a margin of ~40 s over the measured total, nowhere near
-#     x2. Budget = 258 s x2 = 8.6 min, rounded up to 9.
-# [4] db-replay-2 SPLIT IN TWO 2026-09-26 (CI-SPLIT-2): runs 36219670449 and
-#     36221547317 (next) were CANCELLED at db-replay-2's own 19-min timeout
-#     (19.3 min), the second AFTER readonly-rpc had already moved out to
-#     db-replay — three prior green runs measured 18.5/16.2/14.7 min, so the
-#     job was structurally at its budget rather than one guard regressing.
-#     Split at the family boundary (see db-replay-2's own header for the exact
-#     step assignment); both halves stay on the SAME 19-min timeout as
-#     before — the split buys headroom, not a bigger ceiling.
-# [5] db-replay SPLIT IN TWO AGAIN 2026-09-28 (CI-SPLIT-4): runs 36435388338
-#     (next@d996c262) and 36435597419 (next@ef3cb6d1) were CANCELLED at
-#     db-replay's own 16-min timeout (964 s, 989 s). The "7.75 min" line was
-#     stale: the green run 36431546863 (next@926bbef2, job 108958707424) took
-#     722 s (12 min), and the cancelled runs were every step uniformly ~35%
-#     slower (runner variance, not a new slow step) — a 12-min job on a 16-min
-#     timeout has no room for that. Rejections journal, Buff queue and
-#     Client-state retired fields moved to db-replay-4. Both halves measured
-#     from job 108958707424's own step times: db-replay = verify 44 + Schema
-#     drift 126 + Settle before mutate 19 + Ledger rollup 41 + Catalogue 32 +
-#     Live-hash 39 + Apply-order 1 + Retreat 21 + readonly-rpc 25 = 348 s
-#     (5.8 min); db-replay-4 = verify 44 + Rejections 113 + Buff queue 178 +
-#     Client-state 67 = 402 s, + ~11 s setup = 6.9 min. Both keep 16 min.
-# [6] db-replay-3 SPLIT IN TWO 2026-10-06 (CI-SPLIT-5): run 37470960216
-#     (next@e585a031) CANCELLED db-replay-3 at 19 min (1151 s, every step
-#     green). The world-tick family moved whole to db-replay-5. NOTE: the same
-#     run measured db-replay 575 s, db-replay-4 616 s, db-replay-2 752 s,
-#     utc-midnight-replay 521 s, economy-selftests 1455 s, in-page 813 s (up to
-#     1105 s on other runs today) — the table lines above for those jobs are
-#     STALE and every one of them is past x2 of its timeout; they are not
-#     re-stated here (not moved by this split) and are owed a re-measure.
-# [8] db-replay-5 SPLIT IN TWO 2026-10-08 (CI-SPLIT-6): run 37725703255
-#     (next@3ea45544) CANCELLED db-replay-5 at 20 min; the probe step took
-#     765 s (42 s on main@e6a12d3a) — single-core replay bars, fixed in the
-#     same lane (see db-replay-8's header). The pricing family moved to
-#     db-replay-8. db-replay-5 keeps the write-safety family: 313 s on the
-#     green run 37722343238, x1.86 for the slow run's variance = 582 s
-#     (9.7 min), inside its unchanged 20-min budget.
-# [7] NEW 2026-10-07 (lane b564-hollow-mutants): thirteen mutation proofs that
-#     no step ran, plus tests/mutant-control.mjs. Measured locally; see the
-#     jobs' own header for the per-step sums.
-#
-# RE-MEASURED 2026-09-07 after merging main, which brought SIXTEEN steps this
-# branch forked before (guard-hygiene, window-globals, no-client-farm-mint,
-# no-duplicate-rpc-callers, no-blob-branches, signup-door x2, worker-accrual x2,
-# goal-counter-kinds, icon-boot-order, and the bump-version / rpc-resolution /
-# edge-jwt-gate / raid-card-copy mutation proofs). Each was RE-SLOTTED into the
-# family that matches what it needs, never dropped: run-ci-local --list on this
-# tree is a strict SUPERSET of the list main's smoke.yml produces (84 commands
-# vs 81; the three extras are the ci-shape guard and the PGlite cache verify).
-# Only ONE budget moved: economy-selftests 30 -> 32, because goal-counter-kinds
-# --selftest (49.2 s, PGlite) + worker-accrual (6.2 s) push the family from
-# 14.9 to 15.8 min and 15.8 x 2 = 31.6.
-#
-# MEASURED 2026-09-07 on the dev machine with `node tests/run-ci-local.mjs
-# --job <name>`, every job green (economy 20/20 in 895.2 s + 55.4 s of merged-in
-# steps, db-replay 16/16 in 228.0 s, client-guards 35/35 in 122.7 s, edge 1/1 in
-# 0.5 s) and with two other
-# suites running on the same box, so the numbers are pessimistic rather than
-# flattering. (*) in-page is not re-measured here: run-smoke was measured at
-# ~12.8 min on 2026-09-05 and the browser install adds ~2 min; running the
-# in-page suite while two others were running would have measured the machine,
-# not the suite. The two smallest budgets are a FLOOR, not a measurement --
-# checkout + setup-node + npm install is ~40 s before a guard runs at all, and
-# a budget under about five minutes would be measuring the runner.
+# This was ONE sequential job of 58 commands, cancelled by its own 50 minute timeout with nothing failing in it. The steps are
+# partitioned by what they NEED (a browser, an applied migration chain, nothing but this repo, the live gateway) into jobs that run in
+# parallel, so the wall clock is the slowest family and not the sum. Each job's own comment says what it measured; the splits of
+# September and October 2026 and their sums are in this file's git history.
 #
 # EVERY STEP LANDS IN EXACTLY ONE JOB, and `tests/ci-shape.mjs` is the guard
 # that says so: it fails if a command is in two jobs, if a command that was
@@ -212,12 +96,6 @@ env:
 # it (measured 12.9 s -> 1.1 s). Measured end to end on two guards:
 # bank-cap-rungs --selftest 182.0 s -> 52.8 s, bounty-hunter-xp --selftest
 # 121.5 s -> 39.1 s, with every mutation still caught.
-#
-# History of the number this replaces: 15 -> 20 (2026-08-31, the mutation
-# proofs), 20 -> 30 (2026-09-04, measured: 856.6 s of CI-only guards), 30 ->
-# 50 (2026-09-05, measured: run-smoke ~12.8 min PLUS 793 s of guards). Every
-# raise was honest and every one bought less headroom than the next guard
-# cost. This is the first change that makes the work smaller instead.
 #
 # SIZED FOR THE FULL SWEEP, LONGEST FIRST (lane/ci-speed, 2026-11-18). The nightly runs every proof and so does
 # every release after a red, cancelled or stale nightly (tools/lib/ci-history.mjs): four of the six nightlies 11-12..11-17
@@ -2354,8 +2232,7 @@ jobs:
         run: node tools/mutant-gate.mjs node tests/hunt-live.mjs --mutate --shard=4/4
       - name: Every guard above has ended
         wait-all:
-  # ── db-replay-4 ── SPLIT OUT OF db-replay 2026-09-28 (CI-SPLIT-4, see note
-  # [5] above `jobs:`). Runs 36435388338 (next@d996c262) and 36435597419
+  # ── db-replay-4 ── SPLIT OUT OF db-replay 2026-09-28 (CI-SPLIT-4). Runs 36435388338 (next@d996c262) and 36435597419
   # (next@ef3cb6d1) were CANCELLED at db-replay's own 16-min timeout (964 s,
   # 989 s) with every step uniformly ~35% slower than the green run
   # 36431546863 (722 s): runner variance on a job with no headroom, not one
@@ -7223,7 +7100,7 @@ jobs:
   # family: schema drift, ledger rollup, catalogue literal drift, live-hash
   # drift, apply-order honesty, retreat apply and read-only client RPCs
   # (rejections journal, buff queue and client-state retired fields moved to
-  # db-replay-4 2026-09-28, note [5] above `jobs:`). They share one PGlite chain snapshot (tests/pglite-template.mjs),
+  # db-replay-4 2026-09-28). They share one PGlite chain snapshot (tests/pglite-template.mjs),
   # which is why the cache's own verification step is the FIRST thing in this
   # job: if the snapshot mechanism is not sound, nothing measured after it in
   # this job means anything.
@@ -9685,7 +9562,7 @@ jobs:
   # lane b564-hollow-mutants). Thirteen guards' plain bodies run in the in-page
   # job (tests/run-smoke.mjs), but their --mutate/--selftest proofs were wired
   # into no step — "a guard that has never been red is not a guard" held on
-  # paper only. No existing replay job had headroom (note [6]: every one is
+  # paper only. No existing replay job had headroom (every one is
   # already past x2), so they get two jobs of their own, each verifying the
   # PGlite snapshot cache FIRST under its own --for= (CI-SHAPE-4).
   #

@@ -1,4 +1,5 @@
-// src/data/text/pt-BR/sign-in.js — THE SIGN-IN SCREENS IN BRAZILIAN PORTUGUESE (src/data/lang.js reads it at its first line).
+// src/data/text/pt-BR/sign-in.js — THE SIGN-IN SCREENS IN BRAZILIAN PORTUGUESE (src/platform/language.js asks for it ahead of src/app/boot.js, on a page in this language
+// only, and src/data/lang.js reads it at its first line).
 // `src`: English: Portuguese, for every say() the sign-in half holds (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const SIGN_IN = { src: {
   'Copy': 'Copiar',
@@ -107,3 +108,6 @@ export const SIGN_IN = { src: {
   '{n} seconds': '{n} segundos',
   'Hearthrise is temporarily unavailable. Please try again later.': 'Hearthrise está temporariamente fora do ar. Tente de novo mais tarde.',
 } };
+
+const page = /** @type {any} */ (globalThis).HearthriseLanguage;
+if (page && page.code === 'pt-BR') page.words = SIGN_IN;

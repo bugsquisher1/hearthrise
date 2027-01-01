@@ -5,7 +5,9 @@
 
 import { addPack, wordsInPlace } from '../data/lang.js';
 import { PACK } from '../data/text/pl-PL/pack.js';
+import { SIGN_IN } from '../data/text/pl-PL/sign-in.js';
 import { WORD_TABLES } from './word-tables.js';
 
+addPack(SIGN_IN);
 addPack(PACK);
 wordsInPlace(WORD_TABLES);

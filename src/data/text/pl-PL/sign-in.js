@@ -1,4 +1,5 @@
-// src/data/text/pl-PL/sign-in.js — THE SIGN-IN SCREENS IN POLISH (src/data/lang.js reads it at its first line).
+// src/data/text/pl-PL/sign-in.js — THE SIGN-IN SCREENS IN POLISH (src/platform/language.js asks for it ahead of src/app/boot.js, on a page in this language
+// only, and src/data/lang.js reads it at its first line).
 // `src`: English: Polish, for every say() the sign-in half holds (tests/lang-pack.mjs). Words: tools/lang/glossary.pl.json.
 export const SIGN_IN = { src: {
   'Copy': 'Skopiuj',
@@ -97,3 +98,6 @@ export const SIGN_IN = { src: {
   '{n} second': '{n} [sekundę|sekundy|sekund]',
   '{n} seconds': '{n} [sekundę|sekundy|sekund]',
 } };
+
+const page = /** @type {any} */ (globalThis).HearthriseLanguage;
+if (page && page.code === 'pl-PL') page.words = SIGN_IN;

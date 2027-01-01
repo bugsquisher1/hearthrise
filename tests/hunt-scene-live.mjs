@@ -1076,7 +1076,7 @@ async function nodeRules(M) {
     }
     { // the real engine, a three with no food at Mosslight: viewed (the swings the browser runs), a tab back from the
       // background (the catch-up), and the browser closed (the server's windows played on return)
-      const mis = [LIVE_H.memberOf(LM, 'a', 0, 'tank', 14), LIVE_H.memberOf(LM, 'b', 1, 'melee_dps', 14), LIVE_H.memberOf(LM, 'c', 2, 'ranger', 14)];
+      const mis = [LIVE_H.memberOf(LM, 'a', 0, 'tank', 12), LIVE_H.memberOf(LM, 'b', 1, 'melee_dps', 12), LIVE_H.memberOf(LM, 'c', 2, 'ranger', 12)];
       for (const m of mis) { m.huntId = 'mosslight_glade'; m.huntSession.bag = {}; }
       const srv = LIVE_H.server(LM, mis, { hunt: 'mosslight_glade' });
       /* the browser's engine is the build under test (M: a mutant's copy), the server's the shipped one (LM) */
@@ -1121,13 +1121,14 @@ async function nodeRules(M) {
          hero REGAINED HP (a regen tick no event names, the silent HP a catch-up must carry): re-aimed 2026-11-12 (lane/d-solo-fifteen) when the re-tuned Glade
          left the first swing past 20 s with nobody regenerating, so the swing's silent HP was 0 and the mutant that drops it stayed green. */
       const regainedAt = (at) => { const p = truth.get(at - LM.CB.tickMs); return !!p && [...truth.get(at)].some(([u, hp]) => p.has(u) && hp > p.get(u)); };
-      const ends = [...truth.keys()].filter((at) => at > LIVE_H.T0 + 20000);
+      /* (Level 12 since its archer fights with nothing loaded, 2027-01-01; and no later than 28 s, as the catch-up was handed no save to run past its look-ahead) */
+      const ends = [...truth.keys()].filter((at) => at > LIVE_H.T0 + 20000 && at <= LIVE_H.T0 + 28000);
       const b = ends.find(regainedAt);
       const res = b ? C.catchUp(b - 1, 0) : null;
       let catchOff = 0;
       if (b) for (const [u, hp] of truth.get(b)) if (!res || !res.units[u] || res.units[u][2] !== hp) catchOff++;
       for (const [at, hs] of truth) { const p = truth.get(at - LM.CB.tickMs); if (p) for (const [u, hp] of hs) if (p.has(u) && hp > p.get(u)) regen++; }
-      ok('LV-34', swings > 60 && regen > 0 && !!b, `CONTROL: ${swings} hero swing ends, ${regen} with HP regained, a swing past 20 s with HP regained ${b ? 'found' : 'NOT found'} (the case is not exercised)`);
+      ok('LV-34', swings > 60 && regen > 0 && !!b, `CONTROL: ${swings} hero swing ends, ${regen} with HP regained, a swing at 20 to 28 s with HP regained ${b ? 'found' : 'NOT found'} (the case is not exercised)`);
       ok('LV-34', off === 0 && zero === 0, `viewed: ${off} of ${swings} hero swing ends read other than the engine's HP (${zero} read 0 while alive)`);
       ok('LV-34', windows >= 6 && winOff === 0 && winZero === 0, `browser closed: ${winOff} of ${windows} server windows ended off the server's HP, ${winZero} instant(s) read a living hero at 0`);
       ok('LV-34', res && catchOff === 0, `a catch-up handed ${catchOff} hero(es) an HP other than the engine's`);
@@ -1632,7 +1633,7 @@ async function nodeRules(M) {
   { // LV-43c A DEAD BOSS'S BAR NEVER COMES BACK (Tyler 2026-12-23: Chief Coppercap dead, the party walked on, his bar at 11% until the next save): the last
     // save landed mid-fight, so its pose holds him alive and hurt. From his kill on the canvas until the next save the bar says he fell, then steps aside.
     const hunt = 'coppercap_warrens', kind = 'chief_coppercap', KEEP_MS = 25000;
-    const mis = ['tank', 'melee_dps', 'ranger', 'melee_dps'].map((role, i) => Object.assign(LIVE_H.memberOf(LM, 'lv43c' + i, i, role, 90), { huntId: hunt }));
+    const mis = ['tank', 'melee_dps', 'ranger', 'melee_dps'].map((role, i) => Object.assign(LIVE_H.memberOf(LM, 'lv43c' + i, i, role, 74), { huntId: hunt }));
     const el = stubEl();
     let boss, now = 0, hurtAt = null, killAt = null, savedAt = null, after = 0, said = null, fell = 0, frames = 0;
     await playLive(M, LM, book, mis, 420000, ({ s, cs, T0 }) => {
@@ -2099,22 +2100,22 @@ async function nodeRules(M) {
     }
   }
 
-  { // LV-62 NO GHOST PACK: the Glade's four, five Levels under it, on the scale at step 68, which falls back on its first pulls: the packs stood up at 50 and over are re-formed smaller
+  { // LV-62 NO GHOST PACK: the Glade's four, four Levels under it, on the scale at step 68, which falls back on its first pulls: the packs stood up at 50 and over are re-formed smaller
     /* watched throughout, viewed again after another hero, and a tab back from the background: a restart never places them again */
     /* (viewed again on a stopped clock: on the real one a busy machine slices the catch-up and that save lands past 17 s) */
     for (const [tag, opt] of [['watched', {}], ['viewed again', { viewer: 'u0', unview: [LIVE_H.T0 + 40000, LIVE_H.T0 + 89000], clears: true, clock: () => 0 }], ['tab back', { pause: [LIVE_H.T0 + 85000, LIVE_H.T0 + 111500] }]]) {
     /* (the Sewer's own four until its Level went to 5: it now holds step 50. A pull shrinks only under step 34, and the Thicket's four at 8 falls there too but
        leaves the restart mutant uncaught) */
     /* (Balanced, as on the defaults before 1621: on the new ones this four's packs fall before the step moves and no old monster is left to draw) */
-    const mis = ['tank', 'melee_dps', 'ranger', 'melee_dps'].map((role, i) => {
-      const m = Object.assign(LIVE_H.memberOf(LM, 'u' + i, i, role, 11, { stance: 'balanced' }), { huntId: 'mosslight_glade' });
+    const mis = ['tank', 'melee_dps', 'melee_dps', 'melee_dps'].map((role, i) => {
+      const m = Object.assign(LIVE_H.memberOf(LM, 'u' + i, i, role, 12, { stance: 'balanced' }), { huntId: 'mosslight_glade' });
       return Object.assign(m, { hero: { ...m.hero, lead: i === 0, ...(i === 0 ? { risk: 'steady', danger: 68 } : {}) } });
     });
     const steps = new Set(), since = new Map();
     /* (under 34 is where a pull shrinks. Until 6659fdfed9 of 2026-12-23, which made Frost Slam strike, a save fell between the first fall back and the second and
        read 32; both then landed inside one save, which read 14. With the packs all round their rooms the first lands in the first save: step 68; and since the
        leader walks on into the room (2026-12-27) no pack that is whole was left to re-form there: Level 12 at step 72. The pack goes for the first hero in line since
-       v0.3.58, and none was re-formed there again: Level 11 at step 68, of the nine tried) */
+       v0.3.58, and none was re-formed there again: Level 11 at step 68, of the nine tried. Its archer had no arrows and stood idle; since it fights, 2027-01-01, a third melee hero at Level 12) */
     /* a restart can only place them again when it comes back in the very save the pack was re-formed in (saved at 112 s into this hunt) */
     const back = (opt.unview || opt.pause || [])[1];
     let frames = 0, longest = 0, who = null, most = 0, was = new Set(), reformed = [];

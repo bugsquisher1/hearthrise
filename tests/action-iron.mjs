@@ -545,8 +545,6 @@ const kept = scene('AC-20', () => L.kits(), async (page, s, must) => {
   must(String(sentBar) === 'true,false', 'the bar sent does not hold both', sentBar);
 });
 
-/* the Save a lesson points at, as launcher-coach.js finds it */
-const RING = /inWin\('configure-action', '(\[data-x="save"\][^']*)'\)/.exec(readFileSync(new URL('../src/shell/launcher-coach.js', import.meta.url), 'utf8'))[1];
 /* played 2026-12-30: every + of the HUD opened the first side's slot */
 const sides = scene('AC-22', () => L.kitsInHunt(), async (page, s, must) => {
   await page.keyboard.press('Escape'); await settle(page);
@@ -563,10 +561,10 @@ const empty = scene('AC-13', () => L.kits(), async (page, s, must) => {
   const off = (n) => page.evaluate((q) => { const b = document.querySelector(q); return b.hidden || b.disabled || !b.getClientRects().length; }, foot(n));
   must(await off('cancel') && await off('clear') && !await page.locator(C + '.cfa-when:visible').count(), 'an empty slot can be emptied, discarded or given conditions');
   await supply(page, 5);
-  must(await off('cancel') && !await off('clear') && !await page.locator(C + RING).count(), 'a slot with nothing changed can be discarded, can\'t be emptied, or a lesson points at its Save');
+  must(await off('cancel') && !await off('clear') && !await one(page, C + '.cfa-say'), 'a slot with nothing changed can be discarded, can\'t be emptied, or says Unsaved Changes');
   await press(page, foot('clear'));
   const lit = await page.evaluate(() => { const e = document.querySelector('.cfa-slot.is-on'); return e && e.getAttribute('data-slot') + ':' + e.getAttribute('data-grp') + (e.classList.contains('is-empty') ? ':empty' : ''); });
-  must(lit === '5:drink:empty' && !bars(s).length && await one(page, C + '.cfa-say') === 'Unsaved Changes' && await off('clear') && await page.locator(C + RING).count() === 1, 'a cleared slot is not the one open, empty and unsaved', [lit, bars(s).length, await one(page, C + '.cfa-say')]);
+  must(lit === '5:drink:empty' && !bars(s).length && await one(page, C + '.cfa-say') === 'Unsaved Changes' && await off('clear') && await page.locator(C + '[data-x="save"]:not([disabled])').count() === 1, 'a cleared slot is not the one open, empty and unsaved', [lit, bars(s).length, await one(page, C + '.cfa-say')]);
   const focus = await page.evaluate(() => (document.activeElement.closest('.cfa') ? document.activeElement.getAttribute('data-focus') : null));
   must(focus === 'slot.5', 'Clear Slot drops the keyboard\'s place', focus);
   await press(page, foot('save')); await settle(page, 400);

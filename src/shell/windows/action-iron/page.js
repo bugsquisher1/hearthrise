@@ -147,7 +147,6 @@ export function patchAction(host, ctx, v, lastTab) {
   prop(foot('cancel'), 'hidden', !!copy && !changed);
   prop(foot('clear'), 'hidden', !q.strip.wires[s.open]);
   prop(foot('save'), 'disabled', off || (!copy && !d.action.id));
-  attr(foot('save'), 'data-idle', copy && !changed ? '' : null);   // a lesson points at Save only once there is something to save (launcher-coach.js)
   if (s.ask) { s.ask = false; answerShut(say, foot('save')); }
   if (!off && v.focus) { focusBack(host, ctx.doc, v.focus, s.open); v.focus = null; }
 }

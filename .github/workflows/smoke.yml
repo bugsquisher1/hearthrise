@@ -10154,6 +10154,13 @@ jobs:
         run: |
           node tests/request-budget.mjs
           node tools/mutant-gate.mjs node tests/request-budget.mjs --mutate
+      # tests/request-size.mjs
+      - name: Request size - a body past its size or without a length is refused before it is unpacked (3791 to 3793)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/request-size.mjs
+          node tools/mutant-gate.mjs node tests/request-size.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
       - name: Every guard above has ended
         wait-all:

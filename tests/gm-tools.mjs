@@ -103,7 +103,7 @@ const claimsOf = async (db, u) => (u === GM ? gmPass(db, u) : { sub: u, role: 'a
 function kit(db) {
   const one = async (sql, params) => { const r = (await db.query(sql, params)).rows[0]; return r ? Object.values(r)[0] : undefined; };
   const claims = async (u, path, ip) => db.query(`select set_config('request.jwt.claim.sub', $1, true), set_config('request.jwt.claims', $2, true), set_config('request.headers', $3, true), set_config('request.path', $4, true)`,
-    [u || '', u ? js(await claimsOf(db, u)) : '', ip === null ? '' : js({ 'cf-connecting-ip': ip || IP }), path || '']);
+    [u || '', u ? js(await claimsOf(db, u)) : '', ip === null ? '' : js({ 'cf-connecting-ip': ip || IP, 'content-length': '64' }), path || '']);
   /* As PostgREST: the subject, the path, the role. `door`: the pre-request hook runs first, as it does on production. */
   const call = async (u, sql, params, o = {}) => {
     const m = /public\.(hr_[a-z0-9_]+)\(/.exec(sql);

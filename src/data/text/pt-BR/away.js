@@ -153,7 +153,7 @@ export const AWAY = {
   opt_wait: 'Esperar na Cidade',
   opt_job: 'Retomar {doing}',
   opt_train: 'Treinar {skill} no pátio',
-  opt_work: 'Repetir: {job}',
+  opt_work: '{job}',   // the job's own name alone: with "Repetir:" before it a long one was cut in the row
   note_job: 'Trabalha até você parar o serviço.',
   note_job_left: 'Faz as últimas {n} unidades',
   note_work: 'Começa quando o vigor acaba. Se a caçada terminar de outro jeito, seu herói espera na cidade.',

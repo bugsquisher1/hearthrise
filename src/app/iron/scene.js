@@ -152,7 +152,8 @@ export function createScene(win, version) {
     const x = Math.round(f.cx) - view.x, y = Math.round(f.cy) - view.y, [anim, dir, n] = clipOf(f, now);
     const light = Math.min(1, lightAt(x + view.x, y + view.y - 40, STRENGTHS[level]) * 0.75), k = f.dim ? 0.76 : f.hov ? 1.12 : 1;
     const of = (a, w) => Number((Math.min(1.15, Math.max(f.bright || 0, a + light * w) * k)).toFixed(2));
-    const im = figures.frame(f.id, anim, dir, n, f.dyes || null, [of(NIGHT[0] + 0.06, 0.9), of(NIGHT[1] + 0.06, 0.72), of(NIGHT[2] + 0.02, 0.5)]);
+    const lit = [of(NIGHT[0] + 0.06, 0.9), of(NIGHT[1] + 0.06, 0.72), of(NIGHT[2] + 0.02, 0.5)];
+    const im = figures.frame(f.id, anim, dir, n, f.dyes || null, lit) || (f.was ? figures.frame(f.was, anim, dir, n, null, lit) : null);   // the look before, until the new one's art is in
     if (!im) return;
     g.fillStyle = PAINT.shade;
     g.fillRect(x - 13, y - 1, 26, 4); g.fillRect(x - 9, y - 2, 18, 7);

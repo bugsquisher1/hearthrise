@@ -55,12 +55,11 @@ import { createGridArt, sandboxExtras, presenceFor } from './sandbox-scene.js';
 import { folkExtras } from './town-folk.js';
 import { createCanvasBackend } from './render/canvas-backend.js';
 import { createGlowDoor, devGlowOf } from './weapon-glow-door.js';
-import { createHuntDoor, huntIndex, huntOfMap, lookOf, openHunt, ROW_OF } from './hunt-door.js';
+import { createHuntDoor, huntIndex, huntOfMap, liveScenes, lookOf, openHunt, ROW_OF } from './hunt-door.js';
 import { createNextGround } from './next-ground.js';
 import { loadLiveEngine } from '../session/live-link.js';
 import { unmappedBanner, bannerFoot } from './idle-banner.js';
 import { createHuntScene } from './hunt-scene.js';
-import { liveSceneOf, endLiveScene } from '../hunt-view/scene.js';
 import { noteHuntFrame, fallHoldLeft } from '../session/fall-hold.js';
 import { noteBossFell, bossHoldLeft } from '../session/boss-hold.js';
 import { noteFinds } from '../session/find-hold.js';
@@ -277,7 +276,7 @@ export async function bootWorld(panel, opts) {
 
   let hunt = null, huntMap = null, lastHunt = null;
   /* the live hunt of `character`, while it hunts: ended here only when its hunt is over (S5) */
-  function endLive() { if (character) endLiveScene(character); }
+  function endLive() { const live = liveScenes(); if (character && live) live.endLiveScene(character); }
   const idle = doc.createElement('div');
   idle.className = 'world-idle';
   idle.setAttribute('role', 'status');
@@ -328,7 +327,7 @@ export async function bootWorld(panel, opts) {
   function liveState(sc) {
     const tl = character.timeline;
     const session = (huntOf(character) || {}).sessionId || null; // one scene per session: unit ids restart (timeline.js T10)
-    const scene = liveSceneOf(character, { key: sc.map + '|' + session, book, wear: worn.ready, peers: opts.peers, falls: fallsOn(doc) });
+    const scene = liveScenes().liveSceneOf(character, { key: sc.map + '|' + session, book, wear: worn.ready, peers: opts.peers, falls: fallsOn(doc) });
     const now = character.now();
     /* the live view's engine runs to now first (src/session/live-link.js) */
     if (typeof character.liveAdvance === 'function') character.liveAdvance(now);

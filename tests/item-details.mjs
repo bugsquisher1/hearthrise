@@ -146,13 +146,13 @@ export function checks(o = {}) {
   const nameless = given.filter((k) => !(o.statName || Names.statName)(k)), unread = given.filter((k) => !/^(resistPm|bane)\./.test(k) && !V.STAT_KEYS.includes(k));
   must('ID-6', !nameless.length && !unread.length, 'no name for ' + nameless.join() + ', not compared: ' + unread.join());
   for (const [lang, w] of [['pt-BR', PT], ['pl-PL', pl]]) { const lost = keys.filter((k) => !w[k]); must('ID-6', !lost.length, lang + ' lacks ' + lost.slice(0, 4).join(', ')); }
-  /* ID-7: a Rare hat between two others; `gone` is the bag after the press, `eq` and `on` what the viewed hero wears by then */
+  /* ID-7: a Rare hat between two others, on the Rares tab where a free Rare stands (All and Gear hold what the hero carries, 2026-12-31); `gone` is the bag after the press, `eq` and `on` what the viewed hero wears by then */
   const F = { ...Facts, ...o }, pid = (n) => String(n).repeat(8) + '-1111-4111-8111-' + String(n).repeat(12);
   const row = (n, base, slot = null) => ({ id: pid(n), base, rarity: 'rare', il: 5, traits: [], worn: slot && { slot: 0, equip_slot: slot } });
   const after = (worn, eq, slot) => {
     const rows = [row(1, 'steel_helm'), row(2, 'mithril_helm'), row(3, 'maple_bow')], view = { equipment: { helmet: 'steel_helm' }, pieces: { pieces: rows, sell_left: 1, give_left: 1 } };
     const cs = { slot: 0, read: (k) => view[k] }, sc = { tab: 'bag', query: '', piece: pid(2), worn: null, cursor: null, itNext: null };
-    const st = { cs, sc, group: 'all', shown: [], items: [], qty: new Map(), eq: view.equipment };
+    const st = { cs, sc, group: 'rares', shown: [], items: [], qty: new Map(), eq: view.equipment };
     F.afterIt(st, F.subjectOf(st), worn);
     view.pieces.pieces = slot === 'gone' ? [rows[0], rows[2]] : [rows[0], row(2, 'mithril_helm', slot), rows[2]];
     st.eq = view.equipment = { helmet: eq };

@@ -16,7 +16,7 @@ import { nameOf } from '../../session/item-sections.js';
 import { piecesFoundIn } from '../../session/piece-sections.js';
 import { sanitizeSummaries } from '../../hunt-view/summary-model.js';
 import { liveSummaryOf, summariesOf } from '../../hunt-view/summary-recorder.js';
-import { crewOf } from '../company-chores.js';
+import { crewOf } from '../crew.js';
 import { topLoot } from '../loot-for.js';
 import { sameHunt, mateCardsOf } from '../party-result.js';
 

@@ -177,7 +177,7 @@ export function mountShell(root, o) {
     else { if (!body.hasAttribute('data-hs-built')) { body.innerHTML = render(ctx); body.setAttribute('data-hs-built', ''); } render.patch(body, ctx); }
     seekRow(wm, id, body);   // a "take me there" link's row, once drawn (goto.js)
     trimEnds(win);   // what was drawn ends on a whole row (window-fit.js)
-    paintHead(win, ctx, WINDOW_RENDERERS);   // its Back follows the page it is on
+    paintHead(win, ctx, WINDOW_RENDERERS); focus.drawn(id);   // its Back follows the page it is on
   }
 
   function paintWindows() {
@@ -585,7 +585,7 @@ export function mountShell(root, o) {
     menu: ctx.menu,
     destroy() {
       /* a hero switch closes no summary, only Close does (summaryClosedBy, onWm): the hunt bar stays the way back (QA pass 9) */
-      offDeaths(); offPlayCap(); offFaction(); offAway(); offGift(); offLoops(); offWm(); offAsks(); offHud(); offMoves(); phoneHud.destroy();
+      offDeaths(); offPlayCap(); offFaction(); offAway(); offGift(); offLoops(); offWm(); offAsks(); offHud(); offMoves(); phoneHud.destroy(); moment.destroy();
       if (sized) sized.ro.disconnect();
       ctx.menu.destroy();
       host.clearInterval(ticker);

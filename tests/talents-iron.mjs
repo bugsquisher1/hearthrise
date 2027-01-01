@@ -34,7 +34,7 @@
 //   TI-12 (report 86) a choice the hero has the points for never shows a gray Learn: each of the Talents (two, or three with a big move) has its own press, whole, in three
 //         languages, and it learns that one. Neither stands where the last rank's press did, so pressing on at one place never chooses. And (pure) for
 //         every Road of every weapon type, a press that is gray says why
-//   TI-17 the first question Talents asks shows all three Talent Trees and both presses whole at 1366x641 in three languages (the third party audit, 2026-12-27)
+//   TI-17 the first question Talents asks shows all three Talent Trees and both presses whole at 1366x641 and 1440x900 in three languages, the board behind them out of sight (the third party audit, 2026-12-27)
 //   TI-20 a hero that never chose a Talent Tree chooses one: none picked for it, Follow Talent Tree off until one is, and each of the three says in numbers what it gives
 //         and costs once completed, those the engine adds up, with its Ultimate Ability in a line of its own (Tyler, 2026-12-30; no browser: `--pure`)
 //   TI-18 The Hearth opens at its top at 1366x641 in three languages, Armor Expertise in view, and under Level 20 Favored Enemy's Level lies on nothing (the 50-party audit, 98)
@@ -198,17 +198,18 @@ async function checks(overrides, shots, opts) {
       }));
     }
     /* TI-17 the first question Talents asks, on a small laptop: every Talent Tree and both presses whole in the panel (the third party audit, 2026-12-27) */
-    if (runs('TI-17')) await Promise.all(LANGS.map(async (lang) => {
-      const { ctx, page, up } = await start({ lang, viewport: { width: 1366, height: 641 }, mutateEnv: hero(5, { ...AT22, weapons: {}, hearth: {}, asks: true, refunded: 0 }), shippedFonts: true });
+    if (runs('TI-17')) for (const [width, height] of [[1366, 641], [1440, 900]]) await Promise.all(LANGS.map(async (lang) => {
+      const { ctx, page, up } = await start({ lang, viewport: { width, height }, mutateEnv: hero(5, { ...AT22, weapons: {}, hearth: {}, asks: true, refunded: 0 }), shippedFonts: true });
       if (!up || !(await opened(page)) || !(await wait(page, (w) => document.querySelectorAll(w + '.itl-pop .itl-choice').length > 2, W, 20000))) fails.push('TI-17 CONTROL: the question did not open in ' + lang);
       else {
         await page.waitForTimeout(500);
-        await shot(page, 'talents-iron-first-' + lang);
+        await shot(page, 'talents-iron-first-' + width + '-' + lang);
         const r = await page.evaluate((w) => {
           const box = (e) => e.getBoundingClientRect(), pop = document.querySelector(w + '.itl-pop'), host = box(pop.closest('.itl-over-foot')), win = box(document.querySelector(w + '.hs-win-body')), all = [...pop.querySelectorAll('.itl-choice, .itl-act > button')];
-          return { n: all.length, out: all.filter((e) => { const b = box(e); return b.left < host.left - 1 || b.right > host.right + 1 || b.top < host.top - 1 || b.bottom > Math.min(host.bottom, win.bottom) + 1 || e.scrollWidth > e.clientWidth + 1; }).map((e) => e.textContent.slice(0, 30)) };
+          return { n: all.length, behind: [...document.querySelectorAll(w + '.itl-map, ' + w + '.itl-side')].filter((e) => getComputedStyle(e).visibility !== 'hidden').length, out: all.filter((e) => { const b = box(e); return b.left < host.left - 1 || b.right > host.right + 1 || b.top < host.top - 1 || b.bottom > Math.min(host.bottom, win.bottom) + 1 || e.scrollWidth > e.clientWidth + 1; }).map((e) => e.textContent.slice(0, 30)) };
         }, W);
-        if (r.n !== 5 || r.out.length) fails.push('TI-17 at 1366x641 in ' + lang + ' (' + r.n + ' read) these are cut or out of sight: ' + r.out.join(' · '));
+        if (r.behind) fails.push('TI-17 at ' + width + 'x' + height + ' in ' + lang + ': the board shows cut in two behind the choice');
+        if (r.n !== 5 || r.out.length) fails.push('TI-17 at ' + width + 'x' + height + ' in ' + lang + ' (' + r.n + ' read) these are cut or out of sight: ' + r.out.join(' · '));
       }
       await ctx.close();
     }));
@@ -602,7 +603,7 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
-    if (runs('TI-7')) for (const [what, o, before] of [['the switch off', {}, null], ['a phone', { viewport: { width: 922, height: 423 } }, iron()]]) {
+    if (runs('TI-7')) for (const [what, o, before] of [['the switch off', { tablet: true }, null], ['a phone', { viewport: { width: 922, height: 423 } }, iron()]]) {
       const asked = [];
       const { ctx, page, s, errors, up } = await start(Object.assign({ mutateEnv: hero(22, { ...AT22, asks: true }) }, o, { before: async (pg) => { if (before) await before(pg); pg.on('request', (r) => { if (/talents\/iron|iron-talents/.test(r.url())) asked.push(r.url().split('/').pop()); }); } }));
       s.answer = { hr_talent_learn: says(s, (tl, b) => ({ weapons: { ...tl.weapons, [b.p_weapon]: b.p_build }, hearth: b.p_hearth })), hr_talent_auto_set: says(s, () => ({ asks: false, auto: false })) };

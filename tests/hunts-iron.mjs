@@ -57,7 +57,7 @@
 //   HU-49 a start refused for a full bag carries Sell Spare Gear, which opens All Heroes on its Gear tab; any other refusal has no press (both the 50-party audit, 2026-12-26)
 //   HU-47 at 1366x641 in a hunt, where the map is hidden: each ground pressed after a region's tab turns the page to it, and the map is right once
 //         there is room again (the 50-party audit, 2026-12-26: the page stayed on the first ground)
-//   HU-55 the Burning Tower stands over the grounds with this hero's best floor and how many it has, or the Level its door asks, in three languages, and its press opens it; none
+//   HU-55 the Burning Tower stands over the grounds, under them below its Level, with this hero's best floor and how many it has, or the Level its door asks, in three languages, and its press opens it; none
 //         while the server sends no Tower; each ground says the deepest Depth reached there, alone or in a party, and one never hunted says none
 //   HU-54 in town, a party with the bag and Storage nearly full: the line over Start Hunt names who, before any press and in Hunt Preparation too, whole and in view on small
 //         screens in three languages, with Sell Spare Gear; a full hero reads full; with room in Storage, or in a hunt, no such line (the second party audit, 2026-12-27)
@@ -116,6 +116,8 @@ const W = '[data-hs-win="hunts"] ', TABS = ['overview', 'creatures', 'loot'];
 /* Hunt Preparation, a page of this window (tests/hunt-ready.mjs plays it): from the press beside the tabs, drawn once its columns are */
 const R = W + '.rdy ';
 const ready = async (page) => { if (!(await page.$(R + '.hp-cell'))) await page.click(W + '[data-hs-act="to-ready"]'); return wait(page, (r) => { const e = document.querySelector(r + '.hp-cell'); return !!e && e.getClientRects().length > 0; }, R, 8000); };
+/* `each` over `list`, two pages at a time: five opened at once took over a minute on a slow GitHub machine (run 53083248819) */
+const twos = async (list, each) => { for (let i = 0; i < list.length; i += 2) await Promise.all(list.slice(i, i + 2).map(each)); };
 const SIZES = [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }, { width: 2560, height: 1440 }];
 const back = async (page) => { if (await page.$(R + '.hp-cell')) await page.click(R + '[data-hs-act="ready-hunts"]'); return wait(page, (w) => { const e = document.querySelector(w + '.hw-hunts'); return !!e && e.getClientRects().length > 0; }, W, 8000); };
 const stepOf = (hunt, depth) => Array.from({ length: DANGER_GROUNDS[hunt].topStep + 1 }, (_, s) => s).find((s) => depthAt(hunt, s) === depth);
@@ -283,7 +285,7 @@ const ONLY = process.argv.includes('--only') ? { rules: process.argv[process.arg
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, ONLY ? Object.assign({}, opts, ONLY) : opts, () => pure(), async ({ fails, open, shot, runs }) => {
     const show = async (viewport, o) => {
-      const at = await open({ viewport, bars: !!o.bars, touch: !!o.phone, shippedFonts: true, before: async (p) => { await iron(p); if (o.phone) await p.addInitScript(() => localStorage.setItem('hr-phone-look', 'new')); if (o.lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); }, mutateEnv: account(o), each: o.each, residue: o.read && { coach: { read: o.read } } });
+      const at = await open({ viewport, bars: !!o.bars, touch: !!o.phone, shippedFonts: true, before: async (p) => { await iron(p); if (o.slow) await p.route(o.slow, async (r) => { await new Promise((ok) => setTimeout(ok, 1600)); await r.fallback(); }); if (o.phone) await p.addInitScript(() => localStorage.setItem('hr-phone-look', 'new')); if (o.lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); }, mutateEnv: account(o), each: o.each, residue: o.read && { coach: { read: o.read } } });
       if (o.answer) at.s.answer = Object.assign({}, at.s.answer, o.answer);
       const ok = at.up && await openWin(at.page, 'h', 'hunts') && (o.half || o.phone ? await wait(at.page, (w) => !!document.querySelector(w + '.hw-hunt') && !!document.querySelector('link[href*="hunts-iron.css"]'), W, 15000) : await drawn(at.page));
       return Object.assign(at, { ok });
@@ -297,10 +299,17 @@ async function checks(overrides, shots, opts) {
       const r = await page.evaluate((w) => { const e = document.querySelector(w + '.hi-tower'), b = e.getBoundingClientRect(), list = document.querySelector(w + '.hw-hunt-list').getBoundingClientRect(), cut = [e, ...e.children].some((x) => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline');
         const deep = (h) => { const d = document.querySelector(w + '.hw-hunt[data-hunt="' + h + '"] .hw-hunt-deep'); return d.getClientRects().length ? d.textContent : ''; };
         return { up: e.getClientRects().length > 0, said: Array.from(e.children).map((x) => x.textContent), cut, over: b.bottom <= list.top + 1, deep: deep('mosslight_glade'), bare: deep('bellstone_cut') }; }, W);
-      if (o.tower === undefined ? r.up : !r.up || r.cut || !r.over) fails.push('HU-55 the Tower\'s place' + size + ' ' + JSON.stringify(r));
+      if (o.tower === undefined ? r.up : !r.up || r.cut || r.over === !!o.level) fails.push('HU-55 the Tower\'s place' + size + ' ' + JSON.stringify(r));
       if (!o.lang && o.tower && r.said.join('|') !== 'The Burning Tower|Personal Best: Floor 41|1,730 Floors') fails.push('HU-55 the Tower says ' + r.said + size);
       if (o.level && r.said.join('|') !== 'The Burning Tower|Required Level|10') fails.push('HU-55 a hero under its door reads ' + r.said);
       if (!/18$/.test(r.deep) || (!o.lang && r.deep !== 'Deepest Depth 18') || r.bare) fails.push('HU-55 the deepest Depth reads "' + r.deep + '", and on a ground never hunted "' + r.bare + '"' + size);
+      /* the tutorial's own ground: nothing to choose or prepare on its page, and no pay in its tooltip (played 2026-12-31) */
+      if (o.level) {
+        await pick(page, 'mill_cellar'); await page.waitForTimeout(400);
+        await page.hover(W + '.hw-hunt[data-hunt="mill_cellar"]'); await page.waitForTimeout(700);
+        const c = await page.evaluate((w) => ({ page: !!document.querySelector(w + '.hw-hunt-detail[data-tutorial]'), left: [...document.querySelectorAll(w + '.hw-hunt-detail :is(.hd-depth, .hd-perf, .hw-stance, .hw-plan-here, [data-tab="prep"])')].filter((x) => x.getClientRects().length).map((x) => x.className), tip: [...document.querySelectorAll('[role="tooltip"], .hs-tip, .ik-tip')].filter((x) => x.getClientRects().length).map((x) => x.textContent).join('|') }), W);
+        if (!c.page || c.left.length || !/Tutorial/.test(c.tip) || /XP|gold|Depth/i.test(c.tip)) fails.push('HU-55 the Mill Cellar is offered like a hunt: ' + JSON.stringify(c));
+      }
       if (o.both) { await page.click(W + '.hi-tower'); if (!(await wait(page, () => !!document.querySelector('[data-hs-win="tower"]') && document.querySelector('[data-hs-win="tower"]').getClientRects().length > 0, null, 6000))) fails.push('HU-55 its press opens no Tower'); }
       await done('HU-55', it);
     }));
@@ -522,7 +531,7 @@ async function checks(overrides, shots, opts) {
       if (soon.includes('start') || !off || [...new Set(all)].join() !== want) fails.push('HU-15 Depth 35, Depth 50 and Start Hunt pressed at once, the save ' + (saves ? 'kept' : 'refused') + ': ' + JSON.stringify([soon, off, all]));
       await it.ctx.close();
     }));
-    if (runs('HU-26')) await Promise.all([...SIZES.map((v) => [v, 'en']), [SIZES[0], 'pl-PL'], [SIZES[0], 'pt-BR']].map(async ([viewport, lang]) => {
+    if (runs('HU-26')) await twos([...SIZES.map((v) => [v, 'en']), [SIZES[0], 'pl-PL'], [SIZES[0], 'pt-BR']], async ([viewport, lang]) => {
       const size = ' at ' + viewport.width + 'x' + viewport.height + ' in ' + lang, it = await show(viewport, { risk: 'bold', lang, answer: {
         hr_hunt_depth_limit_set: (b) => { it.s.env.danger = Object.assign({}, it.s.env.danger, { limit: b.p_limit, risk: b.p_limit > 25 ? 'bold' : 'steady' }); return { ok: true, limit: b.p_limit, envelope: it.s.next() }; },
       } }), { page, s } = it;
@@ -584,7 +593,7 @@ async function checks(overrides, shots, opts) {
         if ((await value()) !== '500' || s.calls.slice(kept).some((c) => c.name === 'hr_hunt_depth_limit_set')) fails.push('HU-26 no number typed ' + JSON.stringify(await value()));
       }
       await done('HU-26', it);
-    }));
+    });
     if (runs('HU-16')) {
       const it = await show(SIZES[0], { now: 'bellstone_cut', risk: 'bold', level: 5, deep: 12, name: 'Bartholomew Ashgrove' }), { page } = it;
       if (!it.ok) fails.push('HU-16 CONTROL: the window did not open over a fight');
@@ -697,7 +706,7 @@ async function checks(overrides, shots, opts) {
       }
       await done('HU-20', it);
     }
-    if (runs('HU-24')) await Promise.all([['ranged', null], ['shield', null], ['ranged', 'pt-BR'], ['ranged', 'pl-PL'], ['ranged', 'today']].map(async ([worn, lang]) => {
+    if (runs('HU-24')) await twos([['ranged', null], ['shield', null], ['ranged', 'pt-BR'], ['ranged', 'pl-PL'], ['ranged', 'today']], async ([worn, lang]) => {
       const at = 'HU-24 ' + (lang || 'en') + ', ' + worn + ' worn: ', old = lang === 'today', row = old ? '.hw-before-line' : '.rdy .hp-need';
       const setBar = (b) => { const slots = b.p_opts.slots; it.s.env.hunt_settings.slots = Array.from({ length: 20 }, (_, i) => (slots[i] ? { usable: true, ...slots[i] } : { empty: true })); return { ok: true }; };
       const o = { worn, lang: old ? null : lang, answer: { hr_action_set_options: setBar } }, it = old ? await open({ viewport: SIZES[0], mutateEnv: account(o) }) : await show(SIZES[0], o), { page, s } = it;
@@ -718,7 +727,7 @@ async function checks(overrides, shots, opts) {
       const sent = s.calls.slice(from).filter((c) => c.name === 'hr_action_set_options'), ids = s.env.hunt_settings.slots.map((x) => (x.empty ? '' : x.action.id)), left = await read();
       if (sent.length !== 1 || ids[0] !== 'power_strike' || ids[2] !== 'flame_strike' || ids[3] !== 'hunters_mark' || !ids.includes('precision_shot') || left.length) fails.push(at + 'Add Abilities ' + JSON.stringify([sent.length, ids, left]));
       await done('HU-24', it);
-    }));
+    });
     if (runs('HU-28')) for (const two of [[['en', SIZES[0]], ['en', SIZES[1]]], [['pt-BR', SIZES[0]], ['pl-PL', SIZES[0]]], [['today', SIZES[0]]]]) await Promise.all(two.map(async ([lang, viewport]) => {
       const at = 'HU-28 ' + lang + ' at ' + viewport.width + ': ', old = lang === 'today', on = { train: true, job: true }, each = heldParty(on);
       const it = old ? await open({ viewport, mutateEnv: account({}), each }) : await show(viewport, { lang: lang === 'en' ? null : lang, each }), { page, s } = it;
@@ -753,7 +762,7 @@ async function checks(overrides, shots, opts) {
       }
       await done('HU-28', it);
     }));
-    if (runs('HU-30')) await Promise.all(['en', 'pt-BR', 'pl-PL', 'today', 'worker'].map(async (how) => {
+    if (runs('HU-30')) await twos(['en', 'pt-BR', 'pl-PL', 'today', 'worker'], async (how) => {
       const lang = how === 'worker' ? 'en' : how, at = 'HU-30 ' + how + ': ', old = lang === 'today', viewport = SIZES[0], gone = new Set();
       const each = (e, slot) => { heldParty({ job: true, all: true })(e, slot); if (gone.has(slot)) delete e.party; else e.party.members = e.party.members.filter((m) => !gone.has(m.seat)); };
       const it = old ? await open({ viewport, mutateEnv: account({}), each }) : await show(viewport, { lang: lang === 'en' ? null : lang, each }), { page, s } = it;
@@ -782,7 +791,7 @@ async function checks(overrides, shots, opts) {
       if (sent.join() !== 'hr_hunt_party_leave 1,hr_hunt_party_leave 2,hr_hunt_party_start 0 mosslight_glade') fails.push(at + 'the press sent ' + JSON.stringify(sent));
       if ((await onScreen()) !== '0') fails.push(at + 'the leader who hunts is not on screen: ' + await onScreen());
       await done('HU-30', it);
-    }));
+    });
     if (runs('HU-41', 'HU-45')) await Promise.all([SIZES[0], { width: 1911, height: 936 }].map(async (viewport) => {
       const size = ' at ' + viewport.width + 'x' + viewport.height, it = await show(viewport, { level: 38, paid: 1094203, best: 'greenfire_smelter', bars: true }), { page } = it, road = huntRows();
       const read = () => page.evaluate((w) => { const list = document.querySelector(w + '.hw-hunt-list'), rows = [...list.children], box = (e) => e.getBoundingClientRect(), room = box(list);
@@ -795,6 +804,11 @@ async function checks(overrides, shots, opts) {
         await page.waitForTimeout(400);
         const want = road.flatMap((r, i) => (r.band[0] > 38 && road[i - 1].band[0] <= 38 ? ['Above Your Level', r.hunt] : [r.hunt])), open = await read();
         await shot(page, 'hunts-iron-road-' + viewport.width);
+        /* opened again its lines have their last height at once: the first time they shrink as the pay comes, which can bring a neighbour in by luck */
+        await openWin(page, 'h', 'hunts');
+        await page.waitForTimeout(400);
+        const again = await read();
+        if (again.pick !== open.pick || again.near.includes(false)) fails.push('HU-41 the recommended ground is not beside an easier and a harder one as the window opens again' + size + ' ' + JSON.stringify([again.pick, again.near, again.seen]));
         await page.click(W + '.hmap-tab[data-region="morrow_hills"]');
         await page.waitForTimeout(500);
         const next = await read();
@@ -818,7 +832,7 @@ async function checks(overrides, shots, opts) {
         const leans = await page.evaluate((w) => [...document.querySelectorAll(w + '.hw-hunt-list .hw-hunt[data-hunt]')].map((li) => { const e = li.querySelector('.hw-hunt-pays'), rects = ['.hw-hunt-name', '.hw-hunt-pay'].flatMap((q) => { const n = document.createRange(); n.selectNodeContents(li.querySelector(q)); return [...n.getClientRects()]; });
           const a = e && e.getBoundingClientRect(), b = li.getBoundingClientRect(); return [li.dataset.hunt, e ? e.dataset.pays : '', e ? e.getAttribute('aria-label') : '', !!e && (a.width !== 24 || a.right > b.right || a.top < b.top || rects.some((r) => r.right > a.left && r.bottom > a.top && r.top + 4 < a.bottom))]; }), W);
         const SAYS = { xp: 'This ground is great for XP. Expect less profit.', gold: 'This ground is great for gold. Expect less XP.', '': '' };
-        const badLean = leans.filter(([hunt, pays, says, over]) => { const pm = (DANGER_GROUNDS[hunt] || {}).xpPm ?? 1000; return over || pays !== (pm > 1000 ? 'xp' : pm < 1000 ? 'gold' : '') || says !== SAYS[pays]; });
+        const badLean = leans.filter(([hunt, pays, says, over]) => { const pm = hunt === 'mill_cellar' ? 1000 : (DANGER_GROUNDS[hunt] || {}).xpPm ?? 1000; /* the Mill Cellar is the tutorial's: one hunt, never picked for what it pays, so it wears no icon (Tyler, 2026-12-25) */ return over || pays !== (pm > 1000 ? 'xp' : pm < 1000 ? 'gold' : '') || says !== SAYS[pays]; });
         if (badLean.length || !['xp', 'gold', ''].every((k) => leans.some((x) => x[1] === k))) fails.push('HU-45 a ground\'s icon' + size + ' ' + JSON.stringify(badLean.length ? badLean : leans));
         const line = page.locator(W + '.hw-hunt[data-hunt="greenfire_smelter"]');
         await page.waitForTimeout(900);   // the tab brought another region's ground into view, and holds it there for a second (hunt-fold.js SETTLES)
@@ -1340,6 +1354,17 @@ async function checks(overrides, shots, opts) {
         odds.push(await page.evaluate((w) => Object.fromEntries([...document.querySelectorAll(w + '.hl-item')].map((e) => [e.dataset.item, ((x) => (/%/.test(x) ? parseFloat(x) / 100 : 1 / Number((x.match(/([\d,]+)\D*$/) || [])[1]?.replace(/,/g, ''))))(e.querySelector('small').textContent)])), W));
         await done('HU-23', it);
       }
+      /* his panel's file comes late and takes the list's room: the ground the window opened on still stands whole in the list (2026-12-31) */
+      {
+        const it = await show(SIZES[0], { events: true, slow: /world-boss-pane\.js/ }), { page } = it, late = it.ok && !(await seen(page, '.hw-boss'));
+        await page.waitForSelector(W + '.hw-boss', { timeout: 20000 }).catch(() => {});
+        await page.waitForTimeout(400);
+        const r = await page.evaluate((w) => { const l = document.querySelector(w + '.hw-hunt-list').getBoundingClientRect(), e = document.querySelector(w + '.hw-hunt[aria-selected="true"]'), b = e && e.getBoundingClientRect();
+          return b && { ground: e.dataset.hunt, whole: b.top >= l.top - 1 && b.bottom <= l.bottom + 1, at: [b.top, b.bottom, l.top, l.bottom].map(Math.round) }; }, W);
+        if (!late) fails.push('HU-23 CONTROL: his panel was there before the window stood');
+        if (!r || !r.whole) fails.push('HU-23 once his panel has come the ground the window opened on stands outside the list: ' + JSON.stringify(r));
+        await done('HU-23', it);
+      }
       /* a hero at a job: the reason, and Stop Job right under it, whole and inside the window (2026-12-27: the reason stood alone) */
       const it = await show(SIZES[0], { events: true, busy: true }), { page } = it;
       if (!it.ok || !(await page.waitForSelector(W + '.hw-boss-stops button:not([hidden])', { timeout: 20000 }).catch(() => null))) fails.push('HU-23 his door has no Stop Job for a hero at a job');
@@ -1375,6 +1400,9 @@ async function planted(over) {
 }
 
 const MUTANTS = [
+  ['HU-55 a shut Tower stands first', 'src/styles/hunts-iron.css', '.hi-tower.is-shut { order: 1;', '.hi-tower.is-shut { order: 0;'],
+  ['HU-55 the tutorial\'s ground takes a Depth Limit', 'src/styles/hunts-iron.css', '.hw-hunt-detail[data-tutorial] :is(', '.hw-hunt-detail[data-none] :is('],
+  ['HU-55 the tutorial\'s ground sells its pay', 'src/shell/windows/hunts-iron.js', 'if (r.tutorial) return tipCard(', 'if (false) return tipCard('],
   ['HU-55 the Tower\'s floors go unsaid', 'src/shell/windows/hunts-iron.js', "t('ascent.tower_floors', { top: whole(tw.rules.floorTop) })", "''"],
   ['HU-55 the Tower is offered before its Level', 'src/shell/windows/hunts-iron.js', 'gate.level < gate.need;', 'false;'],
   ['HU-55 the deepest Depth is the last mode\'s', 'src/shell/windows/hunt-chart.js', 'Math.max(...all)', 'all[0]'],
@@ -1432,7 +1460,7 @@ const MUTANTS = [
   ['HU-14 the guide\'s picture is wider than its page', 'src/shell/windows/depth-guide.js', "if (cut) cv.style.width = o.w + 'px';", ''],
   ['HU-14 the chart keeps its height over a fight', 'src/shell/windows/depth-guide.js', 'Math.min(40, low)', '240'],
   ['HU-14 a long page of the guide is cut wherever it ends', 'src/shell/windows/depth-guide.js', "if (end) leaf.style.maxHeight = Math.ceil(end) + 'px';", ''],
-  ['HU-12 the ask says no reason', 'src/shell/go-ask.js', "words: o.gap(r, lead, level) + (told", "words: '' + (told"],
+  ['HU-12 the ask says no reason', 'src/shell/go-ask.js', "words: [gap, told", "words: ['', told"],
   ['HU-12 the ask says the warning again', 'src/shell/windows/hunts.js', 'own: IRON.body && uiIron(ctx.doc) ? sends.length : 0', 'own: 0'],
   ['HU-13 what Bold costs moves the plates', 'src/styles/hunts-iron.css', '.is-iron .hf-risks { display: grid;', '.is-iron .hf-pen:not([hidden]) ~ .hf-risks { margin-bottom: calc(20 * var(--m-ap)); } :root[data-ui="iron"] .is-iron .hf-risks { display: grid;'],
   ['HU-13 the page is cut wherever it ends', 'src/shell/windows/hunt-facts.js', 'if (end > lim * FULL) page.style.maxHeight', 'if (false) page.style.maxHeight'],
@@ -1461,7 +1489,7 @@ const MUTANTS = [
   ['HU-3 every Risk shows what a death takes', 'src/shell/windows/hunt-facts.js', "patchPenalty(det, pen, all.risk === 'bold');", 'patchPenalty(det, pen, true);'],
   ['HU-4 a ground with no record shows the record\'s place', 'src/shell/windows/hunts-depth.js', "prop(box.querySelector('.hd-perf-none'), 'hidden', any);", "prop(box.querySelector('.hd-perf-none'), 'hidden', true);"],
   ['HU-19 the Risk\'s answer runs down over the plates and the press', 'src/styles/hunts-iron.css', 'bottom: auto; border: 0; box-shadow: none; ', ''],
-  ['HU-18 the comparison\'s press is asked about the Levels again', 'src/shell/go-ask.js', '  return !o.compared && rangeWords(r, level)', '  return rangeWords(r, level)'],
+  ['HU-18 the comparison\'s press is asked about the Levels again', 'src/shell/go-ask.js', '  if (o.compared || !rangeWords(r, level)) return null;', '  if (!rangeWords(r, level)) return null;'],
   ['HU-18 a party moving to another ground reads as coming home', 'src/shell/windows/hunts.js', "moving ? t('hunts.on_way', { ground: huntName(hunt) })", "moving ? t('hunts.moving')"],
   ['HU-18 the rest of a double-click moves the party', 'src/shell/windows/hunt-compare.js', '!(ev && ev.detail === 1)', 'false'],
   ['HU-18 a friend under the ground is asked about on the foot alone', 'src/shell/windows/hunt-compare.js', "  return !el.closest('.hc') &&", "  if (el.closest('.hc')) sc.versus = null;\n  return !el.closest('.hc') &&"],

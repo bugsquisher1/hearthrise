@@ -18,6 +18,7 @@ import { bagOf, equipmentOf, nameOf, skillsOf } from '../../session/item-section
 import { wornPiecesOf } from '../../session/piece-sections.js';
 import { giveItem } from '../../session/storage-intents.js';
 import { huntOf } from '../../session/hunt-sections.js';
+import { huntEquipOf } from '../../session/hunt-equip-sections.js';
 import { rowsFor, bestHero } from '../item-verdicts.js';
 import { suitedWeight } from '../../data/hunt-roles.js';
 import { weightOf } from '../../core/upgrade-pick.js';
@@ -34,6 +35,10 @@ export function wearerOf(holders, item) {
   }
   return null;
 }
+
+/** The ids of the Rares `heroes` wear or put on when their hunt ends, each by its own hero's list: another hero's copy hears of it later, and its row still
+    offered Equip and Sell over boots already on (a fresh player, 2026-12-31). @returns {Set<string>} */
+export const placedOf = (heroes) => new Set(heroes.flatMap((o) => huntEquipOf(o).map((x) => x.piece).concat(Object.values(wornPiecesOf(o)).map((x) => x.id))));
 
 export const wornBy = (heroes, item) => heroes.find((h) => Object.values(equipmentOf(h) || {}).includes(item)) || null;
 

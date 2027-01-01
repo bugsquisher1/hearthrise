@@ -1,23 +1,26 @@
 /* YOUR FIRST RARE (src/shell/windows/your-first-rare.js): the piece on the players' own blue banner, against an ordinary one; its Trait; who wears it. ?ui=iron, on a computer
    and a phone. */
+/* the color its Seal had: a Very Rare is violet here too */
+:root[data-ui="iron"] .yr { --yr-c: var(--rar-rare); }
+:root[data-ui="iron"] .yr[data-rar="very_rare"] { --yr-c: var(--rar-epic); }
 :root[data-ui="iron"] .yr { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; box-sizing: border-box; padding: 40px 12px 12px; container: yr / size; background: color-mix(in srgb, var(--k-void) 68%, transparent);
   color: var(--k-value); font: 400 var(--t-small)/1.35 var(--f-ui); }
-:root[data-ui="iron"] .yr-pan { position: relative; box-sizing: border-box; width: 640px; max-width: 100%; padding: 56px 24px 16px; background: var(--k-body); border: 2px solid var(--rar-rare); box-shadow: 0 0 0 2px var(--k-void), inset 0 0 0 2px var(--k-rule-dark); }
+:root[data-ui="iron"] .yr-pan { position: relative; box-sizing: border-box; width: 640px; max-width: 100%; padding: 56px 24px 16px; background: var(--k-body); border: 2px solid var(--yr-c); box-shadow: 0 0 0 2px var(--k-void), inset 0 0 0 2px var(--k-rule-dark); }
 :root[data-ui="iron"] .yr h2 { position: absolute; top: -34px; left: 50%; transform: translateX(-50%); box-sizing: border-box; width: 576px; height: 75px; margin: 0; padding-top: 17px; image-rendering: pixelated;
   background: url('../../assets/ui/iron/social/banners.png') 0 -375px / 1176px 1200px no-repeat; text-align: center; font: 700 var(--t-num)/1.1 var(--f-label); letter-spacing: .06em; color: var(--k-title); text-shadow: 0 2px 0 var(--k-void); white-space: nowrap; }
 :root[data-ui="iron"] .yr-top { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 0 22px; }
-:root[data-ui="iron"] .yr-art { display: grid; place-items: center; box-sizing: border-box; width: 132px; height: 132px; background: var(--k-void); border: 2px solid var(--rar-rare); }
+:root[data-ui="iron"] .yr-art { display: grid; place-items: center; box-sizing: border-box; width: 132px; height: 132px; background: var(--k-void); border: 2px solid var(--yr-c); }
 :root[data-ui="iron"] .yr-art > * { width: 96px; height: 96px; object-fit: contain; image-rendering: pixelated; }
 :root[data-ui="iron"] .yr-art > .hh-icon::before, :root[data-ui="iron"] .yr-art > .hh-icon::after { display: none; }   /* the frame is the box's own */
 :root[data-ui="iron"] .yr-art img { width: 100%; height: 100%; }
-:root[data-ui="iron"] .yr h3 { margin: 0; font: 700 var(--t-num)/1.15 var(--f-label); color: var(--rar-rare); }
+:root[data-ui="iron"] .yr h3 { margin: 0; font: 700 var(--t-num)/1.15 var(--f-label); color: var(--yr-c); }
 :root[data-ui="iron"] .yr-top p { margin: 0 0 4px; color: var(--k-label); }
 :root[data-ui="iron"] .yr table { width: 100%; border-collapse: collapse; font-variant-numeric: lining-nums; }
 :root[data-ui="iron"] .yr table :is(td, th) { padding: 2px 0; text-align: right; font-weight: 700; }
 :root[data-ui="iron"] .yr thead th { font-size: var(--t-micro); font-weight: 400; color: var(--k-label); }
 :root[data-ui="iron"] .yr tbody th { text-align: left; font-weight: 400; color: var(--k-label); }
 :root[data-ui="iron"] .yr tbody td:last-child { padding-left: 16px; color: var(--k-gain); }
-:root[data-ui="iron"] .yr-trait { margin: 14px 0; padding: 10px 14px; background: color-mix(in srgb, var(--rar-rare) 10%, var(--k-void)); border-left: 4px solid var(--rar-rare); }
+:root[data-ui="iron"] .yr-trait { margin: 14px 0; padding: 10px 14px; background: color-mix(in srgb, var(--yr-c) 10%, var(--k-void)); border-left: 4px solid var(--yr-c); }
 :root[data-ui="iron"] .yr-trait > b { font: 700 var(--t-body)/1.2 var(--f-label); color: var(--k-title); }
 :root[data-ui="iron"] .yr-trait > p { margin: 2px 0; font-size: var(--t-body); }
 :root[data-ui="iron"] .yr-trait > small { font-size: var(--t-micro); color: var(--k-label); }

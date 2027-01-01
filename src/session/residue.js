@@ -413,6 +413,7 @@ const SANITIZERS = Object.freeze({
   crierShown: sanitizeSwitch,       // display preference: whether Chat shows the Town Crier's lines and the townsfolk's tips, one for every hero (the same file); gates and spends nothing
   bossReports: sanitizeSwitch,      // display preference: whether a boss's fall is told: the first one's card, a boss hall's report, one for every hero (src/shell/boss-reports.js); gates and spends nothing
   bossesTold: sanitizeBosses,       // display state: the bosses whose first fall was told, so the card never comes twice (src/shell/boss-reports.js); gates and spends nothing
+  placesSeen: sanitizeBosses,       // display state: the quests whose place this account has opened, so its Claim is still there after a reload (src/shell/quest-door.js); the server pays, and asks its own fact
   chatClean: sanitizeSwitch,        // display preference: whether Chat hides offensive words, one for every hero (the same file); gates and spends nothing
   keys: wordPick(KEY_PICK),         // display preference: the keys the player moved, one for every hero (src/data/key-picks.js, src/shell/key-map.js); gates and spends nothing
   buyAsk: wordPick(CONFIRM_OVER),   // display preference: the gold a purchase asks first from, one for every hero (src/shell/spend-ask.js); it adds a question and spends nothing

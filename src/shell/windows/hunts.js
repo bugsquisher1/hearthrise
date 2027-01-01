@@ -44,7 +44,7 @@ import { itemNameFor } from '../widgets/bits.js';
 import { glyphSvg } from '../launcher.js';
 import { runIntent, runQuick, startHeld, seatsWhy, ownPressWords } from '../intent-words.js';
 import { heldBy } from '../setup-words.js';
-import { armAsk, armTold, askStands, asksFirst, dropAsk, holdAsks } from '../armed-ask.js';
+import { armAsk, armTold, askStands, asksFirst, dropAsk } from '../armed-ask.js';
 import { enterAskOf, planAskOf, askedPressWords, boldFloorWords, HOME_ASK, riskHere, limitHere, boldJoin, friendRisk, toldWait, leadPlays, wentHere, goingOwn, stakesOf, yardWords } from '../go-ask.js';
 export { boldFloorWords };
 import { withMates } from '../fallen.js';
@@ -81,26 +81,14 @@ import { lazySheet } from '../lazy-sheet.js';
 import { pickByKey } from './hunt-keys.js';
 import { foldRows, foldWords, FOLD, showLine } from './hunt-fold.js';
 import { withPays } from './ground-pays.js';
-import { scratchSlot, leadCtx, coachedTab, followsAdvice } from './hunt-scratch.js';
+import { scratchOf, pickHunt, leadCtx, coachedTab, followsAdvice } from './hunt-scratch.js';
 /* THE NEW INTERFACE'S WINDOW (?ui=iron): its drawing and its stylesheet, fetched the first time the window opens with the switch on */
 const stamp = new URL(import.meta.url).search;
 const IRON = bodyLoader(new URL('./hunts-iron.js', import.meta.url).href + stamp, 'controls.loading',
   lazySheet(new URL('../../styles/hunts-iron.css', import.meta.url).href + stamp, 'hunts-iron'));
 /** Hunt Preparation (./hunt-ready.js) draws by the same body: true once it is here, else `then` runs when it is. */
 export const ironHere = (then) => !!IRON.body || (IRON.load(then), false);
-export { pickedHuntOf, huntHeroOf } from './hunt-scratch.js';
-
-/* the window's scratch, held under it (armed-ask.js); `paged`: on a phone, the picked ground's page is open in place of the list */
-export const scratchOf = (cs) => {
-  const { store, key } = scratchSlot(cs);
-  if (!store.has(key)) store.set(key, holdAsks('hunts', { pick: null, auto: false, pending: false, msg: '', paged: false }));
-  return store.get(key);
-};
-/** Pick a hunt in this character's Hunts window (the World's door does, before it opens the window). */
-export function pickHunt(cs, hunt) {
-  const sc = cs ? scratchOf(cs) : null;
-  if (sc && huntRows().some((r) => r.hunt === hunt)) { sc.pick = hunt; sc.auto = false; sc.msg = ''; sc.paged = true; sc.door = true; }
-}
+export { pickedHuntOf, huntHeroOf, scratchOf, pickHunt } from './hunt-scratch.js';
 
 /* The character's Level XP as the server states it, or null (the death line's XP), and its Level (the envelope's `level` block), or null. */
 function levelXpOf(cs) { const lv = levelRowOf(cs); return lv && Number.isInteger(lv.xp) ? lv.xp : null; }
@@ -273,8 +261,9 @@ renderHunts.patch = function patchHunts(body, shown) {
   /* Until the player picks a line by hand the pick FOLLOWS the advice (lane/b-first-hour: the Cellar, picked for a
      Level 1 hero, stayed picked at Level 5 for the rest of the session while the coach sent the hero to the Thicket). */
   /* QA pass 15: a line picked by hand in an earlier opening (the Cellar at Level 1) that the company has since outgrown gives way to the advice
-     as the window opens again, never Enter off on it; a door or a link that named a ground for this opening keeps it */
-  if (sc.opened && !sc.auto && !sc.door) { const was = list.find((x) => x.hunt === sc.pick); if (was && seatsOutgrown(was, follower ? null : party, level).length) sc.auto = true; }
+     as the window opens again, never Enter off on it, and so does a tutorial that is over (a party's Cellar shuts at Level 8: Hunts opened on Replay Tutorial at
+     Level 5, The Sewer recommended beside it, 2026-12-31); a door or a link that named a ground for this opening keeps it */
+  if (sc.opened && !sc.auto && !sc.door) { const was = list.find((x) => x.hunt === sc.pick); if (was && (seatsOutgrown(was, follower ? null : party, level).length || canReplay(ctx, was, []))) sc.auto = true; }
   if (sc.opened && !sc.door && diedOnPick(sc, h)) sc.auto = true;   // nor the ground it has just died on, until picked by hand again (played 2026-12-24)
   const tip = heldCard(shown);
   coachedTab(sc, coachGround(tip));
@@ -398,14 +387,14 @@ export function patchPage(det, ctx, sc, v) {
   patchAfter(det, v.shown || ctx, { off: sc.pending, now: !!now, road: true });
   /* an ask is this page's while the server's record still makes it: another ground, another seat, and its words go with it (Enter's, and Set as next hunt's) */
   const back = !!rejoin && rejoin === r.hunt && !move, sends = goingOwn(ctx.peers(), cs, party, back);
-  const ask = now && !move ? null : enterAskOf({ r, party, level, risk, free, own: page ? going.length : 0, gap: page && IRON.body.gapWords, compared: !!move && sc.versus === r.hunt + ':' + limit, rejoining: back, bold: boldJoin(ctx.account, cs, r.hunt), dry: dryWords(sends, r.hunt), yard: yardWords(sends) }), plan = planAskOf(cs, r.hunt);
+  const ask = now && !move ? null : enterAskOf({ r, party, level, risk, free, own: page ? going.length : 0, gap: page && IRON.body.gapFor(ctx, risk), compared: !!move && sc.versus === r.hunt + ':' + limit, rejoining: back, bold: boldJoin(ctx.account, cs, r.hunt), dry: dryWords(sends, r.hunt), yard: yardWords(sends) }), plan = planAskOf(cs, r.hunt);
   if (sc.asked && !sc.pending && ![LEAVE_ASK, HOME_ASK].includes(sc.asked.key) && ![ask, plan].some((a) => a && a.key === sc.asked.key)) dropAsk(sc);
   patchPlan(det, ctx, { hunt: r.hunt, pending: sc.pending, armed: !!plan && askStands(sc, plan.key) });
   /* THE DEPTH LIMIT on a ground of the Danger scale, and the depth this hero last held there (company-pane.js). */
   /* ...with what a death takes past the last safe Depth, beside the pick (under the entry the warning above has said it) */
   patchStance(det, ctx, { hunt: r.hunt, follower, pending: sc.pending && !sc.saving, saving: sc.saving, out: theirs ? { playing: plays && { ...plays, hunt: r.hunt } } : out, back: theirs, die: boldDieWords(r, risk, level, blessed ? blessed.permille : 0, levelXpOf(cs), stakes) });
   const enter = det.querySelector('.hw-hunt-enter');
-  attr(enter, 'data-hunt', r.hunt);
+  attr(enter, 'data-hunt', r.hunt); attr(det, 'data-tutorial', r.tutorial ? '' : null);   // no Depth, no limit and no plan on the tutorial's ground (hunts-iron.css)
   const armed = !!ask && askStands(sc, ask.key);
   text(enter, page && back ? page.backWords(party, armed) : armed ? askedPressWords(ask) : move ? (page && !move.same ? t('hunts.move_party') : move.words) : back ? t(rejoinWord(party)) : page ? t('hunts.enter_party') : party && !follower ? t('controls.enter_with_party') : t('controls.enter'));
   prop(det.querySelector('[data-hs-act="ask-wait"]'), 'hidden', !(armed && ask.without));
@@ -562,7 +551,7 @@ renderHunts.act = function actHunts(shown, body, action, ev, el, repaint = () =>
     /* THE ONE CONFIRM (a ground above the hero or a seat, or own heroes staying behind): the first press asks and arms "Enter anyway", the second goes
        (panel 2026-11-01, designer's list), and only while the ask still stands on screen (armed-ask.js, QA pass 9 F1). */
     const row = huntRows().find((x) => x.hunt === hunt) || null, sends = goingOwn(ctx.peers(), cs, lead, rejoining);
-    const ask = enterAskOf({ r: row, party: lead, level: levelOf(cs), risk, free: freeHeroes(cs, ctx.peers()), own: IRON.body && uiIron(ctx.doc) ? sends.length : 0, gap: IRON.body && IRON.body.gapWords, compared: moving && !!sc.versus, rejoining, bold: boldJoin(ctx.account, cs, hunt), dry: dryWords(sends, hunt), yard: yardWords(sends) });
+    const ask = enterAskOf({ r: row, party: lead, level: levelOf(cs), risk, free: freeHeroes(cs, ctx.peers()), own: IRON.body && uiIron(ctx.doc) ? sends.length : 0, gap: IRON.body && IRON.body.gapFor(ctx, risk), compared: moving && !!sc.versus, rejoining, bold: boldJoin(ctx.account, cs, hunt), dry: dryWords(sends, hunt), yard: yardWords(sends) });
     if (ask && !askStands(sc, ask.key)) {
       if (ask.tell) runIntent(sc, repaint, () => warnPartyGround(ctx.account, cs, hunt), t('hunts.telling'), () => ask.words, cs).then((r) => { armTold(sc, ask, r, cs, () => dropPartyPick(ctx.account, cs)); repaint(); });
       else { armAsk(sc, ask.key, ask.words); repaint(); }

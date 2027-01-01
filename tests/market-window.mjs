@@ -449,7 +449,7 @@ async function pushedSales(base, ok) {
   /* `saved`: what the first hero's client_state holds as the page loads */
   async function device(saved = {}) {
     const topics = [], said = [], mine = [];   // `mine`: this device's own market reads
-    const client = { realtime: { setAuth: () => {} }, removeChannel: () => {},
+    const client = { realtime: { setAuth: () => {}, isConnected: () => false }, removeChannel: () => {},
       channel: (topic) => { const c = { topic, on: (kind, f, fn) => { c[f.event] = fn; return c; }, subscribe: (fn) => { c.status = fn; return c; } }; topics.push(c); return c; } };
     const own = { ...server, rpc: async (name, args) => (name === 'hr_boot' ? answer(bootAnswer(args, (slot) => ({ ...heroOf(slot), client_state: slot ? {} : saved }))) : server.rpc(name, args)), accrue: async (b) => { mine.push(b.verb); return server.accrue(b); } };
     const account = new A.AccountSession({ auth: { userId: () => SELLER, token: () => 'jwt', signOut: async () => {} }, server: own, tab: null, channel: null, timers: { setTimer, clearTimer, setInterval: () => 0, clearInterval: () => {}, now: () => now },

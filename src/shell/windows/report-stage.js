@@ -49,7 +49,7 @@ import { IK } from '../../render/iron-kit.js';
 import { SHEET, LEDGE_H, PLACE, SHEET_INK, SHEET_DONE, SHEET_BREAK, isGrand, layOf, drawSheet, drawLedge } from './report-parchment.js';
 import { drawHero, drawRole, wantArt } from './report-heroes.js';
 import { actReportCache } from './report-cache.js';
-import { wearAll, sideFor, otherActive } from './report-wear.js';
+import { placedOf, wearAll, sideFor, otherActive } from './report-wear.js';
 import { actPair, pairAttrs, pairBtn } from '../pair-view.js';
 import { traitMark } from '../trait-tip.js';
 import { roomUnder } from './hunt-summary-iron.js';
@@ -58,7 +58,7 @@ import { allOwn, comingHome, counted, evenOf, readMates, toldOf } from './report
 import { spriteOf as roleSprite, wayWord } from './recruit.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
 import { tallyOf } from '../../session/tally-sections.js';
-import { dressReport, patchSide, netOf, gemOf, lootKept } from './report-side.js';
+import { dressReport, patchSide, netOf, gemOf, lootKept, STEADY_MS } from './report-side.js';
 import { findFacts, findOf, pickFind, pickPiece, pickSeals, sideOf, placeFacts } from './report-find.js';
 import { actGear } from './report-gear.js';
 import { actSalvage, actSell, patchSalvage, patchSell, twoLines } from './report-sell.js';
@@ -323,7 +323,7 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   const wait = end && end.kind === 'train' && st.wished !== cur.id ? [] : unopenedOf(cs), byId = new Map((sec ? sec.pieces : []).map((p) => [p.id, p])), busy = st.broke !== null || (st.pending && st.hold.size > 0);
   if (!busy) newReport(st, cur ? cur.id : null);
   const shelf = [...new Set(st.opened.concat(rares.map((x) => x.p.id)))].filter((id) => !st.hold.has(id)).map((id) => byId.get(id)).filter(Boolean);
-  const finds = stillToDecide(shelf, new Set(account.flatMap((o) => huntEquipOf(o).map((x) => x.piece))), st.decided).slice(0, SHELF_MAX);
+  const finds = stillToDecide(shelf, placedOf(account), st.decided).slice(0, SHELF_MAX);
   const now = sessionsOf(ctx, cur, cards), stacks = stacksOf(wait, now);
   if (wish !== null && wait.length && !busy) { st.pick = SEAL; st.kind = wish || null; st.side = null; }
   st.fold = !!cur && !!cur.live && !!el.closest('.is-squat');
@@ -566,9 +566,9 @@ export function actStage(ctx, el, action, target, repaint, pressed = null, sc = 
   }
   if (action === 'rare-don' || action === 'rare-don-all') {
     const all = action === 'rare-don-all', p = st.wear, left = all ? st.plans : () => (p ? [p] : []), first = left()[0];
-    const given = (/** @type {any} */ g) => st.given.set(g.item, [...(st.given.get(g.item) || []), g.hero.slot]);
+    const given = (/** @type {any} */ g) => { st.given.set(g.item, [...(st.given.get(g.item) || []), g.hero.slot]); };
     /* worn, the next find that waits is picked (report-side.js lootPick) */
-    if (first && !st.pending) runIntent(foot, repaint, async () => { st.looked = true; const r = /** @type {any} */ (await wearAll(ctx, left, given, all ? st.rares : [])); if (r && r.ok) st.loot = null; return r; }, t('bag.equipping'), (r) => (r.full ? t('summary.don_full', { names: listWords(r.full) }) : ''), first.hero);
+    if (first && !st.pending) runIntent(foot, repaint, async () => { st.looked = true; st.wornIn = st.card; const r = /** @type {any} */ (await wearAll(ctx, left, given, all ? st.rares : [])); if (r && r.ok) { st.loot = null; st.wornAt = Date.now(); setTimeout(repaint, STEADY_MS + 50); } return r; }, t('bag.equipping'), (r) => (r.full ? t('summary.don_full', { names: listWords(r.full) }) : ''), first.hero);
     return true;
   }
   if (action === 'rare-wear') {

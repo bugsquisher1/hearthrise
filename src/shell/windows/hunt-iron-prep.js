@@ -17,7 +17,7 @@ import { dec } from '../../data/lang.js';
 import { levelOf } from '../../session/character-sections.js';
 import { bankOf, nameOf, blessingsOf } from '../../session/item-sections.js';
 import { settingsOf } from '../../session/hunt-sections.js';
-import { restoresOn } from '../../hunt-view/cast-view.js';
+import { restoresOn } from '../../hunt-view/cast-door.js';
 import { itemIconHtml } from '../widgets/bits.js';
 import { amountOf, splitOf, OVER_S } from '../widgets/iron-supplies.js';
 import { beforeLines, reserveWords, supplyCells } from '../hunt-go.js';

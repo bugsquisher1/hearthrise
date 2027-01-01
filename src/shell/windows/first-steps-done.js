@@ -56,7 +56,7 @@ function ruleOf(cs) {
   for (const s of serverBar(cs) || []) {
     if (!s || !s.action || s.action.type !== 'ability' || !ABILITIES[s.action.id]) continue;
     const m = momentOf(s.action, s.conditions || []);
-    if (m && ABILITIES[s.action.id].interrupts === true) return [abilityName(s.action.id), (s.conditions || []).length ? t('early.fs_held') : t('ironhud.when_ready')];
+    if (m && ABILITIES[s.action.id].interrupts === true && (s.conditions || []).length) return [abilityName(s.action.id), t('early.fs_held')];   // "Whenever Ready" is no order: it named an ability the game had put there (a fresh player, 2026-12-31)
   }
   return null;
 }

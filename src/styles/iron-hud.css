@@ -875,7 +875,7 @@
 :root[data-ui="iron"] :is(.hs-widget.is-coach-beside, .hs-win-coach.is-near) .hs-pointer[data-side="right"]::before { top: calc(var(--coach-tip, 50%) - 5px); left: auto; right: -9px; bottom: auto; }
 :root[data-ui="iron"] :is(.hs-widget.is-coach-beside, .hs-win-coach.is-near) .hs-pointer[data-side="top"]::before { left: calc(var(--coach-tip, 50%) - 5px); top: -9px; bottom: auto; }
 /* the first hunt's card points at nothing: its tip stood on Leave Hunt (2026-12-29) */
-:root[data-ui="iron"] .hs-widget .hs-pointer.hs-pointer[data-tutorial="quest_watch"]:not(.is-min, .is-offer)::before { display: none; }
+:root[data-ui="iron"] .hs-widget .hs-pointer.hs-pointer[data-tutorial^="quest_watch"]:not(.is-min, .is-offer)::before { display: none; }
 /* ...and any other card whose control is on the World or its frame stands beside it the same way (hud-room.js tipBeside) */
 /* ...over the chat and the panel's own bar, where it was half hidden (played 2026-12-25) */
 :root[data-ui="iron"] .hs-widget.is-coach-beside:has(.hs-pointer:not(.is-min)) { z-index: 6; }

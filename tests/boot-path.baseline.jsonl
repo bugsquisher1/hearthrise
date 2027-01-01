@@ -648,3 +648,6 @@
 {"id":"32939f67","on":"2027-01-01","move":{"town":{"gzipBytes":638}},"why":"review fixes: a Start pressed while ammo is saving waits for it, a night with two deaths is counted whole, idle heroes are named on the return card, and step 1 leads back to the Mill Cellar"}
 {"id":"fefb4550","on":"2027-01-01","move":{"town":{"gzipBytes":83}},"why":"the step card keeps its place beside a notice on a phone, and the ability tip rings the slot, the spell, then Save"}
 {"id":"12953c81","on":"2027-01-01","move":{"town":{"gzipBytes":79}},"why":"the return card counts a hero's deaths, and a waiting Start belongs to the hero it was pressed for"}
+{"id":"e41ca057","on":"2026-12-31","move":{"sign-in":{"gzipBytes":-46},"town":{"modules":-1,"gzipBytes":-46810,"files":-1}},"why":"a cut locked in by --boot-path-write: sign-in gzipBytes -46; town modules -1, gzipBytes -46810, files -1"}
+{"id":"817c69bc","on":"2026-12-31","move":{"sign-in":{"gzipBytes":-172},"town":{"modules":-5,"gzipBytes":-18802,"files":-5}},"why":"a cut locked in by --boot-path-write: sign-in gzipBytes -172; town modules -5, gzipBytes -18802, files -5"}
+{"id":"4b045168","on":"2026-12-31","move":{"sign-in":{"gzipBytes":-1},"town":{"gzipBytes":-27231}},"why":"a cut locked in by --boot-path-write: sign-in gzipBytes -1; town gzipBytes -27231"}

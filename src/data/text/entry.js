@@ -122,6 +122,8 @@ export const ENTRY_TEXT = Object.freeze({
   weapon_healer: 'Staff',
   /* a hero standing for the three close-range weapons */
   way_melee: 'Club, Hatchets, Scythe or Spirit Blades',
+  way_tank: 'Sword or Javelin, with a Shield',
+  way_mage: 'Wand and Spellbook, or Grimoire',
   does_mage: 'Deals fire and frost damage from range.',
   does_ranger: 'Deals damage from range.',
   does_healer: 'Restores the party\'s health.',

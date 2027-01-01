@@ -33,7 +33,8 @@ const of = (name) => structuredClone(HUNTS.find((h) => h.name === name).facts);
 const strip = (facts, rules) => { for (const s of facts.seats) s.report.bar = s.report.bar.filter(([, id]) => !rules.includes(id)); return facts; };
 
 /* an element as src/render/paint.js writes to it */
-const el = (kids = []) => { const on = new Set(); return { hidden: true, disabled: false, textContent: '', dataset: {}, firstElementChild: kids[0], lastElementChild: kids[1], on,
+const el = (kids = []) => { const on = new Set(), dataset = {}; return { hidden: true, disabled: false, textContent: '', dataset,
+  getAttribute: (k) => dataset[k.slice(5)] ?? null, setAttribute: (k, v) => { dataset[k.slice(5)] = v; }, firstElementChild: kids[0], lastElementChild: kids[1], on,
   classList: { contains: (c) => on.has(c), toggle: (c, v) => { if (v) on.add(c); else on.delete(c); return v; }, add: (c) => on.add(c), remove: (c) => on.delete(c) } }; };
 const page = () => { const button = el(), said = el(), box = el([button, said]); return { button, said, box, root: { querySelector: (q) => (q === '.hsum-why' ? box : null) } }; };
 
@@ -90,6 +91,8 @@ async function pure(base) {
   say(quiet.box.hidden, 'WD-BUTTON: a hunt nobody died in has no button');
   W.patchWhy(quiet.root, card('q2', 'no_such_ground'), [card('q2', 'no_such_ground')]);
   say(quiet.box.hidden, 'WD-BUTTON: a hunt off the Danger scale has no button');
+  W.patchWhy(quiet.root, card('q2', 'no_such_ground'), [card('q2', 'no_such_ground')], true);
+  say(!quiet.box.hidden && quiet.button.hidden, 'WD-BUTTON: the block kept for a replay is shut, or shows the button of a ground this does not read');
   const F = named(of('noHealer')), plain = await press({ id: 'b1', facts: F });
   say(plain.shown && plain.text === W.whyLines(F, (seat) => NAMES[seat]).join(' ') && plain.button.hidden && js(plain.calls) === js([['hr_death_facts', { p_session: 'b1' }]]),
     'WD-BUTTON: a press is one read, then the two sentences in its place: ' + js([plain.text, plain.calls]));
@@ -111,7 +114,7 @@ const MUTANTS = [
   ['Levels under the ground are not noticed', CORE, 'levelMost: 12', 'levelMost: 0'],
   ['an unknown bar is guessed at', CORE, ' || party.some((h) => !h.known)', ''],
   ['a supply that ran dry has no words', SHELL, "'food_' + c.why", "'mana_none'"],
-  ['the button stands on every report', SHELL, "prop(el, 'hidden', !session);", "prop(el, 'hidden', false);"],
+  ['the button stands on every report', SHELL, "prop(el, 'hidden', !session && !kept);", "prop(el, 'hidden', false);"],
   ['a second press reads again', SHELL, "ASKED.get(key).state !== 'lost'", 'false'],
 ];
 

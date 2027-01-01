@@ -30,8 +30,10 @@ const SAYS = { 'pt-BR': { name: 'Portuguese', ground: /Porão do Moinho/, door: 
 const PACK = (await import('../src/data/text/' + LANG + '/pack.js')).PACK;
 const { TEXT } = await import('./_text-table.mjs');
 /* every English text whose words in the language are others */
-const ENGLISH = new Set([...Object.entries(PACK.src), ...Object.entries(TEXT).flatMap(([s, t]) => Object.entries(t).map(([k, en]) => [typeof en === 'string' ? en : en.other, PACK.rows[s + '.' + k]]))]
-  .filter(([en, to]) => en !== to && /[a-z]{3}/i.test(en)).map(([en]) => en.trim()));
+const PAIRS = [...Object.entries(PACK.src), ...Object.entries(TEXT).flatMap(([s, t]) => Object.entries(t).map(([k, en]) => [typeof en === 'string' ? en : en.other, PACK.rows[s + '.' + k]]))];
+/* a word the language keeps somewhere (Polish: a job's Start) is no leftover, though another line with the same English reads otherwise */
+const KEPT = new Set(PAIRS.filter(([en, to]) => en === to).map(([en]) => en.trim()));
+const ENGLISH = new Set(PAIRS.filter(([en, to]) => en !== to && /[a-z]{3}/i.test(en)).map(([en]) => en.trim()).filter((en) => !KEPT.has(en)));
 ENGLISH.delete('Enter');   // the key, on the Chat window's cap
 ENGLISH.delete('Mana');   // the same word in Portuguese and Polish; only shell.mana_word, inside a sentence, is written small
 const fails = [], t0 = Date.now();
@@ -50,8 +52,18 @@ async function open(page, id) {
     b.click();
     b.remove();
   }, id);
-  return page.waitForSelector('[data-hs-win="' + id + '"]', { timeout: 4000 }).then(() => page.waitForTimeout(600)).then(() => true, () => false);
+  const up = await page.waitForSelector('[data-hs-win="' + id + '"]', { timeout: 4000 }).then(() => true, () => false);
+  if (up) await settled(page, id);
+  return up;
 }
+/* A window is up before its rows are (Hunts: 0.1 s, its grounds 0.8 s on an idle machine), and a fixed 0.6 s read it half drawn, red by luck
+   (2027-01-01). Read once it has words and neither they nor its height moved for half a second. */
+const settled = (page, id) => page.waitForFunction((q) => {
+  const e = document.querySelector(q); if (!e) return false;
+  const now = e.scrollHeight + '|' + e.innerText.replace(/\d+/g, '#'), was = window.__still;
+  if (!was || was.q !== q || was.now !== now) { window.__still = { q, now, at: performance.now() }; return false; }
+  return performance.now() - was.at > 500 && /\p{L}/u.test(now);
+}, '[data-hs-win="' + id + '"]', { timeout: 20000, polling: 50 }).then(() => true, () => false);
 const langOf = (page) => page.evaluate(() => document.documentElement.lang + ' ' + window.HearthriseLanguage.code);
 async function pickLanguage(p, to) {
   await open(p.page, 'settings');
@@ -112,6 +124,7 @@ try {
   await pickLanguage(p, LANG);
   step('LW-1 the pick reloads the page in ' + SAYS.name + ', the hero still there', (await langOf(p.page)) === LANG + ' ' + LANG && /Marlow/.test(await p.text()), await langOf(p.page));
   await open(p.page, 'hunts');
+  await p.page.waitForFunction((r) => new RegExp(r).test(document.querySelector('[data-hs-win="hunts"]')?.innerText || ''), SAYS.ground.source, { timeout: 20000 }).catch(() => {});   // its rows come with the server's answer
   step('LW-1 the Hunts window reads ' + SAYS.ground.source, SAYS.ground.test(await p.text()), (await p.text()).slice(0, 300));
   await p.shot('cacadas');
 

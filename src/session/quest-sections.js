@@ -18,6 +18,7 @@
 // PURE. A quest this build does not know is left out. Nothing here gates or pays: hr_quest_claim judges the press.
 // ════════════════════════════════════════════════════════════════════════
 import { FIRST_STEPS, HUD_FROM, MORE_FROM_LEVEL, OPEN_ANYWAY, QUESTS, QUEST_BY_ID, SKIP_STEPS } from '../data/quests.js';
+import { ITEMS } from '../data/items.js';
 import { levelOf } from './character-sections.js';
 import { groundsSeenOf } from './hunt-sections.js';
 import { switchOn } from './player-switch.js';
@@ -84,6 +85,14 @@ export function firstPickWaits(cs, heroes) {
   return !!quests && quests.step === 1 && !quests.open.some((q) => q.done) && !(heroes || []).some((p) => { const seen = groundsSeenOf(p); return !!seen && seen.size > 0; });
 }
 
+/* a reward named by its kind, and the slot it goes on */
+const KIND_SLOT = Object.freeze({ gloves: 'gloves', belt: 'belt', first_boots: 'boots', fine_body: 'body' });
+/** The slots First Steps still fill for every hero of the account, for nothing. */
+export function slotsToCome(heroes) {
+  const quests = (heroes || []).map((cs) => questsOf(cs, heroes)).find(Boolean);
+  return new Set(!quests || !quests.step ? [] : FIRST_STEPS.slice(quests.step - 1).flatMap((q) => q.pays).filter(([who]) => who === 'each').map(([, what]) => KIND_SLOT[what] || (ITEMS[what] || {}).slot).filter(Boolean));
+}
+
 export function currentQuest(quests, followed = null) {
   if (!quests) return null;
   return quests.open.find((q) => q.id === followed) || (quests.step ? quests.open[0] || null : null);
@@ -91,8 +100,8 @@ export function currentQuest(quests, followed = null) {
 
 /** The finished quests whose reward waits to be claimed once First Steps are over, by id. A place to see counts only once it was opened, which its own list knows. */
 export function rewardsReady(cs) {
-  const quests = questsOf(cs);
-  return quests && !quests.step ? quests.open.filter((q) => q.done && (q.past || !QUEST_BY_ID[q.id].visit)).map((q) => q.id) : [];
+  const quests = questsOf(cs), been = (cs.record && cs.record.residue && cs.record.residue.placesSeen) || [];   // "1 Reward Ready" over two Claims (a fresh player, 2026-12-31)
+  return quests && !quests.step ? quests.open.filter((q) => q.done && (q.past || !QUEST_BY_ID[q.id].visit || been.includes(q.id))).map((q) => q.id) : [];
 }
 
 /** Is a press on the Depth Limit already chosen still sent? While Measured Depth is open: it counts a limit the player set, never the one a hero starts with

@@ -4,6 +4,7 @@
 // The approved window has five tabs where the bag has nine kinds (bag-model.js kindOf). Every kind belongs to one group, so no stack is ever
 // without a tab: drinks stand with food, ammo and runes with gear, keys and odds with materials. Junk has no tab (owner 2026-12-22: junk is
 // gone from the game's drops); a stack a player still holds stands under Materials and the foot offers its sale (iron.js).
+// The Rares' own tab is the Inventory's alone: rare-picks.js BAG_TABS (this file is on the town's load).
 // PURE: ids in, ids out (tests/iron-inventory.mjs).
 // ════════════════════════════════════════════════════════════════════════
 import { kindOf } from '../../bag-model.js';

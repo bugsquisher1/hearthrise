@@ -42,7 +42,7 @@
 //   first_sale         the server confirmed a sale (the shop's, or Dispatch loot with sold stacks)  per account (the intent ledger is the account's)
 //   first_gear_equipped  the server confirmed an equip                                          per account
 //   tutorial_card      the coach moved to a card ({ card, state: 'shown' | 'done' })              per hero and card
-//   level_reached      the hero's Level rose between two server answers                           per hero and level
+//   level_reached      the hero's Level rose between two server answers, or (away: true) with the page shut   per hero and level
 //   session_return     a hero's first read finds its last hunt over: minutes since it ended, by the server's clock  per hero
 //   left_with_hunt_running  the page was hidden or closed over an open hunt ({ hunt, level, minutes, how })       per hero, once hidden and once closed
 //   away_recap_shown   "While you were away" came up ({ minutes, still_hunting, levels })                          per line
@@ -284,13 +284,16 @@ function watchLive(cs, w, why, now) {
 /* The funnel steps read off one hero's server projection (`once(name, props, scope)`: sent at most once per scope this
    load). The first read is the baseline: a hero in town that has never hunted is in its first town visit; a hero whose last
    hunt is over is returning, minutes by the server's clock. Later reads: a Level above the baseline's is a level reached. */
-function watchFunnel(cs, w, once) {
+function watchFunnel(cs, w, once, reached) {
   if (!cs.record) return;
   const lv = read.levelOf(cs);
   const slot = cs.slot;
   if (!w.based) {
     w.based = true;
     w.level = lv ? lv.level : null;
+    /* a Level gained with the page shut is in the first answer already: told against the Level a page last saw (away-recap.js's stamp). None was counted before 2026-12-31 */
+    const was = cs.record.residue && cs.record.residue.awaySeen;
+    if (lv) reached(cs, lv.level, was && Number.isInteger(was.lv) ? was.lv : null, true);
     const s = read.endedSessionOf(cs);
     if (!s) once('first_town', { slot }, 'town:' + slot);
     else if (s.ended && s.endedMs !== null && typeof cs.serverNow === 'function') {
@@ -300,7 +303,7 @@ function watchFunnel(cs, w, once) {
     return;
   }
   if (!lv) return;
-  if (w.level !== null && lv.level > w.level) once('level_reached', { slot, level: lv.level }, 'level:' + slot + ':' + lv.level);
+  if (w.level !== null && lv.level > w.level) reached(cs, lv.level, w.level);
   w.level = lv.level;
 }
 
@@ -402,6 +405,7 @@ export function startObservability(win, cfg = OBSERVABILITY_CONFIG) {
     st.onceKeys.add(key);
     send(name, props);
   };
+  const reached = (cs, level, from, away) => { if (st.uid) for (const n of read.levelsToTell(win, st.uid, cs, level, from)) send('level_reached', Object.assign({ slot: cs.slot, level: n }, away ? { away } : null)); };
   const ledgers = new WeakSet();
   /* first_sale / first_gear_equipped: the account's intent ledger (src/session/intent-ledger.js) says what the server confirmed.
      The ledger is the account's, shared by its heroes, so these two are per account. */
@@ -432,7 +436,7 @@ export function startObservability(win, cfg = OBSERVABILITY_CONFIG) {
       syncRecording();
       watchHunt(cs, w, now(), send);
       watchLive(cs, w, why, now());
-      watchFunnel(cs, w, once);
+      watchFunnel(cs, w, once, reached);
     }));
   });
   win.setInterval(() => { for (const [cs, w] of watched) if (w.open) safe(() => watchLive(cs, w, null, now())); }, STALL_POLL_MS);
@@ -440,10 +444,10 @@ export function startObservability(win, cfg = OBSERVABILITY_CONFIG) {
   /* THE HANG: the first main-thread stall over 3 s with the tab visible, ONCE per load. A stall
      throws nothing, so without this a frozen tab never reached Sentry at all. */
   const diag = startDiagnostics(win);
-  diag.onHang(({ ms, from }) => safe(() => {
+  diag.onHang(({ ms, from, slept }) => safe(() => {
     if (st.hung) return;
     st.hung = true;
-    const hunts = openHunts(watched);
+    const hunts = openHunts(watched), windows = Array.from(doc.querySelectorAll ? doc.querySelectorAll('.hs-win[data-hs-win]') : []).filter((e) => e.getClientRects().length > 0).map((e) => e.getAttribute('data-hs-win'));
     send('page_hang', { ms, hunts: hunts.length });
     /* WHAT HELD IT (Sentry JAVASCRIPT-4B: 18 stalls with nothing to name them): the stall's frames and their scripts,
        read a moment after (Chromium reports a Long Animation Frame some time after it renders, after the heartbeat
@@ -452,12 +456,12 @@ export function startObservability(win, cfg = OBSERVABILITY_CONFIG) {
     const report = () => safe(() => {
       /* each frame's scripts as one line: Sentry keeps three levels of `extra` and would send them as "[Array]" */
       const frames = diag.longFrames(Number.isFinite(from) ? from : 0).map((f) => ({ at: f.at, ms: f.ms, blocking: f.blocking,
-        scripts: f.scripts.map((x) => x.ms + ' ms ' + x.invoker + ' ' + x.source).join(' | ') }));
+        scripts: f.scripts.map((x) => x.ms + ' ms (' + x.layout + ' layout) ' + x.invoker + ' ' + x.source).join(' | ') }));
       const held = { long_frames: frames, perf: diag.perf(),
         recent: diag.recent().slice(-5).map((r) => ({ level: r.level, msg: r.msg.slice(0, 160) })) };
       st.hang = (S) => S.captureMessage('The page stalled for ' + (ms / 1000).toFixed(1) + ' s', {
         level: 'warning', fingerprint: [HANG_PRINT], tags: { hang: 'main-thread' },
-        extra: Object.assign({ stall_ms: ms, version: BUILD.version, hunts }, held) });
+        extra: Object.assign({ stall_ms: ms, version: BUILD.version, slept_ms: slept, windows, hunts }, held) });
       if (sentry) { const h = st.hang; st.hang = null; h(sentry); }
     });
     if (typeof win.requestAnimationFrame === 'function' && doc.visibilityState !== 'hidden') win.setTimeout(report, HANG_READ_MS);

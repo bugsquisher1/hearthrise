@@ -533,6 +533,14 @@ async function pure(base) {
     const sent = [], HE = await u('src/session/hunt-equip-intents.js');
     const hr = await HE.huntEquip({ server: { rpc: async (n, a) => { sent.push(n + ':' + JSON.stringify(a.p_ops)); return { ok: true, body: { ok: true } }; } } }, { slot: 0, status: 'ready', load: async () => true, resync: async () => true }, inHunt.ops);
     if (!hr.ok || sent.join() !== 'hr_hunt_equip:' + JSON.stringify({ weapon: { piece: F } })) out.push('PC-13 a hunt\'s press sent ' + JSON.stringify([hr, sent]));
+    /* ...and pressed as the hero heads home, it waits for the return and goes on in town; one refused for another reason is that refusal, once (2026-12-31) */
+    const PA = await u('src/shell/windows/inventory/piece-acts.js');
+    for (const [error, want] of [['hunt_leaving', 'hr_hunt_equip,hello,hr_piece_wear'], ['hunt_vitals', 'hr_hunt_equip']]) {
+      const said = [], env = { hunt: { session_id: 's9', hunt_id: 'muster_barrows', ended: false, session: {}, hero: {}, pose: { units: [] } }, state: { active_kind: 'combat' } };
+      const cs = Object.assign(csOf(Object.assign(freeEnv('melee_dps', {}), env)), { slot: 0, status: 'ready', load: async () => true, resync: async () => true, hello: async () => { said.push('hello'); env.hunt.ended = true; cs.read('state').active_kind = 'idle'; cs.read('hunt').ended = true; return true; } });
+      const r = await PA.putOn({ server: { rpc: async (n) => { said.push(n); return { ok: true, status: 200, body: n === 'hr_hunt_equip' ? { ok: false, error } : { ok: true } }; } }, characters: () => [cs] }, cs, { id: F, base: 'steel_sword' }, 'weapon');
+      if (said.join() !== want || r.ok !== (error === 'hunt_leaving')) out.push('PC-13 Equip told ' + error + ' sent ' + said.join() + ' and answered ' + JSON.stringify(r));
+    }
     /* the hunt's rules read the Rare's base: over its own plain base it is a change, another weapon type and a slot on its way are refused */
     const at = (base, slot, id, pend) => (GG.huntSwapRefusal(base, GG.huntOps(slot, id, base, F), pend || []) || { error: null }).error;
     const rules = [at({ weapon: 'steel_sword' }, 'weapon', 'steel_sword'), at({ weapon: 'steel_sword' }, 'weapon', 'shortbow'), at({}, 'helmet', 'iron_helm', ['helmet']), at({ body: 'steel_platebody' }, 'body', 'adept_body')];

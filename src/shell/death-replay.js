@@ -7,7 +7,7 @@
 // Display only: nothing is written, and the answer stays on its report until the page goes.
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/early.js';
-import { prop } from '../render/paint.js';
+import { attr, prop } from '../render/paint.js';
 import { t } from '../render/player-text.js';
 import { bodyLoader } from './body-loader.js';
 import { deathIn } from './why-died.js';
@@ -31,16 +31,21 @@ async function ask(ctx, session, again) {
   if (again && body && body.error === 'no_replay') setTimeout(() => ask(ctx, session, false), AGAIN_MS);
 }
 
+/** Does the report's death have a replay, as answered so far? patchWhy keeps the block for it: hidden there and shown here was two writes a repaint. */
+export function watchStands(cur, cards) {
+  const session = cur && !absent ? deathIn(cur, cards) : null;
+  return !!session && !!ASKED.get(session) && typeof ASKED.get(session) === 'object';
+}
+
 /** Show the press on a report whose death has a replay. After patchWhy, whose block it stands in. */
 export function patchWatch(ctx, root, cur, cards) {
   const box = root.querySelector('.hsum-why'), button = box && box.querySelector('[data-hs-act="watch"]');
   if (!button) return;
   const session = cur && !absent ? deathIn(cur, cards) : null;
   if (session && !ASKED.has(session)) ask(ctx, session, true);
-  const has = !!session && typeof ASKED.get(session) === 'object';
-  button.dataset.session = has ? session : '';
+  const has = watchStands(cur, cards);
+  attr(button, 'data-session', has ? session : '');
   prop(button, 'hidden', !has);
-  if (has) prop(box, 'hidden', false);   // a ground "Why did we die?" does not read still has its replay
 }
 
 /** The press: the window comes, then plays. */

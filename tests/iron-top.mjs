@@ -1095,8 +1095,9 @@ async function inviteRule({ fails, open, shot }) {
     const o = await open({ viewport: { width: 1366, height: 768 }, before: iron, oneHero: true, shippedFonts: true, mutateEnv: (e) => { inTown(e); if (invited) e.party_invites = [{ id: '0b1e5a7c-0000-4000-8000-000000000006', from: 'Bramwell', hunt: 'millrace_sewer' }]; else NEWS(e); } }), p = o.page;
     if (!o.up || !(await wait(p, () => !!document.querySelector('.hw-alert'), null, 8000))) { fails.push('IT-38 CONTROL: no notice'); await o.ctx.close(); continue; }
     await p.keyboard.press('h');
-    await wait(p, () => !!document.querySelector('[data-hs-win="hunts"]') && !!document.querySelector('[data-hs-win="chat"]'), null, 8000);
+    await wait(p, () => !!document.querySelector('[data-hs-win="hunts"] .hw-hunt') && !!document.querySelector('[data-hs-win="chat"]'), null, 8000);
     await p.addStyleTag({ content: '[data-hs-win="hunts"] { left: 0 !important; right: 0 !important; width: auto !important; }' });
+    await p.evaluate(() => window.dispatchEvent(new Event('resize')));   // the page lays itself out for the wide window
     await p.waitForTimeout(1200);
     await shot(p, 'invite-' + invited);
     const r = await p.evaluate(() => { const el = document.querySelector('[data-hs-widget="alerts"]'), b = [...el.querySelectorAll('.hw-alert-do')].find((x) => x.offsetWidth), q = b && b.getBoundingClientRect();
@@ -1589,7 +1590,7 @@ const MUTANTS = [
   ['IT-29 the tall cards open beside a wide plate at 1100x800 (T167)', 'src/shell/widgets/party-panel.js', 'SLIM_CARDS_ROOM = 1000', 'SLIM_CARDS_ROOM = 800'],
   ['IT-23 a low half screen squeezes the Mana bars of a party of four', 'src/shell/shell-hud.js', 'LOW_UNDER_PX = 740', 'LOW_UNDER_PX = 100'],
   ['IT-23 half a screen cuts Character to the room over the menu', 'src/shell/window-fit.js', ' || (slim && needed(w) > (dockCap(at, floor, gap) ?? Infinity))', ''],
-  ['IT-23 the purse lies on the ground\'s name on half a screen', 'src/styles/iron-top.css', '  :root[data-ui="iron"]:not([data-hud-slim]) .app', '  :root[data-ui="iron"] .app'],
+  ['IT-23 the purse lies on the ground\'s name on half a screen', 'src/styles/iron-top.css', '  :root[data-ui="iron"]:not([data-hud-slim], [data-first-fight]) .app', '  :root[data-ui="iron"]:not([data-first-fight]) .app'],
   ['IT-23 the menu lies on the Hunts window on half a screen', 'src/shell/window-fit.js', "w.classList.contains('is-modal') || slimHud(w))", "w.classList.contains('is-modal'))"],
   ['IT-23 a narrow HUD keeps the wide action bar (H159)', 'src/styles/iron-hud.css', '.hb-bar.hi-bar { --hi-slot: 40px; --hi-sup: 48px; }', '.hb-bar.hi-bar { --hi-slot: 48px; --hi-sup: 56px; }'],
   ['IT-23 the skill\'s name comes back to the small slot (H159)', 'src/styles/iron-hud.css', '  :root[data-ui="iron"] .hi-lock:not(.is-arm) > span { display: none; }\n', ''],

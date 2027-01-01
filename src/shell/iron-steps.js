@@ -39,7 +39,7 @@ const SETTING = Object.freeze({ move: 'widgets.distance', target: 'widgets.targe
 const HEROES = Object.freeze({ sewer_challenge: 'early.gs_tank', sewer_bars: 'early.gs_bars' });
 /* THE FIRST PRIZE IS PUT ON BEFORE THE REPORT IS SHUT (Tyler 2026-12-25; the Gnawler always drops helmets): the find's own Equip, then Equip All, while one waits */
 const PRIZE = Object.freeze({ up: inWin(REPORT, '.rp-shelf [data-up]'), one: inWin(REPORT, '[data-hs-act="rare-don"]:not([hidden]):not([disabled])'), all: inWin(REPORT, '[data-hs-act="rare-don-all"]:not([hidden]):not([disabled])'),
-  busy: inWin(REPORT, ':is([data-hs-act="rare-don"], [data-hs-act="rare-don-all"]):not([hidden])[disabled]') });
+  busy: inWin(REPORT, ':is([data-hs-act="rare-don"], [data-hs-act="rare-don-all"]:not(.is-worn)):not([hidden])[disabled]') });
 const prizeWaits = (ctx) => !!(ctx.doc && ctx.doc.querySelector(PRIZE.up));
 /* click the find, see what it changes, put it on; then the rest of the party in one press. A press is named only while it can be pressed (Tyler 2026-12-26:
    after Equip All the card read "Press ."): while the finds are going on the line stays, and one still waiting for its own press is pressed on the shelf first */

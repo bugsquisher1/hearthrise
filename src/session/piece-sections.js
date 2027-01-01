@@ -93,6 +93,13 @@ const sectionOf = (cs) => (cs && typeof cs.read === 'function' ? accountSection(
 export function piecesOf(cs) {
   const raw = sectionOf(cs);
   if (!isObj(raw) || !Array.isArray(raw.pieces)) return null;
+  let sec = SECTIONS.get(raw);
+  if (!sec) { sec = sectionFrom(raw); if (Object.isFrozen(raw)) SECTIONS.set(raw, sec); }
+  return { ...sec, pieces: sec.pieces.slice(), sealed: sec.sealed.slice() };   // the lists are the caller's own
+}
+/* read once: a frozen section always holds the same Rares (item-sections.js stacksOf) */
+const SECTIONS = new WeakMap();
+function sectionFrom(raw) {
   return { pieces: raw.pieces.filter((r) => !isShut(r) && r && r.rarity !== 'mold').map(pieceOf).filter(Boolean), sealed: raw.pieces.filter(isShut).map(sealedOf).filter(Boolean), sellLeft: whole(raw.sell_left) ? raw.sell_left : 0, giveLeft: whole(raw.give_left) ? raw.give_left : 0,
     /* Auto Open: the account's choice, null while it never chose, undefined from a server that does not know it yet */
     autoOpen: typeof raw.auto_open === 'boolean' || raw.auto_open === null ? raw.auto_open : undefined,

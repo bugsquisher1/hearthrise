@@ -15,10 +15,5 @@ export function frameTopic(uid, slot, maxSlot = SESSION_CONFIG.maxSlot) {
   return 'hr:' + uid.toLowerCase() + ':' + slot;
 }
 
-/** Exponential reconnect delay, capped, with ±20% jitter (`rand` for tests). Pure. */
-export function reconnectDelay(attempt, rand, cfg = SESSION_CONFIG) {
-  const n = Math.max(1, Math.floor(Number(attempt) || 1));
-  const base = Math.min(cfg.reconnectMaxMs, cfg.reconnectMinMs * Math.pow(2, Math.min(n, 20) - 1));
-  const r = typeof rand === 'number' && rand >= 0 && rand <= 1 ? rand : Math.random();
-  return Math.round(base * (0.8 + 0.4 * r));
-}
+/** The wait before the nth try in a row: the push line's own (push-line.js). */
+export { reconnectDelay } from '../net/push-line.js';

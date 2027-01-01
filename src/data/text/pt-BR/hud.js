@@ -148,7 +148,7 @@ export const HUD = {
   an_sec_totals: 'Totais',
   an_kills: 'Abates',
   an_fight: 'Duração Média da Luta',
-  an_fight_tip: 'Tempo médio para derrotar um grupo de inimigos.',
+  an_fight_tip: 'Duração média das lutas vencidas. Recuos não contam.',
   an_boss_points: 'Pontos do Evento',
   an_level_xp: 'XP de Nível',
   an_gold: 'Moedas',

@@ -120,7 +120,7 @@ export function rosterOf(world) {
 /**
  * The tally delta of one window's events, per hero and party. `roster` =
  * { heroes: [unit ids], kinds: { unit id: monster kind }, sustain?: true, hp?: { unit id: [from, to] },
- *   scale?: { step, fromMs, toMs, seats: { unit id: seat }, fighting } }
+ *   scale?: { step, fromMs, toMs, seats: { unit id: seat } } }
  * (rosterOf(world); `sustain` counts the sustain block, `hp` its regeneration anchors: see the header; `scale`, on the Danger scale only,
  * the report's ledger: the step the window ENDED at, the span it played and each hero's seat, report.js ledgerWalk);
  * a window with events and no roster is refused, never guessed.

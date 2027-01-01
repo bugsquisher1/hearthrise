@@ -169,7 +169,13 @@ const cases = {
     const joins = shut.filter((e) => e.type === 'pack_joins'), pulls = shut.filter((e) => e.type === 'pull');
     if (!joins.length) return 'CONTROL: ten minutes at The Slake at Depth 35 drew no pack';
     for (const j of joins) { const own = pulls.filter((e) => e.atMs <= j.atMs).at(-1); if (!own || own.pocket !== j.pocket || Math.abs(j.atMs - own.atMs - R.GROUND_DANGER[ground].afterS * 1000) > 200) return 'a pack walked in ' + (own && j.atMs - own.atMs) + ' ms into its fight'; }
-    return null;
+    /* THE FIGHT'S OWN CLOCK (the report's average fight): a won fight says how long it took from its pull, joined or not; a lost one says nothing */
+    const ends = shut.filter((e) => e.type === 'danger'), won = ends.filter((e) => e.ms !== undefined), startOf = (e) => pulls.filter((p) => p.atMs <= e.atMs).at(-1).atMs;
+    if (!won.some((e) => joins.some((j) => j.atMs > startOf(e) && j.atMs < e.atMs)) || !won.some((e) => !joins.some((j) => j.atMs > startOf(e) && j.atMs < e.atMs))) return 'CONTROL: no fight was won with a second pack in it, or none without';
+    for (const e of won) if (e.ms !== e.atMs - startOf(e)) return 'a fight of ' + (e.atMs - startOf(e)) + ' ms says ' + e.ms;
+    const again = (e) => { const next = pulls.find((p) => p.atMs > e.atMs); return !!next && next.pocket === pulls.filter((p) => p.atMs <= e.atMs).at(-1).pocket; };
+    if (!ends.some(again)) return 'CONTROL: no pull ended in a retreat';
+    return ends.some((e) => again(e) && e.ms !== undefined) ? 'a fight the party retreated from says how long it took' : null;
   },
 };
 
@@ -192,11 +198,13 @@ const mutants = [
   { name: 'one archer is a pick', case: 'archers', edits: [[GD, 'let best = null, most = 1;', 'let best = null, most = 0;']] },
   { name: 'the brutes pick with them', case: 'archers', edits: [[GD, "now.row.kind !== 'archers' || !aimsBack(inst, m)) return own;", "now.row.kind !== 'archers') return own;"]] },
   { name: 'they come at once', case: 'walks-in', edits: [[GD, ' && ms >= now.row.afterS * 1000', '']] },
-  { name: 'they keep coming', case: 'walks-in', edits: [[PCJ, '  w.phaseMs = -1;\n', '  w.phaseMs = 0;\n']] },
+  { name: 'they keep coming', case: 'walks-in', edits: [[PCJ, '  w.phaseMs = -w.phaseMs;\n', '  w.phaseMs = 0;\n']] },
   { name: 'their own pack is counted whole', case: 'walks-in', edits: [[PCJ, '    packDown(w, q);\n    const home', '    const home']] },
   { name: 'a boss walks in', case: 'walks-in', edits: [[PCJ, '.filter((m) => !(inst.monsters || MONSTERS)[m.kind].boss).slice(0, n)', '.slice(0, n)']] },
   { name: 'the leash holds them in their room', case: 'walks-in', edits: [['src/core/hunt/leash.js', ' || !inArea(inst, unit.pocket, unit.x, unit.y);', ';']] },
   { name: 'the fight\'s clock starts at the last one\'s', case: 'walks-in', edits: [[PCJ, '  inst.world.phaseMs = 0;\n  sc.emit', '  sc.emit']] },
+  { name: 'a retreat says its length too', case: 'both-paths', also: ['supabase/functions/hr-accrue', 'tests/hunt-core/fixtures'], edits: [['src/core/hunt/danger.js', '...(cleared ? { ms:', '...(true ? { ms:']] },
+  { name: 'the clock stops when the next pack walks in', case: 'both-paths', also: ['supabase/functions/hr-accrue', 'tests/hunt-core/fixtures'], edits: [[PCJ, 'w.phaseMs < 0 ? -sc.dtMs : sc.dtMs', 'w.phaseMs < 0 ? 0 : sc.dtMs']] },
 ];
 
 await suiteH4('hunt-core/ground-danger', cases, mutants);

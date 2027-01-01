@@ -553,7 +553,7 @@ export function pullEnds(inst, sc, cleared = false) {
   if (why === 'death' && own(RISKS, st.afterDeath) && !own(DANGER_GROUNDS, inst.ground.id)) w.risk = st.afterDeath;
   /* ...and no step past the Depth Limit */
   w.danger = Math.min(stepOn(inst.ground, to), deepestStep(inst.ground, w.risk, inst.depthLimit));
-  sc.emit(makeEvent('danger', sc.atMs, { step: from, to: w.danger, low, why, risk: w.risk, ...(cleared ? { cleared: true } : {}), ...cause }));
+  sc.emit(makeEvent('danger', sc.atMs, { step: from, to: w.danger, low, why, risk: w.risk, ...(cleared ? { ms: Math.abs(w.phaseMs) } : {}), ...cause }));
   return w.danger !== from ? applyStep(inst) : null;
 }
 

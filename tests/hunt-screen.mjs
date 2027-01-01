@@ -563,7 +563,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         }, NODES);
         if (after.rebuilt.length) fails.push('HS-2 a new envelope rebuilt ' + after.rebuilt.join(', ') + ' instead of patching it');
         if (await points() !== 'Event Points|423') fails.push('HS-4 in the world boss\'s room the analyzer\'s Event Points read ' + await points());
-        if (await fight() !== 'Average Fight|1m 32s|Average time to defeat a group of enemies.') fails.push('HS-4 the average fight reads ' + await fight());
+        if (await fight() !== 'Average Fight|1m 32s|Average length of fights won. Retreats don\'t count.') fails.push('HS-4 the average fight reads ' + await fight());
         if (after.kills !== '170' || !/^90\/220$/.test(String(after.hp))) fails.push('HS-2 the patched nodes did not take the new numbers (kills ' + after.kills + ', hp ' + after.hp + ')');
         /* HS-18 THE VITALS HUB: HP, mana, level, XP and stamina are the envelope's, and the next envelope replaces them. */
         const hub = () => page.evaluate(() => {

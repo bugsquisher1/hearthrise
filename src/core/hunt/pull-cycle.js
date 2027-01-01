@@ -497,15 +497,14 @@ export function breakOff(inst, sc) {
   w.phase = PHASE.REGROUP; w.phaseMs = HUNT_TUNING.regroupMs; w.regroupNext = false;
 }
 
-/* THE NEXT PACK HEARS A LONG FIGHT (ground-danger.js next_pack), once a pull. `phaseMs` counts the fight here, and is -1 once they are on their way.
+/* THE NEXT PACK HEARS A LONG FIGHT (ground-danger.js next_pack), once a pull, by the fight's clock (runPhase); below 0 they are on their way.
    They are that pack's own monsters and they walk: each belongs to this pull from here (its pocket, a tile of this pack's to go home to if the party
    falls back), so the next pack stands short of them until it is cleared, and a lap pays what it paid. Never a boss. */
 function nextPackHears(inst, p, sc) {
   const w = inst.world;
-  w.phaseMs += sc.dtMs;
   const n = joinersNow(inst, w.phaseMs);
   if (!n || !packMonsters(inst, p).length) return;
-  w.phaseMs = -1;
+  w.phaseMs = -w.phaseMs;
   const route = routeOf(inst), q = route[(w.routeIdx + 1) % route.length];
   if (q === p || !w.packs[q].alive || w.packs[q].aggro) return;
   const rows = inst.ground.pockets[p].spawns, from = w.packs[p].holder;
@@ -533,6 +532,8 @@ export function runPhase(inst, sc) {
   if (w.phase === PHASE.TRAVEL) { travel(inst, sc, k); return; }
   if (w.phase === PHASE.FIGHT) {
     const p = fightPocket(inst);
+    /* THE FIGHT'S CLOCK, on the scale: ms since its pull (danger.js pullEnds tells it), counted below 0 once the next pack has heard */
+    if (dangerOn(w)) w.phaseMs += w.phaseMs < 0 ? -sc.dtMs : sc.dtMs;
     if (w.phaseMs >= 0 && w.packs[p].aggro && hears(inst)) nextPackHears(inst, p, sc);
     if (!packMonsters(inst, p).length) {
       /* THE BURNING TOWER (tower.js): the room is down, the heroes standing clear the floor and the stair opens (the respawn below). */

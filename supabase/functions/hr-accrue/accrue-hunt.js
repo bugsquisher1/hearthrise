@@ -87,7 +87,7 @@ const utf8Bytes = (text) => new TextEncoder().encode(text).length;
    waits, the bar as played and the gear worn. The database folds it into
    hunt_session_tally.report in the tally's one write (1053-hunt-report.sql).
    THE LEDGER (19-power-ledger L7; report.js ledgerWalk), on the Danger scale: `ledger` { step the window ended at, the span it played,
-   whether it ended in a fight, each hero's seat }, the same for a hunt viewed and one with the browser closed (both settle here).
+   each hero's seat }, the same for a hunt viewed and one with the browser closed (both settle here).
    ONE WALK A SETTLE (2026-12-23): the tally answers every hero of the window, so the members share it; a walk that throws is walked again
    for the next member, whose own fault is noted (displayOnly). */
 const tallyOnce = (sim, unitIds, ledger) => { let heroes = null;
@@ -203,7 +203,6 @@ export function accrueHunt(inp) {
   const unitIds = [...new Set(Object.values(sim.members).map((m) => m.unitIdEver).filter(Number.isInteger))];
   /* THE LEDGER'S WINDOW (analyzerOf): on the scale, the swings this settle played and the seat of each hero (the server's hunt_sessions.seat) */
   const ledger = sim.world && dangerOn(sim.world) ? { step: sim.world.danger, fromMs: Math.floor(nat(inp.instance.nextSwingAtMs, fromMs)), toMs: sim.nextSwingAtMs,
-    fighting: sim.world.phase === 'fight',
     seats: Object.fromEntries(sides.filter((s) => Number.isInteger(sim.members[s.mi.key] && sim.members[s.mi.key].unitIdEver) && Number.isSafeInteger(s.mi.seat))
       .map((s) => [sim.members[s.mi.key].unitIdEver, s.mi.seat])) } : null;
 

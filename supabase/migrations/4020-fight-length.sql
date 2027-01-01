@@ -7,7 +7,7 @@
 -- THAT SENDS THE KEY: hr_hunt_report_ok refuses a key it does not know, and a refused report refuses the window's settle.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 --
--- One pair joins the report, `fights` (src/core/hunt/report.js): [packs the party cleared, ms it spent fighting], two whole numbers of at most 12
+-- One pair joins the report, `fights` (src/core/hunt/report.js): [packs the party cleared, ms those fights took], two whole numbers of at most 12
 -- digits, each added window by window. Display counters alone: nothing is paid, gated or ranked on them. Both bodies are restated whole; a
 -- second apply writes them again. No table, grant or signature moves.
 -- REVERSIBLE: re-apply the two bodies of 3591-trait-report.sql, after an engine that no longer sends the key.
@@ -92,7 +92,7 @@ begin
            or exists (select 1 from jsonb_each(v_v) h where h.key !~ '^[a-z0-9_]{1,64}$'
                         or jsonb_typeof(h.value) <> 'number' or (h.value #>> '{}') !~ '^[0-9]{1,12}$') then return false; end if;
       when 'fights' then
-        -- FIGHT-LENGTH (4020-fight-length.sql): [packs cleared, ms spent fighting], whole numbers of at most 12 digits
+        -- FIGHT-LENGTH (4020-fight-length.sql): [packs cleared, ms those fights took], whole numbers of at most 12 digits
         if jsonb_typeof(v_v) <> 'array' then return false; end if;
         if jsonb_array_length(v_v) <> 2 then return false; end if;
         if exists (select 1 from jsonb_array_elements(v_v) f where jsonb_typeof(f.value) <> 'number' or (f.value #>> '{}') !~ '^[0-9]{1,12}$') then return false; end if;

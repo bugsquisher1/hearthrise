@@ -230,6 +230,8 @@ const LESSON_MS = 110000;
 const LEAVE = ['[data-hs-widget="hunt-topbar"] [data-hs-act="leave"]:not([disabled])', '[data-hs-act="leave"]:not([disabled])'];
 /* with a boss in front of the party the way home waits for it (played 2026-12-29: the card went back to "about 5 minutes" at the Rat King) */
 const bossUp = (h) => [...h.units.values()].some((u) => u.boss && u.alive && u.hp < u.hpMax);
+/* his fight still on the screen counts too: the server knows he fell some seconds before he is seen to, and the card, folded to its title, rang Leave Hunt (First Steps with a Tank, 2026-12-31) */
+const inBossFight = (cs, h) => bossUp(h) || bossFought(cs);
 function lessonOver(cs, h) {
   return beatKing(cs) || (!!h.huntFromMs && (serverNowOf(cs) ?? Date.now()) - h.huntFromMs > LESSON_MS);
 }
@@ -263,7 +265,7 @@ function bareLeads(ctx, quests, o) {
 const spare = (p) => { const tl = talentsOf(p); return !tl ? null : tl.auto ? 0 : pointsLeft(tl, tl.hand).road; };
 /* called home for Talent Points that had all been placed (played 2026-12-31) */
 const placed = (ctx) => ctx.peers().every((p) => spare(p) === 0);
-const callsHome = (ctx, h) => !seatedWithFriend(ctx.character) && !bossUp(h) && ((!!h.huntFromMs && (serverNowOf(ctx.character) ?? Date.now()) - h.huntFromMs > LONG_MS)
+const callsHome = (ctx, h) => !seatedWithFriend(ctx.character) && !inBossFight(ctx.character, h) && ((!!h.huntFromMs && (serverNowOf(ctx.character) ?? Date.now()) - h.huntFromMs > LONG_MS)
   || (h.huntId === SEWER && ctx.peers().every((p) => (levelOf(p) || { level: 0 }).level > SEWER_TOP)));
 
 /** Does the step of First Steps now on wait only for its Claim in town, past the first hunt (whose report leads by ./iron-steps.js)? Seals still shut come first: the ring sent
@@ -346,7 +348,7 @@ function cardNow(ctx, quests, o, usual) {
     if (!lesson) return usual();
     /* the lesson hunt says how long it lasts from its first minute, then calls the party home */
     /* (with someone else's hero in the party it says so and rings nothing: the tutorial does not call them apart, reviewed 2026-12-28 and 29) */
-    const over = (q.done && q.id === 'sewer') || lessonOver(cs, h), boss = over && bossUp(h), friend = over && seatedWithFriend(cs);
+    const over = (q.done && q.id === 'sewer') || lessonOver(cs, h), boss = over && inBossFight(cs, h), friend = over && seatedWithFriend(cs);
     if (!over && !q.done && q.id === 'bar') return openCard(ctx, q, top, o.stand);
     return over ? { ...base(q), id: 'quest_home', title: t('quests.home_t'), text: t(boss ? 'quests.home_boss' : friend ? 'quests.home_friend' : placed(ctx) ? (phoneLook(ctx.doc) ? 'quests.home_phone_placed' : 'quests.home_placed') : phoneLook(ctx.doc) ? 'quests.home_phone' : 'quests.home'), rings: friend || boss ? [] : LEAVE } : { ...base(q), id: 'quest_out', title: q.done ? t('quests.complete') : say(q, '_t'), text: t('quests.out'), rings: [] };
   }

@@ -5,6 +5,16 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.65 — 2027-01-01 (New Phone Screens)
+
+**Phones have new screens.** Hold the phone upright or sideways. The fight fills most of the screen, and every window opens as a full page. Tap a hero for abilities and supplies. Tap Menu for everything else.
+
+**Tablets use them when held upright.** Held sideways, a tablet shows the same screens as a computer.
+
+**The old screens are still there.** In Settings, under Display, set Interface Style to Classic.
+
+**New on phones and tablets:** Work Queue, Use for All Heroes, and First Steps Complete. The first Rare a new account opens also has its own window.
+
 ## v0.3.64 — 2027-01-01 (One Tutorial)
 
 **First Steps is now the only tutorial.** Replay Tutorial shows the same steps. Most old tips are gone. A few stay, such as Low Food.

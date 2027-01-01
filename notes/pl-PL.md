@@ -1,3 +1,13 @@
+## v0.3.65 — 2027-01-01 (Nowe ekrany na telefonie)
+
+**Telefony mają nowe ekrany.** Trzymaj telefon pionowo lub poziomo. Walka zajmuje większość ekranu, a każde okno otwiera się na całej stronie. Dotknij bohatera, aby zobaczyć zdolności i zapasy. Dotknij Menu, aby otworzyć całą resztę.
+
+**Tablety używają ich w pionie.** W poziomie tablet pokazuje te same ekrany co komputer.
+
+**Stare ekrany nadal są dostępne.** W Ustawieniach, na stronie Obraz, zmień Styl interfejsu na Klasyczny.
+
+**Nowości na telefonach i tabletach:** Kolejka prac, Dodaj wszystkim bohaterom i Pierwsze kroki ukończone. Pierwszy Rzadki przedmiot otwarty na nowym koncie też ma własne okno.
+
 ## v0.3.64 — 2027-01-01 (Jeden samouczek)
 
 **Pierwsze kroki są teraz jedynym samouczkiem.** Powtórz samouczek pokazuje te same kroki. Większość dawnych wskazówek zniknęła. Kilka zostało, na przykład ta o małej ilości jedzenia.

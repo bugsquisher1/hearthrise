@@ -1,3 +1,13 @@
+## v0.3.65 — 2027-01-01 (Novas Telas no Celular)
+
+**O celular tem telas novas.** Segure o celular em pé ou deitado. A luta ocupa a maior parte da tela, e cada janela abre como uma página inteira. Toque em um herói para ver habilidades e suprimentos. Toque em Menu para todo o resto.
+
+**Os tablets usam essas telas quando estão em pé.** Deitado, o tablet mostra as mesmas telas do computador.
+
+**As telas antigas continuam disponíveis.** Em Configurações, na página Tela, mude Estilo da Interface para Clássica.
+
+**Novidades em celulares e tablets:** Fila de Serviços, Usar em Todos os Heróis e Primeiros Passos Concluídos. O primeiro item Raro que uma conta nova abre também tem uma janela própria.
+
 ## v0.3.64 — 2027-01-01 (Um Só Tutorial)
 
 **Os Primeiros Passos agora são o único tutorial.** Rever Tutorial mostra os mesmos passos. A maioria das dicas antigas saiu. Algumas ficam, como a de pouca comida.

@@ -56,7 +56,7 @@ import { startDraft, dropDraft, draftSet, editDraft, saveDraft, mayClose, withPr
 import { equipHtml, patchEquip, equipTipHtml, emptySocketTip, wearAmmo } from './iron-equip.js';
 import { openLayer, closeLayer, layerOpen, standOver, standClear, standAlone, showIronTip, hideIronTip, patchIronTip, onHover } from './iron-layers.js';
 import { effectsHtml, effectsRowHtml, patchEffects, effectTip, flipEffects } from './iron-effects.js';
-import { shareSupplies } from '../party-supply.js';
+import { canUndo, shareSupplies, undoShare } from '../party-supply.js';
 import { outHunting } from '../training-words.js';
 import { hudSheet } from './iron-hud-sheet.js';
 import { bodyLoader } from '../body-loader.js';
@@ -228,7 +228,7 @@ export function patchIronBar(el, ctx, b) {
     const win = el.querySelector('.hi-supwin.is-open');
     if (!set || (win.classList.contains('is-equip') && !lastSlotOf(role))) closeLayer(el, 'supplies');
     else if (win.classList.contains('is-equip')) patchEquip(win, ctx, { plan: supplies.ammo, role, arm: set.arm, set, bag: b.facts.bag, all }, SAYS.get(el));
-    else patchSupplies(win, ctx, draftPlans(n), restores(n), SAYS.get(el));
+    else patchSupplies(win, ctx, draftPlans(n), restores(n), SAYS.get(el), canUndo(n.ctx.character));
   }
   comeBack(ctx, el, b.repaint);
   patchEffects(el, ctx, hero);
@@ -433,14 +433,14 @@ function comeBack(ctx, el, repaint) {
   if (!mayClose(ctx.character) && food && !food.disabled) queueMicrotask(() => { if (el.isConnected && !layerOpen(el, 'supplies')) openSupplies(ctx, el, food, repaint); });
 }
 
-/* USE FOR ALL HEROES (Tyler 2026-12-30: "set them for your whole party with one button"): this hero's food and drink, on for the others too */
+/* USE FOR ALL HEROES (Tyler 2026-12-30: "set them for your whole party with one button"): this hero's food and drink in the place of the others', and Undo. */
 let sharing = false;
-async function shareAll(ctx, el, repaint) {
+async function shareAll(ctx, el, repaint, undo) {
   if (sharing) return;
   sharing = true;
   SAYS.set(el, t('shell.saving')); repaint();
-  const r = await shareSupplies(ctx.character, ctx.peers()), out = [];
-  if (r.set.length) out.push(t('ironhud.share_done', { count: r.set.length }) + (r.set.some(outHunting) ? ' ' + t('ironhud.share_next') : ''));
+  const r = await (undo ? undoShare(ctx.character) : shareSupplies(ctx.character, ctx.peers())), out = [];
+  if (r.set.length) out.push(t(undo ? 'ironhud.share_undone' : 'ironhud.share_done', { count: r.set.length }) + (r.later ? ' ' + t('ironhud.share_next') : ''));
   if (r.full.length) out.push(t('ironhud.share_full', { names: r.full.map((h) => nameOf(h) || '').join(', ') }));
   if (r.error) out.push(refusalWords(r.error));
   sharing = false;
@@ -533,7 +533,7 @@ export function actIronBar(ctx, el, action, ev, hit, { repaint, openOn, drop }) 
   }
   if (action === 'hi-supply') openSupplies(ctx, el, hit, repaint);
   if (action === 'hi-sup-close') leave(ctx, el);
-  if (action === 'hi-sup-all') shareAll(ctx, el, repaint);
+  if (action === 'hi-sup-all' || action === 'hi-sup-undo') shareAll(ctx, el, repaint, action === 'hi-sup-undo');
   if (action === 'hi-sup-discard') { dropDraft(cs); closeLayer(el, 'supplies'); }
   if (action === 'hi-sup-save') {
     closePop(el);

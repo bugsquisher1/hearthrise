@@ -75,7 +75,7 @@ export const CHESTS = {
   equip_empty: 'Puste miejsce',
   equip_best: 'Polecane',
   equipped: '{name} zakłada: {item}.',
-  use_all: 'Dodaj wszystkim bohaterom',
+  use_all: 'Ustaw wszystkim bohaterom',
   used_by: 'Bohaterowie: {n}/{of}',
   use_hide: 'Ukryj',
   use_done: '{item}: dodano do zapasów {count} [bohatera|bohaterów|bohaterów].',

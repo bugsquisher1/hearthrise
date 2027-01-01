@@ -137,7 +137,7 @@ function menuHtml(ctx) {
       + (e.group.account || []).map((p) => cell('data-app="' + esc(p.app) + '"', glyphSvg(ctx.glyphs, p.glyph), t(p.iron), '')).join('')).join('') + '</div>';
 }
 
-const SPOT_MS = 3000;   // how long a press keeps its spot clear of Skip Tutorial
+const SPOT_MS = 12000;   // how long a press keeps its spot clear of Skip Tutorial: one press there takes nothing, the next one counts
 
 /** Mount the phone's HUD over the shell's windows. { patch(), foot(), destroy(), sheet(id) } */
 export function mountPhoneHud(ctx, worldHud) {
@@ -275,7 +275,7 @@ export function mountPhoneHud(ctx, worldHud) {
   function onPress(e) {
     const at = e.target.closest ? e.target : null;
     if (!at) return;
-    if (e.isTrusted && at.closest('[data-hs-act="quest-skip"]') && e.timeStamp - spot.at < SPOT_MS && Math.hypot(e.clientX - spot.x, e.clientY - spot.y) < 24) { e.stopPropagation(); e.preventDefault(); return; }
+    if (e.isTrusted && at.closest('[data-hs-act="quest-skip"]') && e.timeStamp - spot.at < SPOT_MS && Math.hypot(e.clientX - spot.x, e.clientY - spot.y) < 24) { spot.at = -Infinity; calm = Math.max(calm, e.timeStamp + 400); e.stopPropagation(); e.preventDefault(); return; }
     if (e.isTrusted) spot = { x: e.clientX, y: e.clientY, at: e.timeStamp };
     if (e.isTrusted && e.timeStamp < calm) { e.stopPropagation(); e.preventDefault(); return; }
     if (at.closest('.ph-menu .ph-cell, .ph-strip [data-ph="open"], .hsum-actions > button')) calm = e.timeStamp + 400;

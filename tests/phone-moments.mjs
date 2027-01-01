@@ -278,8 +278,8 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     if (!await o.page.evaluate((w) => { const c = document.querySelector(w + '.iv-cells'), i = document.querySelector(w + '.iv-item.is-on'); return !i && !!c && c.getBoundingClientRect().bottom > 200; }, W)) o.say('opened again, Inventory is not on the bag');
     await o.page.locator(W + '[data-hs-act="tab"][data-tab="hunt"]').first().tap(); await o.page.waitForTimeout(700); await shot(o.page, 'loot-' + viewport.width);
     const l = await o.page.evaluate((w) => { const rows = [...document.querySelectorAll(w + '.hw-loot-row')], well = document.querySelector(w + '.iv-well').getBoundingClientRect(), first = rows[0] && rows[0].getBoundingClientRect(), of = (q) => rows[0].querySelector(q).getBoundingClientRect();
-      return first ? { rows: rows.length, cut: Math.round(Math.max(0, first.bottom - well.bottom)), beside: of('select').left >= of('.hw-loot-name').right - 1 } : { rows: 0 }; }, W);
-    if (!l.rows || l.cut || !l.beside) o.say('Hunt Loot stands ' + JSON.stringify(l)); else { await o.press(W + '.hw-loot-row select', 40); await o.wide(W + '.hw-loot'); }
+      return first ? { rows: rows.length, cut: Math.round(Math.max(0, first.bottom - well.bottom)), beside: of('select').left >= of('.hw-loot-name').right - 1, tabs: innerWidth > 600 && [...document.querySelectorAll(w + '.iv-tabs')].some((e) => e.getClientRects().length) } : { rows: 0 }; }, W);
+    if (!l.rows || l.cut || !l.beside || l.tabs) o.say('Hunt Loot stands ' + JSON.stringify(l)); else { await o.press(W + '.hw-loot-row select', 40); await o.wide(W + '.hw-loot'); }
     await o.ctx.close();
   }
 
@@ -476,7 +476,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     await o.ctx.close();
   }
 
-  if (runs('PN-15')) for (const [viewport, lang] of [[UPRIGHT, ''], [SMALL, 'pl-PL'], [SMALL, 'pt-BR']]) {
+  if (runs('PN-15')) for (const [viewport, lang] of [[UPRIGHT, ''], [SMALL, 'pl-PL'], [SMALL, 'pt-BR'], [{ width: 734, height: 343 }, '']]) {
     const o = await enter('PN-15', lang, viewport, (e) => { rest(e); e.gold = 90000; e.inventory = Object.assign({}, e.inventory, { [CACHE]: 1 }); }, quiet), W = '[data-hs-win="cache"] ', quote = (offer) => ({ ok: true, caches: { [CACHE]: { fee: 2060, coin: 6864 } }, offer, day: { done: 0, max: 60 }, press: 15 }); let up = false;
     o.s.answer = { hr_cache_quote: () => quote(up ? OFFER : null), hr_cache_open: () => { up = true; return Object.assign({ ok: true, quote: quote(OFFER), envelope: o.s.next() }); } };
     await o.page.locator('.ph-base [data-win="inventory"]').tap(); await o.page.waitForTimeout(900);
@@ -489,6 +489,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
       await o.page.locator(W + '[data-hs-act="cb-open"]').tap(); if (!await wait(o.page, (w) => document.querySelectorAll(w + '.cb-offer').length === 3, W, 8000)) o.say('CONTROL no three rewards');
       await o.page.waitForTimeout(1500); await shot(o.page, 'cache-open-' + viewport.width + (lang || 'en')); await o.wide(W.trim());
       const over = await o.page.evaluate((w) => { const r = document.querySelector(w).getBoundingClientRect(), at = [0.6, 0.8, 0.97].map((f) => document.elementFromPoint(innerWidth / 2, r.top + r.height * f)); return at.filter((e) => !e || !e.closest(w)).map((e) => (e ? e.className : 'nothing')); }, W.trim()); if (over.length) o.say('over its rewards lies: ' + over);
+      const low = await o.page.evaluate((w) => [...document.querySelectorAll(w + '.cb-name')].map((e) => Math.round(e.getBoundingClientRect().bottom)).filter((y) => y > innerHeight), W); if (viewport.width > 600 && low.length) o.say('a reward\'s name is under the page\'s end: ' + low);
     }
     await o.ctx.close();
   }
@@ -527,7 +528,6 @@ const MUTANTS = [
   ['PN-7 the comparison keeps its frame', M, '.pv-win { width: 100%;', '.pv-win { width: 300px;'],
   ['PN-8 the three trees stand under each other', L, '1fr / repeat(3, minmax(0, 1fr)); gap: 0 5px;', '1fr / minmax(0, 1fr); gap: 0 5px;'],
   ['PN-1 the Polish title runs off both sides', M, '[data-ui]:lang(pl) .yr h2 { font-size: var(--t-h2);', '[data-ui]:lang(pl) .yr h2 { font-size: var(--t-num);'],
-  ['PN-15 the item\'s own presses stay over its cache', 'src/styles/phone-pages.css', '.hs-win:not(.is-top) .iv-item.is-on { visibility: hidden; }', '.hs-win:not(.is-top) .iv-item.is-on { }'],
   ['PN-14 the replay\'s line is squeezed between its presses', M, '.dr-bar > .dr-line { order: -1; flex: 1 0 60%; }', '.dr-bar > .dr-line { }'],
   ['PN-13 the death card stands off the right side', M, 'inset: auto 8px calc(var(--ph-foot) + 8px) auto; transform: none;', 'transform: none;'],
   ['PN-12 every notice stands over the fight', 'src/styles/phone.css', '.hw-alert ~ .hw-alert:is(li) { display: none; }', '.hw-alert ~ .hw-alert:is(li) { }'],
@@ -546,6 +546,8 @@ const MUTANTS = [
   ['PN-27 a folded lesson becomes a box', 'src/styles/phone-side.css', ':root[data-phone]:not([data-sheet="hero"]) .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer.is-min:not(#hs-none) { bottom:', ':root[data-phone][data-phone] .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer.is-min:not(#hs-none) { bottom:'],
   ['PN-26 Character touches Inventory on a narrow phone', 'src/styles/phone-hud.css', ':lang(en) .ph-nav > span { letter-spacing: clamp(-.6px,', ':lang(en) .ph-nav > span { letter-spacing: clamp(0px,'],
   ['PN-25 Start Hunt, off, lies over Stop Job', L, '> .hw-hunt-enter:disabled { display: none; }', '> .hw-hunt-enter:disabled { color: inherit; }'],
+  ['PN-15 held sideways, Open hangs off the cache\'s page', 'src/styles/phone-side.css', '.cb:not([data-step="open"]) > .cb-foot.cb-foot { bottom: 0;', '.cb:not([data-step="open"]) > .cb-foot.cb-foot { position: static; margin-top: 90px;'],
+  ['PN-15 held sideways, the shelf is wider than the page', 'src/styles/phone-side.css', '.cb-stage > .cb-stone { width: 100%;', '.cb-stage > .cb-stone { color: inherit;'],
   ['PN-24 held sideways, Hunt Loot keeps the bag\'s tabs over it', 'src/styles/phone-pages.css', '> .iv-view > .iv-page:not([hidden])) > .iv-tabs { display: none; }', '> .iv-view > .iv-page:not([hidden])) > .iv-tabs { color: inherit; }'],
   ['PN-24 a find\'s rule falls under it', 'src/styles/phone-pages.css', '.hw-loot-row { display: grid;', '.hw-loot-row { gap: 0;'],
   ['PN-23 a low page cuts the hero', 'src/styles/phone-lists.css', '.so-pf { grid-template-columns: 148px minmax(0, 1fr); align-content', '.so-pf { align-content'],

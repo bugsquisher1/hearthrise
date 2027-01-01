@@ -129,4 +129,21 @@
   /* the end and its Depth each have a line: the dot between them was left at a line's start */
   :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rp-place > :is(.hsum-reason, .rp-depth) { flex: 1 0 100%; margin: 0; }
   :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rp-place .rp-dot { display: none; }
+  /* a cache: its title clear of the page's name, Open whole on the page's end, the shelf no wider than the page */
+  :root[data-phone][data-ui] .cb.cb { margin-block: 0; min-height: 0; }
+  :root[data-phone][data-ui] .cb > .cb-head { padding-top: 8px; }
+  :root[data-phone][data-ui] .cb > .cb-stage { width: 100%; }
+  :root[data-phone][data-ui] .cb-stage > .cb-stone { width: 100%; object-fit: cover; object-position: 0 0; }
+  /* opened: the three rewards at half size, each with its name and numbers in view (early.css does the same on a short laptop) */
+  :root[data-phone][data-ui] .cb[data-step="open"] .cb-kick { display: none; }
+  :root[data-phone][data-ui] .cb[data-step="open"] .cb-pic { height: calc(36 * var(--m-ap)); }
+  :root[data-phone][data-ui] .cb[data-step="open"] .cb-pic > .hh-icon { width: calc(32 * var(--m-ap)); height: calc(32 * var(--m-ap)); }
+  :root[data-phone][data-ui] .cb[data-step="open"] .cb-pic > canvas { width: calc(39 * var(--m-ap)); height: calc(27 * var(--m-ap)); }
+  :root[data-phone][data-ui] .cb[data-step="open"] .cb-stone { top: calc(34 * var(--m-ap)); }
+  :root[data-phone][data-ui] .cb[data-step="open"] .cb-line { min-height: 0; }
+  :root[data-phone][data-ui] .cb[data-step="open"] .cb-offers > li + li { background-size: 1px calc(100% - 51 * var(--m-ap)); }
+  :root[data-phone][data-ui] .cb[data-turn] .cb-box { left: calc(50% - 16 * var(--m-ap)); width: calc(32 * var(--m-ap)); height: calc(32 * var(--m-ap)); }
+  :root[data-phone][data-ui] .cb[data-turn] .cb-box > .hh-icon { width: calc(32 * var(--m-ap)); height: calc(32 * var(--m-ap)); }
+  :root[data-phone][data-ui] .cb:not([data-step="open"]) > .cb-foot.cb-foot { bottom: 0; z-index: 2; padding: 4px 0; }
+  :root[data-phone][data-ui] .cb > .cb-foot > button { height: auto; min-height: 44px; }
 }

@@ -49,7 +49,6 @@
 
 /* ── a sheet from the foot: Item Details, over the bottom, as tall as it needs ── */
 :root[data-ph-page]:has(.hs-win.is-top .iv-item.is-on) .ph { z-index: 1; }
-:root[data-phone] .hs-win:not(.is-top) .iv-item.is-on { visibility: hidden; }   /* a page opened from the item (its cache) stands alone: the item's presses lay over the rewards */
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv > .iv-item.is-on { position: absolute; inset: auto 0 calc(-1 * var(--ph-foot)); width: auto; height: auto; max-width: none; max-height: calc(100dvh - 40px); padding: 30px 14px calc(12px + var(--ph-safe)); border: 0; border-top: 2px solid var(--k-bronze); background: var(--k-body); box-shadow: 0 -2px 0 var(--k-void), inset 0 2px 0 var(--k-void), 0 0 0 100vmax color-mix(in srgb, var(--k-void) 66%, transparent); animation: ph-up 180ms ease-out; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv-item.is-on::after, :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv-item > .ik-plate, :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv-item .it-chat { display: none; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv-item::before { inset: 0; }

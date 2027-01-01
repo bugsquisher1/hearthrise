@@ -197,7 +197,7 @@ const PLANTS = [
 /* and on a phone (played 2026-12-31): each of these stopped a first day there */
 const LISTS = 'src/styles/phone-lists.css', LOW = '734x343';
 const PHONE_PLANTS = [
-  ['a double tap on Shop skips the tutorial', 'src/shell/widgets/phone-hud.js', (text) => text.replace('calm = e.timeStamp + 400;', () => 'calm = 0;').replace('const SPOT_MS = 3000;', () => 'const SPOT_MS = 0;'), 'FS-', 7],
+  ['a double tap on Shop skips the tutorial', 'src/shell/widgets/phone-hud.js', (text) => text.replace('calm = e.timeStamp + 400;', () => 'calm = 0;').replace('const SPOT_MS = 12000;', () => 'const SPOT_MS = 0;'), 'FS-', 7],
   ['Leave Hunt asks again and the second press has no ring', 'src/shell/widgets/phone-hud.js', swap('.ph-strip :is([data-ph="leave"], [data-ph="go"]):not([hidden])', '.ph-strip [data-ph="leave"]:not([hidden])'), 'FS-', 3],
   ['sideways, Save leaves the page', LISTS, swap('.cfa-foot.cfa-foot { height: auto;', '.cfa-foot.cfa-foot { height: auto; margin-top: 200px;'), 'FS-2', 2, LOW],
   ['sideways, Claim hangs out of the card', 'src/styles/phone.css', swap('.hs-coach-foot:has(> .hs-coach-claim) > .hs-quest-step { display: none; }', '.hs-coach-foot:has(> .hs-coach-claim) > .hs-quest-step { display: none; }\n  :root[data-phone] .app .hs-coach-foot > .hs-coach-claim.hs-coach-claim { position: relative; left: 300px; }'), 'FS-13|FS-2', 3, LOW],
@@ -336,14 +336,18 @@ async function play(world, set, { shots = SHOTS, until = 8, plant = null, accoun
     /* a finger that taps twice: on what opens a page the second one goes nowhere; the pay after it says the tutorial still runs */
     const twice = PHONE && /data-ph="open"|data-hs-open=|"rare-home"/.test(press.tag); if (twice) { await page.waitForTimeout(120); await page.touchscreen.tap(press.x, press.y); }
     /* ...and Skip Tutorial drawn under that finger takes nothing: it is pressed there, at once, and the tutorial still runs */
-    let held = false;
-    if (PHONE && await page.waitForFunction(() => window.__skip, null, { timeout: WATCH_MS, polling: 50 }).catch(() => null)) {
-      await page.touchscreen.tap(press.x, press.y); await page.waitForTimeout(500);
-      held = await page.evaluate(() => !!document.querySelector('[data-hs-act="quest-skip"]'));
-    }
-    await page.waitForTimeout(WATCH_MS + 100);
+    let held = false, tapped = false;
+    const stay = async (ms) => {
+      if (!PHONE || twice || tapped) { await page.waitForTimeout(ms); return; }
+      if (!await page.waitForFunction(() => window.__skip, null, { timeout: ms, polling: 50 }).catch(() => null)) return;
+      tapped = true;
+      await page.evaluate(() => { window.__skipped = false; document.addEventListener('click', (e) => { window.__skipped ||= !!e.target.closest?.('[data-hs-act="quest-skip"]'); }); });   // a press the page swallows never gets here
+      await page.touchscreen.tap(press.x, press.y); await page.waitForTimeout(Math.max(ms, 500));
+      held = await page.evaluate(() => !window.__skipped);
+    };
+    await stay(WATCH_MS + 100);
     /* ...and on a slow machine until the server has answered this press and what comes next has been drawn: two planted faults came after the look had ended */
-    if (asking.size) { for (const t = Date.now(); asking.size && Date.now() - t < 8000;) await page.waitForTimeout(100); await page.waitForTimeout(WATCH_MS); }
+    if (asking.size) { for (const t = Date.now(); asking.size && Date.now() - t < 8000;) await stay(100); await stay(WATCH_MS); }
     const under = await page.evaluate(() => { window.__watch = false; return [...new Set(window.__under)]; });
     if (/quest-claim|data-fsd="claim"/.test(press.tag)) for (let i = 0; !(await paid()).includes(step); i++) { if (refused.length) break; if (i > 11) await red('FS-4 at ' + step + ' the first press on Claim did not pay'); await page.waitForTimeout(500); }
     if (under.length && !twice && !(held && under.length === 1)) await red('FS-3 after ' + (press.words || press.tag) + ' at ' + step + ', a second press on the same spot hits ' + under.join(' and '));

@@ -60,7 +60,8 @@ const RUN_LIMIT_S = 180;
 /* The client-guards commands that stay on GitHub: inner command -> seconds measured there, why. */
 export const SLOW = new Map([
   ['node tests/hunt-scene-live.mjs --node', '314-429 s (41600804145, 41697486160), one engine run per case; red once in the last 30 runs'],
-  ['node tests/hunt-scene-live.mjs --mutate', 'minutes per mutant over the same cases'],
+  ['node tests/hunt-scene-live.mjs --mutate --shard=1/2', 'minutes per mutant over the same cases'],
+  ['node tests/hunt-scene-live.mjs --mutate --shard=2/2', 'its other half'],
   ['node tests/world-town-home.mjs --selftest', '531 s (41697486160)'],
   ['node tests/selfcheck-no-global-dml.mjs --selftest', '126-288 s; its plain run is the one that reads the chain'],
   ['node tools/board-from-git.mjs --selftest', '81 s (41697486160), reads git history; a docs tool'],

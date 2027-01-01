@@ -8,9 +8,7 @@
 
 import { addPack, wordsInPlace } from '../data/lang.js';
 import { PACK } from '../data/text/pt-BR/pack.js';
-import { SIGN_IN } from '../data/text/pt-BR/sign-in.js';
 import { WORD_TABLES } from './word-tables.js';
 
-addPack(SIGN_IN);   // again, for a page whose first try at them failed
 addPack(PACK);
 wordsInPlace(WORD_TABLES);

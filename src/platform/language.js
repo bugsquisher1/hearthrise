@@ -11,7 +11,6 @@
 //                (a meta tag) its content, data-pt-href, -alt and -aria-label those attributes. A [data-lang] element is a switch: its press keeps the pick and reloads.
 //   the tables   data-tables on this script's tag: the game's tables are left open as they are made, so their words can be put
 //                in the language (src/data/lang.js, step 0, done here because a module can't run first in a bundle).
-//   the words    on play.html, the sign-in screen's in that language: a file of its own, asked for here so English never loads it.
 // English runs none of it but the switch. No game state.
 // ════════════════════════════════════════════════════════════════════════
 (function language(win) {
@@ -52,10 +51,6 @@
     var was = Object.freeze;
     Object.freeze = Object.assign(function (o) { return o; }, { was: was });
   }
-
-  /* the sign-in screen's words: a module written here runs before the page's own (boot.js), as modules run in the order they stand in */
-  var WORDS = { pt: 'src/data/text/pt-BR/sign-in.js', pl: 'src/data/text/pl-PL/sign-in.js' };   // whole, so the site build finds them (SITE-11)
-  if (mark && tag && tag.hasAttribute('data-tables') && doc.readyState === 'loading') doc.write('<script type="module" src="' + WORDS[mark] + ((/\?.*/.exec(tag.getAttribute('src') || '') || [])[0] || '') + '"><\/script>');
 
   function words() {
     if (!mark) return;

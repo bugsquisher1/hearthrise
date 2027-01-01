@@ -38,13 +38,13 @@ const SOURCES = Object.freeze({ device: src('src/platform/language.js'), pick: s
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /* ── LT-1 ── */
-function device(code, { saved = null, browser = 'en-US', tables = true, blocked = false, late = false } = {}) {
-  const kept = {}, on = {}, wrote = [];
+function device(code, { saved = null, browser = 'en-US', tables = true, blocked = false } = {}) {
+  const kept = {}, on = {};
   if (saved !== null) kept['hr.lang'] = saved;
   const el = (attrs, text = '') => ({ attrs, textContent: text, getAttribute: (a) => (a in attrs ? attrs[a] : null), setAttribute: (a, v) => { attrs[a] = v; }, removeAttribute: (a) => { delete attrs[a]; }, hasAttribute: (a) => a in attrs });
   const word = el({ 'data-pt': 'Carregando…', 'data-pl': 'Wczytywanie…' }, 'Loading…'), meta = el({ 'data-pt-content': 'Um jogo', 'data-pl-content': 'Gra', content: 'A game' });
   const buttons = ['en', 'pt-BR', 'pl-PL'].map((l) => el({ 'data-lang': l }));
-  const doc = { documentElement: { lang: 'en' }, currentScript: el(Object.assign({ src: 'src/platform/language.js?v=9.9.9' }, tables ? { 'data-tables': '' } : {})), readyState: late ? 'complete' : 'loading', write: (h) => { wrote.push(h); }, addEventListener: (n, f) => { on[n] = f; },
+  const doc = { documentElement: { lang: 'en' }, currentScript: el(tables ? { 'data-tables': '' } : {}), addEventListener: (n, f) => { on[n] = f; },
     querySelectorAll: (q) => { const own = /^\[(data-(?:pt|pl)(?:-[a-z-]+)?)\]$/.exec(q); return own ? [word, meta].filter((e) => own[1] in e.attrs) : buttons; } };
   let reloads = 0;
   const win = { document: doc, navigator: { language: browser }, location: { reload: () => { reloads++; } },
@@ -54,7 +54,7 @@ function device(code, { saved = null, browser = 'en-US', tables = true, blocked 
   const was = inner.freeze;
   vm.runInContext(code, box);
   on.DOMContentLoaded();
-  return { kept, buttons, word, meta, wrote: wrote.join(), lang: doc.documentElement.lang, code: win.HearthriseLanguage.code, at: win.HearthriseLanguage.at, open: inner.freeze !== was, page: win.HearthriseLanguage,
+  return { kept, buttons, word, meta, lang: doc.documentElement.lang, code: win.HearthriseLanguage.code, at: win.HearthriseLanguage.at, open: inner.freeze !== was, page: win.HearthriseLanguage,
     press: (l) => { on.click({ target: { closest: () => buttons.find((b) => b.attrs['data-lang'] === l) } }); return reloads; } };
 }
 function lt1(code) {
@@ -68,9 +68,6 @@ function lt1(code) {
   want('Polish writes the page', pl.lang === 'pl-PL' && pl.word.textContent === 'Wczytywanie…' && pl.meta.attrs.content === 'Gra' && pl.open);
   want('each page script says its own words', [pl, pt, en].map((d) => d.page.say('e', 'pt', 'pl')).join() === 'pl,pt,e');
   want('Portuguese writes the page', pt.lang === 'pt-BR' && pt.word.textContent === 'Carregando…' && pt.meta.attrs.content === 'Um jogo');
-  const tag = (l) => '<script type="module" src="src/data/text/' + l + '/sign-in.js?v=9.9.9"></script>';
-  want('a page loads the sign-in words of its own language and no other’s', pt.wrote === tag('pt-BR') && pl.wrote === tag('pl-PL') && en.wrote === '');
-  want('a page with no tables, or one already up, is never written to', !device(code, { saved: 'pt-BR@5', tables: false }).wrote && !device(code, { saved: 'pt-BR@5', late: true }).wrote);
   want('English leaves the page alone', en.lang === 'en' && en.word.textContent === 'Loading…' && en.meta.attrs.content === 'A game');
   want('the tables stay open in Portuguese alone', pt.open && !en.open && !device(code, { saved: 'pt-BR@5', tables: false }).open);
   want('the switch shows the one that stands', eq([en, pt, pl].map((d) => d.buttons.map((b) => b.attrs['aria-pressed'] === 'true').indexOf(true)), [0, 1, 2]));
@@ -236,8 +233,6 @@ async function selftest() {
     ['LT-1', 'a refused save reloads anyway', all(edit('device', 'if (win.HearthriseLanguage.keep(to)) { win.location.reload(); return; }', 'win.HearthriseLanguage.keep(to); win.location.reload(); return;'))],
     ['LT-1', 'the page keeps its English lang', all(edit('device', '    doc.documentElement.lang = code;\n', ''))],
     ['LT-1', 'Polish reads the Portuguese words', all(edit('device', "'pl-PL': 'pl'", "'pl-PL': 'pt'"))],
-    ['LT-1', 'no page asks for its sign-in words', all(edit('device', "doc.write('<script", "void ('<script"))],
-    ['LT-1', 'a page already up is written over', all(edit('device', " && doc.readyState === 'loading'", ''))],
     ['LT-1', 'the tables are opened in English too', all(edit('device', "if (mark && tag && tag.hasAttribute('data-tables'))", "if (tag && tag.hasAttribute('data-tables'))"))],
     ['LT-2', 'the older pick wins', all(edit('pick', 'if (held && held.at > page.at)', 'if (held && held.at < page.at)'))],
     ['LT-2', 'every open reloads', all(edit('pick', 'reload: held.v !== page.code', 'reload: true'))],

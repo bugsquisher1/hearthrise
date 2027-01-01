@@ -17,6 +17,9 @@
 //   LANG(), locale()      'en' | 'pt-BR' | 'pl-PL', and what Intl takes
 // tests/lang-pack.mjs fails on any sentence the pack lacks. PURE ESM.
 
+import { SIGN_IN as PT } from './text/pt-BR/sign-in.js';
+import { SIGN_IN as PL } from './text/pl-PL/sign-in.js';
+
 /** The languages a player can pick, each by its own name (never translated). */
 export const LANGUAGES = Object.freeze([Object.freeze({ value: 'en', label: 'English' }), Object.freeze({ value: 'pt-BR', label: 'Português (Brasil)' }),
   Object.freeze({ value: 'pl-PL', label: 'Polski' })]);
@@ -202,7 +205,7 @@ export function wordsInPlace(tables) {
   for (const o of seen) if (!ArrayBuffer.isView(o)) freeze(o);
 }
 
-/* THE PAGE'S LANGUAGE (src/platform/language.js, before any module): the sign-in screen's words came before this file did (text/pt-BR/sign-in.js,
-   text/pl-PL/sign-in.js), so they are here before the first sentence is asked for, at load included. English loads neither. Nowhere else (an Edge run, a tool, a test) is there one. */
+/* THE PAGE'S LANGUAGE (src/platform/language.js, before any module): the sign-in screen's words are in this file's graph, so they are here
+   before the first sentence is asked for, at load included. Nowhere else (an Edge run, a tool, a test) is there one. */
 const page = /** @type {any} */ (globalThis).HearthriseLanguage;
-if (page && page.code !== 'en') setLang(page.code, page.words);
+if (page && page.code !== 'en') setLang(page.code, page.code === 'pl-PL' ? PL : PT);

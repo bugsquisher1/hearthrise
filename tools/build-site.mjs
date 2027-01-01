@@ -319,8 +319,6 @@ function scanJs(file, src, tops) {
   for (const m of src.matchAll(BARE_RE)) imports.push(['import', from(m[1])]);
   for (const m of src.matchAll(DYNAMIC_RE)) { imports.push(['import()', from(m[1])]); clauses.push(['*', from(m[1])]); }
   for (const m of src.matchAll(URL_RE)) imports.push(['new URL', from(m[1])]);
-  /* and the one script tag a platform script writes: the sign-in words of the page's language */
-  if (file === 'src/platform/language.js') for (const m of src.matchAll(/'(src\/data\/text\/[\w-]+\/sign-in\.js)'/g)) imports.push(['new URL', m[1]]);
   const token = new RegExp('(?<![\\w./-])((?:' + tops.join('|') + ')/[\\w./-]*)', 'g');
   for (const s of lex(src).strings) for (const m of s.matchAll(token)) named.push(m[1].replace(/\.+$/, ''));
   const blind = src.search(BLIND_RE) < 0 ? [] : Array.from(strip(src).noC.matchAll(BLIND_RE), (m) => m[1]);   // a comment may say it

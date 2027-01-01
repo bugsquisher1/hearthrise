@@ -232,7 +232,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
 
   /* held sideways (an outside checker, 2027-01-01): Party's tabs in reach; a lesson's name clear of Skip Tutorial; folded, a lesson over a hero's sheet stays a line */
   if (runs('PN-27')) for (const lang of ['', 'pt-BR', 'pl-PL']) {
-    const o = await enter('PN-27', lang, { width: 734, height: 343 }, (e) => { e.hunt.hunt_id = 'millrace_sewer'; }), at = lang || 'en';
+    const o = await enter('PN-27', lang, { width: 734, height: 343 }, (e) => { e.hunt.hunt_id = 'millrace_sewer'; e.quests = { claimed: FIRST_STEPS.slice(0, 2).map((q) => q.id), open: [{ id: FIRST_STEPS[2].id, done: false, gives: [] }], led: true }; }), at = lang || 'en';
     if (!await wait(o.page, () => !!document.querySelector('.ph-hearth .hi-medal') && !!document.querySelector('.is-hunt-topbar > .hs-pointer:not(.is-min) .hs-coach-min'))) o.say('CONTROL no lesson came with the fight');
     else {
       const said = await o.page.evaluate(() => {

@@ -58,6 +58,12 @@ services:
       # the game's own check on every new account (invites, sign-ups per address); live has it switched on in Supabase's settings
       GOTRUE_HOOK_BEFORE_USER_CREATED_ENABLED: "true"
       GOTRUE_HOOK_BEFORE_USER_CREATED_URI: pg-functions://postgres/public/hr_signup_gate
+      # live's own password rules (src/data/account-rules.js); a leaked one is asked of haveibeenpwned.com by the first letters of its mark alone, and passes when that is out of reach, as on live
+      GOTRUE_SECURITY_CAPTCHA_ENABLED: "${CAPTCHA:-false}"   # CAPTCHA='true' and CAPTCHA_SECRET, from the day live's sign-in asks for the check
+      GOTRUE_SECURITY_CAPTCHA_PROVIDER: turnstile
+      GOTRUE_SECURITY_CAPTCHA_SECRET: "${CAPTCHA_SECRET:-}"
+      GOTRUE_PASSWORD_MIN_LENGTH: 10
+      GOTRUE_PASSWORD_HIBP_ENABLED: "true"
       GOTRUE_MAILER_AUTOCONFIRM: "false"
       GOTRUE_MAILER_URLPATHS_CONFIRMATION: /auth/v1/verify
       GOTRUE_MAILER_URLPATHS_RECOVERY: /auth/v1/verify
@@ -111,11 +117,23 @@ services:
     image: node:24-bookworm-slim
     depends_on: { db: { condition: service_healthy } }
     working_dir: /game
-    volumes: [ "../..:/game:ro" ]
+    # it sees the engine's own files and nothing else
+    volumes:
+      - ../../package.json:/game/package.json:ro
+      - ../../node_modules/postgres:/game/node_modules/postgres:ro
+      - ../../services/hunt-host:/game/services/hunt-host:ro
+      - ../../src:/game/src:ro
+      - ../../supabase/functions/hr-accrue:/game/supabase/functions/hr-accrue:ro
+    user: node
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [ "no-new-privileges:true" ]
+    mem_limit: ${HUNT_MEMORY:-2g}
     environment:
       HR_ENGINE_DB_URL: postgres://hr_engine_login:${ENGINE_PASSWORD}@db:6543/postgres
       SUPABASE_URL: ${PUBLIC_URL}
       HR_TICK_SHARED_SECRET: ${TICK_SECRET}
+      FUNCTIONS_AT: http://functions:9000
     stop_grace_period: 15s
     command: [node, services/hunt-host/main.mjs, --port, "8787", --procs, "${HUNT_PROCS:-2}"]
 
@@ -129,6 +147,10 @@ services:
       HR_ENGINE_DB_URL: postgres://hr_engine_login:${ENGINE_PASSWORD}@db:6543/postgres
       HR_TICK_SHARED_SECRET: ${TICK_SECRET}
       DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    cap_drop: [ALL]
+    security_opt: [ "no-new-privileges:true" ]
+    mem_limit: 1g
     command: [start, --main-service, /home/deno/main]
 
   backup-take:

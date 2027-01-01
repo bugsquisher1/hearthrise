@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ============================================================================
 // tests/one-machine-play.mjs — THE FAULTS OF THE TWO DEC 31 REVIEWS, PLAYED ON REAL PARTS (Docker; not in CI: it takes a machine of its own, a few minutes).
-//   node tests/one-machine-play.mjs <a file that makes the game in an empty Supabase database> [RESTORE] [PLACE] [AWAY] [LOCK] [LINES] [UPDATE] [KEEP] [WORSE] [RUSH] [NEAR] [FRONT] [SETUP] [ALONE] [TABS] [BACK]
+//   node tests/one-machine-play.mjs <a file that makes the game in an empty Supabase database> [RESTORE] [PLACE] [AWAY] [LOCK] [LINES] [UPDATE] [KEEP] [WORSE] [RUSH] [NEAR] [FRONT] [SETUP] [ALONE] [TABS] [BACK] [SHUT]
 //   RESTORE  two full copies: back to a second before the newer one, and to one after it; a second with no copy is refused at once; one after the last change goes to the end; a failed one leaves nothing
 //   PLACE    the database lets go of the backup's place: it takes a new one by itself, a full copy follows, the alarm says so and then that it is over; the same when the reader hangs
 //   AWAY     the store is away: the disk stops filling at its limit, the alarm comes, nothing already read is lost, and it goes on by itself
@@ -21,6 +21,8 @@
 //   ALONE    the hunt program without its database here (hunts.yml), over a locked link to a database whose certificate it checks: gone, it is told and left alone; frozen, started again
 //   TABS     the real page, left open in town through a whole move (Chromium): it saves nothing more in the old place, and is in the new one by itself, still signed in; with a window open, after one press
 //   BACK     today's machine to an older Supabase that holds an older game: the wrong login, an open source and a break halfway each leave that game whole; then it arrives whole
+//   SHUT     the hunt program sees none of the machine's keys but its own two, and can write nowhere; a short password is refused; the database's signed calls are answered, the daily bug
+//            summary's too, and the same signature from outside isn't
 // The store (tools/lib/locked-store.mjs) behaves as Cloudflare R2 documents its bucket locks: 409 on a delete or an overwrite. Everything is made here and removed after.
 // ============================================================================
 import { execFileSync, spawn } from 'node:child_process';
@@ -33,9 +35,10 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lockedStore } from '../tools/lib/locked-store.mjs';
 import { makeKeys, recovery } from '../services/one-machine/machine.mjs';
+import { tickBodySha256, tickBucketOf, tickTokenMac } from '../supabase/functions/hr-accrue/tick.js';
 
 const HERE = fileURLToPath(new URL('../services/one-machine/', import.meta.url)), [game, ...only] = process.argv.slice(2);
-if (!game || !existsSync(game)) { console.error('one-machine-play.mjs <game.sql> [RESTORE PLACE AWAY LOCK LINES UPDATE KEEP WORSE RUSH NEAR FRONT SETUP ALONE TABS BACK]'); process.exit(2); }
+if (!game || !existsSync(game)) { console.error('one-machine-play.mjs <game.sql> [RESTORE PLACE AWAY LOCK LINES UPDATE KEEP WORSE RUSH NEAR FRONT SETUP ALONE TABS BACK SHUT]'); process.exit(2); }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms)), t0 = Date.now(); let bad = 0;
 const ok = (name, yes, why = '') => { console.log(`${((Date.now() - t0) / 1000).toFixed(0).padStart(4)} s ${yes ? '✓' : '✗'} ${name}${why !== '' ? `: ${why}` : ''}`); if (!yes) bad += 1; };
 const HOST = execFileSync('docker', ['network', 'inspect', 'bridge', '-f', '{{(index .IPAM.Config 0).Gateway}}']).toString().trim();
@@ -64,8 +67,8 @@ const make = async (name, pw, people) => {
     select '00000000-0000-0000-0000-000000000000', gen_random_uuid(), 'authenticated', 'authenticated', 'made-up-' || i || '@example.test', '', now(), now(), now(), '{}', '{}' from generate_series(1, ${people}) i;
     create table public.play_marks (id serial primary key, at timestamptz default clock_timestamp(), pad text); alter table public.play_marks owner to postgres; revoke all on public.play_marks from anon, authenticated;`);
 };
-const LEASE = readFileSync(new URL('../supabase/migrations/4100-hunt-host-lease.sql', import.meta.url));   // the hunt program's own server file, which the game file may not hold
-const arrive = async (name, e) => { await must(dc(name, ['exec', '-T', '-e', `PGPASSWORD=${e.POSTGRES_PASSWORD}`, 'db', 'psql', '-h', '127.0.0.1', '-U', 'postgres', '-d', 'postgres', '-qX', '-v', 'ON_ERROR_STOP=1', '-o', '/dev/null'], { input: LEASE })); await must(run('node', ['move.mjs', 'arrive'], { env: { NO_PROXY: '*', MOVE_TO: url(name, 'postgres', e.POSTGRES_PASSWORD), HUNTS_AT: 'http://hunts:8787/functions/v1/hr-accrue', ENGINE_PASSWORD: e.ENGINE_PASSWORD, TICK_SECRET: e.TICK_SECRET } })); };
+const LEASE = ['4100-hunt-host-lease', '4101-bug-digest-address'].map((f) => readFileSync(new URL(`../supabase/migrations/${f}.sql`, import.meta.url), 'utf8')).join('\n');   // this machine's own server files, which the game file may not hold
+const arrive = async (name, e) => { await must(dc(name, ['exec', '-T', '-e', `PGPASSWORD=${e.POSTGRES_PASSWORD}`, 'db', 'psql', '-h', '127.0.0.1', '-U', 'postgres', '-d', 'postgres', '-qX', '-v', 'ON_ERROR_STOP=1', '-o', '/dev/null'], { input: LEASE })); await must(run('node', ['move.mjs', 'arrive'], { env: { NO_PROXY: '*', MOVE_TO: url(name, 'postgres', e.POSTGRES_PASSWORD), HUNTS_AT: 'http://hunts:8787/functions/v1/hr-accrue', ENGINE_HASH: 'none', ENGINE_PASSWORD: e.ENGINE_PASSWORD, TICK_SECRET: e.TICK_SECRET, PUBLISHABLE_KEY: e.PUBLISHABLE_KEY } })); };
 const mark = (name, pad = 0) => sql(name, `insert into public.play_marks (pad) select string_agg(md5(random()::text), '') from generate_series(1, ${Math.max(1, Math.round(pad * 32768))}); select pg_walfile_name(pg_current_wal_insert_lsn()); select pg_switch_wal();`).then((r) => r.split('\n')[0]);
 const marks = async (name) => Number(await sql(name, 'select count(*) from public.play_marks'));
 const copiesIn = () => [...S.files.keys()].filter((k) => k.endsWith('/whole')).length, changesIn = () => [...S.files.keys()].filter((k) => /(^|\/)wal\//.test(k)).length;
@@ -288,6 +291,25 @@ const parts = {
     } catch (e) { throw new Error(`${e.message}; the keeper said: ${told.slice(-900)}; the program: ${(await run('docker', ['logs', '--tail', '15', box])).out.slice(-900)}`); }
     finally { if (keeper) keeper.kill('SIGTERM'); if (existsSync(HERE + h)) await dc(h, ['down', '-v', '-t', '2'], { files: ['hunts.yml'] }); if (existsSync(HERE + n)) await run('docker', ['network', 'disconnect', '-f', 'playx_far', 'playx-db-1']); await run('docker', ['network', 'rm', 'playx_far']); rmSync(dir, { recursive: true, force: true }); }
   },
+  async SHUT() {
+    const n = '.env.plays', port = 8034, e = env(n, { GATE_PORT: String(port) }); await up(n); await make(n, e.POSTGRES_PASSWORD, 3); await arrive(n, e); await must(dc(n, ['up', '-d', 'rest', 'gate', 'hunts', 'mail', 'functions']));
+    const at = (await must(run('docker', ['inspect', 'plays-hunts-1', '-f', '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}']))).trim(), post = (to, body, h = {}) => fetch(to, { method: 'POST', headers: { 'content-type': 'application/json', ...h }, body, signal: AbortSignal.timeout(20000) }).then(async (r) => ({ code: r.status, text: await r.text() }), (x) => ({ code: 0, text: String(x) }));
+    await until('the hunt program', async () => (await fetch(`http://${at}:8787/health`).catch(() => ({}))).status === 200, 90);
+    /* every file it can open and its own settings, searched for every key of the machine */
+    const look = `const fs=require('fs'),k=JSON.parse(fs.readFileSync(0,'utf8')),hit=new Set();let n=0;const see=(t,w)=>{for(const [a,b] of k)if(t.includes(b))hit.add(a+' in '+w)};see(JSON.stringify(process.env),'settings');
+      const walk=(d)=>{let l;try{l=fs.readdirSync(d,{withFileTypes:true})}catch{return}for(const f of l){const p=(d==='/'?'':d)+'/'+f.name;if(/^\\/(proc|sys|dev|usr|lib|opt)$/.test(p))continue;if(f.isDirectory())walk(p);else if(f.isFile()){try{see(fs.readFileSync(p,'latin1'),p);n++}catch{}}}};walk('/');
+      let w='no';try{fs.writeFileSync('/game/x','x');w='yes'}catch{}console.log(JSON.stringify({n,hit:[...hit],w,uid:process.getuid()}))`;
+    const keys = Object.entries(e).filter(([k, v]) => /PASSWORD|SECRET|PASSPHRASE|KEY|JWT|COOKIE/.test(k) && k !== 'PUBLISHABLE_KEY' && String(v).length > 11), saw = JSON.parse((await must(run('docker', ['exec', '-i', 'plays-hunts-1', 'node', '-e', look], { input: JSON.stringify(keys) }))).trim());
+    ok('SHUT the hunt program has its own two keys and no other', saw.n > 100 && saw.hit.sort().join() === 'ENGINE_PASSWORD in settings,TICK_SECRET in settings', `${keys.length} keys looked for in ${saw.n} files: ${saw.hit.join(', ')}`); ok('SHUT it is nobody special and can write nowhere', saw.uid === 1000 && saw.w === 'no', `user ${saw.uid}, wrote: ${saw.w}`);
+    const join = (password) => post(`http://127.0.0.1:${port}/auth/v1/signup`, JSON.stringify({ email: 'made-up-short@example.test', password }), { apikey: e.PUBLISHABLE_KEY }), short = await until('the sign-in server', async () => { const r = await join('abc123def'); return r.code && r.code < 500 && r; }, 60);
+    ok('SHUT nine letters are too short for a password', short.code === 422 && /weak_password/.test(short.text), `${short.code} ${short.text.slice(0, 120)}`);
+    const body = '{"op":"tick"}', b = tickBucketOf(Date.now()), sha = tickBodySha256(Buffer.from(body)), signed = (secret) => ({ 'x-hr-tick-auth': `v1 t=${b} b=${sha} m=${tickTokenMac(b, sha, secret)}` }), E = '/functions/v1/hr-accrue';
+    const right = await post(`http://${at}:8787${E}`, body, signed(e.TICK_SECRET)), wrong = await post(`http://${at}:8787${E}`, body, signed('another'.repeat(8))), outside = await post(`http://127.0.0.1:${port}${E}`, body, { ...signed(e.TICK_SECRET), apikey: e.PUBLISHABLE_KEY });
+    ok('SHUT the scheduler is let in by its signature, from inside alone', right.code !== 401 && right.code > 0 && wrong.code === 401 && outside.code === 401, `right ${right.code} ${right.text.slice(0, 90)}, wrong ${wrong.code}, outside ${outside.code}`);
+    const none = await post(`http://${at}:8787/functions/v1/bug-digest`, '{}'), door = await post(`http://127.0.0.1:${port}/functions/v1/bug-digest`, '{}', { apikey: e.PUBLISHABLE_KEY, ...signed(e.TICK_SECRET) }), said = await sql(n, "select coalesce(public.hr_bug_digest_post(0), 'sent')");
+    const came = await until('the summary post', async () => (await run('docker', ['logs', 'plays-functions-1'])).out.length > 0 && await sql(n, 'select status_code from net._http_response order by id desc limit 1'), 60).catch(() => 'nothing');
+    ok('SHUT the daily summary is asked for and reaches the part that writes it, from inside alone', said === 'sent' && !['nothing', '401', '404'].includes(came) && none.code === 404 && door.code === 404, `${said}, ${came}; unsigned ${none.code}, outside ${door.code}`);
+  },
   async UPDATE() {
     const n = '.env.playm', old = '.play-old.yml'; S.files.clear(); const e = env(n, { ...store, GATE_PORT: '8018' }); writeFileSync(HERE + old, OLD); await up(n, ['compose.yml', old]); await make(n, e.POSTGRES_PASSWORD, 40);
     await arrive(n, e); await must(dc(n, ['up', '-d'], { files: ['compose.yml', old] })); await until('first full copy', () => copiesIn() === 1); await mark(n); const was = await sql(n, 'show server_version');
@@ -326,7 +348,7 @@ const parts = {
       await sql(n, `insert into public.play_marks default values`); await move('close'); const t = Date.now(), at = seen[8014]; await move('copy'); await wait(10000);
       const words = await g.evaluate(() => document.body.innerText); if (process.env.SHOTS) await g.screenshot({ path: `${process.env.SHOTS}/tab-2-closed.png` });
       const same = await run('node', ['move.mjs', 'check'], { env: { ...env2 } }); ok('TABS an open page saves nothing in a closed game, and both sides are the same', same.code === 0 && seen[8014] === at, `${seen[8014] - at} answers since; ${end(same)}`); ok('TABS it says so', /Connection lost|Updating|unavailable/.test(words));
-      await move('arrive', { HUNTS_AT: 'http://hunts:8787/functions/v1/hr-accrue', ENGINE_PASSWORD: b.ENGINE_PASSWORD, TICK_SECRET: b.TICK_SECRET }); await must(dc(o, ['up', '-d', 'hunts'])); await until('the new home answers', async () => (await page(8015, b.PUBLISHABLE_KEY, 'hr_no_such_thing')).code === 404, 90);
+      await move('arrive', { HUNTS_AT: 'http://hunts:8787/functions/v1/hr-accrue', ENGINE_HASH: 'none', ENGINE_PASSWORD: b.ENGINE_PASSWORD, TICK_SECRET: b.TICK_SECRET, PUBLISHABLE_KEY: b.PUBLISHABLE_KEY }); await must(dc(o, ['up', '-d', 'hunts'])); await until('the new home answers', async () => (await page(8015, b.PUBLISHABLE_KEY, 'hr_no_such_thing')).code === 404, 90);
       port = 8015; key = b.PUBLISHABLE_KEY; version = '9.9.9'; const l = loads, t2 = Date.now(); await g.waitForSelector('.new-version-reload', { timeout: 240000 }); ok('TABS with a window left open it asks for one press', loads === l, `${((Date.now() - t2) / 1000).toFixed(0)} s after the new version was out`); await g.keyboard.press('Escape'); const t3 = Date.now(); await until('the page in its new home', () => seen[8015] > 2, 420); await wait(8000); if (process.env.SHOTS) await g.screenshot({ path: `${process.env.SHOTS}/tab-3-after.png` });
       const there = await g.evaluate(() => document.body.innerText); ok('TABS chat and the live line come back too', await until('chat', async () => !/Connection lost/.test(await g.evaluate(() => document.body.innerText)), 60).catch(() => false)); ok('TABS the page is in the new place by itself, still signed in', loads > l && /Tabitha/.test(there) && seen[8014] === at, `${((Date.now() - t3) / 1000 - 8).toFixed(0)} s after the last key, with nothing open`);
     } catch (e) { if (process.env.SHOTS) await g.screenshot({ path: `${process.env.SHOTS}/tab-x.png` }); throw e; } finally { await browser.close(); web.close(); web.closeAllConnections(); }
@@ -351,7 +373,7 @@ const parts = {
     r = await move('copy'); ok('BACK a break halfway leaves the older game whole', r.code === 1 && await same(), r.out.trim().replace(/\s+/g, ' ').slice(-300)); await sql(n, 'begin; set transaction read write; drop function public.play_break(); commit;');
     r = await move('copy'); ok('BACK the game arrives', r.code === 0, end(r).slice(0, 700)); r = await move('check'); ok('BACK every row is the same on both sides', r.code === 0, r.out.trim().split('\n').slice(-6).join(' | ').slice(0, 700));
     await sql(n, 'begin; set transaction read write; create table public.play_gone (id int); drop table public.play_gone; insert into public.play_marks (pad) values (null); delete from public.play_marks where pad is null; commit;'); r = await move('check'); ok('BACK a source written to after it closed is told', r.code === 1 && /after it was closed/.test(r.out), end(r)); r = await move('copy'); ok('BACK and is not copied', r.code === 1 && /after it was closed/.test(r.out), end(r).trim());
-    r = await move('arrive', { HUNTS_AT: 'https://made-up.example.test/functions/v1/hr-accrue', HUNT_PROGRAM: 'no', SAVE_POOLS: '8', ENGINE_PASSWORD: b.ENGINE_PASSWORD, TICK_SECRET: b.TICK_SECRET }); let open = true; try { await sql(o, 'insert into public.play_marks default values'); } catch { open = false; }
+    r = await move('arrive', { HUNTS_AT: 'https://made-up.example.test/functions/v1/hr-accrue', HUNT_PROGRAM: 'no', SAVE_POOLS: '8', ENGINE_PASSWORD: b.ENGINE_PASSWORD, TICK_SECRET: b.TICK_SECRET, PUBLISHABLE_KEY: b.PUBLISHABLE_KEY }); let open = true; try { await sql(o, 'insert into public.play_marks default values'); } catch { open = false; }
     ok('BACK the older Supabase is the game again: open, its jobs on, nothing left aside', r.code === 0 && open && await sql(o, `select (select count(*) from cron.job where active) || ' ' || (select count(*) from pg_namespace where nspname like 'hraside%') || ' ' || (select save_pools from hr_tick_config)`) === '52 0 8', r.out.trim());
     ok('BACK its door is as it was', await sql(o, `select datacl::text || coalesce(shobj_description(oid, 'pg_database'), '') from pg_database where datname = 'postgres'`) === door, door);
     r = await move('open'); let again = true; try { await sql(n, `insert into public.play_marks default values`); } catch { again = false; } ok('BACK the source opens again', r.code === 0 && again, r.out.trim());

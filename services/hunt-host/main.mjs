@@ -8,7 +8,7 @@
 // play and save them with the live engine's own files (engine.mjs), and answer the pages' own asks at /functions/v1/hr-accrue as the edge
 // does. It holds nothing the database does not: stopped at any instant, the next save starts from the last one.
 // IT STOPS: on a signal it lets the lease go and the scheduler's next fire has the hunts. Killed, cut off or hung, the lease runs out in 20 s.
-// Needs the engine's login only. Never the service key, never the scheduler's secret.
+// Needs the engine's login only, and the scheduler's secret where the database is on this machine too. Never the service key.
 // ============================================================================
 import cluster from 'node:cluster';
 import { createServer } from 'node:http';
@@ -87,10 +87,11 @@ async function primary() {
 
 async function worker() {
   const { loadEngine } = await import('./engine.mjs');
-  const { handler, HS, exec, hash, maxBody } = await loadEngine();
+  const { handler, HS, exec, hash, maxBody, maxTick } = await loadEngine();
   process.on('SIGINT', () => {}); process.on('SIGTERM', () => {});   // the first process says when
   process.on('disconnect', () => process.exit(0)); cluster.worker.on('error', () => process.exit(0));   // the first process is gone
   let server = null, dark = false;
+  const ticks = !!process.env.HR_TICK_SHARED_SECRET;   // town work comes from the scheduler, signed (services/one-machine: its gate lets no such header in from outside)
   process.on('message', async ({ hunt, rest, lost }) => {
     if (lost !== undefined) { dark = lost; return; }
     /* replaced: it answers the asks it has, drops the idle connections and ends */
@@ -106,11 +107,18 @@ async function worker() {
     try {
       const path = req.url.split('?')[0];
       if (path === '/health' && req.method === 'GET') { res.writeHead(dark ? 503 : 200).end(dark ? 'no database' : 'ok'); return; }
-      if (path !== '/functions/v1/hr-accrue') { res.writeHead(404).end(); return; }
+      /* on one machine the database has this program's address alone: its signed post for the daily bug summary is handed on to the part that writes it, which checks the signature */
+      const on = ticks && process.env.FUNCTIONS_AT && path === '/functions/v1/bug-digest' && req.headers['x-hr-tick-auth'];
+      if (path !== '/functions/v1/hr-accrue' && !on) { res.writeHead(404).end(); return; }
       const chunks = []; let size = 0;
-      for await (const c of req) { size += c.length; if (size > maxBody) { res.writeHead(413, { connection: 'close' }).end(); req.destroy(); return; } chunks.push(c); }
+      const most = ticks && req.headers['x-hr-tick-auth'] ? maxTick : maxBody;
+      for await (const c of req) { size += c.length; if (size > most) { res.writeHead(413, { connection: 'close' }).end(); req.destroy(); return; } chunks.push(c); }
+      if (on) {
+        const r = await fetch(process.env.FUNCTIONS_AT + '/bug-digest', { method: 'POST', headers: { 'content-type': 'application/json', 'x-hr-tick-auth': req.headers['x-hr-tick-auth'] }, body: Buffer.concat(chunks), signal: AbortSignal.timeout(100000) });
+        res.writeHead(r.status, { 'content-type': 'application/json' }).end(Buffer.from(await r.arrayBuffer())); return;
+      }
       const headers = new Headers();
-      for (const [k, x] of Object.entries(req.headers)) if (typeof x === 'string' && k !== 'x-hr-tick-auth') headers.set(k, x);
+      for (const [k, x] of Object.entries(req.headers)) if (typeof x === 'string' && (ticks || k !== 'x-hr-tick-auth')) headers.set(k, x);
       const ans = await handler(new Request('http://host' + req.url, { method: req.method, headers, ...(size ? { body: Buffer.concat(chunks) } : {}) }));
       res.writeHead(ans.status, Object.fromEntries(ans.headers)).end(Buffer.from(await ans.arrayBuffer()));
     } catch (e) { say({ event: 'ask_threw', why: wordOf(e) }); if (!res.headersSent) res.writeHead(500); res.end(); }

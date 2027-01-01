@@ -14,7 +14,18 @@ services:
     restart: unless-stopped
     logging: { driver: json-file, options: { max-size: 20m, max-file: "5" } }
     working_dir: /game
-    volumes: [ "../..:/game:ro", "${DB_CA:?the database's certificate}:/db-ca.crt:ro" ]
+    volumes:   # the engine's own files alone
+      - ../../package.json:/game/package.json:ro
+      - ../../node_modules/postgres:/game/node_modules/postgres:ro
+      - ../../services/hunt-host:/game/services/hunt-host:ro
+      - ../../src:/game/src:ro
+      - ../../supabase/functions/hr-accrue:/game/supabase/functions/hr-accrue:ro
+      - "${DB_CA:?the database's certificate}:/db-ca.crt:ro"
+    user: node
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [ "no-new-privileges:true" ]
+    mem_limit: ${HUNT_MEMORY:-2g}
     environment:
       HR_ENGINE_DB_URL: ${HR_ENGINE_DB_URL:?}
       SUPABASE_URL: ${SUPABASE_URL:?}

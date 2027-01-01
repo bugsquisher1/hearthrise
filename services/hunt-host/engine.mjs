@@ -23,10 +23,11 @@ export async function loadEngine(env = process.env) {
   const HS = await import(new URL('hunt-settle.js', edge).href);
   const { PAYLOAD_SHA256 } = await import(new URL('payload-hash.js', edge).href);
   const { MAX_INTENT_BYTES } = await import(new URL('request.js', edge).href);
+  const { MAX_BODY_BYTES } = await import(new URL('tick.js', edge).href);
   Object.defineProperty(HS.countWorkerCpu(), 'cpuMs', { get: () => HS.WORKER_BOOT_MS, set: () => {} });
   const { default: postgres } = await import('postgres');
   const sql = engineSql(postgres, env.HR_ENGINE_DB_URL, 2);
-  return { handler, HS, sql, exec: engineExec(sql), hash: PAYLOAD_SHA256, maxBody: MAX_INTENT_BYTES };
+  return { handler, HS, sql, exec: engineExec(sql), hash: PAYLOAD_SHA256, maxBody: MAX_INTENT_BYTES, maxTick: MAX_BODY_BYTES };
 }
 
 /** A pool with index.ts's own settings (transaction pooling: no prepared names). */

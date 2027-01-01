@@ -5,7 +5,8 @@
 //   MOVE_FROM=<url> node services/one-machine/move.mjs close                  the game stops: jobs paused, no part of the game can enter the database, everyone's connection dropped. `open` undoes it
 //   MOVE_FROM=<url> MOVE_TO=<url> node services/one-machine/move.mjs copy    from a closed source (MOVE_REHEARSE=yes: from one still played). The target must hold no game yet,
 //                                                                             unless MOVE_REPLACE=yes: then the older game there makes way
-//   MOVE_TO=<url> ENGINE_PASSWORD=.. TICK_SECRET=.. HUNTS_AT=<address> .. move.mjs arrive    points the copy at its own machine and starts its jobs
+//   ENGINE_HASH=<what the game runs now> node services/one-machine/move.mjs engine    BEFORE closing: is the hunt engine in this folder that very one? (`curl <project>/functions/v1/hr-accrue` says its payload_sha256)
+//   MOVE_TO=<url> ENGINE_PASSWORD=.. TICK_SECRET=.. PUBLISHABLE_KEY=.. HUNTS_AT=<address> ENGINE_HASH=.. move.mjs arrive    the same question again, points the copy at its own machine and starts its jobs
 //   MOVE_FROM=<url> MOVE_TO=<url> node services/one-machine/move.mjs check   every row of every table, both sides
 //
 // Both ways: Supabase to the machine, and the machine back to Supabase. The source is only ever read, in one snapshot.
@@ -22,6 +23,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import postgres from 'postgres';
 
 const IMAGE = /image: (supabase\/postgres:\S+)/.exec(readFileSync(new URL('./compose.yml', import.meta.url), 'utf8'))[1];
@@ -259,10 +261,20 @@ export async function check(from = FROM, to = TO) {
   return { kinds, differ, changed, rows: Object.entries(a).filter(([k]) => k.startsWith('rows ')).reduce((n, [, v]) => n + Number(v.split(' ')[0]), 0) };
 }
 
+/** The engine in this folder is the one the game runs, to the byte, or nothing starts: another one would change fights, and a fix that is live but not in this folder would be lost in the move. */
+export function sameEngine(want, tool = new URL('../../tools/pack-edge.mjs', import.meta.url)) {
+  if (want === 'none') { console.log('ENGINE not compared: for a rehearsal alone'); return; }
+  if (!/^[0-9a-f]{64}$/.test(want || '')) throw new Error('ENGINE_HASH is needed: the payload_sha256 the game answers now (none, in a rehearsal)');
+  const mine = /\b[0-9a-f]{64}\b/.exec(execFileSync(process.execPath, [fileURLToPath(tool), 'hr-accrue', '--hash'], { encoding: 'utf8' }))?.[0];
+  if (mine !== want) throw new Error(`the engine in this folder is ${String(mine).slice(0, 12)}, the game runs ${want.slice(0, 12)}: bring this folder to the game's version first`);
+  console.log(`ENGINE the same: ${want.slice(0, 12)}`);
+}
+
 /** THE COPY BECOMES THE GAME: its engine's password, its own scheduler address and secret, the hunt program's lease, and only then its jobs. */
 export async function arrive(env = process.env) {
   const s = open(TO), at = env.HUNTS_AT, pw = env.ENGINE_PASSWORD, secret = env.TICK_SECRET;
-  if (!/^https?:\/\/[a-z0-9.:-]+\/functions\/v1\/hr-accrue$/.test(at || '') || !pw || !secret) throw new Error('HUNTS_AT, ENGINE_PASSWORD and TICK_SECRET are needed');
+  if (!/^https?:\/\/[a-z0-9.:-]+\/functions\/v1\/hr-accrue$/.test(at || '') || !pw || !secret || !env.PUBLISHABLE_KEY) throw new Error('HUNTS_AT, ENGINE_PASSWORD, TICK_SECRET and PUBLISHABLE_KEY are needed (without the last the scheduler posts nothing)');
+  if (env.HUNT_PROGRAM !== 'no') sameEngine(env.ENGINE_HASH);   // back on Supabase, its own engine plays
   try {
     await s.begin(async (t) => {
       await reopen(t);
@@ -275,7 +287,7 @@ export async function arrive(env = process.env) {
         alter table public.hr_tick_config drop constraint if exists hr_tick_config_edge_url_ck;
         update public.hr_tick_config set edge_url = ${lit(at)}, save_pools = ${Number(env.SAVE_POOLS || 0)} where id;
         alter table public.hr_tick_config add constraint hr_tick_config_edge_url_ck check (edge_url is null or edge_url = ${lit(at)});`);
-      for (const [name, v] of [['hr_tick_shared_secret', secret], ['hr_tick_gateway_apikey', env.PUBLISHABLE_KEY || '']]) if (v) {
+      for (const [name, v] of [['hr_tick_shared_secret', secret], ['hr_tick_gateway_apikey', env.PUBLISHABLE_KEY]]) {
         const [had] = await t`select id from vault.secrets where name = ${name}`;
         if (had) await t`select vault.update_secret(${had.id}, ${v})`; else await t`select vault.create_secret(${v}, ${name})`;
       }
@@ -299,4 +311,5 @@ else if (what === 'check') {
   if (r.changed) console.log(`DIFFERENT ${LATE}`);
   process.exit(r.differ.length || r.changed ? 1 : 0);
 } else if (what === 'arrive') { await arrive(); }
+else if (what === 'engine') sameEngine(process.env.ENGINE_HASH);
 } catch (e) { console.error(`STOPPED: ${e.message}`); process.exit(1); }

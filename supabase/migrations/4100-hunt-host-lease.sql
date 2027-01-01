@@ -308,6 +308,7 @@ begin
 end $$;
 
 -- ── §4 WHO MAY CALL ───────────────────────────────────────────────────────────
+-- hr_tick_owed stays its owner's alone, as before: pg_cron runs the scheduler as postgres. A scheduler under another login would need the grant.
 do $mig$
 declare v_sig text; v_role text;
 begin

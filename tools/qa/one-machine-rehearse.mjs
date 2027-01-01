@@ -30,7 +30,7 @@ const move = async (w, from, to, more = {}) => run('node', ['move.mjs', w], { en
 const words = (r) => r.out.split('\n').slice(-3).join(' | ').slice(0, 400);
 const STANDIN = `${STACK}-standin`, log = () => run('docker', ['logs', STANDIN]).then((r) => r.out), fresh = (f, more) => { writeFileSync(DIR + f, Object.entries({ ENV_FILE: f, ...makeKeys('http://gate:8080', 'http://127.0.0.1:1'), PG_SHARED: '256MB', ...more }).map(([k, v]) => `${k}='${v}'`).join('\n') + '\n', { mode: 0o600 }); };
 const gone = async (f, files) => { if (!existsSync(DIR + f)) return; await run('docker', ['network', 'disconnect', '-f', `${read(f).STACK}_default`, STANDIN]); await dc(f, ['down', '-v', '-t', '2'], { files }); rmSync(DIR + f, { force: true }); };
-const arriveAt = (f, more = {}) => { const e = read(f); return move('arrive', '', f, { HUNTS_AT: 'http://hunts:8787/functions/v1/hr-accrue', ENGINE_PASSWORD: e.ENGINE_PASSWORD, TICK_SECRET: e.TICK_SECRET, ...more }); };
+const arriveAt = (f, more = {}) => { const e = read(f); return move('arrive', '', f, { HUNTS_AT: 'http://hunts:8787/functions/v1/hr-accrue', ENGINE_HASH: 'none', ENGINE_PASSWORD: e.ENGINE_PASSWORD, TICK_SECRET: e.TICK_SECRET, PUBLISHABLE_KEY: e.PUBLISHABLE_KEY, ...more }); };
 const clock = async () => Number(await sql(file, 'select coalesce(max(extract(epoch from now() - settled_to)), 0)::int from public.hunt_sessions where ended_at is null'));
 
 /* a restore reads the changes back as after a crash. So a table kept out of the changes on purpose (unlogged: rate counters, who looks at which hunt) comes back empty, and a counter may stand up to 32 further; nothing else may differ */

@@ -22,6 +22,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lockedStore } from '../tools/lib/locked-store.mjs';
 import { makeKeys, recovery } from '../services/one-machine/machine.mjs';
+import { PASSWORD_MIN_LENGTH } from '../src/data/account-rules.js';
 
 process.env.BACKUP_PASSPHRASE = 'made up for this test';
 const here = (p) => fileURLToPath(new URL(p, import.meta.url)), backup = '../services/one-machine/backup.mjs';
@@ -45,6 +46,9 @@ try {
     const r = spawnSync(process.execPath, [here('../services/one-machine/move.mjs'), what], { env: { PATH: process.env.PATH, ...env }, encoding: 'utf8', timeout: 20000 });
     ok(`AWAY ${what} refuses a far database (${side})`, r.status === 2 && /not cleared/.test(r.stderr), `exit ${r.status} ${r.stderr}`);
   }
+  const engine = (v) => { const r = spawnSync(process.execPath, [here('../services/one-machine/move.mjs'), 'engine'], { env: { PATH: process.env.PATH, ...(v && { ENGINE_HASH: v }) }, encoding: 'utf8', timeout: 60000 }); return [r.status, r.stdout + r.stderr]; };
+  const mine = /\b[0-9a-f]{64}\b/.exec(spawnSync(process.execPath, [here('../tools/pack-edge.mjs'), 'hr-accrue', '--hash'], { encoding: 'utf8', timeout: 60000 }).stdout)?.[0], same = engine(mine), other1 = engine('a'.repeat(64)), unsaid = engine('');
+  ok('ENGINE the move goes on with the very engine the game runs, and with no other', same[0] === 0 && other1[0] === 1 && /the game runs aaaaaaaaaaaa/.test(other1[1]) && unsaid[0] === 1 && /ENGINE_HASH is needed/.test(unsaid[1]), [same, other1, unsaid].map((x) => x.join(' ').trim()).join(' | '));
 
   const k = makeKeys('http://gate:8080', 'http://127.0.0.1:1'), other = makeKeys('http://gate:8080', 'http://127.0.0.1:1');
   const pub = JSON.parse(k.JWT_JWKS).keys.find((x) => x.kty === 'EC'), priv = JSON.parse(k.JWT_KEYS).find((x) => x.kty === 'EC'), [h, p, s] = k.ANON_JWT.split('.');
@@ -54,6 +58,11 @@ try {
 
   const compose = readFileSync(here('../services/one-machine/compose.yml'), 'utf8'), gate = readFileSync(here('../services/one-machine/gate.conf.template'), 'utf8');
   ok('SIGNUP the game checks every new account', /^ +GOTRUE_HOOK_BEFORE_USER_CREATED_ENABLED: "true"$/m.test(compose) && /^ +GOTRUE_HOOK_BEFORE_USER_CREATED_URI: pg-functions:\/\/postgres\/public\/hr_signup_gate$/m.test(compose));
+  for (const f of ['compose.yml', 'hunts.yml']) {
+    const part = readFileSync(here('../services/one-machine/' + f), 'utf8').split('\n  hunts:')[1].split('\n\n')[0], sees = [...part.matchAll(/^ +- "?(\S+?):\/\S*:ro/gm)].map((m) => m[1]);
+    ok(`SHUT ${f}: the hunt program sees the engine's files alone, as nobody special`, sees.length >= 5 && sees.every((v) => /^\.\.\/\.\.\/(package\.json|node_modules\/postgres|services\/hunt-host|src|supabase\/functions\/hr-accrue)$|^\$\{DB_CA/.test(v)) && !/volumes: \[/.test(part) && /user: node/.test(part) && /read_only: true/.test(part) && /cap_drop: \[ALL\]/.test(part) && /mem_limit/.test(part), sees.join(' '));
+  }
+  ok('SIGNUP passwords are held to the rule the page says', compose.includes(`GOTRUE_PASSWORD_MIN_LENGTH: ${PASSWORD_MIN_LENGTH}\n`) && compose.includes('GOTRUE_PASSWORD_HIBP_ENABLED: "true"\n'));
   const told = [...gate.matchAll(/X-Forwarded-For ([^;]+);/g)].map((m) => m[1]);
   ok('SIGNUP the address is the true one', told.length > 0 && told.every((v) => v === '$remote_addr'), told.join());
   const blocks = gate.split('\n').reduce((all, l) => (/^ *location /.test(l) ? all.push(l) : (all[all.length - 1] += `\n${l}`), all), ['']), own = blocks.filter((b) => /proxy_set_header/.test(b)), bare = own.filter((b) => !/CF-Connecting-IP "";/.test(b));

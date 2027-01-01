@@ -22,6 +22,7 @@
 //   PN-17 a page in a hunt: no gold ring stands on a face or a press while the card that would explain it is not on the screen
 //   PN-18 nothing twice on the Party page: no second set of Health and Mana bars, no second Leave Hunt in a hunt, and no one hero's name over it
 //   PN-19 with no connection its one line stands whole at the foot of the page or over the hunt's figures, never over a press, upright and sideways
+//   PN-27 Held sideways: Party's tabs in reach, a lesson's name clear of Skip Tutorial, a folded lesson a line over a hero's sheet
 //   PN-20 Replay Tutorial from Hunts: every page stands whole over the faces, its Next in reach, and the last one ends it
 //   PN-21 the Arena and Boss Trials: every tab, contest and weapon stands on the page and clear of Fight, whose press is always in reach
 //   PN-22 Settings offers nothing a phone doesn't draw: no HUD Panels, no keys, no window opacity, and the search finds none of them
@@ -227,12 +228,42 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     await o.ctx.close();
   }
 
+  /* held sideways (an outside checker, 2027-01-01): Party's tabs in reach; a lesson's name clear of Skip Tutorial; folded, a lesson over a hero's sheet stays a line */
+  if (runs('PN-27')) for (const lang of ['', 'pt-BR', 'pl-PL']) {
+    const o = await enter('PN-27', lang, { width: 734, height: 343 }, (e) => { e.hunt.hunt_id = 'millrace_sewer'; }), at = lang || 'en';
+    if (!await wait(o.page, () => !!document.querySelector('.ph-hearth .hi-medal') && !!document.querySelector('.is-hunt-topbar > .hs-pointer:not(.is-min) .hs-coach-min'))) o.say('CONTROL no lesson came with the fight');
+    else {
+      const said = await o.page.evaluate(() => {
+        const c = document.querySelector('.is-hunt-topbar > .hs-pointer'), b = c.querySelector('.hs-coach-title'), got = c.querySelector('.hs-coach-got'), r = document.createRange(), was = b.textContent;
+        if (got) got.classList.remove('hs-coach-got'); if (got) got.hidden = true; b.textContent = { pt: 'A Primeira Caçada', pl: 'Pierwsze polowanie' }[document.documentElement.lang.slice(0, 2)] || 'The First Hunt';
+        r.selectNodeContents(b); const t = r.getBoundingClientRect(), off = c.querySelector('.hs-coach-off').getBoundingClientRect(), into = Math.round(t.right - off.left), line = t.bottom > off.top && t.top < off.bottom;
+        b.textContent = was; if (got) { got.classList.add('hs-coach-got'); got.hidden = false; } return { into, line };
+      });
+      if (said.line && said.into > 0) o.say('a lesson\'s name lies ' + said.into + ' px under Skip Tutorial');
+      await o.page.evaluate(() => document.querySelector('.is-hunt-topbar > .hs-pointer .hs-coach-min').click()); await o.page.waitForTimeout(300);
+      await o.page.locator('.ph-face').first().tap(); await o.page.waitForTimeout(600); await shot(o.page, 'folded-' + at);
+      const tip = await o.page.evaluate(() => { const e = document.querySelector('.is-hunt-topbar > .hs-pointer.is-min'); return { up: document.documentElement.dataset.sheet, tall: e ? Math.round(e.getBoundingClientRect().height) : -1 }; });
+      if (tip.up !== 'hero' || tip.tall < 0 || tip.tall > 70) o.say('a folded lesson over a hero\'s sheet: ' + JSON.stringify(tip));
+      await o.page.evaluate(() => document.documentElement.removeAttribute('data-sheet'));
+      if (await menu(o, 'hunt-party')) {
+        await wait(o.page, () => document.querySelectorAll('[data-hs-win="hunt-party"] .so-tabs [role="tab"]').length > 2); await o.page.waitForTimeout(400); await shot(o.page, 'party-' + at);
+        const tabs = await o.page.evaluate(() => { const box = document.querySelector('[data-hs-win="hunt-party"] .so-tabs').getBoundingClientRect(); return [...document.querySelectorAll('[data-hs-win="hunt-party"] .so-tabs [role="tab"]')].filter((e) => { const r = e.getBoundingClientRect(); return !(r.width > 40 && e.scrollWidth <= e.clientWidth + 1 && r.left >= box.left - 1 && r.right <= Math.min(box.right, innerWidth) + 1); }).map((e) => e.textContent.trim()); });
+        if (await o.page.evaluate(() => document.querySelectorAll('[data-hs-win="hunt-party"] .so-tabs [role="tab"]').length) < 3) o.say('CONTROL Party has no tabs');
+        if (tabs.length) o.say('Party\'s tabs out of reach: ' + tabs.join(', '));
+      }
+    }
+    await o.ctx.close();
+  }
+
   if (runs('PN-25')) for (const [viewport, lang] of [[{ width: 734, height: 343 }, ''], [{ width: 734, height: 343 }, 'pl-PL'], [UPRIGHT, 'pt-BR']]) {
     const o = await enter('PN-25', lang, viewport, (e) => { rest(e); e.quests = { claimed: STEPS.slice(0, -1), open: [{ id: LAST, done: false, gives: PAYS }], led: true }; e.trade_jobs = tradeJobsFixture(e.now, { cooking: 1 });
       e.trade_jobs.job = { id: 'j1', recipe: 'meal_b0', name: 'Cook Shrimp', face: 'cooked_shrimp', trade: 'cooking', count: 20, amount: 20, fee: 0, started_at: e.now, ends_at: new Date(Date.parse(e.now) + 60 * 60000).toISOString(), due: false, landed: { tries: 0, made: 0 } }; }), stop = '[data-hs-win="hunts"] [data-hs-act="stop-jobs"]';
     if (await menu(o, 'hunts')) {
       if (!await wait(o.page, (q) => { const b = document.querySelector(q); return !!b && b.hasAttribute('data-coach-ring'); }, stop, 9000)) o.say('CONTROL the lesson points at no Stop Job');
       await o.page.waitForTimeout(600); await shot(o.page, 'stop-' + viewport.width + (lang || 'en')); await o.press(stop, 28);
+      /* ...and what stops the hunt is read whole: in Polish its last line was under the page (an outside checker, 2027-01-01) */
+      const why = await o.page.evaluate((q) => { const p = document.querySelector(q).parentElement.querySelector('.hw-enter-why').getBoundingClientRect(), f = document.querySelector('.hw-hd-foot').getBoundingClientRect(); return { top: Math.round(p.top - f.top), low: Math.round(Math.min(f.bottom, innerHeight) - p.bottom) }; }, stop);
+      if (why.top < 0 || why.low < 0) o.say('the words that stop the hunt are cut: ' + JSON.stringify(why));
     }
     await o.ctx.close();
   }
@@ -511,6 +542,8 @@ const MUTANTS = [
   ['PN-20 held sideways, a lesson stands on top of the hero card', 'src/styles/phone.css', 'right: calc(var(--ph-box) + 2px); bottom: calc(var(--ph-foot) + 8px); margin: 0;', 'bottom: 240px; margin: 0;'],
   ['PN-3 a notice lies over the boss card', 'src/styles/phone.css', ', :has(.bc:not([hidden]))) #app .hs-widget.is-alerts', ') #app .hs-widget.is-alerts'],
   ['PN-3 View Report goes under the bottom', M, '.bc-next:not([hidden]) { position: sticky; bottom: 0;', '.bc-next:not([hidden]) { position: relative; bottom: 0;'],
+  ['PN-27 Party\'s tabs give their room away', 'src/styles/phone-side.css', '.so-top > .so-tabs { flex: 1 0 auto; max-width: 100%;', '.so-top > .so-tabs { flex: 1 1 0; max-width: 20px;'],
+  ['PN-27 a folded lesson becomes a box', 'src/styles/phone-side.css', ':root[data-phone]:not([data-sheet="hero"]) .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer.is-min:not(#hs-none) { bottom:', ':root[data-phone][data-phone] .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer.is-min:not(#hs-none) { bottom:'],
   ['PN-26 Character touches Inventory on a narrow phone', 'src/styles/phone-hud.css', ':lang(en) .ph-nav > span { letter-spacing: clamp(-.6px,', ':lang(en) .ph-nav > span { letter-spacing: clamp(0px,'],
   ['PN-25 Start Hunt, off, lies over Stop Job', L, '> .hw-hunt-enter:disabled { display: none; }', '> .hw-hunt-enter:disabled { color: inherit; }'],
   ['PN-24 held sideways, Hunt Loot keeps the bag\'s tabs over it', 'src/styles/phone-pages.css', '> .iv-view > .iv-page:not([hidden])) > .iv-tabs { display: none; }', '> .iv-view > .iv-page:not([hidden])) > .iv-tabs { color: inherit; }'],

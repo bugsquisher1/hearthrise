@@ -140,7 +140,7 @@
 /* ── Menu ── */
 /* no connection: its line lies just over the faces, on presses that can't answer until it is back, never across the fight or a page's first lines */
 :root[data-phone][data-ui="iron"] body:has(.ph .ph-base) > .conn-line { top: auto; bottom: calc(var(--ph-foot) + 12px); }
-:root[data-phone]:not([data-ph-page])[data-ui="iron"] body:has(.ph .ph-figs:not([hidden])) > .conn-line { bottom: calc(var(--ph-foot) + max(12px, var(--ph-strip, 0px) - 58px)); }   /* in a hunt it lies over the figures, which stand still without a connection, and never over Leave Hunt */
+:root[data-phone]:not([data-ph-page])[data-ui="iron"] body:has(.ph .ph-figs:not([hidden])) > .conn-line:not([hidden]) { bottom: calc(var(--ph-foot) + max(12px, var(--ph-strip, 0px) - 60px)); min-height: 50px; box-sizing: border-box; display: flex; align-items: center; }   /* in a hunt it stands in the figures' place, which stand still without a connection, and never over Leave Hunt */
 :root[data-phone] .ph-menu { display: none; position: absolute; inset: 0 0 var(--ph-foot) var(--ph-side); background: var(--k-body); }
 :root[data-phone][data-sheet="menu"] .ph-menu { display: flex; flex-direction: column; animation: ph-up 180ms ease-out; }
 :root[data-phone] .ph-title { flex: none; display: flex; align-items: center; justify-content: space-between; height: calc(52px + env(safe-area-inset-top, 0px)); box-sizing: border-box; padding: env(safe-area-inset-top, 0px) 14px 0; border-bottom: 2px solid var(--k-bronze-dd); background: var(--k-void); }

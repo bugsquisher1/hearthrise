@@ -60,7 +60,7 @@ const BRAKE = '/src/platform/sw-killswitch.js';
 const KILL_FILE = 'src/platform/sw-killswitch.js';
 const WORKER_FILE = 'sw.js';
 const GAME_LIST = 'src/app/game-modules.js';
-const BACKDROP = 'assets/ui/iron/door/square.png';   // what a computer's sign-in screen draws first (src/app/iron/scene.js)
+const BACKDROP = 'assets/ui/iron/door/square.webp';   // what a computer's sign-in screen draws first (src/app/iron/scene.js)
 const MAX_AGE = 1;
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };

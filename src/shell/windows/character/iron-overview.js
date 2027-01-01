@@ -116,7 +116,7 @@ const critShown = (gear, talents) => Math.min(COMBAT_BALANCE.critCap * 100, Math
 const dealt = (r) => r.min + '–' + r.max;
 
 /** The engine's numbers; while its sheet is on the way, what the wait says (with Retry once an ask was lost). */
-function combatRows(cs, book, sc, only) {
+export function combatRows(cs, book, sc, only) {
   const sh = characterSheetOf(cs), c = combatFacts(cs), p = /** @type {Parts} */ (partsOf(cs) || {}), hero = c && hitHeroOf(cs);
   if (!c) return !sh ? '' : '<p class="ic-wait" role="status">' + esc(t(sc.sheetFailed ? 'heroes.sheet_failed' : 'heroes.sheet_loading')) + '</p>' + (sc.sheetFailed ? IK.btn(t('controls.retry'), { act: 'cs-sheet-retry' }) : '');
   const all = {

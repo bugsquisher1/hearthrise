@@ -83,7 +83,6 @@ export const CHARACTER = {
   permanent: 'Stałe',
   time_left: 'Pozostało {time}',
   ends_in: 'Koniec za {time}',
-  duration: 'Czas trwania',
   points: '[Punkt talentu|Punkty talentów|Punktów talentów]',
   heroes: 'Bohaterowie',
   switch_to: 'Pokaż: {name}',

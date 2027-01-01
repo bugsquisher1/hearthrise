@@ -19,6 +19,6 @@ const said = (account, line, more) => {
 export const lockSaid = (account, line) => said(account, line, out(account) ? t('bag.rule_in_hunt') : '');
 
 export function ruleSaid(account, line, was, now) {
-  const when = !out(account) ? '' : was === 'ignore' || now === 'ignore' ? 'rule_in_hunt' : now === 'sell' || now === 'deposit' ? 'rule_in_town' : '';
-  return said(account, line, when && t('bag.' + when));
+  const when = !out(account) ? '' : was === 'ignore' || now === 'ignore' ? 'bag.rule_in_hunt' : now === 'sell' || now === 'deposit' ? 'bag.rule_in_town' : '';
+  return said(account, line, when && t(when));
 }

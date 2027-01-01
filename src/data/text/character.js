@@ -85,7 +85,6 @@ export const CHARACTER_TEXT = Object.freeze({
   permanent: 'Permanent',
   time_left: '{time} Left',
   ends_in: 'Ends in {time}',
-  duration: 'Duration',
   points: { one: 'Talent Point', other: 'Talent Points' },
   heroes: 'Heroes',
   switch_to: 'View {name}',

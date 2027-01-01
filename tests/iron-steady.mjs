@@ -612,8 +612,8 @@ async function checks(overrides, shots, opts) {
       if (!up || !(await openBag(page))) fails.push('IY-14 CONTROL: the Inventory did not open for the foot in ' + lang);
       else {
         const r = await page.evaluate((b) => { const f = document.querySelector(b + '.iv-foot'), q = f.querySelector('.ik-search > input'), last = f.querySelector('.iv-heroes'), c = document.createElement('canvas').getContext('2d'); c.font = getComputedStyle(q).font;
-          return { gold: f.querySelector('.hw-gold').textContent.replace(/\D/g, ''), heroes: !!last.getClientRects().length, over: Math.round(last.getBoundingClientRect().right - f.getBoundingClientRect().right), short: Math.ceil(c.measureText(q.placeholder).width) - q.clientWidth }; }, B);
-        if (r.gold !== '1215107' || !r.heroes) fails.push('IY-14 CONTROL: in ' + lang + ' the foot shows ' + JSON.stringify(r));
+          return { loot: !!f.querySelector('[data-tab="hunt"]')?.getClientRects().length, heroes: !!last.getClientRects().length, over: Math.round(last.getBoundingClientRect().right - f.getBoundingClientRect().right), short: Math.ceil(c.measureText(q.placeholder).width) - q.clientWidth }; }, B);
+        if (!r.loot || !r.heroes) fails.push('IY-14 CONTROL: in ' + lang + ' the foot shows ' + JSON.stringify(r));
         if (r.over > 1) fails.push('IY-14 the foot runs ' + r.over + ' px past the bag in ' + lang);
         if (r.short > 0) fails.push('IY-14 the search field cuts its own word by ' + r.short + ' px in ' + lang);
       }

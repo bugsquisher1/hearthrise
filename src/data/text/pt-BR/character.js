@@ -83,7 +83,6 @@ export const CHARACTER = {
   permanent: 'Permanente',
   time_left: 'Restam {time}',
   ends_in: 'Termina em {time}',
-  duration: 'Duração',
   points: { one: 'Ponto de Talento', other: 'Pontos de Talento' },
   heroes: 'Heróis',
   switch_to: 'Ver {name}',

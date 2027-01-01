@@ -34,6 +34,7 @@ import { glyphSvg } from '../../launcher.js';
 import { runIntent, refusalText } from '../../intent-words.js';
 import { t } from '../../../render/player-text.js';
 import '../../../data/text/late/gift.js';
+import '../../../data/text/late/sheet.js';
 import { giftsOpen } from '../../gift-due.js';
 import { fold } from '../../../data/lang.js';
 export { MOUNT_HTML, patchMount, actMount } from './mount.js';

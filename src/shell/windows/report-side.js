@@ -38,7 +38,9 @@ import { pieceName, rareTitle, standingWord } from '../piece-words.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { causeParts } from '../hunt-report.js';
 import { HUNT_REPORT } from '../../data/hunt-report.js';
-import { returnOf, awayLinesOf } from '../return-report.js';
+import { returnOf, awayLinesOf, leaveNow } from '../return-report.js';
+import { runIntent } from '../intent-words.js';
+import { asksFirst } from '../armed-ask.js';
 import { awayNowOf } from '../away-recap.js';
 import { spanWords } from '../after-hunt.js';
 import { heroesOf } from '../away-party.js';
@@ -55,6 +57,7 @@ import '../../data/text/late/early.js';
 import '../../data/text/late/details.js';
 import '../../data/text/late/boss.js';
 import '../../data/text/late/farm.js';
+import '../../data/text/late/sheet.js';
 
 const LOOT_SOCKETS = 12, SHELF = 6, FIRST_SEALS = 3;
 /** Is what a Seal is still to be said: Seals wait, and the hero has opened three at most. Pure. */
@@ -421,3 +424,12 @@ export function othersOf(ctx, slots) {
 
 /** A stack's name: "Rare Seal", "Very Rare Seal ×2". */
 export const sealWords = (s) => t('summary.rp_seal', { count: s.n, n: whole(s.n), rarity: standingWord({ rarity: s.r }) });
+
+/** The foot's own presses: Leave Hunt and Return to Town. True when it was one of them. Leave Hunt asks on the foot's own line, beside its Confirm (H136: the question stood 420 px above it). */
+export function actSide(ctx, sc, action, repaint) {
+  if (action === 'rare-home') { ctx.wm.close('hunt-summary'); return true; }
+  if (action !== 'rare-leave') return false;
+  if (sc.pending || asksFirst(sc, { key: 'leave', words: t('early.wb_leave_ask') })) { repaint(); return true; }
+  runIntent(sc, repaint, () => leaveNow(ctx), t('early.wb_leaving'), () => '', ctx.character);
+  return true;
+}

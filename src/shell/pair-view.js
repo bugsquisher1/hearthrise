@@ -12,6 +12,7 @@
 // Every number is the catalogue's, the verdict row's or the engine's (hit-swap.js). It judges nothing and sends nothing.
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/details.js';
+import '../data/text/late/sheet.js';
 import { ITEMS } from '../data/items.js';
 import { JEWEL_PERKS } from '../data/jewelry.js';
 import { pieceVital } from '../data/armour-weights.js';

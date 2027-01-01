@@ -16,7 +16,6 @@
 // press would stand. Display and intents only: the server judges every press.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/ironhud.js';
-import '../../data/text/late/details.js';
 import { ITEMS } from '../../data/items.js';
 import { BASIC_INDEX, BASIC_EFFECT_SHARE, sheafOfStore } from '../../data/supply-basics.js';
 import { HUNT_ROLES, shootsItem } from '../../data/hunt-roles.js';

@@ -124,13 +124,15 @@ async function checks(overrides, shots, opts) {
     for (const [id, q, press, rpc, before] of [['FR-C6', '.yr', '[data-yr="on"]', 'hr_hunt_equip', led([], [{ id: STEPS[0], done: false, gives: [] }])],
       ['FR-C7', '.fsd', '[data-fsd="claim"]', 'hr_quest_claim', led(STEPS.slice(0, -1), [{ id: LAST, done: true, gives: PAYS }])]]) if (runs(id)) for (const lang of ['', 'pl-PL']) {
       const at = await open({ viewport: { width: 1280, height: 593 }, shippedFonts: true, before: IRON(lang), mutateEnv: (e) => { before(e); if (id === 'FR-C7') e.pieces.pieces[0].worn = { slot: 0, equip_slot: 'pants' }; } }), asked = [];
-      at.s.answer = Object.assign({}, at.s.answer, { [rpc]: (b) => { asked.push(b); if (id === 'FR-C7') led(STEPS, [])(at.s.env); return Object.assign({ ok: true }, at.s.env); } });
+      at.s.answer = Object.assign({}, at.s.answer, { [rpc]: (b) => { asked.push(b); return Object.assign({ ok: true }, at.s.env); } });
       ok(await wait(at.page, (s) => !!document.querySelector(s), q), id + ' ' + (lang || 'en') + ' no window stands');
       await at.page.waitForTimeout(800);
       const cut = await at.page.evaluate(WHOLE, q); await shot(at.page, id + '-' + (lang || 'en'));
       ok(!cut.length, id + ' ' + (lang || 'en') + ' off the page or cut: ' + JSON.stringify(cut));
+      /* (told by the window leaving, not by its being away when looked for: this server leaves the quest unpaid, so only the press can shut it, and the next draw may stand it up again) */
+      await at.page.evaluate((s) => { new MutationObserver((l) => { if (l.some((m) => [...m.removedNodes].some((n) => n.matches && n.matches(s)))) window.__left = true; }).observe(document.body, { childList: true, subtree: true }); }, q);
       await at.page.click(q + ' ' + press).catch(() => null);
-      ok(await wait(at.page, (s) => !document.querySelector(s), q) && asked.length === 1, id + ' ' + (lang || 'en') + ' the press sent ' + JSON.stringify(asked).slice(0, 300));
+      ok(await wait(at.page, () => window.__left === true) && asked.length === 1, id + ' ' + (lang || 'en') + ' the press sent ' + JSON.stringify(asked).slice(0, 300));
       ok(!at.errors.some((e) => /pageerror/.test(e)), id + ' the page threw: ' + at.errors.join(' | ').slice(0, 300));
       await at.ctx.close();
     }

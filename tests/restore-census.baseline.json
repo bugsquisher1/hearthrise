@@ -2987,7 +2987,7 @@
   },
   "hunt_host": {
    "class": "operator_tunable",
-   "note": "3693-hunt-host-lease.sql, one row that ships OFF: the always-on hunt program's switch and lease. Coming back as a rebuild leaves it, the program is off and the scheduler saves every hunt; the owner turns it on again (hr_hunt_host_set).",
+   "note": "4100-hunt-host-lease.sql, one row that ships OFF: the always-on hunt program's switch and lease. Coming back as a rebuild leaves it, the program is off and the scheduler saves every hunt; the owner turns it on again (hr_hunt_host_set).",
    "replay": 1,
    "live_value": {
     "measured": "2026-12-31",

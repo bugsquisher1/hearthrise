@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/hunt-host.mjs — THE ALWAYS-ON HUNT PROGRAM, STARTED FOR REAL, KILLED, AND TAKEN OVER FROM (services/hunt-host, 3693-hunt-host-lease.sql).
+// tests/hunt-host.mjs — THE ALWAYS-ON HUNT PROGRAM, STARTED FOR REAL, KILLED, AND TAKEN OVER FROM (services/hunt-host, 4100-hunt-host-lease.sql).
 //
 //   node tests/hunt-host.mjs --link  the link alone, a second
 //   node tests/hunt-host.mjs        PostgreSQL 17 (tools/pg-replay.mjs); the program's own processes, on this machine only
@@ -138,7 +138,7 @@ async function main() {
   await new Promise((ok, no) => { pipe.once('error', no); pipe.listen(6543, '127.0.0.1', ok); });
   await new Promise((ok, no) => { auth.once('error', no); auth.listen(8790, '127.0.0.1', ok); });
   const { db, name } = await bootPg({ log: console.log });
-  if (!(await one(db, `select to_regclass('public.hunt_host')::text`))) await db.exec('begin;' + readFileSync(join(ROOT, 'supabase', 'migrations', '3693-hunt-host-lease.sql'), 'utf8') + ';commit;');
+  if (!(await one(db, `select to_regclass('public.hunt_host')::text`))) await db.exec('begin;' + readFileSync(join(ROOT, 'supabase', 'migrations', '4100-hunt-host-lease.sql'), 'utf8') + ';commit;');
   const M = await loadEdge(ROOT);
   await db.query('begin'); await pinDice(db);
   const sids = [];

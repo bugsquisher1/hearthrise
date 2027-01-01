@@ -64,7 +64,7 @@ const make = async (name, pw, people) => {
     select '00000000-0000-0000-0000-000000000000', gen_random_uuid(), 'authenticated', 'authenticated', 'made-up-' || i || '@example.test', '', now(), now(), now(), '{}', '{}' from generate_series(1, ${people}) i;
     create table public.play_marks (id serial primary key, at timestamptz default clock_timestamp(), pad text); alter table public.play_marks owner to postgres; revoke all on public.play_marks from anon, authenticated;`);
 };
-const LEASE = readFileSync(new URL('../supabase/migrations/3693-hunt-host-lease.sql', import.meta.url));   // the hunt program's own server file, which the game file may not hold
+const LEASE = readFileSync(new URL('../supabase/migrations/4100-hunt-host-lease.sql', import.meta.url));   // the hunt program's own server file, which the game file may not hold
 const arrive = async (name, e) => { await must(dc(name, ['exec', '-T', '-e', `PGPASSWORD=${e.POSTGRES_PASSWORD}`, 'db', 'psql', '-h', '127.0.0.1', '-U', 'postgres', '-d', 'postgres', '-qX', '-v', 'ON_ERROR_STOP=1', '-o', '/dev/null'], { input: LEASE })); await must(run('node', ['move.mjs', 'arrive'], { env: { NO_PROXY: '*', MOVE_TO: url(name, 'postgres', e.POSTGRES_PASSWORD), HUNTS_AT: 'http://hunts:8787/functions/v1/hr-accrue', ENGINE_PASSWORD: e.ENGINE_PASSWORD, TICK_SECRET: e.TICK_SECRET } })); };
 const mark = (name, pad = 0) => sql(name, `insert into public.play_marks (pad) select string_agg(md5(random()::text), '') from generate_series(1, ${Math.max(1, Math.round(pad * 32768))}); select pg_walfile_name(pg_current_wal_insert_lsn()); select pg_switch_wal();`).then((r) => r.split('\n')[0]);
 const marks = async (name) => Number(await sql(name, 'select count(*) from public.play_marks'));

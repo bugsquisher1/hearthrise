@@ -17,9 +17,9 @@ answers() {
     auth)     web http://auth:9999/health;;
     realtime) web http://realtime:4000/healthcheck;;
     hunts)    if [ "$SETUP" = compose.yml ]; then web http://hunts:8787/health; else [ "$(health)" = 200 ]; fi;;
-    # The game's own check turns this away (4xx), which takes the database: a 5xx is no answer, but for 504. That is the door saying, after 10 s, that every page connection is taken:
+    # The game's own check of every call, asked as a visitor: it takes the database, and a plain page read would be refused and fill its log. A 5xx is no answer, but for 504. That is the door saying, after 10 s, that every page connection is taken:
     # it is busy serving, and starting it again would cut those pages off. So the question waits longer than that.
-    rest)     timeout 16 docker exec "$(box gate)" wget -S -T 13 -O /dev/null http://rest:3000/ 2>&1 | grep -qE 'HTTP/1\.[01] ([1-4]|504)';;
+    rest)     timeout 16 docker exec "$(box gate)" wget -S -T 13 -O /dev/null --header 'content-type: application/json' --post-data '{}' http://rest:3000/rpc/hr_access_check 2>&1 | grep -qE 'HTTP/1\.[01] ([1-4]|504)';;
     gate)     [ "$(curl -s --noproxy 127.0.0.1 -m 5 -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port/rest/v1/nothing_here")" = 401 ];;
     front)    h=$(sed -n "s/^PUBLIC_HOST='\(.*\)'$/\1/p" "$env_file" | tail -1); s=$(sed -n "s/^FRONT_HTTPS='\(.*\)'$/\1/p" "$env_file" | tail -1); s=${s:-443}   # its certificate is checked too
               [ "$(curl -s --noproxy '*' ${FRONT_CA:+--cacert "$FRONT_CA"} -m 8 -o /dev/null -w '%{http_code}' --resolve "$h:$s:127.0.0.1" "https://$h:$s/rest/v1/nothing_here")" = 401 ];;

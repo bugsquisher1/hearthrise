@@ -1,7 +1,7 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/3693-hunt-host-lease.sql — ONE LEASE FOR AN ALWAYS-ON HUNT PROGRAM, SWITCHED OFF
+-- supabase/migrations/4100-hunt-host-lease.sql — ONE LEASE FOR AN ALWAYS-ON HUNT PROGRAM, SWITCHED OFF
 --
--- STATUS: supabase/migration-notes/3693-hunt-host-lease.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/4100-hunt-host-lease.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 -- ════════════════════════════════════════════════════════════════════════
@@ -48,7 +48,7 @@ create table if not exists public.hunt_host (
   lease_s     integer not null default 20  check (lease_s between 5 and 120),
   late_s      integer not null default 300 check (late_s between 120 and 3600)
 );
-comment on table public.hunt_host is 'The always-on hunt program''s one lease and its switch (3693-hunt-host-lease.sql). Internal.';
+comment on table public.hunt_host is 'The always-on hunt program''s one lease and its switch (4100-hunt-host-lease.sql). Internal.';
 alter table public.hunt_host enable row level security;
 revoke all on table public.hunt_host from public, anon, authenticated, service_role;
 insert into public.hunt_host (id) values (true) on conflict (id) do nothing;
@@ -162,7 +162,7 @@ begin
                        and o.channel = ps.active_kind
                        and ps.active_kind = any (coalesce(p_channels, '{}'::text[]))
                        and public.hr_tick_hero_owed(ps.accrued_to, p_flush_seconds));
-  -- HUNT-HOST (3693-hunt-host-lease.sql): while the always-on program holds the hunts, only one it has let fall late_s behind is owed.
+  -- HUNT-HOST (4100-hunt-host-lease.sql): while the always-on program holds the hunts, only one it has let fall late_s behind is owed.
   -- No row, the switch off or the lease run out: null, and every session is asked as before.
   v_before := (select now() - make_interval(secs => hh.late_s) from public.hunt_host hh where hh.id and hh.enabled and hh.lease_until > clock_timestamp());
   hunts := exists (select 1
@@ -197,7 +197,7 @@ declare
   v_flush   interval;
   v_fold    int;
   v_enabled boolean;
-  v_before  timestamptz;   -- HUNT-HOST (3693-hunt-host-lease.sql)
+  v_before  timestamptz;   -- HUNT-HOST (4100-hunt-host-lease.sql)
   -- WATCHED-GRACE (1619-hunt-save-every-3-min.sql): the page of a hunt open in a client saves it; the tick takes it one poll later
   v_grace   interval := make_interval(secs => coalesce((select c.watched_grace_s from public.hr_tick_config c where c.id), 16));
 begin
@@ -218,7 +218,7 @@ begin
   c_heroes := least(greatest(coalesce(c_heroes, 16), 1), 64);
   c_spread := least(greatest(coalesce(c_spread, 64), 1), 64);
   v_enabled := coalesce((select c.enabled from public.hr_hunt_config c where c.id), false);
-  -- HUNT-HOST (3693-hunt-host-lease.sql): while the always-on program holds the hunts, a fire takes only those it has let fall late_s behind.
+  -- HUNT-HOST (4100-hunt-host-lease.sql): while the always-on program holds the hunts, a fire takes only those it has let fall late_s behind.
   -- hr_tick_owed's own line; null (no row, switched off, lease run out): every due hunt, as before.
   v_before := (select now() - make_interval(secs => hh.late_s) from public.hunt_host hh where hh.id and hh.enabled and hh.lease_until > clock_timestamp());
   return query
@@ -370,7 +370,7 @@ declare
   --   no target the caller is not already authorised for. Re-derive that for
   --   the whole list every time it changes.
   c_engine_allow constant text[] := array[
-    -- ── ADDED 2026-12-31 — HUNT-HOST (3693-hunt-host-lease.sql) ──────────
+    -- ── ADDED 2026-12-31 — HUNT-HOST (4100-hunt-host-lease.sql) ──────────
     -- At the HEAD, an INSERTION. NO PLAYER VALUE MOVES: the first renews one
     -- lease and names the hunts due, the second lets that lease go. Neither
     -- can turn the program on; the switch is the owner's.

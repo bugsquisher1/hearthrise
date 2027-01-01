@@ -530,12 +530,12 @@ export const LINKS = [
     target: '3281-boss-trials.sql',
     patchIds: ['boss_trials'],
   },
-  /* Link 36 (claude/project-thread-sgp481, 2026-12-31) — ONE INSERTION, NO REMOVAL. 3693-hunt-host-lease.sql gives the engine the always-on hunt
+  /* Link 36 (claude/project-thread-sgp481, 2026-12-31) — ONE INSERTION, NO REMOVAL. 4100-hunt-host-lease.sql gives the engine the always-on hunt
      program's two calls at the HEAD of c_engine_allow. Its declared-removals list in tests/run-sql-tests.mjs PART 1f-ii is EMPTY. Its base is link
      35's TARGET. It is the new last toucher. */
   {
     base: '3281-boss-trials.sql',
-    target: '3693-hunt-host-lease.sql',
+    target: '4100-hunt-host-lease.sql',
     patchIds: ['hunt_host'],
   },
 ];
@@ -679,7 +679,7 @@ export const PATCHES = [
     id: 'hunt_host',
     name: 'the c_engine_allow array head (link 36, who saves the hunts)',
     find: '  c_engine_allow constant text[] := array[\n',
-    add: `    -- ── ADDED 2026-12-31 — HUNT-HOST (3693-hunt-host-lease.sql) ──────────
+    add: `    -- ── ADDED 2026-12-31 — HUNT-HOST (4100-hunt-host-lease.sql) ──────────
     -- At the HEAD, an INSERTION. NO PLAYER VALUE MOVES: the first renews one
     -- lease and names the hunts due, the second lets that lease go. Neither
     -- can turn the program on; the switch is the owner's.

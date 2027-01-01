@@ -1,7 +1,7 @@
 // ============================================================================
 // services/hunt-host/roster.mjs — WHICH HUNT GOES TO WHICH PROCESS, AND WHEN. No clock, database or process of its own: main.mjs passes them.
 //
-// Every ask renews the one lease (3693-hunt-host-lease.sql hr_hunt_host_due) and names the hunts due. A hunt is out to one process at a
+// Every ask renews the one lease (4100-hunt-host-lease.sql hr_hunt_host_due) and names the hunts due. A hunt is out to one process at a
 // time; one whose save failed waits FAULT_MS before it is tried again, so a broken party never holds the rest up.
 // ============================================================================
 export const FAULT_MS = 30000;

@@ -199,6 +199,7 @@ const PLANTS = [
 const LISTS = 'src/styles/phone-lists.css', LOW = '734x343';
 const PHONE_PLANTS = [
   ['a double tap on Shop skips the tutorial', 'src/shell/widgets/phone-hud.js', (text) => text.replace('calm = e.timeStamp + 400;', () => 'calm = 0;').replace('const SPOT_MS = 12000;', () => 'const SPOT_MS = 0;'), 'FS-', 7],
+  ['a HUD mounted afresh forgets where the finger was', 'src/shell/widgets/phone-hud.js', swap("  doc.addEventListener('click', onPress, true);", "  spot.at = -Infinity; doc.addEventListener('click', onPress, true);"), 'FS-3', 1],
   ['Leave Hunt asks again and the second press has no ring', 'src/shell/widgets/phone-hud.js', swap('.ph-strip :is([data-ph="leave"], [data-ph="go"]):not([hidden])', '.ph-strip [data-ph="leave"]:not([hidden])'), 'FS-', 3],
   ['sideways, Save leaves the page', LISTS, swap('.cfa-foot.cfa-foot { height: auto;', '.cfa-foot.cfa-foot { height: auto; margin-top: 200px;'), 'FS-2', 2, LOW],
   ['sideways, Claim hangs out of the card', 'src/styles/phone.css', swap('.hs-coach-foot:has(> .hs-coach-claim) > .hs-quest-step { display: none; }', '.hs-coach-foot:has(> .hs-coach-claim) > .hs-quest-step { display: none; }\n  :root[data-phone] .app .hs-coach-foot > .hs-coach-claim.hs-coach-claim { position: relative; left: 300px; }'), 'FS-13|FS-2', 3, LOW],
@@ -361,9 +362,20 @@ async function play(world, set, { shots = SHOTS, until = 8, plant = null, accoun
     await stay(WATCH_MS + 100);
     /* ...and on a slow machine until the server has answered this press and what comes next has been drawn: two planted faults came after the look had ended */
     if (asking.size) { for (const t = Date.now(); asking.size && Date.now() - t < 8000;) await stay(100); await stay(WATCH_MS); }
+    if (PHONE && !tapped && await page.evaluate(() => window.__skip)) await stay(100);   // it came between the last wait and this look: pressed too
     const under = await page.evaluate(() => { window.__watch = false; return [...new Set(window.__under)]; });
     if (/quest-claim|data-fsd="claim"/.test(press.tag)) for (let i = 0; !(await paid()).includes(step); i++) { if (refused.length) break; if (i > 11) await red('FS-4 at ' + step + ' the first press on Claim did not pay'); await page.waitForTimeout(500); }
     if (under.length && !twice && !(held && under.length === 1)) await red('FS-3 after ' + (press.words || press.tag) + ' at ' + step + ', a second press on the same spot hits ' + under.join(' and '));
+  }
+  /* another hero's face mounts the phone's HUD afresh, as recruits who come late do: the finger's spot is still clear of Skip Tutorial, once (GitHub look 53244472119) */
+  if (PHONE) {
+    const face = await page.evaluate(() => { const f = [...document.querySelectorAll('.ph-base .ph-face')][1], r = f && f.getBoundingClientRect(); if (!r) return null; document.querySelector('.ph').id = 'hud-was'; return [r.left + r.width / 2, r.top + r.height / 2]; });
+    if (!face) await red('HARNESS no second hero stands on the phone');
+    await page.touchscreen.tap(...face);
+    if (!await page.waitForFunction(() => document.querySelector('.ph') && !document.getElementById('hud-was'), null, { timeout: 6000 }).catch(() => null)) await red('HARNESS another hero\'s face did not mount the HUD afresh');
+    await page.evaluate(([x, y]) => { const b = document.createElement('button'); b.setAttribute('data-hs-act', 'quest-skip'); b.style.cssText = 'position:fixed;z-index:99999;width:40px;height:40px;left:' + (x - 20) + 'px;top:' + (y - 20) + 'px'; window.__took = 0; b.addEventListener('click', (e) => { window.__took++; e.stopPropagation(); }); document.body.append(b); }, face);
+    const took = []; for (let i = 0; i < 2; i++) { await page.touchscreen.tap(...face); await page.waitForTimeout(700); took.push(await page.evaluate(() => window.__took)); }
+    if (took[0]) await red('FS-3 with another hero picked, a second press on the same spot takes Skip Tutorial'); if (took[1] !== 1) await red('FS-3 Skip Tutorial never takes a press: ' + took.join());
   }
   if (!boss && watches) await red('FS-12 the first boss was fought and no card taught the interrupt');
   if (until === 8 && !finale) await red('FS-4 all eight are paid and First Steps Complete never opened');

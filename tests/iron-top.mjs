@@ -837,8 +837,9 @@ async function keysRule({ fails, open }) {
   const sign = () => p.evaluate(() => { const b = document.querySelector('[data-hs-win="shop"] .hw-tab[aria-selected="true"]'); return b ? b.getAttribute('data-tab') : null; });
   const press = async (key, want) => { await p.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); }); await p.keyboard.press(key); await wait(p, (w) => [...document.querySelectorAll('.hs-win:not(.is-leaving)')].map((x) => x.getAttribute('data-hs-win')).filter((id) => id !== 'chat').sort().join() === w, want, 4000); await p.waitForTimeout(500); };
   await press('v', 'shop');
-  await wait(p, () => !!document.querySelector('[data-hs-win="shop"] .hw-tab[aria-selected="true"]'), null, 4000);
+  await wait(p, () => !!document.querySelector('[data-hs-win="shop"] .hw-tab[aria-selected="true"]'), null, 20000);   // a shop still empty after 4 s on a busy machine was judged on nothing (look 53244472119)
   await press('r', 'shop');
+  await wait(p, () => { const b = document.querySelector('[data-hs-win="shop"] .hw-tab[aria-selected="true"]'); return !!b && b.getAttribute('data-tab') === 'services'; }, null, 8000);
   if (await shown() !== 'shop' || await sign() !== 'services') fails.push('IT-16 R over the open Shop shows ' + await shown() + ' on ' + await sign());
   await press('r', '');
   if (await shown() !== '') fails.push('IT-16 R again leaves ' + await shown() + ' open');

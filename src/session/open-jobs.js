@@ -19,7 +19,7 @@ export const isShutItem = (id) => !!(ITEMS[id] && ITEMS[id].masterwork === true 
 
 /** Are trade tools and their fittings in the game? Off for now (Tyler, 2027-01-01), the server's hr_flags `work_tools` (4113-tools-off.sql): no job needs one, makes
     one or wears one. tests/work-benches.mjs WB-TOOLS-OFF holds the two together. What a player owns stays, and no bulk sale takes it. */
-export const TOOLS_OPEN = false;
+export const TOOLS_OPEN = /** @type {boolean} */ (false);
 /** Is this job kind a tool's, a Haft's or a fitting's? */
 export const isToolKind = (kind) => !!(KINDS[kind] && KINDS[kind].ships === 'tools');
 

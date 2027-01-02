@@ -136,7 +136,10 @@ async function check(o) {
         edgeIntent: async (verb, b) => { for (const [k, id] of Object.entries(b.equip)) { if (h.s.equipment[k]) move(h.s.inventory, h.s.equipment[k], 1); if (id) move(h.s.inventory, id, -1); h.s.equipment[k] = id; } h.record = { residue: {} }; return { ok: true }; } });
     }
     const c = { ...world(l), character: o2.locked ? tank : giver };   // Storage's stacks take the viewed hero's locks
-    c.account.server = { rpc: async (fn, b) => { l[b.p_slot].move(l[b.p_slot].s.inventory, b.p_item, -b.p_qty); l[b.p_to_slot].move(l[b.p_to_slot].s.inventory, b.p_item, b.p_qty); return { ok: true, body: { ok: true, qty: b.p_qty } }; } };
+    /* hr_item_wear (4030-item-wear.sql): one unit out of `p_from_slot`'s bag onto `p_slot`, what came off into its bag */
+    const wear = (b) => { l[b.p_from_slot].move(l[b.p_from_slot].s.inventory, b.p_item, -1); const h = l[b.p_slot];
+      for (const [k, id] of Object.entries(b.p_ops)) { if (h.s.equipment[k]) h.move(h.s.inventory, h.s.equipment[k], 1); h.s.equipment[k] = id; } h.record = { residue: {} }; return { ok: true, body: { ok: true, stored: [] } }; };
+    c.account.server = { rpc: async (fn, b) => { if (fn === 'hr_item_wear') return wear(b); l[b.p_slot].move(l[b.p_slot].s.inventory, b.p_item, -b.p_qty); l[b.p_to_slot].move(l[b.p_to_slot].s.inventory, b.p_item, b.p_qty); return { ok: true, body: { ok: true, qty: b.p_qty } }; } };
     return { c, l, bank, heads: () => l.map((h) => h.s.equipment.helmet || '-').join() };
   };
   const two2 = party({ qty: 2 }), says = acrossCount(two2.c), did = await o.across(two2.c);

@@ -2119,7 +2119,7 @@ MUTANTS.push(
   { arm: 'PF-KEPT', fn: 'hr_start_kept_sweep', why: 'a busy moment loses the press',
     find: "if v_r->>'error' in ('rate_limited', 'intent_in_flight') then", repl: 'if false then' },
   { arm: 'PF-KEPT', fn: 'hr_start_kept_sweep', why: 'a press that raised is asked every ten seconds from the top of the line',
-    find: "      raise warning 'hr_start_kept_sweep: % for %/%', sqlerrm, v_k.user_id, v_k.slot;\n      update public.hunt_start_kept k set due_at = now() + interval '10 seconds'", repl: "      update public.hunt_start_kept k set due_at = k.due_at" },
+    find: "update public.hunt_start_kept k set due_at = now() + case when sqlstate in ('55P03', '40P01') then interval '0' else interval '10 seconds' end", repl: "update public.hunt_start_kept k set due_at = k.due_at" },
   { arm: 'PF-KEPT', fn: 'hr_start_kept_sweep', why: 'the leader\'s account stays on the sweep\'s own transaction',
     find: "set_config('request.jwt.claims', coalesce(v_claims, ''), true)", repl: "set_config('request.jwt.claims', current_setting('request.jwt.claims', true), true)" },
   /* 2130-party-start-rules.sql: whose press a friend goes on after a death, and what a Start's receipt names */

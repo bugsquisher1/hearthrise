@@ -401,7 +401,9 @@ async function eventLine(open, shot, fails) {
     const o = await open({ viewport: { width: 1366, height: 768 }, shippedFonts: true, mutateEnv: (e) => { if (home) town(e); e.live_events = [home ? on(e) : soon(e)]; if (home) e.work_day = { cap_ms: 10 * H, today_ms: 0, left_ms: 10 * H, premium: false }; e.level = { ...e.level, level: 40 }; },
       before: async (page) => { await page.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang); } });
     if (!o.up || !(await wait(o.page, () => !!document.querySelector('.hs-event') && !!document.querySelector('.hi-key[data-x="hb.second"]'), null, 8000))) fails.push('SM-11 no line or no bar in ' + lang);
-    else for (const [width, height] of [[1366, 768], [1366, 641], [1440, 900]]) {
+    else for (const [width, height] of [[1366, 768], [1366, 641], [1440, 900], ...(home ? [[1366, 760]] : [])]) {
+      /* the last one in town: the row over the bar a line taller, as tall as it stood with two lines in it. One line alone ends under the event's */
+      if (height === 760) await o.page.addStyleTag({ content: '[data-hs-widget="action-bar"] .hi-town { padding-top: 30px; }' });
       await o.page.setViewportSize({ width, height });
       const seen = [];
       for (const two of ['false', 'true']) {

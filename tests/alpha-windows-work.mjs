@@ -847,7 +847,7 @@ async function checks(overrides, shots, opts) {
           /* AW-22b a long last job stands whole at this width, never cut (live v0.3.31: "Raw S…") */
           const cut = await page.evaluate((w) => { const l = document.querySelector(w + ' .hw-jobs-last'), was = l.textContent;
             l.style.letterSpacing = '.25px';   // letters a hair wider: Linux sets them so (run 50599159568 cut the last line)
-            l.textContent = 'Last job: 146 Cooked Shrimp in Storage (+251 Cooking XP). Used 146 Raw Shrimp';
+            l.textContent = 'Last job: 1,460 Cooked Rainbow Trout in Storage (+125,100 Cooking XP). Used 1,460 Raw Rainbow Trout, 1,460 Sea Salt';
             const out = { last: Math.max(l.scrollWidth - l.clientWidth, l.scrollHeight - l.clientHeight), spill: Math.round(l.getBoundingClientRect().bottom - l.parentElement.getBoundingClientRect().bottom), w: innerWidth }; l.textContent = was; l.style.letterSpacing = ''; return out; }, W);
           if (cut.last > 2 || cut.spill > 2) fails.push('AW-22 the Work window cuts its last job line: ' + JSON.stringify(cut));
           /* the result line is the Stop's answer (QA pass 11: "Stopped" stood 30 s beside it) */
@@ -1301,7 +1301,7 @@ const MUTANTS = [
   ['AW-22 the running job has no line', 'src/shell/windows/work-jobs.js', "  cls(line, 'is-on', !!job);", "  cls(line, 'is-on', false);"],
   ['AW-22 Stop collects instead', 'src/shell/windows/work-jobs.js', "() => endTradeJob(ctx.account, cs, true)", "() => endTradeJob(ctx.account, cs, false)"],
   ['AW-J9 the reason Start is off stays on a press only', 'src/shell/windows/work-iron/order.js', "const said = !!why && !sc.pending && !f.asking;", "const said = false;"],
-  ['AW-J9 a squeezed board keeps the whole work surface', 'src/styles/iron-work.css', "@container wk-board (max-height: 340px) {", "@container wk-board (max-height: 1px) {"],
+  /* (a squeezed board keeping the whole work surface: work-iron.mjs plants it, under WK-10 and WK-9. Without the daily bar the Amount row fits here either way, 2027-01-02) */
   ['AW-J9 Start lies under the board\'s fold', 'src/styles/iron-work.css', '.wk-do { position: sticky; bottom: 0;', '.wk-do {'],
   ['AW-J9 in a hunt the off Start says nothing', 'src/shell/windows/work-iron/order.js', "attr(start, 'data-off-why', why || null);", "attr(start, 'data-off-why', null);"],
   ['AW-22 the last job is cut to one line', 'src/styles/work.css', '.hw-jobs-now:not(.is-on) > .hw-jobs-last { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.3; }', ''],

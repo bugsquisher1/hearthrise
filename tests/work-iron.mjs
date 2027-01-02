@@ -628,7 +628,7 @@ async function checks(overrides, shots, opts) {
         const safe = await page.$eval(W + '.wk-in.is-tool small', (e) => e.textContent);
         if (safe !== 'Unbreakable until hero Level 15') fails.push('WK-4 a new company\'s rod reads ' + JSON.stringify(safe));
         /* what happens from that Level on, on hover of the board's tool; an order says nothing of a tool no start takes */
-        const tips = await page.$eval(W + '.wk-in.is-tool [title]', (e) => e.title), made = 'From hero Level 15, this tool breaks after 15h of work. The next job then takes a new one from Storage or buys one for about 4,850 gp.';   // the rod in hand is a crafted one
+        const tips = await page.$eval(W + '.wk-in.is-tool [title]', (e) => e.title).catch(() => null), made = 'From hero Level 15, this tool breaks after 15h of work. The next job then takes a new one from Storage or buys one for about 4,850 gp.';   // the rod in hand is a crafted one
         if (tips !== made) fails.push('WK-4 a new company\'s rod says on hover ' + JSON.stringify(tips));
         await click(page, '.wk-tool[data-trade="cooking"]', 500);
         const tool = await page.$eval(W + '.wk-order [data-f="tool"]', (e) => (e.hidden ? null : e.textContent));

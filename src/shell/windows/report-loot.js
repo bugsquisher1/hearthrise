@@ -46,8 +46,8 @@ export const factRow = (host, doc, list) => rows(host, list.filter(Boolean).map(
 
 /** The block's own nodes, once. `make`: html -> its element. */
 export function dressLoot(loot, make) {
-  loot.append(make('<ul class="rp-shelf"></ul>'), make('<div class="rp-act"><span><b></b><small></small><small class="rp-held"></small></span><span class="rp-does">' + cacheOpenHtml() + '<button type="button" class="hh-tool" data-hs-act="rare-don" hidden>' + t('controls.equip') + '</button><button type="button" class="hh-tool" data-hs-act="rare-stow">' + t('controls.deposit') + '</button></span></div>'));
-  loot.append(make('<div class="rp-rest-of">' + ['gear', 'parts'].map((k) => '<button type="button" class="rp-rest-b" data-hs-act="rare-rest" data-x="' + k + '"><span>' + t('hud.loot_' + k) + '</span><b></b></button>').join('') + '</div>'));
+  loot.append(make('<ul class="rp-shelf"></ul>'));
+  loot.append(make('<div class="rp-rest-of">' + ['gear', 'parts'].map((k) => '<button type="button" class="rp-rest-b" data-hs-act="rare-rest" data-x="' + k + '"><span>' + t('hud.loot_' + k) + '</span><b></b></button><ul class="rp-shelf rp-rest-in" data-x="' + k + '" hidden></ul>').join('') + '</div>'), make('<div class="rp-act"><span><b></b><small></small><small class="rp-held"></small></span><span class="rp-does">' + cacheOpenHtml() + '<button type="button" class="hh-tool" data-hs-act="rare-don" hidden>' + t('controls.equip') + '</button><button type="button" class="hh-tool" data-hs-act="rare-stow">' + t('controls.deposit') + '</button></span></div>'));
   loot.append(make('<div class="rp-rows rp-stored"></div>'), make('<div class="rp-more"><button type="button" class="hh-tool" data-hs-act="rare-don-all" hidden>' + t('details.equip_all') + '</button><button type="button" class="hh-tool rp-ups" hidden></button></div>'));
 }
 
@@ -85,8 +85,8 @@ export function patchLoot(sec2, ctx, { cur, kept, heroes, account, finds, st, sc
   const isFind = (r) => plans.has(r.it) || !!worthOf(r.it) || (wentTo(r) || {}).how === 'worn', one = (r) => isGearLoot(r.it) && isFind(r);
   const other = kept.map((r) => (one(r) ? { ...r, n: r.n - 1 } : isFind(r) ? null : r)).filter((r) => r && r.n > 0), ofKind = (k) => other.filter((r) => isGearLoot(r.it) === (k === 'gear'));
   if (st.restOf && !ofKind(st.restOf).length) st.restOf = null;
-  /* the finds stand first and stay: an opened row lists its own under them, and an upgrade's spare copies are counted on its one square */
-  const best = kept.filter(isFind), rest = st.restOf ? ofKind(st.restOf).filter((r) => !best.some((f) => f.it === r.it)) : [], shown = best.concat(rest);
+  /* the finds stand first and stay; an opened row lists its own squares under its own name */
+  const best = kept.filter(isFind), rest = st.restOf ? ofKind(st.restOf) : [], shown = best.concat(rest);
   /* a new player's first find waits for its press, so the press is what shows the upgrade (Tyler 2026-12-25) */
   if (plans.size && !st.loot && !st.looked && isFirst(ctx.character)) st.loot = null;
   else lootPick(st, shown, (r) => here && holds(r).length > 0);
@@ -94,24 +94,27 @@ export function patchLoot(sec2, ctx, { cur, kept, heroes, account, finds, st, sc
     const k = b.getAttribute('data-x'), n = ofKind(k).reduce((a, r) => a + r.n, 0);
     text(b.lastElementChild, '×' + whole(n)); prop(b, 'hidden', !n); attr(b, 'aria-pressed', String(st.restOf === k));
   }
-  const cells = [];
-  for (const part of [best, rest]) {
-    cells.push(...part.map((r) => Object.assign({ k: r.it }, r)));
+  /* `open`: an opened row's squares; an upgrade's other copies among them (`spare`) are no find and take no mark */
+  const squares = (ul, list, open) => {
+    const cells = list.map((r) => Object.assign({ k: r.it }, r));
     while (cells.length % SHELF) cells.push({ k: 'e' + cells.length, it: '', n: 0, use: [], slots: [] });
-  }
-  prop(sec2.querySelector('.rp-shelf'), 'hidden', !cells.length); prop(sec2.querySelector('.rp-act'), 'hidden', !cells.length);
-  rows(sec2.querySelector('.rp-shelf'), cells, { key: (r) => r.k,
-    build: (r) => element(doc, '<li>' + (r.it ? '<button type="button" class="ik-sock" data-hs-act="rare-loot" data-it="' + r.it + '">' + itemIconHtml(ctx.glyphs, r.it) + '<span class="rp-went"></span><span class="ik-q"></span></button>' : IK.sock()) + '</li>'),
-    patch: (li, r) => {
-      if (!r.it) return;
-      const b = li.firstElementChild, on = side === 'loot' && r.it === st.loot, gone = wentTo(r), n = one(r) ? (st.restOf === 'gear' ? r.n : 1) : r.sent ? r.n : count(r);
-      cls(b, 'is-sel', on); cls(b, 'is-dep', !!gone); attr(b, 'data-up', plans.has(r.it) ? '1' : null); attr(b, 'aria-pressed', on ? 'true' : 'false'); attr(b, 'aria-label', itemName(r.it));
-      attr(b, 'title', [itemName(r.it) + (n > 1 ? ' ×' + whole(n) : ''), ...(gone ? [gone.words] : plans.has(r.it) ? [t('summary.for_upgrade', { name: nameOf(plans.get(r.it).hero) || '' })] : [...r.use, holderOf(r)])].filter(Boolean).join('\n'));
-      if (attr(b, 'data-went', (gone && gone.how) || null)) b.querySelector('.rp-went').innerHTML = gone && gone.how ? glyphSvg(ctx.glyphs, FATE[gone.how]) : '';
-      text(b.querySelector('.ik-q'), countWords(isGear(r.it), n > 1 ? whole(n) : ''));
-      const has = here && holds(r)[0] || null, to = plans.get(r.it), up = gone ? null : worthOf(r.it), found = up && up.hero ? account.find((o) => o.slot === up.hero.slot) || null : null;
-      if (!town || !town.waits) markSquare(b, ctx, has, { id: r.it, eq: !!gone }, to && !gone ? { use: to.hero === has ? 'up' : 'who', hero: to.hero } : found ? { use: found === ctx.character ? 'up' : 'who', hero: found } : null);   // a piece that went is no upgrade here, nor spare
-    } });
+    prop(ul, 'hidden', !cells.length);
+    rows(ul, cells, { key: (r) => r.k,
+      build: (r) => element(doc, '<li>' + (r.it ? '<button type="button" class="ik-sock" data-hs-act="rare-loot" data-it="' + r.it + '">' + itemIconHtml(ctx.glyphs, r.it) + '<span class="rp-went"></span><span class="ik-q"></span></button>' : IK.sock()) + '</li>'),
+      patch: (li, r) => {
+        if (!r.it) return;
+        const b = li.firstElementChild, on = side === 'loot' && r.it === st.loot, spare = open && one(r), gone = spare ? null : wentTo(r), n = spare ? r.n : one(r) ? 1 : r.sent ? r.n : count(r);
+        cls(b, 'is-sel', on); cls(b, 'is-dep', !!gone); attr(b, 'data-up', plans.has(r.it) && !spare ? '1' : null); attr(b, 'aria-pressed', on ? 'true' : 'false'); attr(b, 'aria-label', itemName(r.it));
+        attr(b, 'title', [itemName(r.it) + (n > 1 ? ' ×' + whole(n) : ''), ...(gone ? [gone.words] : plans.has(r.it) && !spare ? [t('summary.for_upgrade', { name: nameOf(plans.get(r.it).hero) || '' })] : [...r.use, holderOf(r)])].filter(Boolean).join('\n'));
+        if (attr(b, 'data-went', (gone && gone.how) || null)) b.querySelector('.rp-went').innerHTML = gone && gone.how ? glyphSvg(ctx.glyphs, FATE[gone.how]) : '';
+        text(b.querySelector('.ik-q'), countWords(isGear(r.it), n > 1 ? whole(n) : ''));
+        const has = here && holds(r)[0] || null, to = spare ? null : plans.get(r.it), up = gone || spare ? null : worthOf(r.it), found = up && up.hero ? account.find((o) => o.slot === up.hero.slot) || null : null;
+        if (!town || !town.waits) markSquare(b, ctx, has, { id: r.it, eq: !!gone }, to && !gone ? { use: to.hero === has ? 'up' : 'who', hero: to.hero } : found ? { use: found === ctx.character ? 'up' : 'who', hero: found } : null);   // a piece that went is no upgrade here, nor spare
+      } });
+  };
+  squares(sec2.querySelector('.rp-shelf'), best, false);
+  for (const ul of sec2.querySelectorAll('.rp-rest-in')) squares(ul, ul.getAttribute('data-x') === st.restOf ? rest : [], true);
+  prop(sec2.querySelector('.rp-act'), 'hidden', !shown.length);
   cls(sec2, 'is-cached', kept.some((r) => !!cacheGroundOf(r.it))); cls(sec2, 'is-long', kept.some((r) => itemName(r.it).length > NAME_CHARS || (r.use[0] || '').length > USE_CHARS));
   const pick = kept.find((r) => r.it === st.loot), act = sec2.querySelector('.rp-act'), stow = act.querySelector('[data-hs-act="rare-stow"]'), own = pick ? holds(pick) : [], mine = here ? own : [], many = pick ? (pick.sent ? pick.n : count(pick)) : 0, sent = kept.filter((r) => r.sent);
   /* a cache opens as it does in the Inventory, from an older hunt's report too (./report-cache.js) */

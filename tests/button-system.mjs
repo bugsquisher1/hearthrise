@@ -119,8 +119,8 @@ export const CONTROLS = Object.freeze({
   'hw-icon-name': 'row', 'hc-name': 'row', 'hc-npc': 'row', 'hc-crier-mark': 'row', 'hc-link': 'row', 'ck-toc-go': 'row', 'hpb-ready': 'row', 'char-pick': 'row', 'hz-pick': 'row',
   // a drawn item socket pressed to show its item (the Hunt Report's Rares, the square of unopened ones)
   'm-socket': 'row',
-  // the same square drawn by the iron kit (the Hunt Report's Rares and Loot Kept), and the report's Auto-open Seals box
-  'ik-sock': 'row', 'rr-auto': 'choice', 'cb-offer': 'choice',
+  // the same square drawn by the iron kit (the Hunt Report's Rares and Loot), its Other Gear and Materials rows, and its Auto-Open Rares box
+  'ik-sock': 'row', 'rp-rest-b': 'row', 'rr-auto': 'choice', 'cb-offer': 'choice',
   // Configure Action of the new interface (action-iron/list.js): an ability, a food or an ammunition is a row pressed whole
   'cfa-ab': 'row', 'cfa-row': 'row',
   // the new Hunts window: a hero's card under the map, a supply in Preparation's table (2026-12-24)

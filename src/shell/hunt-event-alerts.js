@@ -30,7 +30,8 @@ function ownUnitOf(h, known) {
 /** The rare-drop alert for one arriving timeline event, or null. */
 export function rareOf(cs, ev, known) {
   if (!ev || ev.type !== 'rare_drop' || typeof ev.item !== 'string' || typeof ev.key !== 'string') return null;
-  if (!toldDrop(ev)) return null;   // plain gear nobody needs is no Rare Drop: that name is the Seals'
+  /* (one with a `piece` is a Rare: its own line tells it, piece-words.js pieceNewsOf, and goes once it is opened or worn; this one stayed. Outside play 2027-01-02) */
+  if (ev.piece || !toldDrop(ev)) return null;   // plain gear nobody needs is no Rare Drop
   const h = huntOf(cs);
   /* A PARTY MEMBER'S RARE IS THEIRS: only this character's own hero raises it, and an owner it cannot prove raises nothing
      (CLAUDE.md §6, one CharacterSession per hero). The kill that ended a party hunt reached a hero whose section no longer

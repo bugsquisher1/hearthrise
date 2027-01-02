@@ -789,7 +789,7 @@ async function reportRule({ fails, open, shot }) {
     await o.page.waitForTimeout(500);
     await shot(o.page, 'early-report');
     const say = await text(o.page, HS);
-    if (/Town Tasks|Hunting Task|Claimed|Seals|Stamina|Sell Junk|Sell Spare/i.test(say) || (await drawn(o.page, HS + '.hsum-step'))) fails.push('EI-6 the report still lists tasks, Seals or stamina: ' + say.slice(0, 900));
+    if (/Town Tasks|Hunting Task|Claimed|Seals|Stamina|Sell Junk|Sell Spare/i.test(say) || (await drawn(o.page, HS + '.hsum-step')) || (await drawn(o.page, HS + '.rp-seals'))) fails.push('EI-6 the report still lists tasks, an empty row of Rares or stamina: ' + say.slice(0, 900));
     for (const [what, re] of [['the first hunt', /First Hunt Complete/], ['the recruits', /Tank Healer Ranger Your Party Awaits/], ['how many may join', /3 more heroes can join the party/],
       ['the Levels gained', /Hero Level 1 → 5/], ['the skill gained', /Melee Skill 1 → 4/], ['its damage and healing (H165)', /Damage Dealt 1,964 Healing Done 22,898 Damage Taken 212/]])
       if (!re.test(say)) fails.push('EI-6 the report leaves out ' + what + ': ' + say.slice(0, 900));

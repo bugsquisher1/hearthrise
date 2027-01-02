@@ -74,7 +74,7 @@ import { askPastHunt } from '../session/past-hunt.js';
 import { jobDoneOf, titleNewsOf, renameNewsOf, notWornWatch, putOnAtHome } from './town-news.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { askLastJob } from '../session/job-quotes.js';
-import { pieceNewsOf, pieceNewsOver } from './piece-words.js'; import { createFindQueue } from '../session/find-hold.js';
+import { pieceNewsOf, pieceNewsOver } from './piece-words.js'; import { toldDrop } from '../session/find-worth.js'; import { createFindQueue } from '../session/find-hold.js';
 import { piecesOf } from '../session/piece-sections.js';
 import { tallyAskLines, tallyPaidLines } from './tally-asks.js';
 import { levelOf } from '../session/character-sections.js';
@@ -483,8 +483,8 @@ export function createAlertCenter(account, opts) {
       if (faded(a) || (a.kind === 'crops' && !crops.standing())) { alerts.splice(i, 1); any = true; continue; }
       /* ...and its own line that the rest hunt on goes once they do not (QA pass 12), out of the System tab too (`taken`): the party's line is there (QA pass 13: two for one death) */
       if (a.own && toldByParty(account.character(a.slot), account, alertShown) && taken.add(a.id) || (a.own && a.kind === 'ended' && onCard(account.character(a.slot), account) === 'same' && taken.add(a.id)) || (a.rest && !ownSeatEnd(account.character(a.slot), homeSeat))) { alerts.splice(i, 1); any = true; continue; }
-      /* a Rare's line goes once its seal is broken or the piece is worn, whichever hero did it (the account's newest list) */
-      if (a.kind === 'rare' && pieceNewsOver(piecesOf(cs), a.piece)) { alerts.splice(i, 1); any = true; continue; }
+      /* a Rare's line goes once its seal is broken or the piece is worn, whichever hero did it (the account's newest list), an upgrade's once no hero would put it on */
+      if (a.kind === 'rare' && (pieceNewsOver(piecesOf(cs), a.piece) || (!a.piece && !toldDrop(a)))) { alerts.splice(i, 1); any = true; continue; }
       if (a.slot !== cs.slot) continue;
       /* Rejoin Party goes with the party (played 2026-12-24: it stood two hours after everyone was home, and answered "This party no longer exists.") */
       if (a.action === 'rejoin' && !(wayBackOf(account, cs) || {}).hunt) { delete a.action; delete a.button; any = true; }

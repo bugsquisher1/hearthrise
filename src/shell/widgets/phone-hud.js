@@ -140,6 +140,7 @@ function menuHtml(ctx) {
 }
 
 const SPOT_MS = 12000;   // how long a press keeps its spot clear of Skip Tutorial: one press there takes nothing, the next one counts
+let spot = { x: 0, y: 0, at: -Infinity };   // the last press, however late the page draws Skip Tutorial under it. Kept past this HUD: recruited heroes and another hero's face mount it afresh
 
 /** Mount the phone's HUD over the shell's windows. { patch(), foot(), destroy(), sheet(id) } */
 export function mountPhoneHud(ctx, worldHud) {
@@ -273,7 +274,6 @@ export function mountPhoneHud(ctx, worldHud) {
   /* A press outside the sheet that is up puts it away; a press that opens a window leaves nothing up behind it. */
   /* heard on the way down: a press on another hero's face mounts this HUD afresh before the page itself would hear it */
   let calm = 0;   // a double tap on Shop, or on a report's Return to Town, never lands on what came under the finger (Skip Tutorial ended the tutorial at once, played 2026-12-31)
-  let spot = { x: 0, y: 0, at: -Infinity };   // the last press: Skip Tutorial drawn under it takes nothing for a moment, however late the page drew it (a slow machine, 2027-01-01)
   function onPress(e) {
     const at = e.target.closest ? e.target : null;
     if (!at) return;

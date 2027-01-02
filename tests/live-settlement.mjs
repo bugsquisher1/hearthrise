@@ -55,7 +55,7 @@ import { GROUND_PACKS } from '../src/data/grounds/index.js';
    (lane/d-packs-retune 2026-11-12, the pattern from lane/b-slake-and-ford): nobody can fight one, so the ceiling sweep leaves them out. */
 /* (a staged pack's keyed hall brings its room's own rows, shape.js `hall`: unserved with it) */
 const UNSERVED = new Set(GROUND_PACKS.filter((p) => p.status !== 'open').flatMap((p) => [...Object.keys(p.monsters || {}), ...Object.keys((p.hall && p.hall.monsters) || {})]));
-import { bootReplay, ROOT } from './schema-replay.mjs';
+import { bootReplay, plantedEnv, ROOT } from './schema-replay.mjs';
 /* The fuel runs left with the old skill (lane/cloud-retire-flame-skill); the town run this guard settles is inert machinery until
    its own retirement, driven by the fixture rows planted in the replayed catalogue and the loaded edge (tests/_fuel-runs.mjs). */
 import { plantFuelRuns } from './_fuel-runs.mjs';
@@ -697,7 +697,7 @@ async function mutate() {
       out = spawnSync(process.execPath,
         [join(ROOT, m.grader || 'tests/live-settlement.mjs'),
           ...(!m.grader && !m.file.endsWith('.sql') ? ['--engine'] : [])],
-        { encoding: 'utf8', timeout: 900000 });
+        { encoding: 'utf8', timeout: 900000, ...(m.file.startsWith('supabase/migrations/') ? { env: plantedEnv(m.file) } : {}) });
     } finally {
       await writeFile(path, original, 'utf8');
     }

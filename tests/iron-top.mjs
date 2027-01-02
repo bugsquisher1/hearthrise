@@ -589,9 +589,10 @@ async function listRule({ fails, open, shot }) {
   await o.page.evaluate(() => document.fonts.ready);
   await o.page.click('.hk-tasks-go');
   /* the town chores (company-chores.js) load lazily on the list's first open and re-patch the suggested actions when they arrive
-     (iron-tasks.js suggestionsOf); until then only Recruit Heroes stands. Wait for that fetch and its graph to go quiet, then for
-     the list drawn and settled, so `short` is the list's full self, not its recruit-only first paint. */
-  await o.page.waitForLoadState('networkidle').catch(() => {});
+     (iron-tasks.js suggestionsOf); until then only Recruit Heroes stands. networkidle returns at once if the page was already quiet,
+     so wait on the re-patched list itself (more than the recruit-only row), then for the held task and the settle, so `short` is the
+     list's full self, not its recruit-only first paint. If the chores never arrive the list stays short and IT-10 still goes red. */
+  await wait(o.page, () => [...document.querySelectorAll('.hk-group.is-do li')].filter((l) => l.offsetHeight).length > 1, null, 12000);
   await wait(o.page, () => !!document.querySelector('.hk-tasks') && [...document.querySelectorAll('.hk-group.is-held li')].some((l) => l.offsetHeight) && [...document.querySelectorAll('.hk-group.is-do li')].some((l) => l.offsetHeight), null, 8000);
   await settled(o.page, ['.hk-tasks'], 8000);
   await shot(o.page, 'tasks-town');

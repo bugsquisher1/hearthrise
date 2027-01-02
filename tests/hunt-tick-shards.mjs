@@ -1221,7 +1221,7 @@ const SPAN_ARMS = {
     for (const c of caught) {
       const body = c.v.body || {};
       if (c.v.outcome !== 'paid') { problems.push(`a catch-up settle answered ${c.v.outcome}/${c.v.reason}`); continue; }
-      if (body.hunt_behind_ms > 20000 && c.budget.spentMs < c.budget.limitMs && (body.hunt_slices || 1) < M.HS.HUNT_PLAYER_SLICES_MAX) {
+      if (body.hunt_behind_ms > 20000 && c.budget.spentMs < c.budget.limitMs) {
         problems.push(`a catch-up call stopped early: ${body.hunt_behind_ms} ms behind after ${body.hunt_slices || 1} slice(s), ${c.budget.spentMs} of ${c.budget.limitMs} ms spent`);
       }
       if (!(c.budget.spentMs < M.HS.EDGE_CPU_MS)) problems.push(`a catch-up call ran ${Math.round(c.budget.spentMs)} ms of engine (${c.budget.runs} runs), over ${M.HS.EDGE_CPU_MS}`);
@@ -1332,6 +1332,8 @@ const MUTANTS = [
     from: "  if (mode !== 'settle' || first.outcome !== 'paid') return first;", to: '  return first;' },
   { arm: 'CATCH-UP', name: '[tick-span] a player call stops at half its budget', file: join(FN, 'hunt-settle.js'),
     from: 'const budgetSpent = (b) => b.spentMs >= b.limitMs ||', to: 'const budgetSpent = (b) => b.spentMs >= b.limitMs / 2 ||' },
+  { arm: 'CATCH-UP', name: '[tick-span] a player call takes two slices at most', file: join(FN, 'hunt-settle.js'),
+    from: 'export const HUNT_PLAYER_SLICES_MAX = 8;', to: 'export const HUNT_PLAYER_SLICES_MAX = 2;' },
   { arm: 'FOLD', name: '[fold] a save reaches 2 minutes, so a hunt saved every 3 takes two', file: join(FN, 'hunt-settle.js'),
     from: 'export const HUNT_SETTLE_SPAN_MS = 3 * 60000;', to: 'export const HUNT_SETTLE_SPAN_MS = 2 * 60000;' },
   { arm: 'OUTAGE', name: '[tick-span] THE BUG: the settle span is the pre-fix 15 min', file: join(FN, 'hunt-settle.js'),

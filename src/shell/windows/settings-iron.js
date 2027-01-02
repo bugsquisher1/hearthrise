@@ -16,6 +16,7 @@ import { nameOf } from '../../session/item-sections.js';
 import { read, visible, write } from '../settings-model.js';
 import { IK } from '../../render/iron-kit.js';
 import { attr, markup, prop, text } from '../../render/paint.js';
+import { MINUS } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import { ACCOUNT_GRACE_DAYS } from '../../data/account-rules.js';
@@ -55,7 +56,7 @@ const catHtml = (p) => '<button type="button" class="si-cat' + (ADVANCED.include
 function build(root) {
   root.innerHTML = '<div class="si-side">' + IK.search({ placeholder: t('setwin.search'), label: t('setwin.search_label'), attrs: { 'data-hs-act': 'search' } })
     + '<nav class="si-cats" aria-label="' + esc(t('panes.setting_categories')) + '">' + PAGES.filter((p) => !ADVANCED.includes(p.id)).map(catHtml).join('')
-    + '<button type="button" class="si-cat is-fold" data-hs-act="advanced" aria-expanded="false">' + esc(t('setwin.advanced')) + '</button>' + PAGES.filter((p) => ADVANCED.includes(p.id)).map(catHtml).join('') + '</nav>' + '</div>'
+    + '<button type="button" class="si-cat is-fold" data-hs-act="advanced" aria-expanded="false">' + esc(t('setwin.advanced')) + '<i aria-hidden="true"></i></button>' + PAGES.filter((p) => ADVANCED.includes(p.id)).map(catHtml).join('') + '</nav>' + '</div>'
     + '<div class="si-page" tabindex="-1"></div><div class="si-foot"></div>';
 }
 
@@ -95,7 +96,7 @@ export function patchIron(root, ctx, want) {
   attr(root, 'data-cat', v.q ? 'find' : v.cat);
   if (root.ownerDocument.activeElement !== find) prop(find, 'value', v.q);
   for (const b of root.querySelectorAll('.si-cats > button')) { attr(b, 'aria-current', !v.q && b.getAttribute('data-cat') === v.cat ? 'page' : null); if (b.classList.contains('is-adv')) prop(b, 'hidden', !v.adv); }
-  attr(root.querySelector('.si-cat.is-fold'), 'aria-expanded', String(v.adv));
+  const fold = root.querySelector('.si-cat.is-fold'); attr(fold, 'aria-expanded', String(v.adv)); text(fold.lastElementChild, v.adv ? MINUS : '+');
   const shown = v.q ? '' : PAGE_INDEX[v.cat].sections.flatMap((s) => s.rows).filter((id) => visible(ctx, ROWS[id])).join();
   const sig = [v.q, v.cat, v.form, name, shown, discordSig(ctx, v)].join('|');
   if (sig !== v.sig) {

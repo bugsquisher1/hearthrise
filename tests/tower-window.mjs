@@ -100,6 +100,7 @@ import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { mutantShard, controlArgv } from './_mutant-shard.mjs';
 import { menuLines, pressBar } from './_bar.mjs';
+import { openWin } from './_alpha-windows.mjs';
 import { TOWER_ART, SCALE } from '../src/data/tower-art.js';
 import { bootAnswer } from './_boot-answer.mjs';
 /* the words a door head or tip label should read, from the text table (§11 labels move; the rule is the row, not its wording) */
@@ -189,7 +190,7 @@ const verbs = (s) => s.calls.filter((c) => /^hr_(tower|chest)_/.test(c.name));
 const loads = (s) => s.calls.filter((c) => c.name === 'hr_load').length;
 /* The Havora window's Hearth tab, and its door into the Tower (null: none drawn). */
 async function havoraDoor(page) {
-  if (!(await page.evaluate(() => !!document.querySelector('[data-hs-win="havora"]')))) await page.keyboard.press('x');
+  if (!(await page.evaluate(() => !!document.querySelector('[data-hs-win="havora"]')))) await openWin(page, 'x', 'havora');
   await wait(page, () => document.querySelector('[data-hs-win="havora"] .hv-pane.is-on'));
   await page.waitForTimeout(200);
   return page.evaluate(() => { const p = document.querySelector('[data-hs-win="havora"] .hv-tower'); return p ? { hidden: p.hidden, shown: !!p.getClientRects().length } : null; });

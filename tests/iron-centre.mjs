@@ -52,7 +52,7 @@ import { offDock } from '../src/shell/iron-place.js';
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const VIEWS = [{ width: 1911, height: 936 }, { width: 1366, height: 768 }];   // the owner's screen, and the smallest drawn for
 /* key, window: a board, the approved sheets, and small lists */
-const WINDOWS = [['h', 'hunts'], ['g', 'skills-trade'], ['m', 'market'], ['c', 'character'], ['v', 'shop'], ['x', 'havora'], ['/', 'wiki'], ['o', 'characters'], ['n', 'friends'], ['z', 'honor']];
+const WINDOWS = [['h', 'hunts'], ['g', 'skills-trade'], ['m', 'market'], ['c', 'character'], ['v', 'shop'], ['x', 'hearth'], ['/', 'wiki'], ['o', 'characters'], ['n', 'friends'], ['z', 'honor']];
 /* the one docked window that needs more than the room over the bar and never rises over it: dragged, it could grow (IC-4). It opens beside the Inventory, so IC-1 does not hold it */
 const HELD = ['t', 'storage'];
 const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];

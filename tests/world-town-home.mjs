@@ -574,7 +574,7 @@ function importClosure(seeds) {
     const rel = todo.pop();
     if (seen.has(rel)) continue;
     seen.add(rel);
-    for (const m of readFileSync(join(ROOT, rel), 'utf8').matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*)['"](\.{1,2}\/[^'"?]+)/g)) {
+    for (const m of readFileSync(join(ROOT, rel), 'utf8').matchAll(/(?:\bfrom\s*|\bimport\s+|\bimport\s*\(\s*)['"](\.{1,2}\/[^'"?]+)/g)) {
       const dep = posix.normalize(posix.join(posix.dirname(rel), m[1]));
       if (existsSync(join(ROOT, dep)) && !seen.has(dep)) todo.push(dep);
     }

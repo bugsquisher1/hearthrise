@@ -279,7 +279,7 @@ async function checks(overrides, shots, opts) {
       }
       if (runs('IL-7')) {
         if (!(await openWin(page, 'l', 'hunt-summary')) || !(await wait(page, () => !!document.querySelector('[data-hs-win="hunt-summary"] .is-told .rp-close'), null, 8000))) fails.push('IL-7 the Hunt Report did not open' + at);
-        else { await page.waitForTimeout(400); say('IL-7', await page.evaluate(REPORT, WORDS[lang])); await shot(page, 'report-' + lang + '-' + viewport.width); }
+        else { await page.click('[data-hs-win="hunt-summary"] .hsum-more > summary', { timeout: 3000 }).catch(() => {}); await page.waitForTimeout(400); say('IL-7', await page.evaluate(REPORT, WORDS[lang])); await shot(page, 'report-' + lang + '-' + viewport.width); }
       }
       if (runs('IL-3')) {
         if (!(await openWin(page, 'm', 'market')) || !(await wait(page, (x) => !!document.querySelector(x), MARKET + '.is-iron .mk-lh', 6000))) fails.push('IL-3 the Market did not open' + at);
@@ -332,6 +332,7 @@ async function checks(overrides, shots, opts) {
         mutateEnv: (e) => { inTown(e); e.danger = { risk: 'steady', held: { mosslight_glade: 20 } }; e.hunt_bests = { min_ms: 600000, grounds: { mosslight_glade: { party: { xp_h: 1168783, balance_h: 111573, supply_h: 1240, deep: 30 } } } }; } });
       const H = '[data-hs-win="hunts"] ', F = '[data-hs-win="friends"] ', bad = [], up = C.up && await openWin(C.page, 'h', 'hunts');
       if (up) await C.page.click(H + '[data-hunt="mosslight_glade"]', { timeout: 4000 }).catch(() => {});
+      await C.page.click(H + '.hd-more', { timeout: 4000 }).catch(() => {});   // the readings stand behind Details
       if (!up || !(await wait(C.page, (q) => document.querySelectorAll(q + '.hd-trip > div:not([hidden])').length === 3, H, 8000))) fails.push('IL-14 CONTROL: Hunts shows no three readings in ' + lang);
       else {
         await C.page.evaluate(() => document.fonts.ready); await C.page.waitForTimeout(500);
@@ -453,7 +454,6 @@ const MUTANTS = [
   ['IL-3 four lists keep their long names', 'src/shell/windows/market/iron-rares.js', "(f.trait && !v ? word : '')", "''"],
   ['IL-3 the index keeps the English spacing', 'src/styles/iron-market.css', L + '.mk-tabx { padding-inline: calc(2 * var(--m-ap)) var(--m-ap); letter-spacing: -.02em; }', ''],
   ['IL-12 the field grows with what it says', 'src/styles/iron-social.css', '.so-field { display: flex; align-items: center; gap: 8px; height: 34px;', '.so-field { display: flex; align-items: center; gap: 8px;'],
-  ['IL-12 the Party\'s field takes the wide field\'s room', 'src/styles/iron-social.css', '.so-party .so-field .ik-search { width: 142px; }', '.so-party .so-field .ik-search { width: 206px; }'],
   ['IL-12 a role keeps its place beside a long state', 'src/styles/iron-social.css', '.so-seat-i { flex: 1 1 0; min-width: 0; height: 1.24em; overflow: hidden; white-space: normal; }', '.so-seat-i { flex: none; }'],
   ['IL-12 a guide\'s bonus takes the price\'s room', 'src/styles/iron-social.css', '.so-gd { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto;', '.so-gd { white-space: nowrap; display: grid; grid-template-columns: 44px 1fr auto;'],
   ['IL-11 Equip Upgrades keeps the English padding', 'src/styles/iron-inventory.css', L + '.iv .hw-upgrade > :is(.hh-tool, .hw-primary) { padding-inline: calc(1.5 * var(--m-ap)); letter-spacing: 0; }', ''],

@@ -159,7 +159,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     if (runs('ST-2', 'ST-3', 'ST-4', 'ST-5')) {
-      const { ctx, page, errors, s, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, mutateEnv: account });
+      const { ctx, page, errors, s, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, mutateEnv: account, residue: { autoStore: { on: false, at: 1 } } });   // the hero's own presses alone (the materials a hero puts away at home: simpler-game SG-2)
       if (!up || !(await openStore(page))) fails.push('ST-2 CONTROL: Storage did not open');
       else {
         const puts = () => sent(s, 'hr_storage_chest_put').map((c) => c.body), names = () => sent(s, 'hr_storage_chest_name').map((c) => c.body), builds = () => sent(s, 'hr_storage_chest_build').length, many = () => sent(s, 'hr_bank_move_many').map((c) => c.body);

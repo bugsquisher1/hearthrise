@@ -203,7 +203,7 @@ async function checks(overrides, shots, opts) {
         if (!r.bar || r.here) fails.push('WF-17 ' + id + ' says the gold of the top bar again: ' + JSON.stringify(r));
       }
       await town.close();
-      const h = await open({ viewport: VIEW, before: iron, mutateEnv: (e) => { e.hero_slots = [0, 1, 2, 3]; e.account = Object.assign({}, e.account, { max_concurrent: 4 }); } });
+      const h = await open({ viewport: VIEW, before: iron, mutateEnv: (e) => { e.hero_slots = [0, 1, 2, 3]; e.account = Object.assign({}, e.account, { max_concurrent: 4 }); e.stamina = { ms: 14400000, at: e.now, max_ms: 36000000, hunting: true }; } });
       if (!h.up || !(await openId(h.page, 'all-heroes'))) fails.push('WF-17 CONTROL: no hunt');
       else {
         const said = await h.page.evaluate(() => (document.querySelector('.ah').innerText.match(/Items can't move until the hunt ends/g) || []).length);

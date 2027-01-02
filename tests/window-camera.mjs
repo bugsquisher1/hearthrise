@@ -711,7 +711,7 @@ async function townStandsStill(browser, base) {
     for (const [width, height, spot] of row) {
       const [where, stand, env] = spots[spot];
       const tag = 'WC-15 [' + width + 'x' + height + ', ' + where + ']';
-      const { ctx, page, errors, up } = await playOne(browser, base, { width, height }, env, stand, true);
+      const { ctx, page, errors, up } = await playOne(browser, base, { width, height }, { ...env, client_state: { ...env.client_state, chatOpen: { on: true, at: 1 } } }, /* (Chat starts small since 2027-01-01: here it was left open) */ stand, true);
       try {
         if (!up || !(await wait(page, () => window.__world.stats().kind === 'town' && window.__world.stats().walk && window.__wm(), null, 60000))) { fails.push('HARNESS ' + tag + ' the town did not mount'); continue; }
         await page.evaluate(() => { const wm = window.__wm(); for (const id of wm.openIds()) wm.close(id); });
@@ -1064,7 +1064,7 @@ async function checks(overrides, pages = null) {
    draws x3 again, with + off there (it stopped at x2, + off, and the hunt's own framing never came back).
    AN ULTRAWIDE (Tyler 2026-12-26, his 2560x911): the hunt opens at x2, as 1920x911 does; − draws x1, + the x2 again.
    UNDER ?ui=iron THE CONTROL HAS ONE SPOT (owner 2026-12-22, the + and − adrift in the World once the Analyzer folded): − then + on the
-   players-online line, the − at the dock's left end, in town and in a hunt at 1366x768 and 1920x1080, and folding the Analyzer moves neither. */
+   line just over the dock (it has that line to itself since 2027-01-01), the − at the dock's left end, in town and in a hunt at 1366x768 and 1920x1080, and folding the Analyzer moves neither. */
 const TAP_AT = { x2: [11, 12], x1: [13, 12] };   // the arrival yard, south of the stand (a new tile per zoom: the hero stands on the last)
 async function townZoom(browser, base) {
   const fails = [];
@@ -1147,7 +1147,7 @@ async function townZoom(browser, base) {
   }
   const spot = (page) => page.evaluate(() => {
     const r = (q) => { const e = document.querySelector(q); if (!e || !e.getClientRects().length) return null; const b = e.getBoundingClientRect(); return { l: Math.round(b.left), t: Math.round(b.top), r: Math.round(b.right), b: Math.round(b.bottom) }; };
-    return { minus: r('.world-zoom [data-zoom="-1"]'), plus: r('.world-zoom [data-zoom="1"]'), dock: r('.hi-dock'), online: r('.hs-online'), analyzer: r('[data-hs-widget="analyzer"]') };
+    return { minus: r('.world-zoom [data-zoom="-1"]'), plus: r('.world-zoom [data-zoom="1"]'), dock: r('.hi-dock'), analyzer: r('[data-hs-widget="analyzer"]') };
   });
   for (const vp of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
     const tag = 'iron ' + vp.width + 'x' + vp.height;
@@ -1157,14 +1157,13 @@ async function townZoom(browser, base) {
     else {
       await page.waitForTimeout(450);
       const a = await spot(page);
-      if (!a.minus || !a.plus || !a.dock || !a.online) fails.push('WC-8 [' + tag + '] a piece is missing: ' + JSON.stringify(a));
+      if (!a.minus || !a.plus || !a.dock) fails.push('WC-8 [' + tag + '] a piece is missing: ' + JSON.stringify(a));
       else {
         if (Math.abs(a.minus.l - a.dock.l) > 1) fails.push('WC-8 [' + tag + '] − stands at x ' + a.minus.l + ', not at the dock\'s left end (' + a.dock.l + ')');
         if (!(a.minus.r <= a.plus.l)) fails.push('WC-8 [' + tag + '] + stands before −');
         if (!(a.plus.b <= a.dock.t && a.plus.b >= a.dock.t - 12)) fails.push('WC-8 [' + tag + '] the control is not on the line just over the dock: ' + JSON.stringify(a));
-        if (!(a.online.t < a.plus.b && a.plus.t < a.online.b && a.plus.r < a.online.l)) fails.push('WC-8 [' + tag + '] the control and the online count do not share one line: ' + JSON.stringify(a));
         /* ...and the Analyzer over it ends above that line (hud-room.js dockFloor; at 1366 it lay 6 px over the control) */
-        if (a.analyzer && a.analyzer.l < a.online.r && a.minus.l < a.analyzer.r && a.analyzer.b > a.minus.t) fails.push('WC-8 [' + tag + '] the Analyzer reaches y ' + a.analyzer.b + ', over the zoom line at ' + a.minus.t);
+        if (a.analyzer && a.analyzer.l < a.dock.r && a.minus.l < a.analyzer.r && a.analyzer.b > a.minus.t) fails.push('WC-8 [' + tag + '] the Analyzer reaches y ' + a.analyzer.b + ', over the zoom line at ' + a.minus.t);
         /* ...however much it says: the light Analyzer (2026-12-22) is short enough to clear the line by itself, so a long one is planted */
         await page.evaluate(() => { const x = document.createElement('p'); x.id = 'wc8-long'; x.style.cssText = 'flex: none; height: 1200px;'; document.querySelector('[data-hs-widget="analyzer"] .ha-analyzer .hh-panel-body').append(x); window.dispatchEvent(new Event('resize')); });
         await page.waitForTimeout(500);

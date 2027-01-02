@@ -52,6 +52,7 @@ import { judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
+import { openWin } from './_alpha-windows.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
 import { FALL_HOLD } from '../src/session/fall-hold.js';
@@ -151,7 +152,7 @@ const verbs = (s) => s.calls.filter((c) => /^hr_(tower|chest|catacomb)_/.test(c.
 const loads = (s) => s.calls.filter((c) => c.name === 'hr_load').length;
 /* The Tower window through the Havora window's Hearth door, then a tab (true when it is up). */
 async function openTower(page, tab) {
-  if (!(await page.evaluate(() => !!document.querySelector('[data-hs-win="havora"]')))) await page.keyboard.press('x');
+  if (!(await page.evaluate(() => !!document.querySelector('[data-hs-win="havora"]')))) await openWin(page, 'x', 'havora');
   await wait(page, () => document.querySelector('[data-hs-win="havora"] .hv-tower:not([hidden])'));
   await page.click('[data-hs-win="havora"] [data-hs-act="tower"]');
   const up = await wait(page, () => document.querySelector('[data-hs-win="tower"] .tt-pane.is-on'));

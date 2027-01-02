@@ -64,7 +64,7 @@
 //         hover names its key (four-hero review 2026-12-24)
 //   IT-33 in a hunt every hero of yours with no seat in it stands under Your Heroes, below the party's cards and over the action bar: what it does, a job's time left;
 //         a press shows that hero, and in town the list is gone (the hero strip is back). A full party of friends leaves each one line, every seat whole
-//   IT-35 a live event a day ahead stands over the players online and never puts the count away, in town and in a hunt, from 955 to 3440 px (owner 2026-12-24:
+//   IT-35 a live event a day ahead stands over the players online and never puts the count away in town; a hunt shows the event alone, from 955 to 3440 px (owner 2026-12-24:
 //         "Lost player numbers?" under the Christmas Event's line)
 //   IT-39 the first tap on Leave Hunt moves nothing on a tablet, in three languages
 //   IT-38 a party invite is shown over a window that leaves no room, its Join pressable; any other notice waits
@@ -1220,7 +1220,9 @@ async function onlineRule({ fails, open, shot }) {
       const b = await boxes(o.page, { online: '.hs-online', event: '.hs-event', zoom: '.world-zoom', dock: '.hi-dock' });
       const r = await o.page.$eval('.hs-online', (e) => getComputedStyle(e).visibility + ' ' + e.querySelector('.hs-online-n').textContent);
       const met = ['event', 'zoom', 'dock'].filter((k) => over(b.online, b[k]));
-      if (r !== 'visible 6 Players Online' || !b.event || !inside(b.online, width) || met.length) fails.push('IT-35 in ' + where + ' at ' + width + ' under an event the count is ' + r + ', on ' + (met.join() || 'nothing') + ': ' + JSON.stringify(b));
+      /* a hunt shows no count (2027-01-01, the quieter hunt screen): the event's line alone is held clear of the zoom and the dock */
+      const on = where === 'hunt' ? ['zoom', 'dock'].filter((k) => over(b.event, b[k])) : met;
+      if (where === 'hunt' ? b.online || !b.event || !inside(b.event, width) || on.length : r !== 'visible 6 Players Online' || !b.event || !inside(b.online, width) || met.length) fails.push('IT-35 in ' + where + ' at ' + width + ' under an event the count is ' + r + ', on ' + (met.join() || 'nothing') + ': ' + JSON.stringify(b));
     }
     if (o.errors.length) fails.push('IT-35 console errors: ' + o.errors.slice(0, 2).join(' | '));
     await o.ctx.close();

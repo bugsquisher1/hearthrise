@@ -12,6 +12,7 @@
 //   WB-2  no press leaves its window or the bordered box it stands in, the "?" opened too
 //   WB-3  no line of text is printed over another
 //   WB-4  the same with several items picked in All Heroes, where the presses under them change their words
+//   WB-5  no press lies under its window's own title bar, which would take the click (Hunts' region tabs on a laptop, 2027-01-02)
 // Why it exists (Tyler, 2026-12-27): "Clear Selection" ran out of its button after a full audit of the screens. The tests that measured words read each
 // window only as it opens, or only in English, or only in the old look.
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -24,7 +25,7 @@
 // ci-run: node tools/mutant-gate.mjs node tests/words-in-boxes.mjs --every --lang=pt
 // ci-step: in-page-23 | Words in Boxes by night - every kind of control pressed once at four sizes, Polish
 // ci-run: node tools/mutant-gate.mjs node tests/words-in-boxes.mjs --every --lang=pl
-// mutant-anchors: src/shell/window-head.js src/styles/iron.css src/styles/iron-storage.css src/styles/all-heroes.css src/styles/iron-action.css src/data/text/controls.js
+// mutant-anchors: src/shell/window-head.js src/styles/iron.css src/styles/iron-storage.css src/styles/all-heroes.css src/styles/iron-action.css src/styles/hunts-iron.css src/data/text/controls.js
 // ═════════════════════════════════════════════════════════════════
 import { pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { LANGS, SKIP, CONTROLS, PRESS, isOpen, show, WINDOWS, account, apart, ANSWERS, look } from './_window-walk.mjs';
@@ -89,6 +90,10 @@ const MEASURE = (id) => {
     }
     const over = Math.max(r.right - frame.right, frame.left - r.left, r.bottom - frame.bottom);
     if (!held && over > 2) say('WB-2', 'press out of its window', over, e.innerText || e.getAttribute('aria-label') || '', win);
+    const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2), head = top && top.closest('.hs-win-head, .ik-wintop');
+    let shown = true;   // rolled out of its list, it is not on the screen at all
+    for (let a = e.parentElement; a && a !== win && shown; a = a.parentElement) { const q = a.getBoundingClientRect(), mid = r.top + r.height / 2; if (!/visible|clip/.test(cs(a).overflowY) && (mid < q.top || mid > q.bottom)) shown = false; }
+    if (shown && head && win.contains(head) && !head.contains(e)) say('WB-5', 'press under the title bar', r.height, e.innerText || e.getAttribute('aria-label') || '', head);
   }
   for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length; j++) {
     const [s, p, e] = lines[i], [u, q, f] = lines[j];
@@ -115,8 +120,8 @@ async function walk(page, { fails, shot, lang, size, ids, every, runs }) {
     if (!(await show(page, id))) { fails.push('WB-1 CONTROL ' + at + ': ' + id + ' did not open'); await shot(page, lang + '_' + size.width + '_' + id + '_shut'); continue; }
     await page.waitForTimeout(400);
     if (id === 'all-heroes' && runs('WB-4')) {
-      await page.waitForSelector('[data-hs-win="all-heroes"] [role="tab"]', { timeout: 30000 }).catch(() => {});   // 400 ms was too short on a busy machine (52556306245)
-      await page.evaluate(() => document.querySelector('[data-hs-win="all-heroes"] [role="tab"]').click()); await page.waitForTimeout(400);   // the tab the last walk left
+      await page.waitForSelector('[data-hs-win="all-heroes"] .hs-win-body [role="tab"]', { timeout: 30000 }).catch(() => {});   // 400 ms was too short on a busy machine (52556306245)
+      await page.evaluate(() => document.querySelector('[data-hs-win="all-heroes"] .hs-win-body [role="tab"]').click()); await page.waitForTimeout(400);   // the tab the last walk left
       const picked = await page.evaluate(() => { const c = [...document.querySelectorAll('.ah-bag button[data-key]')].filter((e) => e.getClientRects().length).slice(0, 4); c.forEach((e, i) => e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: i > 0 }))); return c.length; });
       await page.waitForTimeout(400);
       const presses = await page.evaluate(() => document.querySelectorAll('.ah-aside .ah-foot > button').length);
@@ -144,7 +149,7 @@ async function walk(page, { fails, shot, lang, size, ids, every, runs }) {
 }
 
 const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
-  const some = arg('win') ? arg('win').split(',') : overrides ? ['storage', 'inventory', 'configure-action', 'all-heroes'] : WINDOWS;
+  const some = arg('win') ? arg('win').split(',') : overrides ? ['storage', 'inventory', 'configure-action', 'all-heroes', 'hunts'] : WINDOWS;
   for (const lang of arg('lang') ? [arg('lang')] : overrides ? ['pl', 'en'] : Object.keys(LANGS)) {
     for (const { scale, ...size } of overrides ? [lang === 'en' ? SIZES[3] : SIZES[0]] : EVERY ? SIZES : SIZES.slice(1, lang === 'pl' ? 3 : 2)) {   // by day the zoomed laptop, and Polish at 140% too
     const { ctx, page, errors, up } = await open({ viewport: size, scale, shippedFonts: true, before: look(lang), mutateEnv: account, each: apart, answer: ANSWERS });
@@ -161,6 +166,7 @@ const MUTANTS = [
   ['WB-4 clear selection as it was', 'src/styles/all-heroes.css', 'flex: 1 1 calc((100% - 12px) / 3); min-width: max-content;', 'flex: 0 0 calc((100% - 12px) / 3); min-width: 0; white-space: nowrap;'],
   ['WB-2 help pushes the presses down', 'src/styles/iron.css', R + ' .hs-win-help { position: absolute;', R + ' .hs-win-help { position: relative;'],
   ['WB-1 storage presses narrower than their words', 'src/styles/iron-storage.css', 'flex: 1 1 auto; min-width: max-content; margin: 0;', 'flex: 0 0 40px; min-width: 0; margin: 0;'],
+  ['WB-5 the title bar over the region tabs', 'src/styles/hunts-iron.css', '[data-hs-win="hunts"] > .hs-win-head { height: calc(7 * var(--m-ap)); }', '[data-hs-win="hunts"] > .hs-win-head { height: calc(23 * var(--m-ap)); }'],
   ['WB-1 when line on one row', 'src/styles/iron-action.css', 'field-sizing: content; flex: 1 0 auto; max-width: 100%;', 'flex: 1 1 0; min-width: 0; max-width: 40px;'],
   ['WB-3 a hero\'s line over the name', 'src/styles/all-heroes.css', 'display: block; font: 500 var(--t-micro)/1.15 var(--f-ui); color: var(--k-count); }', 'display: block; position: relative; top: -14px; font: 500 var(--t-micro)/1.15 var(--f-ui); color: var(--k-count); }'],
 ];

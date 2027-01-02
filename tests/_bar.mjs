@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const { SHELL_WINDOWS, LAUNCHER_GROUPS } = await import(pathToFileURL(join(ROOT, 'src/data/shell-windows.js')).href);
+const { DOOR } = await import(pathToFileURL(join(ROOT, 'src/shell/inside.js')).href);
 
 /** The group a window's icon lives in, or null (its icon stands in the row). */
 export const groupOf = (id) => { const r = SHELL_WINDOWS.find((w) => w.id === id); return r && r.group ? r.group : null; };
@@ -32,6 +33,13 @@ export const barItem = (id) => (groupOf(id) ? '.hs-launch-menu [data-hs-open="' 
 export async function pressBar(page, id, o = {}) {
   const opts = { timeout: o.timeout || 15000 };
   const press = (q) => (o.tap ? page.tap(q, opts) : page.click(q, opts));
+  /* on a computer a window kept inside another (src/shell/inside.js) opens from its door there */
+  const host = DOOR[id] ? SHELL_WINDOWS.find((r) => r.id === id).inside : null;
+  if (host && await page.evaluate(() => { const e = document.documentElement; return e.getAttribute('data-ui') === 'iron' && !e.hasAttribute('data-phone'); })) {
+    if (!(await page.$(DOOR[id]))) await page.keyboard.press(SHELL_WINDOWS.find((r) => r.id === host).key);   // the host by its key: Hunts stands apart from the row
+    await page.waitForSelector(DOOR[id], opts); await press(DOOR[id]);
+    return 3;
+  }
   const g = groupOf(id);
   if (!g) { await press(barItem(id)); return 1; }
   if (!(await page.$(barItem(id)))) await press('.hs-launchers [data-hs-group="' + g + '"]');

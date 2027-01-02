@@ -123,7 +123,7 @@ const LEVEL_30_XP = (await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).hr
    is worn from 30 while the Ford still stamps mithril at 40) */
 const LOCKED_HELM = 'rune_helm', LOCKED_LV = (await import(pathToFileURL(join(ROOT, 'src/data/items.js')).href)).ITEMS.rune_helm.reqLv;
 /* The windows a player opens from the launcher row, with their keys (src/data/shell-windows.js). */
-const WINDOWS = [['h', 'hunts'], ['b', 'inventory'], ['c', 'character'], ['g', 'skills-trade'], ['t', 'storage'], ['v', 'shop'], ['p', 'hunt-prep'], ['x', 'havora']];
+const WINDOWS = [['h', 'hunts'], ['b', 'inventory'], ['c', 'character'], ['g', 'skills-trade'], ['t', 'storage'], ['v', 'shop'], ['p', 'hunt-prep'], ['x', 'hearth']];
 /* A PRESS IS CHECKED, NOT CLICKED BLIND (runs 42678595702 and 42735492394: a 6 s click timeout read as HARNESS, never as
    the catch it was). Why the control `sel` would not take a player's press, '' when it would: it is on screen, on, and,
    once scrolled into view the way a player scrolls (nearest), the topmost thing at its middle. The caller fails its own

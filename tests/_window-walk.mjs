@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { jobRecipes } from '../src/core/trades.js';
 import { wait, openWin } from './_alpha-windows.mjs';
+import { pressBar } from './_bar.mjs';
 
 export const LANGS = { en: 'en@2', pt: 'pt-BR@1', pl: 'pl-PL@1' };
 /* the windows a key opens; the rest are opened from one of them (OPEN) or by a press of theirs in the night's walk */
@@ -42,8 +43,7 @@ export async function show(page, id) {
   else if (id === 'configure-action') { if (!(await up('p', 'hunt-prep')) || !(await wait(page, () => !!document.querySelector('.ld-cell[data-hs-act="b-slot"]')))) return false; await page.evaluate(() => document.querySelector('.ld-cell[data-hs-act="b-slot"]').click()); }
   else {
     await openWin(page, 'b', 'inventory'); await page.keyboard.press('Escape'); await page.waitForTimeout(200);
-    if (!(await wait(page, (q) => { const e = document.querySelector('[data-hs-act="launch-pick"][data-hs-open="' + q + '"]'); if (e && e.getClientRects().length) return true; document.querySelector('[data-hs-act="launch-group"]').click(); return false; }, id, 3000))) return false;
-    await page.evaluate((q) => document.querySelector('[data-hs-act="launch-pick"][data-hs-open="' + q + '"]').click(), id);
+    if (!(await pressBar(page, id, { timeout: 9000 }).catch(() => 0))) return false;
   }
   return wait(page, (q) => !!document.querySelector('[data-hs-win="' + q + '"] button'), id, 9000);
 }

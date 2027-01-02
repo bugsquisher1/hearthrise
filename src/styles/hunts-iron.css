@@ -496,6 +496,10 @@
   :root[data-ui="iron"]:not(:lang(en)) .is-iron > .hw-hunts-cols { grid-template-columns: 236px minmax(0, 1fr) 460px; }
 }
 
+/* The list, the region tabs and the ground's name start beside the title here, so the drag handle is the rail alone: at its full height it lay over them and
+   took the presses on the tabs and the Burning Tower (2027-01-02) */
+:root[data-ui="iron"] .hs-win[data-hs-win="hunts"] > .hs-win-head { height: calc(7 * var(--m-ap)); }
+
 /* A SHORT WORLD (1366 x 768): the window stands the World's height and its frame gives the page all but the rail, so the whole drawn land (456 px), the
    list and the Overview down to the ground's own line show at once, as on the prototype's 1366 board (review 2026-12-23, H02) */
 @media (max-height: 899px) {

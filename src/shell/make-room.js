@@ -16,7 +16,7 @@ import { lootRoomOf, nameOf } from '../session/item-sections.js';
 import { askUpgrades, bagHasSpare, storedSpare } from './gear-use.js';
 import { storedOff, storedSale } from './windows/all-heroes/sell.js';
 import { bagStep } from './windows/inventory/store-row.js';
-import { heroesFit } from './widgets/gear-marks.js';
+import { heroesFit } from './sides.js';
 
 /** The first of the player's own heroes the last answer named for a full bag, or null: a friend's bag is not the player's to empty. `sc.refused` is
  *  intent-words.js runIntent's, and stands only with its own words. Pure. */

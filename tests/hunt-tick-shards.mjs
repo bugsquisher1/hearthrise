@@ -1166,13 +1166,15 @@ const SPAN_ARMS = {
     };
     /* the player's own settle (the hunt re-read the client's catch-up runs), its engine on the CPU clock */
     const playerSettle = async () => {
-      const budget = M.HS.engineBudget(undefined, cpuClock);
+      const budget = M.HS.engineBudget(undefined, cpuClock, cpuClock);
       const v = await M.HS.settleHunt({ exec, user: lead, slot: 0, mode: 'settle', bucket: null, project: true, live: true, budget });
       return { v, budget };
     };
     /* three rounds at the edge's speed. A runner whose slices cost over 350 ms of CPU each fits one or two in the budget where the edge fits three
        (2026-12-30, a GitHub machine at half speed): it gets the rounds its own speed needs, and a catch-up that stops early on a fast one is still red */
-    const slowRun = () => { const c = caught[caught.length - 1]; return !!c && c.budget.runs > 0 && c.budget.spentMs / c.budget.runs > 350; };
+    /* ...judged by any of the calls, not the last: the last one plays what is left, a few cheap seconds, and a slow machine read as fast just as its third
+       round ended, with the hunt caught up and the verb not asked again (full run 53241649005) */
+    const slowRun = () => caught.some((c) => c.budget.runs > 0 && c.budget.spentMs / c.budget.runs > 350);
     const until = async (label, settle) => {
       const seen = [];
       for (let round = 0; round < (slowRun() ? 7 : 3); round++) {
@@ -1195,7 +1197,7 @@ const SPAN_ARMS = {
 
     /* BROWSER CLOSED: the tick has taken two slices, the player returns and edits its setup */
     const sel = p.uids.map((u, i) => ({ user_id: u, slot: 0, session_id: p.sids[i] }));
-    for (let k = 0; k < 2; k++) await M.TK.runTick({ exec, engineClock: cpuClock, body: { op: 'tick', roster: [], cadence_ms: 10000, flush_ms: 90000, hunts: sel } });
+    for (let k = 0; k < 2; k++) await M.TK.runTick({ exec, engineClock: cpuClock, swingClock: cpuClock, body: { op: 'tick', roster: [], cadence_ms: 10000, flush_ms: 90000, hunts: sel } });
     if (!(nowMs - (await clock()) > 20000)) problems.push('CONTROL closed: two tick fires already caught the hunt up');
     const a = await until('browser closed', viaPlayer);
     if (a && !a.seen.length) problems.push('CONTROL closed: the verb was never refused (no outage to catch up)');

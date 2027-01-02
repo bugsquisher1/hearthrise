@@ -83,7 +83,7 @@ async function main() {
     await home(page);
     await page.waitForFunction(() => /^(Mill Cellar|The Gnawler Defeated)/.test(document.querySelector('.hsum-card .hsum-title')?.textContent || ''), null, { timeout: 60000 });
     /* Read every card the coach puts up for a while, as a player pressing Got it does. */
-    for (let i = 0; i < 4; i++) { const b = await page.$('.hs-pointer .hs-coach-close'); if (b) await b.click().catch(() => {}); await page.waitForTimeout(300); }
+    for (let i = 0; i < 4; i++) { const b = await page.$('.hs-pointer .hs-coach-close'); if (b) await b.click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(300); }
     await db.query(`update public.player_state set client_state = client_state || $1::jsonb where user_id = $2 and slot = 0`, [JSON.stringify({ coach: { read: ['old_card_one', 'old_card_two'] }, awaySeen: { at: Date.now(), s: 'old' }, hudLayout: { desktop: { chat: { dx: 40 } } } }), me]);
     await p.reload();
     if (await page.$('[data-app="play"]')) await page.click('[data-app="play"]');
@@ -93,7 +93,9 @@ async function main() {
     await page.waitForSelector('[data-hs-win="hunt-summary"]', { timeout: 8000 }).catch(() => {});
     await page.keyboard.press('h');
     await page.click('.hw-hunt[data-hunt="mill_cellar"]');
-    await page.click('.hw-hunt-enter');
+    /* a won Mill Cellar offers Replay Tutorial, which starts no hunt: the party goes to the next ground instead */
+    if (/Replay Tutorial/.test(await page.textContent('.hw-hunt-enter'))) await page.click('.hw-hunt[data-hunt="millrace_sewer"]');
+    await page.click('.hw-hunt-enter', { timeout: 15000 });
     await page.waitForSelector('[data-hs-act="leave"]');
     await world.skip(0.3);   // short: the hunt stays open through the wipe
     /* A market listing and a party, through the verbs, and a second hero's slot it bought. */

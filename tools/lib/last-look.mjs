@@ -110,6 +110,12 @@ export function nearLimits(jobs, limits, { was = new Map(), now = new Map(), kno
   }).sort((a, b) => b.share - a.share);
   return { over: rows.filter((r) => r.share >= OVER), near: rows.filter((r) => r.share >= NEAR && r.share < OVER) };
 }
+/** A job over its limit, in words. `untimed`: its commands with no time yet; then the minutes are a guess, and a raised limit would only hide it
+ *  (pg17: 10 real minutes read as "took 39", because four new tests counted 4 minutes each, 53268779259). */
+export const sayOver = (j, run, untimed = []) => (untimed.length
+  ? `RED ${j.job} is GUESSED at ${j.took} of its ${j.limit} minutes: ${untimed.length} of its commands have no time yet and count as 4 minutes each. `
+    + `Write their real seconds in tools/command-seconds.json, and touch the limit only if it is still over: ${untimed.join(', ')}`
+  : `RED ${j.job} took about ${j.took} of its ${j.limit} minutes in full run ${run}: raise its limit or move a step out, or it is cut off again`);
 
 /* ── A FULL RUN WAITS FOR A GREEN LOOK (2026-12-28, Tyler: "start checking tests before we run them") ───────────────────────────────── */
 /* A commit message line that starts the run all the same. It needs its reason, and the run prints it. */

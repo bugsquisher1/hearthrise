@@ -19,6 +19,11 @@ export const UNTIMED_S = 240;
 /** The key a slotted job's own time is kept under: its guards share the machine, so none has a time of its own. */
 export const jobKey = (name) => `job ${name}`;
 
+/* A job's commands by the key their times are kept under. */
+const commandsOf = (j) => j.steps.filter((s) => !/^Install /.test(s.name || '')).flatMap((s) => s.run).map((c) => unwrapGate(c).split(' #')[0].trim());
+/** A job's commands nobody has timed: each is a guess of UNTIMED_S in its minutes. */
+export const untimedOf = (job, seconds) => commandsOf(job).filter((c) => seconds[c] === undefined);
+
 /** Seconds each job of the workflow takes: Map name -> seconds. A slotted job's is its last time, half its limit until one is measured. */
 export function jobSeconds(lfText, jobs, seconds, untimed = UNTIMED_S) {
   const lines = lfText.split('\n'), out = new Map();
@@ -27,8 +32,7 @@ export function jobSeconds(lfText, jobs, seconds, untimed = UNTIMED_S) {
     let end = at + 1;
     while (end < lines.length && !/^ {2}[\w-]+:\s*$/.test(lines[end])) end++;
     if (isSlotted(lines.slice(at, end))) { out.set(j.name, seconds[jobKey(j.name)] ?? (j.timeoutMinutes || 0) * 30); continue; }
-    const cmds = j.steps.filter((s) => !/^Install /.test(s.name || '')).flatMap((s) => s.run);
-    out.set(j.name, SETUP_S + cmds.reduce((a, c) => a + (seconds[unwrapGate(c).split(' #')[0].trim()] ?? untimed), 0));
+    out.set(j.name, SETUP_S + commandsOf(j).reduce((a, c) => a + (seconds[c] ?? untimed), 0));
   }
   return out;
 }

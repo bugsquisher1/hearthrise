@@ -42,11 +42,11 @@ import { isMain } from '../tests/_is-main.mjs';
 import { guardFileOf, guardSources, PROOF_FLAG, unwrapGate } from './lib/guard-deps.mjs';
 import { jobKey } from './lib/job-seconds.mjs';
 import { needsOf, runNode, runPool } from './lib/test-pool.mjs';
-import { jobSeconds } from './lib/job-seconds.mjs';
+import { jobSeconds, untimedOf } from './lib/job-seconds.mjs';
 import { runJobs } from './lib/ci-history.mjs';
 import { readHarness } from './lib/harness-deps.mjs';
 import { jobClass, jobIfs } from './lib/release-proof.mjs';
-import { leftIn, leftOfLook, leftOfSweep, nearLimits, sayLeft, startAt, tookOfLook } from './lib/last-look.mjs';
+import { leftIn, leftOfLook, leftOfSweep, nearLimits, sayLeft, sayOver, startAt, tookOfLook } from './lib/last-look.mjs';
 import { listsChanged } from './lib/folder-reads.mjs';
 import { NIGHT_RUNS } from './lib/night-proofs.mjs';
 import { STILL_SHOWS, stillShows, touchedFor } from './guards-for.local.mjs';
@@ -320,7 +320,7 @@ function makePlan(named) {
         const old = quiet(['show', `${last.sha}:${SMOKE}`]); const lf = (t) => t.replace(/\r\n/g, '\n');
         const near = nearLimits(last.jobs(), new Map(jobs.map((j) => [j.name, j.timeoutMinutes])), old ? { was: jobSeconds(lf(old), parseWorkflow(old), seconds), now: jobSeconds(lf(text), jobs, seconds), known: jobSeconds(lf(text), jobs, seconds, NaN) } : {});
         for (const j of near.near) says.push(`WARNING ${j.job} took about ${j.took} of its ${j.limit} minutes in full run ${last.id}`);
-        for (const j of near.over) { bad++; says.push(`RED ${j.job} took about ${j.took} of its ${j.limit} minutes in full run ${last.id}: raise its limit or move a step out, or it is cut off again`); }
+        for (const j of near.over) { bad++; says.push(sayOver(j, last.id, untimedOf(jobs.find((x) => x.name === j.job), seconds))); }
       }
     } catch (e) { says.push(`GitHub could not be read (${String(e.message).split('\n')[0].slice(0, 160)}): everything since origin/main`); from = 'origin/main'; left.clear(); }
   }
@@ -588,6 +588,8 @@ async function selftest() {
       const hist = (night) => impl.judgedRuns({ steps: STEPS, nightJobs: new Set(['n1']), log: () => '', get: (q) => (/\/jobs/.test(q) ? { total_count: 3, jobs: [J('a', 'success'), J('b', 'success'), J('n1', night)] }
         : { workflow_runs: /event=push/.test(q) ? [{ id: 9, head_sha: 'B', head_branch: 'release/v1', event: 'push', status: 'completed', created_at: T('01'), updated_at: T('02'), head_repository: { full_name: REPO } }] : [] }) }).runs[0]?.left();
       const lim = impl.nearLimits([J('full', 'success'), J('eased', 'cancelled'), J('close', 'success'), J('fine', 'success'), J('cut', 'cancelled'), J('guess', 'cancelled')], new Map([['full', 60], ['eased', 62], ['close', 70], ['fine', 120], ['cut', 75], ['guess', 75]]), { was: new Map([['eased', 100], ['cut', 100], ['guess', 100]]), now: new Map([['eased', 50], ['cut', 300], ['guess', 300]]), known: new Map([['cut', 1800], ['guess', NaN]]) });
+      const over = { job: 'pg17', took: 39, limit: 30 };
+      const guessed = impl.untimedOf({ steps: [{ name: 'Install it', run: ['npm ci'] }, { name: 'Races', run: ['node tests/old.mjs', 'node tools/mutant-gate.mjs node tests/new.mjs'] }] }, { 'node tests/old.mjs': 9 });
       const live = impl.verdictOf([{ status: 1, cmd: 'node tests/live-hash-drift.mjs' }, { status: 0, cmd: 'x' }]);
       const wide = new Set(impl.planOf(FIXTURE, { ...opts, lists: new Set(['tests/sheets.mjs']), text: (g) => /brief|slow|lineup/.test(g), seconds: { ...opts.seconds, 'node tests/slow.mjs': 31 } }).map((r) => r.cmd));
       const census = (files) => impl.chainRead(files, new Map([...['ledger-rollup', 'cut-sweep'].map((t) => [`tests/${t}.mjs`, readFileSync(join(ROOT, 'tests', `${t}.mjs`), 'utf8')]), ['tests/page.mjs', 'x']]));
@@ -607,6 +609,7 @@ async function selftest() {
         [both?.sha === 'B' && both.left.join() === 'red' && after?.left.join() === 'still' && unread?.sha === 'A' && start(run(4, 'C', 'look', '09', '10', [])) === null, 'it starts at the nearest judged commit below HEAD, with the reds of the full run a green look came before, and only what a later look left'],
         [Array.isArray(hist('success')) && hist('skipped') === null, 'a release\'s run starts a look only when it was a full sweep: the jobs that wait for one ran'],
         [lim.over.map((r) => r.job).sort().join() === 'full,guess' && lim.near.map((r) => r.job).join() === 'close', 'a job that took its whole limit is red and one near it is named, and work moved out of it counts, by its own time where all of it is timed'],
+        [guessed.join() === 'node tests/new.mjs' && /GUESSED at 39 of its 30.*node tests\/new\.mjs/.test(impl.sayOver(over, 7, guessed)) && /^RED pg17 took about 39/.test(impl.sayOver(over, 7, [])), 'a job over its limit only by tests nobody has timed is red as a guess, and names them, never as minutes it took'],
         [live.exit === 0 && live.wait.length === 1 && live.left.length === 1 && impl.verdictOf([{ status: 2, cmd: 'node tests/live-hash-drift.mjs' }]).exit === 1, 'the live-hash list is red as expected: said, owed, not counted'],
         [impl.machinesFor([{ s: 60 }]) === MACHINES.least && impl.machinesFor(many(60, 600)) > 5 && impl.machinesFor(many(9000, 600)) === MACHINES.most && impl.machinesFor([{ s: 1e7 }]) === MACHINES.least, 'as many machines as the work needs, within bounds'],
         [impl.ghApi(['x/logs'], (c, a) => (a.includes(COLORS) ? { status: 0, stdout: 'log' } : { status: 1, stderr: `pass ${COLORS} to output it` })) === 'log', 'a log with colors in it is read all the same'],
@@ -626,7 +629,7 @@ async function selftest() {
         [s['node tests/a.mjs'] === 10 && s['node tests/b.mjs'] === 10 && s['node tests/a.mjs --mutate'] === 60, 'a log gives a proof its own seconds, and two plain runs before it half each'],
       ];
     };
-    const real = { chainRead, listsChanged, ghApi, judgedRuns, minutesFor, tookIn, leftIn, tookOfLook, leftOfLook, leftOfSweep, startAt, nearLimits, machinesFor, mixed, planOf, shardOf, fitsIn, slotClone, play, verdictOf, secondsIn, tidy, needsFor, batchesFor };
+    const real = { chainRead, listsChanged, ghApi, judgedRuns, minutesFor, tookIn, leftIn, tookOfLook, leftOfLook, leftOfSweep, startAt, nearLimits, sayOver, untimedOf, machinesFor, mixed, planOf, shardOf, fitsIn, slotClone, play, verdictOf, secondsIn, tidy, needsFor, batchesFor };
     for (const [c, m] of await checks(real, 'real')) ok(c, m);
     const wf = readFileSync(join(ROOT, '.github', 'workflows', 'lane-tests.yml'), 'utf8');
     ok(wf.includes(`if: \${{ matrix.machine == ${SPECIAL.pg17} }}`) && new RegExp(`if: \\$\\{\\{ matrix\\.machine == ${SPECIAL.node26} \\}\\}\\s+with:\\s+node-version: '26'`).test(wf), 'lane-tests.yml gives those two machines PostgreSQL 17 and Node 26');
@@ -652,6 +655,8 @@ async function selftest() {
       ['every release run is a full sweep', { judgedRuns: (o) => judgedRuns({ ...o, nightJobs: { has: () => true } }) }],
       ['a moved job is guessed at', { nearLimits: (j, l, o) => nearLimits(j, l, { ...o, known: new Map() }) }],
       ['a job at its limit passes', { nearLimits: (...a) => ({ ...nearLimits(...a), over: [] }) }],
+      ['a guess is told as minutes the job took', { sayOver: (j, id) => sayOver(j, id) }],
+      ['a test nobody timed is not named', { untimedOf: () => [] }],
       ['a log with colors is given up on', { ghApi: () => '' }],
       ['always two machines', { machinesFor: () => 2 }],
       ['three database tests at once are counted on', { minutesFor: (p, j) => minutesFor(p, j, () => ({ kind: 'plain', weight: 1 })) }],

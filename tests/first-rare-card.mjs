@@ -15,7 +15,7 @@
 //   FR-C9  a First Step's Claim on the coach's card can be read and pressed: whole, on top, its words 4.5 to 1 or better in the picture, and it sends one claim
 //   FR-C7  the last step's Claim is First Steps Complete (src/shell/windows/first-steps-done.js): whole at 1280x593 in English and Polish, its press sends one claim
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-45 | The first Rare - on the Rat King's card, its Trait explained, put on in the fight, and the card waits for it
+// ci-step: in-page-61 | The first Rare - on the Rat King's card, its Trait explained, put on in the fight, and the card waits for it
 // ci-run: node tests/first-rare-card.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/first-rare-card.mjs --mutate
 // mutant-anchors: src/shell/windows/first-rare.js src/shell/windows/boss-card.js src/shell/windows/your-first-rare.js src/shell/windows/first-steps-done.js

@@ -10,7 +10,7 @@
 //   IX-3  on a phone too, at three screens' pixels, the bag's and the worn set's pictures are whole scales and fill three fifths of their socket or more
 // The old windows' own: tests/device-px.mjs. Whole in the bar's square: tests/supply-icons-whole.mjs.
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-45 | An item's picture is a whole scale in every window, at four display settings
+// ci-step: in-page-61 | An item's picture is a whole scale in every window, at four display settings
 // ci-run: node tests/iron-icon-scale.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-icon-scale.mjs --mutate
 // mutant-anchors: src/styles/iron-hud.css, src/styles/iron.css, src/styles/iron-talents.css, src/styles/phone-pages.css
@@ -19,10 +19,12 @@ import { waitWin } from './_client-harness.mjs';
 import { party } from './_social-scenes.mjs';
 import { autoBuild, talentsAt } from './_talents.mjs';
 import { FRESH } from './_chrome.mjs';
+import { charXpForLevel } from '../src/core/xp.js';
 import { wait, pageRun, plain, mutate } from './_alpha-windows.mjs';
 
 const SCALES = [1, 1.25, 1.5, 1.75];
 const WINDOWS = ['inventory', 'storage', 'hunts', 'hunt-ready', 'character', 'all-heroes', 'characters', 'shop', 'market', 'skills-trade', 'training', 'tower', 'wiki', 'monster', 'quests', 'talents', 'tally', 'configure-action', 'house', 'hearth', 'havora', 'farm', 'report', 'hunt-party'];
+const KIT = ['copper_ring', 'banded_signet', 'leather_gloves', 'leather_boots', 'bronze_helm', 'bronze_rimmed_shield', 'copper_studs', 'bronze_belt', 'traveler_cape', 'hunter_necklace', 'bronze_platebody', 'bronze_platelegs', 'iron_sword'];
 const SAY = process.argv.includes('--say');
 const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
 const env = (town) => (e) => {
@@ -72,6 +74,18 @@ async function checks(overrides, shots, opts) {
         if (small.length) fails.push('IX-3 a picture fills only ' + Math.round(100 * Math.min(...small)) + '% of its socket (' + id + at + ')');
       }
       await ctx.close();
+      if (scale !== 2.625) return;
+      /* the Shop's Party Upgrades: no piece lies over the next */
+      const b = await open({ viewport: { width: 393, height: 659 }, scale, touch: true, before: FRESH, residue: { coach: { hidden: true } }, mutateEnv: (e) => { env(true)(e); e.state.level_xp = charXpForLevel(10); e.state.gold = e.gold = 900000; e.equipment = {}; e.shop = { offers: KIT.map((item, i) => ({ offer: 'gear.' + item, item, kind: 'gear', price: 100 + i * 10 })), bids: {} }; } });
+      await wait(b.page, () => !!document.querySelector('.ph-base [data-win="menu"]'), null, 20000);
+      await b.page.locator('.ph-base [data-win="menu"]').tap(); await b.page.locator('.ph-menu [data-hs-open="shop"]').first().tap();
+      if (!await wait(b.page, () => document.querySelectorAll('.sp-its .hh-icon').length > 3, null, 9000)) fails.push('IX-3 CONTROL: no row of upgrades in the Shop' + at);
+      else {
+        await b.page.waitForTimeout(600); await shot(b.page, 'phone-shop-' + scale);
+        const over = await b.page.evaluate(() => [...document.querySelectorAll('.sp-its')].flatMap((row) => [...row.querySelectorAll('.hh-icon')].map((i) => i.getBoundingClientRect()).filter((r, i, l) => i && r.top < l[i - 1].bottom && r.left < l[i - 1].right - .5).map((r, i) => i)).length);
+        if (over) fails.push('IX-3 ' + over + ' upgrades in the Shop lie over the piece beside them' + at);
+      }
+      await b.ctx.close();
     }));
     if (!runs('IX-1', 'IX-2')) return;
     const seen = new Set(), say = (r, where) => { if (SAY) console.log(where, r.n, r.off.join(' | ')); for (const x of r.off) if (!seen.has(x + where) && seen.add(x + where)) fails.push(x + ' (' + where + ')'); return r.n; };
@@ -106,6 +120,7 @@ const MUTANTS = [
   ['IX-1 the Action Bar food at one and a half', 'src/styles/iron-hud.css', '--hi-ico: round(down, calc(var(--hi-sup) - 3.5px), var(--icon-step));', '--hi-ico: 48px;'],
   ['IX-1 a socket item sized by the frame, uneven at 125, 150 and 175 %', 'src/styles/iron.css', SOCK, 'width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); object-fit: contain;'],
   ['IX-2 a talent picture off its middle', 'src/styles/iron-talents.css', 'height: var(--itl-ic); margin: 0;', 'height: var(--itl-ic);'],
+  ['IX-3 the Shop\'s upgrades lie over each other', 'src/styles/phone-pages.css', '.sp-its { --icon-1: round(down, 32px, var(--icon-step)); }', '.sp-its { }'],
   ['IX-3 the bag on a phone keeps a computer\'s picture size', 'src/styles/phone-pages.css', '{ --m-ap: 3px; --icon-1: round(nearest, calc(16 * var(--m-ap)), var(--icon-step));', '{ --m-ap: 3px;'],
 ];
 

@@ -99,6 +99,9 @@ async function checks(overrides, shots, opts) {
       }
     }
     if (runs('WF-5')) {
+      /* notes of its own, with both shapes: the newest release may have no list (v0.3.65 has none) */
+      const NOTES = '# Changelog\n\n## v9.9.9 — 2027-01-01 (A Test)\n\n**One change.** What it does.\n\n**Fixes**\n- The first fix.\n- The second fix.\n';
+      await page.route(/CHANGELOG\.md/, (r) => r.fulfill({ contentType: 'text/markdown', body: NOTES }));
       if (!(await openId(page, 'patch-notes')) || !(await wait(page, () => !!document.querySelector('.hw-notes h3')))) fails.push('WF-5 a change has no heading');
       else {
         const r = await page.evaluate(() => { const n = document.querySelector('.hw-notes'); return { heads: n.querySelectorAll('h3').length, items: n.querySelectorAll('ul > li').length, typed: /[•·] /.test(n.textContent), loose: [...n.children].some((e) => !/^(P|H3|UL)$/.test(e.tagName)) }; });

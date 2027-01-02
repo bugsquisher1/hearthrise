@@ -68,6 +68,9 @@
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .ic .ic-doll { --m-ap: calc(max(1, round(down, 2.7 * var(--dpr))) / var(--dpr) * 1px); --icon-1: round(nearest, calc(16 * var(--m-ap)), var(--icon-step)); }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .ic .ic-doll { --ic-step: calc(24 * var(--m-ap)); --ic-doll: calc(118 * var(--m-ap)); }
 
+/* Shop: a hero's upgrades stand side by side in 30 px each, so their pictures take the whole scale under it or they lie over each other (the phones checker, 2027-01-02) */
+:root[data-phone] #panel-world .sp-its { --icon-1: round(down, 32px, var(--icon-step)); }
+
 /* ── Training ── */
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win-body > .tr { height: 100%; margin: 0; padding: 0; gap: 0; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .tr > .tr-cols { padding: 12px 14px 18px; box-sizing: border-box; margin: 0; }

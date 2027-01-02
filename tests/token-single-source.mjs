@@ -93,6 +93,7 @@ const COMPONENT_SCOPED = {
   '--m-ap @ :root[data-ph-page="character"] #app #panel-world .ic .ic-doll': 'the phone look, held sideways: the hero\'s equipment at the most whole device px that fits its column',
   '--hs-room @ :root[data-phone] #panel-world .is-analyzer > .ha-analyzer': 'the phone look: the Analyzer as a sheet, its room the page\'s and not the HUD\'s',
   '--hi-room @ :root[data-phone] #panel-world .hi-bar > .hi-supwin.is-open': 'the phone look: Supplies as tall as its sheet',
+  '--icon-1 @ :root[data-phone] #panel-world .sp-its': 'the phone look: the Shop\'s row of upgrades, pieces side by side closer than the nearest whole scale',
   '--icon-1 @ :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv :is(.iv-cells, .hw-ring)': 'the phone look: the bag\'s pictures at the whole scale nearest its larger sockets',
   '--m-ap @ :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv :is(.iv-cells, .hw-ring)': 'the phone look: the bag\'s sockets at three px an art px, five across the page',
   '--icon-1 @ :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .ic .ic-doll': 'the phone look: the worn set\'s pictures at the whole scale nearest its larger sockets',

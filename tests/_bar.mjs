@@ -37,6 +37,10 @@ export async function pressBar(page, id, o = {}) {
   const host = DOOR[id] ? SHELL_WINDOWS.find((r) => r.id === id).inside : null;
   if (host && await page.evaluate(() => { const e = document.documentElement; return e.getAttribute('data-ui') === 'iron' && !e.hasAttribute('data-phone'); })) {
     if (!(await page.$(DOOR[id]))) await page.keyboard.press(SHELL_WINDOWS.find((r) => r.id === host).key);   // the host by its key: Hunts stands apart from the row
+    /* Work left on its Supplies or Workstations opens there again: back to its jobs, where the door stands */
+    const back = ['wkit-close', 'wtiers-close'].map((x) => '[data-hs-win="' + host + '"] [data-hs-act="' + x + '"]').join();
+    await page.waitForFunction(([d, b]) => [...document.querySelectorAll(d + ',' + b)].some((e) => e.offsetWidth), [DOOR[id], back], opts);
+    await page.evaluate((b) => { for (const e of document.querySelectorAll(b)) if (e.offsetWidth) e.click(); }, back);   // one may lie under the other
     await page.waitForSelector(DOOR[id], opts);
     if (await page.$('[data-hs-win="chat"]')) await page.evaluate((q) => { const d = document.querySelector(q), b = d.getBoundingClientRect(), c = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2), x = c && c.closest('[data-hs-win="chat"]'); if (x) x.querySelector('.hs-win-close, [data-hs-close], .is-close').click(); }, DOOR[id]);   // a Chat left open over it is closed first, as a player would
     await press(DOOR[id]);

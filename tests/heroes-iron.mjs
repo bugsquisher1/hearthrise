@@ -105,7 +105,7 @@ async function checks(overrides, shots, opts) {
         const half = await page.$$eval(W + '.hz-row:not(.is-shut)', (l) => l.map((r) => {
           const w = r.querySelector('.hz-who').getBoundingClientRect(), c = r.querySelector('.hz-clock'), b = c.getBoundingClientRect(), d = r.querySelector('.hz-doing');
           const seen = b.width > 0 && b.top < w.bottom - 1, whole = b.right <= w.right + 1 && b.bottom <= w.bottom + 1 && c.parentElement.scrollWidth <= c.parentElement.clientWidth + 1;
-          return !c.textContent ? 'no time' : seen && !whole || d.scrollWidth > d.clientWidth + 1 ? d.textContent + ' | ' + c.textContent + ' in ' + Math.round(w.width) + ' px' : '';
+          return !c.textContent ? 'no time' : seen && !whole || d.scrollWidth > d.clientWidth + 1 || d.getBoundingClientRect().right > w.right + 1 ? d.textContent + ' | ' + c.textContent + ' in ' + Math.round(w.width) + ' px' : '';
         }));
         if (!half.length || half.some(Boolean)) fails.push('HI-7 a hunting hero\'s line is cut short: ' + JSON.stringify(half));
       }
@@ -234,7 +234,7 @@ const MUTANTS = [
   ['HI-8 no row says its Talent Points', 'src/shell/windows/characters-iron.js', "  prop(spend, 'hidden', !points);", "  prop(spend, 'hidden', true);"],
   ['HI-8 an icon hangs over its button\'s edge', 'src/styles/heroes.css', 'grid-template-columns: minmax(0, 1fr); place-items: center;', 'place-items: center;'],
   ['HI-1 a small laptop keeps the tall rows', 'src/styles/heroes.css', '.hz:not(.is-hunting) .hz-row { padding-block: clamp(0px, 100vh - 756px, 2 * var(--m-ap)); }', '.hz:not(.is-hunting) .hz-row { padding-block: calc(10 * var(--m-ap)); }'],
-  ['HI-7 the time is squeezed beside the activity', 'src/styles/heroes.css', '.hz.is-hunting .hz-row:not(.is-shut) { grid-template-columns: 48px minmax(0, 1fr) 140px auto; }', '.hz.is-hunting .hz-row:not(.is-shut) { grid-template-columns: 48px minmax(0, 1fr) 560px auto; }'],
+  ['HI-7 the time is squeezed beside the activity', 'src/styles/heroes.css', 'grid-template-columns: 48px minmax(0, 1fr) 114px auto;', 'grid-template-columns: 48px minmax(0, 1fr) 300px auto;'],
   ['HI-7 a hero not playing takes the playing row\'s columns', 'src/styles/heroes.css', '.hz.is-hunting .hz-row:not(.is-shut) { grid-template-columns: 48px minmax(0, 1fr) 140px auto; }', '.hz.is-hunting .hz-row { grid-template-columns: 48px minmax(0, 1fr) 160px auto; }'],
   ['HI-1 the rows keep their full height in a hunt', 'src/shell/windows/characters-iron.js', "cls(root, 'is-hunting', !!hunt && !hunt.ended);", "cls(root, 'is-hunting', false);"],
   ['HI-1 a short screen keeps the tall rows', 'src/styles/heroes.css', 'gap: 0 calc(6 * var(--m-ap)); height: 44px; overflow: hidden; }', 'gap: 0 calc(6 * var(--m-ap)); height: 120px; overflow: hidden; }'],

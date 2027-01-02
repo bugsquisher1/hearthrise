@@ -189,7 +189,9 @@ const realHero = (e, slot) => {
 };
 
 async function checks(overrides, shots, opts) {
-  return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
+  return pageRun(overrides, shots, opts, null, async ({ fails, open: openPage, shot, runs }) => {
+    /* every hero here keeps materials in the bag: put away on arrival (the game's own default), a newer record came in at a moment no case had chosen */
+    const open = (o) => openPage({ ...o, residue: { autoStore: { on: false, at: 1 }, ...(o.residue || {}) } });
     if (runs('WK-1', 'WK-2', 'WK-3')) for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
       const at = ' at ' + viewport.width + 'x' + viewport.height, { ctx, page, errors, s, up } = await open({ viewport, before: iron, mutateEnv: account });
       s.answer = {
@@ -451,7 +453,7 @@ async function checks(overrides, shots, opts) {
         const r = await page.evaluate((w) => { const b = document.querySelector(w + '.wk-board'), f = b.querySelector('.wk-fits'), s = b.querySelector('.wk-start').getBoundingClientRect(), v = b.getBoundingClientRect(), l = [...f.querySelectorAll('li')].pop();
           return { rows: [...f.querySelectorAll('li')].map((e) => e.innerText.replace(/\s+/g, ' ')), none: (f.querySelector('.wk-fits-none') || {}).textContent || '', scroll: b.scrollHeight - b.clientHeight, room: Math.round(s.top - l.getBoundingClientRect().bottom), start: s.bottom <= v.bottom + 1, presets: b.querySelector('.wk-presets').getClientRects().length }; }, W);
         await shot(page, 'work-made-' + id + '-' + viewport.width + (lang || ''));
-        if (r.rows.length !== (id === 'steel_warhammer' ? 1 : 2) || r.none || !r.start || r.presets || (r.room < 0 && r.scroll > 12)) fails.push('WK-24 ' + id + at + ' reads ' + JSON.stringify(r));
+        if (r.rows.length !== (id === 'steel_warhammer' ? 1 : 2) || r.none || !r.start || r.presets || r.room < 4) fails.push('WK-24 ' + id + at + ' reads ' + JSON.stringify(r));
         if (!lang && r.rows.join(' / ') !== MADE_READS[id]) fails.push('WK-24 ' + id + ' reads ' + r.rows.join(' / '));
       }
       if (!lang) {
@@ -845,7 +847,13 @@ async function checks(overrides, shots, opts) {
         await click(page, '.wk-kit-list [data-id="drink_b0"] button', 500);
         const b = await page.evaluate(LOOK, W), sent = asked(s, 'hr_trade_order_quote');
         await shot(page, 'work-iron-supplies-order-' + viewport.width + 'x' + viewport.height + (lang ? '-' + lang : ''));
-        if (b.job !== 'drink_b0' || b.amount.replace(/\D/g, '') !== '2100' || sent.length !== 1 || sent[0].p_amount !== 2100 || asked(s, 'hr_trade_order_start').length || (!lang && b.supply !== 'Enough for 10h of party hunting, based on recent hunts.')) fails.push('WK-18 Set Order' + at + ' reads ' + JSON.stringify([b, sent]));
+        if (b.job !== 'drink_b0' || b.amount.replace(/\D/g, '') !== '2100' || !sent.length || sent.some((q) => q.p_amount !== 2100) || asked(s, 'hr_trade_order_start').length || (!lang && b.supply !== 'Enough for 10h of party hunting, based on recent hunts.')) fails.push('WK-18 Set Order' + at + ' reads ' + JSON.stringify([b, sent]));
+        /* a newer record comes in (materials put away): the amount asked stands, priced again */
+        if (viewport.width === 1366 && viewport.height === 768) {
+          await pushEnvelope(page, s); await page.waitForTimeout(900);
+          const k = await page.evaluate(LOOK, W);
+          if (k.job !== 'drink_b0' || k.amount !== '2,100' || asked(s, 'hr_trade_order_quote').some((q) => q.p_amount !== 2100)) fails.push('WK-18 after a newer record the amount asked reads ' + JSON.stringify([k.amount, asked(s, 'hr_trade_order_quote')]));
+        }
         if (!lang && viewport.width === 1920) {
           await click(page, '.wk-start', 400);
           const st = asked(s, 'hr_trade_order_start');
@@ -1191,9 +1199,8 @@ const MUTANTS = [
     ['WK-2 Stop ends the job without asking', 'src/shell/windows/work-iron/order.js', "if (action === 'tjob-stop') { view.ask = { kind: 'stop' }; sc.msg = ''; repaint(); return true; }", "if (action === 'tjob-stop') { view.ask = { kind: 'stop' }; return actBoard(ctx, body, st, view, 'confirm-yes', ev, el, repaint); }"],
     ['WK-2 a running job is drawn short from the bag', 'src/shell/windows/work-iron/order.js', "running ? 'taken' : shortNow ? 'short' : 'held'", "running ? 'short' : shortNow ? 'short' : 'held'"],
     ['WK-2 a preset sends tries, not the amount', 'src/shell/windows/work-iron/order.js', "return pickAmount(ctx.account, cs, r.id, n, repaint);", "return pickAmount(ctx.account, cs, r.id, Math.ceil(n / Math.max(1, f.lot)) * 7, repaint);"],
-    ['WK-20 food opens on the most the ingredients make', 'src/shell/windows/work-iron/order.js', "running || r.trade !== 'cooking' ||", "running || r.trade !== 'none' ||"],
-    ['WK-20 Max goes back to two days on the next visit', 'src/shell/windows/work-iron/order.js', "if (view.asked && view.asked.id === r.id && (view.asked.max || view.asked.n >= o.whole.max)) return;", ""],
-    ['WK-20 Max on one hero is a number on the next', 'src/shell/windows/work-iron/order.js', "(view.asked.max || view.asked.n >= o.whole.max)", "(view.asked.n >= o.whole.max)"],
+    ['WK-20 food opens on the most the ingredients make', 'src/shell/windows/work-iron/order.js', "running || (r.trade !== 'cooking' && !own) ||", "running || !own ||"],
+    ['WK-20 Max on one hero is a number on the next', 'src/shell/windows/work-iron/order.js', "(asked.max || own >= o.whole.max)", "(own >= o.whole.max)"],
     ['WK-20 an amount the server will not price holds Start off', 'src/shell/windows/work-iron/order.js', "if (g.picked && g.amount === n && !g.order) pickAmount(", "if (false) pickAmount("],
     ['WK-2 Start sends a count of tries', 'src/shell/windows/work-iron/order.js', "startTradeOrder(ctx.account, cs, r.id, f.order.amount, f.order.work ? f.order.work.gold : 0)", "startTradeJob(ctx.account, cs, r.id, f.order.count, 0)"],
     ['WK-3 the short line names the first input', 'src/shell/windows/work-iron/order.js', "itemNameFor(lack || Object.keys(r.inputs || {})[0]", "itemNameFor(Object.keys(r.inputs || {})[0]"],
@@ -1235,6 +1242,7 @@ const MUTANTS = [
     ['WK-23 a locked sword blames the bars', 'src/shell/windows/work-iron/order.js', '!f.asking && !lockedIn && (((', '!f.asking && ((('],
     ['WK-23 a phone hides the sword a Masterwork takes', 'src/styles/work.css', '.hw-job:not(.takes-gear) .hw-job-inputs { display: none; }', '.hw-job .hw-job-inputs { display: none; }'],
     ['WK-23 the plus button hangs over the edge', 'src/styles/iron-work.css', '.wk-typed > button { width: 30px; min-width: 0; }', '.wk-typed > button { width: 72px; min-width: 0; }'],
+    ['WK-18 a newer record puts the board back on its own amount', 'src/shell/windows/work-iron/order.js', 'own = asked ? asked.tries || asked.n : 0, key', 'own = 0, key'],
     ['WK-18 a drink leads the runes', 'src/shell/windows/work-iron/supplies.js', "Number(isRune(b.r)) - Number(isRune(a.r)) || ", ""],
     ['WK-18 a Shop rune out of reach is left to the Shop', 'src/shell/windows/work-iron/supplies.js', "if (!(n > 0) || open(r)) continue;", "continue;"],
     ['WK-18 a store drink is not the party\'s drink', 'src/shell/windows/work-iron/supplies.js', "(STORE.has(face) ? use[STORE.get(face).id] || 0 : 0)", "0"],

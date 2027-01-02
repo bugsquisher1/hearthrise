@@ -97,7 +97,7 @@ export function pickFor(ctx, st, view, r, n, repaint) {
   if (!(f.max > 0) || !(n > 0)) return;
   /* `n` counts goods: a job that can fail is asked for as many more tries as its own quote says fail */
   const y = yieldOf(r);
-  view.asked = { id: r.id, n };
+  view.asked = { id: r.id, n, tries: n / y };
   n /= y;
   pick(ctx, st.cs, r, f, Math.ceil(n / Math.max(1, f.lot)) * Math.max(1, f.lot), repaint);
 }
@@ -106,16 +106,18 @@ export function pickFor(ctx, st, view, r, n, repaint) {
    for that amount when it first stands on the board, once a version of the hero's record, and Max stays one press away. A row whose whole order is under
    two days opens on it, as every other job does; the tutorial's meal opens on one small batch (../first-batch.js); so does one the player put on Max, and one whose shorter order the server would not price.
    MAX IS THE CHOICE, NOT ITS NUMBER (`asked.max`; a player's report, 2026-12-28): Max on a hero with 2h of Work Time left was kept as 2,719, so the
-   next hero, with a whole day left, opened on 1,138 and stood idle all night beside 37,000 raw fish. */
+   next hero, with a whole day left, opened on 1,138 and stood idle all night beside 37,000 raw fish.
+   AN AMOUNT THE PLAYER ASKED STANDS, in every trade: a newer version of the record (materials put away in town) drops the priced pick, and the board
+   went back to two days of food, or to all of it, under the player's own 2,100 (2027-01-02). It is priced again instead. */
 const OPEN_DAYS = 2;
 function openOnDays(ctx, st, view, r, running) {
-  const cs = st.cs, o = rowOrderOf(cs, r), first = mealNow(cs), key = cs.slot + '|' + r.id + '|' + (cs.record ? cs.record.version : '') + (first ? '|first' : '');
-  if (running || r.trade !== 'cooking' || o.picked || !o.order || view.opened === key) return;
-  if (view.asked && view.asked.id === r.id && (view.asked.max || view.asked.n >= o.whole.max)) return;
+  const cs = st.cs, o = rowOrderOf(cs, r), first = mealNow(cs), asked = view.asked && view.asked.id === r.id ? view.asked : null, own = asked ? asked.tries || asked.n : 0, key = cs.slot + '|' + r.id + '|' + (cs.record ? cs.record.version : '') + (first ? '|first' : '');
+  if (running || (r.trade !== 'cooking' && !own) || o.picked || !o.order || view.opened === key) return;
+  if (asked && (asked.max || own >= o.whole.max)) return;
   const sup = supplyOf(st, r, o.order.made), day = STAMINA_MAX_MS[st.day && st.day.premium ? 'premium' : 'free'];
-  if (!sup && !first) return;
+  if (!sup && !first && !own) return;
   view.opened = key;
-  const n = lotAmount(o.whole, first ? FIRST_BATCH : (o.whole.max * OPEN_DAYS * day) / sup.ms);
+  const n = lotAmount(o.whole, own ? own : first ? FIRST_BATCH : (o.whole.max * OPEN_DAYS * day) / sup.ms);
   if (!n || n >= o.whole.max) return;
   const redraw = () => ctx.refresh('skills-trade');
   pickAmount(ctx.account, cs, r.id, n, () => { const g = rowOrderOf(cs, r); if (g.picked && g.amount === n && !g.order) pickAmount(ctx.account, cs, r.id, o.whole.max, redraw); else redraw(); });
@@ -574,7 +576,7 @@ export function actBoard(ctx, body, st, view, action, ev, el, repaint) {
   if (ev.type !== 'click') return false;
   if (action === 'wamt') { const n = el.getAttribute('data-n'); view.asked = { id: r.id, n: n === 'max' ? f.max : Number(n), max: n === 'max' }; pick(ctx, cs, r, f, n === 'max' ? f.max : Number(n), repaint); repaint(); return true; }
   if (action === 'wamt-step' && !(f.max > 0) && r.each) { const lot = r.each.lot; view.asked = { id: r.id, n: Math.max(lot, plannedOf(view, r, st.held) + Number(el.getAttribute('data-d')) * (lot > 1 ? lot : 10)) }; repaint(); return true; }
-  if (action === 'wamt-step') { const to = f.amount + Number(el.getAttribute('data-d')) * (f.lot > 1 ? f.lot : 10); view.asked = to >= f.max ? { id: r.id, n: f.max, max: true } : null; pick(ctx, cs, r, f, to, repaint); repaint(); return true; }
+  if (action === 'wamt-step') { const to = f.amount + Number(el.getAttribute('data-d')) * (f.lot > 1 ? f.lot : 10); view.asked = to >= f.max ? { id: r.id, n: f.max, max: true } : { id: r.id, n: 0, tries: to }; pick(ctx, cs, r, f, to, repaint); repaint(); return true; }
   if (actQueue(ctx, st, action, el, r, queueAmount(f, !f.ok && r.each ? { amount: lotAmount({ lot: r.each.lot, max: Infinity }, plannedOf(view, r, st.held)) || r.each.lot } : null), repaint)) return true;
   if (action === 'stop-training') { runIntent(sc, repaint, () => stopTraining(cs), t('training.busy_stop'), () => '', cs); return true; }
   if (action === 'work-go') { if (view.hold === r.id) return true; startPicked(ctx, st, r, repaint); return true; }

@@ -33,7 +33,10 @@ try {
   let release = 0, loads = 0, last = 0;
   await page.route(/build-info\.js\?n=/, (r) => (release ? r.fulfill({ status: 200, contentType: 'text/javascript', body: "  version:   '99.0." + release + "'," }) : r.continue()));
   page.on('load', () => { loads++; });
-  const ready = async () => { await page.waitForSelector('.hs-launchers', { timeout: 60000 }); await page.waitForSelector('.hs-win[data-hs-win="chat"], #panel-world[data-scene="hunt"]', { timeout: 30000 }); await page.waitForTimeout(1500); await a.shutFirstScreen(); };
+  /* Chat starts small in town (owner 2027-01-01): opened by its key, as a player opens it */
+  const CHAT = '.hs-win[data-hs-win="chat"]';
+  const chatUp = async () => { if (await page.locator(CHAT).count() || await page.locator('#panel-world[data-scene="hunt"]').count()) return; await page.keyboard.press('Enter'); await page.waitForSelector(CHAT, { timeout: 15000 }); await page.evaluate(() => document.activeElement && document.activeElement.blur()); };
+  const ready = async () => { await page.waitForSelector('.hs-launchers', { timeout: 60000 }); await page.waitForSelector('#panel-world[data-scene]', { timeout: 30000 }); await page.waitForTimeout(1500); await a.shutFirstScreen(); await chatUp(); };
   const banner = () => page.locator('.new-version:not(.site-notice)').count();
   /* one press, then time passes: hidden and shown again, or on screen the whole while (the next check is then asked by the focus) */
   const pass = (hidden) => page.evaluate(([ms, away]) => {

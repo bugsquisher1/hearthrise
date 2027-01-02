@@ -254,8 +254,8 @@ async function checks(overrides, shots, opts) {
       else {
         const c = await cells(page), facts = await said(page, '.tr-facts'), off = await page.$$eval(W + '.tr-stops :is(.tr-drop, .tr-fixed)', (a) => a.map((b) => b.textContent + (b.matches('button') ? ' (a press)' : '')));
         if (!/^8h 3[56]m$/.test(c['Time Left'] || '') || off.join() !== '12h,None,100,000 gp' || !/Time Trained 3h 24m Gold Spent 10,800 gp$/.test(facts || '') || await page.$(W + '[data-hs-act="train-start"]')) fails.push('TI-4 a running session reads ' + JSON.stringify({ c, facts, off }));
-        const panel = await page.evaluate(() => { const a = document.querySelector('.hi-analyzer'), seen = (q) => [...a.querySelectorAll(q)].some((e) => e.getClientRects().length > 0); return !a ? 'no Analyzer' : a.classList.contains('is-training') + ',' + seen('.ha-train') + ',' + seen('.ha-tabs'); });
-        if (panel !== 'true,true,false') fails.push('TI-4 the Analyzer of a training session (is one, its rows, a fight\'s tabs) reads ' + panel);
+        const panel = await page.evaluate(() => { const a = document.querySelector('.hi-analyzer'), seen = (q) => [...a.querySelectorAll(q)].some((e) => e.getClientRects().length > 0); if (!a) return 'no Analyzer'; const say = () => seen('.ha-train') + ',' + seen('.ha-tabs'), small = a.classList.contains('is-training') + ',' + say(), fold = a.closest('.is-folded'); if (!fold) return 'not small: ' + small; fold.classList.remove('is-folded'); const all = say(); fold.classList.add('is-folded'); return small + ',' + all; });   // small, then with Details open
+        if (panel !== 'true,true,false,true,false') fails.push('TI-4 the Analyzer of a training session (is one, its rows, a fight\'s tabs, and both with Details open) reads ' + panel);
         const feed = await page.evaluate(() => { const f = document.querySelector('.hi-feed'); return !f ? 'no feed' : f.hidden ? 'chat' : f.getAttribute('data-show'); });
         if (feed !== 'chat') fails.push('TI-4 the loot list stands over the town while a hero trains: ' + feed);
         await act(page, 'train-stop');

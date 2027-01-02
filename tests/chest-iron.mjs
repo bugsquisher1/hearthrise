@@ -82,7 +82,7 @@ const LOOK = (c) => {
   for (const e of root.querySelectorAll('.ic-piece')) if (e.getBoundingClientRect().right > left.right + 1) out.push('cut by its column: ' + e.textContent);
   const scrolls = [win, ...win.querySelectorAll('*')].filter((e) => e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY)).map((e) => e.className);
   const go = root.querySelector('[data-hs-act="ic-open"]').getBoundingClientRect();
-  return { out, scrolls, big: root.querySelector('.ic-num > b').textContent, first: root.querySelector('.ic-facts:not(.is-rare) .ic-fact').textContent, over: !!bar && shown(bar) && w.bottom > bar.getBoundingClientRect().top + 1, go: document.elementFromPoint(go.left + go.width / 2, go.top + go.height / 2)?.getAttribute('data-hs-act') || null, tall: Math.round(w.height), screen: w.bottom <= innerHeight && w.top >= 0 };
+  return { out, scrolls, big: root.querySelector('.ic-num > b').textContent, first: root.querySelector('.ic-facts:not(.is-rare) .ic-fact').textContent, over: !!bar && bar.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && w.bottom > bar.getBoundingClientRect().top + 1, go: document.elementFromPoint(go.left + go.width / 2, go.top + go.height / 2)?.getAttribute('data-hs-act') || null, tall: Math.round(w.height), screen: w.bottom <= innerHeight && w.top >= 0 };
 };
 
 const opened = (rows, haul, spent) => ({ ok: true, cinders_spent: spent, haul, opens: rows.map((r) => Object.assign({ stokes: 1, chance_ppm: 748000, weapon: null, family: null }, r)) });

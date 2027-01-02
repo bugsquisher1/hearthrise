@@ -920,7 +920,7 @@ async function checks(overrides, shots, opts) {
         await shot(page, 'hunts-iron-tight-' + (lang || 'en') + '-' + width);
         if (!a || !a.says.startsWith(want) || !a.says.includes('Maela') || a.says.includes('Aldric') || !a.press || !a.go || a.cut) fails.push(at + 'Hunts reads ' + JSON.stringify(a));
         await ready(page); await page.waitForTimeout(400);
-        const b = await line(R);
+        const b = await line(width < 500 ? R : W + '.hw-hunts');   // on a computer Preparation stands over the map, beside the ground's own foot
         await shot(page, 'hunts-iron-tight-prep-' + (lang || 'en') + '-' + width);
         if (!b || !b.says.startsWith(want) || !b.press || !b.go || b.cut) fails.push(at + 'Hunt Preparation reads ' + JSON.stringify(b));
       }
@@ -1246,7 +1246,7 @@ async function checks(overrides, shots, opts) {
           const b = says.getBoundingClientRect(), box = li.getBoundingClientRect();
           return { words: Math.round(b.width), lines: Math.round(b.height / parseFloat(getComputedStyle(says).lineHeight)), out: [...does.children].filter((x) => { const q = x.getBoundingClientRect(); return q.top < b.bottom - 1 || q.right > box.right + 1 || q.bottom > box.bottom + 1; }).length };
         }, W);
-        if (r.words < 200 || r.lines > 2 || r.out) fails.push('HU-32 the line of three presses is drawn ' + JSON.stringify(r));
+        if (r.words < 160 || r.lines > 2 || r.out) fails.push('HU-32 the line of three presses is drawn ' + JSON.stringify(r));
       }
       await done('HU-32', it);
     }

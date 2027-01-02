@@ -37,7 +37,9 @@ export async function pressBar(page, id, o = {}) {
   const host = DOOR[id] ? SHELL_WINDOWS.find((r) => r.id === id).inside : null;
   if (host && await page.evaluate(() => { const e = document.documentElement; return e.getAttribute('data-ui') === 'iron' && !e.hasAttribute('data-phone'); })) {
     if (!(await page.$(DOOR[id]))) await page.keyboard.press(SHELL_WINDOWS.find((r) => r.id === host).key);   // the host by its key: Hunts stands apart from the row
-    await page.waitForSelector(DOOR[id], opts); await press(DOOR[id]);
+    await page.waitForSelector(DOOR[id], opts);
+    if (await page.$('[data-hs-win="chat"]')) await page.evaluate((q) => { const d = document.querySelector(q), b = d.getBoundingClientRect(), c = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2), x = c && c.closest('[data-hs-win="chat"]'); if (x) x.querySelector('.hs-win-close, [data-hs-close], .is-close').click(); }, DOOR[id]);   // a Chat left open over it is closed first, as a player would
+    await press(DOOR[id]);
     return 3;
   }
   const g = groupOf(id);
@@ -85,6 +87,9 @@ export async function menuLines(page, g, o = {}) {
   await page.waitForTimeout(600);
   return ids;
 }
+
+/** Whether those windows hold `id` or a page it is one window with (Havora, while the server sends no Great Hearth). */
+export const reaches = (ids, id) => [id, ...(SHELL_WINDOWS.find((w) => w.id === id).pageOf || [])].some((x) => ids.includes(x));
 
 /** Every window the top bar reaches, in the row's order: each icon's window, and each group's lines (menuLines). */
 export async function barWindows(page, o = {}) {

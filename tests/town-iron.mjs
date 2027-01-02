@@ -436,7 +436,7 @@ async function mateSeedsRule(open, shot, fails) {
     e.skill_inputs = { from: ['bag', 'storage'] }; e.farm_land.plots = []; e.farm_tend = { harvest: [], plant: [], water: [], empty: [], seeds: [], gold: 0, choices: [] };
     e.inventory = slot === 1 && !moved ? { turnip_seed: 8 } : {};
     e.bank = moved ? { turnip_seed: 8 } : {};
-  } });
+  }, residue: { autoStore: { on: false, at: 1 } } });   // a player who keeps materials in the bag: otherwise Berta puts the seeds away herself
   if (!up || !(await show(page, 'farm'))) fails.push('TI-12 CONTROL: the Farm did not open');
   else {
     s.answer = { hr_bank_move_many: () => { moved = true; return { ok: true, count: 1 }; } };

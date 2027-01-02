@@ -189,7 +189,7 @@ async function huntRule({ fails, open, shot, runs }) {
   const quiet = await o.page.evaluate(() => { const up = (q) => { const e = document.querySelector(q); return !!e && e.offsetHeight > 0; };
     return { on: ['.hi-analyzer [data-hero="xp"]', '.hi-analyzer [data-hero="profit"]', '.hi-an-party', '.hi-analyzer .hi-stam', '.hi-analyzer > .hs-wfold'].filter((q) => !up(q)), off: ['.hi-analyzer .ha-tabs', '.hi-analyzer .ha-scroll', '.hi-analyzer .ha-scope', '.hi-analyzer .hi-an-fold.is-stock', '.ht-fact.is-clock', '.hs-online'].filter(up), press: document.querySelector('.hi-analyzer > .hs-wfold').textContent }; });
   if (quiet.on.length || quiet.off.length || quiet.press !== 'Details') fails.push('IT-4 the Analyzer does not open on its headline: ' + JSON.stringify(quiet));
-  await o.page.click('.hi-analyzer > .hs-wfold'); await o.page.waitForTimeout(500);
+  await o.page.click('.hi-analyzer > .hs-wfold', { timeout: 5000 }).catch(() => fails.push('IT-3 something lies over the Analyzer\'s Details')); await o.page.waitForTimeout(500);
   if (runs('IT-3', 'IT-11')) {
     const b = await boxes(o.page, { strip: '.char-strip', right: '.hs-launchers', analyzer: '.hi-analyzer', plate: '.ht-bar' });
     if (b.strip) fails.push('IT-3 the heroes\' strip stays over the hunt');
@@ -428,13 +428,14 @@ async function settleRule({ fails, open, shot }) {
 }
 
 /* A tall Party takes Chat's place at the left (the owner's own 1911x936): Chat goes to the right, over the dock's icons and the World's zoom and under the Analyzer, and
-   back home once they shut (hunting review 2026-12-23 H153: it lay over the dock, half its lines and the zoom behind it). At 1366 the right has no room under the Analyzer:
-   it stands on its foot, solid. */
+   back home once they shut (hunting review 2026-12-23 H153: it lay over the dock, half its lines and the zoom behind it). At 1366 the right has no room under an Analyzer with
+   its Details open: it stands on its foot, solid. */
 async function chatRightRule({ fails, open, shot }) {
-  for (const [w, h, want] of [[1911, 936, 'left; right; left'], [1366, 768, 'left; right on analyzer, solid; left']]) {
+  for (const [w, h, want, all] of [[1911, 936, 'left; right; left'], [1366, 768, 'left; right; left'], [1366, 768, 'left; right on analyzer, solid; left', 'all']]) {
     const o = await open({ viewport: { width: w, height: h }, before: iron, oneHero: true, shippedFonts: true, mutateEnv: LOOTED }), p = o.page, said = [];
     if (o.up) await p.click('.hi-feed-chat', { timeout: 6000 }).catch(() => {});
     if (!o.up || !(await wait(p, () => !!document.querySelector('[data-hs-win="chat"]:not(.is-leaving)'), null, 8000))) { fails.push('IT-21 no hunt with Chat open at ' + w); await o.ctx.close(); continue; }
+    if (all) await p.click('[data-hs-widget="analyzer"] .hs-wfold', { timeout: 6000 });   // every row of it open: no room left under it
     for (const i of [0, 1, 2]) {
       if (i) await p.evaluate(PARTY_OPEN, i === 1);
       await p.waitForTimeout(900);
@@ -521,7 +522,7 @@ async function partySettingsRule({ fails, open, shot }) {
 async function shortWorldRule({ fails, open, shot }) {
   const expose = (pg) => pg.route('**/src/app/world-pane.js*', async (q) => { const res = await q.fetch(); return q.fulfill({ response: res, body: (await res.text()).replace('    runtime.sync();\n', '    runtime.sync();\n    window.__world = runtime;\n') }); });
   /* a tip taller than either column from its first look, so it never stood anywhere: it waits where the page's own flow leaves it, under the hunt bar */
-  const tall = (pg) => pg.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const e = document.createElement('style'); e.textContent = '.is-hunt-topbar > .hs-pointer { min-height: 200px; }'; document.head.append(e); }));
+  const tall = (pg) => pg.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const e = document.createElement('style'); e.textContent = '.is-hunt-topbar > .hs-pointer { min-height: 420px; }'; document.head.append(e); }));
   const o = await open({ viewport: { width: 1366, height: 641 }, before: async (pg) => { await iron(pg); await expose(pg); await tall(pg); }, shippedFonts: true, mutateEnv: FOUR }), p = o.page;
   if (!o.up || !(await wait(p, () => { const w = window.__world && window.__world.stats(); return !!w && w.kind === 'hunt' && !!w.inset.medal && !!document.querySelector('.is-hunt-topbar > .hs-pointer'); }, null, 12000))) { fails.push('IT-22 no hunt with a World and a tip'); await o.ctx.close(); return; }
   const now = () => p.evaluate(() => { const s = window.__world.stats(), off = (d) => document.querySelector('.world-zoom [data-zoom="' + d + '"]').disabled; return 'x' + s.z + (off('1') ? '' : ' +') + (off('-1') ? '' : ' −'); });
@@ -767,16 +768,18 @@ async function heroKeyRule({ fails, open }) {
 }
 /* IT-33 with a full party of friends: three own heroes at home and no room for their cards, so each takes one line and the four seats stay whole */
 async function crowdRule({ fails, open, shot }) {
-  const o = await open({ ...VIEW, before: iron, shippedFonts: true, mutateEnv: (e) => { WITH_FRIENDS(e); e.hero_slots = [0, 1, 2, 3]; e.account = { ...e.account, max_concurrent: 4 }; }, each: (e, slot) => {
+  for (const height of [768, 617]) {   // 617: a laptop page with its browser's bars, where the cards leave the three lines least
+  const o = await open({ viewport: { width: 1366, height }, before: iron, shippedFonts: true, mutateEnv: (e) => { WITH_FRIENDS(e); e.hero_slots = [0, 1, 2, 3]; e.account = { ...e.account, max_concurrent: 4 }; }, each: (e, slot) => {
     e.name = ['Aldric', 'Dinah', 'Corliss', 'Wolframbartholomewed'][slot]; if (!slot) return; inTown(e); delete e.party_members; delete e.party_people; } }), p = o.page;
-  if (!o.up || !(await wait(p, () => document.querySelectorAll('.hp-members .hp-m').length === 4 && document.querySelectorAll('.hp-else > li').length === 3, null, 9000))) { fails.push('IT-33 no full party with three heroes at home'); await o.ctx.close(); return; }
+  if (!o.up || !(await wait(p, () => document.querySelectorAll('.hp-members .hp-m').length === 4 && document.querySelectorAll('.hp-else > li').length === 3, null, 9000))) { fails.push('IT-33 no full party with three heroes at home'); await o.ctx.close(); continue; }
   await p.waitForTimeout(700);
-  await shot(p, 'your-heroes-full-party');
+  await shot(p, 'your-heroes-full-party-' + height);
   const r = await p.evaluate(() => { const b = document.querySelector('.hp-party .hh-panel-body').getBoundingClientRect(), bar = document.querySelector('.hi-bar').getBoundingClientRect();
     const out = (q) => [...document.querySelectorAll(q)].filter((e) => { const x = e.getBoundingClientRect(); return x.bottom > b.bottom + 1 || x.bottom > bar.top; }).length;
     return { seats: out('.hp-members .hp-m'), own: out('.hp-else > li'), cut: [...document.querySelectorAll('.hp-else :is(.hp-name, .hp-fell-now)')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent) }; });
-  if (r.seats || r.own || r.cut.length) fails.push('IT-33 with a full party a card is cut: ' + JSON.stringify(r));
+  if (r.seats || r.own || r.cut.length) fails.push('IT-33 with a full party a card is cut at 1366x' + height + ': ' + JSON.stringify(r));
   await o.ctx.close();
+  }
 }
 /* IT-33: the hunt's hero has two at home, one at a job and one idle */
 async function elsewhereRule({ fails, open, shot }) {

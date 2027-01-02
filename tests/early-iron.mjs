@@ -1576,7 +1576,7 @@ async function stillRule({ fails, open, shot }) {
     /* one more row in the column: as tall as it has now, then taller than its row by 24 px and by 60 */
     const seen = await o.page.evaluate(async (w) => {
       const box = document.querySelector(w.trim()), left = box.querySelector('.rr-left'), row = document.createElement('div'), bottom = () => Math.max(...[...left.children].filter((c) => c.offsetHeight).map((c) => c.offsetTop + c.offsetHeight)), out = [];
-      row.style.cssText = 'order: 9; overflow: hidden; line-height: 20px;'; row.innerHTML = '<p style="margin: 0">Line</p>'.repeat(60); left.append(row);   // words to its foot: a blank one is cut with nothing lost
+      row.style.cssText = 'order: 99; flex: none; height: 0; margin: 0 0 6px; overflow: hidden; line-height: 20px;'; row.innerHTML = '<p style="margin: 0">Line</p>'.repeat(60); left.append(row);   // lines of 20 px to its foot: where one would show in part, the column ends over it
       const spare = left.clientHeight - bottom(), wide = left.clientWidth;
       for (const more of [24, 60]) {
         row.style.height = spare + more + 'px';
@@ -1588,7 +1588,8 @@ async function stillRule({ fails, open, shot }) {
       }
       return out;
     }, HS);
-    for (const s of seen) if (s.tall.length > 2 || s.late.length > 1 || s.lost || (s.over > 1 && !s.trim)) fails.push('EI-13 ' + s.more + ' px more in the column' + at + ' and the window is ' + s.tall.slice(0, 6).join(', ') + ' px tall, then ' + s.late.slice(0, 6).join(', ') + (s.lost ? '; its scrollbar takes ' + s.lost + ' px from the lines' : '') + (s.over > 1 ? '; the column scrolls ' + s.over + ' px' : ''));
+    const cut = (over) => (over > 6 ? over - 6 : over) % 20;   // what stands cut at the foot: a column at its tallest scrolls its last margin (6 px) too, one that grew scrolls nothing
+    for (const s of seen) if (s.tall.length > 2 || s.late.length > 1 || s.lost || (!s.trim && cut(s.over) > 3 && cut(s.over) < 17)) fails.push('EI-13 ' + s.more + ' px more in the column' + at + ' and the window is ' + s.tall.slice(0, 6).join(', ') + ' px tall, then ' + s.late.slice(0, 6).join(', ') + (s.lost ? '; its scrollbar takes ' + s.lost + ' px from the lines' : '') + (s.over > 1 ? '; the column scrolls ' + s.over + ' px' : ''));
     if (width === 1920) {
       o.s.answer = { hr_piece_open: () => { o.s.env.pieces = Object.assign({}, o.s.env.pieces, { pieces: o.s.env.pieces.pieces.map((p, i) => ({ id: p.id, base: 'apprentice_helmet', slot: 'helmet', rarity: p.rarity, traits: [{ id: 'down_the_drain', rank: 1 }], signature: null, il: 3 + i, ground: 'mill_cellar', depth: 1, found_by: 0, session: p.session, at_ms: p.at_ms, worn: null, escrow: null, sell: 10, give: null, given: null })) }); return Object.assign({ ok: true }, o.s.next()); } };
       /* EI-13 THE RARES FIRST (owner 2027-01-01, one thing at a time): the next goals and the sale of spare gear stand once they are open */

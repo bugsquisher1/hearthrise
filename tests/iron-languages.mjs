@@ -323,7 +323,10 @@ async function checks(overrides, shots, opts) {
       } }), hire = '[data-hs-win="hunt-party"] .so-gd .hh-tool';
       await G.page.evaluate(() => document.fonts.ready);
       if (!G.up || !(await openWin(G.page, 'y', 'hunt-party')) || !(await G.page.click('[data-hs-win="hunt-party"] .ik-tab[data-tab="more"]', { timeout: 4000 }).then(() => true, () => false)) || !(await wait(G.page, (x) => !!document.querySelector(x), hire, 8000))) fails.push('IL-12 no guide stands for hire' + at);
-      else { await G.page.waitForTimeout(300); say(await G.page.evaluate(FIT, { sel: hire })); say(await G.page.evaluate(FIT, { sel: '[data-hs-win="hunt-party"] .so-gd-t > small' })); await shot(G.page, 'guides-' + lang + '-1366'); }
+      else { await G.page.waitForTimeout(300); say(await G.page.evaluate(FIT, { sel: hire })); say(await G.page.evaluate(FIT, { sel: '[data-hs-win="hunt-party"] .so-gd-t > small' })); await shot(G.page, 'guides-' + lang + '-1366');
+        /* in a column 300 px wide, as a longer bonus or a narrower window makes it: the bonus takes a second line and the price stays whole */
+        const tight = await G.page.evaluate((q) => { for (const e of document.querySelectorAll('[data-hs-win="hunt-party"] .so-gd')) e.style.width = '300px'; return [...document.querySelectorAll(q)].filter((e) => e.getBoundingClientRect().right > e.closest('.so-gd').getBoundingClientRect().right + 1).map((e) => 'a price leaves its row: ' + e.textContent); }, hire);
+        say(tight); }
       await G.ctx.close();
     }
     if (runs('IL-14')) for (const lang of ['pt-BR', 'pl-PL']) {

@@ -656,8 +656,8 @@ async function checks(overrides, shots, opts) {
       await shot(page, 'item-imbue-' + lang + '-' + held);
       const acts = await page.evaluate((b) => { const l = [...document.querySelectorAll(b + '.iv-item.is-on .it-first > button')]; return { n: l.length, rows: new Set(l.map((e) => Math.round(e.getBoundingClientRect().top))).size, cut: l.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent), imbue: !!document.querySelector(b + '.iv-item.is-on [data-improve="imbue"] button:not([disabled])') }; }, B);
       if (acts.n !== 2 || acts.rows !== 1 || acts.cut.length || acts.imbue !== !!held) fails.push('IL-21 a worn sword with ' + held + ' Fire Edge held, in ' + lang + ', offers ' + JSON.stringify(acts));
-      if (held && acts.n === 3) {
-        await page.click(B + '.iv-item.is-on .it-first > button:nth-child(3)');
+      if (acts.imbue) {
+        await page.click(B + '.iv-item.is-on [data-improve="imbue"] button');
         await wait(page, (b) => !!document.querySelector(b + '.iv-slot [data-hs-act="imbue"]'), B, 6000);
         const row = await page.evaluate((b) => {
           const e = document.querySelector(b + '.iv-slot [data-hs-act="imbue"]'), li = e && e.closest('li'), r = e && e.getBoundingClientRect(), top = r && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);

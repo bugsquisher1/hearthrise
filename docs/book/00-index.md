@@ -27,7 +27,7 @@ Written 2026-11-22 from the data in `src/data/`, the redesign in `docs/design/re
 | 6 | [Gear](06-gear.md) | Slots, tiers, armor lines, Traits, Signatures, Temper, carry-over, imbuements, jewelry |
 | 7 | [Loot and the Inner Flame](07-loot-and-the-inner-flame.md) | Loot bands, reveals, Hearthfinds, personal loot, remains, the company's luck |
 | 8 | [Supplies and the kit](08-supplies-and-the-kit.md) | Food, drinks, charges, runes, the store's basics, draughts |
-| 9 | [Town work and professions](09-town-work-and-professions.md) | The work day, company trades, every gathering spot and recipe, tools |
+| 9 | [Town work and professions](09-town-work-and-professions.md) | How long a hero works, company trades, every gathering spot and recipe, tools |
 | 10 | [The economy](10-economy.md) | Gold, the wage, sinks, Hunting blocks, the store, the Weighhouse, the market to come |
 | 11 | [The Tower, the Catacombs and other modes](11-tower-catacombs-modes.md) | The Burning Tower, the Hearth Chest, the Catacombs, halls, the world boss, arenas |
 | 12 | [Factions, clans and social](12-factions-clans-social.md) | Town, chat, friends, clans, the castle, factions, ladders, titles, events |
@@ -79,7 +79,7 @@ Written 2026-11-22 from the data in `src/data/`, the redesign in `docs/design/re
 | Signatures (23 of 46) | Yes | Designed |
 | Inner Flame as luck | Yes | The burn is built. Luck designed |
 | Temper on ranks, carry-over, imbuements | Yes | Designed |
-| Company trades and the work day | Yes | Built, staged |
+| Company trades | Yes | Built, staged |
 | Kit trades (Cooking, Smithing, Woodcrafting, Runecutting, Artificing) | Yes | Designed |
 | The first-hour rewrite | Yes | Recruits built. The rest designed |
 | Very Rare (two Traits) | v0.3.40 | On every ground from Level 1 (12-targets 8.14) |

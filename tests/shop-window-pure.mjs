@@ -444,18 +444,18 @@ async function pure(base) {
     globalThis.document = skin(null);
     const live = words(offerCardHtml(offered('hunt')));
     if (!/Hunting block: \+2h for 218,000 gp Enough gold for the House\./.test(live)) fails.push('SH-11 with the switch off the tip reads "' + live + '"');
-    /* SH-15 A PARTY OUT OF STAMINA IS SENT TO WORK BEFORE THE PURSE (third party audit 67: its one tip was "238,032 gp" with 10h of Work Time unsaid);
-       Open Work answers nothing, Not Now answers the offer and reads the tip that says the same; a job running, or no Work Time, is the offer again */
+    /* SH-15 A PARTY OUT OF STAMINA IS SENT TO WORK BEFORE THE PURSE (third party audit 67: its one tip was "238,032 gp" with work open to all four unsaid);
+       Open Work answers nothing, Not Now answers the offer and reads the tip that says the same; a job running is the offer again */
     globalThis.document = skin('iron');
     const { actTimeOffer } = await imp('src/shell/time-offer-card.js'), H = 3600000;
-    const spent = (ms, leftH, more) => { const o = offered('hunt', four); return { read: (k) => ({ stamina: { ms, max_ms: 12 * H, hunting: false }, work_day: { cap_ms: 10 * H, today_ms: 0, left_ms: leftH * H }, ...more })[k] ?? o.read(k) }; };
-    const rest = 'Work Time: 10h Stamina refills in town, one hour for every hour of rest. Town jobs use Work Time instead. Gold can buy extra hunting time each day. Open Work Not Now';
-    const reads = [spent(180000, 10), spent(H, 10)].map((x) => words(offerCardHtml(x)));
+    const spent = (ms, more) => { const o = offered('hunt', four); return { read: (k) => ({ stamina: { ms, max_ms: 12 * H, hunting: false }, ...more })[k] ?? o.read(k) }; };
+    const rest = 'Stamina refills in town, one hour for every hour of rest. Town jobs use no Stamina. Gold can buy extra hunting time each day. Open Work Not Now';
+    const reads = [spent(180000), spent(H)].map((x) => words(offerCardHtml(x)));
     if (reads[0] !== 'Out of Stamina ' + rest || reads[1] !== 'Low Stamina ' + rest) fails.push('SH-15 a party out of Stamina reads ' + JSON.stringify(reads));
     const job = { trade_jobs: { trades: {}, job: { id: 'j', recipe: 'cook_shrimp', count: 1, started_at: '2026-12-27T00:00:00Z', ends_at: '2026-12-27T01:00:00Z' } } };
-    if (![spent(180000, 0), spent(180000, 10, job)].every((x) => words(offerCardHtml(x)).startsWith('Extra Hunting Time'))) fails.push('SH-15 (CONTROL) with no Work Time, or a job running, the extra time is not offered');
+    if (!words(offerCardHtml(spent(180000, job))).startsWith('Extra Hunting Time')) fails.push('SH-15 (CONTROL) with a job running the extra time is not offered');
     const did = [], rpc = async (n) => { did.push(n); return { ok: true, body: { ok: true } }; };
-    const press = (go) => { const cs = Object.assign(spent(180000, 10), { slot: 0, status: 'ready', load: async () => true, resync: async () => true }), b = { hasAttribute: (k) => k === go };
+    const press = (go) => { const cs = Object.assign(spent(180000), { slot: 0, status: 'ready', load: async () => true, resync: async () => true }), b = { hasAttribute: (k) => k === go };
       did.length = 0; actTimeOffer({ character: cs, account: { server: { rpc } }, wm: { goTo: (win, at) => { did.push(win + ':' + at.tab); return true; } } }, null, 'time-offer', { type: 'click', target: { closest: () => b } }, (id) => did.push('read:' + id)); return did.join(); };
     const work = press('data-work'), no = press(null);
     if (work !== 'skills-trade:jobs' || no !== 'read:stamina_out,hr_time_offer_answer') fails.push('SH-15 Open Work, then Not Now, did ' + JSON.stringify([work, no]));
@@ -500,7 +500,7 @@ const MUTANTS = [
   ['the counter says None beside the shelves\' arrows', 'src/shell/windows/shop-iron/counter.js', "n ? whole(n) : t(marked.length || next ?", "t(next ?"],
   ['the second bare finger waits for another round', 'src/shell/next-buy.js', "qty: ITEMS[x.item].slot === 'ring' ? 2 : 1", 'qty: 1'],
   /* SH-11 */
-  ['a party out of Stamina is asked for gold with Work Time left', 'src/shell/time-offer-card.js', 'st && day && day.leftMs >= WORK_MS ?', 'st && day && false ?'],
+  ['a party out of Stamina is asked for gold with work open', 'src/shell/time-offer-card.js', 'return st ? { out:', 'return st && false ? { out:'],
   ['Open Work turns the offer down', 'src/shell/time-offer-card.js', "b.hasAttribute('data-work')", "b.hasAttribute('data-x')"],
   ['the tip names a dearer Hall Work over the House', 'src/shell/time-offer-card.js', 'if (inIron() && deed && deed.need <= home.tier && deed.gold <= purse && wp && deed.gold <= wp)', 'if (false)'],
   ['the tip says "Hunting block" under the new interface', 'src/shell/time-offer-card.js', "(iron ? t(!priced", "(false ? t(!priced"],

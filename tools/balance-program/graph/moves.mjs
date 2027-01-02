@@ -281,12 +281,10 @@ export const LEVER_MOVES = Object.freeze({
   'guide.price': [['+sink.other', 'a fee in hours of wage a share, growing with each share, burned (group-sinks.js guideFee)']],
   'loot.pity': [['~drop.base', 'pity keeps the long-run Rare rate the stated one and narrows the spread between heroes (personal-loot.js)']],
   'gear.ground-tier': [['+gear.tier', 'a scale ground drops one base item Level (danger.js DANGER_GROUNDS gearLevel); a tier up is the next ground\'s base']],
-  /* THE WAGE (src/data/wage.js, lane/w-wage) and the day's town work (src/data/work-day.js, R12): priced or capped outside the register */
+  /* THE WAGE (src/data/wage.js, lane/w-wage): priced outside the register */
   'econ.house-block-off': [['~refill.price', 'the house held takes its permille off a hunting block (src/core/wage.js houseBlockPrice)']],
   'econ.hunt-block': [['+refill.price', 'a bought hunting block is stamina sold for gold at priceHourPm hours of wage an hour (src/core/wage.js blockPrice)']],
-  /* THE BOUGHT WORK BLOCK AND THE STANDING RULE (src/data/time-blocks.js, lane/b1-work-blocks; generated into 1072's hr_time_blocks and
-     hr_time_standing, read by no hunt cell) */
-  'econ.work-block': [['+sink.other', 'a bought work block is town work sold for gold at priceHourPm hours of wage an hour (src/core/wage.js blockPrice, hr_time_buy)']],
+  /* THE STANDING RULE FOR HUNTING BLOCKS (src/data/time-blocks.js; generated into hr_time_standing, read by no hunt cell) */
   'econ.block-rule-reserve': [['-sink.other', 'the standing rule buys a block only while the purse keeps reserveHours of wage (hr_time_auto_buy), so a higher reserve buys fewer']],
   'econ.block-rule-offer': [['~sink.other', 'the card offers the standing rule once the purse holds offerDays of the company\'s pay (hr_time_offer_of): a later offer is a later first rule, whose buys are the player\'s pick']],
   /* HALL WORKS AND THE GOLD WEAPON GLOW (src/data/hall-works.js; generated into 1098's hr_hall_works and the glow catalogue, read by no hunt cell) */
@@ -301,8 +299,6 @@ export const LEVER_MOVES = Object.freeze({
   'econ.wage-step': [['+refill.price', 'the wage grows by it a Level step, and a block is priced at the hero\'s step'],
     ['+sink.other', 'the same growth by depth for market prices and fees (wave 4)'],
     ['+kill.coin', 'the one coin ratio (lane/econ-levers): an hour a step deeper on the scale pays (1 + payStepCoin) more coin, a pull (1 + payStepCoin)(1 + powerStep) (dangerDial coinPm, COIN_STEP)']],
-  'econ.work-day': [['+town.skill', 'more minutes of town work a UTC day are more gathering and bench runs (work-day.js freeMin, hr_work_day)']],
-  'econ.work-premium': [['+town.skill', 'Premium\'s extra minutes are more town work a day (work-day.js premiumExtraMin)']],
   /* THE TRADES ON ONE CURVE (src/data/trades.js, src/core/trades.js, lane/trade-formulas): town work and its prices, read by the job slice
      (09 section 6) through 1063-trade-formulas-catalogue.generated.sql; no hunt cell reads them */
   'econ.trade-work': [['+sink.other', 'more work-hours behind a kit-hour raise every crafted good\'s V (trades.js tradeCatalogue, value), so its job fee and the store\'s ask'],

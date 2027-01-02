@@ -2,9 +2,9 @@
 // src/shell/windows/work-iron/after.js — WORK DURING A HUNT ON A 1366x641 SCREEN (?ui=iron): THE JOBS READY FOR AFTER IT.
 //
 // A hunting hero cannot start a job, and a hunt leaves this window too little height for the order: its materials were cut and Start was off anyway. There
-// the window shows the picked hero's jobs the server quotes open (its Level, its materials and its work time left all allow them), the highest Level first. A job
+// the window shows the picked hero's jobs the server quotes open (its Level and its materials allow them), the highest Level first. A job
 // pressed opens the order as everywhere else, All Jobs opens the trades, and After the Hunt in the same place comes back. The presses are ./body.js's own
-// (whero, wjob, wblocks). A larger screen and a hero in town never see it.
+// (whero, wjob). A larger screen and a hero in town never see it.
 //
 //   afterOn(root, cs, view)  whether the window shows it now   ·   patchAfter(root, ctx, st, view, names)  draw it, and its press in the foot
 //   readyJobs(rows, rack)    the jobs it lists. Pure
@@ -17,13 +17,12 @@ import '../../../data/text/late/bench.js';
 import { TRADES } from '../../../data/trades.js';
 import { trainingOf } from '../../../data/training.js';
 import { huntOf } from '../../../session/hunt-sections.js';
-import { kitHead } from './supplies.js';
 import { shutWords, opensNow } from '../../job-words.js';
 import { itemIconHtml } from '../../widgets/bits.js';
 
 /** The panel and its press, once a window. */
-export const afterHtml = () => '<section class="wk-after" hidden>' + kitHead(t('bench.after_hunt')) + '<ul class="wk-ready"></ul><p class="wk-ready-none"></p></section>';
-export const afterPress = () => IK.btn('', { act: 'wafter', cls: 'wk-after-go' });
+export const afterHtml = () => '<section class="wk-after" hidden>' + IK.sec(t('bench.after_hunt')) + '<ul class="wk-ready"></ul><p class="wk-ready-none"></p></section>';
+export const afterPress = () => IK.btn('', { act: 'wafter', link: true, cls: 'wk-link wk-after-go' });
 
 /* a hunt that keeps the window above the action bar on the smallest laptop screen (../../window-fit.js is-squat); a training lets it rise as in town */
 const squeezed = (root, cs) => { const h = huntOf(cs); return !!h && !h.ended && !trainingOf(h.huntId) && !!root.closest('.is-squat'); };

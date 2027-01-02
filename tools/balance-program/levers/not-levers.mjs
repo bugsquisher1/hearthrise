@@ -174,7 +174,8 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/core/personal-loot.js#pityLift', why: 'the halvings of a root find: a precision, the lever is the bonus it is handed (DEEP.findPm, a weekend row)' },
   { at: 'src/core/reference-company.js#HEROES', why: 'the reference company is four heroes by definition (04 section 1): a shape, as REF_HEROES' },
   /* rulings (Tyler's numbers, not dials: validate refuses a move) */
-  { at: 'src/data/time-blocks.js#RULED', why: 'Tyler\'s ruled block rules of 2026-11-22 (2 h blocks, x1.5; 2 hunting and 4 town-work blocks a day): time-blocks.js validate refuses a TIME_BLOCKS row that moves them; the prices are the levers (econ.hunt-block, econ.work-block)' },
+  { at: 'src/data/work-day.js#WORK_DAY', why: 'Tyler\'s ruling of 2027-01-01 (no daily limit on town work): two days of minutes in a day, so no hero meets it; src/data/checks/work-day.js refuses a reachable one' },
+  { at: 'src/data/time-blocks.js#RULED', why: 'Tyler\'s ruled block rules of 2026-11-22 (2 h blocks, x1.5; 2 hunting blocks a day): time-blocks.js validate refuses a TIME_BLOCKS row that moves them; the prices are the levers (econ.hunt-block, econ.work-block)' },
   { at: 'src/core/gold-estimate.js#roundAbout', why: 'display rounding of the Hunts window\'s estimate to two significant figures (a power of ten): no fight, purse or clock reads it' },
   { at: 'src/core/gold-estimate.js#shapesOf', why: 'the measured party sizes 3 and 4 as keys' },
   { at: 'src/core/gold-estimate.js#shapePay', why: 'the measured row\'s columns, and the two fifths and the quarter an own bar may differ by before no number is shown (within 25% of both ends); display' },

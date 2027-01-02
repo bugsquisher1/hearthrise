@@ -352,9 +352,9 @@ export const HUNT_TUTORIAL = Object.freeze([
         /* a phone's Work list: its category, the job, its Start */
         '[data-hs-win="skills-trade"] .hw-jobs-cat[aria-pressed="false"][data-jobs~="rat_roast_b0"]', '[data-hs-win="skills-trade"] .hw-jobs-line[data-id="rat_roast_b0"]:not(.is-picked)',
         '[data-hs-win="skills-trade"] .hw-work-row[data-id="rat_roast_b0"] [data-hs-act="work-go"]:not([disabled])'] }),
-  /* ...waited for beside the Work Time it uses: a hero at a job cannot hunt */
+  /* ...waited for beside the job's own bar: a hero at a job cannot hunt */
   step('roast_wait', t('coach.cook_first_title'), t('coach.roast_wait'), 'hud_vitals', orGotIt({ kind: 'job_idle' }),
-    { gotIt: true, paced: true, lesson: 'food', hooks: ['.hi-stam.is-work:not([hidden])'],
+    { gotIt: true, paced: true, lesson: 'food', hooks: ['[data-hs-win="skills-trade"] .wk-onboard'],
       when: [IN_TOWN, { kind: 'in_party' }, FIRST_WEEK, FIRST_BEHIND, { kind: 'job_is', recipe: 'rat_roast_b0' }] }),
   step('first_roast', t('coach.first_roast_title'), t('coach.first_roast'), 'world', orGotIt({ kind: 'on_bar', item: ROAST }),
     { gotIt: true, paced: true, lesson: 'food', hooks: ROAST_HOOKS, when: [IN_TOWN, FIRST_WEEK, FIRST_BEHIND, { kind: 'any', of: [{ kind: 'stored_item', item: ROAST }, { kind: 'carries', item: ROAST }] }] }),

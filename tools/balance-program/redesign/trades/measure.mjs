@@ -38,7 +38,8 @@ const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
 const T = await imp('src/core/trades.js');
 const { TRADE_LEVERS, BORROWED, LINE_SHARE } = await imp('src/data/trades.js');
 const { STORE_KIT } = await imp('src/data/store-kit.js');
-const { WORK_DAY } = await imp('src/data/work-day.js');
+/* town work has no daily limit (Tyler 2027-01-01): the hours a working hero puts in a day are this model's own assumption, 8 to 10 */
+const WORKED_H = { free: 8, more: 10 };
 const { wage } = await imp('src/data/wage.js');
 const { BASIC_INDEX } = await imp('src/data/supply-basics.js');
 
@@ -155,7 +156,7 @@ for (const id of ['ore', 'fish', 'meal', 'honing_stone', 'arrow', 'rune_fire', '
 /* ── LABOR, TOOLS AND THE FLOOR ──────────────────────────────────────────────────────────────────────────────────────────────── */
 /* 09 5.3: labor ratio = hunted hours x the kit's work-hours a hunted hour / (workDay x the share used). The full day is the ruled 10 h
    (04 11); 09 5.1's mix hunts 6 h a hero on average */
-const workUsed = 0.8, workDayH = WORK_DAY.freeMin / 60;
+const workUsed = 0.8, workDayH = WORKED_H.free;
 const steady = out.bill.find((b) => b.cell === 'base:steady');
 const kitWorkMeasured = steady ? (steady.mealKh * LINE_SHARE.meal + steady.chargeKh * LINE_SHARE.charge + LINE_SHARE.imbuement) * STORE_KIT.kitWork : null;
 const toolLabor = TRADE_LEVERS.tool.work / TRADE_LEVERS.tool.hours;
@@ -185,7 +186,7 @@ out.floor = steady ? { huntedHPerHero: 6, idleWorkHoursPerAccountDay: r2(idle), 
    takes to reach it in each kit trade, from the trade's own share of the kit's work and the labor left over going to the slowest. */
 const { hoursToLevel } = await imp('src/data/core-model.js');
 const DAYS = String(arg('days', '6,10,12,14')).split(',').map(Number).filter((x) => x > 0);
-const WORK_H = { free: WORK_DAY.freeMin / 60, premium: (WORK_DAY.freeMin + WORK_DAY.premiumExtraMin) / 60 };
+const WORK_H = { free: WORKED_H.free, premium: WORKED_H.more };
 if (steady) {
   const kwK1 = (steady.mealKh * LINE_SHARE.meal + steady.chargeKh * LINE_SHARE.charge) * STORE_KIT.kitWork;
   const kwAll = kwK1 + LINE_SHARE.imbuement * STORE_KIT.kitWork;

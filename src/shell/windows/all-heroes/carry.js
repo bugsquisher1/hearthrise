@@ -8,7 +8,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/carry.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
-import { gold, hoursWords, whole } from '../../../render/format.js';
+import { gold, whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { IK } from '../../../render/iron-kit.js';
 import { askCarry, carryOf, carryOver } from '../../../session/carry-over.js';
@@ -58,8 +58,7 @@ export function carryAside(ctx, sc, x) {
   if (!on) return head + '<p class="ah-hint">' + esc(waits ? t('carry.asking') : why ? refusalWords(why) : t('allheroes.carry_none')) + '</p>';
   const q = on.quote, was = (id) => (p.traits.find((y) => y.id === id) || { rank: 0 }).rank, off = carryOffWhy({ cs: on.cs }, on.c, q, { named: true }), stop = off && off === jobHold(on.cs, true) ? stopJobWords(on.cs, [], false) : '', ask = sc.ask === askKey(p, on);
   const poor = on.state === 'gold';
-  const cost = (poor ? IK.row(t('carry.price'), gold(q.fee), { tone: 'loss' }) : '') + (q.parts || []).map((r) => IK.row(t('carry.parts'), t('carry.parts_of', { need: whole(r.need), ground: huntName(r.ground) }), { tone: r.have < r.need ? 'loss' : undefined })).join('')
-    + (on.c.work.needMs !== null ? IK.row(t('carry.work'), hoursWords(on.c.work.needMs) + ' (' + heroName(on.cs) + ')', { sub: true }) : '');
+  const cost = (poor ? IK.row(t('carry.price'), gold(q.fee), { tone: 'loss' }) : '') + (q.parts || []).map((r) => IK.row(t('carry.parts'), t('carry.parts_of', { need: whole(r.need), ground: huntName(r.ground) }), { tone: r.have < r.need ? 'loss' : undefined })).join('');
   return head + (q.traits.length ? q.traits : p.traits).map((y) => traitHtml(y, was(y.id) || y.rank, plusOn(p, on))).join('') + rows
     + cost + '<p class="ah-hint">' + esc(ask ? t('carry.ask', { name: pieceName(p) }) : off) + '</p>'
     + '<div class="ah-col">' + (stop ? IK.btn(stop, { act: 'ah-carry-stop', off: sc.pending, attrs: { 'data-key': on.key } }) : '') + IK.btn(ask ? t('controls.sure') : poor ? t('carry.row_gold') : q.fee !== null ? t('carry.pay', { gold: gold(q.fee) }) : t('bag.carry'), { act: 'ah-carry-go', primary: true, off: sc.pending || !!off, attrs: { 'data-key': on.key, 'data-off-why': off || null } }) + '</div>';

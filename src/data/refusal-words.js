@@ -294,8 +294,8 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     busy: 'This hero is busy',
     rung_locked: 'Trade Level too low',
     band_locked: 'Requires a hunt on a hunting ground with this metal',
-    work_cap: 'No Work Time left today. Resets in {reset}.',
-    count_cap: 'Longer than one day of Work Time',
+    work_cap: 'Too long for one job. Order fewer.',
+    count_cap: 'Too many for one job',
     quote_changed: 'The price changed. Check it again.',
     short_inputs: 'Not enough materials',
     storage_full: 'Storage is full. Make room first.',
@@ -812,15 +812,13 @@ export const REFUSAL_WORDS = Object.freeze({
   stamina_full: 'Stamina full',
   block_limit: 'Daily stamina purchase limit reached. Resets in {reset}.',
   stamina_ahead: 'Stamina full',
-  /* Bought town work (1071-work-blocks.sql): a work block is today's, sold only while today can still use it whole. */
-  day_ending: 'Not enough time is left today to use this purchase. Resets in {reset}.',
   /* The block rule's one offer (1071 hr_time_offer_answer): already answered, or not offered on this server yet. */
   offer_answered: 'Already answered',
   offer_closed: 'Not offered yet',
-  /* Town work (1059-company-trades.sql hr_apply): the hero's town work for the day is used up (Tyler 2026-11-22 CR-Q3 b). */
-  work_cap: 'No Work Time left today. Resets in {reset}.',
-  /* a kit-trade job (1073-k1-job-slice.sql): more attempts than one work day, and materials short across the bag and Storage */
-  count_cap: 'Longer than one day of Work Time',
+  /* Town work (1059-company-trades.sql hr_apply): one job ordered past the server's fuse (src/data/work-day.js: two days and more). */
+  work_cap: 'Too long for one job. Order fewer.',
+  /* a kit-trade job (1073-k1-job-slice.sql): more attempts than one job holds, and materials short across the bag and Storage */
+  count_cap: 'Too many for one job',
   short_inputs: 'Not enough materials',
   already_blessed: 'Already blessed',
   needs_previous: 'Buy the previous Blessing first',

@@ -5,12 +5,11 @@
 // The Shop's Services tab (windows/services.js) and the stamina "+" panel (widgets/stamina-buy.js) read these words. Whether a hero
 // is Premium and when it ends are the server's (`premium`, hr_premium_view, through session/hunt-sections.js premiumOf); what it gives
 // is read from the data that grants it, so a lever moved there moves the words: the hunting day (hunt-sessions.js STAMINA_MAX_MS),
-// the town work day (work-day.js WORK_DAY), the free daily Talent reset (talent-reset.js, Tyler 2026-11-22), the full hunt analyzer
+// the free daily Talent reset (talent-reset.js, Tyler 2026-11-22), the full hunt analyzer
 // and the Premium outfits (premium.js PREMIUM_PERKS, outfits.js). 10-premium.md section 2 is the design; F2 (the 30 days in the box
 // ending) reads "Ended" with the day a free hero has, never a loss. Display only: nothing here gates, spends or stores.
 // ════════════════════════════════════════════════════════════════════════
 import { STAMINA_MAX_MS } from '../data/hunt-sessions.js';
-import { WORK_DAY } from '../data/work-day.js';
 import { PREMIUM_PERKS } from '../data/premium.js';
 import { OUTFIT_ROWS } from '../data/outfits.js';
 import { listWords, inLang } from '../render/format.js';
@@ -25,7 +24,6 @@ const DATE = inLang(() => new Intl.DateTimeFormat(whenLocale(), { month: 'short'
 export function premiumGives() {
   const out = [
     t('shop.premium_hunt_day', { on: hours(STAMINA_MAX_MS.premium), off: hours(STAMINA_MAX_MS.free) }),
-    t('shop.premium_work_day', { on: Math.round((WORK_DAY.freeMin + WORK_DAY.premiumExtraMin) / 60), off: Math.round(WORK_DAY.freeMin / 60) }),
     t('shop.premium_reset'),
   ];
   if (PREMIUM_PERKS.analyzer) out.push(t('shop.premium_analyzer'));

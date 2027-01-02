@@ -33,7 +33,7 @@
   "Classifications are AUTHORED, never generated — deciding what a restore owes",
   "a table is a judgement, and --write preserves whatever is already here."
  ],
- "generated": "2026-12-31",
+ "generated": "2027-01-02",
  "production": {
   "measured": "2026-11-14",
   "project": "nezapsylztqbbwuwembx (hearthrise-testing, Postgres 17.6, us-west-2, Small compute)",
@@ -3053,7 +3053,7 @@
   },
   "hr_time_blocks": {
    "class": "seeded",
-   "replay": 2,
+   "replay": 1,
    "note": "Generated catalogue (1072-work-blocks-catalogue.generated.sql, tools/gen-time-blocks.mjs from src/data/time-blocks.js; 1058 wrote the hunting row alone): one row per kind of bought time ('hunt': a 2 h block, 2 a day, x1.5; 'work': a 2 h town-work block, 4 a day, x1.5; each its price, earns_pm floor and the standing rule's lead). Empty, hr_time_buy refuses every kind (bad_kind) and the time_blocks section is null: no block can be bought, no gold moves. Rebuilt from repo, never restored."
   },
   "hr_time_standing": {

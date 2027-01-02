@@ -9,7 +9,7 @@
 //                lost, the hero's record NEWER than the answer (a carry or any press landed), or the purse or Storage moved since it was
 //                read (another hero spent them). One at a time, at most one in ASK_EVERY_MS (MOVED_EVERY_MS for what another hero moved,
 //                WAIT_MS once refused: the server takes 30 a minute an account). An ask with no answer in LOST_MS is over.
-//   carryOf(cs, piece)   { loading, off, why, pieceWhy, work: { needMs, leftMs }, day: { done, max }, targets }
+//   carryOf(cs, piece)   { loading, off, why, pieceWhy, day: { done, max }, targets }
 //     loading   nothing answered yet and nothing refused: every Carry over is off
 //     off/why   the last ask was refused or lost (`why`: the server's code, or lost): every Carry over is off until the next answer
 //     pieceWhy  the server's word on the piece itself (signature, piece_worn, piece_escrowed), or null
@@ -96,9 +96,8 @@ function send(account, cs, piece, h, done) {
     const version = b ? count(b.version) : null;
     if (h.out === seq) h.out = 0;
     if (b && seq > h.took && !(h.version !== null && version !== null && version < h.version)) {
-      const w = isObj(b.work) ? b.work : {}, d = isObj(b.day) ? b.day : {};
-      Object.assign(h, { list: { pieceWhy: typeof b.why === 'string' ? b.why : null, work: { needMs: count(w.need_ms), leftMs: count(w.left_ms) },
-        day: { done: count(d.done) ?? 0, max: count(d.max) }, targets: targetsOf(b.targets) }, version, moved: movedOf(cs), off: false, why: null, took: seq });
+      const d = isObj(b.day) ? b.day : {};
+      Object.assign(h, { list: { pieceWhy: typeof b.why === 'string' ? b.why : null,  day: { done: count(d.done) ?? 0, max: count(d.max) }, targets: targetsOf(b.targets) }, version, moved: movedOf(cs), off: false, why: null, took: seq });
     } else if (!b && seq === h.seq) {
       h.off = true;
       h.why = whyOf(ans);
@@ -125,7 +124,7 @@ export function askCarry(account, cs, piece, opened, done) {
 export function carryOf(cs, piece) {
   const m = cs ? HELD.get(cs) : null, h = m ? m.get(piece) : null;
   return h && h.list ? { loading: false, off: h.off, why: h.why, ...h.list }
-    : { loading: !(h && h.off), off: true, why: h ? h.why : null, pieceWhy: null, work: { needMs: null, leftMs: null }, day: { done: 0, max: null }, targets: [] };
+    : { loading: !(h && h.off), off: true, why: h ? h.why : null, pieceWhy: null, day: { done: 0, max: null }, targets: [] };
 }
 
 /* A refused press's fresh quote, whole, in the target's place (nothing is merged); an ask sent before the press never takes it back. */

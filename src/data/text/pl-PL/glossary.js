@@ -52,7 +52,7 @@ export const GLOSSARY = {
   word_storage: 'Magazyn',
   tip_storage: 'Skrzynia konta w mieście. Odkładaj tu stosy, żeby zwolnić miejsce w torbie.',
   word_town_work: 'Prace',
-  tip_town_work: 'Prace, które bohaterowie robią w mieście, gdy nie polują, przez określoną liczbę godzin dziennie. Praca daje towary i trenuje swoją umiejętność.',
+  tip_town_work: 'Prace, które bohaterowie robią w mieście, gdy nie polują. Praca daje towary, trenuje swoją umiejętność i trwa do końca albo do zatrzymania.',
   word_tally: 'Zlecenia',
   tip_tally: 'Tablica zleceń Tamsin. Zapłata za ukończone zlecenie czeka na powrót bohatera do miasta.',
   word_trait: 'Cecha',

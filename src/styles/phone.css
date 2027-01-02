@@ -44,7 +44,7 @@
 /* the press that raised a sheet lands on nothing in it (phone-hud.js sheet) */
 :root[data-phone].is-sheet-new :is(.hs-widget, .ph-menu, .ph-menu *) { pointer-events: none; }
 
-/* in town Stamina, with its plus, and Work Time stand under the name */
+/* in town Stamina, with its plus, stands under the name */
 :root[data-phone] .hi-bar.is-idle > .hi-town { position: static; order: 0; width: auto; border: 0; border-image: none; padding: 0; grid-template-columns: auto minmax(60px, 1fr) auto 44px; }
 :root[data-phone] .hi-bar.is-idle > .ph-head .is-stam { display: none; }
 :root[data-phone] .hi-town > .hi-stam { font-size: var(--t-small); min-height: 24px; }
@@ -475,7 +475,6 @@
   :root[data-phone] #panel-world .wk-do-r > .wk-train { flex: 1 0 100%; }
   :root[data-phone] #panel-world .wk-do-r > .wk-why { flex: 1 1 0; max-width: none; margin: 0; text-align: left; }
   :root[data-phone] #panel-world .wk .wk-foot { flex-wrap: wrap; justify-content: space-between; gap: 6px 8px; margin-top: 6px; font-size: var(--t-small); }
-  :root[data-phone] #panel-world .wk-foot > :is(.ik-vdiv, .wk-gap) { display: none; }
   :root[data-phone] #panel-world .wk .wk-foot > button { flex: 1 1 auto; }
 
 

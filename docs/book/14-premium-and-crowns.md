@@ -32,7 +32,6 @@ One Premium covers the whole company, all four heroes.
 
 **Already ruled:**
 - **Hunting day: 12 hours instead of 10.** About a fifth more XP, coin and drops a day for a hero who hunts the full day. Nothing more per hour. A free hero can match it with one Hunting block.
-- **Town work day: 10 hours instead of 8.**
 
 **Recommended on top:**
 
@@ -88,7 +87,7 @@ A server-run exchange where players set the price.
 | Starter protection | Crowns bought with money wait out the refund window before they can be listed. Selling needs the company's first depth record |
 | Standing orders | A plan rule: "buy up to two lots a week at no more than this" |
 
-**Why rich players want Crowns.** Premium's extra hours would cost far more in Hunting and work blocks. Buying Premium on the book is the cheapest way to those hours. The wage rises with Level and the Crown's price doesn't, so far players are the bidders.
+**Why rich players want Crowns.** Premium's extra hours would cost far more in hunting blocks. Buying Premium on the book is the cheapest way to those hours. The wage rises with Level and the Crown's price doesn't, so far players are the bidders.
 
 ## 14.6 Is anything pay-to-win?
 **[Later patch]**
@@ -101,7 +100,6 @@ A server-run exchange where players set the price.
 | Rare pieces from other players | A top kit sooner, bounded by what players found and by Level. A lucky kit is at most about one tier ahead |
 | Premium's 2 hours | About 20% more a day |
 | Bought remains | The top third of a full flame, the smallest part of the luck |
-| Bought town work | Trade XP sooner. No combat power |
 
 **How ranked things are protected:**
 - Ladders rank inside Level bands of 20, so bought hours move you into the next band sooner, never up your own.
@@ -109,7 +107,6 @@ A server-run exchange where players set the price.
 - The even arena reads nothing bought.
 - The gear arena matches inside gear bands.
 - The world boss pays by share against your band, counted per week, never per hunted hour.
-- Castle labor counts the work day only.
 
 ## 14.7 Test Crowns
 **[Later patch]**

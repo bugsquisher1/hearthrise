@@ -306,7 +306,6 @@ if (isMain(import.meta.url)) {
       ['Level 15 and 30 rings and earrings, each hero', jewelryRows().map((r) => g(r.gold)).join(' / ')],
       ['the House (deeds, rungs, chests, the dummy)', houseRows().map((r) => `${r.what} L${r.step} ${g(r.gold)}${r.goods ? '+goods' : ''}`).join(', ')],
       ['hunting block 1 and 2, each hero', at((L) => g(blockPriceOf(TIME_BLOCKS.hunt, L, 1)) + ' / ' + g(blockPriceOf(TIME_BLOCKS.hunt, L, 2)))],
-      ['town work blocks 1 to 4', at((L) => [1, 2, 3, 4].map((n) => g(blockPriceOf(TIME_BLOCKS.work, L, n))).join(' / '))],
       ['Talent reset, the first paid', at((L) => g(resetPrice(L, 0)))],
       [`Blessing (free under ${BLESSING.freeUntilLevel})`, at((L) => g(blessingPrice(L)))],
       ['weapon glow, each hero', WEAPON_GLOW.gold.map((w) => w.name + ' ' + at((L) => g(wagePrice(w.hoursPm, L)))).join('; ')],

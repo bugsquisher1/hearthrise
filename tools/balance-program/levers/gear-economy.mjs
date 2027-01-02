@@ -580,14 +580,6 @@ export const GEAR_ECONOMY = [
     tests: [['tests/hunting-blocks.mjs', 'the twin by house size, the discounted price charged, the list price refused']], testReads: ['PROPERTY_TIERS'],
     perturb: NP('outside-hunt', 'a block is bought in town or mid-hunt, never by a cell; tools/balance-program/redesign/sinks/stages.mjs and ledger.mjs read it'),
     ev: 'CONFIRMED (systems audit 2026-12-22 item 11: no deed past the House bought since December 19)' }),
-  L('econ.work-block', 'economy', 'global', 'Bought town-work block price', {
-    at: [at('src/data/time-blocks.js', 'work: Object.freeze({ blockMin: 120, perDay: 4, growthNum: 3, growthDen: 2, priceHourPm: 500 }),')],
-    def: 'block n of the UTC day costs ceil(2 h x priceHourPm / 1000 x wage(levelStep(L)) x 1.5^(n - 1)) (src/core/wage.js blockPrice): 1.0, 1.5, 2.25 and 3.375 hours of the hero\'s wage; each adds 2 h to today\'s town-work cap, 4 a day, refused when today cannot use it whole',
-    range: '04 section 11: 0.5 hours of wage a block hour (band 0.4 to 0.6); validate refuses at or under what a work-hour\'s goods fetch at the store\'s top (EARNS_PM, 0.375). RULED (Tyler 2026-11-22), not levers: 2 h a block, x1.5, 4 a day. SQL twin hr_time_block_price (1072, generated)',
-    touches: 'a gold sink and the town work past the 8 h day; the labor ratio (09 section 5.3). Left out of the gold ledger (12-targets 9.2: at store prices a rational company never buys one to make its own kit)', out: [], f: [],
-    tests: [['tests/work-blocks.mjs', 'WB-DATA: 1.0 / 1.5 / 2.25 / 3.375 hours of wage on the server and in JS; WB-FOUR: four bought, the fifth refused']], testReads: ['TIME_BLOCKS', 'blockPrice'],
-    perturb: NP('outside-hunt', 'a block is bought in town, never by a cell'),
-    ev: 'ASSUMED (04 section 11 starting value)' }),
   L('econ.block-rule-reserve', 'economy', 'global', 'The standing block rule\'s purse reserve', {
     at: [at('src/data/time-blocks.js', '  reserveHours: 20,')],
     def: 'the server\'s standing "buy up to N a day" rule (1071-work-blocks.sql hr_time_auto_buy) never buys a block that would leave the account purse under reserveHours x wage(the hero\'s Level)',
@@ -691,22 +683,6 @@ export const GEAR_ECONOMY = [
     tests: [['tests/daily-reward.mjs', 'DR-1 the server\'s rows are these; DR-2 seven days, an item at every Level; DR-7 the dearest week in hours of wage']], testReads: ['DAILY_REWARDS'],
     perturb: NP('outside-hunt', 'a gift in town, never read by a cell'),
     ev: 'MEASURED (2026-12-29, book value over wage(Level), the dearest choice every day): 0.34 hours of wage a week at Level 10, 0.40 at 30, 1.08 at 60, 1.27 at 80, 1.15 at 120. A Tower key has no book value, so its chest is not in it' }),
-  L('econ.work-day', 'economy', 'global', 'A hero\'s daily town work', {
-    at: [at('src/data/work-day.js', 'freeMin: 480,')],
-    def: 'a hero\'s town work (a gathering job or a bench run) stops for the UTC day after freeMin minutes of it; the next day opens a fresh cap',
-    range: '09-crafting.md section 4.7 `workDay`: start 8 h, search 6 to 12. RULED (Tyler 2026-11-22 CR-Q3 b): a daily cap exists and Premium lengthens it; the hours are the lever. SQL twin hr_work_day / hr_work_fold (1059, generated)',
-    touches: 'the labor supply (09 section 5.3, the labor ratio) and so every crafted price', out: [], f: [],
-    tests: [['tests/company-trades.mjs', 'the day stops the job at the cap, viewed and closed']], testReads: ['WORK_DAY'],
-    perturb: NP('outside-hunt', 'town work is not a hunt cell; 09 section 5.8 names the labor model the Lab must add'),
-    ev: 'STATED (09-crafting.md section 4.7 start value; Tyler 2026-11-22 ruled the cap, not its hours)' }),
-  L('econ.work-premium', 'economy', 'global', 'Premium\'s extra town work', {
-    at: [at('src/data/work-day.js', 'premiumExtraMin: 120,')],
-    def: 'Premium adds premiumExtraMin minutes to a hero\'s daily town work (the one premium check, hr_premium_active)',
-    range: '09-crafting.md section 4.7 `premiumWorkExtra`: start 2 h, search 1 to 2, never more than a quarter of the free day (work-day.js validate). RULED (Tyler 2026-11-22 CR-Q3 b): Premium makes the day longer',
-    touches: 'the payer gap (09 section 5.3): hours, never rate', out: [], f: [],
-    tests: [['tests/company-trades.mjs', 'the Premium day']], testReads: ['WORK_DAY'],
-    perturb: NP('outside-hunt', 'town work is not a hunt cell'),
-    ev: 'STATED (09-crafting.md section 4.7 start value)' }),
   /* ── THE TRADES ON ONE CURVE (lane/trade-formulas, 2026-11-22; 09-crafting.md section 4, built in 4.8). Every number town work has is
      src/core/trades.js on these rows; the server's copy and twins are 1063-trade-formulas-catalogue.generated.sql (tools/gen-trades.mjs) */
   L('econ.trade-work', 'economy', 'global', 'Town work behind a kit-hour: the line and stage shares, the ladder, the durable goods', {

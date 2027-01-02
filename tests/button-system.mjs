@@ -94,8 +94,8 @@ export const CONTROLS = Object.freeze({
   'ld-stand': 'choice',
   // the new Book (book-iron/*, iron-book.css): a page's name, a drop's plate, a creature on its ground and a bookmark are pressed whole, in ink on the paper; the sections' tabs; the arrow at a page's foot
   'bk-press': 'row', 'bk-tab': 'tab', 'bk-more': 'head',
-  // the new Work (work-iron/*, iron-work.css): a hero of the crew is a row pressed whole, a trade's sign is the window's tab, a job a row pressed whole, Train After This Job a switch
-  'wk-cw': 'row', 'wk-tool': 'tab', 'wk-job': 'row', 'wk-chk': 'choice',
+  // the new Work (work-iron/*, iron-work.css): a hero of the crew is a row pressed whole, a trade's sign is the window's tab, a job a row pressed whole, Train After This Job a switch, the workstation's name on the surface opens Workstations
+  'wk-cw': 'row', 'wk-tool': 'tab', 'wk-job': 'row', 'wk-chk': 'choice', 'wk-st-name': 'row',
   // the new social windows (social-iron/*, iron-social.css): a board of the Leaderboards is a row pressed whole; the star and the check are switches; the mark beside Promote opens its menu
   'so-lb-b': 'row', 'so-star': 'choice', 'so-check': 'choice', 'so-more': 'head',
   // the new Training (training-iron/*, iron-training.css): a skill and a place are the picked choice, a list's line and the item switch rows pressed whole

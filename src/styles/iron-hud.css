@@ -664,7 +664,7 @@
 :root[data-ui="iron"] .hi-fx-sw[aria-checked="true"] > i::after { left: 22px; background: linear-gradient(var(--k-btn-sel) 0 3px, var(--k-lamp-1) 3px 10px, var(--k-ember-1) 10px); }
 :root[data-ui="iron"] .hi-town { display: none; position: absolute; right: calc(4 * var(--m-ap)); bottom: calc(100% + 14 * var(--m-ap)); width: 300px; }
 :root[data-ui="iron"] .hi-bar.is-idle > .hi-town { display: grid; grid-template-columns: auto minmax(60px, 1fr) auto 22px; gap: calc(2 * var(--m-ap)) 10px; }
-:root[data-ui="iron"] .hi-town > .hi-stam { grid-column: 1 / -1; grid-template-columns: subgrid; }   /* Stamina and Work Time: one column of labels, two bars of one length */
+:root[data-ui="iron"] .hi-town > .hi-stam { grid-column: 1 / -1; grid-template-columns: subgrid; }   /* Stamina: its label, its bar */
 :root[data-ui="iron"] .hi-town > .hi-stam > b { text-align: right; }
 :root[data-ui="iron"] .hi-town > .hi-stam > :is(span, b) { white-space: nowrap; }
 :root[data-ui="iron"] .hi-stam[hidden] { display: none; }

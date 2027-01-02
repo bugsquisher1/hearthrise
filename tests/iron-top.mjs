@@ -56,10 +56,8 @@
 //         portrait in the row is a canvas, which a browser draws as a graphics layer of its own (Tyler 2026-12-24: the count ran down the whole tab)
 //   IT-24 a browser on half the screen (955x936) and a small one (1024x768), in Polish: the heroes' row whole, the place and Heroes as pictures with their words on the
 //         hover, back at 1366; in Hunts, Heroes, the Shop and the Farm no word cut or on another, and every bed of a field inside it (town review T134)
-//   IT-31 in town the viewed hero's Work Time stands right under Stamina: two bars of one length, the time left of the day's town jobs as the server counts it, what
-//         it is and when it resets on its hover, whole at 1366x768 in three languages; gone in a hunt and on a server without a work day (owner 2026-12-24)
-//   IT-37 the plus on the Work Time row (Tyler 2026-12-27: "why is there no easy buy button for work time?") reads the hero again before it names a price, then one Buy
-//         sends one hr_time_buy at the price on the button; the panel is whole on the screen, says why when the day is too short, and goes on Escape
+//   IT-31 in town the plate over the action bar holds Stamina alone, whole at 1366x768 in three languages and clear of everything round it: no daily limit on town work
+//         is drawn, even from a server that still sends a spent day and its price (Tyler 2027-01-01: "Remove it")
 //   IT-32 Shift and a number shows that hero of the row, by where the key sits, the open window staying open; a number alone, and one typed in a field, do not; each hero's
 //         hover names its key (four-hero review 2026-12-24)
 //   IT-33 in a hunt every hero of yours with no seat in it stands under Your Heroes, below the party's cards and over the action bar: what it does, a job's time left;
@@ -939,7 +937,7 @@ async function turnRule({ fails, open, shot }) {
 
 /* IT-23 A SCREEN OF 1280 x 720: the bar ran 40 px under the menu and over the loot list's corner (hunting review H159) */
 async function smallRule({ fails, open, shot }) {
-  for (const [where, env] of [['in town', WORKDAY(5400000, 36000000)], ['in a hunt', FOUR]]) {
+  for (const [where, env] of [['in town', inTown], ['in a hunt', FOUR]]) {
     /* a tank: the bar's last slot carries its longest heading, Whetstone */
     const o = await open({ viewport: { width: 1280, height: 720 }, before: iron, oneHero: true, shippedFonts: true, mutateEnv: (e) => { env(e); e.hunt_settings.role = 'tank'; } });
     if (!o.up || !(await wait(o.page, () => !!document.querySelector('.hi-bar .hb-slot') && !!document.querySelector('.hi-dock'), null, 8000))) { fails.push('IT-23 no action bar ' + where); await o.ctx.close(); continue; }
@@ -1071,7 +1069,6 @@ async function plateNewsRule({ fails, open, shot }) {
   }
 }
 
-const WORKDAY = (used, cap) => (e) => { inTown(e); const day = new Date().toISOString().slice(0, 10); e.work_day = { cap_ms: cap, today_ms: used, left_ms: cap - used, premium: false, today: day, day, used_ms: used, base_ms: cap, extra_ms: 0, bought: {} }; };
 /* IT-39 LEAVE HUNT STAYS UNDER THE FINGER: the question was longer than the words, the centred bar moved and a tablet's second tap opened the Report (2026-12-29) */
 async function leaveStaysRule({ fails, open, shot }) {
   for (const [lang, width, height] of [['en', 1180, 820], ['pl-PL', 1180, 820], ['pt-BR', 820, 1180]]) {
@@ -1105,78 +1102,25 @@ async function inviteRule({ fails, open, shot }) {
   }
 }
 
-async function workBuyRule({ fails, open, shot }) {
-  const H = 3600000, ROW = '.hi-town > .hi-stam.is-work', PLUS = ROW + ' .hb-stam-buy', BOX = ROW + ' .hb-buy', say = (what) => fails.push('IT-37 ' + what);
-  const block = (o) => ({ work: Object.assign({ at: new Date().toISOString(), available: true, block_ms: 2 * H, price: 1200, bought: 0, per_day: 4 }, o) });
-  for (const lang of ['en', 'pt-BR', 'pl-PL']) {
-    /* the page holds an answer hours old (the day is too short); the server now sells one at 1,300 */
-    const o = await open({ ...VIEW, shippedFonts: true, before: async (pg) => { await iron(pg); if (lang !== 'en') await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); },
-      mutateEnv: (e) => { WORKDAY(9.5 * H, 10 * H)(e); e.state = Object.assign({}, e.state, { gold: 400000, gold_v: 1 }); e.time_blocks = block({ available: false, why: 'day_ending', price: null }); } });
-    if (!o.up || !(await wait(o.page, (q) => { const e = document.querySelector(q); return !!e && e.offsetHeight > 0; }, PLUS, 8000))) { say('no plus beside Work Time in ' + lang); await o.ctx.close(); continue; }
-    await o.page.evaluate(() => document.fonts.ready);
-    o.s.env.time_blocks = block({ price: 1300 });
-    o.s.answer = { hr_time_buy: () => { o.s.env.time_blocks = block({ price: 1950, bought: 1 }); Object.assign(o.s.env.work_day, { cap_ms: 12 * H, left_ms: 2.5 * H }); return { ok: true, at: o.s.env.now, envelope: o.s.next() }; } };
-    await o.page.click(PLUS);
-    const goes = (price) => wait(o.page, ([q, n]) => { const g = document.querySelector(q + ' .hb-buy-go'); return g.offsetHeight > 0 && !g.disabled && new RegExp('1.?' + n).test(g.textContent); }, [BOX, price], 5000);
-    if (!(await goes(300))) { say('the plus names an old answer in ' + lang + ': ' + JSON.stringify(await o.page.$eval(BOX, (e) => e.innerText))); await o.ctx.close(); continue; }
-    await shot(o.page, 'work-buy-' + lang);
-    const r = await o.page.$eval(BOX, (e) => { const b = e.getBoundingClientRect(); return { in: b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight, cut: [...e.querySelectorAll('p, b, span, button')].filter((x) => x.scrollWidth > x.clientWidth + 1 && x.clientWidth).map((x) => x.textContent), text: e.innerText }; });
-    if (!r.in || r.cut.length || (lang === 'en' && !/Buy 2h more Work Time today for 1,300 gp\?/.test(r.text))) say('the panel in ' + lang + ' reads ' + JSON.stringify(r));
-    const bought = () => sent(o.s, 'hr_time_buy').map((c) => c.body);
-    if (bought().length) say('the plus itself bought');
-    await o.page.click(BOX + ' .hb-buy-go');
-    if (!(await goes(950)) || bought().length !== 1 || bought()[0].p_kind !== 'work' || bought()[0].p_price !== 1300) say('Buy in ' + lang + ' sent ' + JSON.stringify(bought()));
-    if (!/^2.*h.*30/.test(await o.page.$eval(ROW + ' > b', (e) => e.textContent))) say('the bought time is not on the row in ' + lang);
-    if (lang === 'en') {
-      await o.page.keyboard.press('Escape');
-      if (!(await wait(o.page, (q) => !document.querySelector(q).offsetHeight, BOX, 2000))) say('Escape leaves the panel up');
-      o.s.env.time_blocks = block({ available: false, why: 'day_ending', price: null, bought: 1 });
-      await o.page.click(PLUS);
-      if (!(await wait(o.page, (q) => /The day ends before 2h more could be used/.test(document.querySelector(q).innerText) && !document.querySelector(q + ' .hb-buy-go').offsetHeight, BOX, 5000))) say('a day too short does not say so: ' + JSON.stringify(await o.page.$eval(BOX, (e) => e.innerText)));
-    }
-    if (o.errors.length) say('console errors: ' + o.errors.slice(0, 2).join(' | '));
-    await o.ctx.close();
-  }
-}
-
-async function workTimeRule({ fails, open, shot }) {
-  const H = 3600000, ROW = '.hi-town > .hi-stam.is-work';
-  for (const [lang, word, reset] of [['en', 'Work Time', /\nResets in \d+/], ['pt-BR', 'Tempo de Serviço', /\nReinicia em \d+/], ['pl-PL', 'Czas pracy', /\nOdnowienie za \d+/]]) {
-    const o = await open({ ...VIEW, shippedFonts: true, before: async (pg) => { await iron(pg); if (lang !== 'en') await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, mutateEnv: WORKDAY(1.5 * H, 10 * H) });
-    if (!o.up || !(await wait(o.page, (q) => { const e = document.querySelector(q); return !!e && e.offsetHeight > 0; }, ROW, 8000))) { fails.push('IT-31 no Work Time in town in ' + lang); await o.ctx.close(); continue; }
+async function townPlateRule({ fails, open, shot }) {
+  const H = 3600000, ROW = '.hi-town > .hi-stam';
+  for (const [lang, word] of [['en', 'Work Time'], ['pt-BR', 'Tempo de Serviço'], ['pl-PL', 'Czas pracy']]) {
+    const o = await open({ ...VIEW, shippedFonts: true, before: async (pg) => { await iron(pg); if (lang !== 'en') await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, mutateEnv: (e) => { inTown(e);
+      e.work_day = { cap_ms: 10 * H, today_ms: 10 * H, left_ms: 0, premium: false }; e.time_blocks = { work: { at: new Date().toISOString(), available: true, block_ms: 2 * H, price: 1200, bought: 0, per_day: 4 } }; } });
+    if (!o.up || !(await wait(o.page, (q) => { const e = document.querySelector(q); return !!e && e.offsetHeight > 0; }, ROW, 8000))) { fails.push('IT-31 CONTROL: no Stamina in town in ' + lang); await o.ctx.close(); continue; }
     await o.page.evaluate(() => document.fonts.ready);
     await o.page.waitForTimeout(700);
-    await shot(o.page, 'work-time-' + lang);
-    const r = await o.page.evaluate((q) => {
-      const work = document.querySelector(q), stam = work.previousElementSibling, box = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); }, bar = (e) => e.querySelector('.ik-bar');
-      return { word: work.firstElementChild.textContent, left: work.querySelector('b').textContent, fill: Math.round(parseFloat(bar(work).firstElementChild.style.width)), tip: work.title, stam: box(bar(stam)), work: box(bar(work)), plate: box(work.parentElement), stamina: stam.matches('[data-coach-hook="stamina"]'),
-        cut: [...document.querySelectorAll('.hi-town > .hi-stam > :is(span, b)')].filter((e) => e.scrollWidth > e.clientWidth + 1 || e.getClientRects()[0].height > 20 || e.getBoundingClientRect().right > work.parentElement.getBoundingClientRect().right).map((e) => e.textContent) };
-    }, ROW);
-    if (r.word !== word || !/^8.*h.*30.*m/.test(r.left) || r.fill !== 85) fails.push('IT-31 Work Time in ' + lang + ' reads ' + JSON.stringify(r));
-    if (!reset.test(r.tip) || !/8.?h.30.?m.*10.?h/.test(r.tip)) fails.push('IT-31 its hover in ' + lang + ' reads ' + JSON.stringify(r.tip));
-    if (!r.stamina || r.work[1] <= r.stam[3] || r.work[0] !== r.stam[0] || r.work[2] !== r.stam[2] || r.work[2] - r.work[0] < 56 || r.cut.length) fails.push('IT-31 in ' + lang + ' it does not stand under Stamina, bar under bar: ' + JSON.stringify(r));
+    await shot(o.page, 'town-plate-' + lang);
+    const r = await o.page.evaluate((q) => { const rows = [...document.querySelectorAll(q)].filter((e) => e.offsetHeight), plate = rows[0].parentElement, edge = plate.getBoundingClientRect().right;
+      return { rows: rows.length, stamina: rows[0].matches('[data-coach-hook="stamina"]'), bar: Math.round(rows[0].querySelector('.ik-bar').getBoundingClientRect().width), text: plate.innerText + ' ' + rows.map((e) => e.title).join(' '),
+        cut: [...plate.querySelectorAll('.hi-stam > :is(span, b)')].filter((e) => e.scrollWidth > e.clientWidth + 1 || e.getClientRects()[0].height > 20 || e.getBoundingClientRect().right > edge).map((e) => e.textContent) }; }, ROW);
+    if (r.rows !== 1 || !r.stamina || r.text.includes(word)) fails.push('IT-31 in town in ' + lang + ' more than Stamina stands over the bar: ' + JSON.stringify(r));
+    if (r.bar < 56 || r.cut.length) fails.push('IT-31 Stamina in town in ' + lang + ' is cut: ' + JSON.stringify(r));
     const b = await boxes(o.page, { plate: '.hi-town', dock: '.hi-dock', bar: '.hi-bar', online: '.hs-online', zoom: '.world-zoom', tasks: '.hi-tasks', chat: '.hi-feed' }), met = Object.keys(b).filter((k) => k !== 'plate' && over(b.plate, b[k]));
     if (!inside(b.plate, 1366) || b.plate.b > 768 || met.length) fails.push('IT-31 at 1366 in ' + lang + ' the plate meets ' + (met.join() || 'the edge') + ': ' + JSON.stringify(b));
-    if (lang === 'en') {
-      /* A JOB COUNTS DOWN ON SCREEN (Tyler 2026-12-24: it stood still for a whole job): the hero stands `idle`, its job runs, and the minute falls with no answer from the server */
-      const began = (await o.page.evaluate(() => window.__viewed.serverNow())) - 170000, on = new Date(began).toISOString().slice(0, 10);
-      Object.assign(o.s.env.work_day, { today: on, day: on });
-      o.s.env.trade_jobs = { trades: {}, job: { id: 'j1', recipe: 'meal_b0', name: 'Cooked Shrimp', count: 9, started_at: new Date(began).toISOString(), ends_at: new Date(began + 5 * H).toISOString() } };
-      await pushEnvelope(o.page, o.s);
-      const reads = (min) => wait(o.page, ([q, m]) => new RegExp('^8.*h.*' + m + '.*m').test(document.querySelector(q + ' b').textContent), [ROW, min], 20000);
-      if (!(await reads(27)) || !(await reads(26))) fails.push('IT-31 Work Time does not count down while a job runs: ' + JSON.stringify(await o.page.evaluate((q) => document.querySelector(q + ' b').textContent, ROW)));
-      o.s.env.trade_jobs.job = null;
-      delete o.s.env.work_day;
-      await pushEnvelope(o.page, o.s);
-      if (!(await wait(o.page, (q) => !document.querySelector(q).offsetHeight, ROW, 5000))) fails.push('IT-31 Work Time stands on a server without a work day');
-    }
     if (o.errors.length) fails.push('IT-31 console errors: ' + o.errors.slice(0, 2).join(' | '));
     await o.ctx.close();
   }
-  const o = await open({ ...VIEW, before: iron, mutateEnv: (e) => { const w = {}; WORKDAY(0, 10 * H)(w); FOUR(e); e.work_day = w.work_day; } });
-  if (!o.up || !(await wait(o.page, () => !!document.querySelector('.hi-bar .hb-slot'), null, 8000))) fails.push('IT-31 CONTROL: no action bar in a hunt');
-  else if (await o.page.evaluate((q) => document.querySelector(q).offsetHeight, ROW)) fails.push('IT-31 Work Time stands in a hunt');
-  await o.ctx.close();
 }
 
 /* ...and the longest name there is, on a laptop in Portuguese, clear of the gold too (town review T169) */
@@ -1252,10 +1196,9 @@ async function checks(overrides, shots, opts) {
     if (k.runs('IT-23')) await smallRule(k);
     if (k.runs('IT-29')) { await plateNewsRule(k); await longNameRule(k); }
     if (k.runs('IT-30')) await wholeRule(k);
-    if (k.runs('IT-31')) await workTimeRule(k);
+    if (k.runs('IT-31')) await townPlateRule(k);
     if (k.runs('IT-39')) await leaveStaysRule(k);
     if (k.runs('IT-38')) await inviteRule(k);
-    if (k.runs('IT-37')) await workBuyRule(k);
     if (k.runs('IT-32')) await heroKeyRule(k);
     if (k.runs('IT-33')) { await elsewhereRule(k); await crowdRule(k); }
     if (k.runs('IT-35')) await onlineRule(k);
@@ -1662,11 +1605,8 @@ const MUTANTS = [
   ['IT-12 a climb takes a hero back in', 'src/shell/widgets/iron-fallen.js', '!way || !takesBack(way.hunt)', '!way'],
   ['IT-12 Rejoin Party goes nowhere', 'src/shell/widgets/hunt-topbar.js', "if (action === 'way-back')", "if (action === 'no-way')"],
   ['IT-15 the HUD\'s words select under a drag', 'src/styles/iron-hud.css', '.app.is-game { -webkit-user-select: none; user-select: none; }', '.app.is-game { }'],
-  ['IT-31 Work Time is never read', 'src/shell/widgets/iron-bar.js', 'if (!hero) patchWorkRow(el, ctx);', ''],
-  ['IT-31 the two bars are two lengths', 'src/styles/iron-hud.css', 'grid-column: 1 / -1; grid-template-columns: subgrid;', 'grid-column: 1 / -1;'],
-  ['IT-37 the plus names the answer the page held', 'src/shell/widgets/work-time-buy.js', 'answerWithin(() => cs.load())', 'answerWithin(() => Promise.resolve())'],
-  ['IT-37 the plus is drawn and goes nowhere', 'src/shell/widgets/action-bar.js', "if (action.startsWith('wtime-'))", "if (action.startsWith('no-wtime-'))"],
-  ['IT-37 a day too short gives no reason', 'src/shell/widgets/work-time-buy.js', "s.reading ? '' : workQuoteWords(q, purse, now)", "''"],
+  ['IT-31 a second row stands over the bar', 'src/shell/widgets/iron-bar.js', "hi-town\">' + staminaRowHtml() + '</div>'", "hi-town\">' + staminaRowHtml() + staminaRowHtml() + '</div>'"],
+  ['IT-31 the Stamina row loses its columns', 'src/styles/iron-hud.css', 'grid-column: 1 / -1; grid-template-columns: subgrid;', 'grid-column: 1 / 2; grid-template-columns: subgrid;'],
   ['IT-30 no card moves closer', 'src/shell/hud-room.js', 'if (!phone && uiIron(el.ownerDocument)) fitCards(el, body, avail);', ''],
   ['IT-30 the cards stay close for good', 'src/shell/hud-room.js', 'void (at(0) || at(1) || at(2));', 'void (at(1) || at(2));'],
   ['IT-15 the Analyzer stays under Tasks and the gold', 'src/shell/widget-move.js', 'if (onCorner(el)) hud.putBack(id); else ', ''],

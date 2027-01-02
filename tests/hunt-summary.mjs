@@ -1928,7 +1928,6 @@ async function runTests(M) {
     eq([W.t('hud.an_balance'), W.t('hud.an_balance_h')], ['Profit', 'Profit/h'], 'the gain labels');
     ok(W.t('hud.an_raw_xp_h').length <= 40, 'the base XP row is a short label: ' + W.t('hud.an_raw_xp_h'));
     ok(!/'Balance/.test(readFileSync(join(M.ROOT, 'src/shell/windows/hunt-summary.js'), 'utf8')), 'the summary spells a Balance label of its own');
-    ok(!/no room/.test(W.t('work.block_day_ending', { hours: '2h', left: '4h' })), 'the work block day-end line: ' + W.t('work.block_day_ending', { hours: '2h', left: '4h' }));
   });
 
   return fails;

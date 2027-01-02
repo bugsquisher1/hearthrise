@@ -55,7 +55,6 @@ export const SHOP = {
   premium_ended: 'Terminou em {when} (Dia de Caça: {free} h)',
   premium_off: 'Inativo. Dia de Caça: {free} h.',
   premium_hunt_day: 'Dia de Caça: {on} h (base {off} h)',
-  premium_work_day: 'Tempo de Serviço: {on} h por dia (base {off} h)',
   premium_reset: 'Redefinição Diária de Talentos: Grátis',
   premium_analyzer: 'Analisador de Caçada: Estatísticas Completas',
   premium_outfits: 'Trajes: {names}',

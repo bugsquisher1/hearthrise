@@ -53,7 +53,6 @@ The redesign aims for sinks to burn **85 to 90% of all new gold** in 0.3. The ca
 |---|---|---|
 | Supplies from the store | 8 | Yes |
 | Hunting blocks | 10.5 | **New** |
-| Work blocks | 9 | **New**, lane B1 |
 | Temper ranks and re-seating | 6 | **New** |
 | Carry-over fees | 6 | **New** |
 | Imbuement fees | 6 | **New** |

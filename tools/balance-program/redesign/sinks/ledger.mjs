@@ -68,7 +68,6 @@ const { pieceStoreBid } = await imp('src/core/piece-value.js');
 const { DROP_HOURS } = await imp('src/data/drop-hours.js');
 const { TRADE_LEVERS } = await imp('src/data/trades.js');
 const { STORE_KIT } = await imp('src/data/store-kit.js');
-const { WORK_DAY } = await imp('src/data/work-day.js');
 const { storeUsePrice } = await imp('src/data/supply-basics.js');
 const { PROPERTY_TIERS, ROOM_RUNGS, HELD_HOME_ROOMS } = await imp('src/data/homestead-tiers.js');
 const { PROPERTY_HOURS_PM, SHOP_OFFERS } = await imp('src/data/shops.js');
@@ -106,7 +105,7 @@ function hourOf(id) {
 const HOUR = { steady: hourOf('base:steady'), bold: hourOf('base:bold') };
 /* kit labor a hunted hour (09 5.3, measured on the engine's burn), plus the imbuements' Artificing (IMBUE.workPm a make, 3 a hero) */
 const KIT_WORK = trades.labor.kitWorkMeasuredSteadyL60 + (3 * IMBUE.workPm) / 1000 / IMBUE.hours;
-const WORK_DAY_H = WORK_DAY.freeMin / 60;
+const WORK_DAY_H = 8;   // the town work a hero of this model does a day: an assumption, since the game sets no limit (Tyler 2027-01-01)
 
 /* THE CONTENT v0.3.0 OPENS (20 section 1.2: the four staged grounds, the Catacombs' wings among them, wait for their art). A hero past the
    deepest open ground holds deeper on it, so its pay follows that depth up to PAY.gapMax steps past the ground's reference (src/core/wage.js

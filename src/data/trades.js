@@ -11,7 +11,6 @@
 //   tierSteps (one band is one gear tier)                                    src/data/gear-steps.js GEAR_STEPS
 //   powerStep (the contest curve a band behind reads)                        src/data/danger.js DANGER
 //   the wage                                                                 src/data/wage.js (13-market's V reads wage(item step))
-//   workDay, premiumWorkExtra                                                src/data/work-day.js WORK_DAY (lane R12)
 //
 // THE SHAPE (09 section 4.3: "A recipe row holds only: its kind, its line, the trade Level that opens it, and the roles of its inputs"):
 //   TRADES   the ten trades, gather or make, and the working name of each one's tool (09 section 3.7)

@@ -52,7 +52,7 @@ async function pure(base) {
       ['Premium: 12h hunting day', 'Premium: 12h hunting day (3 days left)', 'Premium: +2h stamina cap'], 'the stamina panel\'s line, on, ending, off');
   }
   { // PW-GIVES
-    is('PW-GIVES', W.premiumGives(), ['Hunting Day: 12h (base 10h)', 'Work Time: 10h a day (base 8h)', 'Daily Talent Reset: Free', 'Hunt Analyzer: Full Statistics',
+    is('PW-GIVES', W.premiumGives(), ['Hunting Day: 12h (base 10h)', 'Daily Talent Reset: Free', 'Hunt Analyzer: Full Statistics',
       'Outfits: Quarry Brute, Hedge Witch and Dawnward', 'Wardrobe: 21 Shop Looks'], 'what Premium gives');
   }
   return fails;
@@ -62,7 +62,6 @@ const MUTANTS = [
   ['PW-READ a lapsed end shown under the beta', 'src/session/hunt-sections.js', '(active && Number.isFinite(now) && at <= now)', 'false'],
   ['PW-STATUS the beta reads off', 'src/shell/premium-words.js', "if (p.active && p.untilMs === null) return t('shop.premium_on_open');", "if (p.untilMs === null) return t('shop.premium_off', { free });"],
   ['PW-STATUS days left rounded up', 'src/shell/premium-words.js', 'Math.floor(left / DAY_MS)', 'Math.ceil(left / DAY_MS)'],
-  ['PW-GIVES the work day the free one', 'src/shell/premium-words.js', 'on: Math.round((WORK_DAY.freeMin + WORK_DAY.premiumExtraMin) / 60)', 'on: Math.round(WORK_DAY.freeMin / 60)'],
   ['PW-GIVES the outfits left out', 'src/shell/premium-words.js', 'if (PREMIUM_PERKS.outfits && looks.length)', 'if (false)'],
   ['PW-GIVES the Wardrobe looks named as outfits', 'src/shell/premium-words.js', "premium.filter((o) => !o.shop).map", 'premium.map'],
   ['PW-GIVES the Wardrobe looks left out', 'src/shell/premium-words.js', 'if (PREMIUM_PERKS.outfits && shelf)', 'if (false)'],

@@ -18,8 +18,6 @@ import { itemIconHtml, itemNameFor } from '../../widgets/bits.js';
 import { runIntent } from '../../intent-words.js';
 import { REFUSAL_WORDS } from '../../../data/refusal-words.js';
 import { queueOf, queueAdd, queueDrop } from '../../../session/job-queue.js';
-import { workDayLeftAt } from '../../../session/trade-sections.js';
-import { serverNowOf } from '../../../session/hunt-sections.js';
 import { span } from '../shop-iron/parts.js';
 
 const WHY = Object.freeze({ short_inputs: 'work.job_short', storage_full: 'bench.queue_storage', insufficient_gold: 'bench.queue_gold' });
@@ -44,14 +42,6 @@ export function jobMs(st, j) {
   return q && q.ok && q.made > 0 && q.lenMs > 0 ? Math.round((q.lenMs * j.amount) / q.made) : null;
 }
 
-/* The jobs lined up ask for more Work Time than the hero has left once this one ends (review 2026-12-30: 14 hours went onto 10 and nothing said so) */
-function overWords(st, job, jobs) {
-  const now = serverNowOf(st.cs), day = workDayLeftAt(st.cs, now), need = jobs.reduce((a, j) => a + (jobMs(st, j) || 0), 0);
-  if (!job || day === null || !need) return '';
-  const left = Math.max(0, day - Math.max(0, job.due ? 0 : job.endsAt - now));
-  return need > left ? t('bench.queue_over', { need: leftSpan(need), left: leftSpan(left) }) : '';
-}
-
 export function patchQueue(board, ctx, st, job, amount) {
   const q = queueOf(st.cs), box = board.querySelector('.wk-q'), add = board.querySelector('.wk-q-add'), face = (id) => (st.list.rows.find((r) => r.id === id) || {}).face;
   const jobs = q ? q.jobs.filter((j) => face(j.recipe)) : [], lost = q && !jobs.length ? q.skipped.filter((j) => face(j.recipe)) : [], named = (j) => namedOf(st, j);
@@ -63,7 +53,7 @@ export function patchQueue(board, ctx, st, job, amount) {
     patch: (el, j) => { markup(el.firstElementChild, itemIconHtml(ctx.glyphs, face(j.recipe))); text(el.children[1].firstChild, whole(j.amount)); text(el.children[1].lastChild, ' ' + itemNameFor(face(j.recipe), j.amount)); attr(el, 'title', named(j)); { const ms = jobMs(st, j); text(el.children[2], ms === null ? '' : leftSpan(ms)); } const x = el.lastElementChild;
       attr(x, 'data-id', j.id); attr(x, 'aria-label', t('bench.queue_remove', { job: named(j) })); attr(x, 'title', t('bench.queue_remove', { job: named(j) })); prop(x, 'disabled', !!st.sc.pending); } });
   if (jobs.length > had) board.scrollTop = board.scrollHeight;   // on a short window the line is under the fold: the job just added is seen
-  text(box.querySelector('.wk-q-off'), jobs.length ? overWords(st, job, jobs) : lost.map((j) => t('bench.queue_missed', { job: named(j), why: whyWords(j.why) })).join(' \u00b7 '));
+  text(box.querySelector('.wk-q-off'), lost.map((j) => t('bench.queue_missed', { job: named(j), why: whyWords(j.why) })).join(' \u00b7 '));
   prop(add, 'hidden', !q || !job || !!job.due);
   const full = !!q && q.jobs.length >= q.max;
   prop(add, 'disabled', full || !(amount > 0) || !!st.sc.pending);

@@ -11,6 +11,8 @@
 //   (the JS mutants patch a temporary copy of the edge; the SQL mutants are planted in live bodies read from the replayed chain with
 //   pg_get_functiondef and restored after their arm)
 //
+// THE DAILY LIMIT LEFT THE GAME ON 2027-01-01 (4110 to 4112; what players have is tests/trade-jobs.mjs TJ-NO-LIMIT). Its clock stays inert in the tree: after
+// CT-DATA, which reads the shipped row, the last day the game held is planted (tests/_work-clock.mjs) and the arms prove the clock still stops where it says.
 // Every hero is made with hr_create_hero and set to work through the REAL set_activity intent (runSetActivity), as hr_engine.
 //   CT-DATA    src/data/work-day.js is valid; the server's hr_work_day row is the data's (its cap, its Premium extra, its kinds).
 //   CT-TWIN    src/core/work-day.js foldWork and the SQL twin hr_work_fold agree on 200 seeded windows (midnight crossings, a used day,
@@ -25,7 +27,7 @@
 //   CT-CLOSED  BROWSER CLOSED: the same on the world tick (one 90 s window a fire, the day read back each time): the
 //              tick ends the job at the day's end (`work_cap`, src tick) and the day reads its cap to the action.
 //   CT-REFUSE  THE SERVER DECIDES: a crafted window past the day is refused work_cap and moves nothing; a new job on a spent day is
-//              refused work_cap by the real intent; the Premium switch makes the day 10 h; the client's reader shows the section.
+//              refused work_cap by the real intent; the Premium switch makes the day 10 h; the section reads it.
 //   CT-OPEN, CT-CLOSED and CT-REFUSE ride the Great Hearth's fuel run, the one town window the cut keeps (re-aimed from a level-1
 //              Mining node by lane/bench-cut-edge, 09-crafting.md 4.17).
 // Exit: 0 green · 1 red · 2 harness.
@@ -42,7 +44,7 @@
 //  --selftest proves each refusal). --mutate (5): no stop in the engine, no carry between tick polls, no refusal in hr_apply, no
 //  fan-out to the other heroes, a credit that replaces the total.
 // ════════════════════════════════════════════════════════════════════════
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -52,6 +54,7 @@ import { bootReplay, ROOT } from './schema-replay.mjs';
 import { plantFuelRuns, plantEdgeDir } from './_fuel-runs.mjs';
 import { isMain } from './_is-main.mjs';
 import { pressMade } from './_slots.mjs';
+import { plantWorkClock, OLD_DAY } from './_work-clock.mjs';
 
 const MUTATE = process.argv.includes('--mutate') || process.argv.includes('--selftest');
 const FN = 'supabase/functions/hr-accrue';
@@ -60,7 +63,6 @@ const MIN = 60000;
 const mod = (f) => import(pathToFileURL(join(ROOT, f)).href);
 const WD = { ...await mod('src/data/work-day.js'), ...await mod('src/data/checks/work-day.js') };
 const CORE = await mod('src/core/work-day.js');
-const { workDayOf } = await mod(existsSync(join(ROOT, 'src/session/bench-sections.js')) ? 'src/session/bench-sections.js' : 'src/session/trade-sections.js');   // (the client lane's move)
 
 let seq = 0;
 const nextUid = () => `000000c1-0000-4000-8000-0000001059${String(++seq).padStart(2, '0')}`;
@@ -178,6 +180,8 @@ async function arms(db, edge, only = null) {
       `problems ${js(WD.validate())}, row ${js(row)}`);
   }
 
+  await plantWorkClock(db);   // the arms under here drive the retired clock
+
   /* ── CT-TWIN ── */
   if (want('CT-TWIN')) {
     let s = 0x1059;
@@ -283,14 +287,14 @@ async function arms(db, edge, only = null) {
     await db.query("update public.player_state set work_day = (now() at time zone 'utc')::date, work_ms = $2 where user_id = $1 and slot = 0", [u, cap]);
     const again = await startJob(db, edge, u, 0, { ...RUN, count: 20 });
     const env = await one(db, 'select public.hr_state_of($1::uuid, 0)', [u]);
-    const day = workDayOf({ read: (k) => env[k] });
+    const day = env.work_day;
     await db.query("update public.hr_flags set enabled = true where key = 'beta_premium'");
     const prem = await one(db, 'select public.hr_work_base_ms($1::uuid, 0)::text', [u]);
     await db.query("update public.hr_flags set enabled = false where key = 'beta_premium'");
     arm('CT-REFUSE', over && over.error === 'work_cap' && still.version === before.version && still.work_ms === before.work_ms
-        && again.body && again.body.error === 'work_cap' && day && day.leftMs === 0 && day.capMs === cap && !('trades' in day && day.trades.length)
-        && Number(prem) === (WD.WORK_DAY.freeMin + WD.WORK_DAY.premiumExtraMin) * MIN,
-      'a window past the day is refused work_cap and moves nothing, the real intent refuses a new job on a spent day, the client reads the section, and Premium\'s day is longer',
+        && again.body && again.body.error === 'work_cap' && day && day.left_ms === 0 && day.cap_ms === cap
+        && Number(prem) === (OLD_DAY.freeMin + OLD_DAY.premiumExtraMin) * MIN,
+      'a window past the day is refused work_cap and moves nothing, the real intent refuses a new job on a spent day, the section reads it, and Premium\'s day is longer',
       `over ${js(over)}, version ${before.version} -> ${still.version}, again ${js(again.status)} ${js(again.body && again.body.error)}, section ${js(day)}, premium ${prem}`);
   }
   return red;

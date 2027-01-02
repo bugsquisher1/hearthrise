@@ -55,7 +55,6 @@ const { TRAINING_RULES } = await imp('src/data/training.js');
 const { jobRecipes, tradeLevel } = await imp('src/core/trades.js');
 const { TRADE_LEVERS } = await imp('src/data/trades.js');
 const { CROPS } = await imp('src/data/gathering.js');
-const { WORK_DAY } = await imp('src/data/work-day.js');
 const { STANDING, TIME_BLOCKS } = await imp('src/data/time-blocks.js');
 
 /* WHEN A ROW'S GOODS CAN BE MADE (QA pass 16 player B, 12-targets 24.1: the model opened every goods row on day 2, so Willow Logs and Steel
@@ -65,7 +64,7 @@ const { STANDING, TIME_BLOCKS } = await imp('src/data/time-blocks.js');
    by a hero's whole town day a night (work-day.js freeMin, the full XP window). A four works its trades side by side, so a row waits for its
    slowest trade; a hero alone works them one after another, so it waits for all of them. */
 const RECIPES = jobRecipes();
-const NIGHT_XP = (WORK_DAY.freeMin / 60) * TRADE_LEVERS.table.xpPerHour;
+const NIGHT_XP = 8 * TRADE_LEVERS.table.xpPerHour;
 const nightsTo = (lv) => { let n = 0; while (tradeLevel(n * NIGHT_XP) < lv) n++; return n; };
 /** { trade: Level } a good needs, through its inputs (the band's rung, a crop's own Level); {} for a good the hunt drops. */
 export function tradesFor(item, out = {}) {

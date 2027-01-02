@@ -21,9 +21,8 @@
 //                       xp are those at the job's Level. null on an open row and from a server without 1689
 //     use               { <item>: n } the company's real use of each good an hour of its hunting, from its last 7 days of hunts
 //                       (1646-kit-real-hours.sql hr_trade_hour_use); {} for a company that has not hunted. Display only (a kit's hours)
-//     quote             { ok: true, count, countCap, fee, made, ruleMs, lenMs, level }, or the refusal { ok: false, error, fee?, need?, needMs?, ... },
-//                       or null. count is the SETS the time left fits (1109), made the goods they should make (the server's "about"), ruleMs
-//                       the time the standing work rule's blocks carry; a last job's sets are what it made, its plain/fine/master the goods,
+//     quote             { ok: true, count, countCap, fee, made, lenMs, level }, or the refusal { ok: false, error, fee?, need?, needMs?, ... },
+//                       or null. count is the SETS the time left fits (1109), made the goods they should make (the server's "about"); a last job's sets are what it made, its plain/fine/master the goods,
 //                       its took/back what its start took and its settle handed back, by place (trade-sections.js placesOf)
 //   replaceQuote(cs, recipe, quote)  a refused start's fresh quote takes the row's place before the words are said (nothing is merged), and
 //                       an answer to an ask sent before that press never takes it back
@@ -58,10 +57,8 @@ function quoteOf(q, at) {
   if (q.ok === true) {
     if (!count(q.count) || count(q.fee) === null) return null;
     const ends = ms(q.ends_at);
-    /* the time the job takes: to its end at the hero's stop, plus what the standing work rule's blocks carry past it (1109 rule_ms) */
-    const rule = count(q.rule_ms) ?? 0;
-    return { ok: true, count: q.count, countCap: count(q.count_cap), fee: q.fee, made: count(q.made), ruleMs: rule,
-      lenMs: ends !== null && at !== null ? Math.max(0, ends - at) + rule : count(q.spent_ms), level: count(q.level), work: workOf(q.work) };
+    return { ok: true, count: q.count, countCap: count(q.count_cap), fee: q.fee, made: count(q.made),
+      lenMs: ends !== null && at !== null ? Math.max(0, ends - at) : count(q.spent_ms), level: count(q.level), work: workOf(q.work) };
   }
   return { ok: false, error: typeof q.error === 'string' ? q.error : 'refused', level: count(q.level), need: count(q.need), band: count(q.band),
     itemId: id(q.item_id), countCap: count(q.count_cap), count: count(q.count), fee: count(q.fee), leftMs: count(q.left_ms), needMs: count(q.need_ms),
@@ -69,7 +66,7 @@ function quoteOf(q, at) {
 }
 
 /* AN ORDER BY AMOUNT (the Work economy lane, 2026-12-22; the owner: "600 turnip juice instead of 2 hours of turnip juice"): a row's `order`, the
-   server's quote for an amount of the GOODS, not tries. { lot, max, amount, count, made, needs, level, lenMs, ruleMs, work } open, or a refusal
+   server's quote for an amount of the GOODS, not tries. { lot, max, amount, count, made, needs, level, lenMs, work } open, or a refusal
    with `lot` beside the old quote's fields. `made` is the expected yield, under `amount` where a recipe can fail. Null on a server without it:
    the screen then orders by the whole quote, as before. */
 function orderOf(o, at) {
@@ -77,10 +74,10 @@ function orderOf(o, at) {
   const lot = Math.max(1, count(o.lot) ?? 1);
   if (o.ok === true) {
     if (count(o.amount) === null) return null;
-    const ends = ms(o.ends_at), rule = count(o.rule_ms) ?? 0, needs = {};
+    const ends = ms(o.ends_at), needs = {};
     if (isObj(o.needs)) for (const [k, v] of Object.entries(o.needs)) if (id(k) && count(v) !== null) needs[k] = v;
     return { ok: true, lot, max: count(o.max) ?? o.amount, amount: o.amount, count: count(o.count) ?? o.amount, made: count(o.made) ?? o.amount, needs,
-      level: count(o.level), ruleMs: rule, lenMs: ends !== null && at !== null ? Math.max(0, ends - at) + rule : count(o.spent_ms), work: workOf(o.work) };
+      level: count(o.level), lenMs: ends !== null && at !== null ? Math.max(0, ends - at) : count(o.spent_ms), work: workOf(o.work) };
   }
   const q = quoteOf(o, at);
   return q ? Object.assign(q, { lot, max: count(o.max) ?? 0, amount: count(o.amount) }) : null;

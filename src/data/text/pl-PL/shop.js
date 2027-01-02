@@ -53,7 +53,6 @@ export const SHOP = {
   premium_ended: 'Zakończone {when}. Dzień polowania: {free} h.',
   premium_off: 'Nieaktywne. Dzień polowania: {free} h.',
   premium_hunt_day: 'Dzień polowania: {on} h (bazowo {off} h)',
-  premium_work_day: 'Czas pracy: {on} h dziennie (bazowo {off} h)',
   premium_reset: 'Dzienny reset talentów: Za darmo',
   premium_analyzer: 'Analiza polowania: Pełne statystyki',
   premium_outfits: 'Stroje: {names}',

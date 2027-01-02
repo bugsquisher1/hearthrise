@@ -232,7 +232,6 @@ Name a branch for what its choices share instead of repeating "Choose 1 of 3". K
 | XP Gained | Earnings | |
 | Crafting Cost, Shop Value, Gold Saved | Worth, Saves, Profit | avoided cost is never "profit" |
 | Duration before a job starts, Time Remaining once it runs | Completion Time 4:15 PM, Ready At | a length, never a clock time (owner, 2026-12-22 19:36 UTC) |
-| Work Time Remaining | Work Day | |
 | Resets in 4h 12m | Resets at 6:00 PM, New Day at 6:00 PM | a length, never a clock time |
 | 10h Supply, 12h Supply | Hunting Day | |
 | Start Cooking, Start Smithing, Start Fishing, Press Juice | Start Job | the trade's own verb |

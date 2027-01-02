@@ -210,10 +210,6 @@ function contract(R, cs, body, tl) {
   need('skill_inputs', R.IS.drawsOnStorage(cs) === true && typeof R.IS.heldOf(cs) === 'object',
     'drawsOnStorage reads ' + JSON.stringify(body.skill_inputs) + ' (want {from: ["bag", "storage"]})');
   // (the bench tax, the bench run and the learned recipes have no client reader since the bench cut, 09-crafting 4.17, lane/bench-cut-client)
-  // the hero's work day (1059-company-trades.sql): the Work window's line
-  const wd = R.TJ.workDayOf(cs);
-  need('work_day', !!wd && isNum(wd.capMs) && wd.capMs > 0 && isNum(wd.leftMs) && wd.leftMs <= wd.capMs,
-    'workDayOf yields ' + JSON.stringify(wd) + ' from ' + JSON.stringify(body.work_day).slice(0, 200));
   // combat training (2027-04-16-combat-training.sql): the yard's four quotes at the server's fee and the house dummy's ladder; a hunter has no run;
   // no longest session (1470: max_hours null, Tyler 2026-12-21)
   const tr = R.TR.trainingOf(cs);
@@ -562,7 +558,7 @@ export const CONTRACT_KEYS = Object.freeze(['hunt', 'hunt_track', 'hunt_events',
   'progress', 'character_sheet', 'outfit', 'death_log', 'vitals', 'hunt_bests', 'hunt_target_kind', 'depot', 'home', 'now', 'farm_land', 'farm_tend', 'bench_run', 'rename', 'tally',
   'skill_inputs', 'setup_slots', 'titles', 'temper_steps', 'imbues', 'bag_expand', 'gm', 'hallmark', 'level', 'skill_levels', 'live_events', 'notices', 'training', 'factions', 'hunt_after', 'boss_halls',
   'tally_party', 'tower', 'key_ring', 'entry_gates', 'catacomb', 'features', 'hearth_fire', 'presence', 'company', 'hunt_setup', 'recruits', 'danger',
-  'work_day', 'gold_estimate', 'watched', 'talents', 'pieces', 'hunt_settle', 'trade_jobs', 'flame', 'weapon_glow', 'mounts', 'hall_works', 'hunt_equip',
+  'gold_estimate', 'watched', 'talents', 'pieces', 'hunt_settle', 'trade_jobs', 'flame', 'weapon_glow', 'mounts', 'hall_works', 'hunt_equip',
   'leave_then', 'crowns', 'world_boss', 'clan_boss', 'job_then', 'daily', 'pup', 'quests', 'job_queue']);
 
 /* What lane S2's sections are seeded with before the settle (each verb through the real RPC). */
@@ -885,12 +881,10 @@ const DB_MUTANTS = [
   /* lit since the one-town-work cut: the Skills window's trade lines and the Jobs list read the company's trades */
   ['trade_jobs', 'public.hr_trade_jobs_view(uuid,integer)', "'trades', (select coalesce(jsonb_object_agg(t.trade,", "'trade_levels', (select coalesce(jsonb_object_agg(t.trade,"],
   ['skill_inputs', 'public.hr_skill_inputs_view(uuid,integer)', "jsonb_build_object('from', jsonb_build_array('bag', 'storage'))", "jsonb_build_object('sources', jsonb_build_array('bag', 'storage'))"],
-  /* lane/r12-company-trades: the Work window's work-day line reads cap_ms and left_ms (src/session/bench-sections.js workDayOf) */
   ['trade_jobs', 'public.hr_trade_jobs_view(uuid,integer)', "'trades', (select coalesce(jsonb_object_agg(t.trade,", "'trade_levels', (select coalesce(jsonb_object_agg(t.trade,"],
   ['trade_jobs', 'public.hr_trade_jobs_view(uuid,integer)', "'ends_at', v_end,", "'end_at', v_end,"],
   ['trade_jobs', 'public.hr_trade_quotes_of(uuid,integer,text)', "'inputs', r.inputs, 'quote',", "'input', r.inputs, 'quote',"],
   ['trade_jobs', 'public.hr_trade_job_quotes(integer)', "'last', (select jsonb_build_object(", "'newest', (select jsonb_build_object("],
-  ['work_day', 'public.hr_work_day_view(uuid,integer)', "'left_ms', greatest(0, v_cap - v_t),", "'left', greatest(0, v_cap - v_t),"],
   /* lane/gold-per-hour: the Hunts window's estimate and every recommendation read grounds (src/session/gold-estimate-sections.js) */
   ['gold_estimate', 'public.hr_gold_estimate_view(uuid,integer)', "jsonb_build_object('level', v_lv, 'grounds', v_out)", "jsonb_build_object('level', v_lv, 'ground', v_out)"],
   ['gold_estimate', 'public.hr_gold_estimate_view(uuid,integer)', "jsonb_build_object('open', g.open, 'pay',", "jsonb_build_object('open', g.open, 'pays',"],

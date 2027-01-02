@@ -567,9 +567,6 @@ store bid   = floorShare x V, falling a fixed step for each unit the store alrea
 | Lever | Start | Search | What it sets |
 |---|---|---|---|
 | `kitWork` | 0.8 | 0.5 to 1.2 | Town work behind a hunted hour. The size of the crafting economy |
-| `workDay` | 8 h | 6 to 12 | A hero's daily town work. The size of the labor supply |
-| `premiumWorkExtra` | 2 h | 1 to 2, at most a quarter of `workDay` | What Premium adds to the work day. Half of the payer gap (section 5.3) |
-| Bought work: block, price, growth, clamp | 2 h, 0.5, 1.5, 4 | 1 to 3, 0.4 to 0.6, 1.3 to 1.8, 3 to 6 | Town work bought past the cap. The one price rule of `04` section 11 |
 | `townWageShare` | 0.25 | 0.15 to 0.35 | What a work-hour is worth beside a hunted hour |
 | `kitWeight` | 0.15 | 0.10 to 0.25 | The kit's share of a hero's rating. Taken from the other weights of `04` section 1 |
 | `storeLag` | 20 steps | 10 to 30 | How far the store's basics sit behind |
@@ -1498,7 +1495,9 @@ Under 1, labor is in surplus and crafted prices sink toward the floor. Over 1, l
 
 (COMPUTED.) The account that hunts all day cannot feed itself, and the account that barely hunts has three quarters of its labor free. Gold flows from the first to the second. That is the player-to-player economy, and it comes from the cap on the work day.
 
-**The work day, and what Premium sells.** The owner's rulings of 2026-11-22. Each hero's town work has a daily cap, `workDay`, and Premium makes it longer by `premiumWorkExtra` (start 2 hours, band 1 to 2, never more than a quarter of `workDay`) (CR-Q3 b). Premium also adds 2 hours to the hunting day: "so 10 without premium 12 with". So Premium sells time of both kinds, and the payer gap now covers hunting hours too.
+**RULING, 2027-01-01 (the owner: "Remove it"): town work has no daily limit.** A job runs until it is done or stopped, no screen counts it down, none of it is sold, and Premium adds none. What still bounds labor: a hero cannot hunt and work at once, the store's daily budget, and the market. On live, 2026-12-19 to 2027-01-01, 206 of 394 worked hero-days used the whole day, and those heroes then stood idle about 7 hours, so the supply of labor rises by about half at most. Wherever this page says `workDay`, `premiumWorkExtra` or bought work, this ruling wins.
+
+**The work day before it.** The owner's rulings of 2026-11-22. Each hero's town work has a daily cap, `workDay`, and Premium makes it longer by `premiumWorkExtra` (start 2 hours, band 1 to 2, never more than a quarter of `workDay`) (CR-Q3 b). Premium also adds 2 hours to the hunting day: "so 10 without premium 12 with". So Premium sells time of both kinds, and the payer gap now covers hunting hours too.
 
 **The payer gap, said plainly.** For a hero who uses every hour of the day, Premium is 20% more hunting time: 12 hours against 10. That is 20% more XP, coin, drops and remains a day. In coin it is 2 more hours of wage before the kit and 1.5 after it, for each hero. With the town-work hours, a full-day account of four earns about 44 hours of wage a day on Premium against about 36 without, about a fifth more. A Level comes in about 17% fewer days. (COMPUTED: 4 heroes x (10 or 12 hunted hours x 0.75 net, plus 8 or 10 work-hours x 0.8 used x 0.25).) That is a paid edge in XP a day, and the owner ruled it on 2026-11-22 ("Premium should also buy 2 hours of stamina, so 10 without premium 12 with"). What keeps it small:
 

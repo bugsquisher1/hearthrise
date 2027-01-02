@@ -127,9 +127,9 @@
 .hw-confirm { display: none; margin-top: 8px; padding: 8px 10px; }
 .hw-confirm.is-on { display: block; }
 /* A question moves no row: it lies over those under it (QA pass 13). */
-.hw-services, .hw-work-blocks { position: relative; }
+.hw-services { position: relative; }
 .hw-sell-ask { position: sticky; top: 32px; z-index: 1; height: 0; }
-:is(.hw-sell-ask, .hw-services, .hw-work-blocks) > .hw-confirm:not(.hw-bless-confirm) { position: absolute; inset-inline: 0; z-index: 1; margin: 0; }
+:is(.hw-sell-ask, .hw-services) > .hw-confirm:not(.hw-bless-confirm) { position: absolute; inset-inline: 0; z-index: 1; margin: 0; }
 /* ...and it reads as lying OVER the rows, never as a row cut through its price (playtest 2026-12-20: the sale's question sat on a row's "Sell for
    186 gp" and read as cutting the price off): a drop shadow under it, and the sale's rows dimmed while it stands */
 .hw-sell-ask > .hw-confirm { box-shadow: var(--steel-well), 0 10px 18px color-mix(in srgb, var(--world-shadow) 60%, transparent); }

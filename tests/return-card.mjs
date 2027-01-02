@@ -495,21 +495,18 @@ const ruled = (level) => talentsAt(level, 'destruction', level > 1 ? [autoBuild(
 {
   const { nextHuntOf } = await import('../src/shell/windows/away-iron.js');
   const { heroTitle } = await import('../src/shell/hero-title.js');
-  const { daySpent } = await import('../src/session/trade-sections.js');
   const { wornFor } = await import('../src/shell/windows/report-stage.js');
   const { targetOf } = await import('../src/shell/goto.js');
   const four = (ms) => ['Aldric', 'Rowan', 'Maela', 'Corin'].map((name, i) => ({ name, ms: ms[i], busy: '' }));
   const even = nextHuntOf(four([12 * H, 12 * H, 12 * H, 12 * H])), one = nextHuntOf(four([12 * H, 5 * H, 12 * H, 12 * H]));
   check('RC-22', !even.first && even.timeMs === 12 * H, 'the same time left on every hero: nobody is First to Return (' + JSON.stringify([even.first, even.timeMs]) + ')');
   check('RC-22', one.first === 'Rowan' && one.timeMs === 5 * H, 'CONTROL: the one with less is');
-  /* the day's Work Time gone, stamina full: the main button is Hunts, never a job the server refuses */
-  const day = (left) => (a) => { const h = hero(a.slot, { reason: 'stamina', ms: 0 }), own = hero(a.slot, { reason: 'left', ms: a.slot ? 11 * H : 0 }), sec = { work_day: { cap_ms: 10 * H, today_ms: 10 * H - left, left_ms: left, premium: false }, trade_jobs: { active: true, job: null } };
+  /* both jobs done: the main button is a new job, whatever the day's clock reads (Tyler 2027-01-01: no daily limit on town work) */
+  const day = (a) => { const h = hero(a.slot, { reason: 'stamina', ms: 0 }), own = hero(a.slot, { reason: 'left', ms: a.slot ? 11 * H : 0 }), sec = { work_day: { cap_ms: 10 * H, today_ms: 10 * H, left_ms: 0, premium: false }, trade_jobs: { active: true, job: null } };
     return Object.assign(h, { read: (k) => sec[k] || own.read(k) }); };
-  const list = [line(0, 'Hale', {}), line(1, 'Yeva', {})], all = [day(0)(list[0]), day(0)(list[1])], work = [{ slot: 0, key: 'w0', work: 'town:job:j0', facts: { name: 'Hale', job: 'x' } }, { slot: 1, key: 'w1', work: 'town:job:j1', facts: { name: 'Yeva', job: 'x' } }];
+  const list = [line(0, 'Hale', {}), line(1, 'Yeva', {})], all = list.map(day), work = [{ slot: 0, key: 'w0', work: 'town:job:j0', facts: { name: 'Hale', job: 'x' } }, { slot: 1, key: 'w1', work: 'town:job:j1', facts: { name: 'Yeva', job: 'x' } }];
   const at = (heroes) => { const n = nextOf(work, (a) => heroes[a.slot]), l = leadOf(work[0], false, n); return [l.act, l.slot, l.label].join(); };
-  check('RC-22', at(all) === 'away-hunts,1,Choose Hunting Ground', 'no Work Time left: Hunts, on the hero who can hunt (' + at(all) + ')');
-  check('RC-22', at([day(6 * H)(list[0]), day(6 * H)(list[1])]) === 'away-go,,', 'CONTROL: Work Time left, a job (' + at([day(6 * H)(list[0]), day(6 * H)(list[1])]) + ')');
-  check('RC-22', daySpent(all[0], 0) && !daySpent(day(60000)(list[0]), 0) && !daySpent({ read: () => null }, 0), 'Work Time is gone under a minute, and never with no work day');
+  check('RC-22', at(all) === 'away-go,,', 'a whole day worked: a new job all the same (' + at(all) + ')');
   /* whose settings */
   const cs = { slot: 0, read: (k) => (k === 'name' ? 'Aldric' : null), sections: { name: 'Aldric' } }, ctx = (n) => ({ character: cs, peers: () => Array(n).fill(cs) });
   check('RC-22', heroTitle(ctx(4), 'Training') === 'Training · Aldric' && heroTitle(ctx(1), 'Training') === 'Training', 'a hero\'s own window names it, unless it is the only one (' + JSON.stringify([heroTitle(ctx(4), 'Training'), heroTitle(ctx(1), 'Training')]) + ')');

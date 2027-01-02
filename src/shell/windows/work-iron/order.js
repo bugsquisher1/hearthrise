@@ -5,8 +5,8 @@
 //                    bag and Storage hold; a gathering job's tool), the workstation at the company's tier with this hero at it while it works,
 //                    what comes out; the job's bar along the board's foot while it works
 //   the order        BY AMOUNT (the owner 2026-12-22: "600 turnip juice instead of 2 hours of turnip juice"): 100, 500, 1,000 and Max, a typed
-//                    amount, Fewer and More by a lot, food and drink opened on about two hunting days of it (openOnDays); a bar of the hours it covers (a supply: the party's hunting day; goods: the hero's work
-//                    day), Work Duration, Skill XP with the Level it reaches, Party Hunting Supply, Shop Value (the Shop's bid), the tool, a Cost
+//                    amount, Fewer and More by a lot, opened on a day of work at most (openOnDays); Duration, Skill XP with the Level it reaches, Party Hunting
+//                    Supply, Shop Value (the Shop's bid), the tool a start replaces, a Cost
 //   short            only when the SERVER refuses the order for its ingredients: Owned and Missing on the ingredient, and the press to the job
 //                    that makes it, or Move to Storage when another hero in town holds enough. An order the server quotes open is never drawn short
 //   at another job   the order says which job the hero is at and its time left, with Stop Current Job in Start's place (Collect once due); the yes
@@ -39,14 +39,12 @@ import { stopTraining } from '../../../session/training-intents.js';
 import { withNeed } from '../../gear-gate.js';
 import { itemIconHtml, itemName, itemNameFor } from '../../widgets/bits.js';
 import { faceHtml, askHtml, heroesOf, span } from '../shop-iron/parts.js';
-import { nameOf, roleOf, goldOf } from '../../../session/item-sections.js';
-import { workBlockOf, timeRuleOf } from '../../../session/time-sections.js';
-import { STAMINA_MAX_MS } from '../../../data/hunt-sessions.js';
+import { nameOf, roleOf } from '../../../session/item-sections.js';
 import { perTryOf, hourGoodsOf, startedSaid, lastLineOf, offWords, fetchHeld } from '../work-jobs.js';
-import { TOOL_ITEMS, benchArt } from './benches.js';
+import { TOOL_ITEMS, benchArt, benchOf } from './benches.js';
 import { toolTip, toolLeft } from '../work-bench.js';
 import { queueHtml, queuePress, patchQueue, actQueue, firstOf } from './queue.js';
-import { partyUse, runesFirst, kitHead, yieldOf, matsFor } from './supplies.js';
+import { partyUse, runesFirst, dayMsOf, yieldOf, matsFor } from './supplies.js';
 import { jobThenOf } from '../../../session/job-then-sections.js';
 import { trainingOf as trainingQuotesOf, quoteFor } from '../../../session/training-sections.js';
 import { setJobThen } from '../../../session/job-then-intents.js';
@@ -71,12 +69,12 @@ export function factsOf(cs, r) {
   if (o.whole) {
     const ord = o.order, w = ord && ord.work;
     return { ok: !!ord, lot: o.whole.lot, max: o.whole.max, amount: o.amount, made: ord ? ord.made : o.amount, about: !!ord && ord.made !== ord.amount,
-      lenMs: ord ? ord.lenMs : null, gold: w ? w.gold : 0, tools: w ? w.tools : 0, toolMade: w ? w.made : 0, toolGold: w ? w.toolGold : 0, ruleMs: ord ? ord.ruleMs : 0, asking: o.asking, why: o.why, order: ord, quote: null };
+      lenMs: ord ? ord.lenMs : null, gold: w ? w.gold : 0, tools: w ? w.tools : 0, toolMade: w ? w.made : 0, toolGold: w ? w.toolGold : 0, asking: o.asking, why: o.why, order: ord, quote: null };
   }
   const q = rowQuoteOf(cs, r), per = perTryOf(r.id), qu = q.quote, w = qu && qu.ok ? qu.work : null;
   const amount = (q.count ?? 0) * per, made = qu && qu.ok ? (qu.made ?? amount) : amount;
   return { ok: !!(qu && qu.ok), lot: per, max: (q.whole ?? 0) * per, amount, made, about: !!(qu && qu.ok) && (made !== amount || per > 1),
-    lenMs: qu && qu.ok ? qu.lenMs : null, gold: w ? w.gold : qu && qu.ok ? qu.fee : 0, tools: w ? w.tools : 0, toolMade: w ? w.made : 0, toolGold: w ? w.toolGold : 0, ruleMs: qu && qu.ok ? qu.ruleMs : 0,
+    lenMs: qu && qu.ok ? qu.lenMs : null, gold: w ? w.gold : qu && qu.ok ? qu.fee : 0, tools: w ? w.tools : 0, toolMade: w ? w.made : 0, toolGold: w ? w.toolGold : 0,
     asking: q.asking, why: q.why, order: null, quote: qu && qu.ok ? qu : null };
 }
 
@@ -105,17 +103,18 @@ export function pickFor(ctx, st, view, r, n, repaint) {
 /* FOOD AND DRINK OPEN ON ABOUT TWO HUNTING DAYS (played through 2026-12-24: Cook Shrimp opened on 20,878, enough for 1006 hours): the row's order is asked
    for that amount when it first stands on the board, once a version of the hero's record, and Max stays one press away. A row whose whole order is under
    two days opens on it, as every other job does; the tutorial's meal opens on one small batch (../first-batch.js); so does one the player put on Max, and one whose shorter order the server would not price.
-   MAX IS THE CHOICE, NOT ITS NUMBER (`asked.max`; a player's report, 2026-12-28): Max on a hero with 2h of Work Time left was kept as 2,719, so the
-   next hero, with a whole day left, opened on 1,138 and stood idle all night beside 37,000 raw fish. */
-const OPEN_DAYS = 2;
+   EVERY OTHER JOB OPENS ON A DAY OF WORK AT MOST (2027-01-02, with Work Time gone: the longest job is over two days, and one opened that long is stopped early,
+   as half of all jobs were). MAX IS THE CHOICE, NOT ITS NUMBER (`asked.max`; a player's report, 2026-12-28): the next hero's Max is its own. */
+const LONG_MS = 100 * 3600000;   // past this a supply is simply plenty
+const OPEN_DAYS = 2, OPEN_MS = 24 * 3600000;
 function openOnDays(ctx, st, view, r, running) {
   const cs = st.cs, o = rowOrderOf(cs, r), first = mealNow(cs), key = cs.slot + '|' + r.id + '|' + (cs.record ? cs.record.version : '') + (first ? '|first' : '');
-  if (running || r.trade !== 'cooking' || o.picked || !o.order || view.opened === key) return;
+  if (running || o.picked || !o.order || view.opened === key) return;
   if (view.asked && view.asked.id === r.id && (view.asked.max || view.asked.n >= o.whole.max)) return;
-  const sup = supplyOf(st, r, o.order.made), day = STAMINA_MAX_MS[st.day && st.day.premium ? 'premium' : 'free'];
-  if (!sup && !first) return;
+  const sup = supplyOf(st, r, o.order.made), food = sup && r.trade === 'cooking' ? (OPEN_DAYS * dayMsOf(cs)) / sup.exact : 1, long = o.order.lenMs > 0 ? OPEN_MS / o.order.lenMs : 1;
+  if (!first && Math.min(food, long) >= 1) return;
   view.opened = key;
-  const n = lotAmount(o.whole, first ? FIRST_BATCH : (o.whole.max * OPEN_DAYS * day) / sup.ms);
+  const n = lotAmount(o.whole, first ? FIRST_BATCH : Math.max(1, Math.floor((o.whole.max * Math.min(food, long)) / o.whole.lot + 1e-6)) * o.whole.lot);
   if (!n || n >= o.whole.max) return;
   const redraw = () => ctx.refresh('skills-trade');
   pickAmount(ctx.account, cs, r.id, n, () => { const g = rowOrderOf(cs, r); if (g.picked && g.amount === n && !g.order) pickAmount(ctx.account, cs, r.id, o.whole.max, redraw); else redraw(); });
@@ -141,14 +140,14 @@ export function orderXp(st, r, ms = null) {
   return { xp, from: tr.level, to: tradeLevel(tr.xp + xp) };
 }
 
-/* THE BOARD: its heading (Work Order, At Work, Finished), the job's goods, the conversion on its trade's work surface, then the order or the job */
+/* THE BOARD: the job's goods (At Work or Finished beside them), the conversion on its trade's work surface, then the order or the job */
 function boardHtml(cs) {
   const row = (k, label, o) => IK.row(t(label), '', Object.assign({ attrs: { 'data-f': k } }, o));
-  return kitHead('', 'wk-state') + '<div class="wk-head"><h3 class="wk-name"></h3><p class="wk-perk"></p></div>'
+  return '<div class="wk-head"><h3 class="wk-name"></h3><b class="wk-state"></b><p class="wk-perk"></p></div>'
     + '<div class="wk-conv"><div class="wk-ins"></div>'
     + '<div class="wk-mid"><div class="wk-station"><i class="wk-glow" aria-hidden="true"></i>' + '<i class="wk-ember"></i>'.repeat(4)
     + '<span class="wk-who">' + faceHtml(cs, 16) + '<b class="wk-who-n"></b></span></div>'
-    + '<i class="wk-arrow" aria-hidden="true"></i><span class="wk-st-name"></span></div>'
+    + '<i class="wk-arrow" aria-hidden="true"></i><button type="button" class="wk-st-name" data-hs-act="wtiers"></button></div>'
     + '<div class="wk-out" tabindex="0"><span class="ik-sock wk-sock"></span><b class="wk-out-n"></b><span class="wk-out-name"></span></div>'
     + IK.bar('job', 0, ' ', 'mid').replace('class="ik-bar', 'class="wk-onboard ik-bar') + '</div>'
     + '<div class="wk-order">'
@@ -157,11 +156,10 @@ function boardHtml(cs) {
     + '<div class="wk-typed">' + IK.btn('\u2212', { act: 'wamt-step', attrs: { 'data-d': '-1', 'aria-label': t('bench.amount_down') } })
     + '<input class="hh-num wk-num" type="text" inputmode="numeric" autocomplete="off" data-hs-act="wamt-typed" aria-label="' + esc(t('bench.amount')) + '">'
     + IK.btn('+', { act: 'wamt-step', attrs: { 'data-d': '1', 'aria-label': t('bench.amount_up') } }) + '</div></div>'
-    + '<div class="wk-cover" aria-hidden="true"></div>'
     + '<p class="wk-supply"><span class="wk-supply-w"></span><span class="wk-go"></span></p>'
-    + '<div class="wk-facts">' + row('takes', 'bench.takes') + row('xp', 'bench.skill_xp') + row('worth', 'bench.shop_value', { tone: 'gold' })
+    + '<div class="wk-facts">' + row('takes', 'bench.takes') + row('xp', 'bench.skill_xp') + row('feeds', 'bench.supply') + row('worth', 'bench.shop_value', { tone: 'gold' })
     + row('tool', 'bench.tool', { sub: true }) + row('cost', 'bench.cost', { tone: 'gold' })
-    + row('bought', 'bench.time_bought', { tone: 'gold' }) + '</div>'
+    + '</div>'
     + '<div class="wk-fits"></div>'
     + '<div class="wk-do"><div class="wk-busy" hidden><span class="wk-busy-l"></span><b class="wk-busy-n"></b><span class="wk-busy-t"></span></div>'
     + '<div class="wk-busy-ask" hidden></div>'
@@ -194,21 +192,22 @@ const roleSkill = (cs) => { const r = roleOf(cs), k = r && Object.hasOwn(ROLE_SK
 
 function patchTrain(order, cs, sc) {
   const box = order.querySelector('.wk-train'), jt = jobThenOf(cs);
-  prop(box, 'hidden', !jt);
-  if (!jt) return;
-  const lv = levelOf(cs), locked = !!lv && lv.level < TRAINING_RULES.minLevel, on = !!jt.train && !locked;
+  const lv = levelOf(cs), locked = !!lv && lv.level < TRAINING_RULES.minLevel;   // nothing to choose below the training Level, so nothing is shown
+  prop(box, 'hidden', !jt || locked);
+  if (!jt || locked) return;
+  const on = !!jt.train;
   const sw = box.querySelector('.wk-chk');
   attr(sw, 'aria-checked', String(on));
   cls(sw, 'is-on', on);
-  prop(sw, 'disabled', locked || !!sc.pending);
+  prop(sw, 'disabled', !!sc.pending);
   const skills = box.querySelector('.wk-train-skills');
   prop(skills, 'hidden', !on);
   for (const b of skills.querySelectorAll('button')) { attr(b, 'aria-pressed', String(b.getAttribute('data-skill') === jt.train)); prop(b, 'disabled', !!sc.pending); }
-  const l = jt.last, waited = !locked && l && l.state === 'waited' && l.why !== 'moved_on';
+  const l = jt.last, waited = l && l.state === 'waited' && l.why !== 'moved_on';
   const why = waited ? trainingRefusal({ verb: 'training_start', error: l.why, fee: l.fee, purse: l.purse }) : null;
   /* the hourly fee in view while it is on (town review: 2,900 gp an hour until the gold runs out, and only a hover said a fee) */
   const q = on ? quoteFor(trainingQuotesOf(cs), jt.train) : null, fee = q && q.feeH > 0 ? t('bench.train_fee', { gold: gold(q.feeH) }) : '';
-  const note = locked ? t('bench.train_locked', { level: whole(TRAINING_RULES.minLevel) }) : waited ? t('bench.train_waited') + (why ? ' ' + why : '') : fee;
+  const note = waited ? t('bench.train_waited') + (why ? ' ' + why : '') : fee;
   text(box.querySelector('.wk-train-note'), note);
   prop(box.querySelector('.wk-train-note'), 'hidden', !note);
 }
@@ -254,53 +253,25 @@ function supplyOf(st, r, made) {
   /* the store's version of a supply counts with it: a party on store drinks uses drinks */
   const real = used || null, per = real || est;
   if (!(per > 0) || !(made > 0)) return null;
-  const ms = Math.max(60000, Math.round((made / per) * 3600000 / 60000) * 60000), hours = span(ms);
-  return { ms, hours, words: t(real ? 'bench.supply_real' : 'bench.supply_est', { hours }), tip: t(real ? 'bench.supply_real_tip' : 'bench.supply_est_tip', { n: whole(Math.round(per)), item: itemNameFor(r.face, Math.round(per)) }) };
+  const exact = (made / per) * 3600000, ms = Math.max(60000, Math.round(exact / 60000) * 60000), hours = ms > LONG_MS ? '100h+' : span(ms);
+  return { ms, exact, words: t('bench.supply_v', { hours: (real ? '' : '~') + hours }), tip: t(real ? 'bench.supply_real_tip' : 'bench.supply_est_tip', { n: whole(Math.round(per)), item: itemNameFor(r.face, Math.round(per)) }) };
 }
 
-/* THE TOOL ROW: what the start does to the trade's tool. Tools it takes: from Storage first (`made`, a crafted tool the company holds), the rest
-   bought at the Shop's price; none: the tool in hand and the work left in it, from ITS life (a crafted tool lasts longer than the Shop's:
-   work.trades[trade].life_ms, the Shop tool's life only when the server sends none). */
-function toolWords(st, r, f) {
-  const item = TOOL_ITEMS[TRADES[r.trade] ? TRADES[r.trade].tool : ''], w = st.list.work;
-  if (!item || !w) return '';
-  if (f.tools > 0) {
-    const stored = Math.min(f.tools, f.toolMade || 0), bought = f.tools - stored;
-    if (!bought) return t(stored > 1 ? 'bench.tool_stored_n' : 'bench.tool_stored', { n: whole(stored), name: itemNameFor(item, stored) });
-    if (stored) return t('bench.tool_mixed', { stored: whole(stored), bought: whole(bought), name: itemNameFor(item, f.tools), gold: gold(f.toolGold) });
-    return t(f.tools > 1 ? 'bench.tool_replaced_n' : 'bench.tool_replaced', { n: whole(f.tools), name: itemNameFor(item, f.tools), gold: gold(f.toolGold) });
-  }
-  if (w.tool && w.tool.wearsFrom) return t('work.tool_new', { name: itemName(item), level: whole(w.tool.wearsFrom) });
-  const left = toolLeft(w, r.trade);
-  return left === null ? '' : t('bench.tool_left', { name: itemName(item), time: span(left) });
-}
-
-/* THE JOB TIME DAILY BUYING PAYS FOR in this order (the server's rule_ms: what runs past the time left): whole blocks, each a price of its own. The
-   server sends the next one's; those after it cost more, so past one block the words say From. On hover, the gold the rule waits for. */
-function boughtWords(cs, ms) {
-  const b = workBlockOf(cs), rule = timeRuleOf(cs, 'work');
-  if (!b) return { words: span(ms), tip: null };
-  const n = Math.ceil(ms / b.blockMs), time = span(n * b.blockMs), purse = goldOf(cs);
-  const need = rule && rule.reserve !== null && b.price !== null ? { need: gold(b.price + rule.reserve), reserve: gold(rule.reserve) } : null;
-  return { words: b.price === null ? time : t(n > 1 ? 'bench.time_bought_from' : 'bench.time_bought_for', { time, gold: gold(b.price) }),
-    tip: need ? t(purse !== null && purse < b.price + rule.reserve ? 'work.rule_short' : 'work.rule_needs', need) : null };
-}
-
-/* THE COVER BAR: an hour a segment over the day it fills (a supply: the party's hunting day; goods: the hero's work day), lit where this order
-   covers it, hatched where a preset asked for more than the ingredients make */
-function coverHtml(hours, wantH, segs) {
-  let h = '';
-  for (let i = 0; i < segs; i++) {
-    const f = Math.max(0, Math.min(1, hours - i));
-    h += '<i style="--f:' + f.toFixed(3) + '"' + (wantH > i + 0.001 && f < 1 ? ' class="is-miss"' : '') + '></i>';
-  }
-  return h;
+/* THE TOOL ROW: only what the start takes: from Storage first (`made`, a crafted tool the company holds), the rest bought at the Shop's price. A tool that
+   lasts this order out asks nothing of the player, so it has no row. */
+function toolWords(r, f) {
+  const item = TOOL_ITEMS[TRADES[r.trade] ? TRADES[r.trade].tool : ''];
+  if (!item || !(f.tools > 0)) return '';
+  const stored = Math.min(f.tools, f.toolMade || 0), bought = f.tools - stored;
+  if (!bought) return t(stored > 1 ? 'bench.tool_stored_n' : 'bench.tool_stored', { n: whole(stored), name: itemNameFor(item, stored) });
+  if (stored) return t('bench.tool_mixed', { stored: whole(stored), bought: whole(bought), name: itemNameFor(item, f.tools), gold: gold(f.toolGold) });
+  return t(f.tools > 1 ? 'bench.tool_replaced_n' : 'bench.tool_replaced', { n: whole(f.tools), name: itemNameFor(item, f.tools), gold: gold(f.toolGold) });
 }
 
 /* the job that makes what an order lacks: the first short ingredient's maker, in another trade where one exists */
 /* The first material the hero lacks for row `r` (its id), or null: the short line and its Go button name the same one (town review T115:
    "Not enough Bones" with 240 Bones owned and the Stings missing). */
-function lackOf(st, r, need) {
+export function lackOf(st, r, need) {
   const all = Object.entries(r.inputs || {}), short = (of) => all.find(([id, n]) => (st.held[id] || 0) < of(id, n));
   const lack = short((_, n) => n) || short((id, n) => need[id] ?? n);   // what stops even one first (played 2026-12-30: it named Incisors for 100, and the Magic Essence for one was with another hero)
   return lack ? lack[0] : null;
@@ -326,14 +297,13 @@ export function patchBoard(board, ctx, st, view, r, v) {
   if (!board.querySelector('.wk-conv')) board.innerHTML = boardHtml(cs);
   prop(board.querySelector('.wk-empty'), 'hidden', !!r);
   for (const part of board.querySelectorAll('.wk-name, .wk-conv, .wk-order')) prop(part, 'hidden', !r);
-  text(board.querySelector('.wk-state'), t('bench.state_order'));
   if (!r) { prop(board.querySelector('.wk-run'), 'hidden', true); return; }
   const running = !!v.job && v.job.recipe === r.id, done = running && !!v.job.due;
   openOnDays(ctx, st, view, r, running);
   const f = factsOf(cs, r);
   attr(board, 'data-id', r.id);
   attr(board, 'data-state', done ? 'done' : running ? 'run' : 'order');
-  text(board.querySelector('.wk-state'), t(done ? 'bench.state_done' : running ? 'bench.state_run' : 'bench.state_order'));
+  text(board.querySelector('.wk-state'), done ? t('bench.state_done') : running ? t('bench.state_run') : '');
   text(board.querySelector('.wk-name'), v.goods);
   text(board.querySelector('.wk-perk'), v.perk);   // the goods' own effect in a hunt, which the Shop's version has none of (../../supply-says.js)
   /* the conversion on its surface: what goes in (the tool for a gathering trade), the workstation with this hero at it while it works, the goods */
@@ -355,7 +325,11 @@ export function patchBoard(board, ctx, st, view, r, v) {
   markup(board.querySelector('.wk-ins'), hasIns ? insHtml(ctx.glyphs, r, need, st.held, running ? 'taken' : shortNow ? 'short' : 'held') : toolInHtml(ctx.glyphs, st, r.trade, running ? null : f.lenMs));
   const stn = stationOf(st, r.trade), station = board.querySelector('.wk-station');
   style(station, 'background-image', stn.art ? 'url(' + stn.art + ')' : '');
-  text(board.querySelector('.wk-st-name'), stn.name);
+  /* the workstation is pressed where it stands, and says its tier on hover; a gathering trade's place has none */
+  const bench = benchOf(st, r.trade), stName = board.querySelector('.wk-st-name');
+  text(stName, stn.name);
+  prop(stName, 'disabled', !bench);
+  attr(stName, 'title', bench ? t('bench.tier_of', { tier: whole(bench.tier), top: whole(bench.top), name: t('bench.tier_' + bench.tier) }) : null);
   cls(station, 'is-live', running && !done);
   prop(board.querySelector('.wk-who'), 'hidden', !running);
   attr(board.querySelector('.wk-who canvas'), 'data-face', String(cs.slot));   // the hero picked now, not the one the board was first drawn for (town review T45)
@@ -396,30 +370,20 @@ export function patchBoard(board, ctx, st, view, r, v) {
   const gain = orderXp(st, r, pv ? pv.ms : null);
   set('xp', gain ? esc(whole(gain.xp) + ' ' + TRADES[r.trade].name) + (gain.to > gain.from ? ' <b class="is-up">' + esc(t('bench.then_rise', { from: whole(gain.from), to: whole(gain.to) })) + '</b>' : '') : '', null, true);
   const sup = f.ok ? supplyOf(st, r, f.made) : null, bid = st.shop && st.shop.bids ? st.shop.bids.get(r.face) : null;
-  /* the supply's hours are said once, by the line over the cover bar (town review: a Party Hunting Supply row said 157h 34m again) */
+  set('feeds', sup ? sup.words : '', sup ? sup.tip : null);
   set('worth', f.ok && bid > 0 ? gold(bid * f.made) : '');
-  set('tool', f.ok ? toolWords(st, r, f) : '', toolTip(st.list.work, r.trade));
+  set('tool', f.ok ? toolWords(r, f) : '', toolTip(st.list.work, r.trade));
   set('cost', f.ok && f.gold > 0 ? gold(f.gold) : '');
-  const buys = f.ok && f.ruleMs > 0 ? boughtWords(cs, f.ruleMs) : null;
-  set('bought', buys ? buys.words : '', buys ? buys.tip : null);
-  cls(order, 'is-buying', !!buys);
   const slots = f.ok ? slotsShort(cs, [r.face, ...Object.keys(r.inputs || {})]) : null;
   const tight = slots ? t('bench.slots_short', { n: whole(slots.need), free: whole(slots.free) }) : '';
-  /* the cover bar and its line: a supply over the party's hunting day, goods over the hero's work day */
-  const day = st.day, dayMs = sup ? STAMINA_MAX_MS[day && day.premium ? 'premium' : 'free'] : day ? day.capMs : null;
-  const coverMs = sup ? sup.ms : f.ok ? f.lenMs : 0, segs = dayMs ? Math.max(1, Math.round(dayMs / 3600000)) : 0;
-  const pressed = view.asked && view.asked.id === r.id && !view.asked.max ? view.asked.n : null, wantMs = pressed && f.made > 0 && pressed > f.made ? coverMs * (pressed / f.made) : coverMs;
-  markup(order.querySelector('.wk-cover'), segs && coverMs > 0 ? coverHtml(coverMs / 3600000, wantMs / 3600000, segs) : '');
-  prop(order.querySelector('.wk-cover'), 'hidden', !(segs && coverMs > 0));
+  const pressed = view.asked && view.asked.id === r.id && !view.asked.max ? view.asked.n : null;
   /* a press past what the ingredients make (500 with 292): the order is cut to the most, and the line says so in view, not only on hover (town review) */
   const cut = !shortNow && f.ok && pressed && f.made > 0 && pressed > f.made && f.amount === f.made && matsFor(r, st.held) <= f.made;
-  /* goods: the bar alone shows the work day, the Duration row its length ("Uses 9h 59m of the 10h Work Day" said Duration again: town review) */
-  const supEl = order.querySelector('.wk-supply'), maker = shortNow ? makerOf(st, r, need) : null, hasLine = !!sup || shortNow || cut, lack = shortNow ? lackOf(st, r, need) : null;
+  const supEl = order.querySelector('.wk-supply'), maker = shortNow ? makerOf(st, r, need) : null, hasLine = shortNow || cut, lack = shortNow ? lackOf(st, r, need) : null;
   /* another hero in town holds enough of it for a lot: who, and the press that puts it in Storage, before the press that sends this hero to make more */
   const holder = lack ? holderAmong(ctx, cs, [{ item: lack, lack: Math.max(1, (r.inputs[lack] || 1) - (st.held[lack] || 0)) }], 'skills-trade') : null;
   text(supEl.firstElementChild, shortNow ? t('bench.short_one', { item: itemNameFor(lack || Object.keys(r.inputs || {})[0] || r.face, 2) }) + (holder ? ' ' + t('work.job_held_by', { name: holder.name, qty: whole(holder.qty) }) : '')
-    : cut ? t('bench.preset_short', { n: whole(f.made), item: itemNameFor(r.face, f.made) }) : sup ? sup.words : '');
-  attr(supEl.firstElementChild, 'title', sup && !shortNow && !cut ? sup.tip : null);
+    : cut ? t('bench.preset_short', { n: whole(f.made), item: itemNameFor(r.face, f.made) }) : '');
   cls(supEl, 'is-short', shortNow || cut);
   markup(supEl.querySelector('.wk-go'), holder ? IK.btn(t('work.job_fetch'), { act: 'tjob-fetch', off: !!sc.pending, attrs: { 'data-slot': holder.slot, 'data-item': holder.item } }) : maker ? IK.btn(t(GATHER.includes(maker.trade) ? 'bench.go_gather' : 'bench.go_open', { trade: TRADES[maker.trade].name }), { act: 'wgoto', attrs: { 'data-id': maker.id } }) : '');
   prop(supEl, 'hidden', !hasLine);

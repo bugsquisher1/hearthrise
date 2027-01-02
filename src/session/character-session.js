@@ -408,11 +408,11 @@ export class CharacterSession {
   /* ── Services (lane S2): each sends the QUOTE the player was shown (the server's section price, never one of the client's own); the server
      refuses `quote_changed` rather than charge another sum, and any refusal re-reads the hero first (_settled): the next press is at its price. ── */
 
-  /** Buy the next block of bought time (`hunt`: 2 h of stamina; `work`: 2 h more town work today) at the server's quoted price
+  /** Buy the next block of bought time (`hunt`: 2 h of stamina) at the server's quoted price
       (hr_time_buy, 1058 / 1071-work-blocks.sql). Its answer carries the hero as the purchase left it (`envelope`, rule 11), and a
       party's hunting block (1090) each other hero it bought for (`envelopes` by slot): the account hands those on ('siblings'). */
   async buyTime(kind, quotedPrice) {
-    if (this._closed || (kind !== 'hunt' && kind !== 'work') || !Number.isSafeInteger(quotedPrice) || quotedPrice < 1) return { ok: false, error: 'bad_intent' };
+    if (this._closed || kind !== 'hunt' || !Number.isSafeInteger(quotedPrice) || quotedPrice < 1) return { ok: false, error: 'bad_intent' };
     return this._ask('time_buy', async () => envelopeOf(this._siblings(await this._server.rpc('hr_time_buy', { p_kind: kind, p_slot: this.slot, p_price: quotedPrice, p_idem: newIdem() }))), true);
   }
   _siblings(ans) {

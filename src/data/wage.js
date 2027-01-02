@@ -25,7 +25,7 @@
 // STARTING VALUES, NOT RULINGS: in band is enough (Tyler 2026-11-21).
 //
 // WHICH STEP EACH PRICE READS (Tyler 2026-11-22, "some things, like stamina, should be based off of level"):
-//   per-hero costs read wage(levelStep(L)), the hero's LEVEL: bought hunting blocks, bought work blocks (the R12 hook), and later
+//   per-hero costs read wage(levelStep(L)), the hero's LEVEL: bought hunting blocks, and later
 //     Talent resets and the death cost;
 //   goods and gear read wage(step) at DEPTH, the good's band step or the piece's item step: 13-market's V, fees, Temper, carry-over (wave 4).
 //

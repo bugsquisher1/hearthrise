@@ -149,7 +149,7 @@ const LINE_MIN = 120, LINE_GAP = 4;
  *  too small. */
 export function besideBar(line, bar) {
   if (line.getAttribute('data-hs-widget') !== 'events') return false;
-  /* in town the Stamina and Work Time rows stand over the bar, outside its own box (play review 2026-12-28: they hid the line's first words in Portuguese) */
+  /* in town the Stamina row stands over the bar, outside its own box (play review 2026-12-28: it hid the line's first words in Portuguese) */
   const q = line.getBoundingClientRect(), stam = bar.querySelector('.hi-stam'), rows = [bar, stam && stam.parentElement].filter(Boolean).map((e) => e.getBoundingClientRect()).filter((r) => q.width > 0 && q.top < r.bottom && r.top < q.bottom);
   const level = rows.length > 0, room = Math.floor(q.right - Math.max(...rows.map((r) => r.right)) - LINE_GAP), fits = !level || room >= LINE_MIN, w = level && fits ? room + 'px' : '';
   if (line.style.maxWidth !== w) {

@@ -51,8 +51,8 @@ async function as(db, uid, sql, params) {
 const setPurse = (db, uid, g) => db.query(`insert into public.account_wallet as w (user_id, gold) values ($1, $2)
   on conflict (user_id) do update set gold = excluded.gold, version = w.version + 1, updated_at = now()`, [uid, g]);
 /* a hero has used its Stamina: the card sells hours to one with less than its block left (OC-FULL),
-   and its Work Time: a hero with some left is sent to Work first (shop-window-pure.mjs SH-15) */
-const spend = (db, uid, ms = 0) => db.query(`update public.player_state set stamina_ms = $2, stamina_at = now(), work_ms = 36000000, work_day = (now() at time zone 'utc')::date where user_id = $1`, [uid, ms]);
+   (a hero free in town is sent to Work first, shop-window-pure.mjs SH-15, so `client` reads one with a job running) */
+const spend = (db, uid, ms = 0) => db.query(`update public.player_state set stamina_ms = $2, stamina_at = now() where user_id = $1`, [uid, ms]);
 const rulesOf = async (db, uid) => (await db.query("select slot, up_to from public.hero_time_rules where user_id = $1 and kind = 'hunt' order by slot", [uid])).rows;
 
 async function makeHero(db, uid, n) {
@@ -79,6 +79,8 @@ async function client(base, db, uid) {
     accrue: async () => ({ ok: false, status: 0, error: 'network' }),
   };
   const cs = new CharacterSession({ slot: 0, uid, server, viewed: true, setTimer: () => 0, clearTimer: () => {}, now: () => Date.now() });
+  const read = cs.read.bind(cs), job = { id: 'j', recipe: 'cook_shrimp', count: 1, started_at: new Date(Date.now() - 60000).toISOString(), ends_at: new Date(Date.now() + 36000000).toISOString() };
+  cs.read = (k) => (k === 'trade_jobs' ? { ...read(k), job } : read(k));
   await cs.load();
   const account = { server, characters: () => [cs] };
   const went = [];

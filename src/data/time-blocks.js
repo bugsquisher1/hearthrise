@@ -1,10 +1,10 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/data/time-blocks.js — BOUGHT TIME: HUNTING BLOCKS AND TOWN-WORK BLOCKS (Tyler 2026-11-22; 04-math-strategy.md section 11)
+// src/data/time-blocks.js — BOUGHT TIME: HUNTING BLOCKS (Tyler 2026-11-22; 04-math-strategy.md section 11)
 //
 // Tyler's rulings of 2026-11-22: the hunting day is 10 h, 12 h with Premium (hunt-sessions.js STAMINA_MAX_MS),
 // and more hunting is bought in 2 h blocks. Each block costs x1.5 the one before it that server day, and a hero
 // buys at most 2 a day ("Actually yeah let's cap it"): the most anyone hunts at once is 14 h, 16 h with Premium.
-// Bought town work is the same rule with its own row and a cap of 4 ("Bought town work stays at 4 blocks"). Hunting
+// Town work has no daily limit, so none of it is sold (Tyler 2027-01-01). Hunting
 // blocks REPLACE the stamina refill (src/data/stamina-refill.js, 4 h, 6 a day), whose verb 1058-hunting-blocks.sql retires.
 //
 // THE RULE (src/core/wage.js blockPrice; the server computes it from the generated catalogue hr_time_blocks and its twin
@@ -16,28 +16,21 @@
 // WHAT A BLOCK ADDS, BY KIND (each kind is sold by its own branch of hr_time_buy: SOLD_KINDS):
 //   hunt   blockMin of stamina, whole, at the pool's own instant; refused when the pool would pass its cap plus perDay blocks
 //          (`stamina_full`): bought time banks above the cap, never past one day's worth of it (1058-hunting-blocks.sql)
-//   work   blockMin more town work TODAY (the hero's work day, src/core/work-day.js `extraMs`); refused when the block could not be
-//          worked whole before the server's midnight, counted from now with the work the day still has (`day_ending`): a block is
-//          today's, so it is sold only while today has room to use it (1071-work-blocks.sql)
 //
-// "PRETTY PRICEY" (Tyler 2026-11-22; 04 section 11): every block costs about twice what its hours earn back, so the first block of
-// either kind already costs more coin than it returns. A player buys XP, drops, remains, trade XP or a full stock, never more gold.
+// "PRETTY PRICEY" (Tyler 2026-11-22; 04 section 11): every block costs about twice what its hours earn back, so the first block
+// already costs more coin than it returns. A player buys XP, drops, remains, trade XP or a full stock, never more gold.
 //   hunt   a hunted hour pays about one hour of wage (EARNS_PM 1000): priceHourPm 2,000 (2.0 hours of wage a block hour) makes the
 //          day's first block 4 hours of wage, the second 6. At Level 60: 65,460 then 98,190 gold, where a Steady hour pays ~16,300.
-//   work   a work-hour makes goods worth townWageShare x wage(L), at most storeCeiling x that at the store's top (store-kit.js; EARNS_PM
-//          375): priceHourPm 500 (0.5 hours of wage) makes the day's four 1.0, 1.5, 2.25 and 3.375 hours of wage (8.1 in all).
 // The price reads the hero's LEVEL, never its depth (Tyler 2026-11-22: "some things, like stamina, should be based off of level").
 //
 // THE STANDING RULE (20-v030-the-roads.md section 3.3, lane B1; 04 section 11: "A plan may hold a standing limit for each kind, in
 // blocks and in price, and the same call honors it, so nobody buys by hand every day"): a hero's plan may say "buy up to N blocks of
 // this kind a day, at most P gold each". The SERVER buys each block as it comes due (1071-work-blocks.sql, the sweep), inside the
-// press's own rules (the cap, the ceiling, day_ending), never past N or P and never under the reserve (STANDING below). It is never on
+// press's own rules (the cap, the ceiling), never past N or P and never under the reserve (STANDING below). It is never on
 // by default: it is offered once by the coach card when the purse fills (the designer, 12-targets.md section 9.3).
 //
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
-import { STORE_KIT } from './store-kit.js';
-
 export const TIME_BLOCKS = Object.freeze({
   hunt: Object.freeze({
     /* Minutes of stamina one block adds (Tyler: 2 h). */
@@ -52,30 +45,24 @@ export const TIME_BLOCKS = Object.freeze({
        (tests/econ-levers.mjs EL-SINK, EL-WORK). */
     priceHourPm: 2150,
   }),
-  /* Town work: 2 h more of the hero's day a block (Tyler), at most 4 a server day (Tyler: "Bought town work stays at 4 blocks"), each
-     x1.5 the one before it (the hunting block's rule). LEVER (econ.work-block): priceHourPm, one block hour's price in permille of an
-     hour of wage (04 section 11: 0.5, band 0.4 to 0.6). One line, so each lever's anchor names one row. */
-  work: Object.freeze({ blockMin: 120, perDay: 4, growthNum: 3, growthDen: 2, priceHourPm: 500 }),
 });
 
 /* The ruled numbers that are not levers (validate refuses a row that moves them). */
 export const RULED = Object.freeze({
   hunt: Object.freeze({ blockMin: 120, perDay: 2, growthNum: 3, growthDen: 2 }),
-  work: Object.freeze({ blockMin: 120, perDay: 4, growthNum: 3, growthDen: 2 }),
 });
 
 /* THE KINDS THE SERVER SELLS. hr_time_buy (1071-work-blocks.sql) has one branch a kind and refuses `bad_kind` for any other, so a
    kind joins this list only with the branch that adds what it sells. */
-export const SOLD_KINDS = Object.freeze(['hunt', 'work']);
+export const SOLD_KINDS = Object.freeze(['hunt']);
 
 /* THE KINDS A STANDING "BUY UP TO N A DAY" RULE MAY BUY (hr_time_auto_set; the server's sweep buys them, hr_time_auto_sweep). */
-export const STANDING_KINDS = Object.freeze(['hunt', 'work']);
+export const STANDING_KINDS = Object.freeze(['hunt']);
 
 /* THE STANDING RULE (1071-work-blocks.sql; the designer's ruling, 12-targets.md section 9.3, lane/sn-sinks 2026-11-26). Never on by
    default: no rule row is off. The server's sweep (every minute) buys a hero's next block only while it can use it:
-     leadMin       a hunting hero's pool, or today's bought town work left, is under this many minutes (hunting: one block, so the
-                   pool never runs dry while the rule has blocks; bought stamina banks, so nothing is wasted. Town work: a few minutes,
-                   because a work block is today's and a job may be stopped by hand)
+     leadMin       a hunting hero's pool is under this many minutes (one block, so the pool never runs dry while the rule has blocks;
+                   bought stamina banks, so nothing is wasted)
      reserveHours  LEVER (econ.block-rule-reserve): it never takes the purse under this many hours of the hero's wage (the gold
                    ledger's reference company buys "while the purse keeps 20 hours of wage", 12-targets 9.2)
      offerDays     LEVER (econ.block-rule-offer): the coach card offers the rule once, when the company's purse first holds this many
@@ -83,7 +70,7 @@ export const STANDING_KINDS = Object.freeze(['hunt', 'work']);
                    (12-targets 24.1): at 3 a four that never bought the dummy held 1.5M on day 7 and the card never came
      offerKind / offerChoices  the card: [Up to 1 a day] [Up to 2 a day] [Not now] for hunting blocks */
 export const STANDING = Object.freeze({
-  leadMin: Object.freeze({ hunt: 120, work: 10 }),
+  leadMin: Object.freeze({ hunt: 120 }),
   reserveHours: 20,
   offerDays: 0.75,
   offerKind: 'hunt',
@@ -91,10 +78,8 @@ export const STANDING = Object.freeze({
 });
 
 /* WHAT ONE HOUR OF EACH KIND EARNS BACK AT MOST, in permille of an hour of wage (04 section 11, "why the bands' floors sit where they
-   do"): a hunted hour pays one hour of wage (the wage's definition); a work-hour's goods fetch townWageShare x the wage, at most
-   storeCeiling times that at the store's top. A block hour must cost more (bought time never prints gold), here and in the server's
+   do"): a hunted hour pays one hour of wage (the wage's definition). A block hour must cost more (bought time never prints gold), here and in the server's
    table (hr_time_blocks.earns_pm, its check). */
 export const EARNS_PM = Object.freeze({
   hunt: 1000,
-  work: Math.round(STORE_KIT.townWageShare * STORE_KIT.storeCeiling * 1000),
 });

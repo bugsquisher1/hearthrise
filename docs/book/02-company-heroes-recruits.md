@@ -34,7 +34,7 @@ Everything about who is in your company and what belongs to whom.
 | Gear, Temper and imbuements | 6 |
 | The action bar | 4 |
 | Their bag | 7 |
-| Their hunting day (stamina) and town-work day | 5, 9 |
+| Their hunting day (stamina) | 5 |
 | Personal loot | 7 |
 
 ## 2.2 Heroes

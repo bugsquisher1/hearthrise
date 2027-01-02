@@ -15,9 +15,8 @@
 // The real play.html on the alpha windows' harness (tests/_alpha-windows.mjs): the real buttons are pressed, the real boxes measured, at 1440x900 and 844x390.
 //   QR-SELL   the Shop's sale pushed every row 91 to 147 px, so another stack's Sell stood under the cursor: asked on the first row and on one scrolled to, no
 //             row moves, and the question stands whole in the window, under its tabs, with its Sell in reach
-//   QR-ASK    the same for the stamina block's question (the Blessings under it) and the town work block's (the jobs under it) and stands in view, its answer whole and pressable
+//   QR-ASK    the same for the stamina block's question (the Blessings under it) and it stands in view, its answer whole and pressable
 //   QR-START  a job's Start and its Stop moved the list 35 to 68 px (the running line, the why and the quotes came and went): no row moves
-//             (QA pass 14 / lane inpage-timeouts: the bought hours over the jobs moved them 94 px at 844x390; with work left they are not over the jobs)
 //   QR-ENTER  Tamsin's board, opened by its own key, is off the screen once Enter's hunt runs (the coach's first hunt: it lay over the hero)
 // ════════════════════════════════════════════════════════════════════════
 import { clone, pageRun, pushEnvelope, openWin, sent, wait, plain, mutate } from './_alpha-windows.mjs';
@@ -29,11 +28,10 @@ const town = (e) => {
   e.hunt = Object.assign({}, e.hunt, { ended: true, session: { id: e.hunt.session_id, hunt: e.hunt.hunt_id, end_reason: 'left', preset: 0, entered_at: '2026-10-25T00:00:00Z', ended_at: '2026-10-25T00:20:00Z', phase: 'ended' } });
   e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, bank_cap: 40, gold: 90000 });
   e.inventory = Object.assign({}, e.inventory, { shrimp: 30, bones: 5, rat_tail: 9, slime_gel: 4, small_fang: 3, wheat: 6, copper_ore: 8, normal_logs: 5 });
-  e.work_day = { cap_ms: 36000000, today_ms: 7200000, left_ms: 28800000, premium: false };
   e.trade_jobs = tradeJobsFixture(e.now, { cooking: 3, smithing: 5 });
   /* a second row under the first, so a quote that went would move it */
   e.trade_jobs.recipes.push({ id: 'imbuement_fire_ward', name: 'Make Fire Ward', trade: 'artificing', kind: 'imbuement', band: 0, face: 'fire_ward', r_level: 1, inputs: { bones: 4 }, quote: { ok: false, error: 'band_locked' } });
-  e.time_blocks = { hunt: block('hunt'), work: block('work') };
+  e.time_blocks = { hunt: block('hunt') };
   e.blessings = { held: [], permille: 0, free_until: 30, tiers: [{ tier: 1, permille: 320, price: 110, held: false }, { tier: 2, permille: 630, price: 165, held: false }] };
 };
 const SIZES = [['desk', { width: 1440, height: 900 }], ['phone', { width: 844, height: 390 }]];
@@ -116,35 +114,12 @@ async function checks(overrides, shots, opts = {}) {
         };
         const quote = () => page.evaluate((w) => { const q = [...document.querySelectorAll(w + '.hw-job-quote')].find((e) => e.textContent); return q ? getComputedStyle(q).visibility : null; }, W);
         if (await quote() !== 'visible') fails.push('QR-START [' + tag + '] CONTROL: no quote stands before a job: ' + await quote());
-        /* with work left the bought hours are not over the jobs (work.js is-spent: they show once the day is spent, QR-ASK's spent day below). Set
-           v0.3.9 (CI 48933289250): since the Work sheet's room rules (lane/phone-reads) a spent sheet hides the list, so a Start no longer moved the
-           rows under bought hours shown on a day with work left; the rule is read where it stands, before the Start */
-        const overWithWork = await page.evaluate((w) => { const b = document.querySelector(w + '.hw-work-blocks'), j = document.querySelector(w + '.hw-jobs-detail');
-          return !!b && !!j && !b.hidden && b.getClientRects().length > 0 && b.getBoundingClientRect().bottom <= j.getBoundingClientRect().top + 1; }, W);
-        if (overWithWork) fails.push('QR-START [' + tag + '] with work left the bought hours stand over the jobs (they show once the day is spent)');
         await holds(page, 'QR-START', '[' + tag + '] a job\'s Start', W + '.hw-job', () => tap(page, W + '[data-hs-act="work-go"]:not([disabled])'));
         if (sent(s, 'hr_trade_job_start').length !== 1) fails.push('QR-START [' + tag + '] CONTROL: Start sent ' + sent(s, 'hr_trade_job_start').length);
         await wait(page, (w) => document.querySelector(w + '.hw-jobs-now.is-on'), W, 3000);
         if (await quote() === 'visible') fails.push('QR-START [' + tag + '] a quote still reads while the job runs');
         await shot(page, 'question-rows-job-' + tag);
         await holds(page, 'QR-START', '[' + tag + '] a job\'s Stop', W + '.hw-job', () => tap(page, W + '[data-hs-act="tjob-stop"]'));
-      }
-      { // QR-ASK on a spent day: the bought hours stand over the jobs (work.js; with work left they are the list's foot) and their question pushes none of them
-        const W = WIN('skills-trade');
-        s.onCall = null;
-        s.env.work_day = { cap_ms: 36000000, today_ms: 36000000, left_ms: 0, premium: false };
-        await pushEnvelope(page, s);
-        const over = await wait(page, (w) => { const b = document.querySelector(w + '.hw-work-blocks'), j = document.querySelector(w + '.hw-jobs-detail');
-          /* the Jobs board (work-jobs.js): the bought hours over the picked job's card */
-          return !!b && !!j && !b.hidden && b.getClientRects().length > 0 && b.getBoundingClientRect().bottom <= j.getBoundingClientRect().top + 1; }, W, 3000);
-        if (!over) fails.push('QR-ASK [' + tag + '] CONTROL: on a spent day the bought hours do not stand over the jobs');
-        else {
-          await page.waitForTimeout(300);
-          await holds(page, 'QR-ASK', '[' + tag + '] the town work block\'s question', W + '.hw-job', () => tap(page, W + '[data-hs-act="wblock-ask"]'));
-          await answered(page, 'QR-ASK', '[' + tag + '] the town work block\'s question', W + '[data-hs-act="wblock-yes"]');
-          await tap(page, W + '[data-hs-act="wblock-no"]');
-          await page.waitForTimeout(300);
-        }
       }
       if (tag === 'desk') { // QR-ENTER, with Keep several windows open (src/data/the-path.js STACK_WINDOWS): one window at a time, the default,
         // shuts the board when Hunts opens, so only here does Enter's own clearing keep it off the hunt (run 50818132047, after lane/one-window)
@@ -177,11 +152,10 @@ async function checks(overrides, shots, opts = {}) {
 
 const MUTANTS = [
   ['QR-SELL a tip\'s ring takes the list back to its button while the player scrolls', 'src/shell/launcher-coach.js', 'if (land && scrollOf(target) !== land.at) land.ends = 0;', ''],
-  ['QR-SELL the sale\'s question pushes the rows', 'src/styles/windows.css', ':is(.hw-sell-ask, .hw-services, .hw-work-blocks) > .hw-confirm:not(.hw-bless-confirm) { position: absolute;', '.hw-none-such { position: absolute;'],
+  ['QR-SELL the sale\'s question pushes the rows', 'src/styles/windows.css', ':is(.hw-sell-ask, .hw-services) > .hw-confirm:not(.hw-bless-confirm) { position: absolute;', '.hw-none-such { position: absolute;'],
   ['QR-SELL the sale\'s question stays at the list\'s top', 'src/styles/windows.css', '.hw-sell-ask { position: sticky; top: 32px;', '.hw-sell-ask { position: relative; top: 0;'],
   ['QR-SELL a phone\'s question lies under its tabs', 'src/styles/windows.css', '  .hw-sell-ask { top: 0; }\n', '  .hw-sell-ask { top: 40px; }\n'],
-  ['QR-ASK the stamina question pushes the Blessings', 'src/styles/windows.css', ':is(.hw-sell-ask, .hw-services, .hw-work-blocks) >', ':is(.hw-sell-ask, .hw-work-blocks) >'],
-  ['QR-ASK the work block\'s question pushes the jobs', 'src/styles/windows.css', ':is(.hw-sell-ask, .hw-services, .hw-work-blocks) >', ':is(.hw-sell-ask, .hw-services) >'],
+  ['QR-ASK the stamina question pushes the Blessings', 'src/styles/windows.css', ':is(.hw-sell-ask, .hw-services) >', ':is(.hw-sell-ask) >'],
   ['QR-ASK a question drawn over the rows opens cut at the fold', 'src/shell/press-ack.js', "    if (lift > 0) c.style.setProperty('translate', '0 ' + -Math.ceil(lift) + 'px');\n", ''],
   ['QR-ASK a question drawn over the rows scrolls them', 'src/shell/press-ack.js', "  if (c.ownerDocument.defaultView.getComputedStyle(c).position === 'absolute') {", '  if (false) {'],
   ['QR-START the quotes go as the job starts', 'src/shell/windows/work-jobs.js', "style(quote, 'visibility', v.job ? 'hidden' : '');", "style(quote, 'visibility', '');"],
@@ -189,7 +163,6 @@ const MUTANTS = [
   /* the hold line ("Tess can't hunt while a job runs") stands before a job and during it, out of the rows' way (the card's line on a desktop,
      laid over the rows on a sheet: work.css); let into the flow once a job runs, it comes with the Start and goes with the Stop */
   ['QR-START the why comes and goes', 'src/shell/windows/work-jobs.js', "'is-hold', !!v.hold);", "'is-hold', !!v.hold && !v.job);"],
-  ['QR-START the bought hours stand over the jobs', 'src/shell/windows/work.js', "cls(root.querySelector('.hw-jobs'), 'is-spent', !!day && leftMs <= 0);", "cls(root.querySelector('.hw-jobs'), 'is-spent', true);"],
   ['QR-ENTER Tamsin\'s board stays over the hunt', 'src/shell/windows/hunts.js', " ctx.wm.close('tally'); if (ctx.wm.clearWay) ctx.wm.clearWay(); });", ' });'],
 ];
 

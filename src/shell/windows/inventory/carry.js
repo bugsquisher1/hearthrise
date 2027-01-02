@@ -27,7 +27,7 @@ import '../../../data/text/late/carry.js';
 import '../../../data/text/late/details.js';
 import { text, cls, attr, prop, markup } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
-import { gold, hoursWords, whole, listWords } from '../../../render/format.js';
+import { gold, whole, listWords } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { traitName, traitRule, traitGain } from '../../../render/source-names.js';
 import { glyphSvg, itemIconHtml, itemName } from '../../widgets/bits.js';
@@ -105,7 +105,6 @@ export function carryOffWhy(st, c, q, o) {
   if (c.day.max !== null && c.day.done >= c.day.max) return refusalWords('carry_day_cap');
   const job = jobHold(st.cs, o.named);
   if (job) return job;
-  if (c.work.needMs !== null && c.work.leftMs !== null && c.work.leftMs < c.work.needMs) return t('carry.no_work');
   if (purseShort(st.cs, q.fee)) return t('carry.short_gold', { gold: gold(q.fee - (goldOf(st.cs) || 0)) });
   return '';
 }
@@ -147,8 +146,7 @@ function rowHtml(ctx, p, x, on, first) {
 }
 const cantHtml = (ctx, p, x) => '<li class="hw-fit"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, x.base) + '</span><span class="hw-fit-name"><b>' + esc(itemName(x.base)) + '</b><small class="hw-fit-delta">'
   + esc(x.quote.error === 'lower_tier' ? t('carry.cant_lower', { name: pieceName(p) }) : refusalWords(x.quote.error)) + '</small></span></li>';
-export const costsHtml = (c, q, poor) => (poor ? factHtml(t('carry.price'), gold(q.fee), '', true) : '') + q.parts.map((x) => factHtml(t('carry.parts'), t('carry.parts_of', { need: whole(x.need), ground: huntName(x.ground) }), t('carry.parts_have', { have: whole(x.have) }), x.have < x.need)).join('')
-  + (c.work.needMs !== null && c.work.leftMs !== null ? factHtml(t('carry.work'), hoursWords(c.work.needMs), t('carry.work_left', { left: hoursWords(c.work.leftMs) }), c.work.leftMs < c.work.needMs) : '');
+export const costsHtml = (c, q, poor) => (poor ? factHtml(t('carry.price'), gold(q.fee), '', true) : '') + q.parts.map((x) => factHtml(t('carry.parts'), t('carry.parts_of', { need: whole(x.need), ground: huntName(x.ground) }), t('carry.parts_have', { have: whole(x.have) }), x.have < x.need)).join('');
 
 /** The item to wait for when none of its kind is held: the main line's next one up, by the Level it asks, or null at the top. Pure. */
 export function nextOf(p) {

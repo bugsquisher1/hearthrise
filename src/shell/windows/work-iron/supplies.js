@@ -4,10 +4,10 @@
 // Players bought 1.02M gold of store Turnip drinks while they held 127,000 Turnips: nothing said which job makes what the party drinks. This panel lists the food,
 // drinks, arrows, bolts and runes the company used an hour over its hunts of the last 7 days (the jobs read's `use`, 1646-kit-real-hours.sql), a store supply counted
 // under the crafted one it stands in for (src/data/supply-basics.js `partner`), with what is owned, how long that lasts and what a full hunting day still needs.
-// Set Order opens the job on the board with that amount asked for; the server prices it, holds it to the materials and the work time, and checks it again at Start.
+// Set Order opens the job on the board with that amount asked for; the server prices it, holds it to the materials, and checks it again at Start.
 // Nothing here starts a job, spends or gates.
 //
-//   kitHead(title)  a heading with the panel's press at its end   ·   suppliesHtml()  the panel   ·   patchSupplies(panel, ctx, st, view, names)  draw it   ·   supplyRows(list, held, hours)  its rows. Pure
+//   suppliesHtml()  the panel   ·   patchSupplies(panel, ctx, st, view, names)  draw it   ·   supplyRows(list, held, hours)  its rows. Pure
 //   runesFirst(list)  the use with Shop runes the company can better counted under its own. Pure
 //   partyUse(use, face)  how many of `face` the party uses an hour, the store's version counted in; 0 for none. Pure
 // ════════════════════════════════════════════════════════════════════════
@@ -22,12 +22,15 @@ import { ITEMS } from '../../../data/items.js';
 import { runeTierOf, versionStep } from '../../../data/runes.js';
 import { BASIC_EFFECT_SHARE, BASIC_SUPPLIES } from '../../../data/supply-basics.js';
 import { STAMINA_MAX_MS } from '../../../data/hunt-sessions.js';
+import { staminaOf } from '../../../session/hunt-sections.js';
 import { shutWords } from '../../job-words.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { span } from '../shop-iron/parts.js';
 import { perTryOf } from '../work-jobs.js';
 
 const HOUR = 3600000;
+/** The hero's hunting day, as the server holds their Stamina. */
+export const dayMsOf = (cs) => (staminaOf(cs) || {}).capMs || STAMINA_MAX_MS.free;
 /* crafted supply -> its store row */
 const STORE = new Map(BASIC_SUPPLIES.map((b) => [b.partner, b]));
 
@@ -57,13 +60,13 @@ export const partyUse = (use, face) => (use[face] || 0) + (STORE.has(face) ? use
 const wholeOf = (r) => { const o = r.order, q = r.quote; return o ? (o.ok ? o : null) : q && q.ok ? { amount: q.count * perTryOf(r.id), made: q.made ?? q.count * perTryOf(r.id) } : null; };
 /** The goods one ordered makes, on the server's own yield: under 1 where a job can fail. Pure. */
 export const yieldOf = (r) => { const o = wholeOf(r); return o && o.amount > 0 && o.made > 0 ? Math.min(1, o.made / o.amount) : 1; };
-/** The goods the materials held are enough for, whatever the work day allows; Infinity for a job that takes none. Pure. */
+/** The goods the materials held are enough for, however long the longest job is; Infinity for a job that takes none. Pure. */
 export function matsFor(r, held) {
   const o = r.order && r.order.ok ? r.order : null, needs = o ? o.needs : r.inputs || {}, per = o ? o.amount : perTryOf(r.id);
   return Math.min(...Object.entries(needs).filter(([, n]) => n > 0).map(([id, n]) => ((held[id] || 0) * per) / n), Infinity);
 }
 
-/** Is it the materials that hold the job to `most` goods, not the work day? The server's max is whole lots (12 Carrot Juice, a lot of two crops), so the
+/** Is it the materials that hold the job to `most` goods, not the longest job? The server's max is whole lots (12 Carrot Juice, a lot of two crops), so the
     materials left over from one that is held by them always make less than a lot more. Pure. */
 export const matsBound = (r, held, most) => (matsFor(r, held) - ((r.order && r.order.ok && r.order.lot) || perTryOf(r.id))) * yieldOf(r) <= most;
 
@@ -82,8 +85,6 @@ export function supplyRows(list, held, hours) {
   return out.sort((a, b) => rank(a) - rank(b) || Number(isRune(b.r)) - Number(isRune(a.r)) || cost(b) - cost(a) || b.per - a.per);
 }
 
-export const kitHead = (title, cls) => '<div class="wk-kit-head">' + IK.sec(title, { cls }) + IK.btn(t('bench.kit'), { act: 'wkit', link: true, cls: 'wk-link wk-kit-go' }) + '</div>';
-
 export const suppliesHtml = () => '<div class="wk-tiers wk-kit" hidden><div class="wk-tiers-head">' + IK.sec(t('bench.kit')) + IK.btn(t('bench.tiers_close'), { act: 'wkit-close' }) + '</div>'
   + '<p class="wk-tiers-note wk-kit-note"></p>'
   + '<div class="wk-kit-table"><div class="wk-kit-row is-head"><span></span><span>' + esc(t('bench.kit_item')) + '</span>' + ['bench.kit_rate', 'bench.kit_owned', 'bench.kit_lasts', 'bench.kit_need'].map((k) => '<span>' + esc(t(k)) + '</span>').join('') + '<span></span></div>'
@@ -96,13 +97,13 @@ const rowHtml = (doc, g, x) => element(doc, '<li class="wk-kit-row" data-id="' +
 export function patchSupplies(panel, ctx, st, view, names) {
   prop(panel, 'hidden', !view.kit);
   if (!view.kit) return;
-  const hours = STAMINA_MAX_MS[st.day && st.day.premium ? 'premium' : 'free'] / HOUR, list = supplyRows(st.list, st.held, hours), none = panel.querySelector('.wk-kit-none');
+  const hours = dayMsOf(st.cs) / HOUR, list = supplyRows(st.list, st.held, hours), none = panel.querySelector('.wk-kit-none');
   text(panel.querySelector('.wk-kit-note'), t('bench.kit_note', { hours: span(hours * HOUR) }));
   prop(panel.querySelector('.is-head'), 'hidden', !list.length);
   rows(panel.querySelector('.wk-kit-list'), list, { key: (x) => x.r.id, build: (x) => rowHtml(panel.ownerDocument, ctx.glyphs, x), patch: (li, x) => {
     const set = (k, words) => text(li.querySelector('[data-c="' + k + '"]'), words), go = li.querySelector('button'), can = x.most > 0;
     text(li.querySelector('.wk-job-name'), names.goods(x.r));
-    const said = !x.need ? '' : !can ? shutWords(st.cs, x.r) : x.most < x.need ? t(matsBound(x.r, st.held, x.most) ? 'bench.kit_most' : 'bench.kit_max', { n: whole(x.most) }) : '';
+    const said = !x.need ? '' : !can ? shutWords(st.cs, x.r) : x.most < x.need ? matsBound(x.r, st.held, x.most) ? t('bench.kit_most', { n: whole(x.most) }) : '' : '';
     text(li.querySelector('.wk-job-line'), [x.shop ? t('bench.kit_for', { name: itemName(x.shop) }) : '', said].filter(Boolean).join(' · ') || TRADES[x.r.trade].name);
     set('rate', whole(Math.max(1, Math.round(x.per))));
     set('owned', whole(x.owned));

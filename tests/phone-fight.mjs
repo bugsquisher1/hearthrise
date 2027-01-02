@@ -510,7 +510,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
       const r = [...document.querySelectorAll('.ph-nav > span')].map((e) => e.getBoundingClientRect()).sort((a, b) => a.left - b.left), b = document.querySelector('.ph-place > b');
       return [...r.slice(1).flatMap((x, i) => x.left - r[i].right < 2 ? ['two words of the bottom touch'] : []), ...(b.scrollWidth > b.clientWidth + 1 ? ['the ground\'s name is cut: ' + b.textContent] : [])];
     })) fails.push(at + ': ' + l);
-    for (const [id, q, least] of [['settings', '.si-foot > button', 1], ['storage', '.stg-foot > button', 1], ['hunt-party', '.so-foot > button', 2], ['skills-trade', '.wk-after button', 1]]) {
+    for (const [id, q, least] of [['settings', '.si-foot > button', 1], ['storage', '.stg-foot > button', 1], ['hunt-party', '.so-foot > button', 2], ['skills-trade', '.wk-foot > button', 2]]) {
       const win = '[data-hs-win="' + id + '"] ';
       await page.locator('.ph-base [data-win="menu"]').tap(); await page.locator('.ph-menu [data-hs-open="' + id + '"]').first().tap();
       if (!await wait(page, (s) => !!document.querySelector(s), win + q, 9000)) { fails.push(at + ' CONTROL ' + id + ' did not open'); continue; }

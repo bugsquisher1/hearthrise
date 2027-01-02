@@ -28,9 +28,9 @@ export const PAGES = Object.freeze({
   /* ...and before the Rat King, for a player whose interrupt waits for a wind-up for the first time there */
   king_ahead: [USE_WHEN],
   /* the later trips home, a lesson each (src/shell/coach-trips.js) */
-  cook_first: [page('heroes', ':is(.it-heroes, .char-strip:not(:has(.it-heroes)))'), page('work'), page('meals'), page('work_time', IN('skills-trade', '.wk-dayw'), 'skills-trade')],
+  cook_first: [page('heroes', ':is(.it-heroes, .char-strip:not(:has(.it-heroes)))'), page('work'), page('meals')],
   sewer_task: [page('tasks')],
   /* the first hunting ground the player picks: the Hunts window, part by part */
-  go_below: [page('hunts'), page('stamina', ':is(.hi-stam:not(.is-work), .char-strip:not(:has(.it-heroes)) .char-tab)'), page('grounds', IN('hunts', ':is(.hi-map, .hw-hunt-list)'), 'hunts'), page('ground_levels', IN('hunts', '.hw-hunt[data-hunt="millrace_sewer"]'), 'hunts'),
+  go_below: [page('hunts'), page('stamina', ':is(.hi-stam, .char-strip:not(:has(.it-heroes)) .char-tab)'), page('grounds', IN('hunts', ':is(.hi-map, .hw-hunt-list)'), 'hunts'), page('ground_levels', IN('hunts', '.hw-hunt[data-hunt="millrace_sewer"]'), 'hunts'),
     page('depth', IN('hunts', ':is(.hd-head, .hw-dp)'), 'hunts'), page('risk', IN('hunts', '.hw-stance:not([hidden])'), 'hunts')],
 });

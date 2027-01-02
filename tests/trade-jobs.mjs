@@ -45,6 +45,10 @@
 //              tries it asks nothing. The other has the browser closed. Both end the same (sweep, the day's cap, a Stop): goods, XP, work
 //              day, purse, result and the journal's sums. A second ask lands nothing; a yield cut under a running job never takes back or
 //              hands back what landed; anon and another account reach nothing
+//   TJ-NO-LIMIT NO DAILY LIMIT ON TOWN WORK (Tyler 2027-01-01: "Remove it"; 4110 to 4112): a hero whose old day was worked through starts the longest job there
+//              is, over a day long; 23 hours in, the sweep and a Collect both leave it running; it lands its whole count with the browser closed and with
+//              the page open alike, nothing handed back; Premium makes no longer day. The arms in OLD_CLOCK (TJ-DAY, TJ-RULE, TJ-MIDNIGHT and the rest)
+//              drive the inert clock instead, with the last rows the game held planted for the arm alone (tests/_work-clock.mjs)
 //   TJ-DAY     a job the day ends stops at work_cap with the day used and the fee of its unattempted sets back; a work block bought
 //              under a running job moves its end (the sweep at the old end answers not_due and later collects the whole count)
 //   TJ-RULE    the standing work rule buys for a running job (09 4.11 row 7), the browser closed: nothing for a hero with no job; the
@@ -127,6 +131,7 @@ import { bootReplay, chainFiles, ROOT } from './schema-replay.mjs';
    index by HARNESS.loadEdge; tests/_fuel-runs.mjs). */
 import { plantFuelRuns } from './_fuel-runs.mjs';
 import { pressMade } from './_slots.mjs';
+import { plantWorkClock } from './_work-clock.mjs';
 
 const MUTATE = process.argv.includes('--mutate');
 const MIN = 60000;
@@ -689,6 +694,36 @@ const ARMS = {
     await db.query('rollback to savepoint tj_cut');
     if (!l1 || !l1.landed || !(had.attempts > 4)) p.push('harness: the cut job landed ' + js(l1 && l1.landed));
     else if (!stop || stop.ok !== true || js(now) !== js([goods, xp, (14 - had.attempts) * SH]) || stop.refunded !== 14 - had.attempts) p.push('a catalogue cut under a job that landed ' + had.attempts + ' tries: the stop answered ' + js(stop && { ...stop, envelope: 0 }) + ', left ' + js(now) + ', want ' + js([goods, xp, (14 - had.attempts) * SH]));
+    return p;
+  },
+
+  async 'TJ-NO-LIMIT'(db) {
+    const p = [], lands = {};
+    await lit(db);
+    for (const door of ['closed', 'viewed']) {
+      await pin(db, at('10:00'));
+      const u = await makeHero(db);
+      await setPurse(db, u, 500000000);
+      await db.query('update public.player_state set work_day = $2::date, work_ms = $3 where user_id = $1 and slot = 0', [u, DAY, 10 * HOUR]);
+      const most = await quote(db, u, 'log_b0', null), count = Number(most && most.count_cap);
+      const s1 = await start(db, u, 'log_b0', count, Number((await quote(db, u, 'log_b0', count)).fee));
+      if (!s1 || s1.ok !== true) { p.push(door + ': after ten hours of work the longest job (' + js(most) + ') answered ' + js(s1)); continue; }
+      const job = await openJob(db, u), from = msOf(at('10:00')), ends = new Date(job.ends_at).getTime();
+      if (!(ends - from > DAY_MS)) p.push(door + ': the longest job ends after ' + (ends - from) / HOUR + ' h, want over a day');
+      await pin(db, new Date(from + 23 * HOUR).toISOString());
+      await sweep(db);
+      const soon = await end(db, u, false);
+      if (!(await openJob(db, u)) || !soon || soon.error !== 'not_due') p.push(door + ': 23 hours in, the job was stopped: ' + js(soon));
+      await pin(db, new Date(ends + MIN).toISOString());
+      if (door === 'closed') await sweep(db); else await end(db, u, false);
+      const got = await landed(db, u, job), want = expected(job, 1e12);
+      lands[door] = js([got.result && got.result.attempts, got.end]);
+      if (!got.result || got.end !== 'done' || got.result.attempts !== count || got.result.refunded !== 0 || want.attempts !== count) p.push(door + ': the longest job landed ' + js(got) + ', want its whole count of ' + count);
+    }
+    if (lands.closed !== lands.viewed) p.push('closed it landed ' + lands.closed + ', with the page open ' + lands.viewed);
+    const u = await makeHero(db), base = () => one(db, 'select public.hr_work_base_ms($1::uuid, 0)::text', [u]), free = await base();
+    await db.query("update public.player_state set premium_until = now() + interval '30 days' where user_id = $1", [u]);
+    if (await base() !== free) p.push('Premium makes a longer day: ' + free + ' and ' + await base());
     return p;
   },
 
@@ -1877,11 +1912,14 @@ const ARMS = {
   },
 };
 
+/* the arms that drive the retired clock (tests/_work-clock.mjs), planted inside the arm's own transaction */
+const OLD_CLOCK = new Set(['TJ-BOTH', 'TJ-STOP', 'TJ-STALE', 'TJ-RETRY', 'TJ-TWIN', 'TJ-ORDER', 'TJ-DAY', 'TJ-RULE', 'TJ-MIDNIGHT', 'TJ-TIME']);
+
 async function runArms(db, only) {
   const out = {};
   for (const name of Object.keys(ARMS)) {
     if (only && !only.includes(name)) continue;
-    try { out[name] = await H.inTx(db, () => ARMS[name](db)); } catch (e) { out[name] = [(e && e.harness ? 'harness: ' : 'threw: ') + String(e && e.message).slice(0, 400)]; }
+    try { out[name] = await H.inTx(db, async () => { if (OLD_CLOCK.has(name)) await plantWorkClock(db); return ARMS[name](db); }); } catch (e) { out[name] = [(e && e.harness ? 'harness: ' : 'threw: ') + String(e && e.message).slice(0, 400)]; }
   }
   return out;
 }
@@ -1901,6 +1939,7 @@ async function darkBeforeTheCut(plant = false) {
 
 /* SQL MUTANTS, planted in the live body (each anchor found exactly once), and the arm that must go red. */
 const MUTANTS = [
+  { arm: 'TJ-NO-LIMIT', name: 'the old day of work is back', sql: 'update public.hr_work_day set free_min = 480, premium_extra_min = 120', undo: 'update public.hr_work_day set free_min = 2880, premium_extra_min = 0' },
   { arm: 'TJ-BUSY', name: 'the hunt door does not see a trade job', fn: 'public.hr_hunt_enter_check(uuid,integer,text,jsonb,integer,integer,boolean)',
     find: '  if exists (select 1 from public.trade_jobs j where j.user_id = p_uid and j.slot = p_slot and j.settled_at is null) then', repl: '  if false then' },
   { arm: 'TJ-BUSY', name: 'Carry on lets HRJ01 stop the press for all', fn: 'public.hr_carry_on(integer[],bigint,uuid,jsonb)',

@@ -22,11 +22,11 @@ import { escapeHtml as esc } from '../utils/dom.js';
 import { timeOfferOf } from '../session/time-sections.js';
 import { huntBlockOf, goldOf } from '../session/item-sections.js';
 import { homeOf } from '../session/home-sections.js';
-import { huntOf, staminaOf, serverNowOf } from '../session/hunt-sections.js';
-import { townFree, workDayAt } from '../session/trade-sections.js';
+import { huntOf, staminaOf } from '../session/hunt-sections.js';
+import { townFree } from '../session/trade-sections.js';
 import { nextWorkPrice, worksOpen } from './windows/house-works.js';
 import { answerTimeOffer } from '../session/time-intents.js';
-import { hoursWords, gold, shortTime } from '../render/format.js';
+import { hoursWords, gold } from '../render/format.js';
 import { runIntent } from './intent-words.js';
 import { targetOf } from './goto.js';
 import { t } from '../render/player-text.js';
@@ -55,16 +55,16 @@ export function offerShown(cs) {
   return left && block && left.shownMs >= block.blockMs ? null : o;
 }
 
-/* a hero with less Stamina than this is out of it; with less Work Time than this it has no job worth the walk */
-const OUT_MS = 15 * 60000, WORK_MS = 30 * 60000;
+/* a hero with less Stamina than this is out of it */
+const OUT_MS = 15 * 60000;
 
 /** WORK COMES BEFORE THE PURSE (third party audit 67: two new parties ran out of Stamina the morning after sign-up, and the one tip was
-    "238,032 gp" with 10h of free Work Time unsaid on all four heroes). While the hero of the hunting offer stands free in town with Work Time
-    left, the card says so and opens Work; the extra time is its second sentence, and its own card once a job runs. { leftMs, out }, or null. */
+    "238,032 gp" with work open to all four heroes unsaid). While the hero of the hunting offer stands free in town, the card says so and opens
+    Work; the extra hunting time is its second sentence, and its own card once a job runs. { out }, or null. */
 export function workFirst(cs, o) {
   if (!o || o.kind !== 'hunt' || !townFree(cs)) return null;
-  const st = staminaOf(cs), srv = serverNowOf(cs), day = workDayAt(cs, Number.isFinite(srv) ? srv : Date.now());
-  return st && day && day.leftMs >= WORK_MS ? { leftMs: day.leftMs, out: st.shownMs < OUT_MS } : null;
+  const st = staminaOf(cs);
+  return st ? { out: st.shownMs < OUT_MS } : null;
 }
 
 /** THE GOLD'S FIRST ANSWER (critic 2026-12-13 C1-F26: "+2 h for 222,304 gp · Your purse is filling up" while the House sat unbought): the
@@ -95,7 +95,7 @@ export function offerCardHtml(cs) {
     : wp ? t(iron ? 'coach.io_works_price' : 'coach.offer_works_price', { price: gold(wp) }) : '';
   const work = workFirst(cs, o);
   const title = t(works ? 'coach.offer_works_title' : !work ? 'coach.offer_title' : work.out ? 'coach.stamina_out_title' : 'coach.stamina_low_title');
-  const sub = work ? t('coach.pg_work_time_t') + ': ' + shortTime(work.leftMs) : block;
+  const sub = work ? '' : block;
   /* THE PRICE IS NEVER A SCROLL AWAY (fast-forward QA 2026-12-11, 750x342 under the hunt bar: the block's price line sat in the words'
      46 px scroll box, under the offer's sentence): it stands under the title, outside the box that scrolls (shell.css .hs-coach-price). */
   return '<p class="hs-pointer is-offer" role="note" data-tutorial="' + OFFER_CARD + '" data-coach="' + OFFER_CARD + (sc.pending ? ':wait' : work ? ':work' : '') + '">'

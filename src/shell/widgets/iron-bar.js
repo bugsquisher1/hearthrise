@@ -47,7 +47,7 @@ import { BAR_SUPPLIES, barGroups, groupCells, groupOffers, hiddenCount, mayMove,
 import { nameEditorHtml } from '../inline-name.js';
 import { targetButtonsHtml, stanceButtonsHtml, distanceHtml, effectsDoorHtml, followOf } from './settings-intent.js';
 import { firstTargetHtml } from './first-target.js';
-import { staminaRowHtml, workRowHtml, patchWorkRow } from './iron-stamina.js';
+import { staminaRowHtml } from './iron-stamina.js';
 import { medalHtml, patchMedal } from './iron-medal.js';
 import { rowsHtml, patchCell, slotState, coolOf, filledNow, slotTipHtml } from './iron-slots.js';
 import { emptyTipHtml, unmetOf } from './iron-waits.js';
@@ -106,7 +106,7 @@ export function ironBarHtml(ctx, { prepDoor }) {
     + rows('r') + DIVIDER + equipped + '</div>'
     + suppliesHtml() + equipHtml()
     + '<div class="ik-panel hi-menu" role="menu"><b class="hi-pop-h"></b>' + ['edit', 'toggle', 'clear'].map((x) => '<button type="button" class="hh-seg" role="menuitem" data-hs-act="hi-menu" data-x="' + x + '"></button>').join('') + '</div>'
-    + effectsHtml() + '<div class="hb-tip" role="tooltip"></div><div class="ik-panel hi-town">' + staminaRowHtml() + workRowHtml() + '</div>'
+    + effectsHtml() + '<div class="hb-tip" role="tooltip"></div><div class="ik-panel hi-town">' + staminaRowHtml() + '</div>'
     + '<div class="hb-drop" role="menu" aria-label="' + t('widgets.drop_the_action') + '"><b class="hb-drop-t"></b>'
     + '<button type="button" class="hh-tool" role="menuitem" data-hs-act="drop" data-x="swap"></button>'
     + '<button type="button" class="hh-tool" role="menuitem" data-hs-act="drop" data-x="insert">' + t('widgets.insert_here') + '</button>'
@@ -190,7 +190,6 @@ export function patchIronBar(el, ctx, b) {
   patchMedal(el.querySelector('.hi-medal'), bar, cs, { hp, mana, xp, due: v.due, level: v.level, name: nameOf(cs), lines }, b.now);
   attr(bar, 'style', '--hi-heat:' + Math.round((xp || 0) * 50) / 50);
   cls(bar, 'is-idle', !hero);   // home from a hunt: Stamina stands here, not in the Analyzer
-  if (!hero) patchWorkRow(el, ctx);
   const says = (k, cur, max, f) => {
     const at = el.querySelector('[data-v="' + k + '"]'), known = Number.isFinite(cur) && Number.isFinite(max);
     text(at.firstChild, !known ? '–' : pct ? Math.round(f * 100) + '%' : whole(cur));

@@ -7,7 +7,7 @@
 .hw-trade-list:has(> .hw-pane[data-pane="jobs"].is-on) { flex: 0 1 auto; display: flex; flex-direction: column; overflow: hidden; }
 .hw-pane[data-pane="jobs"].is-on { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .hw-pane[data-pane="jobs"] > .hw-jobs:not([hidden]) { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
-.hw-jobs-now, .hw-jobs-why, .hw-work-day { flex: none; }
+.hw-jobs-now, .hw-jobs-why { flex: none; }
 /* the running job's line: one slim strip over the board, its room always kept (QA pass 13) */
 .hw-jobs > .hw-jobs-now { min-height: 40px; margin: 0 0 6px; padding: 4px 10px; align-items: center; }
 .hw-jobs > .hw-jobs-why { margin: 0 0 4px; }
@@ -15,13 +15,11 @@
 .hw-jobs > .hw-jobs-why:empty { display: none; }
 /* ...a plain line while no job runs: the well is for the job at work */
 .hw-jobs > .hw-jobs-now:not(.is-on) { background: none; box-shadow: none; padding-left: 0; color: var(--ink-2); }
-/* ...which says the work day while no job has run: one line either way, so a Start moves no row (QR-START) */
+/* ...which says no job runs until one has: one line either way, so a Start moves no row (QR-START) */
 .hw-jobs > .hw-jobs-now { height: 40px; box-sizing: border-box; }
-.hw-jobs-now > :is(.hw-work-day, .hw-burying-q) { flex: 1 1 auto; min-width: 0; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* ...the work left stands whole and the last job's result takes two lines beside it (live v0.3.31 at 1440x900: both cut to "Res…" and "Raw S…") */
-.hw-jobs-now:not(.is-on):not(.is-idle) > .hw-work-day { flex: 0 0 auto; max-width: 42%; white-space: normal; line-height: 1.3; }
+.hw-jobs-now > :is(.hw-jobs-none, .hw-burying-q) { flex: 1 1 auto; min-width: 0; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hw-jobs-now:not(.is-on) > .hw-jobs-last { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.3; }
-.hw-jobs-now.is-on > .hw-work-day, .hw-jobs-now.is-idle > .hw-jobs-last { display: none; }
+.hw-jobs-now:not(.is-idle) > .hw-jobs-none, .hw-jobs-now.is-idle > :is(.hw-burying-q, .hw-jobs-last) { display: none; }
 /* the board asks the room it needs to show the list, not the whole list, so the window docks above the bar (window-fit.js) */
 .hw-jobs-board { flex: 0 1 clamp(240px, calc(100vh - 445px), 560px); min-height: 0; display: grid; grid-template-columns: 132px minmax(0, 1fr) 296px; grid-template-rows: minmax(0, 1fr); gap: 0 12px; }
 .hw-jobs-cats.hw-cats { flex-direction: column; flex-wrap: nowrap; align-self: start; margin: 0; }
@@ -53,10 +51,6 @@
 .hw-jobs-line.is-on .hw-jpick-name > b, .hw-jobs-line.is-on .hw-jpick-sub { color: var(--gold-2); }
 .hw-jobs-side { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
 .hw-jobs-cats > .hw-work-company { margin: 10px 10px 0; font-size: var(--t-micro); }
-/* a spent day's next press is a block: the bought work stands over the card (QA pass 14) */
-.hw-jobs.is-spent .hw-work-blocks { order: -1; }
-/* ...and with work left the card keeps the side to itself (the day line says the work left): the bought work shows once the day is spent */
-.hw-jobs:not(.is-spent) .hw-work-blocks { display: none; }
 /* the card: the job, what it uses and the quote over the full width; the Amount and Start on their own line under it */
 .hw-jobs-detail > .hw-work-row { flex-wrap: wrap; row-gap: 10px; padding: 0 0 10px; border-top: 0; border-bottom: 2px solid var(--steel-sep); }
 .hw-jobs-detail > .hw-work-row > .hw-line-name { flex: 1 1 150px; }
@@ -109,7 +103,7 @@
   .hs-win .hw-jobs-cats-more.is-back { right: auto; left: 0; }
   .hs-win .hw-jobs-cats-more[hidden] { display: none; }
   .hs-win .hw-jobs-side { overflow: visible; gap: 6px; }
-  /* the sheet keeps its height for the list: no idle line (the day over it says the work left), the bought work only once the day is spent, no fold note */
+  /* the sheet keeps its height for the list: no idle line, no fold note */
   .hs-win .hw-jobs-more, .hs-win .hw-jobs-detail .hw-job:not(.takes-gear) .hw-job-inputs { display: none; }   /* a Masterwork's stays: it takes a weapon or armor */
   .hs-win .hw-jobs-detail > .hw-work-row > .hw-job-spans { display: none; }   /* no room: the Amount box says the same */
   .hs-win .hw-jpick { min-height: 40px; }
@@ -124,23 +118,15 @@
   .hs-win .hw-jobs > .hw-jobs-now:not(.is-on) { align-items: flex-start; }
   .hs-win .hw-jobs:has(> .hw-jobs-now.is-on) > .hw-jobs-why { visibility: hidden; }
   .hs-win .hw-jobs:has(> .hw-jobs-why:not(:empty)) > .hw-jobs-now:not(.is-on) > .hw-jobs-last { -webkit-line-clamp: 1; }   /* its second line is the why's */
-  /* ...and while none runs the work left stands whole, the last job's result taking what is left beside it (QA phone pass 2026-12-11, every phone
-     size after a first job: "Town work left today: …" and "Last job: 2,044 Turnips in Storage …" each cut, the hours lost) */
-  .hs-win .hw-jobs-now:not(.is-on) > .hw-work-day { flex: 0 0 auto; max-width: 100%; }
-  .hw-work-resets { display: none; }
   .hs-win .hw-jobs-now.is-on > .hw-burying-q { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 18px; }
-  /* NOTHING CAN START (out hunting, or at other work; the why line under the day says so): the card, its quote and its off Start give their room
+  /* NOTHING CAN START (out hunting, or at other work; the why line says so): the card, its quote and its off Start give their room
      to the list, which is what there is to do (QA phone pass 2026-12-11 in a hunt: at 922x423 a 17 px sliver of list, at 812x375 none and the
      card cut under its quote) */
-  .hs-win .hw-jobs.is-out:not(.is-spent) .hw-jobs-side { display: none; }
-  /* ...and the day line gives its row to the why alone ("Leave the hunt first"): at 812x375 the sheet over a hunt's action bar holds the strip and one
+  .hs-win .hw-jobs.is-out .hw-jobs-side { display: none; }
+  /* ...and the job's line gives its row to the why alone ("Leave the hunt first"): at 812x375 the sheet over a hunt's action bar holds the strip and one
      whole job under it only so */
-  .hs-win .hw-jobs.is-out:not(.is-spent) > .hw-jobs-now { display: none; }
-  .hs-win .hw-jobs.is-out:not(.is-spent) > .hw-jobs-why { position: static; margin: 0 0 4px; }
-  /* a spent day: the bought work's question takes the sheet, the list (nothing starts) gives its room */
-  .hs-win .hw-jobs.is-spent :is(.hw-jobs-listcol, .hw-jobs-cats, .hw-job-quote, .hw-job-inputs) { display: none; }
-  .hs-win .hw-jobs.is-spent .hw-jobs-side { overflow-y: auto; min-height: 0; }
-  .hs-win .hw-jobs.is-spent .hw-jobs-board { grid-template-rows: minmax(0, 1fr); }
+  .hs-win .hw-jobs.is-out > .hw-jobs-now { display: none; }
+  .hs-win .hw-jobs.is-out > .hw-jobs-why { position: static; margin: 0 0 4px; }
   .hs-win .hw-jobs-cat.hw-cat { padding: 0 6px; }
   .hs-win .hw-jobs-cats > .hw-work-company, .hs-win .hw-jobs-detail .hw-work-lv { display: none; }
   .hs-win .hw-jobs-detail > .hw-work-row { flex-wrap: nowrap; padding: 0 0 4px; border-top: 0; border-bottom: 2px solid var(--steel-sep); }
@@ -227,13 +213,12 @@
 :root[data-ui="iron"] .hw-trade .hw-tabs { gap: calc(2 * var(--m-ap)); border-bottom: 0; box-shadow: inset 0 calc(-1 * var(--m-ap)) 0 var(--m-iron-1); margin-bottom: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .hw-trade .hw-tab { font: 700 var(--t-small)/1 var(--f-ui); letter-spacing: .04em; color: var(--m-stone-4); padding: calc(3 * var(--m-ap)) calc(5 * var(--m-ap)); border-bottom: calc(var(--m-ap)) solid transparent; }
 :root[data-ui="iron"] .hw-trade .hw-tab[aria-selected="true"] { color: var(--m-bone-1); border-bottom-color: var(--m-bronze-3); }
-/* the day strip: a cut iron band, the running job or the day's time in it, Collect and Stop at its right */
+/* the job strip: a cut iron band, the running job in it, Collect and Stop at its right */
 :root[data-ui="iron"] .hw-jobs > .hw-jobs-now,
 :root[data-ui="iron"] .hw-jobs > .hw-jobs-now:not(.is-on) { height: auto; min-height: calc(18 * var(--m-ap)); margin: 0 0 calc(3 * var(--m-ap)); padding: calc(2 * var(--m-ap)) calc(4 * var(--m-ap));
   border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/iron-well.png') 4 fill / calc(4 * var(--m-ap)) stretch;
   background: none; box-shadow: none; color: var(--m-bone-0); font: 500 var(--t-body)/1.3 var(--f-ui); }
 :root[data-ui="iron"] .hw-jobs-now.is-on > .hw-burying-q:first-of-type { color: var(--m-bone-1); font-weight: 700; }
-:root[data-ui="iron"] .hw-jobs-now .hw-work-resets { display: inline; color: var(--m-stone-4); margin-left: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .hw-jobs > .hw-jobs-why { font: 700 var(--t-body)/1.3 var(--f-ui); color: var(--m-torch-0); }
 /* the board: the rail over a list and the order */
 :root[data-ui="iron"] .hw-jobs-board { grid-template-columns: calc(118 * var(--m-ap)) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: calc(3 * var(--m-ap)) calc(5 * var(--m-ap));
@@ -285,17 +270,13 @@
 :root[data-ui="iron"] .hw-job-count.hh-num { width: calc(30 * var(--m-ap)); text-align: center; font: 700 var(--t-h2)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums;
   color: var(--m-bone-1); background: var(--m-void); border: 0; box-shadow: inset 0 0 0 var(--m-ap) var(--m-iron-1); }
 :root[data-ui="iron"] .hw-job-unit { font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-ink-2); }
-/* the bought work under the sheet: an iron band */
-:root[data-ui="iron"] .hw-jobs-side .hw-work-blocks { padding: calc(3 * var(--m-ap)) calc(4 * var(--m-ap)); border: calc(4 * var(--m-ap)) solid transparent;
-  border-image: url('../../assets/ui/iron/iron-well.png') 4 fill / calc(4 * var(--m-ap)) stretch; color: var(--m-bone-0); font: 500 var(--t-body)/1.3 var(--f-ui); }
 :root[data-ui="iron"] .hw-trade .hh-intent-msg { font: 700 var(--t-body)/1.3 var(--f-ui); color: var(--m-bone-1); }
-/* the day's time rides the tab row's right end, so the board keeps the window's height (1366×768: the dock above the bar is ~480 px) */
+/* the job's line rides the tab row's right end, so the board keeps the window's height (1366×768: the dock above the bar is ~480 px) */
 :root[data-ui="iron"] .hw-trade-list { position: relative; }
 :root[data-ui="iron"] .hw-jobs > .hw-jobs-now,
 :root[data-ui="iron"] .hw-jobs > .hw-jobs-now:not(.is-on) { position: absolute; top: 0; right: 0; left: calc(80 * var(--m-ap)); justify-content: flex-end; min-height: 0; height: calc(15 * var(--m-ap));
   margin: 0; padding: 0; border: 0; border-image: none; text-align: right; }
-:root[data-ui="iron"] .hw-jobs-now > :is(.hw-work-day, .hw-burying-q) { flex: 0 1 auto; }
-:root[data-ui="iron"] .hw-jobs-now:not(.is-on):not(.is-idle) > .hw-work-day { max-width: none; white-space: nowrap; }
+:root[data-ui="iron"] .hw-jobs-now > :is(.hw-jobs-none, .hw-burying-q) { flex: 0 1 auto; }
 :root[data-ui="iron"] .hw-jobs-now:not(.is-on) > .hw-jobs-last { -webkit-line-clamp: 1; text-align: right; color: var(--m-stone-4); }
 :root[data-ui="iron"] .hw-jobs-now .hh-tool { padding: calc(var(--m-ap)) calc(5 * var(--m-ap)); }
 :root[data-ui="iron"] .hw-jobs-detail > .hw-work-row { row-gap: calc(2 * var(--m-ap)); }

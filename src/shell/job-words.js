@@ -27,7 +27,7 @@ import { TRADES } from '../data/trades.js';
 import { DANGER_GROUNDS, GEAR_STEPS } from '../data/danger.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { REFUSAL_WORDS } from '../data/refusal-words.js';
-import { whole, gold, hoursWords, listWords } from '../render/format.js';
+import { whole, gold, listWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { itemName, itemNameFor } from './widgets/bits.js';
 import { wherePlaces } from './item-lore.js';
@@ -237,9 +237,6 @@ export function shutWords(cs, r) {
   if (q.error === 'bench_locked' && q.need) return t('work.job_bench', { name: benchName(r.trade, q.need) });
   if (q.error === 'item_locked') return REFUSAL_WORDS.item_locked;   // a Masterwork's plain piece the hero has locked (3317-work-item-lock.sql)
   if (q.error === 'short_inputs') return t('work.job_short');
-  /* work left, but under one try of this job (1109 need_ms): how much it needs and how much is left */
-  if (q.error === 'work_cap' && q.needMs > 0 && q.leftMs > 0) return t('work.job_time_short', { need: hoursWords(q.needMs), left: hoursWords(q.leftMs) });
-  if (q.error === 'work_cap') return t('work.job_day_used');
   if (q.error === 'insufficient_gold' && startGold(q) !== null) return feeShort(cs, startGold(q));
   return t('work.job_shut');
 }

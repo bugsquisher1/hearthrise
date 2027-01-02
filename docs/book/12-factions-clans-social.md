@@ -80,7 +80,7 @@ Three people in town call out tips now and then:
 Tyler (2026-11-21): "I would really like to keep arenas and the full castle, but if it needs to be delayed, that's fine if we still account for it."
 
 - A castle the clan builds: **five buildings of ten levels** each, about a year of work.
-- **Labor:** members' heroes put town hours in. Only the normal work day counts, never bought blocks.
+- **Labor:** members' heroes put town hours in.
 - **Gold gifts** count, and lift the whole clan.
 - **Upkeep:** a weekly bill that switches buffs off if unpaid.
 - **Votes and a treasury.** Clan gold only a server call can move, with a ledger line for every gift and spend.

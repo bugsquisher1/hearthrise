@@ -1,6 +1,6 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/core/work-day.js — THE HERO'S WORK DAY: WHEN TOWN WORK MUST STOP, AND WHAT A WINDOW OF IT SPENT
-//   (FB-10 slice 1; Tyler 2026-11-22 CR-Q3 b; the numbers are src/data/work-day.js).
+// src/core/work-day.js — THE TOWN-WORK CLOCK: WHEN ONE JOB MUST STOP, AND WHAT A WINDOW OF IT SPENT
+//   (the numbers are src/data/work-day.js, whose day is longer than a day: no hero meets a daily limit, Tyler 2027-01-01).
 //
 // ONE RULE, TWO RUNTIMES. The edge (supabase/functions/hr-accrue/accrual.js) stops a gathering job or a bench run at
 // workStopMs, and the world tick carries the counter between its polls with foldWork (tick-shadow.js). Postgres re-checks
@@ -17,8 +17,8 @@
 // server's today has bought none yet.
 //
 // THE STOP. From a window's start the hero works until the day's work is used up. If midnight comes first, the new UTC day
-// opens a fresh cap and the hero works on until that cap is used up (the day is under 24 h, src/data/work-day.js validate,
-// so a stop crosses at most one midnight).
+// opens a fresh cap and the hero works on until that cap is used up: with the shipped day, two days after that midnight.
+// The next window starts a fresh stop, so a hero whose jobs follow each other never waits.
 //
 // PURE ESM, Node + Deno. Integers in, integers out. No clock: every instant is an argument.
 // ════════════════════════════════════════════════════════════════════════

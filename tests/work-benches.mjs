@@ -74,6 +74,7 @@ import { join } from 'node:path';
 import { isMain } from './_is-main.mjs';
 import { bootReplay, ROOT } from './schema-replay.mjs';
 import { pressMade } from './_slots.mjs';
+import { WORK_DAY } from '../src/data/work-day.js';
 import { HARNESS as H } from './hunt-sessions-settle.mjs';
 
 const mod = (f) => import(pathToFileURL(join(ROOT, f)).href);
@@ -957,8 +958,9 @@ const ARMS = {
     await lit(db);
     const max = async (id) => ((await read(db, u)).recipes.find((x) => x.id === id) || {}).order;
     const stock = (item, n) => db.query('update public.account_bank set qty = $3 where user_id = $1 and item_id = $2', [u, item, n]);
-    const day = (await max(JUICE.id)).max, stop = 8 * HOUR;
-    if (timeOf(JUICE, 21, 1000, day).ms > stop || timeOf(JUICE, 21, 1000, day + 1).ms <= stop) p.push('a full work day holds ' + day + ' juices, not the most 8 hours do');
+    const day = (await max(JUICE.id)).max, stop = WORK_DAY.freeMin * 60000;   // the longest one order runs: no daily limit, so over a day
+    if (!(stop > 24 * HOUR)) p.push('the longest job is ' + stop / HOUR + ' h, not over a day');
+    if (timeOf(JUICE, 21, 1000, day).ms > stop || timeOf(JUICE, 21, 1000, day + 1).ms <= stop) p.push('the longest job holds ' + day + ' juices, not the most its ' + stop / HOUR + ' hours do');
     const past = await order(db, u, JUICE.id, day + 1, 0);
     if (!past || past.error !== 'count_cap' || !past.order || past.order.max !== day) p.push('one past the day answered ' + js(past));
     await stock(inp, 450);
@@ -975,7 +977,7 @@ const ARMS = {
     const over = await order(db, u, JUICE.id, 501, 0);
     if (!over || over.error !== 'short_inputs' || await moved(db, u) !== before) p.push('501 from 500 turnips answered ' + err(over) + ' or moved something');
     await pin(db, Date.parse(at('10:00')));
-    await db.query("update public.player_state set work_day = $2::date, work_ms = $3 where user_id = $1", [u, DAY, 8 * HOUR - 2 * MIN]);
+    await db.query("update public.player_state set work_day = $2::date, work_ms = public.hr_work_base_ms($1, 0) - $3 where user_id = $1", [u, DAY, 2 * MIN]);
     const late = await max(JUICE.id);
     if (!okd(late) || timeOf(JUICE, 21, 1000, late.max).ms > 2 * MIN || timeOf(JUICE, 21, 1000, late.max + 1).ms <= 2 * MIN) p.push('two minutes left in the day read ' + js(late));
     await freshDay(db, u);

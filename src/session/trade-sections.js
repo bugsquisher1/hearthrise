@@ -6,11 +6,10 @@
 //   trade_jobs.job      the hero's open job: { id, recipe, name, face, trade, band, count, fee, level, started_at, ends_at, attempt_ms, due,
 //                       landed { tries, made } }, landed: what this running job already put in Storage (1365-job-landing.sql)
 //   (the recipes, their quotes, the last job and the company's goods are the Work window's read: src/session/job-quotes.js)
-// And the hero's work day (the `work_day` section, 1059-company-trades.sql: workDayOf), the Work window's line over the Jobs list.
+// The `work_day` section is the engine's alone: no hero meets a daily limit (src/data/work-day.js), so no window reads it.
 // Display only: every envelope replaces these, every press re-reads, and the server decides every job. The seed never reaches here.
 // ════════════════════════════════════════════════════════════════════════
 
-import { foldWork, isWorkKind, utcDayStart, workStateOf } from '../core/work-day.js';
 import { ITEMS } from '../data/items.js';
 import { say } from '../data/lang.js';
 
@@ -31,61 +30,6 @@ function jobOf(j) {
     count: j.count, fee: count(j.fee), amount: count(j.amount), startedAt, endsAt, attemptMs: count(j.attempt_ms), due: j.due === true,
     /* null on a server without 1365: nothing is asked and nothing is said */
     landed: isObj(j.landed) && count(j.landed.tries) !== null ? { tries: j.landed.tries, made: count(j.landed.made) ?? 0 } : null };
-}
-
-/**
- * THE HERO'S WORK DAY, as the server holds it (1059-company-trades.sql, the `work_day` section; Tyler 2026-11-22 CR-Q3 b): today's town
- * work cap, what is used and what is left (as of the last settle) and whether Premium lengthens it. { capMs, usedMs, leftMs, premium } or
- * null on a database before the work day. Display only: every envelope replaces it, and the server stops the work, never this.
- */
-export function workDayOf(cs) {
-  const s = read(cs, 'work_day');
-  if (!isObj(s) || !Number.isSafeInteger(s.cap_ms) || !Number.isSafeInteger(s.left_ms)) return null;
-  const n = (v) => count(v) ?? 0;
-  return { capMs: n(s.cap_ms), usedMs: n(s.today_ms), leftMs: n(s.left_ms), premium: s.premium === true };
-}
-
-/**
- * TODAY'S TOWN WORK LEFT AT THE SERVER'S CLOCK `nowMs` (audit 2026-11-29b B-06): `work_day.left_ms` is as of the last settle, and a job
- * settles when it ends, so the work it has done since is folded onto the server's day here by the engine's own rule (src/core/work-day.js
- * foldWork). Display only: nothing gates on it, and the next envelope's section replaces it. No work running, the server's left_ms as it
- * stands. Null with no work day.
- */
-export function workDayLeftAt(cs, nowMs) {
-  const day = workDayAt(cs, nowMs);
-  return day && day.leftMs;
-}
-
-/** IS TODAY'S WORK TIME GONE: under a minute of it left at the server's clock (every job is longer). False with no work day. Display only. */
-export function daySpent(cs, nowMs) {
-  const left = workDayLeftAt(cs, nowMs);
-  return left !== null && left < 60000;
-}
-
-/**
- * THE SAME WITH ITS DAY'S CAP: { capMs, leftMs }, or null. A hero standing in town gets no answer from the server, so past its UTC midnight the
- * section is yesterday's: the new day is the hero's base day, whole, with no block bought on it yet, less what a job still running spent of it.
- */
-export function workDayAt(cs, nowMs) {
-  const day = workDayOf(cs);
-  if (!day) return null;
-  const w = workStateOf(read(cs, 'work_day'));
-  const turned = !!w && Number.isFinite(nowMs) && utcDayStart(nowMs) > w.todayMs;
-  const spent = workedTo(cs, w, nowMs);
-  /* a job that ended before midnight spent nothing of the day `nowMs` is in */
-  const left = spent && spent.dayMs === utcDayStart(nowMs) ? spent.leftMs : null;
-  return turned ? { capMs: w.baseMs, leftMs: left ?? w.baseMs } : { capMs: day.capMs, leftMs: left ?? day.leftMs };
-}
-
-/* The server's day with the running work folded on, or null with none running. A JOB IS COUNTED FROM ITS OWN START to its end, the span its
-   settle charges (hr_trade_job_close), whatever the pointer says: a hero on a job stands `idle` with an old watermark (owner 2026-12-24: Work
-   Time stood still for a whole job). With no job, a town-work pointer counts from the server's watermark. */
-function workedTo(cs, w, nowMs) {
-  if (!w || !Number.isFinite(nowMs)) return null;
-  const job = openJobOf(cs), st = read(cs, 'state');
-  const from = job ? job.startedAt : isObj(st) && isWorkKind(st.active_kind) ? ms(st.accrued_to) : null;
-  if (from === null || nowMs <= from) return null;
-  return foldWork(w, from, job ? Math.min(nowMs, Math.max(from, job.endsAt)) : nowMs);
 }
 
 /** The hero's kit-trade jobs as the server holds them, or null (the switch is off, or a server without the job slice: the pane hides). */

@@ -15,7 +15,7 @@ import { askVia } from './intent-ledger.js';
 import { afterRefusal, rereadOthers } from './quoted-ask.js';
 import { newIdem } from './catch-up.js';
 
-const KINDS = new Set(['hunt', 'work']);
+const KINDS = new Set(['hunt']);
 /* an offer card's kind as the server names it (hr_time_standing.offer_kind, or `works`); the server refuses one it does not offer */
 const OFFER_KIND = /^[a-z]{1,16}$/;
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);

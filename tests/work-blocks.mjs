@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/work-blocks.mjs — TOWN WORK IS BOUGHT IN 2 H BLOCKS (4 A DAY), AND A STANDING "BUY UP TO N A DAY" RULE BUYS WITHOUT A PRESS
+// tests/work-blocks.mjs — TOWN WORK IS NEVER SOLD (Tyler 2027-01-01: "Remove it"), AND A STANDING "BUY UP TO N A DAY" RULE BUYS HUNTING TIME WITHOUT A PRESS
 //   (v0.3.0 lane B1; supabase/migrations/1071-work-blocks.sql, 1072-work-blocks-catalogue.generated.sql, src/data/time-blocks.js;
 //   the UTC midnight: 1075-work-blocks-midnight.sql and src/core/work-day.js, lane/work-blocks-midnight;
 //   Tyler 2026-11-22; the designer's ruling on the rule, 12-targets.md section 9.3; CLAUDE.md §1, §4 both paths).
@@ -14,30 +14,20 @@
 //   read from the replayed chain (pg_get_functiondef), inside the arm's rolled-back transaction; §6 text mutants (none since the bench cut
 //   retired the clock one) plant into the text WB-MIDNIGHT-CHECK reads, in memory; no tracked file is patched)
 //
-// ci-step: in-page-6 | Work blocks - four town-work blocks at x1.5 and the fifth refused, the standing rule buys without a press on both doors, the offer once
+// ci-step: in-page-6 | Bought time - town work is never sold, the standing rule buys hunting blocks without a press on both doors and keeps the reserve, the offer once
 // ci-run: node tests/work-blocks.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/work-blocks.mjs --mutate
 //
 // THE MEASURE: the replayed chain (PGlite), the real engine (tests/hunt-sessions-settle.mjs HARNESS; the town tick and set-activity),
 // real CharacterSessions for the presses, and the server clock pinned where an arm's subject is the hour (hr.test_now, pinDice's seam).
-//   WB-DATA    src/data/time-blocks.js is valid; hr_time_blocks and hr_time_standing are its rows; the work block costs 1.0, 1.5, 2.25 and
-//              3.375 hours of the hero's wage (04 section 11) on the server and in src/core/wage.js, and nothing past the fourth
-//   WB-FOUR    THE DONE LINE (press): at 10:00 UTC a hero whose day's work is used up buys four work blocks through
-//              CharacterSession.buyTime('work'), each at the twin's price, x1.5, each answer taken as the envelope (no hr_load); the
-//              fifth is quoted block_limit and a forged press is refused; the purse moved by exactly the four prices, four shop rows, and
-//              the work day's cap reads 8 h more
-//   WB-DAY-END A BLOCK IS TODAY'S: at 21:00 UTC a spent day buys one block (2 h fit in the 3 h left) and the next is day_ending, quoted
-//              and refused; at 23:00 the first is day_ending
-//   WB-MID-JOB A JOB THAT RUNS COUNTS (3390; Tyler on live, 2026-12-27: Work Time could not be bought): at 20:50 a hero nine hours into a job, with
-//              22 minutes of its day left, is quoted a block, buys it through CharacterSession.buyTime and its job runs on into it; the standing rule
-//              buys for it with no press once 8 minutes are left; a hero 50 minutes into a job still reads day_ending
-//   WB-RULE-WORK THE DONE LINE (rule), BOTH DOORS: a hero on the hearth's fuel run (the one town run the bench cut keeps) with "up to 1 a day" and 8 minutes of its day left is bought ONE work
-//              block by the server's sweep (no press: meta.auto), never while the purse would fall under the reserve; the job then works
-//              past the free day without a work_cap end, on the world tick (browser closed) and the viewed settle alike; a second sweep
-//              buys nothing (rule_limit)
+//   WB-DATA    src/data/time-blocks.js is valid; hr_time_blocks and hr_time_standing are its rows
+//   WB-GONE    NO TOWN WORK TO BUY: the quote, a forged purchase and a standing rule of kind `work` are each refused bad_kind and move no gold; the hero's section
+//              names no such block, and the sweep buys none for a hero at a job
+//   WB-RESERVE the rule never takes the purse under its reserve: one gold short of the block and the reserve buys nothing, exactly both buys one; a rule of 1 buys
+//              no second
 //   WB-RULE-HUNT BOTH DOORS: the account answers the offer "Up to 2 a day"; the hunt runs on the server and the sweep buys each block
 //              only once the pool is under one block, and the hunt ends `stamina` at exactly 14 h, the same two prices on both doors
-//   WB-MIDNIGHT THE UTC MIDNIGHT, BOTH DOORS: a hero that worked its free day and 90 minutes of a block bought at 21:00 starts a new
+//   WB-MIDNIGHT THE UTC MIDNIGHT, BOTH DOORS, on the retired clock (tests/_work-clock.mjs): a hero that worked its free day and 90 minutes of a block bought at 21:00 starts a new
 //              job at 23:50; at 00:04 the next UTC day the world tick (browser closed) and the viewed settle each land the 14 minutes,
 //              the 10 before midnight on yesterday's own cap and the 4 after on today's, the job running on (no work_cap, the new day)
 //   WB-MIDNIGHT-CHECK 1075's own §6 self-check completes with the server clock pinned at a day's last tenth of a second, its first
@@ -65,6 +55,7 @@ import { bootReplay, ROOT } from './schema-replay.mjs';
 import { plantFuelRuns, plantEdgeDir } from './_fuel-runs.mjs';
 import { goldOf } from './_gold.mjs';
 import { pressMade } from './_slots.mjs';
+import { plantWorkClock } from './_work-clock.mjs';
 
 const MUTATE = process.argv.includes('--mutate');
 const MIN = 60000;
@@ -73,9 +64,8 @@ const FN = 'supabase/functions/hr-accrue';
 const mod = (f) => import(pathToFileURL(join(ROOT, f)).href);
 const { HARNESS: H } = await import('./hunt-sessions-settle.mjs');
 const { CharacterSession } = await mod('src/session/character-session.js');
-const { workBlockOf, timeRuleOf, timeOfferOf } = await mod('src/session/time-sections.js');
+const { timeRuleOf, timeOfferOf } = await mod('src/session/time-sections.js');
 const { setTimeRule, answerTimeOffer } = await mod('src/session/time-intents.js');
-const { workDayOf } = await mod('src/session/trade-sections.js');
 const TB = await mod('src/data/time-blocks.js');
 const TBC = await mod('src/data/checks/time-blocks.js');
 const { wage, blockPrice } = await mod('src/core/wage.js');
@@ -217,169 +207,45 @@ const ARMS = {
     const S = TB.STANDING;
     if (!st || st.reserve_hours_pm !== S.reserveHours * 1000 || st.offer_kind !== S.offerKind || st.offer_days_pm !== S.offerDays * 1000
         || js(st.offer_choices) !== js([...S.offerChoices])) p.push('hr_time_standing reads ' + js(st) + ', the data ' + js(S));
-    for (const L of [1, 25, 60, 400]) {
-      const w = wage(L);
-      const jsP = [1, 2, 3, 4, 5].map((n) => blockPrice({ kind: 'work', level: L, n }));
-      const sql = (await q(db, "select n, public.hr_time_block_price('work', $1, n)::text as g from generate_series(1, 5) n order by n", [L])).map((r) => (r.g === null ? null : Number(r.g)));
-      const four = [1, 1.5, 2.25, 3.375].map((h) => Math.ceil(h * w));
-      if (js(jsP) !== js([...four, null]) || js(sql) !== js(jsP)) p.push('at Level ' + L + ' the work blocks price ' + js(sql) + ' (server) and ' + js(jsP) + ' (JS), want ' + js([...four, null]));
-    }
     return p;
   },
 
-  'WB-FOUR': async (db) => {
+  'WB-GONE': async (db) => {
     const p = [];
     await pin(db, at('10:00'));
     const u = await makeHero(db);
     await setPurse(db, u, 1000000000);
-    const base = Number(await one(db, 'select public.hr_work_base_ms($1::uuid, 0)::text', [u]));
-    await db.query("update public.player_state set work_day = $2::date, work_ms = $3 where user_id = $1 and slot = 0", [u, DAY, base]);
-    const { cs, calls } = viewedClient(db, u);
-    await cs.load();
-    if (cs.status !== 'ready') return ['harness: the viewed hero did not load: ' + cs.status];
-    const L = Number(await one(db, 'select public.hr_level_of($1::uuid, 0)', [u]));
-    const g0 = await purse(db, u);
-    const paid = [];
-    for (let n = 1; n <= 4; n++) {
-      const qn = workBlockOf(cs);
-      const want = blockPrice({ kind: 'work', level: L, n });
-      if (!qn || !qn.available || qn.price !== want || qn.boughtToday !== n - 1 || qn.perDay !== 4) { p.push('work block ' + n + ' quotes ' + js(qn) + ', want ' + want); return p; }
-      const loads = calls.filter((c) => c === 'hr_load').length;
-      const r = await cs.buyTime('work', qn.price);
-      if (!r || r.ok !== true) { p.push('work block ' + n + ' answered ' + js(r)); return p; }
-      if (calls.filter((c) => c === 'hr_load').length !== loads) p.push('work block ' + n + ': the answer was not taken as the envelope (an hr_load followed it)');
-      paid.push(want);
-    }
-    const q5 = workBlockOf(cs);
-    if (!q5 || q5.available !== false || q5.why !== 'block_limit' || q5.boughtToday !== 4) p.push('after four the quote reads ' + js(q5) + ', want block_limit');
-    const g4 = await purse(db, u);
-    await clear(db);
-    const forged = await as(db, u, "select public.hr_time_buy('work', 0, $1::bigint, $2::uuid) as r", [paid[3], idem()]);
-    if (!forged || forged.error !== 'block_limit') p.push('a fifth work block pressed anyway answered ' + js(forged));
-    const rows = await blockRows(db, u, 'work');
-    if (g4 !== g0 - paid.reduce((a, b) => a + b, 0) || await purse(db, u) !== g4) p.push('the purse moved ' + g0 + ' -> ' + g4 + ', want exactly -' + paid.join(' -'));
-    if (rows.length !== 4 || rows.some((r, i) => r.intent !== 'time_buy:work:' + paid[i] || Number(r.gold) !== -paid[i] || r.meta.n !== i + 1 || r.meta.auto)) p.push('the journal reads ' + js(rows));
-    for (let i = 1; i < 4; i++) if (paid[i] !== Math.ceil(paid[i - 1] * 1.5) && Math.abs(paid[i] - paid[i - 1] * 1.5) > 1) p.push('block ' + (i + 1) + ' is not x1.5 the one before: ' + js(paid));
-    const day = workDayOf(cs);
-    if (!day || day.capMs !== base + 4 * TB.TIME_BLOCKS.work.blockMin * MIN) p.push('the work day reads ' + js(day) + ', want a cap of ' + (base + 8 * HOUR));
-    return p;
-  },
-
-  'WB-DAY-END': async (db) => {
-    const p = [];
-    await pin(db, at('21:00'));
-    const u = await makeHero(db);
-    await setPurse(db, u, 1000000000);
-    const base = Number(await one(db, 'select public.hr_work_base_ms($1::uuid, 0)::text', [u]));
-    await db.query("update public.player_state set work_day = $2::date, work_ms = $3 where user_id = $1 and slot = 0", [u, DAY, base]);
-    const q1 = await one(db, 'select public.hr_work_block_quote($1::uuid, 0)', [u]);
-    await clear(db);
-    const a = await as(db, u, "select public.hr_time_buy('work', 0, $1::bigint, $2::uuid) as r", [q1 && q1.price, idem()]);
-    const q2 = await one(db, 'select public.hr_work_block_quote($1::uuid, 0)', [u]);
     const g = await purse(db, u);
+    await db.query(`insert into public.trade_jobs (id, user_id, slot, idem, recipe, kind, trade, face, band, rung, level, count, fee, inputs, took, seed, pace, tail, started_at, ends_at)
+      select gen_random_uuid(), $1, 0, gen_random_uuid(), r.recipe, r.kind, r.trade, r.face, r.band, r.rung, 1, 100000, 0, r.inputs, '{}'::jsonb, 1, 1000, 0, $2::timestamptz,
+        public.hr_trade_work_stop($1, 0, $2::timestamptz) from public.hr_trade_recipes r where r.r_level = 1 and r.band = 0 order by r.recipe limit 1`, [u, at('01:00')]);
     await clear(db);
-    const b = await as(db, u, "select public.hr_time_buy('work', 0, $1::bigint, $2::uuid) as r", [blockPrice({ kind: 'work', level: 1, n: 2 }), idem()]);
-    if (!q1 || q1.available !== true || !a || a.ok !== true) p.push('at 21:00 a spent day quotes ' + js(q1) + ' and buys ' + js(a) + ', want one block (2 h of the 3 h left)');
-    if (!q2 || q2.why !== 'day_ending' || !b || b.error !== 'day_ending' || await purse(db, u) !== g) p.push('the second at 21:00 quotes ' + js(q2) + ' and answers ' + js(b) + ', want day_ending, nothing moved');
-    await pin(db, at('23:00'));
-    const u2 = await makeHero(db);
-    await db.query("update public.player_state set work_day = $2::date, work_ms = $3 where user_id = $1 and slot = 0", [u2, DAY, base]);
-    const q3 = await one(db, 'select public.hr_work_block_quote($1::uuid, 0)', [u2]);
-    if (!q3 || q3.why !== 'day_ending' || q3.price !== null) p.push('at 23:00 the first work block quotes ' + js(q3) + ', want day_ending');
-    return p;
-  },
-
-  'WB-MID-JOB': async (db) => {
-    const p = [];
-    const works = async (usedMin, startAt) => {   // a hero at a job begun at `startAt`, `usedMin` of today's work charged before it
-      const u = await makeHero(db);
-      await setPurse(db, u, 1000000000);
-      await db.query('update public.player_state set work_day = $2::date, work_ms = $3 where user_id = $1 and slot = 0', [u, DAY, usedMin * MIN]);
-      await db.query(`insert into public.trade_jobs (id, user_id, slot, idem, recipe, kind, trade, face, band, rung, level, count, fee, inputs, took, seed, pace, tail, started_at, ends_at)
-        select gen_random_uuid(), $1, 0, gen_random_uuid(), r.recipe, r.kind, r.trade, r.face, r.band, r.rung, 1, 100000, 0, r.inputs, '{}'::jsonb, 1, 1000, 0, $2::timestamptz,
-          public.hr_trade_work_stop($1, 0, $2::timestamptz) from public.hr_trade_recipes r where r.r_level = 1 and r.band = 0 order by r.recipe limit 1`, [u, startAt]);
-      return u;
-    };
-    const quote = (u) => one(db, 'select public.hr_work_block_quote($1::uuid, 0)', [u]);
-    await pin(db, at('20:50'));
-    const base = Number(await one(db, 'select public.hr_work_base_ms($1::uuid, 0)::text', [await makeHero(db)])) / MIN;
-    const start = new Date(Date.parse(at('20:50')) - (base - 50) * MIN).toISOString();   // 28 or 42 minutes of the day were charged before it
-    const u = await works(28, start), q1 = await quote(u);
-    if (!q1 || q1.available !== true || q1.left_ms !== 22 * MIN) p.push('22 minutes from the end of its day, at a job, the hero is quoted ' + js(q1) + ', want a block with 22 minutes left');
-    const { cs } = viewedClient(db, u);
-    await cs.load();
-    const b = workBlockOf(cs), r = b && b.available ? await cs.buyTime('work', b.price) : null;
-    const ends = await one(db, "select public.hr_trade_jobs_view($1::uuid, 0)->'job'->>'ends_at'", [u]);
-    if (!r || r.ok !== true || (await blockRows(db, u, 'work')).length !== 1) p.push('the press answered ' + js(r) + ' on ' + js(b));
-    else if (Date.parse(ends) !== Date.parse(at('20:50')) + (22 + TB.TIME_BLOCKS.work.blockMin) * MIN) p.push('the job ends at ' + ends + ', want the block worked by it');
-    const v = await works(42, start);
-    await as(db, v, "select public.hr_time_auto_set('work', 0, 1, null, $1::uuid) as r", [idem()]);
-    await sweep(db);
-    if ((await blockRows(db, v, 'work')).length !== 1) p.push('with 8 minutes left at a job the standing rule bought ' + js(await blockRows(db, v, 'work')));
-    const w = await works(0, at('20:00')), q3 = await quote(w);
-    if (!q3 || q3.why !== 'day_ending' || q3.left_ms !== (base - 50) * MIN) p.push('50 minutes into a job at 20:50 the hero is quoted ' + js(q3) + ', want day_ending');
-    return p;
-  },
-
-  'WB-RULE-WORK': async (db, M, edge) => {
-    const p = [];
-    await pin(db, at('10:00'));
-    const seen = {};
-    for (const door of ['fire', 'viewed']) {
-      const u = await makeHero(db);
-      await setPurse(db, u, 1000000000);
-      const set = await as(db, u, "select public.hr_time_auto_set('work', 0, 1, null, $1::uuid) as r", [idem()]);
-      if (!set || set.ok !== true) { p.push(door + ': the rule set answered ' + js(set)); continue; }
-      await fuelled(db, u);
-      const st = await startJob(db, edge, u, 0, RUN);
-      if (st.status !== 200) throw Object.assign(new Error('the job start refused: ' + js(st.body)), { harness: true });
-      /* the tick owns a hero it enrolled while its watermark was fresh (hr_tick_enrol), as company-trades.mjs CT-CLOSED does */
-      if (door === 'fire') {
-        await db.query('update public.player_state set last_seen_at = null where user_id = $1 and slot = 0', [u]);
-        await db.query('select public.hr_tick_enrol(200)');
-      }
-      /* 8 minutes of the free day left, its watermark 13 minutes ago: unbought, the window would stop the job at the day's end */
-      const base = Number(await one(db, 'select public.hr_work_base_ms($1::uuid, 0)::text', [u]));
-      const now = await nowMs(db);
-      await db.query(`update public.player_state set accrued_to = to_timestamp($2::double precision / 1000), active_since = to_timestamp($2::double precision / 1000),
-                       work_day = $3::date, work_ms = $4 where user_id = $1 and slot = 0`, [u, now - 13 * MIN, DAY, base - 8 * MIN]);
-      await db.query('update public.hr_return_anchor set real_return_at = to_timestamp($2::double precision / 1000) where user_id = $1 and slot = 0', [u, now - 13 * MIN]);
-      const L = Number(await one(db, 'select public.hr_level_of($1::uuid, 0)', [u]));
-      const price = blockPrice({ kind: 'work', level: L, n: 1 });
-      const reserve = Math.ceil(TB.STANDING.reserveHours * wage(L));
-      /* THE RESERVE: a purse one gold short of the block and the reserve buys nothing */
-      await setPurse(db, u, price + reserve - 1);
-      await sweep(db);
-      const short = await blockRows(db, u, 'work');
-      await setPurse(db, u, 1000000000);
-      const s1 = await sweep(db);
-      const bought = await blockRows(db, u, 'work');
-      /* the door settles the 13 minutes: into the bought block, the job running on */
-      if (door === 'fire') {
-        /* the tick settles a flush (90 s) a fire, and leaves the last one under a flush for the next */
-        for (let i = 0; i < 12; i++) {
-          await fire(db, edge, [[u, 0]]);
-          const s = await stateOf(db, u, 0);
-          if (s.active_kind !== RUN.kind || Number(s.wm) >= now - 100000) break;
-        }
-      }
-      else await viewedSettle(db, edge, u, 0);
-      const end = await stateOf(db, u, 0);
-      /* the hero works its bought block down to 8 minutes left: due again, and the rule of 1 is spent */
-      await db.query('update public.player_state set work_ms = $2 where user_id = $1 and slot = 0', [u, base + TB.TIME_BLOCKS.work.blockMin * MIN - 8 * MIN]);
-      const s2 = await sweep(db);
-      const after = await blockRows(db, u, 'work');
-      seen[door] = js(bought.map((r) => [r.intent, r.meta.auto, r.meta.n]));
-      if (short.length) p.push(door + ': a purse under the reserve was bought ' + js(short));
-      if (bought.length !== 1 || bought[0].intent !== 'time_buy:work:' + price || bought[0].meta.auto !== true || !(s1 && s1.bought >= 1)) {
-        p.push(door + ': with 8 minutes left the sweep (' + js(s1) + ') bought ' + js(bought) + ', want ONE block at ' + price + ', meta.auto');
-      }
-      if (end.active_kind !== RUN.kind || !(Number(end.work_ms) > base) || (end.job_end && end.job_end.end === 'work_cap')) {
-        p.push(door + ': after the window the hero reads ' + js(end) + ' (free day ' + base + '), want the job running past the free day');
-      }
-      if (after.length !== 1) p.push(door + ': a second sweep (' + js(s2) + ') bought past a rule of 1: ' + js(after));
+    for (const price of [1, 13000]) {
+      const buy = await as(db, u, "select public.hr_time_buy('work', 0, $1::bigint, $2::uuid) as r", [price, idem()]);
+      if (!buy || buy.error !== 'bad_kind') p.push('a forged purchase at ' + price + ' answered ' + js(buy));
     }
-    if (seen.fire && seen.viewed && seen.fire !== seen.viewed) p.push('the two doors bought differently: closed ' + seen.fire + ', viewed ' + seen.viewed);
+    await clear(db);
+    const rule = await as(db, u, "select public.hr_time_auto_set('work', 0, 1, null, $1::uuid) as r", [idem()]);
+    if (!rule || rule.error !== 'bad_kind' || (await q(db, "select 1 from public.hero_time_rules where user_id = $1", [u])).length) p.push('a standing rule answered ' + js(rule));
+    /* a rule left from before (4110 deletes them) buys nothing either */
+    await db.query("insert into public.hero_time_rules (user_id, slot, kind, up_to) values ($1, 0, 'work', 4)", [u]);
+    const sw = await sweep(db), env = await one(db, 'select public.hr_state_of($1::uuid, 0)', [u]);
+    if ((await blockRows(db, u, 'work')).length || await purse(db, u) !== g) p.push('town work was bought: ' + js(await blockRows(db, u, 'work')) + ', the sweep ' + js(sw));
+    if (!env.time_blocks || !env.time_blocks.hunt || env.time_blocks.work) p.push('the hero\'s section reads ' + js(env.time_blocks));
+    return p;
+  },
+
+  'WB-RESERVE': async (db, M) => {
+    const p = [], h = await freeHunter(db, M, 9 * 60), set = await as(db, HUID(), "select public.hr_time_auto_set('hunt', 0, 1, null, $1::uuid) as r", [idem()]);
+    if (!set || set.ok !== true) return ['the rule answered ' + js(set)];
+    await huntSettle(db, M, 'viewed', h.from + 8 * HOUR + 30 * MIN);   // under two hours in the pool: a block is due
+    const L = Number(await one(db, 'select public.hr_level_of($1::uuid, 0)', [HUID()])), price = blockPrice({ kind: 'hunt', level: L, n: 1 }), reserve = Math.ceil(TB.STANDING.reserveHours * wage(L));
+    const buys = async (gold) => { await setPurse(db, HUID(), gold); await sweep(db); return (await blockRows(db, HUID(), 'hunt')).length; };
+    const got = [await buys(price + reserve - 1), await buys(price + reserve), await purse(db, HUID())];
+    if (js(got) !== js([0, 1, reserve])) p.push('one gold short, then exactly the block and the reserve: bought and left ' + js(got) + ', want ' + js([0, 1, reserve]));
+    await huntSettle(db, M, 'viewed', h.from + 8 * HOUR + 40 * MIN);
+    await db.query('update public.player_state set stamina_ms = 60000, stamina_at = now() where user_id = $1 and slot = 0', [HUID()]);
+    if (await buys(1000000000) !== 1) p.push('a rule of one a day bought a second block');
     return p;
   },
 
@@ -390,6 +256,7 @@ const ARMS = {
      yesterday's cap as the free day: the engine stopped the job at its watermark (work_cap) and hr_apply refused the window. */
   'WB-MIDNIGHT': async (db, M, edge) => {
     const p = [];
+    await plantWorkClock(db);
     const next = new Date(Date.parse(DAY + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10);
     const midMs = Date.parse(next + 'T00:00:00Z');
     const seen = {};
@@ -444,6 +311,7 @@ const ARMS = {
      tests/utc-midnight-replay.mjs replays the chain in, and mid-morning, it must complete at every one, so the hour never refuses an apply. */
   'WB-MIDNIGHT-CHECK': async (db) => {
     const p = [];
+    await plantWorkClock(db);
     let text = readFileSync(join(ROOT, 'supabase', 'migrations', '1075-work-blocks-midnight.sql'), 'utf8').replace(/\r/g, '');
     if (S6_PLANT) {
       if (text.split(S6_PLANT.from).length !== 2) throw Object.assign(new Error('the §6 plant is not found once in 1075'), { harness: true });
@@ -531,7 +399,7 @@ const ARMS = {
     const p = [];
     const u = await makeHero(db);
     const env = await one(db, 'select public.hr_state_of($1::uuid, 0)', [u]);
-    if (!env.time_blocks || env.time_blocks.hunt.auto !== null || env.time_blocks.work.auto !== null) p.push('a new hero\'s rules read ' + js(env.time_blocks));
+    if (!env.time_blocks || env.time_blocks.hunt.auto !== null) p.push('a new hero\'s rules read ' + js(env.time_blocks));
     await clear(db);
     const past = await as(db, u, "select public.hr_time_auto_set('hunt', 0, 3, null, $1::uuid) as r", [idem()]);
     if (!past || past.error !== 'bad_intent') p.push('a hunting rule of 3 a day answered ' + js(past));
@@ -559,20 +427,11 @@ async function runArms(db, M, edge, only) {
 
 /* SQL MUTANTS, planted in the live body (each anchor found exactly once), and the arm that must go red. */
 const MUTANTS = [
-  { arm: 'WB-FOUR', name: 'the work cap off by one (a fifth block sold)', fn: 'public.hr_work_block_quote(uuid,integer)',
-    find: "when v_bought >= v_per then 'block_limit'", repl: "when v_bought > v_per then 'block_limit'" },
-  { arm: 'WB-FOUR', name: 'the work block answers no envelope (the client reads the hero again)', fn: 'public.hr_time_buy(text,integer,bigint,uuid)',
-    find: "'time_blocks', public.hr_time_blocks_view(v_uid, p_slot), 'envelope', v_a);", repl: "'time_blocks', public.hr_time_blocks_view(v_uid, p_slot), 'envelope', null);" },
-  { arm: 'WB-DAY-END', name: 'a work block sold whatever is left of the day', fn: 'public.hr_work_block_quote(uuid,integer)',
-    find: "when greatest(0, v_cap - v_used) + v_block > v_room then 'day_ending'", repl: "when false then 'day_ending'" },
-  { arm: 'WB-MID-JOB', name: 'the job that runs is not counted (live before 3390)', fn: 'public.hr_work_block_quote(uuid,integer)',
-    find: "if (v_fold->>'day')::date = v_today then", repl: 'if false then' },
-  { arm: 'WB-RULE-WORK', name: 'the rule buys past its count', fn: 'public.hr_time_auto_buy(uuid,integer,text)',
+  { arm: 'WB-GONE', name: 'the old block is on sale again', sql: "insert into public.hr_time_blocks (kind, block_min, per_day, growth_num, growth_den, price_hour_pm, earns_pm, lead_min) values ('work', 120, 4, 3, 2, 500, 375, 10)", undo: "delete from public.hr_time_blocks where kind = 'work'" },
+  { arm: 'WB-RESERVE', name: 'the rule buys past its count', fn: 'public.hr_time_auto_buy(uuid,integer,text)',
     find: "if (v_q->>'bought')::int >= v_up then return", repl: "if false then return" },
-  { arm: 'WB-RULE-WORK', name: 'the rule spends under the reserve', fn: 'public.hr_time_auto_buy(uuid,integer,text)',
+  { arm: 'WB-RESERVE', name: 'the rule spends under the reserve', fn: 'public.hr_time_auto_buy(uuid,integer,text)',
     find: 'if public.hr_purse_of(p_user) - v_price < v_res then', repl: 'if false then' },
-  { arm: 'WB-RULE-WORK', name: 'a town block never due (the job stops at the free day)', fn: 'public.hr_time_auto_buy(uuid,integer,text)',
-    find: "else (v_q->>'left_ms')::bigint <= v_lead end;", repl: 'else false end;' },
   { arm: 'WB-RULE-HUNT', name: 'the rule charges and never writes the pool', fn: 'public.hr_time_auto_buy(uuid,integer,text)',
     find: '    update public.player_state set stamina_ms = (v_q->>\'ms\')::bigint + (v_q->>\'block_ms\')::bigint, stamina_at = v_at\n     where user_id = p_user and slot = p_slot;',
     repl: '    update public.player_state set stamina_ms = (v_q->>\'ms\')::bigint + (v_q->>\'block_ms\')::bigint, stamina_at = v_at\n     where false;' },
@@ -630,15 +489,15 @@ async function main() {
     for (const [name, pr] of Object.entries(clean)) if (pr.length) { console.error('✗ harness: ' + name + ' is red on the clean chain: ' + pr[0]); bad++; }
     if (bad) process.exit(1);
     for (const m of MUTANTS) {
-      const def = String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [m.fn])).replace(/\r/g, '');
-      if (def.split(m.find).length !== 2) { console.error('✗ mutant "' + m.name + '": its anchor is not found exactly once in ' + m.fn); bad++; continue; }
-      await db.exec(def.replace(m.find, () => m.repl));
+      const def = m.fn ? String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [m.fn])).replace(/\r/g, '') : null;
+      if (def && def.split(m.find).length !== 2) { console.error('✗ mutant "' + m.name + '": its anchor is not found exactly once in ' + m.fn); bad++; continue; }
+      await db.exec(def ? def.replace(m.find, () => m.repl) : m.sql);
       try {
         const first = ((await runArms(db, M, edge, [m.arm]))[m.arm] || [])[0];
         if (!first) { console.error('✗ ' + m.arm + ' stayed GREEN on: ' + m.name); bad++; }
         else if (/^threw|^harness/.test(first)) { console.error('✗ harness: ' + m.arm + ' broke on: ' + m.name + ' (' + first.slice(0, 200) + ')'); bad++; }
         else console.log('✓ ' + m.arm + ' goes red on: ' + m.name + '  (' + first.slice(0, 110) + ')');
-      } finally { await db.exec(def); }
+      } finally { await db.exec(def || m.undo); }
     }
     for (const m of JS_MUTANTS) {
       const dir = mkdtempSync(join(tmpdir(), 'hr-wblocks-'));

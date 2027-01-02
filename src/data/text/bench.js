@@ -24,13 +24,12 @@ export const BENCH_TEXT = Object.freeze({
   skill_xp: 'Skill XP',
   /* a kit's goods over an hour of the party's hunting (the jobs read's `use`: the company's rate over its hunts of the last 7 days; the owner's
      line, 2026-12-22, with the Work economy lane's "recent hunts" for the 7-day rate) */
-  supply_real: 'Enough for {hours} of party hunting, based on recent hunts.',
-  supply_est: 'Enough for about {hours} of party hunting.',
+  supply: 'Party Supply',
+  supply_v: '{hours} of hunting',
   supply_real_tip: 'Your party used {n} {item} an hour over its hunts of the last 7 days.',
   supply_est_tip: 'No recent hunt used {item}. The estimate assumes what one hero usually uses in an hour.',
   /* the company's one tool a trade (1502-work-benches.sql): replaced at the start that wears it out, at the server's price */
   tool: 'Tool',
-  tool_left: '{name}, breaks after {time} of work',
   tool_replaced: '{name} replaced at start for {gold}',
   tool_replaced_n: '{n} {name} replaced at start for {gold}',
   tool_stored: '{name} taken from Storage at start',
@@ -48,9 +47,6 @@ export const BENCH_TEXT = Object.freeze({
   sent_to: 'Sent To',
   to_storage: 'Storage',
   made_of: '{made} of {amount} {item}',
-  /* THE WORK DAY in the foot: a length, never a clock time (the owner, 2026-12-22) */
-  day_none: 'None today',
-  buy_time: 'Buy Work Time',
   /* THE WORKSTATIONS (1502-work-benches.sql; the owner 2026-12-22 04:28Z named the tiers): one a making trade, bought tier by tier for the whole
      account, each tier faster than the last */
   stations: 'Workstations',
@@ -79,33 +75,27 @@ export const BENCH_TEXT = Object.freeze({
   crew_training: 'Training',
   crew_done: 'Finished',
   crew_open: 'Open Hero',
-  /* THE LEFT COLUMN: the trade's jobs, its Level and XP with what the order adds, its next unlock, and its workstation */
+  /* THE LEFT COLUMN: the trade's jobs, its Level and XP with what the order adds, and its next unlock */
   trade_jobs: '{trade} Jobs',
   level_n: 'Level {level}',
   next_unlock_n: 'Next Unlock',
   next_at_level: 'at Level {level}',
   what_heals: 'Restores {n} Health',
   what_mana: 'Restores {n} Mana',
-  station: 'Workstation',
-  all_stations: 'All Workstations',
   /* Work during a hunt on a small laptop screen: the jobs the hero can start after it, and the press to every job */
   after_hunt: 'After the Hunt',
   all_jobs: 'All Jobs',
   tier_of: 'Tier {tier} of {top} · {name}',
-  tier_next: 'Tier {tier} · {name}',
   tier_needs: '{trade} {level}',
-  tier_needs_why: 'Requires {trade} Level {level}',
-  tier_top: 'Highest Tier',
   upgrade: 'Upgrade',
-  stations_dark: 'Workstation upgrades are not open yet.',
+  tier_needs_why: 'Requires {trade} Level {level}',
   no_tiers: 'No Tiers',
   place_mining: 'Ore Seam',
   place_fishing: 'Riverbank',
   place_farming: 'Garden Plot',
   place_woodcutting: 'Coppice',
   place_artificing: 'Jeweler\'s Tray',
-  /* THE BOARD: its heading by state, the station's caption, an ingredient's line, a gathering job's tool */
-  state_order: 'Work Order',
+  /* THE BOARD: its state, the station's caption, an ingredient's line, a gathering job's tool */
   state_run: 'At Work',
   state_done: 'Finished',
   board_station: '{name} {bench}',
@@ -129,21 +119,15 @@ export const BENCH_TEXT = Object.freeze({
   queue_remove: 'Remove {job}',
   queue_missed: '{job} not started: {why}',
   queue_storage: 'Storage Full',
-  queue_over: 'The queue needs {need} of Work Time. {left} is left after this job.',
   queue_gold: 'Not Enough Gold',
   stop_current: 'Stop Current Job',
   stop_note: 'Finished items are kept. Unused ingredients return to Storage.',
   stop_ask: 'Stop making {item}?',
-  /* THE FOOT */
-  day_hero: '{name}\'s Work Time Remaining',
-  resets_in: 'Resets In',
-  goes_to_storage: 'Finished goods go to Storage, shared by all heroes',
   /* THE WORKSTATIONS window's own lines */
   trade_level: '{trade} {level}',
   tier_label: 'Tier {tier} · {name}',
   tier_recipes: 'Level {from}–{to} Recipes',
   tier_recipes_up: 'Level {from}+ Recipes',
-  tier_upgrade: 'Upgrade · {gold}',
   gathering: 'Gathering',
   tool_only: 'Tool Required',
   in_house: 'House',
@@ -163,14 +147,10 @@ export const BENCH_TEXT = Object.freeze({
   train_tip_cost_v: 'Training Yard fee, paid hourly',
   train_tip_early: 'Free on the Training Dummy. Stopping the job early cancels the training.',
   train_fee: '{gold} an hour at the Training Yard',
-  train_locked: 'Training unlocks at Level {level}',
   then_train: 'Trains {skill}',
   then_rest: 'Rests in town',
   train_waited: 'Training did not start after the last job.',
-  /* THE ORDER'S TWO WARNINGS: job time daily buying pays for (rule_ms) and Storage without the slots the start asks for */
-  time_bought: 'Extra Work Time',
-  time_bought_for: '{time} for {gold}',
-  time_bought_from: '{time}, from {gold}',
+  /* THE ORDER'S WARNING: Storage without the slots the start asks for */
   slots_short: 'Storage Slots: {n} needed, {free} free',
   /* PARTY SUPPLIES (work-iron/supplies.js): what the party uses an hour, what is owned, how long it lasts and what a hunting day still needs */
   kit: 'Party Supplies',
@@ -181,7 +161,6 @@ export const BENCH_TEXT = Object.freeze({
   kit_lasts: 'Lasts',
   kit_need: 'Missing',
   kit_most: 'Materials for {n}',
-  kit_max: 'Work Time for {n}',
   kit_out: 'Out of Stock',
   kit_full: 'Stocked',
   kit_order: 'Set Order',

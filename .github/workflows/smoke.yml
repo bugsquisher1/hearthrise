@@ -10008,7 +10008,7 @@ jobs:
           node tests/trait-reroll-db.mjs
           node tools/mutant-gate.mjs node tests/trait-reroll-db.mjs --mutate
       # tests/work-blocks.mjs
-      - name: Work blocks - four town-work blocks at x1.5 and the fifth refused, the standing rule buys without a press on both doors, the offer once
+      - name: Bought time - town work is never sold, the standing rule buys hunting blocks without a press on both doors and keeps the reserve, the offer once
         if: ${{ !cancelled() }}
         background: true
         run: |

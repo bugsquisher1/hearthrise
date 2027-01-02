@@ -167,10 +167,9 @@
 //         (1024x768), the Town group's windows, a window's head and its help line, a hover chip and Settings (its tabs and a search) show no key
 //   PH-43 EVERY PLACEHOLDER FITS (667x375, 844x390, 1024x768, touch; the hero step at 667x375; QA pass 14): in Chat, Clan, Friends, Settings,
 //         Storage, the Book, the bag and the hero's name, the words a box shows before it is typed in fit it whole
-//   PH-42 THE WORK SHEET'S FIRST PRESS (844x390, 667x375, touch; QA pass 14: the bought hours stood over every job): with work left the first
+//   PH-42 THE WORK SHEET'S FIRST PRESS (844x390, 667x375, touch; QA pass 14: another block stood over every job): the first
 //         job's Start is whole in the sheet with no scroll, and the Jobs list shows a whole job under its card (QA phone pass 2026-12-11: the
-//         day line and the why each took a row, and the list kept 20 px at 667x375 and 35 at 844x390); with the day spent the block's Buy is,
-//         above the first job; while a job runs a press on an off Start puts its why on the window's line (QA pass 14: "Job started" stood over it);
+//         day line and the why each took a row, and the list kept 20 px at 667x375 and 35 at 844x390); while a job runs a press on an off Start puts its why on the window's line (QA pass 14: "Job started" stood over it);
 //         out hunting (922x423, 812x375) the list has the sheet's room: as many whole jobs as it holds, the why over them
 //   PH-44 AN OFF EQUIP SAYS WHY IN A HUNT (844x390, 922x423; QA pass 16: Equip greyed mid-hunt with no reason shown): a picked piece of gear
 //         the hunt's rules refuse (a bow for the worn sword, 1175-hunt-equip.sql) says why ("Only another sword while hunting") whole in the
@@ -2600,21 +2599,19 @@ async function townBarWords(page, tag, fails) {
   if (!/^\d[\d,]* gp each$/.test(m.food || '')) fails.push('PH-45 [' + tag + '] out of own food the socket reads ' + JSON.stringify(m.food));
 }
 
-/* ── PH-42 ── The Work sheet's first press stands in the sheet unscrolled: a job's Start with work left, the block's Buy with the day spent. */
-const workCase = (spent) => (env) => {
+/* ── PH-42 ── The Work sheet's first press stands in the sheet unscrolled: a job's Start, on any day (no daily limit since 2027-01-01). */
+const workCase = (env) => {
   for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete env[k];
   env.state = Object.assign({}, env.state, { active_kind: 'idle', active_id: null, gold: 50000 });
   env.inventory = Object.assign({}, env.inventory, { shrimp: 30 });
-  env.work_day = { cap_ms: 36000000, today_ms: spent ? 36000000 : 0, left_ms: spent ? 0 : 36000000, premium: false };
-  env.time_blocks = { work: { kind: 'work', available: true, why: null, block_ms: 7200000, price: 13894, n: 1, bought: 0, per_day: 4, cap_ms: 36000000, used_ms: 0, left_ms: 36000000, room_ms: 7200000, auto: { up_to: 0, max_price: null, bought: 0 } } };
   env.trade_jobs = tradeJobsFixture(env.now, { cooking: 3 });
-  /* a first job done: its result stands beside the work left (QA phone pass 2026-12-11: each cut, the hours lost) */
+  /* a first job done: its result stands over the list */
   env.trade_jobs.last = { id: '22222222-2222-4222-8222-222222222222', recipe: 'meal_b0', name: 'Cook Shrimp', face: 'cooked_shrimp', settled_at: env.now, result: { end: 'done', attempts: 2044, plain: 2044, fine: 0, master: 0, xp: 20440 } };
 };
-async function workFirstPress(page, tag, spent, fails) {
+async function workFirstPress(page, tag, fails) {
   await pressBar(page, 'skills-trade', { tap: true }).catch(() => null);
   const W = '[data-hs-win="skills-trade"]';
-  if (!(await wait(page, (w) => document.querySelector(w + ' .hw-job [data-hs-act="work-go"]') && !document.querySelector(w + ' .hw-work-blocks[hidden]'), W, 6000))) { fails.push('PH-42 [' + tag + '] CONTROL: no job row or no block in the Work sheet'); return; }
+  if (!(await wait(page, (w) => document.querySelector(w + ' .hw-job [data-hs-act="work-go"]'), W, 6000))) { fails.push('PH-42 [' + tag + '] CONTROL: no job row in the Work sheet'); return; }
   await page.waitForTimeout(300);
   const m = await page.evaluate((w) => {
     const box = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) }; };
@@ -2624,18 +2621,17 @@ async function workFirstPress(page, tag, spent, fails) {
     const foot = rr ? Math.min(rr.top + rows.clientTop + rows.clientHeight, document.querySelector(w).getBoundingClientRect().bottom, innerHeight) : 0;
     const lines = rows ? Array.from(rows.querySelectorAll('.hw-jobs-line')).filter((l) => { const q = l.getBoundingClientRect(); return q.height > 0 && q.top >= rr.top - 0.5 && q.bottom <= foot + 0.5; }).length : 0;
     return { H: innerHeight, scroll: list.scrollTop, list: box(list), start: box(document.querySelector(w + ' .hw-jobs-detail .hw-job .hw-work-go')),
-      buy: box(document.querySelector(w + ' [data-hs-act="wblock-ask"]')), day: document.querySelector(w + ' .hw-work-day').textContent, dayWhole: ((d) => d.scrollWidth <= d.clientWidth + 1)(document.querySelector(w + ' .hw-work-day')), last: document.querySelector(w + ' .hw-jobs-last').textContent,
+      limit: !!document.querySelector(w + ' .hw-work-day, ' + w + ' [data-hs-act="wblock-ask"]'), last: document.querySelector(w + ' .hw-jobs-last').textContent,
       win: box(document.querySelector(w)), coach: box(document.querySelector(w + ' .hs-win-coach')), msg: box(document.querySelector(w + ' .hh-intent-msg')), body: box(document.querySelector(w + ' .hs-win-body')),
       rows: box(rows), rowsScroll: rows ? rows.scrollTop : null, lines, line: box(rows && rows.querySelector('.hw-jobs-line')) };
   }, W);
   const whole = (b) => !!b && b.top >= m.list.top - 0.5 && b.bottom <= Math.min(m.H, m.list.bottom) + 0.5;
   if (m.scroll) fails.push('PH-42 [' + tag + '] CONTROL: the sheet opened scrolled ' + m.scroll + ' px');
-  if (!/Last job/.test(m.last)) fails.push('PH-42 [' + tag + '] CONTROL: no last job beside the work day: ' + JSON.stringify(m.last));
-  if (!spent && !m.dayWhole) fails.push('PH-42 [' + tag + '] the work day is cut beside the last job: ' + JSON.stringify([m.day, m.last]));
-  if (!spent && !whole(m.start)) fails.push('PH-42 [' + tag + '] with work left the first job\'s Start is not in the sheet unscrolled: ' + JSON.stringify(m));
-  if (!spent && (m.rowsScroll !== 0 || m.lines < 1)) fails.push('PH-42 [' + tag + '] with work left the Jobs list shows no whole job under the card unscrolled: ' + JSON.stringify(m));
-  if (!spent) await workCatsReach(page, tag, fails);
-  if (spent && (!whole(m.buy) || !m.start || m.buy.bottom > m.start.top)) fails.push('PH-42 [' + tag + '] with the day spent the block\'s Buy is not in the sheet above the jobs: ' + JSON.stringify(m));
+  if (!/Last job/.test(m.last)) fails.push('PH-42 [' + tag + '] CONTROL: no last job over the list: ' + JSON.stringify(m.last));
+  if (m.limit) fails.push('PH-42 [' + tag + '] the sheet still draws a daily limit');
+  if (!whole(m.start)) fails.push('PH-42 [' + tag + '] the first job\'s Start is not in the sheet unscrolled: ' + JSON.stringify(m));
+  if (m.rowsScroll !== 0 || m.lines < 1) fails.push('PH-42 [' + tag + '] the Jobs list shows no whole job under the card unscrolled: ' + JSON.stringify(m));
+  await workCatsReach(page, tag, fails);
 }
 /* ...and every category is in reach (QA phone pass 2026-12-11 at 667x375: "Crafting" cut and "Runes" past the strip's edge, no cue): each one
    whole in the strip, or the strip's more press up at its end (40 px, pressable), and pressed until it goes, the last category whole and pressable, a back press up at its start */
@@ -2667,7 +2663,7 @@ const HUNT_JOBS = [['drink_b0', 'Press Turnip Juice', 'drink', 0, 'turnip_juice'
 const HUNT_JOBS_FLOOR = Object.freeze({ '922x423': 4, '812x375': 3 });
 const workHunting = (env) => {
   const kept = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'].map((k) => [k, env[k]]), kind = env.state && env.state.active_kind;
-  workCase(false)(env);
+  workCase(env);
   const tj = env.trade_jobs, quote = tj.recipes[0].quote;
   tj.trades.cooking = { xp: 0, level: 21 };
   for (const [id, name, k, band, face, rLevel, inputs] of HUNT_JOBS) tj.recipes.push({ id, name, trade: 'cooking', kind: k, band, face, r_level: rLevel, inputs, quote });
@@ -2692,7 +2688,7 @@ async function workOutHunting(page, tag, floor, fails) {
 }
 /* ...and a press on a Start that is off (a job runs) puts its why on the window's line, never an older "Job started" (QA pass 14) */
 const workRunning = (env) => {
-  workCase(false)(env);
+  workCase(env);
   env.trade_jobs.job = { id: '11111111-1111-4111-8111-111111111111', recipe: 'meal_b0', name: 'Cook Shrimp', face: 'cooked_shrimp', trade: 'cooking', band: 0, count: 10, fee: 0,
     started_at: env.now, ends_at: new Date(Date.parse(env.now) + 4 * 3600000).toISOString(), attempt_ms: 1440000, due: false };
 };
@@ -3151,11 +3147,11 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       await shot(o.page, 'keyless-' + tag.replace(' ', '-'));
       await done(o, tag);
     }
-    for (const vp of run('workfold') ? [{ width: 844, height: 390 }, { width: 667, height: 375 }] : []) for (const spent of [false, true]) { // PH-42
-      const tag = tagOf(vp) + (spent ? ' spent' : '');
-      const o = await open(vp, ALPHA, workCase(spent), { touch: true });
+    for (const vp of run('workfold') ? [{ width: 844, height: 390 }, { width: 667, height: 375 }] : []) { // PH-42
+      const tag = tagOf(vp);
+      const o = await open(vp, ALPHA, workCase, { touch: true });
       if (!o.up) { fails.push('PH-42 [' + tag + '] the town did not mount'); await o.ctx.close(); continue; }
-      await workFirstPress(o.page, tag, spent, fails);
+      await workFirstPress(o.page, tag, fails);
       await shot(o.page, 'work-first-' + tag.replace(' ', '-'));
       await done(o, tag);
     }
@@ -3318,7 +3314,7 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
         await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
         await thumbDoor(page, tag, fails);
       } finally { await ctx.close(); }
-      const o = await open(vp, ALPHA, (env) => { townOnly(env); workCase(false)(env); env.company = { wear_upgrades: true, heroes: 1 };
+      const o = await open(vp, ALPHA, (env) => { townOnly(env); workCase(env); env.company = { wear_upgrades: true, heroes: 1 };
         const [first] = env.trade_jobs.recipes;   // four long next unlocks, each with more behind it (the live list's own names)
         for (const [trade, name] of [['cooking', 'Press Carrot Juice'], ['smithing', 'Forge Iron Arrowheads'], ['woodcrafting', 'Fletch Iron Arrows'], ['runecutting', 'Cut Scored Earth Runes']])
           for (const more of ['', ' again']) env.trade_jobs.recipes.push(Object.assign({}, first, { id: trade + '_b1' + more.trim(), name: name + more, trade, band: 1, r_level: 11, quote: { ok: false, error: 'rung_locked' } })); });
@@ -3750,15 +3746,12 @@ const MUTANTS = [
   ['PH-41 a phone with a hover shows a key under every window in the Town sheet', 'src/styles/shell.css', '  .hs-launch-key { display: none; }\n', ''],
   ['PH-41 Settings lists the Controls page on a phone', 'src/shell/settings-model.js', "  if (row.type === 'hotkey' && keylessOn(ctx)) return false;\n", ''],
   ['PH-41 a phone\'s help line names its shortcut','src/shell/window-head.js', 'headHtml(row, ctx.glyphs, keylessOn(ctx))', "headHtml(row, ctx.glyphs, ctx.doc.documentElement.classList.contains('is-touch'))"],
-  ['PH-42 the bought hours stand over every job', 'src/shell/windows/work.js', "cls(root.querySelector('.hw-jobs'), 'is-spent', !!day && leftMs <= 0);", "cls(root.querySelector('.hw-jobs'), 'is-spent', true);"],
-  ['PH-42 a spent day keeps the block at the list\'s foot', 'src/shell/windows/work.js', "cls(root.querySelector('.hw-jobs'), 'is-spent', !!day && leftMs <= 0);", "cls(root.querySelector('.hw-jobs'), 'is-spent', false);"],
   ['PH-42 a press on an off Start leaves the old answer on the line', 'src/shell/windows/work.js', "renderWork.events = Object.freeze(['pointerdown']);\n", ''],
   ['PH-42 a strip past its edge has no more press', 'src/shell/windows/work-jobs.js', '  catsCue(pane);\n', ''],
   ['PH-42 no back press once the strip is scrolled', 'src/shell/windows/work-cats-cue.js', " prop(back, 'hidden', !(strip.scrollLeft > 1));", ''],
   ['PH-42 the more press is a sliver', 'src/styles/work.css', 'z-index: 1; min-width: 40px; min-height: 40px; padding: 0;', 'z-index: 1; min-width: 16px; min-height: 40px; padding: 0;'],
-  ['PH-42 out hunting the card keeps the list\'s room', 'src/styles/work.css', '  .hs-win .hw-jobs.is-out:not(.is-spent) .hw-jobs-side { display: none; }\n', ''],
-  ['PH-42 out hunting the day line keeps its two rows', 'src/styles/work.css', '  .hs-win .hw-jobs.is-out:not(.is-spent) > .hw-jobs-now { display: none; }\n', ''],
-  ['PH-42 the last job cuts the work day', 'src/styles/work.css', '  .hs-win .hw-jobs-now:not(.is-on) > .hw-work-day { flex: 0 0 auto; max-width: 100%; }\n', '  .hs-win .hw-jobs-now:not(.is-on) > .hw-work-day { flex: 0 0 auto; max-width: 60px; white-space: nowrap; }\n'],
+  ['PH-42 out hunting the card keeps the list\'s room', 'src/styles/work.css', '  .hs-win .hw-jobs.is-out .hw-jobs-side { display: none; }\n', ''],
+  ['PH-42 out hunting the day line keeps its two rows', 'src/styles/work.css', '  .hs-win .hw-jobs.is-out > .hw-jobs-now { display: none; }\n', ''],
   ['PH-42 the day line and the why each keep a row over the jobs', 'src/styles/work.css', '  .hs-win .hw-trade-list > .hw-tabs { margin-bottom: 2px; }\n  .hs-win .hw-jobs > .hw-jobs-now { height: 44px; box-sizing: border-box; margin-bottom: 2px; padding-top: 2px; padding-bottom: 2px; }\n  .hs-win .hw-jobs > .hw-jobs-why { position: absolute; top: 23px;', '  .hs-win .hw-jobs > .hw-jobs-now { height: 84px; box-sizing: border-box; margin-bottom: 4px; }\n  .hs-win .hw-jobs > .hw-jobs-why { position: static; top: 23px;'],
   ['PH-43 the chat box gives its placeholder no room', 'src/styles/hunt.css', '.hc-field { flex: 1 1 200px;', '.hc-field { flex: 1;'],
   ['PH-43 the hero name hint runs past its box', 'src/data/text/heroes.js', "create_name_hint: '3 to 20 characters',", "create_name_hint: '3 to 20 letters or numbers',"],

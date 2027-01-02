@@ -67,7 +67,7 @@ export const GLOSSARY_TEXT = Object.freeze({
   word_storage: 'Storage',
   tip_storage: 'The account\'s chest in town. Deposit stacks here to free bag space.',
   word_town_work: 'Jobs',
-  tip_town_work: 'Work heroes do in town between hunts, up to a set number of hours a day. A job makes goods and trains its skill.',
+  tip_town_work: 'Work heroes do in town between hunts. A job makes goods and trains its skill, and runs until it is done or stopped.',
   word_tally: 'Tally',
   tip_tally: 'Tamsin\'s board of hunting tasks. A finished task pays when the hero returns to town.',
   /* a bar slot: src/core/hunt/conditions.js pickSlot (a lane each for attacks, abilities and supplies) and runeSupplyOf */

@@ -19,7 +19,8 @@
 // verb sells it as town work: 1058-hunting-blocks.sql's hr_time_buy adds STAMINA for every row, so a `work` row written at 1058
 // would sell 2 h of stamina for a quarter of a hunting block's price between that apply and 1071-work-blocks.sql's. So 1058 keeps
 // the hunting row alone, and every later file, after 1071 (its §0 refuses to run before the work-aware verb),
-// rewrites the whole table.
+// rewrites the whole table. Town work has had no daily limit since 2027-01-01 (Tyler), so this file holds the hunting row alone and
+// hr_time_buy refuses a town-work block bad_kind.
 //
 //   node tools/gen-time-blocks.mjs            write OUT_NAME
 //   node tools/gen-time-blocks.mjs --check    exit 1 if OUT_NAME is not what it would write
@@ -47,7 +48,7 @@ import { sourceQuery } from './lib/version-stamp.mjs';
 import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const OUT_NAME = '1930-hunting-block-price-catalogue.generated.sql';
+export const OUT_NAME = '4112-hunting-blocks-only-catalogue.generated.sql';
 /* the verb file this catalogue must follow (its §0 refuses to run before it): the work-aware hr_time_quote carries this marker */
 const VERB_FILE = '1071-work-blocks.sql';
 const VERB_MARK = 'WORK-BLOCKS (1071';
@@ -136,12 +137,12 @@ function buildSqlRaw(r) {
 -- READERS: ${VERB_FILE}'s quotes (hr_time_quote, hr_work_block_quote), the \`time_blocks\` section, the verb hr_time_buy and the
 -- standing rule (hr_time_auto_buy reads lead_min and hr_time_standing, hr_time_offer_of the offer); the work cap (hr_work_extra_ms);
 -- every later price in hours of wage (13-market.md V, Talent resets, Temper) reads hr_wage. The client reads only the sections.
--- ORDER: ${OUT_NAME.replace(/-.*/, '')} in its name, AFTER ${VERB_FILE} (§0 refuses to run before it): the \`work\` row exists only once a verb sells it as town
--- work (tools/gen-time-blocks.mjs, THE FORWARD-FILE RULE). Idempotent: the table is made if missing, converged to this shape and its rows
+-- ORDER: ${OUT_NAME.replace(/-.*/, '')} in its name, AFTER ${VERB_FILE} (§0 refuses to run before it): the verb that asks this table first
+-- (tools/gen-time-blocks.mjs, THE FORWARD-FILE RULE). Idempotent: the table is made if missing, converged to this shape and its rows
 -- rewritten whole, the functions restated, so a second apply is byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added here. A catalogue table, RLS on, no policy, no grant to any client role; two internal functions revoked
 -- from every client role. No value moves here (the verbs that sell are ${VERB_FILE}'s, on the pre-EA Security list).
--- REVERSIBLE: re-apply 1072-work-blocks-catalogue.generated.sql (the prices before this file). A Buy pressed on the price shown before
+-- REVERSIBLE: re-apply 1930-hunting-block-price-catalogue.generated.sql (the rows before this file, town work's with them). A Buy pressed on the price shown before
 -- an apply is refused quote_changed once and shows the new one.
 -- ════════════════════════════════════════════════════════════════════════
 
@@ -319,17 +320,16 @@ async function selftest() {
   plant('the ruled cap moved', (T) => { T.hunt.perDay = 4; });
   plant('the ruled block length moved', (T) => { T.hunt.blockMin = 240; });
   plant('a block hour sold at an hour of wage (prints gold)', (T) => { T.hunt.priceHourPm = 1000; });
-  plant('a kind no verb sells (a third kind before its branch)', (T) => { T.rest = { ...T.work }; });
-  plant('the ruled work cap moved (a fifth work block a day)', (T) => { T.work.perDay = 5; });
-  plant('a work block hour sold at what its goods fetch at the store\'s top (prints gold)', (T) => { T.work.priceHourPm = 375; });
-  plant('a kind whose hour earns nothing back (no floor to price above)', (T, W, d, E) => { delete E.work; });
+  plant('a kind no verb sells (a third kind before its branch)', (T) => { T.rest = { ...T.hunt }; });
+  plant('a kind whose hour earns nothing back (no floor to price above)', (T, W, d, E) => { delete E.hunt; });
   plant('a standing lead past one block (the rule would buy into a full pool)', (T, W, d, E, S) => { S.leadMin.hunt = T.hunt.blockMin + 1; });
-  plant('a standing kind with no lead', (T, W, d, E, S) => { delete S.leadMin.work; });
+  plant('a standing kind with no lead', (T, W, d, E, S) => { delete S.leadMin.hunt; });
   plant('the offer\'s choice past its kind\'s daily cap', (T, W, d, E, S) => { S.offerChoices = [1, 3]; });
   plant('an offer of a kind that is not sold', (T, W, d, E, S) => { S.offerKind = 'rest'; });
   plant('a negative reserve', (T, W, d, E, S) => { S.reserveHours = -1; });
   plant('a kind that is no word', (T) => { T['Hunt-2'] = { ...T.hunt }; });
-  plant('an empty table', (T) => { delete T.hunt; delete T.work; });
+  plant('town work sold again', (T) => { T.work = { ...T.hunt, perDay: 4, priceHourPm: 500 }; });
+  plant('an empty table', (T) => { delete T.hunt; });
   plant('a wage of no gold', (T, W) => { W.wageBase = 0; });
   plant('a wage that shrinks with the step', (T, W) => { W.payStepCoin = -0.001; });
   plant('a wage step past the band of safe powers', (T, W) => { W.payStepCoin = 0.05; });
@@ -343,7 +343,7 @@ async function selftest() {
     bites.push('the table no longer refuses a price at its earns_pm floor (or at 1058\'s for a row without one)');
   }
   if (bites.length) { console.error('gen-time-blocks --selftest FAILED:\n  ' + bites.join('\n  ')); process.exit(1); }
-  console.log('gen-time-blocks --selftest: 19 refusals bite, both twins are pinned, the work row waits on its verb');
+  console.log('gen-time-blocks --selftest: 18 refusals bite, both twins are pinned, the work row waits on its verb');
 }
 
 if (isMain(import.meta.url)) {

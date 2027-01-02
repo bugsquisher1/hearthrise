@@ -252,7 +252,6 @@ function heroRow(ctx) {
 export function leadOf(free, carry, next, need = null) {
   if (next && next.gear && need && need.label) return { act: 'away-need', need, label: need.label };   // the row's own press (../needs-you.js), which goes from Details
   if (next && Number.isInteger(next.work)) return { act: 'away-work', label: t('away.work_next'), slot: next.work };
-  if (next && Number.isInteger(next.hunts)) return { act: 'away-hunts', label: t('crew.choose_ground'), slot: next.hunts };
   if (next && Number.isInteger(next.tower)) return { act: 'away-tower', label: t('away.tower_next'), slot: next.tower };
   if (next && next.rest) return { act: 'away-ok', label: t('away.lead_rest') };
   if (carry) return { act: 'away-carry' };
@@ -332,7 +331,7 @@ renderAway.patch = function patchAway(body, ctx) {
   text(to, carrying ? cp.to : '');
   prop(to, 'hidden', !carrying || !cp.to);
   attr(go, 'data-hs-act', lead.act);
-  attr(go, 'data-slot', lead.act === 'away-work' || lead.act === 'away-hunts' || lead.act === 'away-tower' ? String(lead.slot) : null);
+  attr(go, 'data-slot', lead.act === 'away-work' || lead.act === 'away-tower' ? String(lead.slot) : null);
   if (!lead.need) attr(go, 'data-slots', null);
   if (lead.a) pressOf(go, lead.a);
   else if (lead.need) { attr(go, 'data-alert', null); patchDoor(go, lead.need, asked); }
@@ -500,8 +499,6 @@ renderAway.act = function actAway(ctx, body, action, ev, el) {
   }
   /* a job for the idle hero the card names (../away-party.js nextOf `work`) */
   if (action === 'away-work') { openFor(ctx, Number(el.getAttribute('data-slot')), 'work', el); return true; }
-  /* ...or Hunts, while the day's Work Time is gone */
-  if (action === 'away-hunts') { openFor(ctx, Number(el.getAttribute('data-slot')), 'hunts', el); return true; }
   /* ...or the Burning Tower, for the hero it waits for */
   if (action === 'away-tower') { openFor(ctx, Number(el.getAttribute('data-slot')), 'tower', el); return true; }
   /* the party's Talent line (../away-party.js awayTalentOf): the Talents of the hero it names first */

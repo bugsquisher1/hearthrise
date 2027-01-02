@@ -1,6 +1,6 @@
 # 9. Town work and professions
 
-When the hunting day ends, your heroes walk home and work. This chapter covers the work day, the trades, every recipe and gathering spot, and what's coming later.
+When the hunting day ends, your heroes walk home and work. This chapter covers how long a hero works, the trades, every recipe and gathering spot, and what's coming later.
 
 ---
 
@@ -13,20 +13,8 @@ Crafting sells hunted hours. Gear never breaks, so crafting can't live on replac
 - Every trade makes something a hunter keeps using up.
 - The store sells the floor forever, and only the floor (chapter 8).
 
-## 9.2 The work day
-**[New in 0.3]**
-
-| Rule | Value |
-|---|---|
-| Town work a hero can do each server day | 8 hours |
-| With Premium | 10 hours (outside 0.3) |
-| Bought work blocks | 2 hours each, up to 4 a day, each dearer than the last |
-| When the day's work runs out | The hero waits in town. The next day opens a fresh cap |
-| Time not working | Costs nothing |
-
-A bought work block is pricey on purpose: about 0.5 hours of wage an hour, more than the goods are worth. You buy trade XP and stock, never more gold.
-
-Not final: bought work blocks are lane B1. The cap is built.
+## 9.2 How long a hero works
+Town work has no daily limit. A job runs until it is done or you stop it, and up to three more jobs can wait behind it. One order runs two to three days at most. A hero who hunts or trains is not working, and a hero with no job waits in town at no cost.
 
 ## 9.3 Trades belong to the company
 **[New in 0.3]**

@@ -482,7 +482,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   /* lane B1 (1071-work-blocks.sql): the standing block rule's two settings */
   ['src/session/tally-party.js', 'answerAsk', 'hr_tally_ask_answer', ['11111111-1111-4111-8111-111111111111', true]],
   ['src/session/tally-party.js', 'setFollow', 'hr_party_follow_set', [true]],
-  ['src/session/time-intents.js', 'setTimeRule', 'hr_time_auto_set', ['work', 2]],
+  ['src/session/time-intents.js', 'setTimeRule', 'hr_time_auto_set', ['hunt', 2]],
   ['src/session/time-intents.js', 'answerTimeOffer', 'hr_time_offer_answer', [1, 'hunt']],
   /* the hall's works (1099-hall-work-buy.sql, 1102-hall-works-plan.sql): the next work at the price the player saw */
   ['src/session/hall-works-intents.js', 'buyHallWork', 'hr_hall_work_buy', [0, 517240]],

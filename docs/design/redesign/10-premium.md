@@ -57,7 +57,6 @@ The lessons: people pay most for what they meet every session, and a currency go
 | 2 | Rare and Very Rare pieces from the market | A top kit weeks early. A 90th against a 10th percentile kit is about a tier, 20 steps, 15% of pace (`kitSpreadMax`, `04` section 10) | Yes | Strong, bounded by what players found and by Level | Depth ladders, Tower, gear arena, world boss |
 | 3 | Premium's 2 hours (ruled) | 20% more a day. Worth one bought block, 4.0 hours of wage (2.5 net) a hero-day | Nothing | Moderate per day | As path 1 |
 | 4 | Bought remains | The top third of a full flame. Own drops feed about two thirds (`09` section 5.4). If own fuel gives 80% of the luck, the bought top adds about 6% more Rares an hour on the old +39% ceiling (SPECULATIVE until the Lab sets the curve) | Yes, drops only | Mild | None directly |
-| 5 | Bought town work, 4 blocks a day | Trade XP sooner, goods at a loss | No combat power | Weak | The castle, if its labor counted bought hours |
 
 **The smallest bound on each ranked surface.** Hours still buy Levels, drops, goods and the next band, so every purchase stays worth making.
 
@@ -67,7 +66,7 @@ The lessons: people pay most for what they meet every session, and a currency go
 | Even arena | Reads nothing bought. The prestige board money cannot move |
 | Gear arena | Matched and rated inside gear bands |
 | World boss | Attempts counted a week, never by hunting hours. Pay by share against what a company of its band is expected to add, so no edge shrinks another company's pay |
-| Castle | Labor counts the work day only, never bought blocks. Gold gifts count: they lift the whole clan inside the slice of `02` section 7b |
+| Castle | Gold gifts count: they lift the whole clan inside the slice of `02` section 7b |
 
 **How tradeable premium currencies are received** (EVIDENCE, study 49). Bonds sold once for gold were broadly accepted, though some called them gold selling. Currencies that buy training time, and a gold exchange with a 30% fee, read as "pay to progress". Stores that sold power directly drew protests and a "pay to win" launch. A daily-limited XP boost at rising prices draws mixed views. Ours sits nearest that boost and the bond, so with banded ladders and a clean even arena I expect "pay to progress". A board ranking raw Level would read as pay to win. (JUDGMENT)
 
@@ -155,7 +154,7 @@ Owed, for the Coordinator to route:
 | File | Edit |
 |---|---|
 | `02` section 2b | Premium's hours and bought hours grow Flame Level faster. Crowns reach the flame only inside the book's weekly cap |
-| `02` package 7 | Ladders rank inside Level bands, and no board ranks raw Level or XP. World boss attempts are weekly, paid by share against the band. Castle labor counts the work day only. Mounts get a home here or in package 6 |
+| `02` package 7 | Ladders rank inside Level bands, and no board ranks raw Level or XP. World boss attempts are weekly, paid by share against the band. Mounts get a home here or in package 6 |
 | `04` section 11 | The reset rule (`resetHours`, `resetGrowth`) beside the block rule. The book's 5% in `sinkOverFaucet`. Premium's hours at the block price as the Crown's value anchor |
 | `04` section 12 | Premium has no row in the step ledger. The Lab reads days to a band with and without Premium and with two bought blocks |
 | `05-roadmap.md` FB-15 | Point here, with prices and the business model left to the owner |

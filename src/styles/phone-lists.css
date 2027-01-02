@@ -63,7 +63,7 @@
 :root[data-ph-more][data-ph-page="configure-action"] #app #panel-world .cfa-mid > .cfa-side { padding-bottom: calc(96px + var(--ph-safe)); }
 :root[data-ph-more][data-ph-page="configure-action"] #app #panel-world .cfa-foot { position: absolute; z-index: 10; inset: auto 0 calc(-1 * var(--ph-foot)); padding: 8px 14px calc(14px + var(--ph-safe)); background: var(--k-body); border-top: 1px solid var(--k-groove); }
 
-/* ── Work: the trades, their jobs, and the hero's Work Time ── */
+/* ── Work: the trades, and their jobs ── */
 :root[data-ph-page="skills-trade"] #app #panel-world .wk, :root[data-ph-page="skills-trade"] #app #panel-world .wk-main { position: static; overflow: visible; container-type: normal; }
 :root[data-ph-page="skills-trade"] #app #panel-world .wk { gap: 0; padding: 0; }
 :root[data-ph-page="skills-trade"] #app #panel-world .wk-crew { display: none; }

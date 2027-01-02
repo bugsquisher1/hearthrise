@@ -1,8 +1,8 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/data/text/work.js — THE WORK WINDOW'S WORDS (src/shell/windows/work.js).
 //
-// One row per sentence or label, read by t('work.<key>'): the Jobs list and what a job stops (src/shell/job-words.js), the work day and
-// its bought blocks, the trades' ledger, and the Great Hearth's fuel runs (windows/inventory/bury.js).
+// One row per sentence or label, read by t('work.<key>'): the Jobs list and what a job stops (src/shell/job-words.js), the trades and
+// their ledger, and the Great Hearth's fuel runs (windows/inventory/bury.js).
 // ════════════════════════════════════════════════════════════════════════
 
 export const WORK_TEXT = Object.freeze({
@@ -16,29 +16,10 @@ export const WORK_TEXT = Object.freeze({
   works_give_all: 'Donate All {gold}',
   works_give_needed: 'Donate {gold} to Complete',
   works_give_left_today: 'Donate Remaining Limit: {gold}',
-  /* THE COMPANY'S TRADES AND THE HERO'S WORK DAY (1059-company-trades.sql; Tyler 2026-11-22): the ledger's Levels are the company's,
-     and each hero's town work stops for the day at its cap (the `work_day` section, as of the server's last settle). */
+  /* THE COMPANY'S TRADES (1059-company-trades.sql; Tyler 2026-11-22): the ledger's Levels are the company's. */
   company_trades: 'Trade Levels are account-wide.',
-  /* {left} on the day's reset: how long until the server's next UTC midnight (src/render/format.js dayLeft) */
-  day_left: 'Work Time Remaining: {left}',
-  day_done: 'No Work Time left today',
-  day_resets: ' Resets in {left}',
-  /* A BOUGHT BLOCK OF TOWN WORK (1071-work-blocks.sql, the `time_blocks` section's `work`): 2 h more today, dearer each time, 4 a day,
-     sold only while today can still use it whole. And the "buy daily" rule beside it (and beside the hunting block in Services). */
-  block_quote: 'You\'ve bought {n} of {max} today. Each one costs more than the last.',
-  block_quote_short: 'You need {short} more to buy {hours}.',
-  block_used: 'Daily Limit Reached ({max}), Resets in {left}',
-  /* the server's day_ending: the work left today plus a block would run past midnight, and a block is today's (audit 2026-11-29 R-10: beside
-     "10 h of 10 h" the old words read as a contradiction) */
-  block_day_ending: 'The day ends before {hours} more could be used. Resets in {left}.',
-  block_buy: 'Buy +{hours} for {price}',
-  block_buy_off: 'Buy Work Time',
-  block_confirm_label: 'Buy Work Time',
-  block_ask: 'Buy {hours} more Work Time today for {price}?',
-  block_yes: 'Buy for {price}',
-  block_buying: 'Buying Work Time…',
-  block_done: 'Work Time added',
-  rule_label: 'Daily Work Time Purchases',
+  /* the "buy daily" rule beside the hunting block in Services (1071-work-blocks.sql) */
+  rule_label: 'Daily Stamina Purchases',
   rule_off: 'Off',
   rule_bought: 'Bought today: {n}',
   /* {need} the block's price and the reserve, {reserve} the gold the rule always leaves in the purse; both the server's */
@@ -46,7 +27,7 @@ export const WORK_TEXT = Object.freeze({
   rule_short: 'Not enough gold to buy. Needs {need} in the purse, so {reserve} is always left',
   rule_setting: 'Saving…',
   rule_on: 'Up to {n} per Day',
-  rule_off_done: 'Daily Work Time purchases off',
+  rule_off_done: 'Daily Stamina purchases off',
   /* A skill ledger's unlock line (src/shell/windows/skills.js unlockLine, the Character sheet's combat skills too): the first thing
      the next level opens, and how many more it opens (all of them, with their kinds, are the line's tooltip). */
   skill_next: 'Lv. {level}: {name}',
@@ -57,7 +38,7 @@ export const WORK_TEXT = Object.freeze({
   skill_next_gate: '{name} · {gate}',
   /* A job's row (src/shell/windows/work-jobs.js): the trade Level that opens it, named, so it never reads as the hero's own Level (play pass 11-28) */
   row_level: 'Requires {skill} {level}',
-  /* THE JOBS LIST (lane/k1-job-slice, 1073-k1-job-slice.sql; src/shell/windows/work-jobs.js): one recipe worked for a whole work day,
+  /* THE JOBS LIST (lane/k1-job-slice, 1073-k1-job-slice.sql; src/shell/windows/work-jobs.js): one recipe worked until it is done,
      every number the server's quote. The running job's line, its two presses, a row's quote and why a row is shut. */
   jobs_head: 'Jobs',
   /* the running job and when it ends (QA pass 9: its count is TRIES, a word no new player reads, so the line names the job, not the tries) */
@@ -107,10 +88,6 @@ export const WORK_TEXT = Object.freeze({
   jobs_free: 'Free',
   pick_time_free: '{time}, free',
   pick_time_fee: '{time} for {fee}',
-  /* the time counts the blocks the standing work rule will buy (1109 rule_ms) */
-  job_quote_rule: 'This estimate includes the Work Time you buy each day.',
-  /* the time left fits no try of this job (1109 work_cap need_ms) */
-  job_time_short: 'Requires {need} of Work Time ({left} left)',
   job_needs: 'Requires {trade} {level}',
   job_needs_have: 'Requires {trade} {level}, now {have}',
   /* a band opens with a depth record on a ground of that band or deeper: the first of those grounds, or none of them open in this build */
@@ -127,7 +104,6 @@ export const WORK_TEXT = Object.freeze({
   job_fee_short: 'Cost: {fee} ({short} short)',
   /* over the rows while this hero's job runs: why every Start is off (QA pass 10) */
   jobs_one: 'Stop the current job first.',
-  job_day_used: 'No Work Time left today',
   job_shut: 'Not open yet',
   job_inputs: 'Uses {list} each',
   /* an imbuement's job: what it will do for this hero, before it is made (shell/imbue-words.js imbueJobLine) */
@@ -249,7 +225,7 @@ export const WORK_TEXT = Object.freeze({
   /* a job's 'Why do this?' (src/shell/windows/work-why.js): the plain reason, then the numbers */
   why_head: 'Job Value',
   why_cost: 'Cost per 100',
-  why_cost_free: 'Work Time Only',
+  why_cost_free: 'Free',
   why_shop: 'Shop Price per 100',
   why_bid: 'Shop Pays per 100',
   why_feeds: 'Used In',

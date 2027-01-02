@@ -16984,51 +16984,6 @@
    "authored": "01baca7e2de10297"
   },
   {
-   "id": "econ.work-block",
-   "category": "economy",
-   "name": "Bought town-work block price",
-   "sites": [
-    {
-     "file": "src/data/time-blocks.js",
-     "text": "work: Object.freeze({ blockMin: 120, perDay: 4, growthNum: 3, growthDen: 2, priceHourPm: 500 }),",
-     "binding": "TIME_BLOCKS"
-    }
-   ],
-   "definition": "block n of the UTC day costs ceil(2 h x priceHourPm / 1000 x wage(levelStep(L)) x 1.5^(n - 1)) (src/core/wage.js blockPrice): 1.0, 1.5, 2.25 and 3.375 hours of the hero's wage; each adds 2 h to today's town-work cap, 4 a day, refused when today cannot use it whole",
-   "range": "04 section 11: 0.5 hours of wage a block hour (band 0.4 to 0.6); validate refuses at or under what a work-hour's goods fetch at the store's top (EARNS_PM, 0.375). RULED (Tyler 2026-11-22), not levers: 2 h a block, x1.5, 4 a day. SQL twin hr_time_block_price (1072, generated)",
-   "touches": "a gold sink and the town work past the 8 h day; the labor ratio (09 section 5.3). Left out of the gold ledger (12-targets 9.2: at store prices a rational company never buys one to make its own kit)",
-   "outcomes": [],
-   "formulas": [],
-   "reach": {
-    "feeds": 0,
-    "closure": 0
-   },
-   "class": "global",
-   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
-   "tests": {
-    "asserts": [
-     {
-      "file": "tests/work-blocks.mjs",
-      "what": "WB-DATA: 1.0 / 1.5 / 2.25 / 3.375 hours of wage on the server and in JS; WB-FOUR: four bought, the fifth refused",
-      "reads": [
-       "TIME_BLOCKS",
-       "blockPrice"
-      ]
-     }
-    ],
-    "verdict": "asserted"
-   },
-   "perturb": {
-    "kind": "not-playable",
-    "gap": "outside-hunt",
-    "note": "a block is bought in town, never by a cell",
-    "existingPatches": []
-   },
-   "flags": [],
-   "evidence": "ASSUMED (04 section 11 starting value)",
-   "authored": "0d851e8f5156a451"
-  },
-  {
    "id": "econ.block-rule-reserve",
    "category": "economy",
    "name": "The standing block rule's purse reserve",
@@ -17685,94 +17640,6 @@
    "flags": [],
    "evidence": "MEASURED (2026-12-29, book value over wage(Level), the dearest choice every day): 0.34 hours of wage a week at Level 10, 0.40 at 30, 1.08 at 60, 1.27 at 80, 1.15 at 120. A Tower key has no book value, so its chest is not in it",
    "authored": "dd36cead5dae846e"
-  },
-  {
-   "id": "econ.work-day",
-   "category": "economy",
-   "name": "A hero's daily town work",
-   "sites": [
-    {
-     "file": "src/data/work-day.js",
-     "text": "freeMin: 480,",
-     "binding": "WORK_DAY"
-    }
-   ],
-   "definition": "a hero's town work (a gathering job or a bench run) stops for the UTC day after freeMin minutes of it; the next day opens a fresh cap",
-   "range": "09-crafting.md section 4.7 `workDay`: start 8 h, search 6 to 12. RULED (Tyler 2026-11-22 CR-Q3 b): a daily cap exists and Premium lengthens it; the hours are the lever. SQL twin hr_work_day / hr_work_fold (1059, generated)",
-   "touches": "the labor supply (09 section 5.3, the labor ratio) and so every crafted price",
-   "outcomes": [],
-   "formulas": [],
-   "reach": {
-    "feeds": 0,
-    "closure": 0
-   },
-   "class": "global",
-   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
-   "tests": {
-    "asserts": [
-     {
-      "file": "tests/company-trades.mjs",
-      "what": "the day stops the job at the cap, viewed and closed",
-      "reads": [
-       "WORK_DAY"
-      ]
-     }
-    ],
-    "verdict": "asserted"
-   },
-   "perturb": {
-    "kind": "not-playable",
-    "gap": "outside-hunt",
-    "note": "town work is not a hunt cell; 09 section 5.8 names the labor model the Lab must add",
-    "existingPatches": []
-   },
-   "flags": [],
-   "evidence": "STATED (09-crafting.md section 4.7 start value; Tyler 2026-11-22 ruled the cap, not its hours)",
-   "authored": "05a04a4aad8b1b8a"
-  },
-  {
-   "id": "econ.work-premium",
-   "category": "economy",
-   "name": "Premium's extra town work",
-   "sites": [
-    {
-     "file": "src/data/work-day.js",
-     "text": "premiumExtraMin: 120,",
-     "binding": "WORK_DAY"
-    }
-   ],
-   "definition": "Premium adds premiumExtraMin minutes to a hero's daily town work (the one premium check, hr_premium_active)",
-   "range": "09-crafting.md section 4.7 `premiumWorkExtra`: start 2 h, search 1 to 2, never more than a quarter of the free day (work-day.js validate). RULED (Tyler 2026-11-22 CR-Q3 b): Premium makes the day longer",
-   "touches": "the payer gap (09 section 5.3): hours, never rate",
-   "outcomes": [],
-   "formulas": [],
-   "reach": {
-    "feeds": 0,
-    "closure": 0
-   },
-   "class": "global",
-   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
-   "tests": {
-    "asserts": [
-     {
-      "file": "tests/company-trades.mjs",
-      "what": "the Premium day",
-      "reads": [
-       "WORK_DAY"
-      ]
-     }
-    ],
-    "verdict": "asserted"
-   },
-   "perturb": {
-    "kind": "not-playable",
-    "gap": "outside-hunt",
-    "note": "town work is not a hunt cell",
-    "existingPatches": []
-   },
-   "flags": [],
-   "evidence": "STATED (09-crafting.md section 4.7 start value)",
-   "authored": "daa0df78592be7f5"
   },
   {
    "id": "econ.trade-work",
@@ -20340,8 +20207,12 @@
    "why": "the reference company is four heroes by definition (04 section 1): a shape, as REF_HEROES"
   },
   {
+   "at": "src/data/work-day.js#WORK_DAY",
+   "why": "Tyler's ruling of 2027-01-01 (no daily limit on town work): two days of minutes in a day, so no hero meets it; src/data/checks/work-day.js refuses a reachable one"
+  },
+  {
    "at": "src/data/time-blocks.js#RULED",
-   "why": "Tyler's ruled block rules of 2026-11-22 (2 h blocks, x1.5; 2 hunting and 4 town-work blocks a day): time-blocks.js validate refuses a TIME_BLOCKS row that moves them; the prices are the levers (econ.hunt-block, econ.work-block)"
+   "why": "Tyler's ruled block rules of 2026-11-22 (2 h blocks, x1.5; 2 hunting blocks a day): time-blocks.js validate refuses a TIME_BLOCKS row that moves them; the prices are the levers (econ.hunt-block, econ.work-block)"
   },
   {
    "at": "src/core/gold-estimate.js#roundAbout",
@@ -24010,10 +23881,9 @@
    "keys": [
     "blockMin",
     "growthNum",
-    "perDay",
     "priceHourPm"
    ],
-   "typed": 7
+   "typed": 3
   },
   "src/data/homestead-tiers.js#HOUSE_BLOCK_OFF_PM": {
    "pin": "count",
@@ -24027,10 +23897,9 @@
    "keys": [
     "hunt",
     "offerDays",
-    "reserveHours",
-    "work"
+    "reserveHours"
    ],
-   "typed": 4
+   "typed": 3
   },
   "src/data/hall-works.js#HALL_WORKS": {
    "pin": "count",
@@ -24111,14 +23980,6 @@
     "·"
    ],
    "typed": 1
-  },
-  "src/data/work-day.js#WORK_DAY": {
-   "pin": "count",
-   "keys": [
-    "freeMin",
-    "premiumExtraMin"
-   ],
-   "typed": 2
   },
   "src/data/trades.js#TRADE_LEVERS": {
    "pin": "count",

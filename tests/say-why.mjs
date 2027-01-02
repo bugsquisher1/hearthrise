@@ -568,14 +568,6 @@ export const REASONS = Object.freeze({
     { cond: 'sc.pending || !!r.why || short', words: "text(li.querySelector('.hw-temper-why'), r.why);", where: 'a Temper row\'s why line ("Leave the hunt to temper", "No Tempering Salts for this metal yet", "Need 1 more Fine Tempering Salts"), and data-off-why says it on a press' },
     { cond: 'sc.pending || !!r.why || short', words: 'short ? needGoldWords(r.fee)', where: 'a Temper row\'s button short of the quoted gold reads "Need 3,929 gp"' },
   ],
-  'src/shell/widgets/work-time-buy.js': [
-    /* the plus beside Work Time in town: its panel says the same line as the Work window */
-    { cond: 's.reading || s.pending || !canBuy(q, purse)', words: "text(box.querySelector('.hb-buy-day'), s.reading ? '' : workQuoteWords(q, purse, now));", where: 'the line over Buy: how much more gold the block needs, the day too short, or all of today\'s blocks bought; "Loading" while the hero is read' },
-  ],
-  'src/shell/windows/time-rule-pane.js': [
-    /* a bought block of town work (1071-work-blocks.sql): the quote line's words are work-time-buy.js workQuoteWords (work.block_day_ending, block_used, block_quote_short) */
-    { cond: '!can || !!sc.wblockConfirm', words: 'text(quote, workQuoteWords(q, purse, serverNowOf(cs)));', where: 'the work block quote line: not enough of today left, all of today\'s blocks bought, or how much more gold (work.block_quote_short); off while its own confirmation is open' },
-  ],
   'src/shell/windows/work-bench.js': [
     /* 1693-tool-fittings.sql: an option of the fitting's picker, off while the company has none of that kind */
     { cond: 'f.leftMs < 1 && f.stock < 1', words: "t('work.fit_out'", where: 'a tool fitting in the picker: the line under it says none is in Storage, and the Jobs list has the recipe that makes it' },
@@ -680,7 +672,7 @@ export const REASONS = Object.freeze({
     { cond: 'full || !(amount > 0) || !!st.sc.pending', words: "full ? t('bench.queue_full'", where: 'Add to Queue: a full queue says so under the mouse and as 3/3 in the line below; with no amount the board itself says what the order lacks' },
   ],
   'src/shell/windows/work-iron/order.js': [
-    { cond: 'locked || !!sc.pending', words: "const note = locked ? t('bench.train_locked', { level: whole(TRAINING_RULES.minLevel) })", where: 'Train After This Job: the line under the switch names the Level it needs' },
+    { cond: '!bench', words: 'text(stName, stn.name);', where: 'the workstation\'s name on the board: a gathering trade works at a place with no tier to buy, so it is a plain name there, drawn without a button\'s look' },
     { cond: "pv ? b.getAttribute('data-d') !== '1' && pv.amount <= ea.lot : !f.max || (b.getAttribute('data-d') === '1' ? f.amount >= f.max : f.amount <= f.lot)", words: "prop(num, 'value', f.max > 0 ? whole(f.amount) : pv ? whole(pv.amount) : '')", where: 'a step past the most or the least: the box reads that amount' },
     { cond: '!f.max && !pv', words: "t('bench.missing_n'", where: 'an amount with nothing to make it from: the ingredient on the board reads Owned and Missing, and Start says any other rule' },
     { cond: '!f.max && (!pv || isMax)', words: "t('bench.missing_n'", where: 'an amount with nothing to make it from: the ingredient on the board reads Owned and Missing, and Start says any other rule' },

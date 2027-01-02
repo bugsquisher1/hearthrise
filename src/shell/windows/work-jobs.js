@@ -2,7 +2,7 @@
 // src/shell/windows/work-jobs.js — THE JOBS LIST: THE TOWN WORK (lane/k1-job-slice, supabase/migrations/1073-k1-job-slice.sql;
 //   docs/design/redesign/09-crafting.md sections 4.9, 6 and 4.17: the Work window's Jobs list is the town work).
 //
-// The Work window's body under the work day, shown while the server sends the `trade_jobs` section (src/session/trade-sections.js; the
+// The Work window's body, shown while the server sends the `trade_jobs` section (src/session/trade-sections.js; the
 // bench cut's last statement lights it). Every number is the SERVER's:
 //   the line    the running job, its count and the time left to the server's own end (a display countdown: nothing spends it, and the
 //               next envelope replaces it), with Collect (on once the server's end has come; the server still says not_due before its
@@ -145,12 +145,12 @@ export function farRow(r, level) {
 /** The pane's skeleton (inside the Work window). THE JOBS BOARD (lane/work-tab, Tyler 2026-12-06: "This scroll is terrible"): the
     categories (src/data/work-categories.js) as a rail, one compact line a job in the ONE list that scrolls, and the picked job's card
     beside it (its uses, the server's quote, the Amount and Start). `aside`: what stands under the card (the bought work, the Hallmark). */
-export function jobsPaneHtml(aside = '', railFoot = '', dayHtml = '') {
+export function jobsPaneHtml(aside = '', railFoot = '') {
   const cat = (c) => '<button type="button" class="hw-cat hw-jobs-cat" data-hs-act="tjob-cat" data-cat="' + esc(c.id) + '" aria-pressed="false">'
     + '<span class="hw-jobs-cat-name">' + esc(c.label) + '</span><small class="hw-jobs-cat-n"></small></button>';
   return '<div class="hw-jobs" hidden>'
     /* one box, always there: the running job's line, or the last one's result (QA pass 13: a Start pushed every row down by it) */
-    + '<div class="hw-burying hw-jobs-now" role="status">' + dayHtml + '<span class="hw-burying-q"></span><span class="hw-burying-q hw-jobs-last"></span>'
+    + '<div class="hw-burying hw-jobs-now" role="status"><span class="hw-jobs-none">' + esc(t('work.job_none')) + '</span><span class="hw-burying-q"></span><span class="hw-burying-q hw-jobs-last"></span>'
     + '<button type="button" class="hh-tool" data-hs-act="tjob-collect" title="' + esc(t('work.job_collect_tip')) + '">' + esc(t('work.job_collect')) + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="tjob-stop" title="' + esc(t('work.job_stop_tip')) + '">' + esc(t('work.job_stop')) + '</button></div>'
     + '<p class="hh-empty hw-jobs-loading" role="status">' + esc(t('share.state_unread')) + '</p>'
@@ -260,7 +260,7 @@ const huntWords = (made, per) => {
 };
 
 /** AN OPEN ROW'S QUOTE IN WORDS: the goods it makes, "Makes about 15" when a miss can make fewer than the tries (QA passes 7, 9 and 15), a
-    kit's hunting (`per` the goods a hunted hour burns), its time with the standing work rule's blocks, and all its gold (startGold). */
+    kit's hunting (`per` the goods a hunted hour burns), its time, and all its gold (startGold). */
 export function quoteWords(q, hours, per = 1, face = null) {
   const about = Number.isSafeInteger(q.made) && q.made !== q.count;
   const kit = about && per > 1;
@@ -270,7 +270,7 @@ export function quoteWords(q, hours, per = 1, face = null) {
   const n = about ? q.made : q.count;
   const words = t(key, { count: whole(q.count), made: whole(n), item: face ? itemNameFor(face, n) : '', hunt: kit ? keep(huntWords(q.made, per)) : '',
     fee: keep(gold(cost)), hours: keep(hours) }).replace(/ {2,}/g, ' ').replace(/ \./g, '.');
-  return q.ruleMs > 0 ? words + ' ' + t('work.job_quote_rule') : words;
+  return words;
 }
 
 /* the time left on a countdown: seconds under a minute, never "0 m" while time is left (audit 2026-12-07: "Collect in 0 m" for a minute) */
@@ -508,9 +508,9 @@ export function patchJobsPane(root, ctx, sc) {
   let el = card.querySelector('.hw-job');
   if (!r) { if (el) el.remove(); return; }
   if (!el || el.getAttribute('data-id') !== r.id) { if (el) el.remove(); el = element(ctx.doc, rowHtml(ctx.glyphs, r, whyOpen(cs, r), ctx.doc)); card.appendChild(el); }
-  /* THE FIRST AMOUNT IS THE WHOLE DAY (09-crafting 4.11: "the work day is planned whole"; fit bar C5, critic 2026-12-11: Chop Normal Logs
+  /* THE FIRST AMOUNT IS THE WHOLE ORDER (fit bar C5, critic 2026-12-11; up to two days since 2027-01-02, no daily limit: Chop Normal Logs
      started 1 batch and the hero idled 23 h): a row the player has not typed into offers the server's whole quote, the hours the list says.
-     Stop gives back the fee of every set not yet tried, so a whole day costs nothing a shorter one would not. Typed, the player's number stands. */
+     Stop gives back the fee of every set not yet tried, so a long order costs nothing a shorter one would not. Typed, the player's number stands. */
   patchRow(cs, el, r, sc, v);
   /* WHY DO THIS? (work-why.js): open until this kind of job has finished three times */
   patchWhy(cs, el, r, list.rows, perTryOf(r.id) > 1 ? hourGoodsOf(r.face) : null);

@@ -78,7 +78,7 @@ async function pure(base) {
   const c = CO.carryOf(cs, P);
   const m = c.targets.find((x) => x.base === 'mithril_platebody');
   if (c.loading || c.off || c.targets.length !== 3 || !m || m.quote.fee !== 57278 || m.quote.il !== 60 || m.quote.parts[0].have !== 7
-      || c.work.needMs !== 3600000 || c.work.leftMs !== 30000000 || c.day.done !== 1 || c.day.max !== 60) out.push('CC-1 the answer reads ' + JSON.stringify(c));
+      || 'work' in c || c.day.done !== 1 || c.day.max !== 60) out.push('CC-1 the answer reads ' + JSON.stringify(c));
   const r = c.targets.find((x) => x.base === 'rune_platebody');
   if (!r || r.quote.ok !== false || r.quote.error !== 'short_parts' || !r.quote.short || r.quote.short.have !== 1) out.push('CC-1 a refused base reads ' + JSON.stringify(r));
   if (CO.askCarry(account, cs, P, false, null)) out.push('CC-1 a second ask at once asked again');
@@ -138,7 +138,6 @@ async function pure(base) {
     ['a lower tier', why(fresh, fresh.targets.find((x) => x.base === 'bronze_platebody').quote)],
     ['parts short', why(fresh, fresh.targets.find((x) => x.base === 'rune_platebody').quote)],
     ['the day\'s carries spent', why({ ...fresh, day: { done: 60, max: 60 } }, good)],
-    ['the town day short', why({ ...fresh, work: { needMs: 3600000, leftMs: 60000 } }, good)],
     ['a hunt running', why(fresh, good, { locked: true, lockWhy: 'Hunting' })],
   ];
   for (const [name, w] of offs) if (!w) out.push('CC-3 ' + name + ' leaves Carry over on');
@@ -246,7 +245,6 @@ const MUTANTS = [
   ['on for a worn piece', 'src/shell/windows/inventory/carry.js', 'if (c.pieceWhy) return refusalWords(c.pieceWhy);', ''],
   ['on for a refused base', 'src/shell/windows/inventory/carry.js', '  if (!q.ok) return', '  if (false) return'],
   ['on past the day\'s carries', 'src/shell/windows/inventory/carry.js', "if (c.day.max !== null && c.day.done >= c.day.max) return refusalWords('carry_day_cap');", ''],
-  ['on past the town day', 'src/shell/windows/inventory/carry.js', "if (c.work.needMs !== null && c.work.leftMs !== null && c.work.leftMs < c.work.needMs) return t('carry.no_work');", ''],
   ['on with the purse short', 'src/shell/windows/inventory/carry.js', "if (purseShort(st.cs, q.fee)) return t('carry.short_gold', { gold: gold(q.fee - (goldOf(st.cs) || 0)) });", ''],
   ['on in a hunt', 'src/shell/windows/inventory/carry.js', 'if (o.locked) return o.lockWhy;', ''],
   ['the Traits after the move are dropped', 'src/session/carry-over.js', 'traits: traitsOf(', 'traits: [].concat && (() => [])('],

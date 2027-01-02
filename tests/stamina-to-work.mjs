@@ -357,11 +357,11 @@ async function endsArm(db) {
     /* the same goods in the bag, and a last job that had cost less than one costs now */
     const dear = await after('stamina', async () => { await give(); await db.query('update public.trade_jobs set fee = 0 where user_id = $1', [A]); });
     if (dear.open || !dear.done || dear.done.why !== 'dearer') bad.push('SW-ENDS a dearer job reads ' + JSON.stringify(dear));
-    /* WORK-BENCHES lit: the job itself is free, and a tool worn out on it is bought as a pressed start buys it, never a dearer rate */
+    /* WORK-BENCHES and WORK-TOOLS lit (tools are off for players: 4113-tools-off.sql): the job itself is free, and a tool worn out on it is bought as a pressed start buys it, never a dearer rate */
     const spent = [];
     const tool = await after('stamina', async () => {
       await give();
-      await db.query("update public.hr_flags set enabled = true where key = 'work_benches'");
+      await db.query("update public.hr_flags set enabled = true where key in ('work_benches', 'work_tools')");
       await db.query('update public.trade_jobs set fee = 0 where user_id = $1', [A]);
       await db.query(`insert into public.account_work_tools (user_id, trade, worn_ms) values ($1, 'cooking', (select life_ms from public.hr_work_tool))
         on conflict (user_id, trade) do update set worn_ms = excluded.worn_ms`, [A]);

@@ -2042,7 +2042,7 @@ const MUTANTS = [
   ['ff6: Training Buy is live on a short purse', 'src/shell/windows/training.js', 'Number.isSafeInteger(purse) && purse < price ? t(', 'false ? t('],
   ['ff6: Recruit shows before it is ready', 'src/shell/windows/recruits-pane.js', '!!o && o.ready === true', '!!o'],
   ['work switch: AW-WS an item names a tool or fitting no job makes yet', 'src/shell/item-lore.js', "if (isToolKind(j.kind) && !(lit && TOOLS_OPEN)) continue;", ''],
-  ['tools off: AW-WS a tool still says how long it lasts', 'src/shell/item-lore.js', "const trade = TOOLS_OPEN && it.tag", "const trade = it.tag"],
+  ['work switch: AW-WS a tool still says how long it lasts', 'src/shell/item-lore.js', "const trade = TOOLS_OPEN && it.tag", "const trade = it.tag"],
   ['work switch: AW-WS the item\'s use ignores the switch', 'src/shell/bag-model.js', 'workSwitchOn() && BENCH_GOODS', 'BENCH_GOODS'],
   ['work switch: AW-WS no hero is followed', 'src/app/game-half.js', 'observeSessions(followWorkSwitch);', ''],
   ['work switch: AW-WS a section heard before is heard again', 'src/session/work-switch.js', 'section === undefined || section === heard', 'section === undefined'],

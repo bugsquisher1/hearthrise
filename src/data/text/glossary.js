@@ -32,8 +32,8 @@ export const GLOSSARY_TEXT = Object.freeze({
   tip_blessing: 'Cuts the cost of a death by {pct}%. Free under Level {level}.',
   word_rare: 'Rare',
   tip_rare: 'A very uncommon drop. Luck from the Great Hearth raises its chance.',
-  word_seal: 'Seals',
-  tip_seal: 'A Rare or better item from a hunt, still closed. Break the Seal in the Hunt Report to see the item.',
+  word_seal: 'Unopened Rares',
+  tip_seal: 'A Rare or better item from a hunt, still closed. Open it in the Hunt Report to see what it is.',
   word_trait: 'Trait',
   tip_trait: 'A bonus on a piece of gear: a Rare has one and a Very Rare has two. Each hunting ground has its own Traits, and the item\'s card says what each one does.',
 

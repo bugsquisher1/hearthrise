@@ -47,8 +47,6 @@ import { KEY_OWNERS, keysOf, mayTake } from '../src/data/key-picks.js';
 import { setKeyWord, withKeys } from '../src/shell/key-map.js';
 import { coachWords } from '../src/shell/key-words.js';
 import { charXpForLevel } from '../src/core/xp.js';
-import { GROUND_LOOT } from '../src/session/residue.js';
-import { groundLootOf } from '../src/hunt-view/ground-loot.js';
 
 const W = '[data-hs-win="settings"] ';
 const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
@@ -73,8 +71,6 @@ function pure() {
   for (const id of homes) if (!ROWS[id]) fails.push('ST-1 a page names a setting that is not one: ' + id);
   for (const p of PAGES) for (const s of p.sections) if (s.scope !== null && !SCOPES.includes(s.scope)) fails.push('ST-1 a section is no one\'s: ' + p.id + ' ' + s.id);
   for (const p of PAGES) if (restorable(p.id).some((r) => ['ui.language', 'help.replay', 'social.online', 'social.whispers', 'social.invites', 'social.discord', 'social.link'].includes(r.id))) fails.push('ST-1 Restore Defaults on ' + p.id + ' reaches the language, the recording or the privacy picks');
-  const loot = ROWS['loot.ground'];
-  if (!homes.includes('loot.ground') || JSON.stringify(loot.options.map((o) => o.value)) !== JSON.stringify(GROUND_LOOT) || loot.default !== groundLootOf(null) || loot.bind.field !== 'groundLoot') fails.push('ST-1 Show Loot is not the loot feed\'s own pick');
   if (KEEP.length !== 8) fails.push('ST-1 KEEP is ' + KEEP.join());
   /* a hero in a party of two: unit 1 is the viewed one, unit 2 another hero, unit 7 a monster */
   const cs = (textFrom) => ({ slot: 0, uid: 'u', record: { residue: { textFrom, combatText: PRESETS.find((p) => p.id === 'all').shows } }, read: () => null, live: { heroUnits: () => [{ unit: 1, seat: 0, self: true }, { unit: 2, seat: 1, self: false }] } });

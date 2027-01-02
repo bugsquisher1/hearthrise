@@ -7,7 +7,7 @@
 //   node tests/hunt-report.mjs            the guard (pure Node: the real modules, no browser, no database)
 //   node tests/hunt-report.mjs --mutate   every planted defect must turn its arm red
 //
-// mutant-anchors: src/shell/windows/report-last.js src/styles/report.css src/shell/upgrade-plan.js src/shell/loot-for.js src/shell/windows/hunt-summary-iron.js src/session/tutorial-sections.js src/hunt-view/hunt-report.js src/shell/hunt-report.js src/session/report-sections.js src/session/hunt-summaries.js src/hunt-view/summary-model.js src/session/hunt-sections.js src/hunt-view/summary-recorder.js src/shell/windows/away.js src/data/text/report.js src/shell/windows/report-live.js src/shell/windows/report-details.js src/shell/windows/report-stage.js src/shell/windows/report-side.js src/shell/window-fit.js src/shell/windows/report-find.js
+// mutant-anchors: src/shell/windows/report-loot.js src/shell/windows/report-last.js src/styles/report.css src/shell/upgrade-plan.js src/shell/loot-for.js src/shell/windows/hunt-summary-iron.js src/session/tutorial-sections.js src/hunt-view/hunt-report.js src/shell/hunt-report.js src/session/report-sections.js src/session/hunt-summaries.js src/hunt-view/summary-model.js src/session/hunt-sections.js src/hunt-view/summary-recorder.js src/shell/windows/away.js src/data/text/report.js src/shell/windows/report-live.js src/shell/windows/report-details.js src/shell/windows/report-stage.js src/shell/windows/report-side.js src/shell/window-fit.js src/shell/windows/report-find.js
 // ci-step: client-guards | The hunt report reads the server's counters, the same card viewed and closed, plain words, bounded in the residue
 // ci-run: node tests/hunt-report.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunt-report.mjs --mutate
@@ -521,7 +521,7 @@ const ARMS = {
   /* HR-PICK (?ui=iron; the owner's notes replayed 2026-12-23): Bones picked on the first hunt's report stayed picked on The Sewer's, two rows out of
      sight, with a Strongbox leading the shelf */
   'HR-PICK': async (X) => {
-    const out = [], u = (p) => import(pathToFileURL(join(X.ROOT, 'src/shell/windows', p)).href), { stagePick } = await u('report-stage.js'), { lootPick } = await u('report-side.js');
+    const out = [], u = (p) => import(pathToFileURL(join(X.ROOT, 'src/shell/windows', p)).href), { stagePick } = await u('report-stage.js'), { lootPick } = await u('report-loot.js');
     const st = { pick: undefined, opened: [], loot: null, lootLed: null }, row = (it) => ({ it }), all = () => true;
     const paint = (card, items, again = false, held = all) => { stagePick(st, card, [], [], [], again); return lootPick(st, items.map(row), held); };
     if (paint('a', ['bones', 'hide']) !== 'bones') out.push('a first report picks ' + st.loot + ', want the first find');
@@ -716,7 +716,7 @@ const MUTANTS = [
   ['a find\'s lore ends without its full stop', 'HR-PICK', 'src/shell/windows/report-find.js', ".replace(/([^.!?])$/, '$1.')", ''],
   ['a Rare pressed again stays on the sheet', 'HR-PICK', 'src/shell/windows/report-find.js', 'st.side === null && st.pick === id', 'false'],
   ['a report opened again keeps a find nobody picked', 'HR-PICK', 'src/shell/windows/report-stage.js', 'if (again && st.loot === st.lootLed) st.loot = null;', ''],
-  ['a find no hero has leads a new report', 'HR-PICK', 'src/shell/windows/report-side.js', '(kept.find(held) || kept[0]', '(kept[0]'],
+  ['a find no hero has leads a new report', 'HR-PICK', 'src/shell/windows/report-loot.js', '(kept.find(held) || kept[0]', '(kept[0]'],
   ['the running report sums each hero\'s last save (H32)', 'HR-LIVE', 'src/shell/windows/report-live.js', 'const view = whole ? partyNow(cs, a.party) : heroNow(cs, a.hero)', 'const view = heroNow(cs, a.hero)'],
   ['the party of a hero who rejoined is told over that hero\'s hours', 'HR-LIVE', 'src/shell/windows/report-live.js', 'serverNowOf(cs), whole)', 'serverNowOf(cs))'],
   ['...and with that hero\'s kills', 'HR-LIVE', 'src/session/hunt-sections.js', 'num(v.room_kills) ?? hero.kills', 'hero.kills'],

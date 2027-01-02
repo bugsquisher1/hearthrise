@@ -92,10 +92,10 @@ const SALVAGE_WORDS = Object.freeze({
 });
 
 const RARE_OPEN_WORDS = Object.freeze({ unknown_piece: 'That Rare Is Gone', pieces_dark: 'Rares Cannot Be Opened Now', bad_slot: 'Hero Not Found', no_character: 'Hero Not Found',
-  bad_value: 'Seal Setting Not Saved', bad_intent: 'The Rare Did Not Open' });
+  bad_value: 'Auto-Open Not Changed', bad_intent: 'The Rare Did Not Open' });
 /* A Rare into Storage or out of it (1512-rare-storage.sql; src/session/piece-intents.js storePieces) */
 const RARE_STORE_WORDS = Object.freeze({ unknown_piece: 'That Rare Is Gone', piece_worn: 'Unequip It First', piece_escrowed: 'In Use or Listed for Sale',
-  piece_sealed: 'Break Its Seal First', bad_slot: 'Hero Not Found', no_character: 'Hero Not Found', bad_pieces: 'The Rare Did Not Move', bad_value: 'The Rare Did Not Move',
+  piece_sealed: 'Open It First', bad_slot: 'Hero Not Found', no_character: 'Hero Not Found', bad_pieces: 'The Rare Did Not Move', bad_value: 'The Rare Did Not Move',
   bad_intent: 'The Rare Did Not Move', hunt_open: 'Storage can only be used in town.' });   // in town only (1627-rare-storage-town.sql)
 /* A chest of Storage's own: items moved into it, and its name (1540-storage-chests-apart.sql; src/session/storage-chests.js) */
 const CHEST_WORDS = Object.freeze({ ...RARE_STORE_WORDS, insufficient_bank: 'That item is no longer in Storage.', unknown_chest: 'That chest is not built.',
@@ -546,7 +546,7 @@ export const REFUSAL_WORDS = Object.freeze({
   piece_worn: 'A hero is wearing it. Take it off first.',
   piece_escrowed: 'Listed for sale',
   piece_stored: 'In Storage. Withdraw it first.',   // 1512-rare-storage.sql: the sale, Break Down, a gift, Carry Over, a reroll
-  piece_sealed: 'Break Its Seal First',   // 2031-flat-rerolls.sql: a reroll's read or press on a Rare still sealed (RARE_STORE_WORDS says the same)
+  piece_sealed: 'Open It First',   // 2031-flat-rerolls.sql: a reroll's read or press on a Rare still sealed (RARE_STORE_WORDS says the same)
   not_sellable: 'The Shop doesn\'t buy this',
   salvage_short: 'Not enough parts',
   not_salvaged: 'Not a Rare',

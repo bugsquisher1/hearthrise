@@ -190,7 +190,7 @@ try {
   await p.page.waitForTimeout(1500);
   const told = await text();
   await p.shot('rare-return-card');
-  step('RW-9 the return shows the seal and names nothing', /Welcome Back/i.test(told) && /Break Seal/i.test(told) && !/Bronze Sword/i.test(told), told);
+  step('RW-9 the return shows the seal and names nothing', /Welcome Back/i.test(told) && /\bOpen\b/i.test(told) && !/Bronze Sword/i.test(told), told);
   /* the hour away may have found seals of its own: the press opens one of them all */
   const sealed = async () => (await section()).pieces.filter((x) => x.unopened).length, before = await sealed();
   await press('.rr-break');

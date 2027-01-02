@@ -12,7 +12,7 @@
 //   BL-5  the fight dims round every boss that dies and is light again after; it is never dark while nobody dies
 //   BL-6  his death's sounds are the kneel, the blade, the ashes and the bell, in that order, each on its frame
 //   BL-7  bodies in one row stand apart in a close fight, never half a tile from their own (a big one that clears a hero: a tile), and come to rest; one away from the fight keeps its place
-//   BL-8  a Rare item and every seal stand in a pillar of gold, taller the rarer; a common item in none
+//   BL-8  every seal stands in a pillar of gold, taller the rarer; an item in none, though the drop table calls it rare (Tyler 2027-01-01, "Finds only")
 //   BL-9  Captain Hask's loot, the line that names him and the report all wait for the end of his death
 //   node tests/boss-look.mjs [--mutate]
 // mutant-anchors: src/hunt-view/boss-moments.js src/data/boss-look.js src/world/core/boss-state.js src/world/render/boss-look.js src/hunt-view/stand-aside.js src/hunt-view/loot-fall.js src/session/boss-hold.js
@@ -85,7 +85,7 @@ async function rules(base) {
   ok('BL-7', tight.at[0] > 5.4 && tight.at[0] < 5.7, 'one on top of a hero is drawn ' + (tight.at[0] - 5.2).toFixed(2) + ' tiles from its place');
 
   const { ITEMS } = await u('src/data/items.js'), rare = Object.keys(ITEMS).find(RARE.isRareItem), drops = F.dropsOf([rare, 'bones', F.sealId('rare'), F.sealId('very_rare'), F.sealId('signature')], 0, { x: 0, y: 0 }), T = HV.MOMENT_LIGHT;
-  ok('BL-8', drops.map((d) => (d.beam ? d.rare : '-')).join() === 'rare,-,rare,epic,unique', 'the lights are ' + drops.map((d) => d.beam + d.rare));
+  ok('BL-8', drops.map((d) => (d.beam ? d.rare : '-')).join() === '-,-,rare,epic,unique', 'the lights are ' + drops.map((d) => d.beam + d.rare));
   ok('BL-8', ['rare', 'epic', 'unique'].every((k) => T[k].gold) && !T.level.gold && T.rare.tall < T.epic.tall && T.epic.tall < T.unique.tall && T.rare.tall >= 100, 'a find has no pillar of gold, or a common one stands taller');
 
   const BR9 = await u('src/shell/boss-reports.js');
@@ -110,7 +110,7 @@ const BM = 'src/hunt-view/boss-moments.js', BD = 'src/data/boss-look.js', BR = '
   ['two knights are one body (BL-7)', SA, 'heroes.some((h) => Math.hypot', 'heroes.some((h) => 9 + Math.hypot'],
   ['a crowd pushes a monster off its tile (BL-7)', SA, 'const APART_MOST = 0.45;', 'const APART_MOST = 2;'],
   ['a pack at rest is moved (BL-7)', SA, 'const NEAR_FIGHT = 2.5;', 'const NEAR_FIGHT = 99;'],
-  ['a Rare item lies in the dark (BL-8)', 'src/hunt-view/loot-fall.js', '!!sealOf(drop) || isRareItem(drop)', '!!sealOf(drop)'],
+  ['plain gear stands in a Seal\'s light (BL-8)', 'src/hunt-view/loot-fall.js', 'beam: !!sealOf(drop)', "beam: !!sealOf(drop) || drop !== 'bones'"],
   ['the report covers his loot (BL-9)', 'src/session/boss-hold.js', 'first: at + late', 'first: at'],
 ];
 

@@ -282,7 +282,7 @@ export const EARLY = {
   fs_rare: 'Twój pierwszy Rzadki przedmiot',
   fs_rare_king: 'Król Szczurów za pierwszym razem zawsze go upuszcza.',
   fs_pay: 'Zapłata od Tamsin za: {task}',
-  fs_seals: 'Zapieczętowane Rzadkie przedmioty',
+  fs_seals: 'Nieotwarte rzadkie przedmioty',
   fs_seals_say: 'Otworzysz je po powrocie.',
   fs_view: 'Pokaż misje',
   fs_claim: 'Odbierz i kontynuuj',

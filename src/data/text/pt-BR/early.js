@@ -283,7 +283,7 @@ export const EARLY = {
   fs_rare: 'Seu Primeiro Item Raro',
   fs_rare_king: 'O Rei dos Ratos sempre deixa um item Raro na primeira vez.',
   fs_pay: 'Pagamento de Tamsin por: {task}',
-  fs_seals: 'Itens Raros Lacrados',
+  fs_seals: 'Itens Raros Fechados',
   fs_seals_say: 'Para você abrir quando voltar.',
   fs_view: 'Ver Missões',
   fs_claim: 'Receber e Continuar',

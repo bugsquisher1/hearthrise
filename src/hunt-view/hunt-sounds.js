@@ -30,7 +30,7 @@
 // Loaded only with the sound watch (src/shell/sound-watch.js, behind src/shell/watch-doors.js's import(), SITE-10): nothing on the
 // town stage imports it. Display only (CLAUDE.md §6).
 // ════════════════════════════════════════════════════════════════════════
-import { lootLook, worthOf } from '../session/find-worth.js';
+import { toldDrop } from '../session/find-worth.js';
 import { blowSoundOf, castSoundOf as bladeCastOf } from '../data/sounds.js';
 import { ABILITIES } from '../data/abilities.js';
 import { isAttack } from '../data/foe-attacks.js';
@@ -97,7 +97,7 @@ export function huntSoundOf(ev, r) {
     case 'status_off': return ev.status === 'fused' ? 'fuse_blow' : ev.status === 'keg' || ev.status === 'scarecrow' ? 'keg_blow' : null;
     case 'status_on': return ev.status === 'living_flame' && Number.isInteger(ev.from) ? 'flame_jump' : ev.status === 'not_yet' || ev.status === 'supper' ? ev.status : null;
     case 'level': return ev.skill === 'level' && v !== null && ev.u === v ? 'levelup' : null;
-    case 'rare_drop': return lootLook() && !worthOf(ev.item) ? null : 'rare';
+    case 'rare_drop': return toldDrop(ev) ? 'rare' : null;
     case 'boss_phase': return ev.phase === 'enrage' ? 'enrage' : null;
     case 'boss_fall': return ev.sound;
     case 'pillar': return 'pillar';

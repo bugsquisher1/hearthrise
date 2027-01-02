@@ -42,7 +42,7 @@ export const ALLHEROES_TEXT = Object.freeze({
   rares_note: 'Any hero can equip these',
   rares_none: 'No Rares',
   storage_none: 'Storage Empty',
-  sealed: Object.freeze({ one: 'View {count} Seal', other: 'View {count} Seals' }),
+  sealed: Object.freeze({ one: 'View {count} Unopened Rare', other: 'View {count} Unopened Rares' }),
   /* the panel on the right */
   hint_head: 'Item Details',
   hint_pick: 'Select an item to compare it across heroes.',

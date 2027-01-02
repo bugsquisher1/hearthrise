@@ -2,7 +2,7 @@
 // src/shell/windows/report-stage.js — THE HUNT REPORT'S STAGE (?ui=iron; owner's Hunt Report design and 2026-12-22 ruling on opening Rares).
 //
 //   THE SHEET    unopened Rares lie as rolled parchments under wax, one stack a rarity with its count. Break Seal opens the oldest of the
-//                picked stack, Open All a whole rarity or everything, and only the server's answer breaks the wax: the sheet unrolls on the
+//                picked stack, Open All everything, and only the server's answer breaks the wax: the sheet unrolls on the
 //                item, its Traits and where it was found. Under it, Equip on the chosen hero, Deposit and the next seal.
 //   THE HEROES   the account's heroes on one hearthstone: what this hunt gave each, or with a Rare open what each wears there now, what
 //                changes and what that comes to. The header, the left column and the foot are ./report-side.js.
@@ -96,7 +96,7 @@ export function stageHtml() {
   return press('rare-shut', t('controls.back'), 'is-link rr-back') + '<div class="rr-sheet" hidden><canvas class="rr-paper" data-hs-act="rare-break" width="' + SHEET[0] + '" height="' + SHEET[1] + '"></canvas><ul class="rr-stacks"></ul>'
     + '<div class="rr-ink" hidden><span class="rr-item"></span><div class="rr-name"><span class="rr-kick"></span><b></b><ul class="rr-traits"></ul></div><dl class="rr-stats"></dl></div>'
     + '<div class="rr-presses is-next">' + press('rare-next', t('summary.rp_next')) + '</div>'
-    + '<div class="rr-presses">' + press('rare-break', t('summary.rr_break'), 'is-primary rr-break') + press('rare-all', '', 'rr-all-kind') + press('rare-all', '', 'rr-all')
+    + '<div class="rr-presses">' + press('rare-break', t('summary.rr_break'), 'is-primary rr-break') + press('rare-all', '', 'rr-all')
     + press('rare-wear', '<b></b><small></small>', 'is-primary rr-two rr-wear') + press('rare-sell', '<b></b><small></small>', 'rr-two rr-sell') + press('rare-salvage', '<b></b><small></small>', 'rr-two rr-salvage') + press('rare-store', '<b></b><small></small>', 'rr-two rr-store') + '</div></div>'
     + nextHtml() + '<div class="rr-tabs" hidden>' + IK.tabs(IK.tab(t('sheet.equipment'), { act: 'rare-tab', attrs: { 'data-id': 'gear' } }) + IK.tab(t('summary.rp_tab_res'), { act: 'rare-tab', attrs: { 'data-id': 'res' } })) + '</div>'
     + '<div class="rr-row"><ul class="rr-heroes"></ul><canvas class="rr-ledge" width="' + SHEET[0] + '" height="' + LEDGE_H + '" aria-hidden="true"></canvas><div class="rr-facts"></div></div><p class="rr-msg" role="status" aria-live="polite"></p>';
@@ -105,7 +105,7 @@ export function stageHtml() {
 /* A NEW REPORT STARTS OVER: what was opened on another hunt's is in the Inventory (review 2026-12-23 H41: two minutes into a hunt that had found
    nothing, its report showed the last one's Rare as if it had just dropped; 2026-12-23: Loot Kept opened on the last hunt's Bones, two rows out of
    sight, and not on the Strongbox). */
-const newReport = (st, card) => { if (card && st.card !== card) { st.card = card; st.hero = null; st.pick = undefined; st.opened = []; st.loot = null; st.side = null; st.known = new Set(); st.shelf = false; } };
+const newReport = (st, card) => { if (card && st.card !== card) { st.card = card; st.hero = null; st.pick = undefined; st.opened = []; st.loot = null; st.side = null; st.shelf = false; st.restOf = null; } };
 
 /**
  * THE SHEET'S PICK on a first look, a new report, or a pick that is gone (sold, given, opened elsewhere): what waits, else this hunt's first Rare
@@ -297,13 +297,6 @@ function patchInk(ink, ctx, p, fresh, cs) {
 
 /* the stacks waiting: a rarity, how many, how many of them this hunt found (`now`: its sessions, ./report-cards.js sessionsOf) */
 const stacksOf = (wait, now) => KINDS.map((r) => { const of = wait.filter((p) => p.rarity === r); return { r, n: of.length, now: of.filter((p) => p.session && now.has(p.session.toLowerCase())).length }; }).filter((s) => s.n);
-/** How many Rares this hunt found: the ones it tells (`rares`, opened) and the ones of it still under a seal, each once (review 2026-12-23 H41: the
- *  count fell from 5 to 3 as they were opened). `now`: the hunt's sessions. `known`: the ids counted so far,
- *  so one sold or given since is still one found. Pure but for `known`. */
-export function foundIn(wait, now, rares, known = new Set()) {
-  for (const id of rares.map((x) => x.p.id).concat(wait.filter((p) => p.session && now.has(p.session.toLowerCase())).map((p) => p.id))) known.add(id);
-  return known.size;
-}
 const MARKS = Object.freeze({ best: 'up', up: 'up', side: 'side', down: 'down', no: 'no', same: 'none', worn: '' });
 
 /**
@@ -402,7 +395,6 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   const show = (q, open, words) => { const b = el.querySelector(q); prop(b, 'hidden', !open); prop(b, 'disabled', st.pending); if (words !== undefined) text(b, words); return b; };
   const n = wait.filter((x) => x.rarity === st.kind).length, who = heroes.find(on), v = who && verdicts.get(who.slot), loose = inked && !p.plain && !p.worn && !p.escrow && !going, can = loose && !!v && v.key !== 'no';
   show('.rr-break', still);
-  show('.rr-all-kind', still && stacks.length > 1 && n > 1, still ? t('summary.rp_all_kind', { rarity: standingWord({ rarity: st.kind }), count: whole(n) }) : '');
   show('.rr-all', still && wait.length > 1, t('summary.rp_all', { count: whole(wait.length) }));
   show('.is-next button', inked && wait.length > 0);
   /* the hunt's rule that holds Equip off, in Item Details' two words, and where it can be done (review 2026-12-23 H78: a sentence lay over the hero's
@@ -419,7 +411,7 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   attr(store, 'title', shut || null); attr(store, 'data-off-why', shut || null);
   patchSell(el.querySelector('.rr-sell'), st, cs, p, loose); patchSalvage(el.querySelector('.rr-salvage'), st, cs, p, loose);
   patchDetails(root, ctx, { cur, cards, heroes, hero: st.hero });
-  patchSide(root, ctx, { cur, cards, heroes, account, kept: haul, told: sums, coming: newest && !end && comingHome(ctx, cur), side: sideOf(st, !!p), newest, first, end, way: on2.next || on2.party, step, town, sc, risk, recruiting: on2.party, st, stacks, found: foundIn(wait, now, rares, st.known), finds, sealed: sealed || busy, folded: st.fold && (!p || !!find), sec });
+  patchSide(root, ctx, { cur, cards, heroes, account, kept: haul, told: sums, coming: newest && !end && comingHome(ctx, cur), side: sideOf(st, !!p), newest, first, end, way: on2.next || on2.party, step, town, sc, risk, recruiting: on2.party, st, stacks, finds, sealed: sealed || busy, folded: st.fold && (!p || !!find), sec });
   /* the message line: the last press's answer, else why the chosen hero's Equip is off */
   text(el.querySelector('.rr-msg'), st.msg || (hold ? t('details.why_equip', { why: hold.town ? t('details.why_town') : hold.why }) : ''));
 }
@@ -525,18 +517,12 @@ export function actStage(ctx, el, action, target, repaint, pressed = null, sc = 
     if (near && near !== st.kind) { st.kind = near; repaint(); return true; }
     const wait = unopenedOf(cs), first = wait.find((p) => p.rarity === st.kind);
     if (!first) return true;
-    const all = action === 'rare-all', kind = all && target.classList.contains('rr-all-kind'), ids = (!all ? [first] : kind ? wait.filter((p) => p.rarity === st.kind) : wait);
+    const all = action === 'rare-all', ids = all ? wait : [first];
     st.hold = new Set(ids.map((p) => p.id)); st.from = st.lay.find((s) => s.r === st.kind) || null;
-    const done = new Set();
-    /* everything is one press of the server's; one rarity is its Rares one after another, and one it refuses stops there */
-    const send = async () => {
-      if (all && !kind) { const r = await openRare(ctx.account, cs, null); if (r.ok) for (const p of ids) done.add(p.id); return r; }
-      let r = { ok: false, error: 'bad_intent' };
-      for (const p of ids) { r = await openRare(ctx.account, cs, p); if (!r.ok) return done.size ? Object.assign({}, r, { ok: true }) : r; done.add(p.id); }
-      return r;
-    };
+    /* everything is one press of the server's */
+    const send = () => openRare(ctx.account, cs, all ? null : first);
     runIntent(st, repaint, send, t('summary.rr_opening'), () => {
-      const gone = ids.filter((p) => done.has(p.id)).map((p) => p.id).sort((a, b) => Number(b === first.id) - Number(a === first.id));
+      const gone = ids.map((p) => p.id).sort((a, b) => Number(b === first.id) - Number(a === first.id));
       st.opened = gone.concat(st.opened); st.pick = gone[0]; st.side = null; st.tab = 'gear';
       play(el, ctx, st, repaint);
       renewLog(ctx, repaint);   // whether it is the first ever found is the server's to say, and the count held may be older than this Rare

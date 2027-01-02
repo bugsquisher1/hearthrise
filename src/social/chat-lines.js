@@ -100,9 +100,9 @@ export function partsOf(body, notice) {
 
 /* A found piece's notice says its standing in that standing's own ink, as its link is drawn: the words become a part of their own, { text, std }
    (std is a src/shell/item-standing.js standing). The words are the ones noticeLine wrote, in the player's language. A sealed find names no
-   piece, only its Seal (1511-rare-sealed.sql: "found a Very Rare Seal."), in the server's English. */
+   piece, only its rarity (1511-rare-sealed.sql: "found a Very Rare Seal.", shown as "item"). */
 const serverName = (std) => std.split('_').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');   // very_rare: the server's own "Very Rare"
-const SEALED = /^found a (Very Rare|Rare|Signature) Seal\.$/;
+const SEALED = /^found a (Very Rare|Rare|Signature) (?:item|Seal)\.$/;   // as the page words it, and as the server sends it
 function standingInked(parts) {
   const found = parts.find((p) => p.piece);
   const seal = !found && parts.length === 1 ? SEALED.exec(parts[0].text || '') : null;

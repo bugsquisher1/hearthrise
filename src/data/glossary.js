@@ -52,7 +52,7 @@ export const GLOSSARY = Object.freeze([
   row('blessing', ['blessing', 'bless'], ['shop'], { sec: 'formulas', id: 'death' },
     () => ({ pct: BLESSING.cutPm / 10, level: BLESSING.freeUntilLevel })),
   row('rare', ['rare', 'rares'], ['hunts']),
-  row('seal', ['seal', 'seals', 'rare seal', 'rare seals'], ['hunt-summary']),
+  row('seal', ['unopened rare', 'unopened rares'], ['hunt-summary']),
   row('trait', ['trait', 'traits'], ['hunts'], { sec: 'traits', id: 'carry_over' }),
   /* an imbuement, a monster's kind and moving a Trait: three words the Hunts and the bag say that had no page (blind player 2026-12-20) */
   row('imbuement', ['imbuement', 'imbuements', 'imbue'], ['inventory']),

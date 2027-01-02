@@ -170,8 +170,8 @@ export const BOOK = Object.freeze({
   discovered: 'Criaturas Descobertas',
   creatures: 'Criaturas',
   common_materials: 'Materiais Comuns',
-  seal_traits: 'Traços do Lacre Raro',
-  seal_chance: 'Lacre Raro, Qualquer Criatura: {chance}',
+  seal_traits: 'Traços dos Itens Raros',
+  seal_chance: 'Item Raro, Qualquer Criatura: {chance}',
   worn_trait: 'Traço, {slot}',
 
   /* THE COLLECTION */
@@ -398,7 +398,7 @@ export const BOOK = Object.freeze({
   tip_party: 'Até {size} heróis caçando juntos.',
   tip_hunting_block: 'Mais {hours} horas de caça, compradas com ouro. Podem ser compradas até {perDay} vezes por dia, e cada compra custa mais que a anterior.',
   tip_blessing: 'Reduz em {pct}% o XP e o progresso de habilidade perdidos na morte. Cada morte consome uma. Grátis abaixo do Nível {level}.',
-  tip_seal: 'Um item Raro ou melhor de uma caçada, ainda fechado. Rompa o Lacre no Relatório da Caçada para ver o item.',
+  tip_seal: 'Um item Raro ou melhor de uma caçada, ainda fechado. Abra no Relatório da Caçada para ver o que é.',
   tip_ultimate: 'A habilidade mais forte de uma Árvore de Talentos, aprendida no 8º Ponto de Talento. Uma de cada vez na Barra de Ação.',
   tip_rare: 'Um item valioso que raramente cai. A Sorte aumenta um pouco a chance.',
   tip_trait: 'Um bônus de equipamento Raro, em três graus. Cada área de caça tem Traços próprios.',

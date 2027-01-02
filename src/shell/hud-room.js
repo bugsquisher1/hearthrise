@@ -73,8 +73,8 @@ export const BAR_FOLD = '.hb-plaque.is-open .hb-pl-fold';
 const PLATES = Object.freeze(['online', 'chat-peek']);
 /** Under this much room (1280x593) the Analyzer gives its two Next lines up, or its page has none (iron-hud.css .is-low-room). */
 const LOW_ROOM_PX = 380;
-/* the new HUD's loot feed with its six lines, its tabs and Show Loot (widgets/iron-feed.js, iron-hud.css) */
-const FEED_FULL_PX = 216, FEED_LOW_PX = 144, FEED_MIN_PX = 150;
+/* the new HUD's loot feed with its six lines, and its tabs (widgets/iron-feed.js, iron-hud.css) */
+const FEED_FULL_PX = 186, FEED_LOW_PX = 114, FEED_MIN_PX = 150;
 /** The feed's box as tall as it gets, its foot where it is: what is placed over three lines still stands clear once six have come (hunting review H64). Three are all
     a short, narrow screen shows: `doc` says so (shell-hud.js markSlim). */
 export const fullFeed = (q, doc) => { const height = Math.max(q.height, doc && doc.querySelector('[data-hud-slim="low"]') ? FEED_LOW_PX : FEED_FULL_PX); return { ...q, top: q.top + q.height - height, height }; };

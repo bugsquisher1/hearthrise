@@ -168,5 +168,5 @@ export const ITEM = {
   one_plain_rune_bolts: 'Virote Simples de Runita',
   one_plain_emberhead_bolts: 'Virote Simples de Brasa',
   one_plain_dawnpoint_bolts: 'Virote Simples de Aço-aurora',
-  piece_sealed_for: 'Lacre {standing} para {hero}',
+  piece_sealed_for: 'Item {standing} Fechado para {hero}',
 };

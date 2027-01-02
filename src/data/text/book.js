@@ -177,8 +177,8 @@ export const BOOK_TEXT = Object.freeze({
   discovered: 'Creatures Discovered',
   creatures: 'Creatures',
   common_materials: 'Common Materials',
-  seal_traits: 'Rare Seal Traits',
-  seal_chance: 'Rare Seal, Any Creature: {chance}',
+  seal_traits: 'Traits on Rares',
+  seal_chance: 'Rare, Any Creature: {chance}',
   worn_trait: '{slot} Trait',
 
   /* THE COLLECTION */
@@ -411,7 +411,7 @@ export const BOOK_TEXT = Object.freeze({
   tip_party: 'Up to {size} heroes hunting together.',
   tip_hunting_block: '{hours} more hours of hunting, bought with gold. Sold up to {perDay} times a day, and each costs more than the last.',
   tip_blessing: 'Cuts the XP and skill progress lost on death by {pct}%. One is consumed per death. Free below Level {level}.',
-  tip_seal: 'A Rare or better item from a hunt, still closed. Break the Seal in the Hunt Report to see the item.',
+  tip_seal: 'A Rare or better item from a hunt, still closed. Open it in the Hunt Report to see what it is.',
   tip_ultimate: 'The strongest ability of a Talent Tree, learned with its 8th Talent Point. One at a time on the Action Bar.',
   tip_rare: 'A valuable item that rarely drops. Luck makes it a little more likely.',
   tip_trait: 'A bonus carried by Rare equipment, in three ranks. Each hunting ground has its own.',

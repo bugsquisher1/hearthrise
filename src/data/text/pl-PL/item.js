@@ -168,5 +168,5 @@ export const ITEM = {
   one_plain_rune_bolts: 'Prosty Runiczny Bełt',
   one_plain_emberhead_bolts: 'Prosty Żarogrotowy Bełt',
   one_plain_dawnpoint_bolts: 'Prosty Świtogrotowy Bełt',
-  piece_sealed_for: 'Pieczęć ({standing}) dla: {hero}',
+  piece_sealed_for: 'Nieotwarty {standing} przedmiot dla: {hero}',
 };

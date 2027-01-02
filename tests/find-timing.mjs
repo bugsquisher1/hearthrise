@@ -15,7 +15,7 @@
 //
 // The real sessions, scene, alert centre and chat store on one clock the test turns, a frame every 50 ms as the World pane draws them.
 //   FT-1 WATCHED: a seal the save brings is told by no one until the next creature dies, then by the alert and the server's line as the seal falls
-//   FT-2 NOT WATCHED: no hunt on screen, another hero's own hunt, another player's line, Show Loot off and the look phones have: told at once. A hunt no
+//   FT-2 NOT WATCHED: no hunt on screen, another hero's own hunt, another player's line, gear the World does not show and the look phones have: told at once. A hunt no
 //        longer drawn (another hero viewed, a hidden page) tells what it held within a second or so
 //   FT-3 AN OWN PARTY MATE'S FIND falls in the hunt on screen, so it waits there too
 //   FT-4 A RARE ITEM's event (the alert, the float, the chime, the combat log) reaches the timeline as the item falls, once, at the moment on screen;
@@ -59,10 +59,11 @@ async function onClock(run) {
 
 async function pure(base) {
   const load = (p) => import(pathToFileURL(join(base, p)).href);
-  const [C, S, A, H, F, B, L, SETS, RI, IT, LF, MO, DN] = await Promise.all(['src/session/character-session.js', 'src/hunt-view/scene.js', 'src/shell/alerts.js', 'src/social/chat-store.js',
-    'src/session/find-hold.js', 'src/world/core/book.js', 'src/shell/widgets/iron-feed.js', 'src/data/world/atlas-sets.js', 'src/core/rare-items.js', 'src/data/items.js', 'src/hunt-view/loot-fall.js', 'src/data/monsters.js', 'src/shell/desk-news.js'].map(load));
+  const [C, S, A, H, F, B, L, SETS, RI, IT, LF, MO, DN, FW] = await Promise.all(['src/session/character-session.js', 'src/hunt-view/scene.js', 'src/shell/alerts.js', 'src/social/chat-store.js',
+    'src/session/find-hold.js', 'src/world/core/book.js', 'src/shell/widgets/iron-feed.js', 'src/data/world/atlas-sets.js', 'src/core/rare-items.js', 'src/data/items.js', 'src/hunt-view/loot-fall.js', 'src/data/monsters.js', 'src/shell/desk-news.js', 'src/session/find-worth.js'].map(load));
   const book = B.createBook(Object.fromEntries(SETS.ATLAS_SETS.map((s) => [s, openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + s + '.json'), 'utf8')))])));
-  const RARE = Object.keys(IT.ITEMS).find(RI.isRareItem);
+  const RARE = Object.keys(IT.ITEMS).find(RI.isRareItem), PLAIN = Object.keys(IT.ITEMS).find((id) => RI.isRareItem(id) && id !== RARE && IT.ITEMS[id].slot && IT.ITEMS[id].slot !== 'ammo');
+  FW.judgeWith((id) => (id === RARE ? { slot: 0, name: 'Tyler' } : null));   // an upgrade for a hero of the account: a find
   const out = [], is = (rule, got, want) => { const a = JSON.stringify(got), b = JSON.stringify(want); if (a !== b) out.push(rule + ': got ' + a + ', want ' + b); };
 
   /* a hero's envelope: hunting, its party's loot, the account's pieces, and what this answer's window played */
@@ -134,9 +135,9 @@ async function pure(base) {
     { const p = await page(clock);
       await p.read(1, { pieces: [shut(2, 1)] }); p.push(row(8, SEAL, { from_slot: 1 })); p.push(row(9, SEAL, { from_id: OTHER }));
       is('FT-2 another hero\'s hunt, or another player\'s line, waits', told(p), [1, 2]); }
-    { const p = await page(clock); p.heroes[0].setResidue('groundLoot', 'none'); p.run(100);
-      await p.read(0, { pieces: [shut(1)] }); p.push(row(8, SEAL));
-      is('FT-2 a find the player hides on the ground waits', told(p), [1, 1]); }
+    { const p = await page(clock), ev = { id: 'x.9', type: 'rare_drop', atMs: Date.now() - 20000, u: 1, item: PLAIN };
+      await p.read(0, { loot: { [PLAIN]: 1 }, events: [ev] }); p.push(row(8, '[[item:' + PLAIN + ']] in [[hunt:mill_cellar]].')); p.run(300);
+      is('FT-2 gear no hero needs is told as a Rare Drop, or its line waits for a fall the World never shows', told(p), [0, 1]); }
     { const p = await page(clock, { iron: false });
       await p.read(0, { pieces: [shut(1)] }); p.push(row(8, SEAL));
       is('FT-2 the look with no falling loot waits', told(p), [1, 1]); }
@@ -177,6 +178,7 @@ async function pure(base) {
   });
 
   /* a body that carries only bones has the save's first turn; the Rare's own creature dies next, inside the pace of two items over five bodies */
+  FW.judgeWith(() => ({ slot: 0, name: 'Tyler' }));
   const fall = LF.createLootFall(), owner = Object.keys(MO.MONSTERS).find((k) => (MO.MONSTERS[k].drops || []).some((d) => RI.isRareRow(d)) && k !== 'rat');
   const prize = MO.MONSTERS[owner].drops.find((d) => RI.isRareRow(d)).id;
   fall.see(1, {}, 0, true); for (let i = 0; i < 5; i++) fall.take('rat', i);
@@ -206,7 +208,7 @@ const MUTANTS = [
   ['a party mate\'s find is told early (FT-3)', FH, 'finds ? finds.by : []', 'finds ? finds.by.slice(0, 1) : []'],
   ['a rare item plays at the save (FT-4)', 'src/session/character-session.js', 'body = holdFinds(this, body);', ''],
   ['a rare item\'s event plays in the past (FT-4)', FH, '{ ...ev, atMs: Math.floor(at - tl.delayMs()) }', 'ev'],
-  ['a Rare waits for the loot pace (FT-4)', 'src/hunt-view/loot-fall.js', 'Math.max(rares.length, Math.floor(due + 1e-9))', 'Math.floor(due + 1e-9)'],
+  ['a Rare waits for the loot pace (FT-4)', 'src/hunt-view/loot-fall.js', 'Math.max(finds.length, Math.floor(due + 1e-9))', 'Math.floor(due + 1e-9)'],
   ['a found item\'s line is no find (FT-4)', 'src/social/chat-lines.js', 'item ? { item: item[1] } : null', 'null'],
   ['a find is held for ever (FT-5)', FH, ' || at - since >= FIND_HOLD.MAX_MS', ''],
   ['a find not owed is held to the limit (FT-5)', FH, 'at - since < FIND_HOLD.GRACE_MS', 'true'],

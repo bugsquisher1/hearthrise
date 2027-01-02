@@ -41,7 +41,7 @@ export const BAG = {
   put_away_all: 'Depositado: {what}',
   rares_n: { one: '{count} Raro', other: '{count} Raros' },
   very_rares_n: { one: '{count} Muito Raro', other: '{count} Muito Raros' },
-  mold_sealed: 'Molde da Fogueira, lacrado',
+  mold_sealed: 'Molde da Fogueira, fechado',
   mold_filled: 'Molde da Fogueira, {pct}% cheio',
   hearthforged_n: { one: '{count} Forjado na Fogueira', other: '{count} Forjados na Fogueira' },
   signatures_n: { one: '{count} Exclusivo', other: '{count} Exclusivos' },

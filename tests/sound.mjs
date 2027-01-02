@@ -117,7 +117,8 @@ const cases = [
   [{ type: 'level', u: 1, skill: 'level', level: 5 }, 'levelup'],
   [{ type: 'level', u: 1, skill: 'sword', level: 5 }, null],
   [{ type: 'level', u: 2, skill: 'level', level: 5 }, null],
-  [{ type: 'rare_drop', item: 'x' }, 'rare'],
+  [{ type: 'rare_drop', piece: 'x' }, 'rare'],
+  [{ type: 'rare_drop', item: 'steel_belt' }, null],   // plain gear no hero needs is no find (find-worth.js)
   /* Spirit Blades: each striking ability sounds as its blades strike; Dead Center is one sound, its cast's, whoever makes it */
   [{ type: 'dmg', u: 1, t: 10, amount: 5, ability: 'three_ways' }, 'hit_arrow'],
   [{ type: 'dmg', u: 1, t: 10, amount: 5, ability: 'stuck_fast' }, 'hit_axe'],

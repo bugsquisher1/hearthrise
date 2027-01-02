@@ -13,15 +13,11 @@
 import { text, rows, element, prop, cls, attr } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { glyphSvg } from '../launcher.js';
-import { groundLootOf, nextGroundLoot } from '../../hunt-view/ground-loot.js';
 import { ironHud, drawnHud } from './iron-door.js';
 import { linkLabel, partsAt } from '../../social/chat-lines.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
 import { gotoKey } from '../goto.js';
 import { roomLines, talksOf, whisperWords } from '../private-chat.js';
-
-/* which drops show on the ground, for the new feed's press: handed to it, so the World and the HUD keep sharing one file (SITE-10) */
-const GROUND = Object.freeze({ of: groundLootOf, next: nextGroundLoot });
 
 /** How many of the newest lines the plate shows. */
 export const PEEK_LINES = 2;
@@ -60,7 +56,7 @@ export function renderChatPeek(ctx) {
 
 renderChatPeek.patch = function patchChatPeek(el, ctx) {
   const hud = drawnHud();
-  if (hud && el.querySelector('.hi-feed')) { hud.patchIronFeed(el, ctx, GROUND); return; }
+  if (hud && el.querySelector('.hi-feed')) { hud.patchIronFeed(el, ctx); return; }
   const b = el.querySelector('.hs-peek');
   /* the window is the big form: while it stands open the plate is gone */
   prop(b, 'hidden', ctx.wm.isOpen('chat'));
@@ -79,7 +75,7 @@ renderChatPeek.patch = function patchChatPeek(el, ctx) {
 
 /* A press opens the window, on the newest private message not read yet: the player's own open, which keeps it open (start-open.js keepStart) and gives its field the caret. */
 renderChatPeek.act = function actChatPeek(ctx, el, action, ev, btn) {
-  if (ev.type === 'click' && drawnHud() && drawnHud().actIronFeed(ctx, el, action, btn, GROUND)) { renderChatPeek.patch(el, ctx); return true; }
+  if (ev.type === 'click' && drawnHud() && drawnHud().actIronFeed(ctx, el, action, btn)) { renderChatPeek.patch(el, ctx); return true; }
   if (action !== 'peek-open' || ev.type !== 'click') return false;
   const waits = waitingOf(ctx.account && ctx.account.social).at(-1);
   if (waits) ctx.account.social.wanted = waits.tab;

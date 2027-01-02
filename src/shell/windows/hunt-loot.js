@@ -30,7 +30,7 @@ import { stripSeats } from './hunt-strip.js';
 import { huntLog } from './hunt-log.js';
 
 /* the tabs, in the order of what a player comes for: [id, its words] */
-const TABS = Object.freeze([['seals', 'depth.loot_seals'], ['rares', 'hunts.head_rares'], ['gear', 'hunts.head_gear'], ['materials', 'hunts.head_materials']]);
+const TABS = Object.freeze([['seals', 'depth.loot_seals'], ['rares', 'depth.no_seal'], ['gear', 'hunts.head_gear'], ['materials', 'hunts.head_materials']]);
 const RANK = Object.freeze(['', 'I', 'II', 'III']);
 /* a ring Trait fits either ring: its slot is no equip slot of its own */
 export const slotWord = (slot) => (EQUIP_SLOT_META[slot] || EQUIP_SLOT_META[slot + '1'] || {}).label || slot;
@@ -80,7 +80,7 @@ function listHtml(ctx, title, list, v) {
 function raresHtml(ctx, list, v) {
   const by = new Map();
   for (const x of list) by.set(x.carrier.id, [...(by.get(x.carrier.id) || []), x]);
-  return head(t('hunts.head_rares'), t('depth.no_seal')) + [...by.values()].map((l) => '<div class="hl-by"><b>' + esc(l[0].carrier.name) + '</b><small>' + esc(t('depth.a_kill_of')) + '</small></div>' + gridHtml(ctx, l, v, true)).join('');
+  return head(t('depth.no_seal')) + [...by.values()].map((l) => '<div class="hl-by"><b>' + esc(l[0].carrier.name) + '</b><small>' + esc(t('depth.a_kill_of')) + '</small></div>' + gridHtml(ctx, l, v, true)).join('');
 }
 
 function itemTip(cs, v, x) {

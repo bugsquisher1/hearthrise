@@ -1,89 +1,73 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/widgets/loot-finds.js — THE LOOT FEED AS FINDS AND ONE TOTAL (for review: src/session/find-worth.js, ?loot=). Today's feed lists the
-// viewed hero's stacks with whole-hunt counts and moves a stack to the foot each time it grows, so "Bones ×77" stands where a find was. Here:
-//   finds    the whole party's Seals, upgrades for the account's heroes, caches, best first, each in a place of its own; the rest is Other Loot
-//   sorted   six fixed rows, each a kind and its count
-//   chest    one plate: how many finds wait; its press opens the Hunt Report
-// Counts are the server's own (the analyzer's party view), held until the item falls as the old feed's are (find-hold.js). Display only.
+// src/shell/widgets/loot-finds.js — THE LOOT FEED: THE HUNT'S FINDS AND ONE TOTAL (Tyler 2027-01-01, "Finds only"). It listed the viewed hero's
+// stacks with whole-hunt counts and moved a stack to the foot each time it grew, so "Bones ×77" stood where a find was. Now the whole party's
+// Seals, upgrades for the account's heroes and caches stand best first, each in a place of its own with the hero it is for, and everything
+// else is one line, Other Loot (src/session/find-worth.js says which is which).
+// Counts are the server's own (the analyzer's party view), held until the item falls (src/session/find-hold.js). Display only.
 // ════════════════════════════════════════════════════════════════════════
 import { huntOf } from '../../session/hunt-sections.js';
 import { nameOf } from '../../session/item-sections.js';
 import { piecesOf } from '../../session/piece-sections.js';
-import { isGearLoot, judgeWith, worthOf } from '../../session/find-worth.js';
+import { worthOf } from '../../session/find-worth.js';
 import { cacheGroundOf } from '../../data/ground-caches.js';
-import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
+import { rows, text, attr, element } from '../../render/paint.js';
 import { whole, gold } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
-import { standingWord } from '../piece-words.js';
-import { gearRead } from '../gear-use.js';
+import { heroFor } from '../find-judge.js';
+import { pieceName, standingWord } from '../piece-words.js';
 import { itemIconHtml, itemName } from './bits.js';
 
+/* a Seal's rarity, its art's name; the best first */
 const SEALS = Object.freeze([['signature', 'unique'], ['very_rare', 'epic'], ['rare', 'rare']]);
 const ORDER = Object.freeze({ up: 3, named: 4, cache: 5 });
-const MOST = 6;
+/** The lines the list holds, Other Loot's with them. */
+export const FIND_LINES = 6;
 
-const SEEN = new WeakMap();   // CharacterSession -> { session, ups: item -> hero }: an upgrade put on stays one this hunt found
-
-/** The hunt's finds, best first, and the sums of the rest: { finds: [{ key, item, seal, n, kind, who }], gear, parts, value }. Pure but for SEEN. */
-export function readFinds(ctx, loot) {
-  const cs = ctx.character, h = huntOf(cs), read = gearRead(ctx);
-  const session = h ? h.sessionId : null, mem = SEEN.get(cs)?.session === session ? SEEN.get(cs) : { session, ups: new Map() };
-  SEEN.set(cs, mem);
-  judgeWith((id) => { const o = read.heroes.find((x) => read.picks.get(x).has(id)) || read.who.get(id); if (o) mem.ups.set(id, { slot: o.slot, name: nameOf(o) || '' }); return mem.ups.get(id) || null; });
-  const finds = [], out = { finds, gear: 0, parts: 0, value: 0, caches: 0, ups: 0, seals: 0 };
-  const sids = new Map(ctx.peers().map((o) => [(huntOf(o) || {}).sessionId, o])), sec = piecesOf(cs), pieces = sec ? sec.pieces.concat(sec.sealed).filter((p) => p.session && sids.has(p.session)) : [];
-  SEALS.forEach(([rarity, art], i) => {
-    const l = pieces.filter((p) => p.rarity === rarity);
-    if (!l.length) return;
-    out.seals += l.length;
-    finds.push({ key: 'seal:' + rarity, seal: art, n: l.length, kind: 'seal', at: i, name: t('summary.rp_seal', { count: 1, n: '1', rarity: standingWord(l[0]) }), who: [...new Set(l.map((p) => nameOf(sids.get(p.session)) || ''))].join(', ') });
+/** The hunt's Seals: { key, seal | item, rar, n, kind, at, name, who }. A closed one is told by its rarity, with the others of it; an opened one by
+    its name and the hero it is an upgrade for, else the one who found it. */
+function sealLines(ctx) {
+  const sec = piecesOf(ctx.character), finder = new Map(ctx.peers().map((o) => [(huntOf(o) || {}).sessionId, o]));
+  const pieces = sec ? sec.pieces.concat(sec.sealed).filter((p) => p.session && finder.has(p.session)) : [], by = (p) => nameOf(finder.get(p.session)) || '';
+  return SEALS.flatMap(([rarity, art], at) => {
+    const mine = pieces.filter((p) => p.rarity === rarity), shut = mine.filter((p) => p.unopened);
+    const closed = shut.length ? [{ key: 'seal:' + rarity, seal: art, rar: art, n: shut.length, kind: 'seal', at, name: t('summary.rp_seal', { count: 1, n: '1', rarity: standingWord(shut[0]) }), who: [...new Set(shut.map(by))].join(', ') }] : [];
+    return closed.concat(mine.filter((p) => !p.unopened).map((p) => {
+      const up = heroFor(ctx, p.id);
+      return { key: p.id, item: p, rar: art, n: 1, kind: 'seal', at: at + (up ? 0 : 0.5), name: pieceName(p), who: up ? nameOf(up) || '' : by(p) };
+    }));
   });
-  for (const l of loot) {
-    const w = worthOf(l.item);
-    if (w) {
-      /* one of an upgrade is worn: the same piece again is other loot */
-      const spare = w.kind === 'up' ? l.count - 1 : 0;
-      if (spare) { out.gear += spare; out.value += Math.round((l.value || 0) * spare / l.count); }
-      out[w.kind === 'up' ? 'ups' : 'caches'] += l.count - spare;
-      finds.push({ key: l.item, item: l.item, n: l.count - spare, kind: w.kind, at: ORDER[w.kind], name: cacheGroundOf(l.item) ? t('hud.loot_cache') : itemName(l.item), who: w.hero ? w.hero.name : '' });
-      continue;
-    }
-    out[isGearLoot(l.item) ? 'gear' : 'parts'] += l.count;
-    out.value += l.value || 0;
-  }
-  finds.sort((a, b) => a.at - b.at);
-  return out;
 }
 
-const icon = (ctx, r) => (r.seal ? '<i class="lf-seal is-' + r.seal + '"></i>' : r.item ? itemIconHtml(ctx.glyphs, r.item) : r.coin ? '<i class="hi-feed-coin"></i>' : '<i></i>');
-
-/** Paint the feed's loot list `ol` in the way `look`; `coins` the hunt's gold. */
-export function patchFinds(ctx, ol, look, loot, coins) {
-  const f = readFinds(ctx, loot);
-  cls(ol, 'is-finds', true); cls(ol, 'is-sorted', look === 'sorted'); cls(ol, 'is-chest', look === 'chest');
-  let list;
-  if (look === 'sorted') {
-    list = [['seals', f.seals, 'seal'], ['ups', f.ups, 'up'], ['caches', f.caches, ''], ['gear', f.gear, 'rest'], ['parts', f.parts, 'rest']]
-      .map(([k, n, kind]) => ({ key: k, kind, name: t('hud.loot_' + k), n, end: whole(n), ...(k === 'seals' ? { seal: 'rare' } : k === 'caches' ? { item: (loot.find((l) => cacheGroundOf(l.item)) || { item: 'hearth_chest' }).item } : k === 'parts' ? { item: 'bones' } : k === 'gear' ? { item: 'steel_platebody' } : { arrow: true }) }))
-      .concat({ key: 'gold', coin: true, kind: 'rest', name: t('hud.purse'), n: 1, end: gold(coins || 0) });
-  } else if (look === 'chest') {
-    const n = f.seals + f.ups;
-    list = [{ key: 'chest', item: 'cache_hasks_ford', kind: n ? 'up' : 'rest', name: t('hud.loot_finds'), n, end: whole(n) }];
-  } else {
-    const over = f.finds.length > MOST - 1 ? f.finds.slice(0, MOST - 1) : f.finds;
-    list = over.map((r) => ({ ...r, end: r.who, many: r.n > 1 ? '×' + whole(r.n) : '' }));
-    if (f.gear + f.parts) list.push({ key: 'rest', kind: 'rest', name: t('hud.loot_other'), many: '×' + whole(f.gear + f.parts), end: gold(f.value), n: 1 });
+/** The hunt's finds, best first, and what the rest comes to: { finds, rest: { n, value } }. `loot`: [{ item, count, value }], the party's. */
+export function readFinds(ctx, loot) {
+  const finds = sealLines(ctx), rest = { n: 0, value: 0 };
+  for (const l of loot) {
+    const w = worthOf(l.item), n = !w ? 0 : w.kind === 'up' ? 1 : l.count, spare = l.count - n;   // one of an upgrade is worn: the same piece again is other loot
+    if (w) finds.push({ key: l.item, item: l.item, n, kind: w.kind, at: ORDER[w.kind], name: cacheGroundOf(l.item) ? t('hud.loot_cache') : itemName(l.item), who: w.hero ? w.hero.name : '' });
+    rest.n += spare;
+    rest.value += Math.round(((l.value || 0) * spare) / l.count);
   }
-  rows(ol, list, {
+  return { finds: finds.sort((a, b) => a.at - b.at), rest };
+}
+
+/** The list's lines: the finds, then Other Loot. Before the first item the gold stands alone: a first kill that paid is no "No Loot Yet" (H73). */
+export function findLines(ctx, loot, coins) {
+  const { finds, rest } = readFinds(ctx, loot), list = finds.slice(0, FIND_LINES - 1).map((r) => ({ ...r, end: r.who, many: r.n > 1 ? '×' + whole(r.n) : '' }));
+  if (rest.n) list.push({ key: 'rest', kind: 'rest', name: t('hud.loot_other'), many: '×' + whole(rest.n), end: gold(rest.value), n: 1 });
+  return list.length || !(coins > 0) ? list : [{ key: 'gold', coin: true, kind: 'rest', name: t('hud.purse'), end: gold(coins), n: 1 }];
+}
+
+/** Paint the feed's list `ol`. */
+export function patchFinds(ctx, ol, loot, coins) {
+  rows(ol, findLines(ctx, loot, coins), {
     key: (r) => r.key,
-    build: (r) => element(ctx.doc, '<li class="hi-feed-i">' + (r.arrow ? '<i class="lf-arrow"></i>' : icon(ctx, r)) + '<span><i class="hi-feed-n"></i> <small></small></span><b></b></li>'),
+    build: (r) => element(ctx.doc, '<li class="hi-feed-i">' + (r.seal ? '<i class="lf-seal is-' + r.seal + '"></i>' : r.item ? itemIconHtml(ctx.glyphs, r.item) : r.coin ? '<i class="hi-feed-coin"></i>' : '<i></i>') + '<span><i class="hi-feed-n"></i> <small></small></span><b></b></li>'),
     patch: (li, r) => {
       const was = Number(li.getAttribute('data-n'));
-      attr(li, 'data-kind', r.kind); attr(li, 'data-seal', r.seal && look !== 'sorted' ? r.seal : null); cls(li, 'is-none', r.n === 0); attr(li, 'data-hs-act', r.key === 'chest' ? 'summary' : null);
-      if (was && r.n > was && r.kind !== 'rest') { li.classList.remove('is-new'); void li.offsetWidth; li.classList.add('is-new'); }
+      attr(li, 'data-kind', r.kind); attr(li, 'data-seal', r.rar || null);
+      if (was && r.n > was) { li.classList.remove('is-new'); void li.offsetWidth; li.classList.add('is-new'); }
       attr(li, 'data-n', String(r.n)); attr(li, 'title', r.kind === 'up' && r.who ? t('summary.for_upgrade', { name: r.who }) : r.name);
       text(li.querySelector('.hi-feed-n'), r.name); text(li.querySelector('small'), r.many || ''); text(li.querySelector('b'), r.end || '');
     },
   });
-  return list.length;
 }

@@ -7,7 +7,7 @@ export const PHONE_TEXT = Object.freeze({
   /* the box over the bottom: what the hero does, and the report that waits */
   train: 'Train',
   open_report: 'Open Report',
-  seals: { one: '1 Unopened Seal', other: '{count} Unopened Seals' },
+  seals: { one: '1 Unopened Rare', other: '{count} Unopened Rares' },
   low_health: 'Low Health',
   xp_to: '{xp} XP to {level}',
   keep_training: 'Keep Training',

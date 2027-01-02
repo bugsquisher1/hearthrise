@@ -15,14 +15,13 @@
 //   dropsOf    those items as the scene's own effect records (scene.js keeps them with its others and drops them when their life is over)
 //   fallPose   where one stands `age` ms in: the hop and lift in screen px, how opaque it is, its sparks' turn (the canvas backend draws it)
 //
-// Display only: the items are the server's kill event, already in the hero's loot. Which of them show is the player's pick (ground-loot.js). Pure.
+// Display only: the items are the server's kill event, already in the hero's loot. Which of them show: the finds (ground-loot.js).
 // ════════════════════════════════════════════════════════════════════════
-import { isRareItem } from '../core/rare-items.js';
 import { LOOT_FALL, SEAL_FALL } from '../data/hunt-vfx.js';
 import { ITEMS } from '../data/items.js';
 import { MONSTERS } from '../data/monsters.js';
 import { itemKey } from '../session/find-hold.js';
-import { lootLook, worthOf } from '../session/find-worth.js';
+import { worthOf } from '../session/find-worth.js';
 
 const LIFE = LOOT_FALL.liesMs + LOOT_FALL.goneMs;
 
@@ -60,13 +59,13 @@ export function createLootFall() {
     seal: (now) => seals.splice(0, 1).map((p) => { fell.push([p.id, now]); return sealId(p.rarity); }),
     /** The coins that fall from a `kind`: the heap, or none. */
     coins: (kind) => (pays && ((MONSTERS[kind] || {}).gp || [0])[0] > 0 ? [LOOT_FALL.coins] : []),
-    /** What falls from a `kind` dying at `now`: at most `most`, each gone from the wait. A Rare waits for no pace, only for a body that carries it. */
+    /** What falls from a `kind` dying at `now`: at most `most`, each gone from the wait. A find waits for no pace, only for a body that carries it. */
     take(kind, now) {
       bodies += 1; due = Math.min(LOOT_FALL.most, due + pace);
       waiting = waiting.filter((w) => now - w.at < LOOT_FALL.keepMs);
       const could = waiting.filter((w) => carries(kind, w.item) || now - w.at > LOOT_FALL.strayMs);
-      const rares = could.filter((w) => isRareItem(w.item)), room = Math.max(rares.length, Math.floor(due + 1e-9));
-      const out = rares.concat(could.filter((w) => !isRareItem(w.item))).slice(0, Math.min(LOOT_FALL.most, room));
+      const finds = could.filter((w) => worthOf(w.item)), room = Math.max(finds.length, Math.floor(due + 1e-9));
+      const out = finds.concat(could.filter((w) => !finds.includes(w))).slice(0, Math.min(LOOT_FALL.most, room));
       due = Math.max(0, due - out.length);
       fell.push(...out.map((w) => [itemKey(w.item), now]));
       waiting = waiting.filter((w) => !out.includes(w));
@@ -93,8 +92,8 @@ export function createLootFall() {
 /** @param {string[]} items  @param {number} start  @param {{ x: number, y: number }} spot  the body's tile */
 export function dropsOf(items, start, spot) {
   /* the light is a Seal's alone: a plain Steel Helm stood in a Rare's gold pillar, and a Steel Platebody in none. An upgrade wears green, with no light */
-  const now = lootLook() === '', lit = (d) => !!sealOf(d) || (now && isRareItem(d)), toneOf = (d) => (sealOf(d) ? SEAL_FALL.tone[sealOf(d)] : now ? (isRareItem(d) ? 'rare' : '') : worthOf(d)?.kind === 'up' ? 'up' : '');
-  return items.map((drop, i) => ({ drop, rare: toneOf(drop), beam: lit(drop), x: spot.x + (i - (items.length - 1) / 2) * LOOT_FALL.gapTiles, y: spot.y + LOOT_FALL.frontTiles, start: start + i * LOOT_FALL.gapMs, life: LIFE + (sealOf(drop) ? SEAL_FALL.longerMs : 0), lies: LOOT_FALL.liesMs + (sealOf(drop) ? SEAL_FALL.longerMs : 0) }));
+  const toneOf = (d) => (sealOf(d) ? SEAL_FALL.tone[sealOf(d)] : worthOf(d)?.kind === 'up' ? 'up' : '');
+  return items.map((drop, i) => ({ drop, rare: toneOf(drop), beam: !!sealOf(drop), x: spot.x + (i - (items.length - 1) / 2) * LOOT_FALL.gapTiles, y: spot.y + LOOT_FALL.frontTiles, start: start + i * LOOT_FALL.gapMs, life: LIFE + (sealOf(drop) ? SEAL_FALL.longerMs : 0), lies: LOOT_FALL.liesMs + (sealOf(drop) ? SEAL_FALL.longerMs : 0) }));
 }
 
 /** @param {number} age  ms since it popped @param {number} [liesMs]  how long it lies @returns {{ up: number, alpha: number, turn: number }} */

@@ -76,7 +76,7 @@ import { heroKey } from './hero-keys.js';
 import { hideTipIfGone } from './windows/item-tip.js';
 import { createWindowFocus, watchHand, handHeld } from './window-focus.js';
 import { holdDrops } from './drag-types.js';
-import { firstScreen } from './first-screen.js'; import { startShut, createHomeAside, shutAsk } from './start-open.js';
+import { firstScreen } from './first-screen.js'; import { judgeFinds } from './find-judge.js'; import { startShut, createHomeAside, shutAsk } from './start-open.js';
 import { followAsks, ageAsks } from './armed-ask.js';
 import { placeInWindows, ringAndStand, noteIdle } from './coach-ring.js';
 import { settledObserver } from './settled-observer.js';
@@ -151,7 +151,7 @@ export function mountShell(root, o) {
     now: () => host.performance.now(), passNow() { const at = host.performance.now(); if (passAt === null || !(at - passAt <= PASS_STALE_MS)) passAt = at; return passAt; }, // TR-9 (DISPLAY_TICK_MS)
     show(id) { if (hud.row(id)) hud.setVisible(id, true); else wm.open(id); },
   };
-  ctx.menu = mountContextMenu(ctx, [shell, screen], () => menuProvidersOf(ctx));
+  judgeFinds(ctx); ctx.menu = mountContextMenu(ctx, [shell, screen], () => menuProvidersOf(ctx));
 
   /* ── Windows, reconciled by id ── */
   function frame(row) {

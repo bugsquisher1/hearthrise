@@ -1264,7 +1264,7 @@ const MUTANTS = [
     ['WK-18 View Job opens the trade\'s open job', 'src/shell/windows/work-iron/body.js', " || r.id === view.pick || (job", " || (job"],
     ['WK-18 a spare crop reads as work time running out', 'src/shell/windows/work-iron/supplies.js', "((r.order && r.order.ok && r.order.lot) || perTryOf(r.id))", "1"],
     ['WK-18 only the first crop counts', 'src/shell/windows/work-iron/supplies.js', "return Math.min(...Object.entries(needs)", "return Math.min(...Object.entries(needs).slice(0, 1)"],
-    ['WK-18 a job that fails leaves the day short', 'src/shell/windows/work-iron/order.js', "  n /= y;\n", ""],
+    ['WK-18 a job that fails leaves the day short', 'src/shell/windows/work-iron/order.js', "Math.ceil(n / y / Math.max", "Math.ceil(n / Math.max"],
     ['WK-18 what is owned is asked for again', 'src/shell/windows/work-iron/supplies.js', "Math.ceil(per * hours) - owned)", "Math.ceil(per * hours))"],
     ['WK-18 Set Order opens the job at its max', 'src/shell/windows/work-iron/body.js', "pickFor(ctx, st, view, r, Number(el.getAttribute('data-n')), repaint);", ""],
     ['WK-21 nothing in Work opens a card', 'src/shell/windows/work-iron/body.js', "  watchTips(root, cs);\n", ""],

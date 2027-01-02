@@ -36,6 +36,10 @@ export const HEROES_TEXT = Object.freeze({
   icons_head: 'Windows',
   character_list: 'Hero List',
   hero_list: 'Hero List',
+  sides: 'Heroes',
+  side_overview: 'Overview',
+  side_party: 'Party',
+  side_gear: 'Equipment',
 
   /* A hero's card. */
   alerts_waiting_aria: 'Alerts waiting',

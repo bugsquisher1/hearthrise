@@ -126,6 +126,7 @@ export const CREW_TEXT = Object.freeze({
   disband_ask_guide: 'Disband the party? The {guide} is not refunded.',
   choose_ground: 'Choose Hunting Ground',
   /* INVITATIONS */
+  members: 'Members',
   invitations: 'Invitations',
   invitation: 'Party Invitation',
   rec_level: 'Recommended Level',

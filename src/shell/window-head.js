@@ -31,6 +31,7 @@ import { glossListHtml, pressGloss } from '../render/gloss.js';
 import { IK } from '../render/iron-kit.js';
 import { uiIron } from '../render/ui-skin.js';
 import { hallOf } from './inside.js';
+import { patchSides, pressSide, sideOf } from './sides.js';
 
 /** The gold plates (shell.css THE ONE PRIMARY). */
 export const GOLD = '.hw-primary, .hh-tool.is-primary';
@@ -145,8 +146,9 @@ export function paintHead(frame, ctx, renderers) {
   attr(crumb, 'hidden', !page || one);
   /* the arrow is text, so a reader gets "Hunts › Mill Cellar", not "HuntsMill Cellar" */
   text(crumb, page && !one ? (own || row.title || row.label) + ' › ' : '');
-  const named = hallOf(ctx.doc, page || row), says = page ? (named.title || named.label) : (own || named.title || named.label);
+  const named = hallOf(ctx.doc, page || row), says = sideOf(ctx.doc, id) && !page ? wm.row('characters').label : page ? (named.title || named.label) : (own || named.title || named.label);
   text(frame.querySelector(':scope > .hs-win-head .hs-win-name'), says);
+  patchSides(frame, ctx);
   attr(frame, 'aria-label', says);   // a reader hears the window by the name it shows (./window-focus.js)
 }
 
@@ -160,6 +162,7 @@ function overBody(frame, help) {
 export function pressHead(ctx, el) {
   if (!el) return false;
   if (el.hasAttribute('data-gloss')) return pressGloss(el);
+  if (el.hasAttribute('data-hs-side')) return pressSide(ctx, el);
   if (el.hasAttribute('data-hs-back')) { ctx.wm.back(el.getAttribute('data-hs-back')); return true; }
   if (el.hasAttribute('data-hs-help')) {
     const open = el.getAttribute('aria-expanded') !== 'true';

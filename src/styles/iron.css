@@ -584,6 +584,9 @@
 :root[data-ui="iron"] .ik-search > input::placeholder { color: var(--k-placeholder); opacity: 1; }
 
 /* ── TABS (IK.tab()): words, not boxes; the picked one bright over a short ember underline (coals mean "selected"); a count after ── */
+/* the Heroes window's three sides, one strip under the title on each (src/shell/sides.js) */
+:root[data-ui="iron"] .hs-win > .hs-sides { flex: none; position: relative; z-index: 4; justify-content: center; align-self: center; gap: 24px; margin: -28px 0 -3px; border: 0; }   /* up in the band under the title: it takes no room from a laptop's window */
+:root[data-ui="iron"] .hs-win > .hs-sides[hidden], :root[data-ui="iron"] .hs-sides > [hidden] { display: none; }
 :root[data-ui="iron"] .ik-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--k-rule-dark); }
 :root[data-ui="iron"] .ik-tab { position: relative; padding: calc(3 * var(--m-ap)) calc(3 * var(--m-ap)) calc(4 * var(--m-ap)); background: none; border: 0; cursor: pointer;
   font: 700 var(--t-small)/1 var(--f-label); letter-spacing: .03em; color: var(--k-tab); white-space: nowrap; }

@@ -117,6 +117,7 @@ export const CREW = {
   disband_ask: 'Desfazer o grupo?',
   disband_ask_guide: 'Desfazer o grupo? {guide} não tem reembolso.',
   choose_ground: 'Escolher Área de Caça',
+  members: 'Membros',
   invitations: 'Convites',
   invitation: 'Convite de Grupo',
   rec_level: 'Nível Recomendado',

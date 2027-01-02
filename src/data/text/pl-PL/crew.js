@@ -117,6 +117,7 @@ export const CREW = {
   disband_ask: 'Rozwiązać drużynę?',
   disband_ask_guide: 'Rozwiązać drużynę? {guide}: bez zwrotu złota.',
   choose_ground: 'Wybierz łowisko',
+  members: 'Skład',
   invitations: 'Zaproszenia',
   invitation: 'Zaproszenie do drużyny',
   rec_level: 'Zalecany Poziom',

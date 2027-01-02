@@ -328,7 +328,7 @@ export function patchIron(root, ctx, sc, tab) {
   const short = isShort(root, ctx), at = tab === 'invites' ? 'invites' : short && tab === 'more' ? 'more' : 'party', asked = (c.p && c.p.invited) || [];
   /* the settings are the Party Settings key's, over the party's cards on every screen of a computer; a phone has them here alone */
   const many = c.seats.length > 1, sets = many && phoneLook(ctx.doc), g = guideOfParty(ctx, cs, c), more = !many ? 'crew.friends_online' : sets ? 'crew.settings_tab' : g ? 'crew.guides' : '';
-  draw($('.so-tabs'), tabsHtml([['party', t('social.party')], ...(short && more ? [['more', t(more)]] : []), ['invites', t('crew.invitations'), inv.length]], at, 'party-tab'));
+  draw($('.so-tabs'), tabsHtml([['party', t(phoneLook(ctx.doc) ? 'social.party' : 'crew.members')], ...(short && more ? [['more', t(more)]] : []), ['invites', t('crew.invitations'), inv.length]], at, 'party-tab'));
   patchField(root, IK.btn(t('social.invite'), { act: 'so-name', off: sc.pending }), fullWords(ctx.account, cs, t('crew.room_made')));
   const foot = (own, idle) => draw($('.so-foot'), footHtml(sc, own, idle));
   if (at === 'invites') {

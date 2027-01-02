@@ -103,7 +103,7 @@ export function pickFor(ctx, st, view, r, n, repaint) {
 /* FOOD AND DRINK OPEN ON ABOUT TWO HUNTING DAYS (played through 2026-12-24: Cook Shrimp opened on 20,878, enough for 1006 hours): the row's order is asked
    for that amount when it first stands on the board, once a version of the hero's record, and Max stays one press away. A row whose whole order is under
    two days opens on it, as every other job does; the tutorial's meal opens on one small batch (../first-batch.js); so does one the player put on Max, and one whose shorter order the server would not price.
-   EVERY OTHER JOB OPENS ON A DAY OF WORK AT MOST (2027-01-02, with Work Time gone: the longest job is over two days, and one opened that long is stopped early,
+   EVERY OTHER JOB OPENS ON A DAY OF WORK AT MOST (2027-01-02, with Work Time gone: the longest job is two days, and one opened that long is stopped early,
    as half of all jobs were). MAX IS THE CHOICE, NOT ITS NUMBER (`asked.max`; a player's report, 2026-12-28): the next hero's Max is its own. */
 const LONG_MS = 100 * 3600000;   // past this a supply is simply plenty
 const OPEN_DAYS = 2, OPEN_MS = 24 * 3600000;

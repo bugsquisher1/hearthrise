@@ -9,7 +9,7 @@
 //            the account (supabase company_trades); every hero reads it. Combat skills stay each hero's own.
 // THE FUSE   the server's clock for town work still takes a number of minutes a UTC day (src/core/work-day.js). A day has 1,440,
 //            so at 2,880 no day's work can reach it, a Carry Over's hour included. All it does is end one job: nothing ordered
-//            at once runs past two days after the midnight that follows its start, and a lined-up job starts after it. Premium
+//            at once runs past 48 hours, and a lined-up job starts after it. Premium
 //            adds nothing. No screen shows it.
 //
 // The server reads these rows from the generated catalogue hr_work_day (tools/gen-work-day.mjs); nothing types them twice.

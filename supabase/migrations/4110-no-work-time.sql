@@ -8,7 +8,7 @@
 --   2. The standing "buy up to N a day" rules for town work go: 4112 takes the block they buy off sale, and a rule with nothing to buy
 --      would only wait there. A rule for hunting blocks is not touched. No gold moves, here or later: what was bought was used that day.
 -- THE OTHER TWO: 4111-no-work-time-catalogue.generated.sql (the clock: 2,880 minutes a UTC day, Premium adds none) and
--- 4112-hunting-blocks-only-catalogue.generated.sql (the hunting block alone is sold). No function body changes in any of the three.
+-- 4112-hunting-blocks-only-catalogue.generated.sql (the hunting block alone is sold). No logic changes in any of the three (4112 restates two functions with new comments).
 -- LOCKS: player_state for the length of a constraint check over its rows (a few hundred), then hero_time_rules' own rows.
 -- EXPLOIT SURFACE: smaller. One thing less takes gold; a job's goods are still priced, timed and clamped by the server, its count by
 -- trade_jobs' own bound, what Storage buys by the day's budget an account has, which hours of work never raised.

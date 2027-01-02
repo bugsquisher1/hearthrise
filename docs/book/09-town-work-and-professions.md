@@ -14,7 +14,7 @@ Crafting sells hunted hours. Gear never breaks, so crafting can't live on replac
 - The store sells the floor forever, and only the floor (chapter 8).
 
 ## 9.2 How long a hero works
-Town work has no daily limit. A job runs until it is done or you stop it, and up to three more jobs can wait behind it. One order runs two to three days at most. A hero who hunts or trains is not working, and a hero with no job waits in town at no cost.
+Town work has no daily limit. A job runs until it is done or you stop it, and up to three more jobs can wait behind it. One order runs two days at most. A hero who hunts or trains is not working, and a hero with no job waits in town at no cost.
 
 ## 9.3 Trades belong to the company
 **[New in 0.3]**

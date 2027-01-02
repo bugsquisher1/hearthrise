@@ -87,6 +87,7 @@ import { WIDGETS as PL } from '../src/data/text/pl-PL/widgets.js';
 import { shortDoing } from '../src/shell/widgets/iron-top.js';
 import { LONG_ARM } from '../src/shell/widgets/iron-slots.js';
 import { NARROW, WORDS_AT } from './_narrow.mjs';
+import { waitWin } from './_client-harness.mjs';
 
 const VIEW = { viewport: { width: 1366, height: 768 } };
 const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
@@ -105,6 +106,17 @@ const boxes = (page, map) => page.evaluate((m) => Object.fromEntries(Object.entr
 const PARTY_OPEN = (v) => { const el = document.querySelector('[data-hs-widget="party"]'), b = el.querySelector('[data-hs-act="expand"]'); if ((b.getAttribute('aria-pressed') === 'true') !== v) b.click(); el.querySelector('.hp-members').style.paddingBottom = v ? '130px' : ''; };
 const over = (a, b) => !!a && !!b && a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
 const inside = (a, w) => !!a && a.l >= 0 && a.r <= w && a.t >= 0;
+/* GEOMETRY SETTLED: every selector in `sels` is drawn, and its box is the same on two frames, each box READ AFTER the frame's
+   layout passes run (requestAnimationFrame then a task), so the one-pass-a-frame HUD layout (src/shell/settled-observer.js) has
+   reached its fixed point. A measure taken right after reads the final layout, never a frame caught mid-reflow — the loaded-runner
+   flake on IT-10's CONTROL, where the Inventory and Chat reflow was unfinished (v0.3.63). Built on `wait`, so it returns true/false
+   and never throws; on a timeout the caller just measures whatever stands, exactly as a fixed sleep would have. */
+const settled = (page, sels, ms = 8000) => wait(page, (list) => new Promise((done) => {
+  const rects = () => list.map((s) => { const e = document.querySelector(s); if (!e || (!e.offsetWidth && !e.offsetHeight)) return null;
+    const r = e.getBoundingClientRect(); return r.left + ',' + r.top + ',' + r.right + ',' + r.bottom; });
+  const read = (cb) => requestAnimationFrame(() => setTimeout(() => cb(rects()), 0));
+  read((a) => read((b) => done(a.every((x, i) => x !== null && x === b[i]))));
+}), Array.isArray(sels) ? sels : [sels], ms);
 
 async function townRule({ fails, open, shot, runs }) {
   const o = await open({ ...VIEW, before: iron, oneHero: true, mutateEnv: (e) => { inTown(e); e.recruits = RECRUITS; e.name = 'Bartholomew Ashgrove'; } });
@@ -566,26 +578,33 @@ async function listRule({ fails, open, shot }) {
   if (!o.up || !(await wait(o.page, () => !!document.querySelector('.hk-tasks-go'), null, 6000))) { fails.push('IT-10 no Tasks icon in town'); await o.ctx.close(); return; }
   await o.page.evaluate(() => document.fonts.ready);
   await o.page.click('.hk-tasks-go');
-  await o.page.waitForTimeout(600);
+  /* the town chores (company-chores.js) load lazily on the list's first open and re-patch the suggested actions when they arrive
+     (iron-tasks.js suggestionsOf); until then only Recruit Heroes stands. Wait for that fetch and its graph to go quiet, then for
+     the list drawn and settled, so `short` is the list's full self, not its recruit-only first paint. */
+  await o.page.waitForLoadState('networkidle').catch(() => {});
+  await wait(o.page, () => !!document.querySelector('.hk-tasks') && [...document.querySelectorAll('.hk-group.is-held li')].some((l) => l.offsetHeight) && [...document.querySelectorAll('.hk-group.is-do li')].some((l) => l.offsetHeight), null, 8000);
+  await settled(o.page, ['.hk-tasks'], 8000);
   await shot(o.page, 'tasks-town');
   const read = () => o.page.$eval('.hk-tasks', (e) => { const body = e.querySelector('.hk-tasks-body'), end = body.getBoundingClientRect().bottom, task = [...e.querySelectorAll('.hk-group.is-held li')].filter((l) => l.offsetHeight).map((l) => l.getBoundingClientRect().bottom);
     return { rows: [...e.querySelectorAll('.hk-group.is-do li')].filter((l) => l.offsetHeight).map((l) => l.innerText.replace(/\s+/g, ' ')), more: (e.querySelector('.hk-group.is-do .hk-more') || {}).offsetHeight || 0, task: task.length === 1 && task[0] <= end + 1 }; });
   const short = await read();
   /* the Inventory pushes the list over the open Chat: it ends above the messages, and scrolls (first half hour 2026-12-23: the Rat King's row lay under them) */
   await o.page.keyboard.press('Enter');
-  await o.page.waitForTimeout(500);
+  await settled(o.page, ['.hk-tasks', '[data-hs-win="chat"]'], 8000);
   await o.page.click('.hs-launchers [data-hs-open="inventory"]');
-  await o.page.waitForTimeout(900);
+  await waitWin(o.page, 'inventory', 15000);
+  await settled(o.page, ['.hk-tasks', '[data-hs-win="chat"]', '[data-hs-win="inventory"]'], 8000);
   await shot(o.page, 'tasks-chat-town');
   const b = await boxes(o.page, { tasks: '.hk-tasks', chat: '[data-hs-win="chat"]', bag: '[data-hs-win="inventory"]' }), beside = await read();
   if (!b.tasks || !b.chat || !b.bag || b.tasks.r > b.bag.l || b.tasks.l > b.chat.r) fails.push('IT-10 CONTROL: the list does not stand over the Chat beside the Inventory: ' + JSON.stringify(b));
   else if (b.tasks.b > b.chat.t || !beside.task) fails.push('IT-10 beside the Inventory the list runs under the Chat: ' + JSON.stringify([b.tasks, b.chat, beside]));
   await o.page.click('[data-hs-win="inventory"] [data-hs-close]');
-  await o.page.waitForTimeout(500);
+  await wait(o.page, () => !document.querySelector('[data-hs-win="inventory"]:not(.is-leaving)'), null, 8000);
+  await settled(o.page, ['.hk-tasks', '[data-hs-win="chat"]'], 8000);
   const back = await read();
   if (back.rows.length !== short.rows.length) fails.push('IT-10 back at its place the list stays short: ' + JSON.stringify(back));
   await o.page.setViewportSize({ width: 1920, height: 1080 });
-  await o.page.waitForTimeout(700);
+  await settled(o.page, ['.hk-tasks'], 8000);
   const tall = await read();
   if (!short.task || short.rows.length < 2 || !short.more) fails.push('IT-10 at 768 the hunting task is under the fold: ' + JSON.stringify(short));
   if (!tall.task || tall.rows.length < 4) fails.push('IT-10 at 1080 the list holds suggestions back with room to spare: ' + JSON.stringify(tall));

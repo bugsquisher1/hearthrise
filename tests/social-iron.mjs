@@ -60,6 +60,16 @@ const KEY = { 'hunt-party': 'y', friends: 'n', honor: 'z', clan: null };
 const w = (id) => '[data-hs-win="' + id + '"] ';
 const rich = (e) => { S.alone(e); e.gold = e.state.gold = 214300; };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/* the iron social window's foot box the same on two frames, each box READ AFTER the frame's layout passes (requestAnimationFrame
+   then a task), so the window's open or tab reflow has reached its fixed point (src/shell/settled-observer.js). A look taken right
+   after reads a settled window, never one caught mid-open on a loaded runner — SO-1's CONTROL raced and timed out there (v0.3.63).
+   Built on `wait`, so it returns true/false and never throws; a bounded wait on a correct predicate, not a blind fixed timeout. */
+const footStable = (page, id, ms = 8000) => wait(page, (q) => new Promise((done) => {
+  const box = () => { const f = document.querySelector(q + '.so .so-foot'); if (!f || getComputedStyle(f).display !== 'flex') return null;
+    const r = f.getBoundingClientRect(); return r.height > 0 ? r.left + ',' + r.top + ',' + r.right + ',' + r.bottom : null; };
+  const read = (cb) => requestAnimationFrame(() => setTimeout(() => cb(box()), 0));
+  read((a) => read((b) => done(a !== null && a === b)));
+}), w(id), ms);
 
 /* The social server: every answer a window reads, and `got`, each intent as it came ([name, body]). `rpc` replaces an answer. */
 function server(rpc, iron, lang) {
@@ -86,8 +96,8 @@ function server(rpc, iron, lang) {
 /* one window standing open with its body, its sheet and its answer in */
 async function up(open, fails, rule, id, env, o = {}) {
   const srv = server(o.rpc || {}, o.iron !== false, o.lang), r = await open({ viewport: o.viewport || SMALL, before: srv.before, mutateEnv: env, shippedFonts: !!o.fonts, oneHero: false }), page = r.page;
-  const opened = r.up && (KEY[id] ? await openWin(page, KEY[id], id) : (await pressBar(page, id), await waitWin(page, id, 9000)));
-  const drawn = opened && (o.iron === false || await wait(page, (q) => { const e = document.querySelector(q + '.so'), f = e && e.querySelector('.so-foot'); return !!f && getComputedStyle(f).display === 'flex' && e.innerText.length > 60; }, w(id), 12000));
+  const opened = r.up && (KEY[id] ? await openWin(page, KEY[id], id) : (await pressBar(page, id), await waitWin(page, id, 25000)));
+  const drawn = opened && (o.iron === false || (await wait(page, (q) => { const e = document.querySelector(q + '.so'), f = e && e.querySelector('.so-foot'); return !!f && getComputedStyle(f).display === 'flex' && e.innerText.length > 60; }, w(id), 12000) && await footStable(page, id, 12000)));
   if (!drawn) fails.push(rule + ' CONTROL: ' + id + ' did not open (' + (!r.up ? 'the game was not up' : !opened ? 'no window' : 'its foot or its sheet was missing') + ' at ' + JSON.stringify(o.viewport || SMALL) + ')');
   const click = async (q) => { await page.click(w(id) + q, { timeout: 4000 }).catch(() => fails.push(rule + ' ' + id + ' has no press ' + q)); await page.waitForTimeout(350); };
   const act = (a, more = '') => click('[data-hs-act="' + a + '"]' + more);
@@ -135,6 +145,7 @@ async function looks(open, shot, fails) {
       if (tab) await r.click(tab);
       await r.page.waitForTimeout(300);
       for (let i = 0; i < 40 && !r.srv.art.length; i++) await r.page.waitForTimeout(100);   // the window's art, on a busy machine
+      await footStable(r.page, id, 8000);
       const l = await r.page.evaluate(LOOK, w(id)), name = id + '-' + i + (hunt ? '-hunt' : '') + (tab ? '-' + tab.replace(/\W+/g, '') : '');
       await shot(r.page, 'social-iron-' + name + '-' + viewport.width);
       if (l.cut.length || l.out.length || !l.seen || !l.foot || !l.wide || !r.srv.art.length) fails.push('SO-1 ' + name + ' at ' + viewport.width + 'x' + viewport.height + ' reads ' + JSON.stringify({ ...l, art: r.srv.art.length }));
@@ -757,8 +768,11 @@ async function plantedLead(over) {
   } finally { await rm(dir, { recursive: true, force: true }); }
 }
 
+/* `--only SO-1[,SO-2,…]`: run (and clean-control) just those rules' blocks while a rule is written or proven (the same scoping flag
+   tests/iron-top.mjs carries). CI passes no such flag, so ONLY is null there and behaviour is unchanged. */
+const ONLY = process.argv.includes('--only') ? { rules: process.argv[process.argv.indexOf('--only') + 1].split(',') } : null;
 async function checks(overrides, shots, opts) {
-  return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
+  return pageRun(overrides, shots, ONLY ? Object.assign({}, opts, ONLY) : opts, null, async ({ fails, open, shot, runs }) => {
     const all = [];
     if (runs('SO-1')) all.push(() => looks(open, shot, fails));
     if (runs('SO-2')) all.push(() => partyRules(open, fails, shot));

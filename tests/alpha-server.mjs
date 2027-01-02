@@ -477,11 +477,11 @@ async function blessArm(db, { H, M }, attended) {
    text; step (7), the resume, is one call of hr_hunt_resume). 2027-04-25-boss-daily.sql and 2027-04-24-boss-call-series.sql spliced it, and
    2027-04-24-tower-climb.sql (it applies after the whole v0.2.135 set) restates that image WHOLE with its TOWER-CLIMB arms, so that is
    the last author now. */
-export const MEMBER_LAST = '1249-gear-cuts-family-bound.sql';   // (restated whole there, S-110: 1062-store-step.sql's image with the family item bound)
+export const MEMBER_LAST = '4031-account-item-rules.sql';   // (restated whole there: 1249-gear-cuts-family-bound.sql's image, its loot rules read for the window's start)
 /* ...and its last author once a PATCH counts (staleAnchors `patches`): 2027-05-17-scaled-best.sql and then 2027-05-17-scaled-loot.sql
    splice it in place after tower-climb's restatement (the scaled mark on the member's own row, then the scaled item bound). The memberPlant
    mutants never read this (they plant into the live body), the anchor selftest does. */
-const MEMBER_PATCH_LAST = '1249-gear-cuts-family-bound.sql';   // (no patch since 1249's whole restatement)
+const MEMBER_PATCH_LAST = '4031-account-item-rules.sql';   // (no patch since 4031's whole restatement)
 /* A RESTATEMENT AFTER A PATCH IS THE LAST AUTHOR IN BOTH READINGS: hr_hunt_section_view was restated whole by 2026-10-27-core-bodies.sql,
    spliced in place by 2027-01-25-town-defaults.sql (an anchored replace of pg_get_functiondef), then restated WHOLE again by
    1124-removed-by.sql (lane/set-reds-1204d, tests/patch-chain-guard.mjs PATCH-1), so with or without `patches` its last author is 1124.
@@ -510,13 +510,13 @@ const MUTANTS = [
   { arm: 'A-LOCK', fn: 'hr_apply', why: 'hr_apply no longer refuses a locked sale',
     find: "        if v_n < 0 and coalesce(v_this_intent, '') ~ '^vendor_sell(_many)?(:|$)' and public.hr_item_locked(v_uid, v_slot, k) then",
     repl: "        if false and coalesce(v_this_intent, '') ~ '^vendor_sell(_many)?(:|$)' and public.hr_item_locked(v_uid, v_slot, k) then" },
-  /* hr_hunt_loot_rules is RESTATED last by 2027-01-23-loot-dispatch.sql (md5-pinned to its pre-image); hr_hunt_apply_member
+  /* hr_hunt_loot_rules is RESTATED last by 4031-account-item-rules.sql; hr_hunt_apply_member
      is restated last by MEMBER_LAST (memberPlant): each mutant is planted in the body that runs. */
   { arm: 'A-LOOT-AWAY', why: 'the settle no longer runs the loot filter',
     ...memberPlant("  v_loot := public.hr_hunt_loot_rules(p_user, p_slot, p_session, p_intent, p_delta->'items', v_to);", '  v_loot := null;') },
-  { arm: 'A-LOOT-ATTENDED', file: '2027-01-23-loot-dispatch.sql', why: 'a sell plan acts at pickup again',
+  { arm: 'A-LOOT-ATTENDED', file: MEMBER_LAST, why: 'a sell plan acts at pickup again',
     find: "       and r.loot_rule = 'ignore' and not r.locked", repl: "       and r.loot_rule in ('ignore', 'sell') and not r.locked" },
-  { arm: 'A-LOOT-AWAY', file: '2027-01-23-loot-dispatch.sql', why: 'the pickup filter ignores a lock',
+  { arm: 'A-LOOT-AWAY', file: MEMBER_LAST, why: 'the pickup filter ignores a lock',
     find: "       and r.loot_rule = 'ignore' and not r.locked", repl: "       and r.loot_rule = 'ignore'" },
   /* hr_shop_view is RESTATED last by 1288-store-day-budget.sql (after 1089-shop-seed-gate.sql): its mutants are planted in the body that runs. */
   { arm: 'A-NO-SUPPLY', file: '1288-store-day-budget.sql', why: 'the shop section lists the supplies again',

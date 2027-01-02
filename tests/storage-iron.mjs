@@ -414,7 +414,7 @@ const MUTANTS = [
 
 async function main() {
   const g = { guard: 'tests/storage-iron.mjs', green: 'each chest shows its own items beside the Inventory at both sizes; one move a press, to the chest named; both upgrades ask first; a name is checked before it is sent; the switch off is the live window',
-    pure: null, checks, mutants: MUTANTS, companion: {}, judges: { 'ST-11': (over) => tickerMutant(over, async (dir) => everyHero(await import(pathToFileURL(dir + '/src/shell/party-supply.js').href))) } };   // no page presses it for a party: judged on the planted module
+    pure: async () => everyHero(SUPPLY), checks, mutants: MUTANTS, companion: {}, judges: { 'ST-11 a hero': (over) => tickerMutant(over, async (dir) => everyHero(await import(pathToFileURL(dir + '/src/shell/party-supply.js').href))) } };   // no page presses it for a party: judged on the planted module
   if (process.argv.includes('--mutate')) return mutate(g);
   return plain(g);
 }

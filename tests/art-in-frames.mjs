@@ -56,8 +56,8 @@ const LOOKS = (() => {
 })();
 const SIZES = [{ width: 1366, height: 641 }, { width: 1920, height: 1080 }];
 
-/* the windows as they open in town; a party with a friend's heroes round the fire; and the same windows in a hunt, 86 px shorter, where they have forms of their own */
-const SCENES = [{ at: '', ids: WINDOWS, env: account, each: apart }, { at: ' in a party', ids: ['hunt-party', 'friends'], env: S.party() },
+/* the windows as they open in town; a party with a friend's heroes (on a computer its window lists them in words, and the Heroes window draws them); and the same windows in a hunt, 86 px shorter, where they have forms of their own */
+const SCENES = [{ at: '', ids: WINDOWS, env: account, each: apart }, { at: ' in a party', ids: ['hunt-party', 'friends', 'characters'], env: S.party() },
   { at: ' in a hunt', ids: ['hunt-party', 'honor', 'inventory', 'character', 'characters'], env: S.inHunt(S.party({ hunting: true })) }];
 
 const wearing = (sprite) => async (page) => { await look('en')(page); await wear(page, sprite); };

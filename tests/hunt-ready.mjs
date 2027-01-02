@@ -110,6 +110,7 @@ async function checks(overrides, shots, opts) {
       const at = ' at ' + width + (lang ? ' in ' + lang : ''), it = await show('HR-1', { lang, pinned: true, each: lang && BLESS }, { width, height }), { page } = it;
       if (it.ok) {
         await wait(page, (tall) => document.querySelector('.rdy').classList.contains('is-tall') === tall, width === 1440, 5000);   // the heroes stand once the window has its size
+        if (!lang) await wait(page, () => { const e = document.querySelector('.rdy-page'); return e.scrollHeight <= e.clientHeight + 1; }, null, 5000);   // a slow machine paints the page before its window is fitted
         const r = await page.evaluate(LOOK, '.rdy');
         await shot(page, 'hunt-ready-' + width + (lang ? '-' + lang : ''));
         /* the page's clock stands still here (pinned), so no minute in town passes before the look, however slow the machine */

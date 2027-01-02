@@ -228,7 +228,7 @@ async function pure(base) {
     const skills = Object.fromEntries(['defense', 'melee', 'ranged', 'magic'].map((k) => [k, { level: 20, xp: 0 }]));
     const offers = [['iron_sword', 21000], ['leather_gloves', 120], ['copper_studs', 90]].map(([item, price]) => ({ offer: 'equip.' + item, item, kind: 'gear', price }));
     const fine = [{ offer: 'equip.leather_gloves_fine', item: 'leather_gloves_fine', kind: 'gear', price: 300 }], team = (bank, mate = {}, rows = offers) => [0, 1].map((slot) => { const env = { name: 'H' + slot, skills, level: { xp: 1, level: 12, into: 0, need: 100 }, equipment: { weapon: 'bronze_sword' }, inventory: Object.assign({}, slot ? mate : {}), bank,
-      shop: { offers: rows, bids: {} }, wallet: { gold: 90000 }, gold: 90000, bag_rules: { locked: [], loot: {} }, state: { bank_cap: 40, gold: 90000 } }; return { slot, status: 'ready', record: { residue: {} }, read: (k) => env[k] }; });
+      shop: { offers: rows, bids: {} }, wallet: { gold: 90000 }, gold: 90000, bag_rules: { locked: [], loot: {} }, state: { bank_cap: 40, gold: 90000 }, hunt_settings: { gold_floor: 500 } }; return { slot, status: 'ready', record: { residue: {} }, read: (k) => env[k] }; });
     teamOf = team;
     const buys = (l) => O.outfitHeroes(l[0], l).map((h) => h.picks.map((p) => p.id).sort().join('+')).join('|');
     const bare = buys(team({})), stored = buys(team({ iron_sword: 2 })), one = buys(team({ iron_sword: 1 })), bag = buys(team({}, { iron_sword: 2 })), worse = buys(team({ leather_gloves: 2 }, {}, fine));
@@ -267,7 +267,7 @@ async function pure(base) {
     for (let i = 0; i < 4; i++) { fresh(); ask(); }
     const drawn = reads;
     give(99);
-    const got = ask(), want = O.outfitPlan(O.outfitHeroes(list[0], list), 90000);
+    const got = ask(), want = O.outfitPlan(O.outfitHeroes(list[0], list), 90000, 500);
     if (drawn !== 0) fails.push('SH-15 four answers read the bags ' + drawn + ' times while they are drawn');
     if (came !== 1) fails.push('SH-15 four answers in a row were weighed ' + came + ' times');
     if (turns.length < 7) fails.push('SH-15 two heroes were weighed in ' + turns.length + ' moment(s): ' + JSON.stringify(turns));
@@ -278,7 +278,7 @@ async function pure(base) {
     /* an answer that lands half way is the one told */
     list[0].read('equipment').weapon = 'iron_sword'; fresh(); ask(); give(3);
     list[1].read('equipment').weapon = 'iron_sword'; fresh(); ask(); give(99);
-    const later = ask(), now = O.outfitPlan(O.outfitHeroes(list[0], list), 90000);
+    const later = ask(), now = O.outfitPlan(O.outfitHeroes(list[0], list), 90000, 500);
     if (moved.pop() !== true) fails.push('SH-15 a tip with fewer pieces does not draw the coach again');
     if (line.length || !later || later.pieces !== now.buys.length || now.buys.length !== want.buys.length - 2) fails.push('SH-15 after an answer half way the tip says ' + JSON.stringify(later) + ', the press ' + now.buys.length);
     /* the player turns to another hero before it is weighed: both are told, so neither keeps the tip of an older purse (the checker, 2026-12-31) */
@@ -286,8 +286,13 @@ async function pure(base) {
     fresh(); as(0); as(1); give(99);
     if (told.sort().join() !== '0,1') fails.push('SH-15 two heroes asked and ' + JSON.stringify(told) + ' were told');
     as(0); give(99);
-    const back = as(0), press = O.outfitPlan(O.outfitHeroes(list[0], list), 90000);
+    const back = as(0), press = O.outfitPlan(O.outfitHeroes(list[0], list), 90000, 500);
     if (!back || back.total !== press.total) fails.push('SH-15 back on the first hero the tip says ' + JSON.stringify(back) + ', the press ' + press.total);
+    /* the tip leaves the account's Gold Reserve alone, as the press does */
+    for (const h of list) h.read('hunt_settings').gold_floor = 89700;
+    fresh(); ask(); give(99);
+    const kept = ask(), held = O.outfitPlan(O.outfitHeroes(list[0], list), 90000, 89700);
+    if (!held || held.total >= press.total || !kept || kept.total !== held.total) fails.push('SH-15 with a Gold Reserve of 89,700 the tip says ' + JSON.stringify(kept) + ', the press ' + JSON.stringify(held && held.total));
     globalThis.requestIdleCallback = idle;
   }
   /* ...both hands' rings in one press (playtest loop 17: a second "Buy 4" followed every party buy) */
@@ -592,6 +597,7 @@ const MUTANTS = [
   ['a Signature names no effect', 'src/shell/item-lore.js', "=> signatureRuleOf('', p, playOf(cs)) || traitRules(p)", "=> traitRules(p)"],
   /* SH-8 */
   ['SH-8 the Shop keeps a reserve of its own', 'src/shell/party-outfit.js', 'let left = purse - keep;', 'let left = purse - 500;'],
+  ['SH-15 the tip spends the Gold Reserve', 'src/shell/coach-outfit.js', 'goldOf(cs), goldFloorOf(cs));', 'goldOf(cs), 0);'],
   ['SH-10 the counter keeps a reserve of its own', 'src/shell/windows/shop-iron/counter.js', 'const keep = goldFloorOf(ctx.character) || 0,', 'const keep = 500,'],
   ['the party buy spends past the purse', 'src/shell/party-outfit.js', 'if (x.p.gold <= left && took.length', 'if (took.length'],
   ['a full Shop set for four waits for a second press', 'src/shell/party-outfit.js', 'BUYS_PER_PRESS = 28', 'BUYS_PER_PRESS = 24'],

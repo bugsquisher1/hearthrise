@@ -278,7 +278,7 @@ async function hudRules(open, shot, fails) {
     if ((await shown()) || !/^1 changed/i.test(await said()) || !(await page.$(row('online') + '[type="range"]:disabled'))) fails.push('SM-4 a panel switched off is still shown, or the window says ' + JSON.stringify(await said()));
     await page.click(row('online') + '.sm-mark');
     await page.evaluate((q) => { const e = document.querySelector(q); e.value = '55'; e.dispatchEvent(new Event('input', { bubbles: true })); }, row('online') + '[type="range"]');
-    await page.waitForTimeout(250);
+    await page.waitForTimeout(250); await wait(page, (q) => !document.querySelector(q).getAnimations().length, panel);   // the fade has ended: a slow machine was still on its way
     const faded = await page.evaluate(([p, q]) => [getComputedStyle(document.querySelector(p)).opacity, document.querySelector(q).textContent, document.querySelector(q).previousElementSibling.style.getPropertyValue('--at')], [panel, row('online') + 'b']);
     if (faded.join() !== '0.55,55%,0.25') fails.push('SM-4 a slider at 55 reads ' + JSON.stringify(faded));
     const tall = () => page.$eval(HUD.trim(), (e) => e.offsetHeight), was = await tall();

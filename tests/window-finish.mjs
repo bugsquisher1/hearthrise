@@ -187,7 +187,7 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('WF-12')) {
       const s = await open({ viewport: VIEW, before: iron, mutateEnv: (e) => { env(e); e.hunt = null; e.pieces = { sell_left: 9, give_left: 1, pieces: [{ id: '11111111-1111-4111-8111-111111111111', base: 'steel_helm', slot: 'helmet', rarity: 'rare', il: 45, sell: 900, traits: [{ id: 'goaded', rank: 1 }], signature: null, worn: null, escrow: 'forge', forge: { offer: ['first_rank', 'file_breaker'], rank: 1 } }] }; } });
-      const at = '.it-choices > .it-choice', up = s.up && (await openId(s.page, 'inventory')) && (await wait(s.page, () => !!document.querySelector('.iv [data-piece], .iv [data-x="11111111-1111-4111-8111-111111111111"]')));
+      const at = '.it-choices > .it-choice', up = s.up && (await openId(s.page, 'inventory')) && (await s.page.click('.iv-tabs [data-cat="rares"]').then(() => true)) && (await wait(s.page, () => !!document.querySelector('.iv [data-piece], .iv [data-x="11111111-1111-4111-8111-111111111111"]')));
       if (up) { await s.page.evaluate(() => document.querySelector('.iv [data-piece], .iv [data-x="11111111-1111-4111-8111-111111111111"]').click()); await wait(s.page, (q) => document.querySelectorAll(q).length === 2, at); }
       const r = await s.page.evaluate((q) => { const w = document.querySelector('.it-body'), c = [...document.querySelectorAll(q)].map((e) => e.getBoundingClientRect()), o = w && w.getBoundingClientRect(); return { n: c.length, level: c.length > 1 && Math.abs(c[0].top - c[1].top) < 2 && c[1].left >= c[0].right, inside: c.every((x) => x.left >= o.left - 1 && x.right <= o.right + 1), presses: document.querySelectorAll(q + ' [data-hs-act="it-take"]').length }; }, at);
       await shot(s.page, 'window-finish-second-trait');
@@ -203,15 +203,15 @@ async function checks(overrides, shots, opts) {
         if (!r.bar || r.here) fails.push('WF-17 ' + id + ' says the gold of the top bar again: ' + JSON.stringify(r));
       }
       await town.close();
-      const h = await open({ viewport: VIEW, before: iron, mutateEnv: (e) => { e.hero_slots = [0, 1, 2, 3]; e.account = Object.assign({}, e.account, { max_concurrent: 4 }); } });
+      const h = await open({ viewport: VIEW, before: iron, mutateEnv: (e) => { e.hero_slots = [0, 1, 2, 3]; e.account = Object.assign({}, e.account, { max_concurrent: 4 }); e.stamina = { ms: 9 * 3600e3, at: e.now, max_ms: 12 * 3600e3, hunting: true }; } });
       if (!h.up || !(await openId(h.page, 'all-heroes'))) fails.push('WF-17 CONTROL: no hunt');
       else {
         const said = await h.page.evaluate(() => (document.querySelector('.ah').innerText.match(/Items can't move until the hunt ends/g) || []).length);
         if (said !== 1) fails.push('WF-17 heroes all out hunting are told ' + said + ' times that their items stay: ' + await h.page.evaluate(() => document.querySelector('.ah').innerText.slice(0, 500)));
         const hour = await h.page.evaluate(() => [...document.querySelectorAll('.hi-analyzer [data-stat]')].filter((e) => ['levelXp', 'balance', 'goldAndLoot', 'waste'].some((k) => e.dataset.stat === 'perHour.' + k) && getComputedStyle(e).display !== 'none').map((e) => e.dataset.stat));
         if (hour.length) fails.push('WF-17 the Analyzer says its headline again: ' + hour.join());
-        const rep = await openId(h.page, 'hunt-summary') ? await h.page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunt-summary"]'), up = (e) => !!e && e.getClientRects().length > 0; return { figs: /Net Profit/.test(w.innerText), heads: [...w.querySelectorAll('.rp-loot > h4 b, .rp-net > h4 b')].length, since: up(w.querySelector('.hsum-when')) && !!w.querySelector('.hsum-when').textContent, stam: up(w.querySelector('.rp-stam')) }; }) : null;
-        if (!rep || !rep.figs) fails.push('WF-17 CONTROL: no Hunt Report ' + JSON.stringify(rep) + await h.page.evaluate(() => [...document.querySelectorAll('.hs-win')].map((e) => e.dataset.hsWin + e.innerText.slice(0, 300)).join('|'))); else if (rep.heads || rep.since || rep.stam) fails.push('WF-17 the Hunt Report says a number twice: ' + JSON.stringify(rep));
+        const rep = await openId(h.page, 'hunt-summary') ? await h.page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunt-summary"]'), up = (e) => !!e && e.getClientRects().length > 0; return { figs: /Net Profit/.test(w.innerText), heads: [...w.querySelectorAll('.rp-loot > h4 b, .rp-net > h4 b')].length, since: up(w.querySelector('.hsum-when')) && !!w.querySelector('.hsum-when').textContent, stam: up(w.querySelector('.rp-stam')), left: w.querySelector('.rp-stam b').textContent }; }) : null;
+        if (!rep || !rep.figs || !rep.left) fails.push('WF-17 CONTROL: no Hunt Report ' + JSON.stringify(rep) + await h.page.evaluate(() => [...document.querySelectorAll('.hs-win')].map((e) => e.dataset.hsWin + e.innerText.slice(0, 300)).join('|'))); else if (rep.heads || rep.since || rep.stam) fails.push('WF-17 the Hunt Report says a number twice: ' + JSON.stringify(rep));
       }
       await h.ctx.close();
     }

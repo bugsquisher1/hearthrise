@@ -624,12 +624,12 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('IY-14')) for (const lang of ['en', 'pt-BR', 'pl-PL']) {
       /* a rich hero in a hunt (Hunt Loot stands there too) at 1440 × 900: the foot's line ran 17 px past the bag and its search read "Searc"; in Polish All Heroes left the screen (play session 2026-12-25) */
-      const { ctx, page, up } = await open({ viewport: { width: 1440, height: 900 }, before: (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang), shippedFonts: true, mutateEnv: (e) => { Object.assign(e.state, { gold: 1215107, gold_v: 9 }); } });
+      const { ctx, page, up } = await open({ viewport: { width: 1440, height: 900 }, before: (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang), shippedFonts: true, mutateEnv: (e) => { Object.assign(e.state, { gold: 1215107, gold_v: 9, bank_cap: 200 }); } });
       if (!up || !(await openBag(page))) fails.push('IY-14 CONTROL: the Inventory did not open for the foot in ' + lang);
       else {
         const r = await page.evaluate((b) => { const f = document.querySelector(b + '.iv-foot'), q = f.querySelector('.ik-search > input'), last = f.querySelector('.iv-heroes'), c = document.createElement('canvas').getContext('2d'); c.font = getComputedStyle(q).font;
-          return { loot: !!f.querySelector('[data-tab="hunt"]')?.getClientRects().length, heroes: !!last.getClientRects().length, over: Math.round(last.getBoundingClientRect().right - f.getBoundingClientRect().right), short: Math.ceil(c.measureText(q.placeholder).width) - q.clientWidth }; }, B);
-        if (!r.loot || !r.heroes) fails.push('IY-14 CONTROL: in ' + lang + ' the foot shows ' + JSON.stringify(r));
+          return { slots: f.querySelector('.hw-captext').textContent, loot: !!f.querySelector('[data-tab="hunt"]')?.getClientRects().length, heroes: !!last.getClientRects().length, over: Math.round(last.getBoundingClientRect().right - f.getBoundingClientRect().right), short: Math.ceil(c.measureText(q.placeholder).width) - q.clientWidth }; }, B);
+        if (!/200/.test(r.slots) || !r.loot || !r.heroes) fails.push('IY-14 CONTROL: in ' + lang + ' the foot shows ' + JSON.stringify(r));
         if (r.over > 1) fails.push('IY-14 the foot runs ' + r.over + ' px past the bag in ' + lang);
         if (r.short > 0) fails.push('IY-14 the search field cuts its own word by ' + r.short + ' px in ' + lang);
       }

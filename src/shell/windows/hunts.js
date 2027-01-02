@@ -415,7 +415,7 @@ export function patchPage(det, ctx, sc, v) {
   patchHolds(det, ctx, { only, yard: trains ? yard : '', job, party: !back, pending: sc.pending });
   prop(det.querySelector('[data-hs-act="leave-party"]'), 'hidden', now || !follower || back);
   text(det.querySelector('[data-hs-act="leave-party"]'), leaveWord(sc));
-  prop(det.querySelector('[data-hs-act="party-home"]'), 'hidden', !out || !out.own.length || (!!page && hunts)); cls(det, 'is-out', !!page && hunts);   // the hunt's own bar has Leave Hunt
+  prop(det.querySelector('[data-hs-act="party-home"]'), 'hidden', !out || !out.own.length || (!!page && hunts)); if (!v.ready) cls(det, 'is-out', !!page && hunts);   // the hunt's own bar has Leave Hunt
   if (page) return page.homeWords(det, askStands(sc, HOME_ASK));   // its packs and Traits are its own tabs' (hunt-iron-page.js, hunt-loot.js)
   text(det.querySelector('.hw-hunt-facts'), packWords(r, null));
   text(det.querySelector('.hw-hunt-traits'), traitsWords(r.hunt));

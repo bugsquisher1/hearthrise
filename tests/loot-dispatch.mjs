@@ -52,7 +52,7 @@ import { goldOf } from './_gold.mjs';
 
 const MUTATE = process.argv.includes('--mutate');
 const FILE = '2027-01-23-loot-dispatch.sql';
-const COPY_FILE = '2027-04-24-loot-plan-copy.sql';
+const COPY = 'public.hr_loot_plan_copy(integer,integer,uuid)', PICKUP = 'public.hr_hunt_loot_rules(uuid,integer,uuid,uuid,jsonb,timestamptz)';
 const STORE_FILE = '1288-store-day-budget.sql';   // restated hr_loot_dispatch (N-17), the image 1457 (renumbered from 1390) was written against
 const CACHE_FILE = '1438-ground-caches.sql';      // restated hr_loot_rule_set (the caches' open plans) after 1130
 const DISPATCH = 'public.hr_loot_dispatch(integer,uuid)';   // planted in its live body (1457-market-wanted.sql, spliced by 2730-training-in-town.sql)
@@ -484,13 +484,14 @@ const ARMS = {
 
 /* Each mutant, planted in the body the chain runs (this file's, or the later one `file` names), that file's self-check turned off. */
 const MUTANTS = [
-  /* F11 (2027-04-24-loot-plan-copy.sql): `file` names the body's author */
-  { arm: 'LD-COPY', file: COPY_FILE, why: 'the source is read across accounts',
+  /* F11 (2027-04-24-loot-plan-copy.sql): planted in the live bodies, 4031-account-item-rules.sql the last to write them (a chain replayed over a planted older
+     author stops at its md5 pin) */
+  { arm: 'LD-COPY', fn: COPY, why: 'the source is read across accounts',
     pairs: [['  if not exists (select 1 from public.player_state where user_id = v_uid and slot = p_from) then', '  if not exists (select 1 from public.player_state where slot = p_from) then'],
       ["             where r.user_id = v_uid and r.slot = p_from and r.loot_rule <> 'keep') s", "             where r.slot = p_from and r.loot_rule <> 'keep' and r.user_id = (select ps.user_id from public.player_state ps where ps.slot = p_from order by ps.user_id = v_uid desc limit 1)) s"]] },
-  { arm: 'LD-COPY', file: COPY_FILE, why: 'a decided key copies again',
+  { arm: 'LD-COPY', fn: COPY, why: 'a decided key copies again',
     find: '  if v_r is not null then return public.hr_note_rejection(c_verb, p_slot, v_r); end if;\n  if not public.hr_rpc_gate', repl: '  if not public.hr_rpc_gate' },
-  { arm: 'LD-COPY', file: COPY_FILE, why: 'the copy writes nothing',
+  { arm: 'LD-COPY', fn: COPY, why: 'the copy writes nothing',
     find: '    perform public.hr_item_rule_put(v_uid, p_slot, v_row.item_id, v_row.locked, v_row.want, v_row.restock);\n', repl: '' },
   { arm: 'LD-FULL', fn: DISPATCH, why: 'a deposit ignores the Storage room',
     find: '      if not public.hr_storage_room_fits(v_uid, v_row.item_id) then', repl: '      if false and not public.hr_storage_room_fits(v_uid, v_row.item_id) then' },
@@ -500,7 +501,7 @@ const MUTANTS = [
     find: '  if public.hr_hunt_away(v_s.hunt_id) then', repl: '  if false then' },
   { arm: 'LD-PLAY', fn: DISPATCH, why: 'a locked stack is dispatched',
     find: '    if v_row.locked then v_locked := v_locked + 1; continue; end if;', repl: '    if false then v_locked := v_locked + 1; continue; end if;' },
-  { arm: 'LD-PLAY', why: 'a sell plan sells at pickup again',
+  { arm: 'LD-PLAY', fn: PICKUP, why: 'a sell plan sells at pickup again',
     find: "       and r.loot_rule = 'ignore' and not r.locked", repl: "       and r.loot_rule in ('ignore', 'sell') and not r.locked" },
   /* Both key checks out (one backend cannot race two presses, so either check alone still answers the replay here). */
   { arm: 'LD-REPLAY', fn: DISPATCH, why: 'a decided key runs again',

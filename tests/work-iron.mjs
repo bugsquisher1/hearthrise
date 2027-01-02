@@ -696,7 +696,7 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('WK-14 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
-    if (runs('WK-27')) for (const [viewport, lang] of [[{ width: 1366, height: 768 }], [{ width: 1024, height: 768 }, 'pl-PL'], [{ width: 955, height: 936 }, 'pt-BR']]) {
+    if (runs('WK-27')) for (const [viewport, lang] of [[{ width: 1366, height: 768 }], [{ width: 1024, height: 768 }, 'pl-PL'], [{ width: 955, height: 936 }, 'pt-BR'], [{ width: 1024, height: 600 }, 'pl-PL']]) {   // the last: the queue's line stands under the fold
       const at = ' at ' + viewport.width + 'x' + viewport.height + (lang ? ' ' + lang : ''), busy = (e) => { account(e); e.job_then = { train: null, last: null }; e.job_queue = { max: 3, jobs: [], last: null };
         e.trade_jobs.job = { id: 'j1', recipe: 'ore_b0', name: 'Mine Copper Ore', face: 'copper_ore', trade: 'mining', count: 200, amount: 200, fee: 0, started_at: e.now, ends_at: new Date(Date.parse(e.now) + 69 * 60000).toISOString(), due: false, landed: { tries: 0, made: 0 } }; };
       const { ctx, page, s, up, errors } = await open({ viewport, before: async (pg) => { await iron(pg); if (lang) await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, shippedFonts: true, mutateEnv: busy });
@@ -730,6 +730,11 @@ async function checks(overrides, shots, opts) {
       const lost = await read();
       await shot(page, 'work-iron-queue-missed-' + viewport.width);
       if (!lost.lost || lost.hit.length || lost.out.length || (!lang && !/^300 Cooked Shrimp not started: Missing Materials$/.test(lost.lost))) fails.push('WK-27 a job that could not start' + at + ' reads ' + JSON.stringify(lost));
+      /* a job the server lists no more (a Pickaxe queued before tools were switched off, 2027-01-02): said too, by its name */
+      s.env.job_queue = { max: 3, jobs: [], last: { state: 'waited', why: 'none', at: s.env.now, skipped: [{ recipe: 'tool_pick_b1', amount: 5, why: 'gone' }] } };
+      await pushEnvelope(page, s); await page.waitForTimeout(500);
+      const gone = await read();
+      if (!gone.lost || gone.hit.length || gone.out.length || (!lang && !/^5 Pickaxes? not started: No longer available$/.test(gone.lost))) fails.push('WK-27 a queued job the server lists no more' + at + ' reads ' + JSON.stringify(gone));
       delete s.env.job_queue; await pushEnvelope(page, s); await page.waitForTimeout(500);
       const old = await read();
       if (old.add !== null || old.line !== null) fails.push('WK-27 a server without the queue' + at + ' reads ' + JSON.stringify(old));
@@ -1178,6 +1183,7 @@ const MUTANTS = [
   ['WK-27 on a short window the job just added stays under the fold', 'src/shell/windows/work-iron/queue.js', 'if (jobs.length > had) board', 'if (false) board'],
   ['WK-27 the x takes the first job off', 'src/shell/windows/work-iron/queue.js', "attr(x, 'data-id', j.id)", "attr(x, 'data-id', jobs[0].id)"],
   ['WK-27 a job that could not start says nothing', 'src/shell/windows/work-iron/queue.js', "!jobs.length && !lost.length", "!jobs.length"],
+  ['WK-27 a queued job the server lists no more goes unsaid', 'src/shell/windows/work-iron/queue.js', " || openJobs().find((j) => j.id === id)", ""],
   ['WK-27 Add to Queue stays on a server without it', 'src/shell/windows/work-iron/queue.js', "prop(add, 'hidden', !q || ", "prop(add, 'hidden', "],
   ['WK-7 below the training Level the switch is drawn', 'src/shell/windows/work-iron/order.js', "locked = !!lv && lv.level < TRAINING_RULES.minLevel", 'locked = false'],
   ['WK-29 a whole day worked shuts the job', 'src/shell/windows/work-iron/order.js', "!f.ok || f.asking || !!why", "!f.ok || (cs.read('work_day') || {}).left_ms === 0 || f.asking || !!why"],

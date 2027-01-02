@@ -3,12 +3,17 @@
 // tests/queue-start-race.mjs — A QUEUED JOB STARTS WHILE THE PLAYER PRESSES START HUNT, ON REAL BACKENDS
 //   (claude/project-thread-xag211, 2027-01-02; supabase/migrations/4114-queue-start-locks.sql).
 //
-//   HR_PG_PORT=<free port> HR_PG_DATA=<scratch dir> node tests/queue-start-race.mjs [--mutate] [--rounds=N]
+//   HR_PG_PORT=<free port> HR_PG_DATA=<scratch dir> node tests/queue-start-race.mjs [--mutate [--only=<part of a name>]] [--rounds=N]
 //
 // PostgreSQL 17, real connections: PGlite has one backend, so it can't show a deadlock.
 //   QS-HELD   the exact meeting, held open: the press has counted itself (its counter row locked), the queue's start runs to its end or parks.
 //             Before 4114 it took the hero and parked on that row, and the press then waited for the hero: a deadlock, every time.
 //   QS-AT-ONCE  200 rounds fired together, no gate: no press and no start ends in an error, the hero ends up hunting or at the job, never both.
+//   QS-TWO    two heroes of one account wait, the higher slot first, and Carry On is pressed as the sweep runs (20 rounds).
+//   QS-PARTY  a hero of each of two accounts waits, the two in one party, and the leader presses Start as the sweep runs (20 rounds).
+//   QS-START  two heroes wait, and Start Job is pressed on the one the sweep comes to second (60 rounds): the sweep holds the account's Storage key by then.
+//   QS-TRAIN  two players of one party, training set after the hunt, and the leader presses Start as that sweep runs (60 rounds, half with training refused).
+//             In each the sweep holds one hero and comes to the next as the press holds that one: before 4114, a deadlock nearly every time.
 //   QS-ORDER  every function of the chain, read: none locks a hero and then counts a press it had not counted or held first. Its rules are in
 //             orderFaults() below; a caller counted first by every caller of its own is in COUNTED_BY, and that is checked too.
 // mutant-anchors: supabase/migrations/4114-queue-start-locks.sql
@@ -22,9 +27,10 @@ import { bootPg, attachPg } from '../tools/pg-replay.mjs';
 
 const MUTATE = process.argv.includes('--mutate');
 const ROUNDS = Number((process.argv.find((a) => a.startsWith('--rounds=')) || '').slice(9)) || 200;
+const ONLY = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7);
 const js = (x) => JSON.stringify(x), idem = () => crypto.randomUUID(), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const harness = (m) => Object.assign(new Error(m), { harness: true });
-const U = '000000c0-0000-4000-a000-000041140001', JOB = 'grain_b0', GROUND = 'mill_cellar';
+const U = '000000c0-0000-4000-a000-000041140001', M = '000000c0-0000-4000-a000-000041140002', JOB = 'grain_b0', GROUND = 'mill_cellar';
 const START = 'public.hr_job_queue_start(uuid)';
 
 /* hr_run_start locks a hero and only then reaches a counted start: both callers count `hunt` before they call it */
@@ -75,28 +81,32 @@ async function world(plant) {
   const conns = [], w = { db, name };
   w.close = async () => { for (const c of conns) await c.close().catch(() => {}); await db.close().catch(() => {}); };
   try {
-    if (plant) {
+    if (plant && plant.sql) await db.exec(plant.sql);
+    if (plant && plant.fn) {
       const def = String((await db.query('select pg_get_functiondef($1::regprocedure) d', [plant.fn])).rows[0].d).replace(/\r/g, '');
       if (def.split(plant.find).length !== 2) throw harness('mutant anchor not found once: ' + plant.find.slice(0, 80));
       await db.exec(def.replace(plant.find, () => plant.put));
     }
     for (const k of ['press', 'sweep', 'watch']) { w[k] = await attachPg(name); conns.push(w[k]); }
     w.pid = (await w.sweep.query('select pg_backend_pid() p')).rows[0].p;
-    await db.query('insert into auth.users (id) values ($1) on conflict do nothing', [U]);
-    await db.query("insert into public.hr_access_allowlist (user_id, note) values ($1, 'queue-start-race') on conflict do nothing", [U]);
-    await db.query("select set_config('request.jwt.claim.sub', $1, false)", [U]);
-    const r = Object.values((await db.query('select public.hr_create_character(0)')).rows[0])[0];
-    await db.query("select set_config('request.jwt.claim.sub', '', false)");
-    if (!r || r.ok !== true) throw harness('hr_create_character: ' + js(r));
+    for (const [u, slot] of [[U, 0], [U, 1], [M, 0]]) {
+      await db.query('insert into auth.users (id) values ($1) on conflict do nothing', [u]);
+      await db.query("insert into public.hr_access_allowlist (user_id, note) values ($1, 'queue-start-race') on conflict do nothing", [u]);
+      await db.query('delete from public.hr_rate_counters where user_id = $1', [u]);
+      await db.query("select set_config('request.jwt.claim.sub', $1, false)", [u]);
+      const r = Object.values((await db.query('select public.hr_create_character($1)', [slot])).rows[0])[0];
+      await db.query("select set_config('request.jwt.claim.sub', '', false)");
+      if (!r || r.ok !== true) throw harness('hr_create_character ' + slot + ': ' + js(r));
+    }
     return w;
   } catch (e) { await w.close(); throw e; }
 }
 
 /* one call as PostgREST sends it, its own transaction; `during` runs inside it, before the call */
-async function client(c, sql, params, during) {
+async function client(c, sql, params, during, who = U) {
   await c.exec('begin');
   try {
-    await c.query("select set_config('request.jwt.claim.sub', $1, true), set_config('request.jwt.claims', $2, true)", [U, js({ sub: U, role: 'authenticated' })]);
+    await c.query("select set_config('request.jwt.claim.sub', $1, true), set_config('request.jwt.claims', $2, true)", [who, js({ sub: who, role: 'authenticated' })]);
     if (during) await during();
     await c.exec('set local role authenticated');
     const r = Object.values((await c.query(sql, params)).rows[0])[0];
@@ -124,6 +134,54 @@ async function waiting(w) {
   await q('delete from public.hr_rate_counters where user_id = $1');
   return n[0].job_id;
 }
+/* several heroes wait at once: [account, slot, hours since its job ended], the longest first in the sweep */
+async function several(w, heroes) {
+  const q = (s, p = [[U, M]]) => w.db.query(s, p);
+  for (const t of ['trade_job_queue', 'trade_job_next', 'hunt_sessions', 'trade_jobs', 'hunt_party_members', 'hr_rate_counters']) await q('delete from public.' + t + ' where user_id = any($1::uuid[])');
+  await q('delete from public.hunt_parties where leader_user = any($1::uuid[])');
+  await q("update public.player_state set active_kind = 'idle', active_id = null where user_id = any($1::uuid[])");
+  for (const [u, slot, h] of heroes) {
+    const a = await client(w.press, 'select public.hr_trade_order_start($1, $2, 1000, 0, $3::uuid)', [slot, JOB, idem()], null, u);
+    const b = await client(w.press, 'select public.hr_job_queue_add($1, $2, 1000, $3::uuid)', [slot, JOB, idem()], null, u);
+    if (!a || a.ok !== true || !b || b.ok !== true) throw harness('the queue of slot ' + slot + ' was not set: ' + js([a && (a.error || a.threw), b && (b.error || b.threw)]));
+    await q("update public.trade_jobs set started_at = started_at - $3 * interval '1 hour', ends_at = ends_at - $3 * interval '1 hour' where user_id = $1 and slot = $2 and settled_at is null", [u, slot, h]);
+  }
+  await q('select public.hr_trade_jobs_sweep(50)', []);
+  const n = (await q("select count(*)::int n from public.trade_job_next where user_id = any($1::uuid[]) and state = 'pending'")).rows[0].n;
+  if (n !== heroes.length) throw harness(n + ' of ' + heroes.length + ' queued jobs wait');
+  await q('delete from public.hr_rate_counters where user_id = any($1::uuid[])');
+}
+/* the minute's sweep as cron sends it: one transaction. It swallows its own errors, so a start it lost is read from the rows */
+const sweep = async (w, verb = 'hr_job_queue_sweep(200)') => { try { return { n: Object.values((await w.sweep.query('select public.' + verb)).rows[0])[0] }; } catch (e) { return { threw: (e.code || '') + ' ' + String(e.message).split('\n')[0] }; } };
+const twice = async (w) => (await w.db.query(`select count(*)::int n from (select user_id, slot from (select user_id, slot from public.trade_jobs where user_id = any($1::uuid[]) and settled_at is null
+  union all select user_id, slot from public.hunt_sessions where user_id = any($1::uuid[]) and ended_at is null) x group by 1, 2 having count(*) > 1) y`, [[U, M]])).rows[0].n;
+const party = async (w) => {
+  const pid = idem();
+  await w.db.query('insert into public.hunt_parties (id, leader_user, leader_slot, hunt_id, max_size) values ($1, $2, 0, $3, 4)', [pid, U, GROUND]);
+  await w.db.query('insert into public.hunt_party_members (party_id, user_id, slot, seat) values ($1, $2, 0, 0), ($1, $3, 0, 1)', [pid, U, M]);
+};
+const MEETINGS = [
+  { id: 'QS-TWO', set: (w) => several(w, [[U, 1, 6], [U, 0, 5]]), press: (w) => client(w.press, 'select public.hr_carry_on(null, 0, $1::uuid, null)', [idem()]), what: 'Carry On' },
+  { id: 'QS-PARTY', set: async (w) => {
+    await several(w, [[M, 0, 7], [U, 0, 5]]);
+    await party(w);
+  }, press: (w) => client(w.press, 'select public.hr_hunt_party_start(0, $1, $2::uuid)', [GROUND, idem()]), what: 'the leader\'s Start' },
+  { id: 'QS-START', rounds: 60, set: (w) => several(w, [[U, 1, 6], [U, 0, 5]]), press: (w) => client(w.press, 'select public.hr_trade_order_start(0, $1, 1000, 0, $2::uuid)', [JOB, idem()]), what: 'Start Job' },
+  { id: 'QS-TRAIN', rounds: 60, verb: 'hr_hunt_after_sweep(50)', set: async (w, i) => {
+    await several(w, []);
+    await w.db.query('update public.hr_training_rules set min_level = $1', [i % 2 ? 1 : 50]);
+    await w.db.query('insert into public.account_wallet (user_id, gold) values ($1, 50000000), ($2, 50000000) on conflict (user_id) do update set gold = 50000000', [U, M]);
+    for (const [k, u] of [M, U].entries()) {
+      const r = await client(w.press, "select public.hr_hunt_enter(0, $1, '[]'::jsonb, 0, null, $2::uuid, null)", [GROUND, idem()], null, u);
+      if (!r || r.ok !== true) throw harness('no hunt to end: ' + js(r && (r.error || r.threw)));
+      await w.db.query(`update public.hunt_sessions set ended_at = now() - $2 * interval '1 second', end_reason = 'stamina', after_choice = (select choice from public.hr_hunt_after_choices where runs = 'training' order by 1 limit 1),
+        after_skill = 'melee', after_done = '{"state":"pending"}' where id = $1`, [r.session.id, 2 - k]);
+      await w.db.query("update public.player_state set active_kind = 'idle', active_id = null where user_id = $1 and slot = 0", [u]);
+    }
+    await party(w);
+    await w.db.query('delete from public.hr_rate_counters where user_id = any($1::uuid[])', [[U, M]]);
+  }, press: (w) => client(w.press, 'select public.hr_hunt_party_start(0, $1, $2::uuid)', [GROUND, idem()]), what: 'the leader\'s Start' },
+];
 const begin = async (w, job) => { try { return { done: Object.values((await w.sweep.query('select public.hr_job_queue_start($1)', [job])).rows[0])[0] }; } catch (e) { return { threw: (e.code || '') + ' ' + String(e.message).split('\n')[0] }; } };
 const busy = async (w) => (await w.db.query(`select (select count(*)::int from public.trade_jobs where user_id = $1 and settled_at is null) jobs,
   (select count(*)::int from public.hunt_sessions where user_id = $1 and ended_at is null) hunts`, [U])).rows[0];
@@ -165,6 +223,19 @@ async function rules(w, rounds) {
     const b = await busy(w); if (b.hunts) won.hunt++; else if (b.jobs) won.job++;
   }
   if (bad) out.push(first + ' (' + bad + ' of ' + rounds + ' rounds)');
+  for (const m of MEETINGS) {
+    let lost = 0, one = null;
+    for (let i = 0; i < Math.min(m.rounds || 20, rounds * 5); i++) {
+      await m.set(w, i);
+      const [s, p] = await Promise.all([sweep(w, m.verb), sleep(m.rounds ? i % 20 : 0).then(() => m.press(w))]), dup = await twice(w);
+      const f = p.threw ? m.what + ' came back as an error: ' + p.threw : s.threw ? 'the sweep raised: ' + s.threw : dup ? dup + ' hero(es) at two things at once' : null;
+      if (f) { lost++; one = one || f; }
+    }
+    if (lost) out.push(m.id + ' ' + one + ' (' + lost + ' rounds)');
+  }
+  /* the three minute sweeps hold many heroes: none waits without a limit */
+  const lim = (await w.db.query("select proname n from pg_proc where pronamespace = 'public'::regnamespace and proname in ('hr_job_queue_sweep', 'hr_hunt_after_sweep', 'hr_job_then_sweep') and proconfig @> array['lock_timeout=200ms'] order by 1")).rows;
+  if (lim.length !== 3) out.push('QS-LIMIT a sweep waits without a limit: only ' + js(lim.map((x) => x.n)) + ' has one');
   return { out, won };
 }
 
@@ -174,6 +245,10 @@ const MUTANTS = [
   { name: 'QS-ORDER the same, read', want: /^QS-ORDER hr_job_queue_start /, fn: START, find: DOOR, put: OLD },
   { name: 'QS-ORDER Keep Going counts after its heroes', want: /^QS-ORDER hr_keep_going_press .*hunt/, fn: 'public.hr_keep_going_press(uuid)', find: "  perform public.hr_rpc_hold(p_uid, 'hunt');\n", put: '' },
   { name: 'QS-ORDER Carry On counts its loot press after its heroes', want: /^QS-ORDER hr_carry_on .*bank_move/, fn: 'public.hr_carry_on(integer[],bigint,uuid,jsonb)', find: "  perform public.hr_rpc_hold(v_uid, 'bank_move');\n", put: '' },
+  { name: 'QS-TWO, QS-PARTY the start waits for its hero', want: /^QS-(TWO|PARTY) .*40P01/, also: /^QS-PARTY .*40P01/, fn: START, find: 'if not pg_try_advisory_xact_lock(hashtextextended(v_t.user_id::text || \':\' || v_t.slot::text, 0)) then return null; end if;\n  perform 1 from public.player_state where user_id = v_t.user_id and slot = v_t.slot for update skip locked;\n  if not found', put: 'perform public.hr_hunt_lock(v_t.user_id, v_t.slot);\n  if false',
+    sql: 'alter function public.hr_job_queue_sweep(integer, uuid) reset lock_timeout' },
+  { name: 'QS-TRAIN the training sweep waits for as long as it takes', want: /^QS-TRAIN .*40P01/, sql: 'alter function public.hr_hunt_after_sweep(integer) reset lock_timeout' },
+  { name: 'QS-LIMIT a training sweep waits for as long as it takes', want: /^QS-LIMIT /, sql: 'alter function public.hr_job_then_sweep(integer, uuid) reset lock_timeout' },
   { name: 'QS-AT-ONCE the hero\'s lock is dropped from the start', want: /^QS-/, fn: START, find: "else jsonb_build_object('ok', false, 'error', 'not_open') end;", put: "else jsonb_build_object('ok', false, 'error', 'not_open') end; raise exception 'planted';" },
 ];
 
@@ -188,15 +263,15 @@ async function main() {
     } finally { await w.close(); }
   }
   let escaped = 0;
-  for (const m of MUTANTS) {
+  for (const m of MUTANTS.filter((x) => x.name.includes(ONLY))) {
     const w = await world(m);
     try {
-      const { out } = await rules(w, 4), hit = out.find((f) => m.want.test(f));
+      const { out } = await rules(w, 4), hit = (!m.also || out.some((f) => m.also.test(f))) && out.find((f) => m.want.test(f));
       if (!hit) escaped++;
       console.log((hit ? '  ✓ caught ' : '  ✗ ESCAPED ') + m.name + (hit ? ': ' + hit.slice(0, 150) : ' (' + js(out.slice(0, 2)) + ')'));
     } finally { await w.close(); }
   }
-  console.log(escaped ? 'queue-start-race --mutate: ' + escaped + ' escaped' : 'queue-start-race --mutate: ' + MUTANTS.length + '/' + MUTANTS.length + ' caught');
+  console.log(escaped ? 'queue-start-race --mutate: ' + escaped + ' escaped' : 'queue-start-race --mutate: ' + 'every mutant caught' + (ONLY ? ' (--only=' + ONLY + ')' : ' (' + MUTANTS.length + ')'));
   return escaped ? 1 : 0;
 }
 

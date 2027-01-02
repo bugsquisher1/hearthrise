@@ -5,6 +5,7 @@
 -- ORDER: after 3621-work-queue.sql and 1645-work-amounts.sql (both applied). Independent of 4110 to 4113. EDGE: none. CLIENT: none.
 -- splices: public.hr_job_queue_start(uuid)
 -- splices: public.hr_hunt_after_start(uuid)
+-- alters:  public.hr_job_queue_sweep(integer,uuid), public.hr_hunt_after_sweep(integer), public.hr_job_then_sweep(integer,uuid): lock_timeout 200 ms
 -- splices: public.hr_keep_going_press(uuid)
 -- splices: public.hr_carry_on(integer[],bigint,uuid,jsonb)
 -- splices: public.hr_farm_tend(integer,text,bigint,uuid)
@@ -22,10 +23,15 @@
 --   hr_farm_tend              `farm_harvest`, hero, then `farm_plant`, `farm_water`   now holds all three first
 --   hr_farm_harvest_replant   `farm_harvest`, hero, then `farm_plant`                 now holds both first
 --   Already in order: every other one. hr_run_start reads hero first, but its two callers (Tower, Catacombs) count the press before they call it.
+-- SEVERAL HEROES. A minute's sweep starts many heroes in one transaction, in the order they came free, and a press takes a party's or an account's heroes in
+--   its own order. So a sweep never stands waiting with heroes in hand: hr_job_queue_start tries its hero, as hr_trade_jobs_sweep does, and a hero a press
+--   holds is left for the next minute (QS-TWO, QS-PARTY, QS-START). What is left to wait on in the three sweeps (a counter, a party, a purse, a Storage
+--   key of another account) is waited on for 200 ms at most, far under the second the server allows before it ends a press: the sweep gives way, its own
+--   handler leaves that hero pending, and the press goes through (QS-TRAIN).
 -- WHAT IS NEW: hr_rpc_hold(user, bucket), internal: takes the counter's row lock and counts nothing.
 -- EXPLOIT SURFACE: no verb or argument, and no client can call hr_rpc_hold. No limit, amount, price or answer moves, but one: a queued job's start is no
 --   longer held back by a player's 30 presses a minute, on a path that starts one job a hero a minute at most.
--- TWICE: the same bytes. REVERSIBLE: the six bodies from the replay to 4113; drop hr_rpc_hold.
+-- TWICE: the same bytes. REVERSIBLE: the six bodies from the replay to 4113; drop hr_rpc_hold; reset lock_timeout on the three sweeps.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §1 THE HOLD ──────────────────────────────────────────────────────────────
@@ -55,6 +61,13 @@ $o$, $n$          -- QUEUE-START-LOCKS (4114-queue-start-locks.sql): the door's 
           v_r := case when public.hr_flag_on('work_benches')
                       then public.hr_trade_job_begin(v_t.slot, q.recipe, null, v_n, coalesce((v_d #>> '{work,gold}')::bigint, (v_d->>'fee')::bigint), md5('job_queue:' || q.id::text)::uuid)
                       else jsonb_build_object('ok', false, 'error', 'not_open') end;
+$n$),
+    ('public.hr_job_queue_start(uuid)', $o$  perform public.hr_hunt_lock(v_t.user_id, v_t.slot);
+$o$, $n$  -- QUEUE-START-LOCKS: tried, never waited on: this sweep may hold other heroes. Busy: the row stays pending and the next minute tries again
+  if not pg_try_advisory_xact_lock(hashtextextended(v_t.user_id::text || ':' || v_t.slot::text, 0)) then return null; end if;
+  perform 1 from public.player_state where user_id = v_t.user_id and slot = v_t.slot for update skip locked;
+  if not found and exists (select 1 from public.player_state where user_id = v_t.user_id and slot = v_t.slot) then return null; end if;
+  perform public.hr_hunt_lock(v_t.user_id, v_t.slot);
 $n$),
     ('public.hr_hunt_after_start(uuid)', $o$  if not found or v_s.after_done->>'state' is distinct from 'pending' then return null; end if;
 $o$, $n$  if not found or v_s.after_done->>'state' is distinct from 'pending' then return null; end if;
@@ -94,6 +107,9 @@ $n$)
     execute v_def;
   end loop;
 end $mig$;
+alter function public.hr_job_queue_sweep(integer, uuid) set lock_timeout = '200ms';
+alter function public.hr_hunt_after_sweep(integer) set lock_timeout = '200ms';
+alter function public.hr_job_then_sweep(integer, uuid) set lock_timeout = '200ms';
 
 -- ── SELF-CHECK (CLAUDE.md §4), EXECUTED, the probe rolled back ───────────────
 do $chk$
@@ -106,6 +122,11 @@ begin
     raise exception 'VERIFY(b): a check of the door was dropped'; end if;
   if has_function_privilege('authenticated', 'public.hr_rpc_hold(uuid,text)', 'execute') or has_function_privilege('anon', 'public.hr_rpc_hold(uuid,text)', 'execute') then
     raise exception 'VERIFY(c): a client can hold a counter'; end if;
+  if strpos(v_src, 'pg_try_advisory_xact_lock(') = 0 or strpos(v_src, 'pg_try_advisory_xact_lock(') > strpos(v_src, 'public.hr_hunt_lock(') then
+    raise exception 'VERIFY(e): the queue''s start waits for a hero with others in hand'; end if;
+  select count(*) into v_n from pg_proc p where p.oid in ('public.hr_job_queue_sweep(integer,uuid)'::regprocedure, 'public.hr_hunt_after_sweep(integer)'::regprocedure, 'public.hr_job_then_sweep(integer,uuid)'::regprocedure)
+    and p.proconfig @> array['lock_timeout=200ms'];
+  if v_n <> 3 then raise exception 'VERIFY(f): a sweep waits without a limit'; end if;
   begin
     insert into auth.users (id) values (c_u) on conflict do nothing;
     perform public.hr_rate_ok(c_u, 'rpc:hunt', 30, interval '1 minute'), public.hr_rpc_hold(c_u, 'hunt'), public.hr_rpc_hold(c_u, 'bank_move');

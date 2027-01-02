@@ -25,7 +25,7 @@ export const WINDOWS_TEXT = Object.freeze({
   help_inventory: 'Press a stack to equip, use or sell it.',
   help_storage: 'Press a stack to move it to your bag or back.',
   help_wiki: 'Search for skills, hunting grounds and formulas.',
-  help_shop: 'Buy tools and gear, and sell your loot. Blessings are under Services.',
+  help_shop: 'Buy gear and supplies, and sell your loot. Blessings are under Services.',
   help_skills: 'Start a job or look through the trades.',
   help_configure: 'Choose what this slot does and when it is used.',
   help_prep: 'Pick a setup and press Use before a hunt.',

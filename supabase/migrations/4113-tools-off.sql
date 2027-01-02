@@ -26,7 +26,8 @@
 -- EXPLOIT SURFACE: no verb, argument, grant or table. Gold out of the game drops by about 60,000 gp a day over the live companies. No goods, XP or pace
 --   move: a start that had a fitting on would lose it, and none ever had.
 -- LOCKS: the switch row and one quest row. TWICE: the same bytes (the splices skip a body that carries the mark, the rows are written as they stand).
--- REVERSIBLE: update public.hr_flags set enabled = true where key = 'work_tools'. The brush is the quest's own row.
+-- REVERSIBLE: first `select public.hr_trade_jobs_sweep(5000)`, and best every open job landed (a job open when the switch comes back wears its tool for its
+--   whole length, the hours worked without one too: about 4 tools on 48 h), then update public.hr_flags set enabled = true where key = 'work_tools'. The brush is the quest's own row.
 -- ════════════════════════════════════════════════════════════════════════
 
 insert into public.hr_flags (key, enabled, note) values

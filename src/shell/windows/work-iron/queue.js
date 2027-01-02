@@ -18,6 +18,7 @@ import { itemIconHtml, itemNameFor } from '../../widgets/bits.js';
 import { runIntent } from '../../intent-words.js';
 import { REFUSAL_WORDS } from '../../../data/refusal-words.js';
 import { queueOf, queueAdd, queueDrop } from '../../../session/job-queue.js';
+import { openJobs } from '../../../session/open-jobs.js';
 import { span } from '../shop-iron/parts.js';
 
 const WHY = Object.freeze({ short_inputs: 'work.job_short', storage_full: 'bench.queue_storage', insufficient_gold: 'bench.queue_gold' });
@@ -28,7 +29,9 @@ export const queuePress = () => IK.btn(t('bench.queue_add'), { act: 'wqueue', cl
 
 const leftSpan = (ms) => span(Math.ceil(Math.max(0, ms) / 60000) * 60000);
 const rowOf = (st, id) => st.list.rows.find((r) => r.id === id);
-const namedOf = (st, j) => whole(j.amount) + ' ' + itemNameFor(rowOf(st, j.recipe).face, j.amount);
+/* a job the server lists no more (a tool, while tools are off) still has its name here, to say it was not started */
+const faceOf = (st, id) => (rowOf(st, id) || openJobs().find((j) => j.id === id) || {}).face;
+const namedOf = (st, j) => whole(j.amount) + ' ' + itemNameFor(faceOf(st, j.recipe), j.amount);
 
 export function firstOf(st) {
   const q = queueOf(st.cs), j = q && q.jobs.find((x) => (rowOf(st, x.recipe) || {}).face);
@@ -43,7 +46,7 @@ export function jobMs(st, j) {
 }
 
 export function patchQueue(board, ctx, st, job, amount) {
-  const q = queueOf(st.cs), box = board.querySelector('.wk-q'), add = board.querySelector('.wk-q-add'), face = (id) => (st.list.rows.find((r) => r.id === id) || {}).face;
+  const q = queueOf(st.cs), box = board.querySelector('.wk-q'), add = board.querySelector('.wk-q-add'), face = (id) => faceOf(st, id);
   const jobs = q ? q.jobs.filter((j) => face(j.recipe)) : [], lost = q && !jobs.length ? q.skipped.filter((j) => face(j.recipe)) : [], named = (j) => namedOf(st, j);
   const had = box.querySelectorAll('.wk-q-jobs > li').length;
   prop(box, 'hidden', !jobs.length && !lost.length);

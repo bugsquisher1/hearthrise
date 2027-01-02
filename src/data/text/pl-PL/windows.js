@@ -11,7 +11,7 @@ export const WINDOWS = {
   help_inventory: 'Kliknij przedmiot, aby go założyć, użyć lub sprzedać.',
   help_storage: 'Kliknij stos, aby przenieść go do torby lub z powrotem.',
   help_wiki: 'Szukaj umiejętności, łowisk i wzorów.',
-  help_shop: 'Kupuj narzędzia i sprzęt, sprzedawaj łupy. Błogosławieństwa są w Usługach.',
+  help_shop: 'Kupuj sprzęt i zapasy, sprzedawaj łupy. Błogosławieństwa są w Usługach.',
   help_skills: 'Zacznij pracę albo przejrzyj profesje.',
   help_prep: 'Wybierz zestaw i kliknij Użyj przed polowaniem.',
   help_loadouts: 'Wybierz zestaw, aby go edytować. Przycisk Załóż zestaw zakłada jego ekwipunek oraz ustawia jego Pasek akcji i zasady walki. Zestaw w użyciu zapisuje zmiany ekwipunku na początku i na końcu polowania. Ekwipunek dla innego rodzaju broni zapisuje tylko przycisk Nadpisz.',

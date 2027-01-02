@@ -208,6 +208,7 @@ async function checks(overrides, shots, opts) {
         const orders = () => asked(s, 'hr_trade_order_quote').filter((x, k, all) => !k || x.p_amount !== all[k - 1].p_amount || x.p_recipe !== all[k - 1].p_recipe);
         /* a preset: one order quote for exactly that amount; the board then shows it */
         await click(page, '[data-hs-act="wamt"][data-n="100"]', 400);
+        await wait(page, (q) => !!document.querySelector(q + '[data-hs-act="wamt"][data-n="100"][aria-pressed="true"]'), W, 4000);   // read once the order is in
         const q1 = orders();
         const a1 = await page.$eval(W + '.wk-num', (e) => e.value);
         const lit1 = await page.$$eval(W + '.wk-presets > button[aria-pressed="true"]', (b) => b.map((x) => x.textContent).join());
@@ -848,7 +849,7 @@ async function checks(overrides, shots, opts) {
           const bad = await page.evaluate(WORDS_AT, W);
           if (bad.length) fails.push('WK-10 the ' + what + ' at ' + size.width + ': ' + bad.slice(0, 4).join(' | '));
           await shot(page, 'narrow-work-' + what + '-' + size.width);
-          await page.click(W + (what === 'board' ? '[data-hs-act="wtiers"]' : '[data-hs-act="wtiers-close"]')); await page.waitForTimeout(500);
+          await page.click(W + (what === 'board' ? '.wk-foot [data-hs-act="wtiers"]' : '[data-hs-act="wtiers-close"]')); await page.waitForTimeout(500);
         }
       }
       await ctx.close();

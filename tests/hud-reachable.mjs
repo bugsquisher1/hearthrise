@@ -600,9 +600,10 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await page.evaluate(() => { const b = document.querySelector('[data-hs-widget="hunt-topbar"] > .hs-pointer.is-min [data-hs-act="coach-open"]'); if (b) b.click(); });
         for (const [w, h] of SIZES) {
           const at = tag + ' ' + w + 'x' + h;
-          if (w < 1280) await page.evaluate(() => { // every frame from here on: a card made narrow wraps taller, and stood on the bar until the next pass (look 53085863299)
+          if (w < 1280) await page.evaluate(() => { // every frame from here on: a card made narrow wraps taller, and stood on the bar until the next pass (look 53085863299).
+            // The width before is noted at once: a resize that came before the first frame looked like none (look 53219436285)
             const box = (id) => { const e = document.querySelector('[data-hs-widget="' + id + '"]'), q = e.getBoundingClientRect(); return { left: q.left, top: q.top, right: q.right, bottom: q.bottom, hidden: getComputedStyle(e).visibility === 'hidden' }; };
-            const seen = window.__hrCard = { frames: 0, widths: [], on: null }, end = performance.now() + 1500;
+            const wide0 = box('alerts'), seen = window.__hrCard = { frames: 0, widths: [Math.round(wide0.right - wide0.left)], on: null }, end = performance.now() + 1500;
             const tick = () => { const c = box('alerts'), b = box('action-bar'), wide = Math.round(c.right - c.left); seen.frames++; if (!seen.widths.includes(wide)) seen.widths.push(wide);
               if (!c.hidden && c.left < b.right - 1 && c.right > b.left + 1 && c.top < b.bottom - 1 && c.bottom > b.top + 1) seen.on = seen.on || [c, b];
               if (performance.now() < end) requestAnimationFrame(tick); else seen.done = true; };

@@ -64,11 +64,15 @@ async function main() {
       await page.waitForTimeout(500);
     }
   };
-  const first = (page) => page.evaluate(() => {
-    /* the first screen: the recruits over the new hero (src/app/first-entry.js) */
-    const c = document.querySelector('[data-hs-win="recruit"]:not([hidden], .is-leaving)');
-    return c ? { press: c.querySelector('[data-hs-act="recruit-send"]').textContent.trim(), text: c.innerText.replace(/\s+/g, ' ').trim() } : null;
-  });
+  /* Read once its press is drawn: the window stands before its heroes do, and a flat 1.5 s read it half drawn on a slow machine (look 53219436285). */
+  const first = async (page) => {
+    await page.waitForSelector('[data-hs-win="recruit"]:not([hidden], .is-leaving) [data-hs-act="recruit-send"]', { timeout: 30000 }).catch(() => {});
+    return page.evaluate(() => {
+      /* the first screen: the recruits over the new hero (src/app/first-entry.js) */
+      const c = document.querySelector('[data-hs-win="recruit"]:not([hidden], .is-leaving)');
+      return c ? { press: (c.querySelector('[data-hs-act="recruit-send"]') || {}).textContent?.trim() || '', text: c.innerText.replace(/\s+/g, ' ').trim() } : null;
+    });
+  };
   try {
     /* WW-1: the game opened for the walk, then closed below, as the procedure wants it */
     await apply('2027-02-14-market-on.sql');

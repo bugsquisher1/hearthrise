@@ -27,7 +27,7 @@
 -- SEVERAL HEROES. A minute's sweep starts many heroes in one transaction, in the order they came free, and a press takes a party's or an account's heroes in
 --   its own order. So a sweep never stands waiting with heroes in hand: hr_job_queue_start tries its hero, as hr_trade_jobs_sweep does, and a hero a press
 --   holds is left for the next minute (QS-TWO, QS-PARTY, QS-START). What is left to wait on in the three sweeps (a counter, a party, a purse, a Storage
---   key of another account) is waited on for 200 ms at most, far under the second the server allows before it ends a press: the sweep gives way, its own
+--   key of another account) is waited on for 200 ms at most, in most timings under the second the server allows before it ends a press (4115 has the rest): the sweep gives way, its own
 --   handler leaves that hero pending, and the press goes through (QS-TRAIN). A start over ten minutes late is left pending then too, not given up (QS-LATE).
 -- WHAT IS NEW: hr_rpc_hold(user, bucket), internal: takes the counter's row lock and counts nothing.
 -- EXPLOIT SURFACE: no verb or argument, and no client can call hr_rpc_hold. No limit, amount, price or answer moves, but one: a queued job's start is no

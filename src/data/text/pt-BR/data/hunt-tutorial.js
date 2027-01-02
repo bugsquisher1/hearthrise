@@ -182,7 +182,7 @@ export const HUNT_TUTORIAL = {
   'Start a Town Job': 'Comece um Ofício',
   'Out of Stamina': 'Sem Vigor',
   'Stamina refills in town, one hour for every hour of rest. Town jobs use no Stamina.': 'O Vigor volta na cidade, uma hora para cada hora de descanso. Serviços na cidade não gastam Vigor.',
-  'Pick a job and press Start. Jobs use no Stamina.': 'Escolha um serviço e comece. Serviços não gastam Vigor.',
+  'Pick a job and press **Start**. Jobs use no Stamina.': 'Escolha um serviço e comece. Serviços não gastam Vigor.',
   'Extra Hunting Time': 'Tempo Extra de Caça',
   'Press + beside Stamina to buy more hunting time with gold. Waiting refills it for free.': 'Pressione + ao lado do Vigor para comprar mais tempo de caça com ouro. Esperar recupera o Vigor de graça.',
   'A timed climb where no XP is lost. Open the Places menu and pick Burning Tower.': 'Uma subida contra o tempo, sem perder XP. Abra o menu Locais e escolha Torre Ardente.',

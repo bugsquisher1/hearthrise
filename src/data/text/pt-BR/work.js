@@ -71,7 +71,7 @@ export const WORK = {
   job_fetch: 'Mover para o Depósito',
   job_fetching: 'Movendo…',
   job_fetched: 'Movido para o Depósito',
-  job_short_item: 'Faltam {item}',
+  job_short_item: 'Em falta: {item}',
   job_fee: 'Custo: {fee}',
   job_fee_short: 'Custo: {fee} (faltam {short})',
   job_imbue: '{effect} Dura {hours} horas de caça',

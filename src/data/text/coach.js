@@ -135,7 +135,7 @@ export const COACH_TEXT = Object.freeze({
   stamina_low_title: 'Low Stamina',
   open_work: 'Open Work',
   stamina_out: 'Stamina refills in town, one hour for every hour of rest. Town jobs use no Stamina.',
-  stamina_out_in: 'Pick a job and press Start. Jobs use no Stamina.',
+  stamina_out_in: 'Pick a job and press **Start**. Jobs use no Stamina.',
   stamina_buy_title: 'Extra Hunting Time',
   stamina_buy: 'Press + beside Stamina to buy more hunting time with gold. Waiting refills it for free.',
   next_stamina_out: 'Start a Town Job',

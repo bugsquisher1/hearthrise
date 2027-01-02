@@ -138,7 +138,7 @@ export const REFUSAL_WORDS = {
   'This hero is busy': 'Este herói está em outra atividade',
   'Trade Level too low': 'Nível de Ofício baixo demais',
   'Requires a hunt on a hunting ground with this metal': 'Requer uma caçada em uma área com este metal',
-  'Too many for one job': 'Quantidade demais para um só serviço',
+  'Too many for one job': 'Quantidade grande demais para um só serviço',
   'Storage is full. Make room first.': 'O Depósito está cheio. Abra espaço primeiro.',
   'Not done yet': 'Ainda não terminou',
   'Storage is in town, so nothing moved.': 'O Depósito fica na cidade, então nada foi movido.',

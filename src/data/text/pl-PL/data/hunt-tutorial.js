@@ -182,7 +182,7 @@ export const HUNT_TUTORIAL = {
   'Start a Town Job': 'Zacznij pracę w mieście',
   'Out of Stamina': 'Brak wigoru',
   'Stamina refills in town, one hour for every hour of rest. Town jobs use no Stamina.': 'Wigor wraca w mieście, godzina za godzinę odpoczynku. Prace w mieście nie zużywają wigoru.',
-  'Pick a job and press Start. Jobs use no Stamina.': 'Wybierz pracę i zacznij. Prace nie zużywają wigoru.',
+  'Pick a job and press **Start**. Jobs use no Stamina.': 'Wybierz pracę i zacznij. Prace nie zużywają wigoru.',
   'Extra Hunting Time': 'Dodatkowy czas polowania',
   'Press + beside Stamina to buy more hunting time with gold. Waiting refills it for free.': 'Kliknij + przy wigorze, aby kupić za złoto więcej czasu polowania. Odpoczynek odnawia wigor za darmo.',
   'A timed climb where no XP is lost. Open the Places menu and pick Burning Tower.': 'Wspinaczka na czas bez utraty XP. Otwórz menu Miejsca i wybierz Płonącą Wieżę.',

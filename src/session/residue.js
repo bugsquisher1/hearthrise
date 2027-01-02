@@ -388,6 +388,7 @@ const SANITIZERS = Object.freeze({
   vowSeen: (v) => (typeof v === 'string' && /^[a-z_]{1,40}$/.test(v) ? v : undefined), // display state: the Vow taken by Auto-Allocate that the player pressed Keep on (src/shell/windows/talents/overview.js); gates and spends nothing
   abilitySeen: sanitizeBosses,      // display state: the abilities waiting for a slot as this hero's icon in the Party list was last pressed (src/shell/hero-todo.js); gates and spends nothing
   tasksSeen: sanitizeTasksSeen,     // display state: the newest paid hunting task the Tasks list has shown this hero (src/shell/widgets/iron-tasks.js); gates and spends nothing
+  autoStore: sanitizeSwitch,        // display preference: whether a hero back in town puts its materials in Storage by itself, one for every hero (src/shell/widgets/iron-tidy.js): the press is the client's own, and the server judges it
   chatOpen: sanitizeSwitch,         // display preference: whether Chat stands open as the screen comes up, one for every hero (src/data/shell-windows.js startsOpen); gates and spends nothing
   sfxOn: sanitizeSwitch,           // display preference: whether sound effects play, one for every hero (src/data/sounds.js); gates and spends nothing
   textFrom: (v) => (TEXT_FROM.values.includes(v) ? v : undefined), // display preference: whose combat text this hero's screen shows (src/hunt-view/scene-read.js); gates and spends nothing

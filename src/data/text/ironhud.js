@@ -272,6 +272,7 @@ export const IRONHUD_TEXT = Object.freeze({
   combat_settings: 'Combat Settings',
   combat_more: 'Advanced Combat Settings',
   /* a Slayer title the Bestiary holds for this hero: the count on the Book's icon, and the alert's button */
+  materials_stored: 'Materials moved to Storage: {heroes}',
   titles_waiting: { one: '{count} Title to Claim', other: '{count} Titles to Claim' },
   open_bestiary: 'Open Bestiary',
   gold: 'Gold Collected',

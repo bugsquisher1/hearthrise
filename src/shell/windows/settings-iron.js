@@ -11,7 +11,7 @@
 // the open question, what Undo would put back. Nothing in it is a setting.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/setwin.js';
-import { PAGES, PAGE_INDEX, PAGE_OF, ROWS } from '../../data/settings-iron.js';
+import { ADVANCED, PAGES, PAGE_INDEX, PAGE_OF, ROWS } from '../../data/settings-iron.js';
 import { nameOf } from '../../session/item-sections.js';
 import { read, visible, write } from '../settings-model.js';
 import { IK } from '../../render/iron-kit.js';
@@ -36,10 +36,10 @@ import { previewHtml, mountPreview } from './settings-iron/preview.js';
 import { whileOpen } from '../while-open.js';
 
 const VIEW = new WeakMap();   // the window's root -> this opening's state
-const viewOf = (root) => { let v = VIEW.get(root); if (!v) { v = { cat: 'interface', q: '', guide: 0, ask: false, undo: null, copied: '', key: '', note: '', form: '', code: '', said: {}, busy: '', sig: '', hero: null }; VIEW.set(root, v); } return v; };
+const viewOf = (root) => { let v = VIEW.get(root); if (!v) { v = { cat: 'common', adv: false, q: '', guide: 0, ask: false, undo: null, copied: '', key: '', note: '', form: '', code: '', said: {}, busy: '', sig: '', hero: null }; VIEW.set(root, v); } return v; };
 /* another page, or another hero: what was asked of the last one is over */
 const settle = (v) => Object.assign(v, { ask: false, undo: null, copied: '', key: '', note: '', form: '', code: '', said: {} });
-const go = (v, cat) => { settle(v); v.cat = PAGE_INDEX[cat] ? cat : 'interface'; v.q = ''; };
+const go = (v, cat) => { settle(v); v.cat = PAGE_INDEX[cat] ? cat : 'common'; v.q = ''; v.adv = v.adv || ADVANCED.includes(v.cat); };
 
 /* The help shows under the label where a page is read rather than flipped through; Interface keeps it on the hover, as approved. */
 const TOLD = new Set(['display', 'sound', 'alerts', 'social', 'account', 'access']);
@@ -51,9 +51,11 @@ const scopeWords = (id, name) => (id === 'hero' ? [t('setwin.hero_only', { name 
 const scopeHtml = (id, name) => { const [said, tip] = scopeWords(id, name); return '<span class="si-scope is-' + id + '" title="' + esc(tip) + '"><i></i>' + esc(said) + '</span>'; };
 const headHtml = (s, name) => '<div class="ik-sec si-sec"><span>' + esc(t('setwin.sec_' + s.id)) + '</span>' + (s.scope ? scopeHtml(s.scope, name) : '') + '</div>';
 
+const catHtml = (p) => '<button type="button" class="si-cat' + (ADVANCED.includes(p.id) ? ' is-adv' : '') + '" data-hs-act="cat" data-cat="' + p.id + '">' + esc(t('setwin.cat_' + p.id)) + '</button>';
 function build(root) {
   root.innerHTML = '<div class="si-side">' + IK.search({ placeholder: t('setwin.search'), label: t('setwin.search_label'), attrs: { 'data-hs-act': 'search' } })
-    + '<nav class="si-cats" aria-label="' + esc(t('panes.setting_categories')) + '">' + PAGES.map((p) => '<button type="button" class="si-cat" data-hs-act="cat" data-cat="' + p.id + '">' + esc(t('setwin.cat_' + p.id)) + '</button>').join('') + '</nav>' + '</div>'
+    + '<nav class="si-cats" aria-label="' + esc(t('panes.setting_categories')) + '">' + PAGES.filter((p) => !ADVANCED.includes(p.id)).map(catHtml).join('')
+    + '<button type="button" class="si-cat is-fold" data-hs-act="advanced" aria-expanded="false">' + esc(t('setwin.advanced')) + '</button>' + PAGES.filter((p) => ADVANCED.includes(p.id)).map(catHtml).join('') + '</nav>' + '</div>'
     + '<div class="si-page" tabindex="-1"></div><div class="si-foot"></div>';
 }
 
@@ -92,7 +94,8 @@ export function patchIron(root, ctx, want) {
   const page = root.querySelector('.si-page'), find = root.querySelector('[data-hs-act="search"]');
   attr(root, 'data-cat', v.q ? 'find' : v.cat);
   if (root.ownerDocument.activeElement !== find) prop(find, 'value', v.q);
-  for (const b of root.querySelectorAll('.si-cats > button')) attr(b, 'aria-current', !v.q && b.getAttribute('data-cat') === v.cat ? 'page' : null);
+  for (const b of root.querySelectorAll('.si-cats > button')) { attr(b, 'aria-current', !v.q && b.getAttribute('data-cat') === v.cat ? 'page' : null); if (b.classList.contains('is-adv')) prop(b, 'hidden', !v.adv); }
+  attr(root.querySelector('.si-cat.is-fold'), 'aria-expanded', String(v.adv));
   const shown = v.q ? '' : PAGE_INDEX[v.cat].sections.flatMap((s) => s.rows).filter((id) => visible(ctx, ROWS[id])).join();
   const sig = [v.q, v.cat, v.form, name, shown, discordSig(ctx, v)].join('|');
   if (sig !== v.sig) {
@@ -139,6 +142,7 @@ export function actIron(ctx, root, action, ev, el, repaint) {
     return true;
   }
   if (action === 'cat') { const at = el.getAttribute('data-guide'); go(v, el.getAttribute('data-cat')); if (at) v.guide = Number(at); return true; }
+  if (action === 'advanced') { v.adv = !v.adv; if (!v.adv && ADVANCED.includes(v.cat)) { settle(v); v.cat = 'common'; } return true; }
   if (action === 'discord') return pressDiscord(ctx, v, repaint);
   if (action === 'guide') { v.guide = Number(el.getAttribute('data-n')) || 0; return true; }
   if (action === 'open') { const r = ROWS[el.getAttribute('data-sid')]; if (r && r.open && r.tab) ctx.wm.openTab(r.open, r.tab); else if (r && r.open) ctx.show(r.open); return false; }

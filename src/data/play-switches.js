@@ -45,6 +45,8 @@ export const CRIER_SHOWN = Object.freeze({ field: 'crierShown', defaultOn: true 
 /** The report that opens by itself after a boss's own room is won, the first win's screen too (Tyler 2026-12-26: "an option to not show boss kill reports").
     Off, the hunt's report is still there to open (src/shell/boss-reports.js). */
 export const BOSS_KILL_REPORTS = Object.freeze({ field: 'bossReports', defaultOn: true });
+/** A hero back in town puts its materials in Storage by itself (src/shell/widgets/iron-tidy.js). */
+export const AUTO_STORE = Object.freeze({ field: 'autoStore', defaultOn: true });
 /** A purchase of this much gold or more asks first (src/shell/spend-ask.js); the presses that always ask still do. */
 export const CONFIRM_OVER = word('buyAsk', ['never', '10k', '100k', '1m'], '100k');
 /** Which alerts tell the player, in the game and as desktop notifications: `kinds` are the alert centre's (src/data/alerts.js). The two with none

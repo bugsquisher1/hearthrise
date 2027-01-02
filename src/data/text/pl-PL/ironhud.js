@@ -260,6 +260,7 @@ export const IRONHUD = {
   remove_tip: 'Usuń z drużyny: {name}',
   combat_settings: 'Ustawienia walki',
   combat_more: 'Więcej ustawień walki',
+  materials_stored: 'Materiały odłożone do Magazynu: {heroes}',
   titles_waiting: '{count} [tytuł|tytuły|tytułów] do odebrania',
   open_bestiary: 'Otwórz Bestiariusz',
   gold: 'Zebrane złoto',

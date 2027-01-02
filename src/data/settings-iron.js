@@ -20,7 +20,7 @@ import { AMBIENT_VOLUME } from './sounds.js';
 import { discordLinked, discordShown } from './social-settings.js';
 import { FLOAT_TYPES, FLOAT_TARGETS } from './combat-text.js';
 import { CHAT_TIMES } from './panel-alpha.js';
-import { ALERT_PICKS, CHAT_FILTER, CHAT_SIZE, CONFIRM_OVER, BOSS_KILL_REPORTS, MARK_COLOR, SFX_FIGHT, SFX_LOOT, SFX_UI, SOUND_BACK, STATUS_FX, TEXT_FROM, TEXT_SIZE } from './play-switches.js';
+import { ALERT_PICKS, AUTO_STORE, CHAT_FILTER, CHAT_SIZE, CONFIRM_OVER, BOSS_KILL_REPORTS, MARK_COLOR, SFX_FIGHT, SFX_LOOT, SFX_UI, SOUND_BACK, STATUS_FX, TEXT_FROM, TEXT_SIZE } from './play-switches.js';
 
 export const SCOPES = Object.freeze(['hero', 'all', 'account', 'device']);
 
@@ -61,7 +61,7 @@ const NEW_ROWS = [
   pick('fx.markColor', 'mark', MARK_COLOR),
   slide('sound.fight', 'vfight', SFX_FIGHT), slide('sound.loot', 'vloot', SFX_LOOT), slide('sound.ui', 'vui', SFX_UI), slide('sound.place', 'vamb', AMBIENT_VOLUME), flip('sound.back', 'bg', SOUND_BACK),
   flip('chat.times', 'stamp', CHAT_TIMES), pick('chat.size', 'csize', CHAT_SIZE), flip('chat.filter', 'filter', CHAT_FILTER),
-  flip('ui.bossReports', 'bosskill', BOSS_KILL_REPORTS),
+  flip('ui.bossReports', 'bosskill', BOSS_KILL_REPORTS), flip('store.auto', 'store', AUTO_STORE),
   pick('buy.confirm', 'conf', CONFIRM_OVER),
   ...ALERT_PICKS.map((p) => flip('alert.' + p.id, 'a' + p.id, p)),
   here('screen.full', 'full', 'toggle', { default: false, bind: Object.freeze({ store: 'screen' }), visibleWhen: (ctx) => ctx.doc.fullscreenEnabled === true }),
@@ -102,19 +102,25 @@ export const PRESETS = Object.freeze([
 
 const sec = (id, scope, rows, part) => Object.freeze({ id, scope, rows: Object.freeze(rows), part: part || null });
 const page = (id, ...sections) => Object.freeze({ id, sections: Object.freeze(sections) });
+/* The ones a player comes for stand on the first page; the rest wait behind Advanced (owner 2027-01-01), each setting on one page alone. */
 export const PAGES = Object.freeze([
+  page('common',
+    sec('general', 'all', ['ui.language', 'ui.tips', 'ui.monsterNames', 'ui.bossReports', 'store.auto', 'fx.set', 'buy.confirm']),
+    sec('screen', 'device', ['screen.size', 'screen.full', 'screen.fps']),
+    sec('sound', 'all', ['sound.on', 'sound.volume', 'sound.music']),
+    sec('chat', 'all', ['chat.filter', 'chat.crier'])),
   page('interface',
-    sec('general', 'all', ['ui.language', 'ui.tips', 'ui.idleMotion', 'ui.monsterNames', 'ui.bossReports', 'ui.showEveryWindow', 'ui.stackWindows', 'ui.useLines']),
+    sec('behavior', 'all', ['ui.idleMotion', 'ui.showEveryWindow', 'ui.stackWindows', 'ui.useLines']),
     sec('windows', 'all', ['ui.windowOpacity'])),
   page('hud', sec('hud', 'hero', Object.keys(PLAN), 'plan')),
-  page('display', sec('screen', 'device', ['ui.style', 'screen.size', 'screen.full', 'screen.fps', 'screen.stats'])),
+  page('display', sec('screen', 'device', ['ui.style', 'screen.stats'])),
   page('combat',
     sec('presets', 'hero', ['text.from', 'loot.ground', ...FLOATS.flatMap((f) => FLOAT_TARGETS.map((t) => 'float.' + f + '.' + t))], 'presets')),
-  page('effects', sec('shown', 'all', ['fx.set', 'fx.party', 'fx.basic', 'fx.bits', 'fx.edge']), sec('opacity', 'all', ['fx.self', 'fx.peer', 'fx.monster', 'fx.marks'])),
-  page('sound', sec('sound', 'all', ['sound.on', 'sound.volume', 'sound.fight', 'sound.loot', 'sound.ui', 'sound.ambient', 'sound.place', 'sound.music', 'sound.back'])),
-  page('alerts', sec('background', 'device', ['alert.desk'], 'desk'), sec('when', 'all', ALERT_PICKS.map((p) => 'alert.' + p.id)), sec('confirm', 'all', ['buy.confirm'])),
+  page('effects', sec('shown', 'all', ['fx.party', 'fx.basic', 'fx.bits', 'fx.edge']), sec('opacity', 'all', ['fx.self', 'fx.peer', 'fx.monster', 'fx.marks'])),
+  page('sound', sec('sound', 'all', ['sound.fight', 'sound.loot', 'sound.ui', 'sound.ambient', 'sound.place', 'sound.back'])),
+  page('alerts', sec('background', 'device', ['alert.desk'], 'desk'), sec('when', 'all', ALERT_PICKS.map((p) => 'alert.' + p.id))),
   page('access', sec('motion', 'all', ['motion.reduced', 'text.size', 'fx.flash', 'fx.markColor']), sec('related', null, [], 'related')),
-  page('social', sec('chat', 'all', ['chat.times', 'chat.size', 'chat.filter', 'chat.crier']), sec('privacy', 'account', ['social.online', 'social.whispers', 'social.invites', 'social.blocked'], 'privacy'),
+  page('social', sec('chat', 'all', ['chat.times', 'chat.size']), sec('privacy', 'account', ['social.online', 'social.whispers', 'social.invites', 'social.blocked'], 'privacy'),
     sec('discord', 'account', ['social.discord', 'social.link'], 'discord')),
   page('controls', sec('keys', 'all', [], 'keys')),
   page('account',
@@ -124,10 +130,12 @@ export const PAGES = Object.freeze([
     sec('data', 'account', ['account.data', 'account.delete'], 'data')),
   page('help', sec('guide', null, ['help.wiki', 'help.report', 'help.credits'], 'guide')),
 ]);
+/** The pages behind Advanced; the others stand in the list as it opens. */
+export const ADVANCED = Object.freeze(['interface', 'hud', 'display', 'combat', 'effects', 'sound', 'alerts', 'access', 'social']);
 export const PAGE_INDEX = Object.freeze(Object.fromEntries(PAGES.map((p) => [p.id, p])));
 
 export const KEEP = Object.freeze(['ui.language', 'ui.style', 'help.replay', 'social.online', 'social.whispers', 'social.invites', 'social.discord', 'social.link']);
 /* The settings a page's Restore Defaults puts back: what it holds that has a default, less KEEP and a set's pick, which follows the settings it is read off. */
 export const restorable = (id) => PAGE_INDEX[id].sections.flatMap((s) => s.rows).filter((r) => !KEEP.includes(r) && ROWS[r].type !== 'action' && ROWS[r].bind.store !== 'set').map((r) => ROWS[r]);
 /* The page a press elsewhere asks for by the live window's category (window-manager.js openTab). */
-export const PAGE_OF = Object.freeze({ gameplay: 'interface', combat_text: 'combat', chat_social: 'social' });
+export const PAGE_OF = Object.freeze({ gameplay: 'common', combat_text: 'combat', chat_social: 'social' });

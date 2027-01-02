@@ -34,9 +34,9 @@ export const phoneStand = (doc, el) => (phone && phoneLook(doc) ? phone.standFor
 /** The new HUD's pieces while `doc` draws the new interface, else null. */
 export const ironHud = (doc) => (uiIron(doc) ? body : null);
 
-/** A look every few seconds, while the new interface draws and the page is seen, at what no envelope says: a Slayer title ready to claim (./iron-slayer.js). */
+/** A look every few seconds, while the new interface draws and the page is seen, at a Slayer title ready to claim (./iron-slayer.js) and at a hero back in town with materials (./iron-tidy.js). */
 export function mountIronWatch(win, account, alerts) {
-  const every = win.setInterval(() => { const hud = win.document.hidden ? null : ironHud(win.document); if (hud) hud.watchTitles(account, alerts); }, LOOK_MS);
+  const every = win.setInterval(() => { const hud = win.document.hidden ? null : ironHud(win.document); if (hud) { hud.watchTitles(account, alerts); hud.tidy(account, alerts); } }, LOOK_MS);
   return { destroy() { win.clearInterval(every); } };
 }
 

@@ -37,6 +37,8 @@ export const SETWIN_TEXT = Object.freeze({
   restore_never: 'Restore Defaults never changes anything on this page.',
 
   /* The categories */
+  cat_common: 'Common',
+  advanced: 'Advanced',
   cat_interface: 'Interface',
   cat_hud: 'HUD Panels',
   cat_display: 'Display',
@@ -52,6 +54,7 @@ export const SETWIN_TEXT = Object.freeze({
 
   /* The sections */
   sec_general: 'General',
+  sec_behavior: 'Behavior',
   sec_windows: 'Windows',
   sec_hud: 'HUD Panels',
   sec_presets: 'Presets',
@@ -60,7 +63,6 @@ export const SETWIN_TEXT = Object.freeze({
   sec_screen: 'Screen',
   sec_background: 'While in the Background',
   sec_when: 'Alert When',
-  sec_confirm: 'Confirmations',
   sec_motion: 'Motion and Text',
   sec_related: 'Related Settings',
   sec_chat: 'Chat',
@@ -81,6 +83,8 @@ export const SETWIN_TEXT = Object.freeze({
   row_idle_h: 'Animates heroes, townsfolk and monsters while they stand still.',
   row_names: 'Monster Names',
   row_names_h: 'Shows monster names during hunts. Boss names are always shown.',
+  row_store: 'Automatic Material Storage',
+  row_store_h: 'Heroes back in town put their materials in Storage. Locked items stay in the Inventory.',
   row_bosskill: 'Show Boss Kill Reports',
   row_bosskill_h: 'Shows a card after the first win over a boss, and opens the Hunt Report after a win in a boss\'s hall. When off, the win is still in Hunt History.',
   row_every: 'Show All Windows',

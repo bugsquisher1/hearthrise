@@ -7,16 +7,18 @@
 //
 //   IX-1  on the Action Bar and in each window, tabs included, every pixel picture from icons-bundle is a whole number of screen px an art px, and at least one
 //   IX-2  it stands on whole screen px of its socket, in the middle, and inside it
+//   IX-3  on a phone too, at three screens' pixels, the bag's and the worn set's pictures are whole scales and fill three fifths of their socket or more
 // The old windows' own: tests/device-px.mjs. Whole in the bar's square: tests/supply-icons-whole.mjs.
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-45 | An item's picture is a whole scale in every window, at four display settings
 // ci-run: node tests/iron-icon-scale.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-icon-scale.mjs --mutate
-// mutant-anchors: src/styles/iron-hud.css, src/styles/iron.css, src/styles/iron-talents.css
+// mutant-anchors: src/styles/iron-hud.css, src/styles/iron.css, src/styles/iron-talents.css, src/styles/phone-pages.css
 // ════════════════════════════════════════════════════════════════════════
 import { waitWin } from './_client-harness.mjs';
 import { party } from './_social-scenes.mjs';
 import { autoBuild, talentsAt } from './_talents.mjs';
+import { FRESH } from './_chrome.mjs';
 import { wait, pageRun, plain, mutate } from './_alpha-windows.mjs';
 
 const SCALES = [1, 1.25, 1.5, 1.75];
@@ -55,6 +57,22 @@ const READ = (q) => {
 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, async () => [], async ({ fails, open, shot, runs }) => {
+    /* the phones checker, 2027-01-02: a picture of 48 px in the bag had become 32 on one phone and 24 on another */
+    if (runs('IX-3')) await Promise.all([2, 2.625, 3].map(async (scale) => {
+      const { ctx, page } = await open({ viewport: { width: 393, height: 659 }, scale, touch: true, before: async (pg) => { await FRESH(pg); }, mutateEnv: env(true) }), at = ' on a phone at ' + scale;
+      if (!await wait(page, () => !!document.querySelector('.ph-base [data-win="inventory"]'), null, 20000)) { fails.push('IX-3 CONTROL: no phone screen' + at); await ctx.close(); return; }
+      for (const [id, q] of [['inventory', '.iv-cells'], ['character', '.ic-doll']]) {
+        await page.locator('.ph-base [data-win="' + id + '"]').tap();
+        if (!await wait(page, (k) => [...document.querySelectorAll(k + ' img')].some((i) => i.naturalWidth), q, 9000)) { fails.push('IX-3 CONTROL: no pictures in ' + id + at); continue; }
+        await page.waitForTimeout(500); await shot(page, 'phone-' + id + '-' + scale);
+        const r = await page.evaluate(READ, q);
+        /* five sockets share the page's width, so a socket itself may stand between two px: its picture's scale and middle are judged */
+        for (const x of r.off.filter((o) => !/between two screen px/.test(o))) fails.push('IX-3 ' + x + ' (' + id + at + ')');
+        const small = await page.evaluate((k) => [...document.querySelectorAll(k + ' .ik-sock img.hh-icon')].map((i) => i.getBoundingClientRect().width / i.closest('.ik-sock').getBoundingClientRect().width).filter((x) => x < .6), q);
+        if (small.length) fails.push('IX-3 a picture fills only ' + Math.round(100 * Math.min(...small)) + '% of its socket (' + id + at + ')');
+      }
+      await ctx.close();
+    }));
     if (!runs('IX-1', 'IX-2')) return;
     const seen = new Set(), say = (r, where) => { if (SAY) console.log(where, r.n, r.off.join(' | ')); for (const x of r.off) if (!seen.has(x + where) && seen.add(x + where)) fails.push(x + ' (' + where + ')'); return r.n; };
     await Promise.all(SCALES.map(async (scale) => {
@@ -88,6 +106,7 @@ const MUTANTS = [
   ['IX-1 the Action Bar food at one and a half', 'src/styles/iron-hud.css', '--hi-ico: round(down, calc(var(--hi-sup) - 3.5px), var(--icon-step));', '--hi-ico: 48px;'],
   ['IX-1 a socket item sized by the frame, uneven at 125, 150 and 175 %', 'src/styles/iron.css', SOCK, 'width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); object-fit: contain;'],
   ['IX-2 a talent picture off its middle', 'src/styles/iron-talents.css', 'height: var(--itl-ic); margin: 0;', 'height: var(--itl-ic);'],
+  ['IX-3 the bag on a phone keeps a computer\'s picture size', 'src/styles/phone-pages.css', '{ --m-ap: 3px; --icon-1: round(nearest, calc(16 * var(--m-ap)), var(--icon-step));', '{ --m-ap: 3px;'],
 ];
 
 const g = { guard: 'tests/iron-icon-scale.mjs', green: 'every item picture is a whole scale, in the middle of its socket, at 100, 125, 150 and 175 %', pure: async () => [], checks, mutants: MUTANTS, companion: {}, judges: {} };

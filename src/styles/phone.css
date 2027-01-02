@@ -803,5 +803,6 @@
   :root[data-phone] .hz .hz-row:not(.is-shut) > .hz-who { grid-area: 1 / 2 / 2 / 4; }
   :root[data-phone] .hz .hz-row > .hz-bars { grid-area: 2 / 1 / 3 / 3; }
   :root[data-phone] .hz .hz-row:not(.is-shut) > .hz-acts { grid-area: 2 / 3 / 3 / 4; }
-  :root[data-phone] .hz .hz-row:not(.is-shut) > .hz-lv { top: 34px; bottom: auto; }
+  :root[data-phone] .hz .hz-row:not(.is-shut) > .hz-face { align-self: start; }
+  :root[data-phone] .hz .hz-row:not(.is-shut) > .hz-lv { top: 38px; bottom: auto; }
 }

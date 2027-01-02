@@ -27,7 +27,7 @@
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-view { flex: 1 1 0; min-height: 0; margin: 0; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-well { box-sizing: border-box; padding: 12px 14px 18px; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-tabs .ik-n { display: none; }
-:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv :is(.iv-cells, .hw-ring) { --m-ap: 3px; --iv-step: 72px; grid-template-columns: repeat(auto-fill, 66px); justify-content: space-between; gap: 6px 0; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv :is(.iv-cells, .hw-ring) { --m-ap: 3px; --icon-1: round(nearest, calc(16 * var(--m-ap)), var(--icon-step)); --iv-step: 72px; grid-template-columns: repeat(auto-fill, 66px); justify-content: space-between; gap: 6px 0; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .hw-count { font-size: var(--t-small); }
 /* Equip Upgrades, from the worn set's side: the one line of it this page has */
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-left { grid-row: 2; display: block; }
@@ -65,7 +65,7 @@
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .ic > .ic-foot > button { flex: 1 1 0; min-height: 46px; }
 
 /* the worn set as large as a phone's pixels draw it whole: five screen pixels to one of its art's at 2x, eight at 3x */
-:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .ic .ic-doll { --m-ap: calc(max(1, round(down, 2.7 * var(--dpr))) / var(--dpr) * 1px); }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .ic .ic-doll { --m-ap: calc(max(1, round(down, 2.7 * var(--dpr))) / var(--dpr) * 1px); --icon-1: round(nearest, calc(16 * var(--m-ap)), var(--icon-step)); }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .ic .ic-doll { --ic-step: calc(24 * var(--m-ap)); --ic-doll: calc(118 * var(--m-ap)); }
 
 /* ── Training ── */

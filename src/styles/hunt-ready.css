@@ -133,8 +133,8 @@
 /* ...where a hero's place is narrower than four supplies with their words, they stand two by two, the words beside the picture */
 :root[data-ui="iron"] .rdy.is-in .rdy-sups > .rdy-at { container: sups / inline-size; }
 @container sups (max-width: 239px) {
-  :root[data-ui="iron"]:is(:lang(en), :not(:lang(en))) .rdy.is-in .hp-cells { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(3 * var(--m-ap)) calc(2 * var(--m-ap)); justify-content: stretch; }
-  :root[data-ui="iron"] .is-iron .rdy.is-in .hp-cell { grid-template: repeat(3, auto) / auto minmax(0, 1fr); column-gap: calc(2 * var(--m-ap)); justify-items: start; align-content: start; text-align: left; white-space: nowrap; }
+  :root[data-ui="iron"]:is(:lang(en), :not(:lang(en))) .rdy.is-in .hp-cells { grid-template-columns: repeat(2, max-content); gap: calc(3 * var(--m-ap)) 0; justify-content: space-between; }   /* by their words: "+517 MP" ran past the last hero's edge */
+  :root[data-ui="iron"] .is-iron .rdy.is-in .hp-cell { grid-template: repeat(3, auto) / auto minmax(0, 1fr); column-gap: calc(1 * var(--m-ap)); justify-items: start; align-content: start; text-align: left; white-space: nowrap; }
   :root[data-ui="iron"] .rdy.is-in .hp-cell > .ik-sock { grid-area: 1 / 1 / 4 / 2; }
   :root[data-ui="iron"] .rdy.is-in .hp-cell > :not(.ik-sock) { grid-column: 2; }
   :root[data-ui="iron"] .rdy.is-in .hp-cell[data-k="shot"] { order: 1; }

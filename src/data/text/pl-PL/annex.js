@@ -27,7 +27,7 @@ export const ANNEX = {
   luck_at: 'Szczęście do +{pct}%',
   burns_out: 'Ogień gaśnie',
   auto_tip: 'Spala Szczątki, gdy tylko wypadną, a zbędne Kości na początku polowania, aż ogień osiągnie ten próg. Inne Szczątki w torbach lub Magazynie trzeba spalić ręcznie.',
-  powders: 'Proszki płomieni',
+  powders: 'Proszki do Paleniska',
   auto_drops: 'Spalane od razu',
   auto_start: 'Na początku polowania',
   auto_hand: 'Tylko ręcznie',

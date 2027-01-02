@@ -27,7 +27,7 @@ const BAG = { bones: 8, wolf_pelt: 3, slime_gel: 12, sticky_core: 1, cooked_trou
 const env = (e) => {
   party()(e);
   if (e.hunt) e.hunt = null;
-  Object.assign(e, { inventory: BAG, bank: { bones: 2 }, bag_rules: { locked: ['sticky_core'], loot: { slime_gel: 'sell' } }, hero_slots: [0, 1, 2, 3], account: Object.assign({}, e.account, { max_concurrent: 4 }),
+  Object.assign(e, { inventory: BAG, bank: { bones: 2 }, bag_rules: { locked: ['sticky_core'], loot: { wolf_pelt: 'sell' } }, hero_slots: [0, 1, 2, 3], account: Object.assign({}, e.account, { max_concurrent: 4 }),
     flame: { level: 12, height: 400, room: 800, luck_pm: 20, burn_ppm: 1000, fuel: { bones: 1 }, hunts: [] },
     tally: { held: [], paid_today: 1, per_day: 3, held_max: 3, order: [], recent: [], day_ends_at: '2026-10-18T00:00:00Z' },
     quests: { claimed: ['cellar'], led: false, open: [{ id: 'sewer', done: true, gives: [{ slot: 0, item: 'cooked_shrimp', qty: 20 }] }, { id: 'loadout', done: true, gives: [{ slot: 0, item: 'bronze_belt', qty: 1 }] }] } });
@@ -118,7 +118,7 @@ async function checks(overrides, shots, opts) {
         await page.waitForTimeout(off ? 14000 : 12000);   // three more looks: the stub's bag still holds them, as a bag does that took them back
         const m = moves(), ids = m.flatMap((c) => c.body.p_items.map((x) => x.item + '>' + x.dir)).sort();
         if (off ? m.length : m.length !== 1) fails.push('SG-2 ' + (off ? 'the switch is off and materials still moved' : 'the materials were put away ' + m.length + ' times for one coming home'));
-        else if (!off && ids.join() !== 'bones>deposit,wolf_pelt>deposit') fails.push('SG-2 the wrong stacks moved: ' + ids.join());
+        else if (!off && ids.join() !== 'bones>deposit') fails.push('SG-2 the wrong stacks moved: ' + ids.join());
         await ctx.close();
       }
     }
@@ -133,7 +133,7 @@ const MUTANTS = [
   ['SG-2 a loot rule is not heard', 'src/shell/widgets/iron-tidy.js', '.filter((r) => !rules.loot[r.id])', ''],
   ['SG-2 the switch is not heard', 'src/shell/widgets/iron-tidy.js', '!switchOn(heroes, AUTO_STORE) || ', ''],
   ['SG-3 every page stands in the list', 'src/shell/windows/settings-iron.js', "if (b.classList.contains('is-adv')) prop(b, 'hidden', !v.adv);", ''],
-  ['SG-4 Escape only goes back a page', 'src/shell/window-manager.js', 'if (host) { if (oneWith(host)) return close(host); pages.delete(host);', 'if (host) { pages.delete(host);'],
+  ['SG-4 Escape only goes back a page', 'src/shell/window-manager.js', 'return pages.has(l[l.length - 1]) && !oneWith(l[l.length - 1]) ?', 'return pages.has(l[l.length - 1]) ?'],
   ['SG-5 the icons are marked too', 'src/shell/next-up.js', "&& m.id !== 'quests'", ''],
   ['SG-4 every place keeps its line', 'src/shell/inside.js', 'return rows.filter((r) => !ids.has(hostIn(doc, r.id)));', 'return rows;'],
 ];

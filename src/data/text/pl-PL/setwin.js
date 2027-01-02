@@ -69,7 +69,7 @@ export const SETWIN = {
   row_names: 'Nazwy potworów',
   row_names_h: 'Pokazuje nazwy potworów na polowaniach. Nazwy bossów widać zawsze.',
   row_store: 'Automatyczne odkładanie materiałów',
-  row_store_h: 'Bohaterowie po powrocie do miasta odkładają materiały do Magazynu. Zablokowane przedmioty zostają w Ekwipunku.',
+  row_store_h: 'Bohaterowie odkładają materiały do Magazynu po powrocie do miasta. Zablokowane przedmioty i te z zasadą łupu zostają w Ekwipunku.',
   row_bosskill: 'Pokazuj raporty z bossów',
   row_bosskill_h: 'Pokazuje kartę po pierwszej wygranej z bossem i otwiera raport po wygranej w sali bossa. Po wyłączeniu wygrana nadal jest w historii polowań.',
   row_every: 'Pokaż wszystkie okna',

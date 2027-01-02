@@ -2,7 +2,7 @@
 export const TASKS = {
   tasks: 'Zadania',
   next: 'Następne',
-  rewards: 'Nagrody za zadania',
+  rewards: 'Nagrody za misje',
   all: 'Pokaż wszystko',
   count_new: 'Zadania (nowe: {count})',
   close: 'Zwiń zadania',

@@ -113,6 +113,7 @@ export function engineGuard() {
 export async function sqlGuard() {
   let db;
   try { ({ db } = await bootReplay()); } catch (e) {
+    if (e.harness) throw e;   // the test's own set-up: never a finding, and never a catch
     problems.push(`SETTLE-SQL: the migration chain would not apply — ${e.message}`);
     return;
   }
@@ -659,6 +660,7 @@ const MUTANTS = [
 async function mutate() {
   const { writeFile } = await import('node:fs/promises');
   const { spawnSync } = await import('node:child_process');
+  const { childVerdict } = await import('./_mutant-verdict.mjs');
   const { snapshot, assertNoResidue, noteDirtyTree, finish } = await import('./mutation-safety.mjs');
   let bad = 0;
   /* THE SAME HAZARD THIS HARNESS'S NEIGHBOUR SHIPPED, closed before it could
@@ -701,8 +703,8 @@ async function mutate() {
     } finally {
       await writeFile(path, original, 'utf8');
     }
-    const caught = out.status !== 0;
-    if (caught) {
+    const v = childVerdict(out);
+    if (v.kind === 'harness') { console.log(`  ! ${m.id} HARNESS, not a catch: ${v.why}`); bad++; } else if (v.kind === 'caught') {
       const n = (out.stdout || '').split('\n').filter((l) => l.startsWith('  x ')).length;
       console.log(`  ✓ ${m.id} CAUGHT (${n || '?'}) — ${m.what}`);
     } else { console.log(`  ✗ ${m.id} SLIPPED — ${m.what}`); bad++; }

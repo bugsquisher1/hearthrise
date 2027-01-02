@@ -281,6 +281,20 @@ export function batchesOf(mutants, rulesFor, companion = {}) {
 /** The mutants of one batch whose own rule its fail lines do not show red. A batch that threw proves only the rules it reached. Pure. */
 export const unshown = (batch, fails) => batch.filter(({ rules }) => !fails.some((f) => rules.includes(ruleOf(f)) && verdict([f]).kind === 'caught'));
 
+/**
+ * A plant judged by a whole guard in a process of its own (spawnSync's answer). Any end but 0 used to read as a catch: a play cut off at its
+ * time limit, a guard that crashed and a chain that never stood would all have "caught" the plant (checker G, 2027-01-02). A catch ends by
+ * itself with 1. Pure.
+ */
+export function childVerdict(r) {
+  if (r.error || r.signal || r.status === null) return { kind: 'harness', why: 'never ended by itself: ' + ((r.error && r.error.code) || r.signal || 'no exit code') };
+  if (r.status === 0) return { kind: 'escaped' };
+  if (r.status !== 1) return { kind: 'harness', why: 'ended ' + r.status };
+  const err = String(r.stderr || '');
+  if (/^Node\.js v\d/m.test(err)) return { kind: 'harness', why: 'crashed: ' + ((/^(?:\w*Error.*)$/m.exec(err) || [])[0] || 'an error nobody caught').slice(0, 200) };
+  return { kind: 'caught' };
+}
+
 // ── --selftest ──────────────────────────────────────────────────────────────
 /* A miniature page guard with the alpha-windows shape: rules run in order inside one
    try, and its catch-all swallows a throw. Each arm is judged by the real judge(). */
@@ -315,6 +329,15 @@ async function selftest(v = { judge, verdict, cleanControl, harnessFail }) {
   ];
   const fails = [];
   for (const [label, got, want] of cases) if (got.kind !== want) fails.push(`${label}: ${got.kind}, want ${want}`);
+  const cv = v.childVerdict || childVerdict;
+  const node = (code, timeout = 60000) => spawnSync(process.execPath, ['-e', code], { encoding: 'utf8', timeout });
+  for (const [label, r, want] of [
+    ['a guard in its own process that ended red', node('console.log("  x LB-1 the board moved"); process.exit(1)'), 'caught'],
+    ['one that ended green', node(''), 'escaped'],
+    ['one cut off at its limit', node('setInterval(() => {}, 1000)', 400), 'harness'],
+    ['one that crashed', node('null.x'), 'harness'],
+    ['one that says its own set-up broke', node('process.exit(2)'), 'harness'],
+  ]) { const got = cv(r).kind; if (got !== want) fails.push(`${label}: ${got}, want ${want}`); }
   /* A HARNESS names the guard line that threw, then its caller; a harness (`_`) file and Playwright's own frames are passed by. */
   const at = (stack) => Object.assign(new Error('page.click: Timeout 6000ms exceeded.'), { stack: 'page.click: Timeout 6000ms exceeded.\nCall log:\n  - waiting\n' + stack });
   for (const [label, stack, want] of [
@@ -572,6 +595,8 @@ if (isMain(import.meta.url) && process.argv.includes('--selftest')) {
   /* the shard's skip must fail it both ways: every shard skips, or none does */
   const always = await selftest({ judge, verdict, cleanControl: (run, o) => (o ? cleanControl(run, { env: { HR_MUTANT_SCOPE: 'x' }, argv: ['--shard=1/2'] }) : cleanControl(run)) });
   const never = await selftest({ judge, verdict, cleanControl: (run) => cleanControl(run, { env: {}, argv: [] }) });
+  const anyEnd = await selftest({ judge, verdict, cleanControl, childVerdict: (r) => ({ kind: r.status !== 0 ? 'caught' : 'escaped' }) });
+  console.log(anyEnd.length ? '  caught  planted: any end but 0 is a catch — ' + anyEnd[0] : '  MISSED  planted: any end but 0 is a catch');
   /* a HARNESS that names no step (runs 42678595702, 42735492394) must fail it */
   const nameless = await selftest({ judge, verdict, cleanControl, harnessFail: (where, e) => `${HARNESS} ${where} threw: ${firstLine(e)}` });
   console.log(nameless.length ? '  caught  planted: a HARNESS that names no step' : '  MISSED  planted: a HARNESS that names no step');
@@ -641,7 +666,7 @@ if (isMain(import.meta.url) && process.argv.includes('--selftest')) {
     ['short object ids in the tree', { ...N, treeOf: (r) => treeOf(r, ['diff', 'HEAD', '--no-ext-diff', '--binary']) }],
     ['every control takes the note', { ...N, cleanControl: (r, o) => cleanControl(r, { ...o, samePlain: true }) }],
   ]) { const f = await noteSelftest(impl); console.log(f.length ? `  caught  planted: ${label}` : `  MISSED  planted: ${label}`); if (!f.length) batchMissed++; }
-  const bad = notes.length + real.length + cases.length + caseMissed + batch.length + batchMissed + (old.length ? 0 : 1) + (always.length ? 0 : 1) + (never.length ? 0 : 1) + (nameless.length ? 0 : 1) + (unmeasured.length ? 0 : 1)
+  const bad = notes.length + real.length + cases.length + caseMissed + batch.length + batchMissed + (old.length ? 0 : 1) + (always.length ? 0 : 1) + (never.length ? 0 : 1) + (nameless.length ? 0 : 1) + (unmeasured.length ? 0 : 1) + (anyEnd.length ? 0 : 1)
     + plantFails.length + (plantBlind.length ? 0 : 1);
   console.log(bad ? `_mutant-verdict --selftest: ${bad} FAILED` : '_mutant-verdict --selftest: a throw before the rule, a thrown run, an unnamed fail and AW-x are HARNESS, each naming the guard line that threw; a named rule is a catch; the old any-fail rule is caught; a case runner\'s throwing mutant (a copy that cannot load, a case that throws) and its fixture line read NOT caught, and the old `!!why` score is caught');
   process.exit(bad ? 1 : 0);

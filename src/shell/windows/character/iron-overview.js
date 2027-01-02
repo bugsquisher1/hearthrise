@@ -7,6 +7,7 @@
 import { COMBAT_BALANCE } from '../../../core/combat.js';
 import '../../../data/text/late/character.js';
 import '../../../data/text/late/roads.js';
+import '../../../data/text/late/sheet.js';
 import { IK } from '../../../render/iron-kit.js';
 import { roleName } from '../../role-name.js';
 import { characterSheetOf, heroVitalsOf, levelOf, wornTitleOf } from '../../../session/character-sections.js';

@@ -99,6 +99,12 @@ export const TALLY_TEXT = Object.freeze({
   /* Before the server answers her first-visit ask (tally.js suggestedWeight): the weight that suits and why, said once. {role} is "a shield tank". */
   suggest_worn: 'Suggested: {weight} (most worn)',
   suggest_role: 'Suggested: {weight} (for {role})',
+  role_tank: 'a shield tank',
+  role_melee_dps: 'a Melee hero',
+  role_skirmisher: 'an Off-Tank',
+  role_ranger: 'a Ranger',
+  role_mage: 'a Mage',
+  role_healer: 'a Healer',
   change: 'Change',
   weight_heavy: 'Heavy',
   weight_medium: 'Medium',

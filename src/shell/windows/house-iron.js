@@ -92,7 +92,7 @@ const plateValue = (st, k) => (k === 'deed' ? t('estate.property_n', { n: st.hom
 function platesHtml(st, view, boxes) {
   return Object.entries(boxes).filter(([k]) => hasDoor(st, k)).map(([k, [X, Y, W, H]]) => {
     const name = k === 'deed' ? tierName(st.home.tier) : roomName(k), says = shut(st, k) ? t('estate.lot', { home: tierName(st.need[k]) }) : plateValue(st, k);
-    return '<button type="button" class="ti-room' + (shut(st, k) ? ' is-shut' : '') + '" data-hs-act="room" data-id="' + k + '" aria-pressed="' + (view.room === k && k !== 'deed') + '" aria-label="' + esc(name + ', ' + says) + '" style="' + pxCss({ left: X * 2, top: Y * 2, width: W * 2, height: H * 2 })
+    return '<button type="button" class="ti-room' + (shut(st, k) ? ' is-shut' : '') + '" data-hs-act="room" data-id="' + k + '" aria-pressed="' + (view.room === k && k !== 'deed') + '"' + (view.room === k ? ' aria-current="true"' : '') + ' aria-label="' + esc(name + ', ' + says) + '" style="' + pxCss({ left: X * 2, top: Y * 2, width: W * 2, height: H * 2 })
       + '"><span class="ti-board"><b>' + esc(name) + '</b><em>' + esc(says) + '</em></span></button>';
   }).join('');
 }

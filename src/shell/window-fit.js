@@ -26,8 +26,8 @@ import { underTarget } from './iron-place.js';
 import { topEdge } from './iron-sizes.js';
 import { phoneLook } from '../render/phone-look.js';
 
-/** A phone draws every window but a question as a whole page (src/shell/widgets/phone-hud.js isPage, src/styles/phone-pages.css): its sheet places it, so no pass here does. */
-const isPage = (w) => phoneLook(w.ownerDocument) && (!w.classList.contains('is-modal') || w.dataset.hsWin === 'configure-action');
+/** A phone draws every window but a question as a whole page (src/render/phone-look.js phonePage says which it asks over the World, src/styles/phone-pages.css): its sheet places it, so no pass here does. */
+const isPage = (w) => phoneLook(w.ownerDocument) && !w.classList.contains('is-modal');
 
 const TRIM = 'data-hs-trim';
 /* The px each whole row of a list that rests on its rows (scroll-snap on y) takes of what it gave up (QA pass 11: four hunts over 51 px of nothing). */
@@ -134,15 +134,18 @@ function placeOf(w, layer, gap, groups, mode) {
 function fitOnce(w, layer, gap, groups, mode, fit) {
   if (isPage(w)) { w.style.top = w.style.maxHeight = ''; clearTrims(w); return; }
   const was = lastFit.get(w);
-  if (was && was.shape === shapeOf(w) && was.place === placeOf(w, layer, gap, groups, mode)) { trimEnds(w); return; }
+  if (was && was.shape === shapeOf(w) && was.place === placeOf(w, layer, gap, groups, mode)) { was.screen = screenOf(w); trimEnds(w); return; }
   const view = w.ownerDocument.defaultView, rest = was && scrolled.has(w) ? scrolled.get(w) + WHEEL_MS - view.performance.now() : 0;
   if (rest > 0) {
     if (!waits.has(w)) { waits.add(w); view.setTimeout(() => { waits.delete(w); if (w.isConnected) fitOnce(w, layer, gap, groups, mode, fit); }, rest); }
     return;
   }
   fit();
-  lastFit.set(w, { shape: shapeOf(w), place: placeOf(w, layer, gap, groups, mode) });
+  lastFit.set(w, { shape: shapeOf(w), place: placeOf(w, layer, gap, groups, mode), screen: screenOf(w) });
 }
+const screenOf = (w) => w.ownerDocument.defaultView.innerWidth + 'x' + w.ownerDocument.defaultView.innerHeight;
+/** Whether `w`'s max height was given at the screen's size as it is now: between the browser's resize and the shell's pass it is still the last size's. */
+export const fittedHere = (w) => !lastFit.has(w) || lastFit.get(w).screen === screenOf(w);
 
 /** Rule 1 for the docked windows in `layer`: each one's top and max height, from the bottom bars under it (`bars`, the shell's px).
  *  THE HUNT'S CONTROLS STAY IN REACH (`hunt`, play gate 2026-11-13: at 1280x720 the bag docked in town lay over Leave hunt and the

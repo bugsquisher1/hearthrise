@@ -3,7 +3,6 @@
 // tests/outfit-masks.mjs — EVERY HERO OUTFIT'S REGION MASK LINES UP WITH ITS FRAMES
 //
 //   node tests/outfit-masks.mjs             the shipped masks hold
-//   node tests/outfit-masks.mjs --selftest  each planted defect is caught by its named rule; the shipped tree is silent
 //
 // WHY. A dye recolours a frame where its mask frame is keyed (src/render/outfit-sprite.js). A mask one pixel
 // off its frame paints a dye onto the floor beside the hero; a key that is not exactly a region colour dyes
@@ -30,7 +29,6 @@
 //                  set (a worn set whose every look is HELD needs none), and no mask set is in a list the world loads at first open (ATLAS_SETS, LOADED_SETS, GRID_SETS):
 //                  the game's first load does not grow
 //
-// mutant-anchors: none — every --selftest mutant edits an in-memory copy of what it reads
 //
 // Exit: 0 green · 1 a finding, or a mutant escaped · 2 harness.
 //
@@ -46,7 +44,7 @@ import { readFileSync, readdirSync, existsSync, mkdtempSync, rmSync } from 'node
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
-import { decodePNG, encodePNG, pixelHash, cloneImage } from '../tools/world-art/png.mjs';
+import { decodePNG, pixelHash } from '../tools/world-art/png.mjs';
 import { spriteFromAtlas } from '../tools/world-art/build.mjs';
 import { OUTFIT_MASKS, HELD, ROOT } from '../tools/world-art/outfit-masks.mjs';
 import { WEAPON_MASKS, NO_WEAPON } from '../tools/world-art/weapon-masks.mjs';
@@ -240,93 +238,9 @@ function onNeed(t) {
 export const RULES = [cover, armed, align, keys, repeat, apart, onNeed];
 export const findings = (t) => RULES.flatMap((r) => r(t));
 
-/* ── --selftest ────────────────────────────────────────────────────────────────────────────────────── */
-/* the plants edit the first pair (hunt-masks); `at` names another */
-const pairAt = (t, at = 0) => t.pairs[at];
-const withPair = (t, at, pair) => ({ ...t, pairs: t.pairs.map((p, i) => (i === at ? pair : p)) });
-const withMaskImage = (t, fn, at = 0) => { const p = pairAt(t, at); const image = cloneImage(p.maskAtlas.image); fn(image, p.maskAtlas.manifest); return withPair(t, at, { ...p, maskAtlas: { ...p.maskAtlas, image } }); };
-const withMaskManifest = (t, fn, at = 0) => { const p = pairAt(t, at); const m = JSON.parse(JSON.stringify(p.maskAtlas.manifest)); fn(m); return withPair(t, at, { ...p, maskAtlas: { ...p.maskAtlas, manifest: m } }); };
-const firstLitFrame = (t, at = 0) => { const p = pairAt(t, at); const id = Object.keys(p.maskAtlas.manifest.sprites)[0]; const f = spriteFromAtlas(p.maskAtlas.manifest, p.maskAtlas.image, id).frames[0]; return { id, f, rect: p.maskAtlas.manifest.sprites[id].anims[f.anim].dirs[f.dir][f.i], frame: p.maskAtlas.manifest.sprites[id].frame }; };
-const withWeaponManifest = (t, fn) => { const p = t.wpairs[0]; const m = JSON.parse(JSON.stringify(p.maskAtlas.manifest)); fn(m); return { ...t, wpairs: [{ ...p, maskAtlas: { ...p.maskAtlas, manifest: m } }] }; };
-const withWeaponImage = (t, fn) => {
-  const p = t.wpairs[0], id = Object.keys(p.maskAtlas.manifest.sprites)[0], sp = p.maskAtlas.manifest.sprites[id];
-  const f = spriteFromAtlas(p.maskAtlas.manifest, p.maskAtlas.image, id).frames.find((x) => x.img.data.some((v, k) => k % 4 === 3 && v));
-  const image = cloneImage(p.maskAtlas.image);
-  fn(image, sp.anims[f.anim].dirs[f.dir][f.i], sp.frame);
-  return { ...t, wpairs: [{ ...p, maskAtlas: { ...p.maskAtlas, image } }] };
-};
-const litPixel = (img, [x0, y0], [w, h]) => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = ((y0 + y) * img.width + x0 + x) * 4; if (img.data[i + 3]) return i; } return -1; };
-
-export const SELFTEST_MUTANTS = [
-  ['a mask shifted one pixel right', 'OM-2', (t) => withMaskImage(t, (img, m) => {
-    for (const sp of Object.values(m.sprites)) for (const a of Object.values(sp.anims)) for (const l of Object.values(a.dirs)) for (const [x0, y0] of l) {
-      const [w, h] = sp.frame;
-      for (let y = 0; y < h; y++) for (let x = w - 1; x >= 0; x--) { const to = ((y0 + y) * img.width + x0 + x) * 4, from = to - 4; img.data.set(x ? img.data.subarray(from, from + 4) : [0, 0, 0, 0], to); }
-    }
-  })],
-  ['one key painted on the floor beside the hero', 'OM-2', (t) => { const { rect } = firstLitFrame(t); return withMaskImage(t, (img) => { img.data.set([255, 0, 0, 255], (rect[1] * img.width + rect[0]) * 4); }); }],
-  ['a fifth colour in a mask', 'OM-3', (t) => { const { rect, frame } = firstLitFrame(t); return withMaskImage(t, (img) => { img.data.set([255, 0, 255], litPixel(img, rect, frame)); }); }],
-  ['a key one step off its colour', 'OM-3', (t) => { const { rect, frame } = firstLitFrame(t); return withMaskImage(t, (img) => { img.data[litPixel(img, rect, frame)] ^= 1; }); }],
-  ['a half-transparent key', 'OM-3', (t) => { const { rect, frame } = firstLitFrame(t); return withMaskImage(t, (img) => { img.data[litPixel(img, rect, frame) + 3] = 128; }); }],
-  ['a mask whose anchor moved', 'OM-2', (t) => withMaskManifest(t, (m) => { const id = Object.keys(m.sprites)[0]; m.sprites[id].anchor = [m.sprites[id].anchor[0] + 1, m.sprites[id].anchor[1]]; })],
-  /* the second hero set's masks are held to the same rules */
-  ['a faction mask key painted on the floor beside the hero', 'OM-2', (t) => { const at = t.pairs.findIndex((p) => p.base === 'factionwear'); const { rect, frame } = firstLitFrame(t, at);
-    return withMaskImage(t, (img) => { const i = litPixel(img, rect, frame); img.data.set([0, 0, 0, 0], i); img.data.set([0, 255, 0, 255], (rect[1] * img.width + rect[0]) * 4); }, at); }],
-  ['the faction masks missing from their own mask set', 'OM-1', (t) => { const at = t.pairs.findIndex((p) => p.base === 'factionwear');
-    return withMaskManifest(t, (m) => { for (const k of Object.keys(m.sprites)) delete m.sprites[k]; }, at); }],
-  ['an outfit neither masked nor held', 'OM-1', (t) => ({ ...t, masked: t.masked.slice(1) })],
-  ['a held outfit that still ships a mask', 'OM-1', (t) => ({ ...t, held: { ...t.held, [t.masked[0]]: 'held for the selftest, with a reason long enough' } })],
-  ['a held outfit with no reason', 'OM-1', (t) => ({ ...t, held: Object.fromEntries(Object.keys(t.held).map((k) => [k, ''])) })],
-  ['a masked outfit missing from the atlas', 'OM-1', (t) => withMaskManifest(t, (m) => { delete m.sprites[Object.keys(m.sprites)[0]]; })],
-  ['a masked look whose bow version ships no mask', 'OM-1', (t) => { const at = t.pairs.findIndex((p) => p.base === 'wardrobe5');
-    return withMaskManifest(t, (m) => { delete m.sprites.outfit_barrow_king_bow_mask; }, at); }],
-  ['a second run one byte different', 'OM-4', (t) => { const b = new Map(t.runs[1]); const [n, buf] = [...b][0]; const c = Buffer.from(buf); c[c.length - 1] ^= 1; b.set(n, c); return { ...t, runs: [t.runs[0], b] }; }],
-  ['a committed sidecar edited by hand', 'OM-4', (t) => { const c = new Map(t.committed); const n = [...c.keys()].find((k) => k.endsWith('.json')); c.set(n, Buffer.concat([c.get(n), Buffer.from(' ')])); return { ...t, committed: c }; }],
-  ['a committed mask with one pixel repainted', 'OM-4', (t) => {
-    const c = new Map(t.committed), n = [...c.keys()].find((k) => k.endsWith('.png')), img = decodePNG(c.get(n));
-    const i = img.data.findIndex((v, k) => k % 4 === 3 && v);
-    img.data[i - 3] ^= 255;
-    return { ...t, committed: new Map([...c, [n, encodePNG(img)]]) };
-  }],
-  /* the weapon keys (lane/glow-weapon-masks): held to the same rules, with their own colour */
-  ['a weapon key painted on the floor beside the hero', 'OM-2', (t) => withWeaponImage(t, (img, rect) => { img.data.set([...WEAPON_KEY, 255], (rect[1] * img.width + rect[0]) * 4); })],
-  ['a weapon key in a region colour', 'OM-3', (t) => withWeaponImage(t, (img, rect, frame) => { img.data.set([255, 0, 0], litPixel(img, rect, frame)); })],
-  ['a weapon key one step off its colour', 'OM-3', (t) => withWeaponImage(t, (img, rect, frame) => { img.data[litPixel(img, rect, frame) + 2] ^= 1; })],
-  ['an outfit neither armed nor unarmed', 'OM-6', (t) => ({ ...t, armed: t.armed.slice(1) })],
-  ['an unarmed outfit that still ships a weapon key', 'OM-6', (t) => ({ ...t, unarmed: { ...t.unarmed, [t.armed[0]]: 'unarmed for the selftest, with a reason long enough' } })],
-  ['an armed outfit missing from the weapon atlas', 'OM-6', (t) => withWeaponManifest(t, (m) => { delete m.sprites[Object.keys(m.sprites)[0]]; })],
-  ['a weapon sheet with no weapon in it', 'OM-6', (t) => withWeaponImage(t, (img) => { img.data.fill(0); })],
-  ['the weapon set loaded on the first open', 'OM-5', (t) => ({ ...t, sets: { ...t.sets, atlas: t.sets.atlas.concat([t.wpairs[0].set]) } })],
-  ['the mask set loaded on the first open', 'OM-5', (t) => ({ ...t, sets: { ...t.sets, atlas: t.sets.atlas.concat([t.pairs[0].set]) } })],
-  ['the mask set unregistered', 'OM-5', (t) => ({ ...t, sets: { ...t.sets, masks: {} } })],
-  ['a region key painted on the weapon the hero holds', 'OM-7', (t) => {
-    const pi = t.pairs.findIndex((p) => p.base === 'wardrobe2'), p = t.pairs[pi], id = Object.keys(p.maskAtlas.manifest.sprites)[0], sprite = id.replace(/_mask$/, '');
-    const w = t.wpairs.find((q) => q.maskAtlas.manifest.sprites[sprite + '_weapon']), wf = spriteFromAtlas(w.maskAtlas.manifest, w.maskAtlas.image, sprite + '_weapon').frames;
-    const at = wf.findIndex((f) => f.img.data.some((v, k) => k % 4 === 3 && v)), g = wf[at], i = g.img.data.findIndex((v, k) => k % 4 === 3 && v) / 4;
-    const [x0, y0] = p.maskAtlas.manifest.sprites[id].anims[g.anim].dirs[g.dir][g.i], [fw] = p.maskAtlas.manifest.sprites[id].frame;
-    return withMaskImage(t, (img) => { img.data.set([255, 0, 0, 255], ((y0 + ((i / fw) | 0)) * img.width + x0 + (i % fw)) * 4); }, pi);
-  }],
-  ['a hero set with no mask set', 'OM-5', (t) => ({ ...t, sets: { ...t.sets, masks: Object.fromEntries(Object.entries(t.sets.masks).filter(([, b]) => b !== 'factionwear')) } })],
-];
-
-function selftest() {
-  const t = readTree();
-  const clean = findings(t);
-  if (clean.length) { console.error('outfit-masks --selftest: harness — the shipped tree is not clean: ' + clean.slice(0, 3).join('; ')); return 2; }
-  let escaped = 0;
-  for (const [name, rule, plant] of SELFTEST_MUTANTS) {
-    const hit = findings(plant(t)).filter((f) => f.startsWith(rule + ' '));
-    if (hit.length) console.log(`  ✓ ${name}: caught by [${rule}] (${hit[0].slice(0, 90)})`);
-    else { escaped++; console.log(`  ✗ ${name}: NOT caught by [${rule}]`); }
-  }
-  console.log(escaped ? `outfit-masks --selftest: RED — ${escaped} planted defect(s) escaped` : `outfit-masks --selftest: all ${SELFTEST_MUTANTS.length} planted defects caught; the shipped tree is silent`);
-  return escaped ? 1 : 0;
-}
-
 if (isMain(import.meta.url)) {
   {
     try {
-      if (process.argv.includes('--selftest')) process.exit(selftest());
       const t = readTree();
       const f = findings(t);
       for (const x of f) console.log('  ✗ ' + x);

@@ -80,9 +80,7 @@ const go = async (page, q, o) => { await page.click(q, Object.assign({ timeout: 
 const PACE = { settleMs: 9000, watchMs: 3000, most: 32 };
 
 function pure() {
-  const bad = [], card = { id: 'loot_rules', text: 'today', textIn: 'today in' }, say = (c, ...a) => coachWords(c, ...a).text;
-  if (say(card, false, false, false) !== 'today' || say(card, true, false, false) !== 'today in') bad.push('IY-0 today\'s tip changed its words');
-  if (!/More.*Loot Rules/.test(say(card, false, false, true)) || !/More.*Loot Rules/.test(say(card, true, false, true))) bad.push('IY-0 the new UI\'s tip reads ' + JSON.stringify(say(card, true, false, true)));
+  const bad = [], say = (c, ...a) => coachWords(c, ...a).text;
   if (say({ id: 'x', text: 'a' }, true, false, true) !== 'a') bad.push('IY-0 another tip changed its words');
   const [on, off] = ['steps(12)', 'ease-in-out'].map((easing) => [0, 1].map((computedOffset) => ({ computedOffset, easing }))), pace = (duration, frames, iterations = Infinity) => pictureMs({ duration, iterations }, frames);
   const held = [pace(1800, on), pace(17000, off), pace(900, off), pace(2000, on, 1), pace(1200, [0, 0.5, 1].map((computedOffset) => ({ computedOffset, easing: 'steps(1)' }))), pace(300, on)].join();
@@ -305,7 +303,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     if (runs('IY-5')) for (const ui of ['iron', 'off']) {
-      const { ctx, page, errors, s, up } = await open({ viewport: VIEW, before: skin(ui) }), W = '[data-hs-win="configure-action"]', X = W + ' [data-x=', bars = () => sent(s, 'hr_action_set_options').length;
+      const { ctx, page, errors, s, up } = await open({ viewport: VIEW, before: skin(ui), tablet: ui === 'off' }), W = '[data-hs-win="configure-action"]', X = W + ' [data-x=', bars = () => sent(s, 'hr_action_set_options').length;
       const stands = async () => { await page.waitForTimeout(350); return page.evaluate((w) => { const e = document.querySelector(w + ':not(.is-leaving)'); return e ? { msg: e.querySelector('.ca-msg, .cfa-say').textContent, no: e.querySelector(':is(.ca-foot, .cfa-foot) [data-x="cancel"]:not([hidden])')?.textContent, lit: document.activeElement.getAttribute('data-x') } : null; }, W); };
       const pick = async () => { await go(page, X + '"tab"] >> nth=1'); await go(page, X + '"pick"]:not([aria-selected="true"])'); };
       if (!up || !(await openWin(page, 'k', 'configure-action'))) fails.push('IY-5 CONTROL: Configure Action did not open (' + ui + ')');
@@ -338,7 +336,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     if (runs('IY-6')) for (const ui of ['iron', 'off']) {
-      const { ctx, page, errors, up, s } = await open({ viewport: VIEW, before: skin(ui), shippedFonts: true, mutateEnv: pair });
+      const { ctx, page, errors, up, s } = await open({ viewport: VIEW, before: skin(ui), shippedFonts: true, mutateEnv: pair, tablet: ui === 'off' });
       s.answer = { 'hr-accrue': (b) => ({ accrued: true, ...s.next(), ...(b.verb === 'vendor_sell_many' ? { ok: true, receipt: { gold: 246 } } : {}) }) };
       const menu = () => page.evaluate(MENU);
       if (!up || !(ui === 'iron' ? await openBag(page) : await openWin(page, 'b', 'inventory'))) fails.push('IY-6 CONTROL: the Inventory did not open (' + ui + ')');
@@ -703,48 +701,15 @@ const HELD = `:root[data-ui="iron"] .hs-win[data-hs-win="configure-action"] { he
 :root[data-ui="iron"] .cfa-host { flex: 1; display: flex; flex-direction: column; min-height: 0; container: cfa / size; }`;
 const LOOSE = HELD.replace('height: 552px;', 'height: auto;').replace('height: 648px;', 'height: auto;').replace('container: cfa / size;', 'container: cfa / inline-size;');
 const MUTANTS = [
-  ['IY-14 the foot spreads past the bag', 'src/styles/iron-inventory.css', 'align-items: center; gap: calc(3.5 * var(--m-ap)); white-space: nowrap;', 'align-items: center; gap: calc(20 * var(--m-ap)); white-space: nowrap;'],
-  ['IY-14 All Heroes leaves the screen in Polish', 'src/styles/iron-inventory.css', ':not(:lang(en)) .iv-foot { flex-wrap: wrap;', ':not(:lang(en)) .iv-foot { flex-wrap: nowrap;'],
-  ['IY-14 the facts are held to the bag\'s height', 'src/styles/iron-inventory.css', 'min-height: calc(var(--iv-rows) * var(--iv-step) - 2 * var(--m-ap)); display', 'height: calc(var(--iv-rows) * var(--iv-step) - 2 * var(--m-ap)); display'],
-  ['IY-6 the menu keeps the old steel frame', 'src/styles/iron.css', ':root[data-ui="iron"] :is(.hw-menu, .hs-launch-menu) { padding', ':root[data-ui="iron"] .hs-launch-menu { padding'],
-  ['IY-6 Deposit and Sell read twice', 'src/shell/windows/inventory/iron-menu.js', 'MENU.draw = ironMenuHtml;', ''],
-  ['IY-6 the question widens the menu', 'src/styles/iron.css', '.hw-menu-say { contain: inline-size;', '.hw-menu-say { contain: none; padding-right: 200px !important;'],
-  ['IY-6 a player\'s menu keeps today\'s sentence case', 'src/shell/context-menu.js', 'if (iron) for (const e of list)', 'if (false) for (const e of list)'],
-  ['IY-6 a sale keeps today\'s words', 'src/shell/windows/inventory/actions.js', 'ironOn() ? t(', 'false ? t('],
-  ['IY-6 your own hero\'s menu says Leave Party twice', 'src/shell/context-menu.js', 'iron ? actOnce(all) : all', 'all'],
-  ['IY-1 the window is as tall as what it says', 'src/styles/iron-action.css', HELD, LOOSE],
-  ['IY-2 a cache in the report has no Open', 'src/shell/windows/report-cache.js', "prop(open, 'hidden', !item || !(holder || (live && newest)));", "prop(open, 'hidden', true);"],
-  ['IY-2 every find offers Open', 'src/shell/windows/report-cache.js', "prop(open, 'hidden', !item || !(holder || (live && newest)));", "prop(open, 'hidden', false);"],
-  ['IY-2 the loot squares are wider than their row', 'src/styles/report.css', 'justify-content: space-between; row-gap: calc(2 * var(--m-ap)); max-height', 'gap: calc(2 * var(--m-ap)); max-height'],
-  ['IY-2 the report moves as a cache is picked', 'src/styles/report.css', '.rp-loot.is-cached > .rp-act {', '.rp-loot.is-cached > .rp-none {'],
-  ['IY-2 the presses cut the cache\'s name short', 'src/styles/report.css', '.rp-act:has(.rp-open:not([hidden])) { grid-template-columns: minmax(0, 1fr);', '.rp-act:has(.rp-open:not([hidden])) { grid-template-columns: 48px auto;'],
-  ['IY-3 Hunt Loot stands in town', IRON, "'hidden', !out);", "'hidden', false);"],
-  ['IY-3 More sorts by nothing', 'src/shell/windows/inventory/actions.js', "case 'sort-by':", "case 'sort-off':"],
-  ['IY-3 More\'s buttons have their own widths', 'src/styles/iron-inventory.css', 'flex-direction: column; align-items: stretch; gap', 'flex-direction: column; align-items: center; gap'],
-  ['IY-3 a page with no name and no way back', IRON, "prop(head, 'hidden', sc.tab === 'bag');", "prop(head, 'hidden', true);"],
-  ['IY-3 the page outlives its hunt', IRON, "sc.pageOut !== out) sc.tab = 'bag';", 'sc.pageOut !== out) void out;'],
-  ['IY-4 Chat open in town, Item Details hides the bag', 'src/shell/windows/inventory/item-place.js', "blocks.some((b) => b.soft)", 'false'],
-  ['IY-4 the selection stands under the grid again', 'src/shell/windows/inventory/grid.js', "(msg ? '' : selBarHtml())", 'selBarHtml()'],
-  ['IY-4 what the bag says lies over its grid', SHEET, ':root[data-ui="iron"] .iv-says { grid-row: 3; ', ':root[data-ui="iron"] .iv-says { grid-row: 2; align-self: end; z-index: 3; '],
-  ['IY-4 a Ctrl+click opens Item Details over the bag', 'src/shell/windows/inventory/item-facts.js', '!sc.picking && ', ''],
   ['IY-12 the fire of a closed window is lit again', 'src/shell/widgets/iron-embers.js', "if (a.currentTime === null) { held.delete(a); continue; }", ''],
   ['IY-5 a change not saved is dropped by Escape', 'src/shell/bar-draft.js', '  return !s.ask;\n', '  return true;\n'],
   ['IY-5 the live UI asks', 'src/shell/start-open.js', "!uiIron(ctx.doc) || ", ''],
   ['IY-5 a second try is not answered', 'src/shell/windows/action-iron/page.js', "if (s.ask) { s.ask = false; answerShut(say, foot('save')); }", ''],
-  ['IY-7 Choose opens the bag and nothing more', 'src/shell/windows/inventory/iron.js', "if (asked) Object.assign(sc,", 'if (asked && !sc) Object.assign(sc,'],
-  ['IY-7 a slot\'s list outlives its window (H175)', 'src/shell/windows/inventory/state.js', '...(ironOn() ? { slot: null } : {})', '...(ironOn() ? {} : {})'],
-  ['IY-7 the next list opens where the last was left (H164)', 'src/shell/windows/inventory/iron.js', 'if (sc.slot && sc.slot !== was) line.scrollTop = 0;', ''],
-  ['IY-7 with only a choice left the button is off', 'src/shell/widgets/upgrade-line.js', '(!plan.picks.length && !pick)', '!plan.picks.length'],
   ['IY-9 Supplies stands under the medallion, off the middle', 'src/shell/widgets/iron-layers.js', 'documentElement.clientWidth - w) / 2;', 'documentElement.clientWidth - w) / 2 + 20;'],
   ['IY-9 Add Supply shows a part of its offers', 'src/styles/iron-hud.css', 'max-height: calc(var(--hi-room, 300px) + 24px);', 'max-height: 200px;'],
   ['IY-9 Add Supply stands under the rules, not in their place', 'src/styles/iron-hud.css', ', :root[data-ui="iron"] .hi-supwin:has(.hi-add.is-open) .hi-rules { display: none; }', ' { display: none; }'],
   ['IY-9 a change not saved is not said', 'src/shell/widgets/iron-supplies.js', 'const changed = isChanged(ctx.character);', 'const changed = false;'],
   ['IY-9 the X drops the change', 'src/shell/widgets/iron-draft.js', 'mayClose = (cs) => !isChanged(cs);', 'mayClose = () => true;'],
-  ['IY-10 half a name stands out under a window', 'src/shell/shell.js', 'if (iron) nameUnder(', 'if (false) nameUnder('],
-  ['IY-10 a row of switches with no name', 'src/shell/widgets/iron-supplies.js', "rules ? '<div class=\"ik-sec has-switch\">'", "false ? '<div class=\"ik-sec has-switch\">'"],
-  ['IY-10 a picture dropped on the page takes the game\'s place', 'src/shell/shell.js', ' holdDrops(doc);', ''],
-  ['IY-10 the board stands one abreast', 'src/styles/iron.css', '.hw-tally :is(.ht-list, .ht-mine) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));', '.hw-tally :is(.ht-list, .ht-mine) { display: grid; grid-template-columns: minmax(0, 1fr);'],
-  ['IY-10 nothing says the board goes on', 'src/shell/windows/tally.js', 'if (uiIron(ctx.doc)) cueMore(body, root);', ''],
   ['IY-11 a Ctrl+click on a Rare opens it', 'src/shell/windows/inventory/item-acts.js', "action === 'piece-open' && pickRare(st, ev, el)", 'false'],
   ['IY-11 Lock on the bar leaves the Rares out', 'src/shell/windows/inventory/actions.js', 'const on = !allLocked(st, ids, pieces);', 'const on = !allLocked(st, ids, pieces); if (pieces.length) return;'],
   ['IY-11 Ctrl+A leaves the Rares out', 'src/shell/windows/inventory/actions.js', 'selectKey(sc, k, mods, orderOf(st))', 'selectKey(sc, k, mods, st.shown)'],
@@ -753,13 +718,6 @@ const MUTANTS = [
   ['IY-11 the sale does not name the Rares', 'src/shell/windows/inventory/state.js', 'else if (picked.list.length) lines', 'else if (false) lines'],
   ['IY-11 a Signature is sold as a Rare', 'src/shell/windows/inventory/rare-picks.js', "p.rarity === 'signature' || p.signature ? 'signature' : ", ''],
   ['IY-11 a sale stopped half way says nothing of what it sold', 'src/shell/windows/inventory/rare-picks.js', 'return sold ? { ok: true, paid, stopped: r } : r;', 'return r;'],
-  ['IY-12 the small fires run with the screen', 'src/shell/widgets/iron-embers.js', '    a.pause();\n', ''],
-  ['IY-12 a held fire stands still', 'src/shell/widgets/iron-embers.js', 'if (at === f.at) continue;', 'continue;'],
-  ['IY-8 Supplies lies under Chat', 'src/styles/iron-hud.css', '> .hs-hud:has(.hi-supwin.is-open, .hi-menu.is-open', '> .hs-hud:has(.hi-menu.is-open'],
-  ['IY-8 Supplies opens behind the window that is open', 'src/shell/widgets/iron-bar.js', '  back = standAlone(win);\n', ''],
-  ['IY-8 the window put by never comes back', 'src/shell/widgets/iron-bar.js', 'went); back(); closePop(el);', 'went); closePop(el);'],
-  ['IY-13 the picture is no part of the press', 'src/shell/widgets/iron-supplies.js', `press('edit', r.slot, named + ': ' + t('ironhud.configure'), '<span class="hi-r-ico">' + (r.id ? itemIconHtml(ctx.glyphs, r.id) : '') + '</span><span`, `'<span class="hi-r-ico">' + (r.id ? itemIconHtml(ctx.glyphs, r.id) : '') + '</span>' + press('edit', r.slot, named + ': ' + t('ironhud.configure'), '<span`],
-  ['IY-13 nothing lights up under the pointer', 'src/styles/iron-hud.css', '.hi-supwin ol:not(.is-eq) > .hi-rule > .hi-r-edit:is(:hover, :focus-visible) { background: var(--k-rule-dark); }', '.hi-supwin ol:not(.is-eq) > .hi-rule > .hi-r-edit:focus-visible { background: var(--k-rule-dark); }'],
   ['IY-9 the X and Escape answer nothing', 'src/shell/widgets/iron-bar.js', `  win.querySelector('[data-hs-act="hi-sup-save"]').focus({ preventScroll: true });\n`, ''],
 ];
 

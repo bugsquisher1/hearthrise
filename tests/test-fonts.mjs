@@ -24,6 +24,8 @@
 //         :root leaves them hinted on Linux and only there (AW-62 on v0.2.89, 41922216241). Each must compute geometricPrecision,
 //         which a Windows box can read too, and a button's label must measure the reference.
 //
+//   TF-7  NO OTHER FACE. The sheet as a test's server hands it out (narrowed, its comments gone) keeps none of the game's own faces beside
+//         the pin's: a 500 face left there drew half of every page in the real, narrower font (2027-01-01).
 //   TF-6  THE PIN NEVER ENDS A RUN. The tokens.css route fetches the served sheet, and a fetch can fail (a kept-alive socket the
 //         guard's server just shut: ECONNRESET). A route handler that rejects is an unhandled rejection: services-window and
 //         chat-social --mutate died mid-sweep on release/v0.2.143 (run 44811275378). One retry, then an abort; a page already
@@ -41,7 +43,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launchOptions } from './_chrome.mjs';
 import { isMain } from './_is-main.mjs';
-import { FACES, FONT_CSS, FONT_PATH, WEB_FONTS, pinFonts, pinnedTokens } from './_test-fonts.mjs';
+import { FACES, FONT_CSS, FONT_PATH, WEB_FONTS, pinFonts, pinSheet, pinnedTokens } from './_test-fonts.mjs';
+import { narrowSheet } from '../tools/lib/css-narrow.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SELF = new Set(['_test-fonts.mjs', 'test-fonts.mjs']);
@@ -79,6 +82,12 @@ export function blockProblem(css) {
   if (!/@font-face/.test(blocks[0])) return `TF-5 ${TOKENS}'s WEB FONTS block declares no face`;
   return null;
 }
+
+/** TF-7: the faces left in the served sheet beside the pin's own, or null. Pure. */
+export const facesLeft = (css, pinned = pinSheet) => {
+  const left = (pinned(narrowSheet(css), '/*pin*/').match(/@font-face/g) || []).length;
+  return left ? `TF-7 the sheet a test's server hands out keeps ${left} of the game's own faces beside the pin's` : null;
+};
 
 /** TF-6: what a tokens.css route handler does wrong when its fetch or its answer fails, over fake routes. Each case is
     [what, the fetch's answers in order (an Error rejects), whether fulfill and abort reject, what the route must end in]. */
@@ -183,8 +192,9 @@ async function rules() {
   const fails = [];
   const stub = stubbers(guardTexts());
   if (stub.length) fails.push(`TF-1 these guards stub the faces themselves; call pinFonts: ${stub.join(', ')}`);
-  const block = blockProblem(readFileSync(join(ROOT, TOKENS), 'utf8'));
+  const own = readFileSync(join(ROOT, TOKENS), 'utf8'), block = blockProblem(own), left = facesLeft(own);
   if (block) fails.push(block);
+  if (left) fails.push(left);
   fails.push(...await routeProblems(pinnedTokens));
   const m = await measure();
   fails.push(...faults(m));
@@ -219,6 +229,9 @@ async function selftest() {
   expect(blockProblem(real) === null, 'TF-5 reads the real tokens.css: one WEB FONTS block');
   expect(/TF-5/.test(blockProblem(real.replace(WEB_FONTS, '')) || ''), 'TF-5 catches a tokens.css with no block');
   expect(/outside/.test(blockProblem(real + "\n@font-face{font-family:'Cinzel';src:url(x.woff2)}") || ''), 'TF-5 catches a face declared outside the block');
+  /* TF-7 pure: the pin as it stood until 2027-01-01, which only added its faces when the block's comments were gone. */
+  expect(facesLeft(real) === null, 'TF-7 reads the sheet as it is served: no face beside the pin\'s');
+  expect(/TF-7/.test(facesLeft(real, (css, pin) => css + '\n' + pin) || ''), 'TF-7 catches a pin that leaves the game\'s own faces in');
   /* TF-3 pure. */
   const at = (k) => Object.fromEntries(Object.entries(REFERENCE).map(([f, w]) => [f, w * k]));
   expect(offWidths(at(1)).length === 0, 'TF-3 is green at the reference');

@@ -61,6 +61,15 @@
 //            — i.e. as progress. It is also what stops this guard going green on
 //            an empty supabase/migrations.
 //
+//   PATCH-6  a migration numbered WHOLE_FROM or later edits installed text at
+//            all: what it runs reads installed text and executes text it built,
+//            in one block or passed between blocks, helpers and tables. No
+//            waiver. The body to restate is in supabase/current/<function>.sql,
+//            and `node tools/current-sql.mjs --migration <slug> <function>`
+//            starts the file. The reader is tools/lib/edits-installed-text.mjs.
+//            Of the files numbered before the rule it finds 286; the first
+//            version named 362, 86 of them for the word "execute" in a message.
+//
 //   A chain that got SHALLOWER (slice 7 restating a body) is a NOTE telling you
 //   to re-run --write — never a failure.
 //
@@ -122,7 +131,8 @@ import { join, normalize } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { isMain } from './_is-main.mjs';
-import { loadApplyOrder, NOTES_DIR, CHAIN_FILE, sidecarText, noteFileOf } from '../tools/lib/apply-order.mjs';
+import { editsInstalledText } from '../tools/lib/edits-installed-text.mjs';
+import { loadApplyOrder, NOTES_DIR, CHAIN_FILE, sidecarText, noteFileOf, seqOfName } from '../tools/lib/apply-order.mjs';
 
 const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'));
 const MIGRATIONS = join(ROOT, 'supabase', 'migrations');
@@ -131,6 +141,9 @@ const BASELINE = join(ROOT, 'tests', 'patch-chain-guard.baseline.json');
 /** The audit's standing rule. A chain at or past this depth must be restated. */
 export const MAX_CHAIN_DEPTH = 2;
 /** The waiver, and the floor on how much of a reason counts as one. */
+/** From this number on a function is written whole. Lanes already in flight are numbered below it. */
+export const WHOLE_FROM = 4000;
+
 const ACK_RE = /^\s*--\s*RESTATEMENT-DEBT-ACK:\s*(.+?)\s*$/m;
 const ACK_HEAD_LINES = 120;
 const ACK_MIN_REASON = 20;
@@ -340,7 +353,8 @@ export function census(root) {
     let text;
     try { text = readFileSync(join(migDir, f), 'utf8'); } catch { continue; }
     const events = eventsIn(text);
-    const rec = { file: f, patched: new Map(), restated: [], ack: ackOf(text) };
+    const rec = { file: f, patched: new Map(), restated: [], ack: ackOf(text),
+      edits: seqOfName(f) >= WHOLE_FROM ? editsInstalledText(text) : '' };
     for (const e of events) {
       const c = get(e.fn);
       if (e.kind === 'restate') {
@@ -370,8 +384,13 @@ export function compare(now, base) {
   const known = new Set((base && base.knownMigrations) || []);
   const baseChains = new Map(Object.entries((base && base.chains) || {}));
 
-  // PATCH-1 / PATCH-4 — the new migrations.
+  // PATCH-1 / PATCH-4 / PATCH-6 — the new migrations.
   for (const [file, rec] of now.perFile) {
+    if (rec.edits) {
+      fail('PATCH-6', `${file} edits a function the database already holds: ${rec.edits}. From ${WHOLE_FROM} on `
+        + 'a function is written whole: start from supabase/current/<function>.sql with '
+        + '`node tools/current-sql.mjs --migration <slug> <function>`. There is no waiver.');
+    }
     const isNew = known.size > 0 && !known.has(file);
     if (rec.ack && !rec.ack.ok) {
       fail('PATCH-4', `${file}: RESTATEMENT-DEBT-ACK reason is ${rec.ack.reason.length} characters `
@@ -550,6 +569,40 @@ export function run(argv = []) {
    that sees a patch everywhere, or nowhere, is green forever either way. The
    COMPARATOR gets one planted defect per assertion, each required to be caught
    BY ITS NAMED CHECK. Then the movements that must be notes, and the controls. */
+/* PATCH-6: each way a file could edit installed text without the plain shape, then what stands beside a read and is no edit. */
+const FD = "pg_get_functiondef('public.hr_demo(int)'::regprocedure)";
+const RUN = (body, open = 'do $m$', shut = '$m$') => `${open} declare v text; begin ${body} end ${shut};`;
+const EDIT_SHAPES = [
+  ['cut and joined with left() and substr()', RUN(`v := ${FD}; execute left(v, 10) || 'x' || substr(v, 12);`)],
+  ['a helper that does it all', `create function pg_temp.patch(f regprocedure, a text, b text) returns void language plpgsql as $$ begin execute replace(pg_get_functiondef(f), a, b); end $$;\nselect pg_temp.patch('public.hr_demo(int)', 'a', 'b');`],
+  ['a helper left in the database that does it all', "create or replace function public.hr_patch(f regprocedure) returns void language plpgsql as $$ begin execute replace(pg_get_functiondef(f), 'a', 'b'); end $$;\nselect public.hr_patch('public.hr_demo(int)');"],
+  ['a helper reads, a do-block executes', `create function pg_temp.body(f regprocedure) returns text language sql as $$ select pg_get_functiondef(f) $$;\n${RUN("execute replace(pg_temp.body('public.hr_demo(int)'), 'a', 'b');")}`],
+  ['the text goes through a table, from one block to the next', `create temp table t as select ${FD} as d;\n${RUN("select replace(d, 'a', 'b') into v from t; execute v;")}`],
+  ['a helper left in the database runs the text it is handed', `create function public.hr_run(t text) returns void language plpgsql as $$ begin execute t; end $$;\nselect public.hr_run(replace(${FD}, 'a', 'b'));\ndrop function public.hr_run(text);`],
+  ['the same helper, handed the text by a do-block', `create or replace function public.hr_run(t text) returns void language plpgsql as $$ begin execute t; end $$;\n${RUN(`perform public.hr_run(replace(${FD}, 'a', 'b'));`)}`],
+  ['a trigger function runs the text a row carries', `create temp table t (d text);\ncreate function public.hr_run_row() returns trigger language plpgsql as $$ begin execute new.d; return new; end $$;\ncreate trigger t before insert on t for each row execute function public.hr_run_row();\ninsert into t values (replace(${FD}, 'a', 'b'));`],
+  ['one helper reads, another runs', `create function public.hr_body(f regprocedure) returns text language sql as $$ select pg_get_functiondef(f) $$;\ncreate function public.hr_run(t text) returns void language plpgsql as $$ begin execute t; end $$;\nselect public.hr_run(replace(public.hr_body('public.hr_demo(int)'), 'a', 'b'));`],
+  ['a grant and a semicolon spelled by number', RUN(`v := ${FD}; execute 'grant usage on schema public to anon' || chr(59) || replace(v, 'a', 'b');`)],
+  ['a do-block in an escape string', "do e'declare v text; begin v := pg_get_functiondef(\\'public.hr_demo(int)\\'::regprocedure); execute replace(v, \\'a\\', \\'b\\'); end';"],
+  ['a do-block in single quotes', RUN(`v := replace(${FD}, 'a', 'b'); execute v;`).replace(/'/g, "''").replace('do $m$', "do '").replace('$m$;', "';")],
+  ['a do-block that names its language', RUN(`v := ${FD}; execute replace(v, 'a', 'b');`, 'do language plpgsql $$', '$$')],
+  ['a tag with a digit', RUN(`v := ${FD}; execute replace(v, 'a', 'b');`, 'do $p1$', '$p1$')],
+  ['read from information_schema', RUN("select routine_definition into v from information_schema.routines where routine_name = 'hr_demo'; execute 'create or replace function public.hr_demo(a int) returns int language sql as $q$' || replace(v, 'a', 'b') || '$q$';")],
+  ["the reader's name built from pieces", RUN("execute 'select pg_get_function' || 'def(''public.hr_demo(int)''::regprocedure)' into v; execute replace(v, 'a', 'b');")],
+  ["the column's name built from pieces", RUN("select to_jsonb(p) ->> ('pro' || 'src') into v from pg_proc p where proname = 'hr_demo'; execute v;")],
+  ['a grant with the edit behind it', RUN(`v := ${FD}; execute 'grant usage on schema public to anon; ' || replace(v, 'a', 'b');`)],
+  ['the catalogue written to', "update pg_proc set prosrc = replace(prosrc, 'a', 'b') where proname = 'hr_demo';"],
+  ['no space after execute', RUN(`v := ${FD}; execute(replace(v, 'a', 'b'));`)],
+  ['two dashes inside a string', RUN(`v := replace(${FD}, '-- a', 'b'); execute v;`)],
+  ['half a string in a dollar-quoted piece (1693)', RUN(`v := ${FD}; v := replace(v, $o$'made', x$o$, $n$'made', y, 'fit$n$); execute v;`)],
+];
+const LEGAL_SHAPES = [
+  ['the word execute in a message beside a read', RUN(`if ${FD} not like '%x%' then raise exception '% may not execute it', 'anon'; end if;`)],
+  ['a fixed statement in dollar quotes beside a read', RUN(`perform ${FD}; execute $q$ select count(*) from cron.job $q$ into v;`)],
+  ['a table altered by name beside a read', RUN(`perform ${FD}; execute format('alter table public.%I enable row level security', 't');`)],
+  ['a function written whole that builds its own query, and a self-check that reads it', `create or replace function public.hr_demo(a int) returns int language plpgsql as $f$ declare n int; begin execute format('select count(*) from %I', 't') || ' where true' into n; return n; end $f$;\n${RUN(`if ${FD} not like '%where%' then raise exception 'no'; end if;`)}`],
+];
+
 function selftest() {
   let bad = 0;
   const say = (ok, label, extra = '') => {
@@ -888,6 +941,32 @@ function selftest() {
     say(rest.problems.length === 0 && rest.notes.some((n) => n.includes('hr_demo')),
       'RESTATING the body instead is green, with a "run --write" note',
       `  → ${rest.problems.length} problem(s), ${rest.notes.length} note(s)`);
+
+    // PATCH-6, each way the past files wrote it, and what must stay legal
+    const ACK = '-- RESTATEMENT-DEBT-ACK: security hotfix on the money path, restatement is slice 7\n';
+    const G = "pg_get_functiondef('public.hr_demo(int)'::regprocedure)";
+    const whole = [
+      ['the plain shape, even with an ack', '4000-x.sql', patchFile('hr_demo', 1, ACK), true],
+      ['read through a strip in the declaration (3690)', '4000-x.sql',
+        `do $m$ declare v text := replace(${G}, chr(13), ''); begin v := replace(v, 'a', 'b'); execute v; end $m$;`, true],
+      ['read from pg_proc in a loop, edited inside the execute (3265)', '4000-x.sql',
+        "do $m$ declare v text; begin select replace(pg_get_functiondef(p.oid), chr(13), '') into v from pg_proc p; execute replace(v, 'a', 'a b'); end $m$;", true],
+      ['rebuilt from prosrc with format()', '4000-x.sql',
+        "do $m$ declare v text; begin select prosrc into v from pg_proc; execute format('create or replace function public.hr_demo(a int) returns int as %L', v); end $m$;", true],
+      ['the same edit numbered before the rule', '3999-x.sql', patchFile('hr_demo', 1, ACK), false],
+      ['a self-check that only reads the body', '4000-x.sql',
+        `do $c$ begin if ${G} not like '%x%' then raise exception 'no'; end if; execute 'select 1'; end $c$;`, false],
+      ['a built grant beside a read', '4000-x.sql',
+        `do $c$ begin perform ${G}; execute format('revoke all on function %s from public', 'x'); end $c$;`, false],
+      ['the function written whole', '4000-x.sql', files['1001-base.sql'], false],
+      ...EDIT_SHAPES.map(([label, text]) => [label, '4000-x.sql', text, true]),
+      ...LEGAL_SHAPES.map(([label, text]) => [label, '4000-x.sql', text, false]),
+    ];
+    for (const [label, name, text, want] of whole) {
+      writeTree({ [name]: text });
+      const hit = compare(census(tmp), b0).problems.some((p) => p.check === 'PATCH-6');
+      say(hit === want, `PATCH-6 ${want ? 'refuses' : 'allows'}: ${label}`);
+    }
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 
   console.log(`\n  ${bad ? `${bad} arm(s) FAILED`

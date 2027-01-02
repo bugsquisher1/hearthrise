@@ -3,7 +3,7 @@
    A page fills the screen down to the bottom, which stays: its name at the left of its head, the hero's at the right, no frame, no close
    press (the Hearth goes home). What a press opens rises from the foot as a sheet over the bottom.
    ══════════════════════════════════════════════════════════════════════════ */
-:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] { inset: 0 0 var(--ph-foot); max-height: none; padding: 0; border: 0; box-shadow: none; display: flex; flex-direction: column; animation: ph-up 180ms ease-out; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] { inset: 0 0 var(--ph-foot) var(--ph-side); width: auto; max-width: calc(100% - var(--ph-side)); max-height: none; padding: 0; border: 0; box-shadow: none; display: flex; flex-direction: column; animation: ph-up 180ms ease-out; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win]::after, :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .ik-fire { display: none; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win]::before { inset: 0; opacity: 1; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head { position: relative; inset: auto; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: auto; height: calc(52px + env(safe-area-inset-top, 0px)); box-sizing: border-box; margin: 0; padding: env(safe-area-inset-top, 0px) 14px 0; border-bottom: 2px solid var(--k-bronze-dd); background: var(--k-void); }
@@ -27,7 +27,7 @@
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-view { flex: 1 1 0; min-height: 0; margin: 0; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-well { box-sizing: border-box; padding: 12px 14px 18px; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-tabs .ik-n { display: none; }
-:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv :is(.iv-cells, .hw-ring) { --m-ap: 3px; --iv-step: 72px; grid-template-columns: repeat(5, 66px); justify-content: space-between; gap: 6px 0; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv :is(.iv-cells, .hw-ring) { --m-ap: 3px; --iv-step: 72px; grid-template-columns: repeat(auto-fill, 66px); justify-content: space-between; gap: 6px 0; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .hw-count { font-size: var(--t-small); }
 /* Equip Upgrades, from the worn set's side: the one line of it this page has */
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-left { grid-row: 2; display: block; }
@@ -35,6 +35,9 @@
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv :is(.iv-set, .iv-col) { display: block; width: auto; min-height: 0; margin: 0; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-ups { margin: 0; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .hw-upgrade.is-on { padding: 8px 10px 0; background: var(--k-void); }
+/* Hunt Loot: a find and its rule on one line */
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .hw-loot-row { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 40%); align-items: center; gap: 0 10px; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .hw-loot-row > select { width: 100%; min-width: 0; grid-column: 3; margin: 0; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-foot { gap: 6px 14px; margin: 0; padding: 6px 14px; background: var(--k-void); border-top: 1px solid var(--k-groove); }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-foot > :is(.ik-search, [data-hs-act="sort-value"]) { display: none; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-foot > .hw-captext { margin-right: auto; }
@@ -45,7 +48,7 @@
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-store > button { flex: 1 1 0; min-height: 44px; min-width: 0; padding-inline: 2px; letter-spacing: 0; white-space: normal; line-height: 1.1; }
 
 /* ── a sheet from the foot: Item Details, over the bottom, as tall as it needs ── */
-:root[data-ph-page]:has(.iv-item.is-on) .ph { z-index: 1; }
+:root[data-ph-page]:has(.hs-win.is-top .iv-item.is-on) .ph { z-index: 1; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv > .iv-item.is-on { position: absolute; inset: auto 0 calc(-1 * var(--ph-foot)); width: auto; height: auto; max-width: none; max-height: calc(100dvh - 40px); padding: 30px 14px calc(12px + var(--ph-safe)); border: 0; border-top: 2px solid var(--k-bronze); background: var(--k-body); box-shadow: 0 -2px 0 var(--k-void), inset 0 2px 0 var(--k-void), 0 0 0 100vmax color-mix(in srgb, var(--k-void) 66%, transparent); animation: ph-up 180ms ease-out; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv-item.is-on::after, :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv-item > .ik-plate, :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv-item .it-chat { display: none; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv-item::before { inset: 0; }
@@ -123,6 +126,7 @@
 :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr .is-inked ~ .rr-msg:not(:empty) { order: 4; position: sticky; top: auto; bottom: calc(58px + var(--ph-safe)); z-index: 3; width: auto; max-width: none; padding: 8px 14px; left: auto; right: auto; background: var(--k-tip-head); box-shadow: 0 0 0 1px var(--k-bronze-dd); text-align: center; }
 :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr:has(> .rr-msg:not(:empty)) .is-inked > .rr-presses.is-next { visibility: hidden; }
 :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum > .hsum-card.is-on { height: 100%; overflow: hidden; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] > .hs-win-body { overflow: hidden; scrollbar-gutter: auto; }
 :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card.is-on > .rr-cols { flex: 1 1 0; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; }
 /* whom it suits: the four side by side, each over its verdict, then the picked hero's own change */
 :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .is-inked ~ .rr-row.is-weighed { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 4px; padding-top: 8px; }
@@ -149,6 +153,9 @@
 :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr.is-train { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
 :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr.is-train > * { width: 100%; box-sizing: border-box; margin: 0; }
 :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr-left > .rp-seals.is-folded { display: none; }
+/* Equip All, once a lesson names it, stands over Close whatever the picked find says above it (a jar's three presses pushed it under) */
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rp-loot > .rp-more:has(> [data-coach-ring]) { position: sticky; bottom: 0; z-index: 2; padding-block: 6px; background: var(--k-body); }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rp-loot:has(> .rp-more > [data-coach-ring]) > .rp-act { position: static; }
 
 /* ── a short phone: the ground's page keeps the room the fixed rows took ── */
 @media (orientation: portrait) and (max-height: 600px) {
@@ -158,18 +165,37 @@
 }
 
 /* ── the phone on its side: thinner rows, and the presses beside the page, not under it ── */
-@media (max-height: 420px) {
+@media (orientation: landscape) {
   :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card .rp-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* four ran together in the narrow column */
   :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head { min-height: 40px; height: 40px; padding-block: 0; }
   :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win-coach > .hs-pointer { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 12px; padding-block: 2px; }
   :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win-coach > .hs-pointer > :is(.hs-coach-title, .hs-coach-text) { grid-column: 1; }
   :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win-coach > .hs-pointer > .hs-coach-foot { grid-area: 1 / 2 / span 2; }
   :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win-coach > .hs-pointer > .hs-coach-min { position: static; grid-area: 1 / 3 / span 2; }
+  /* the Hunt Report's lesson too: four lines left the report half its height, and the press it waits for under the fold */
+  :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] > .hs-win-coach > .hs-pointer:not(.is-min) { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 12px; padding-block: 2px; }
+  :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] > .hs-win-coach > .hs-pointer:not(.is-min) > :is(.hs-coach-title, .hs-coach-text) { grid-column: 1; }
+  :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] > .hs-win-coach > .hs-pointer:not(.is-min) > .hs-coach-foot { grid-area: 1 / 2 / span 2; margin: 0; }
+  :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] > .hs-win-coach > .hs-pointer:not(.is-min) > .hs-coach-min { position: static; grid-area: 1 / 3 / span 2; }
+  :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] > .hs-win-coach > .hs-pointer:not(.is-min) > .hs-quest-pays { display: none; }
   :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv > .iv-body { grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; }
   :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-left { grid-area: 1 / 2; align-self: center; max-width: 200px; }
   :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-right { grid-area: 1 / 1; }
   :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-foot { padding-block: 2px; }
+  :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-right:has(> .iv-view > .iv-page:not([hidden])) > .iv-tabs { display: none; }   /* the page's own name and way back stand there: under both, a hunt's finds had no room at all */
+  :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-view > .iv-page { padding: 2px 14px; }
+  :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv:has(.iv-view > .iv-page:not([hidden])) > .iv-foot { display: none; }
+  :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-view > .iv-page:not([hidden]) ~ .iv-well { padding-block: 0 8px; }
   :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-more > .hs-more-in { left: auto; width: 320px; max-height: 250px; overflow: hidden auto; }
   :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .ic > .ic-foot { padding-block: 2px; }
   :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .ic > .ic-foot > :first-child:not(button) { margin-right: auto; }
+}
+
+/* the whole report scrolls, its head too: 2,000 px of loot had a window of 250 (an outside checker, 2027-01-01). On its side the head is a column of its own and stays */
+@media (orientation: portrait) {
+  :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum > .hsum-card.is-on.is-on { overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
+  :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card.is-on > .rp-head { flex: none; }
+  :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card.is-on.is-on > .rr-cols { flex: 1 0 auto; overflow: visible; }
+  :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card.is-on > .hsum-foot { flex: none; z-index: 3; }
+  :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr-left > .rp-loot > .rp-more:has(> [data-coach-ring]) { bottom: calc(91px + var(--ph-safe)); }   /* over the report's foot, which scrolls in the same box */
 }

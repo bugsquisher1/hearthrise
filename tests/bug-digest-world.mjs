@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// ci-step: in-page-78 | The Bug Reports page, played - players' reports in, a stand-in for the model
+// ci-run: node tools/mutant-gate.mjs node tests/bug-digest-world.mjs
 // ════════════════════════════════════════════════════════════════════════
 // tests/bug-digest-world.mjs — THE BUG REPORTS PAGE, PLAYED: a real page on the replayed server, players' reports in, a stand-in for the model (tools/qa/local-world.mjs).
 //

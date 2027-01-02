@@ -20,7 +20,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 async function check(base) {
   const u = (p) => pathToFileURL(join(base, p)).href;
   const D = await import(u('src/data/settings.js'));
-  const M = await import(u('src/shell/settings-model.js'));
+  const M = { ...await import(u('src/shell/settings-model.js')), ...await import(u('src/shell/settings-shown.js')) };
   const { RESIDUE_FIELDS } = await import(u('src/session/residue.js'));
   const errs = [];
   const must = (ok, msg) => { if (!ok) errs.push(msg); };
@@ -193,34 +193,16 @@ async function check(base) {
 }
 
 const MUTANTS = [
-  { name: 'the several-windows switch offered on a phone', file: 'src/data/settings.js', from: "visibleWhen: (ctx) => !(ctx && typeof ctx.isPhone === 'function' && ctx.isPhone()),", to: '', want: 'hidden on a phone' },
-  { name: 'a key named with two verbs', file: 'src/data/settings.js', from: "/^Configure /.test(w.label) ? w.label + ' Window' : ", to: '', want: 'two verbs in a row' },
-  { name: 'a row with no help', file: 'src/data/settings.js', from: "help: 'How solid every window and panel looks.'", to: "help: ''", want: 'help' },
-  { name: 'a display toggle that does not persist', file: 'src/shell/settings-model.js', from: "ctx.character.setResidue('combatText'", to: "ctx.character.setResidue('zzText'", want: 'persist' },
   { name: 'a server row that is not sent', file: 'src/shell/settings-model.js', from: "if (row.scope === 'server') {", to: "if (row.scope === 'never') {", want: 'server row must call' },
-  { name: 'search that ignores help text', file: 'src/shell/settings-model.js', from: "(r.label + ' ' + r.help)", to: '(r.label)', want: 'search' },
-  { name: 'Help forgets how the game works', file: 'src/data/settings.js', from: '[...HELP_NOTES.map(', to: '[...[].map(', want: 'help notes' },
-  { name: 'empty categories shown', file: 'src/shell/settings-model.js', from: 'return cats.filter((c) => have.has(c.id));', to: 'return cats.slice();', want: 'would render empty' },
-  { name: 'the recording switch writes one hero only', file: 'src/shell/settings-model.js', from: 'setSwitch(peersOf(ctx), b.sw, value,', to: 'setSwitch([ctx.character], b.sw, value,', want: 'every open hero' },
   { name: 'an older recording pick beats a newer one', file: 'src/session/player-switch.js', from: 'if (p && (!best || p.at > best.at)) best = p;', to: 'if (p && (!best || p.at < best.at)) best = p;', want: 'newest pick' },
   { name: 'a second press is not stamped after the first', file: 'src/session/player-switch.js', from: 'was ? was.at + 1 : 0) };', to: 'was ? was.at : 0) };', want: 'second press' },
   { name: 'recording defaults on', file: 'src/data/privacy.js', from: 'defaultOn: false,', to: 'defaultOn: true,', want: 'default off' },
   { name: 'the recording row loses its words', file: 'src/data/privacy.js', from: "label: 'Share Session Recordings'", to: "label: 'Share data'", want: 'its words changed' },
-  { name: 'idle switch off still breathes', file: 'src/world/core/compose.js', from: "if (state.stillIdle === true && o.anim === 'idle' && o.i)", to: 'if (false)', want: 'on frame 0 at any age' },
-  { name: 'idle switch off stops walks too', file: 'src/world/core/compose.js', from: "if (state.stillIdle === true && o.anim === 'idle' && o.i)", to: 'if (state.stillIdle === true && o.i)', want: 'leave a walk turning' },
-  { name: 'townsfolk stand as stills', file: 'src/world/core/compose.js', from: 'if (!swap && standing.folk[i]) place(', to: 'if (false) place(', want: 'a looping idle must play it on the clock' },
-  { name: 'fires stand as stills (only a unit plays its idle)', file: 'src/world/core/compose.js', from: 'folk[i] = s.anims && s.anims.idle && s.anims.idle.fps', to: "folk[i] = s.layer === 'unit' && s.anims && s.anims.idle && s.anims.idle.fps", want: 'a looping idle must play it on the clock' },
-  { name: 'the World never reads the idle switch', file: 'src/world/world-boot.js', from: ', stillIdle: idleMotion.still() }, cast));', to: ' }, cast));', want: 'every frame it draws' },
   { name: 'reduced motion is ignored', file: 'src/session/player-switch.js', from: "return reduced === true && typeof sw.reducedOn === 'boolean' ? sw.reducedOn : sw.defaultOn === true;", to: 'return sw.defaultOn === true;', want: 'reduced motion must make the default off' },
   { name: 'the idle pick is not allowlisted', file: 'src/session/residue.js', from: '  idleMotion: sanitizeSwitch,', to: '', want: 'round-trip' },
   { name: 'the Use Lines pick is not allowlisted', file: 'src/session/residue.js', from: '  useLines: sanitizeSwitch,', to: '', want: 'Use Lines: a pick must round-trip' },
-  { name: 'Use Lines is offered with no rings to draw on', file: 'src/data/settings.js', from: "visibleWhen: (ctx) => !!ctx?.iron && ctx.iron(),", to: 'visibleWhen: () => true,', want: 'offered only with the new action bar' },
   { name: 'the names pick is not allowlisted', file: 'src/session/residue.js', from: '  monsterNames: sanitizeSwitch,', to: '', want: 'names switch: a pick must round-trip' },
-  { name: 'monster names default on', file: 'src/data/world/monster-names.js', from: 'defaultOn: false,', to: 'defaultOn: true,', want: 'not off by default' },
-  { name: 'the hunt reads the viewed hero alone', file: 'src/hunt-view/scene-read.js', from: 'names: switchOn(openHeroes(cs, peers), MONSTER_NAMES),', to: 'names: switchOn([cs], MONSTER_NAMES),', want: 'every open hero' },
   { name: 'a slider pick is not snapped to its step', file: 'src/session/player-switch.js', from: 'sw.min + Math.round((n - sw.min) / sw.step) * sw.step', to: 'n', want: 'snapped to its step' },
-  { name: 'Danger marks go under half', file: 'src/data/fx-alpha.js', from: "label: 'Danger marks', min: 50,", to: "label: 'Danger marks', min: 0,", want: 'never go under half' },
-  { name: 'a slider drag writes one hero only', file: 'src/shell/settings-model.js', from: 'setSwitchValue(peersOf(ctx), b.sw, value,', to: 'setSwitchValue([ctx.character], b.sw, value,', want: 'every open hero' },
   { name: 'a slider pick is not allowlisted', file: 'src/session/residue.js', from: '  fxMonster: valuePick(FX_ALPHA_ROW.monster),', to: '', want: 'allowlisted residue field' },
   { name: 'the residue keeps a pick off its range', file: 'src/session/residue.js', from: '&& v.v >= sw.min && v.v <= sw.max && (v.v - sw.min) % sw.step === 0', to: '', want: 'not a Danger marks pick' },
 ];

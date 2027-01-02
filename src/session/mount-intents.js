@@ -8,7 +8,7 @@
 // again. A refusal the server answered reads this hero once (quoted-ask.js). Its words: src/data/refusal-words.js `mount_buy`, `mount_pick`.
 // ════════════════════════════════════════════════════════════════════════
 import { askVia } from './intent-ledger.js';
-import { afterRefusal } from './quoted-ask.js';
+import { afterRefusal, rereadOthers } from './quoted-ask.js';
 import { refusalOf } from './refusal.js';
 import { newIdem } from './catch-up.js';
 import { mountOf } from '../data/mounts.js';
@@ -34,8 +34,7 @@ export async function buyMount(account, cs, mount, priceSeen) {
   const r = await askVia(cs, verb, async () => answer(cs, verb,
     await account.server.rpc('hr_mount_buy', { p_slot: cs.slot, p_mount: mount, p_price: priceSeen, p_idem: newIdem() })));
   if (!r.ok) return r;
-  const all = typeof account.characters === 'function' ? account.characters() : [];
-  await Promise.all(all.filter((o) => o && o !== cs && o.status !== 'closed' && typeof o.load === 'function').map((o) => o.load()));
+  await rereadOthers(account, cs);
   const c = r.body.charged && typeof r.body.charged === 'object' ? r.body.charged : {};
   return { ok: true, mount, gold: Number.isSafeInteger(c.gold) ? c.gold : priceSeen };
 }

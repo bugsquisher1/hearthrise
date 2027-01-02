@@ -28,7 +28,7 @@
 // made from: a refusal re-reads it once (quoted-ask.js afterRefusal, the A20 rule) before the refusal is said.
 // ════════════════════════════════════════════════════════════════════════
 import { askVia } from './intent-ledger.js';
-import { afterRefusal } from './quoted-ask.js';
+import { afterRefusal, rereadAll } from './quoted-ask.js';
 import { settleTownActivity } from './party-intents.js';
 import { huntOf, settingsOf } from './hunt-sections.js';
 import { partyMembershipOf } from './party-sections.js';
@@ -252,9 +252,9 @@ export async function regear(account, cs, slots, o = {}) {
   for (let i = 0; heroes.some(out); i++) {
     if (i >= tries) return { ok: false, error: 'still_hunting', verb: 'regear', plan: null };
     await pause();
-    await Promise.all(heroes.map((h) => h.load()));
+    await rereadAll(heroes);
   }
-  await Promise.all(mates.map((h) => h.load()));
+  await rereadAll(mates);
   const home = mates.filter((h) => !out(h) && (huntOf(h) || {}).endReason === 'party_member_left').map((h) => h.slot);
   const goers = scopeOf(scope.concat(home));
   const read = await carryOnPlan(account, cs, goers);

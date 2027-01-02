@@ -17,6 +17,7 @@ import { whole, gold } from '../../../render/format.js';
 import { runIntent, paysFirst, payWord } from '../../intent-words.js';
 import { t } from '../../../render/player-text.js';
 import { titleBadgeHtml } from './title-art.js';
+import '../../../data/text/late/sheet.js';
 
 /** The Titles tab's skeleton. */
 export function titlesHtml() {

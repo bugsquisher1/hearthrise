@@ -481,7 +481,7 @@
 :root[data-ui="iron"] .is-size-l > .ik-fire .ik-coals::after { background: url('../../assets/ui/iron/kit/fire-l-r.png') right bottom / calc(300 * var(--m-ap)) calc(35 * var(--m-ap)) no-repeat; }
 @keyframes ik-coals { 0%, 100% { opacity: .93; } 17% { opacity: 1; } 29% { opacity: .9; } 46% { opacity: .97; } 58% { opacity: .88; } 71% { opacity: 1; } 86% { opacity: .94; } }
 @keyframes ik-glow { 0%, 100% { opacity: .9; } 13% { opacity: 1; } 31% { opacity: .84; } 44% { opacity: .95; } 63% { opacity: .8; } 79% { opacity: .98; } 91% { opacity: .87; } }
-@media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] :is(.ik-coals, .ik-glow, .ik-tab.is-on::after) { animation: none; } }
+@media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] :is(.ik-coals, .ik-glow) { animation: none; } }
 
 /* ── THE SOCKET (IK.sock()): a recess cut into the case, 22 art px (44 px), the 32 px icon 6 px in. Three wear variants mixed by position
    (or .v0 .v1 .v2), so no two neighbours match. Equipment wears a bronze rim (.is-eq); an empty one shows the silhouette of what belongs
@@ -595,6 +595,7 @@
   background: linear-gradient(90deg, transparent, var(--k-ember-1) 20%, var(--k-ember-2) 50%, var(--k-ember-1) 80%, transparent);
   box-shadow: 0 0 7px 1px color-mix(in srgb, var(--k-ember-2) 50%, transparent), 0 0 2px var(--k-ember-3); animation: ik-tab-coal 4s ease-in-out infinite; }
 @keyframes ik-tab-coal { 0%, 100% { opacity: .8; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .ik-tab.is-on::after, :root[data-ui="iron"] .ik-tab[aria-selected="true"]::after { animation: none; } }
 :root[data-ui="iron"] .ik-tab > .ik-n { margin-left: calc(2.5 * var(--m-ap)); font: 500 var(--t-micro)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-tab-n); }
 :root[data-ui="iron"] .ik-tab:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: calc(-1 * var(--m-ap)); }
 
@@ -1150,3 +1151,16 @@
 :root[data-ui="iron"]:not([data-phone]) .hs-win.is-entering { animation: ik-in 120ms ease-out both, ik-down 120ms cubic-bezier(.2, .8, .3, 1) both; animation-composition: replace, add; }
 :root[data-ui="iron"]:not([data-phone]) .hs-win.is-leaving { animation: ik-out 90ms ease-in both, ik-up 90ms ease-in both; animation-composition: replace, add; }
 @media (prefers-reduced-motion: reduce) { :root[data-ui="iron"]:not([data-phone]) .hs-win:is(.is-entering, .is-leaving) { animation: none; } }
+/* ══ A TABLET HELD SIDEWAYS (src/render/phone-look.js): the computer's screens under a finger. Drawn as they are; a small control answers a
+   finger a little outside itself, and no key is named where there are none. ══ */
+:root[data-ui="iron"].is-touch:not([data-phone]) .hs-win-head > :is(.hs-close, .hs-help) { width: 28px; height: 28px; background-size: 100% 100%; }
+:root[data-ui="iron"].is-touch:not([data-phone]) :is(.ik-tab, .hh-tool.is-link, .hs-goto, .itl-back, .itl-more, .ha-tab, .hk-x, .hh-seg, .si-tog, .si-cat, .so-check, .wk-chk, .tr-use, .ti-check) { position: relative; }
+:root[data-ui="iron"].is-touch:not([data-phone]) :is(.ik-tab, .hh-tool.is-link, .hs-goto, .itl-back, .itl-more, .ha-tab, .hk-x)::before,
+:root[data-ui="iron"].is-touch:not([data-phone]) :is(.hh-seg, .si-tog, .si-cat, .so-check, .wk-chk, .tr-use, .ti-check, .itl-stop)::after { content: ''; position: absolute; inset: -7px -2px; }
+:root[data-ui="iron"].is-touch:not([data-phone]) .hs-win-head > .hs-help::before { content: ''; position: absolute; inset: -10px 0 -8px -16px; }
+:root[data-ui="iron"].is-touch:not([data-phone]) .hs-win-head > .hs-close::before { content: ''; position: absolute; inset: -10px -14px -8px 0; }
+:root[data-ui="iron"].is-touch:not([data-phone]) :is(.hs-launch-key, .hi-feed-chat > kbd) { display: none; }
+:root[data-ui="iron"].is-touch:not([data-phone]) .hi-dock-c::before { content: none; }
+:root[data-ui="iron"].is-touch:not([data-phone]) .si .si-cats > .si-cat.si-cat { min-height: 34px; }
+:root[data-ui="iron"].is-touch:not([data-phone]) .so-honor .so-lb-b.so-lb-b { height: 34px; line-height: 34px; }
+:root[data-ui="iron"].is-touch .stg .stg-say:not(.is-said, .is-answer) { display: none; }   /* it names keys */

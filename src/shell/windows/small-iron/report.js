@@ -7,6 +7,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/annex.js';
 import '../../../data/text/late/crew.js';
+import '../../../data/text/late/moderation.js';
 import { REPORT_REASONS, REPORT_NOTE_MAX } from '../../../data/report-reasons.js';
 import { CHAT_TABS } from '../../../data/chat-channels.js';
 import { ITEMS } from '../../../data/items.js';
@@ -19,6 +20,7 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { faceHtml, paintFigures } from '../social-iron/figures.js';
 import { showHtml, hideTip } from '../item-tip.js';
+import { keylessOn } from '../../key-words.js';
 import { well, secHtml, markHtml, footHtml, closeBtn } from './parts.js';
 
 /** The line a report names as this page holds it: { words, tab } with the chat room's id, or null once it has scrolled out. Pure. */
@@ -65,8 +67,8 @@ function whoHtml(ctx, social, r, f, again) {
     + (line ? well('<p>' + esc(t('annex.quote', { words: line.words })) + '</p>', 'is-quote') : '');
 }
 /* the window once it has nothing left to fill in: sent, or opened on nobody */
-const endHtml = (r, blocked) => (r ? IK.row(t('annex.rep_report'), t('moderation.sent'), { tone: 'gain' }) + IK.row(r.name, t(blocked ? 'annex.rep_blocked' : 'annex.rep_not_blocked'))
-  : '<p class="sm-none">' + esc(t('annex.rep_none')) + '</p>' + IK.row(t('annex.rep_how'), t('annex.rep_how_v')))
+const endHtml = (r, blocked, keys) => (r ? IK.row(t('annex.rep_report'), t('moderation.sent'), { tone: 'gain' }) + IK.row(r.name, t(blocked ? 'annex.rep_blocked' : 'annex.rep_not_blocked'))
+  : '<p class="sm-none">' + esc(t('annex.rep_none')) + '</p>' + (keys ? IK.row(t('annex.rep_how'), t('annex.rep_how_v')) : '<p class="sm-none">' + esc(t('moderation.none_touch')) + '</p>'))
   + '<div class="sm-foot">' + closeBtn(t('controls.close'), 'report-player', { cls: 'is-wide' }) + '</div>';
 
 export function patchReport(host, ctx, { social, r, f }, again) {
@@ -77,7 +79,7 @@ export function patchReport(host, ctx, { social, r, f }, again) {
   paintFigures(root, ctx.doc);
   attr(at('.sm-rp-form'), 'hidden', open ? null : '');
   attr(at('.sm-rp-end'), 'hidden', open ? '' : null);
-  if (!open) { markup(at('.sm-rp-end'), endHtml(r, blocked)); return; }
+  if (!open) { markup(at('.sm-rp-end'), endHtml(r, blocked, !keylessOn(ctx))); return; }
   for (const input of root.querySelectorAll('[name="sm-rp-reason"]')) { prop(input, 'checked', input.value === f.reason); prop(input, 'disabled', busy); }
   const note = at('.sm-rp-note'), box = at('.sm-rp-block-on'), go = at('[data-hs-act="report-send"]');
   /* a new report starts with an empty note */

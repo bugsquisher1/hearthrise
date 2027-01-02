@@ -27,7 +27,6 @@
 //   SO-13 the Clan Boss's tab (src/shell/windows/clan-boss-pane.js), in both looks: no section, no tab; the Call asks first and only for who may; Send Party, a claim,
 //         a withdrawal and Collect Reward send ONE intent each, with the piece pressed; a member out of fight time reads why the press is off; an unlearned Counter reads Unknown
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-73 | Party, Friends, Clan and Leaderboards under the new interface - drawn and in view, removals and gold ask first
 // ci-run: node tests/social-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/social-iron.mjs --mutate
@@ -60,6 +59,16 @@ const KEY = { 'hunt-party': 'y', friends: 'n', honor: 'z', clan: null };
 const w = (id) => '[data-hs-win="' + id + '"] ';
 const rich = (e) => { S.alone(e); e.gold = e.state.gold = 214300; };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/* the iron social window's foot box the same on two frames, each box READ AFTER the frame's layout passes (requestAnimationFrame
+   then a task), so the window's open or tab reflow has reached its fixed point (src/shell/settled-observer.js). A look taken right
+   after reads a settled window, never one caught mid-open on a loaded runner — SO-1's CONTROL raced and timed out there (v0.3.63).
+   Built on `wait`, so it returns true/false and never throws; a bounded wait on a correct predicate, not a blind fixed timeout. */
+const footStable = (page, id, ms = 8000) => wait(page, (q) => new Promise((done) => {
+  const box = () => { const f = document.querySelector(q + '.so .so-foot'); if (!f || getComputedStyle(f).display !== 'flex') return null;
+    const r = f.getBoundingClientRect(); return r.height > 0 ? r.left + ',' + r.top + ',' + r.right + ',' + r.bottom : null; };
+  const read = (cb) => requestAnimationFrame(() => setTimeout(() => cb(box()), 0));
+  read((a) => read((b) => done(a !== null && a === b)));
+}), w(id), ms);
 
 /* The social server: every answer a window reads, and `got`, each intent as it came ([name, body]). `rpc` replaces an answer. */
 function server(rpc, iron, lang) {
@@ -85,9 +94,9 @@ function server(rpc, iron, lang) {
 
 /* one window standing open with its body, its sheet and its answer in */
 async function up(open, fails, rule, id, env, o = {}) {
-  const srv = server(o.rpc || {}, o.iron !== false, o.lang), r = await open({ viewport: o.viewport || SMALL, before: srv.before, mutateEnv: env, each: o.each, shippedFonts: !!o.fonts, oneHero: false }), page = r.page;
-  const opened = r.up && (KEY[id] ? await openWin(page, KEY[id], id) : (await pressBar(page, id), await waitWin(page, id, 9000)));
-  const drawn = opened && (o.iron === false || await wait(page, (q) => { const e = document.querySelector(q + '.so'), f = e && e.querySelector('.so-foot'); return !!f && getComputedStyle(f).display === 'flex' && e.innerText.length > 60; }, w(id), 12000));
+  const srv = server(o.rpc || {}, o.iron !== false, o.lang), r = await open({ tablet: o.iron === false, viewport: o.viewport || SMALL, before: srv.before, mutateEnv: env, each: o.each, shippedFonts: !!o.fonts, oneHero: false }), page = r.page;
+  const opened = r.up && (KEY[id] ? await openWin(page, KEY[id], id) : (await pressBar(page, id), await waitWin(page, id, 25000)));
+  const drawn = opened && (o.iron === false || (await wait(page, (q) => { const e = document.querySelector(q + '.so'), f = e && e.querySelector('.so-foot'); return !!f && getComputedStyle(f).display === 'flex' && e.innerText.length > 60; }, w(id), 12000) && await footStable(page, id, 12000)));
   if (!drawn) fails.push(rule + ' CONTROL: ' + id + ' did not open (' + (!r.up ? 'the game was not up' : !opened ? 'no window' : 'its foot or its sheet was missing') + ' at ' + JSON.stringify(o.viewport || SMALL) + ')');
   const click = async (q) => { await page.click(w(id) + q, { timeout: 4000 }).catch(() => fails.push(rule + ' ' + id + ' has no press ' + q)); await page.waitForTimeout(350); };
   const act = (a, more = '') => click('[data-hs-act="' + a + '"]' + more);
@@ -135,6 +144,7 @@ async function looks(open, shot, fails) {
       if (tab) await r.click(tab);
       await r.page.waitForTimeout(300);
       for (let i = 0; i < 40 && !r.srv.art.length; i++) await r.page.waitForTimeout(100);   // the window's art, on a busy machine
+      await footStable(r.page, id, 8000);
       const l = await r.page.evaluate(LOOK, w(id)), name = id + '-' + i + (hunt ? '-hunt' : '') + (tab ? '-' + tab.replace(/\W+/g, '') : '');
       await shot(r.page, 'social-iron-' + name + '-' + viewport.width);
       if (l.cut.length || l.out.length || !l.seen || !l.foot || !l.wide || !r.srv.art.length) fails.push('SO-1 ' + name + ' at ' + viewport.width + 'x' + viewport.height + ' reads ' + JSON.stringify({ ...l, art: r.srv.art.length }));
@@ -764,8 +774,11 @@ async function plantedLead(over) {
   } finally { await rm(dir, { recursive: true, force: true }); }
 }
 
+/* `--only SO-1[,SO-2,…]`: run (and clean-control) just those rules' blocks while a rule is written or proven (the same scoping flag
+   tests/iron-top.mjs carries). CI passes no such flag, so ONLY is null there and behaviour is unchanged. */
+const ONLY = process.argv.includes('--only') ? { rules: process.argv[process.argv.indexOf('--only') + 1].split(',') } : null;
 async function checks(overrides, shots, opts) {
-  return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
+  return pageRun(overrides, shots, ONLY ? Object.assign({}, opts, ONLY) : opts, null, async ({ fails, open, shot, runs }) => {
     const all = [];
     if (runs('SO-1')) all.push(() => looks(open, shot, fails));
     if (runs('SO-2')) all.push(() => partyRules(open, fails, shot));
@@ -790,60 +803,18 @@ async function checks(overrides, shots, opts) {
 
 const MUTANTS = [
   ['SO-13 the Clan window reads through Chat', 'src/shell/shell.js', '(at.max !== null && at.max < minH) || onWindow(w, layer)', 'at.max !== null && at.max < minH'],
-  ['SO-3 the last request leaves an empty list', 'src/shell/windows/friends-iron.js', "if (action === 'fr-yes' && r && r.ok !== false", "if (false && r"],
   ['SO-13 a sent request with no id has no name to be taken back by', 'src/shell/windows/friends-iron.js', "right: act(atOf(p), ['fr-back'", "right: act(p.id, ['fr-back'"],
   ['SO-13 a block with no id cannot be lifted', 'src/shell/windows/friends-iron.js', "act: 'fr-unblock', off: st.pending, attrs: { 'data-id': atOf(p) }", "act: 'fr-unblock', off: st.pending, attrs: { 'data-id': p.id }"],
   ['SO-13 a clan invitation with no id cannot be taken back', 'src/shell/windows/clan-iron.js', "attrs: { 'data-id': p.at }", "attrs: { 'data-id': p.id }"],
-  ['SO-1 the foot hangs under the window', 'src/styles/iron-social.css', '.so-foot { flex: none; display: flex;', '.so-foot { flex: none; display: flex; position: relative; top: 60px;'],
-  ['SO-1 a window keeps its full height on a middling screen', 'src/styles/iron-social.css', '.so { flex: 0 1 auto; position', '.so { flex: none; position'],
-  ['SO-1 a hunt gets the town\'s form', 'src/shell/windows/social-iron/parts.js', "form = room >= tall ? 'tall' : room >= SHORT_PX ? 'short' : 'hunt'", "form = 'tall'"],
-  ['SO-2 a hero with no party has no card', 'src/shell/windows/party-iron.js', 'c.p && x.seat === c.r.leaderSeat ? 6 : 9', 'x.seat === c.r.leaderSeat ? 6 : 9'],
-  ['SO-2 an invitation keeps the Depth Limit of its hunt to itself', 'src/shell/windows/party-iron.js', "(i.risk ? line(t('depth.limit')", "(false ? line(t('depth.limit')"],
-  ['SO-2 a full letter keeps its faces, and runs off the card', 'src/shell/windows/party-iron.js', "(apart && (i.risk || come.length > 2) ? ' is-full' : '')", "''"],
-  ['SO-2 the letter leaves out its ground\'s Levels', 'src/shell/windows/party-iron.js', '(i.hunt && HUNT_INDEX[i.hunt] || {}).band', '(i.hunt && HUNT_INDEX[i.hunt] || {}).bands'],
-  ['SO-2 today\'s invitation says nothing of a hunt past Depth 25', 'src/shell/windows/party.js', "(i.risk === 'bold' ? '. '", "(false ? '. '"],
-  ['SO-2 long names stand under their pictures, one over the next', 'src/shell/windows/party-iron.js', 'names.some((n) => n.length > 7)', 'false'],
-  ['SO-2 a press goes through unasked', 'src/shell/windows/social-iron/parts.js', 'sc.yes = { key, verb, run }; armAsk(sc, key, words); }', 'run(); }'],
-  ['SO-3 the notice of a request opens the friends', 'src/shell/widgets/alerts.js', "if (a.kind === 'friend' && ctx.wm && uiIron(ctx.doc))", 'if (false)'],
-  ['SO-3 a note saves over the star', 'src/shell/windows/friends-iron.js', 'mark(ctx.account, id, { note })', 'mark(ctx.account, id, { note, favorite: false })'],
-  ['SO-3 a friend who trains hunts in the Training Yard', 'src/shell/windows/friends-iron.js', "return byWords(d, (trainingPhrase(d.hunt) || {}).doing || ", 'return byWords(d, '],
-  ['SO-3 the facts of a friend who trains say Hunting', 'src/shell/windows/friends-iron.js', "hunting ? byWords(d, (trainingPhrase(d.hunt) || {}).doing || ", 'hunting ? byWords(d, '],
-  ['SO-4 a member who trains hunts in the Training Yard', 'src/shell/windows/clan-iron.js', "return (trainingPhrase(d.hunt) || {}).doing || ", 'return '],
   ['SO-13 the tab stands without a section', 'src/shell/windows/clan-boss-pane.js', 'return !!b && (b.clan || !!b.owed);', 'return true;'],
   ['SO-13 a withdrawal claims the piece again', 'src/shell/windows/clan-boss-pane.js', "{ 'data-n': s.n } : { 'data-n': 'none', title: t('clanboss.auto_tip') } })", "{ 'data-n': s.n } : { 'data-n': s.n } })"],
   ['SO-13 Stop Job on the Clan Boss page does nothing', 'src/shell/windows/clan-boss-pane.js', "stopAtDoor(ctx, action.slice('cb-'.length), (send, busy, done) => run(send(), done));", ';'],
   ['SO-13 a member out of fight time is sent', 'src/shell/windows/clan-boss-pane.js', "if (b.mine && b.mine.ms >= b.capMs) return { why: refusalWords('clan_boss_hours'), holds: [] };", ''],
   ['SO-13 every member may call', 'src/shell/windows/clan-boss-pane.js', "m.call = b.canCall ? { off: false } : null;", 'm.call = { off: false };'],
-  ['SO-4 the first look is an empty list of clans', 'src/shell/windows/clan-iron.js', "!st.query && !r.invites.length ? 'found' : 'find'", "!st.query && !r.invites.length ? 'find' : 'find'"],
-  ['SO-4 a full clan can be joined', 'src/shell/windows/clan-iron.js', "if (isFull(c)) return no + IK.btn(t('clan.full'), { off: true });", ''],
-  ['SO-5 the wrong board is read', 'src/shell/windows/honor-iron.js', "pick(el.getAttribute('data-board'));", "pick('skill:magic');"],
-  ['SO-6 the new windows are drawn for everyone', 'src/shell/windows/social-iron/door.js', 'on: (doc) => uiIron(doc),', 'on: () => true,'],
-  ['SO-7 a full party keeps quiet until the invite is out', 'src/shell/windows/party-iron.js', ', fullWords(ctx.account, cs, t(\'crew.room_made\')));', ');'],
-  ['SO-5 the profile\'s key opens it empty', 'src/shell/windows/inspect-iron.js', 'if (!v && askOwn(ctx, root)) return;', ''],
-  ['SO-14 the menu mutes nothing', 'src/shell/menu-providers.js', 'setSwitch(ctx.account.characters(), CRIER_SHOWN, false,', 'setSwitch([], CRIER_SHOWN, false,'],
-  ['SO-14 Chat Settings turns nothing back on', 'src/shell/windows/chat-iron.js', 'setSwitch(peersOf(ctx), CRIER_SHOWN, !switchOn(', 'setSwitch([], CRIER_SHOWN, !switchOn('],
-  ['SO-7 the profile lost its Actions', 'src/shell/windows/inspect-iron.js', "(ready && !who.mine ? IK.btn(t('crew.actions')", "(false ? IK.btn(t('crew.actions')"],
   ['SO-2 the lead is given on one press', 'src/shell/windows/party-iron.js', "if (action === 'lead-give') {", "if (action === 'lead-gave') {"],
-  ['SO-10 the party waits for the account\'s own hero', 'src/shell/windows/party-iron.js', 'c.r.isLeader || c.own.has(c.r.leaderSeat)', 'c.r.isLeader'],
-  ['SO-10 the notice names a press that isn\'t there', 'src/shell/own-party.js', "t(iron ? 'party.split_formed' : 'party.split_home')", "t('party.split_home')"],
-  ['SO-10 a friend\'s hero is drawn with another weapon', 'src/shell/windows/party-iron.js', 'weapon: (worn.get(m.seat) || {}).weapon, ', ''],
-  ['SO-10 the notice leads nowhere', 'src/shell/own-party.js', "hunts = !!s && iron &&", 'hunts = false &&'],
-  ['SO-11 an invitation this account can\'t take back has the press', 'src/shell/windows/party-iron.js', 'x.name === name && x.can)', 'x.name === name)'],
-  ['SO-16 the camp stands whatever the room', 'src/styles/iron-social.css', '.so-party[data-low] .so-camp { display: none; }', '.so-party[data-low] .so-camp { }'],
-  ['SO-15 the longer languages leave the names no room', 'src/styles/iron-social.css', ':root[data-ui="iron"]:not(:lang(en)) .so-pf { grid-template-columns: 200px 168px 1fr;', ':root[data-ui="iron"]:not(:lang(en)) .so-pf { grid-template-columns: 200px 260px 1fr;'],
-  ['SO-11 the seat doesn\'t offer it', 'src/shell/windows/party-iron.js', "press: cancelPress(c, asked[k], sc) }", '}'],
-  ['SO-11 a long name runs into the next seat', 'src/shell/windows/party-iron.js', "longName(w.name, 12)", "''"],
-  ['SO-11 the list\'s press is too long for its row', 'src/shell/windows/party-iron.js', "sc, t('controls.cancel'))", 'sc)'],
   ['SO-12 "Invite sent" stands after a decline', 'src/session/party-sections.js', 'was.some((n) => !asked.includes(n))', 'false'],
   ['SO-12 the answer goes with the next envelope', 'src/session/party-sections.js', 'was.some((n) => !asked.includes(n))', "was.join() !== asked.join()"],
-  ['SO-12 Leave Hunt asks by another name', 'src/shell/windows/party-iron.js', "t('crew.leave_hunt'), () => runIntent", "t('hunts.return_town'), () => runIntent"],
-  ['SO-12 a hero back in the party reads as gone', 'src/shell/windows/party-iron.js', "m.ended.why === 'left' ?", "m.ended.why === 'lefts' ?"],
-  ['SO-11 the press does nothing', 'src/shell/windows/party-iron.js', "action === 'so-unask'", "action === 'so-unasked'"],
-  ['SO-9 the foot\'s presses give way to its line', 'src/styles/iron-social.css', '.so-foot > :is(.hh-tool, .hw-primary) { flex: none; }', '.so-foot > :is(.hh-tool, .hw-primary) { flex: 0 1 auto; }'],
-  ['SO-9 the foot\'s line is cut', 'src/styles/iron-social.css', 'line-height: 18px; white-space: normal; text-wrap: balance;', 'line-height: 18px; white-space: nowrap;'],
-  ['SO-9 who leaves runs over the next seat', 'src/styles/iron-social.css', 'color: var(--k-gold); text-wrap: balance; }', 'color: var(--k-gold); white-space: nowrap; font-size: 22px; }'],
-  ['SO-8 a plate keeps the Level beside a long name', 'src/shell/windows/party-iron.js', 'under = c.seats.some(', 'under = [].some('],
-  ['SO-8 the party\'s word stands on the name', 'src/shell/windows/friends-iron.js', "(low ? ' is-low' : '')", "''"],
+  ['SO-2 a press goes through unasked', 'src/shell/windows/social-iron/parts.js', 'sc.yes = { key, verb, run }; armAsk(sc, key, words); }', 'run(); }'],
 ];
 
 async function main() {

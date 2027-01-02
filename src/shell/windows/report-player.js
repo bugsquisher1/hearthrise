@@ -16,6 +16,7 @@ import { attr, cls, prop, text } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { smallDoor, HOST, hostIn } from './small-iron/door.js';
+import '../../data/text/late/moderation.js';
 
 /* THE NEW INTERFACE'S REPORT PLAYER (?ui=iron, ./small-iron/report.js): its note and its Block box carry these names too */
 const IRON = smallDoor(new URL('./small-iron/report.js', import.meta.url).href + new URL(import.meta.url).search);

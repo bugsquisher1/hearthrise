@@ -16,7 +16,7 @@
 //   (2027-04-23-training-gear.sql, Tyler 2026-11-14: the training items, one a skill, 300%.)
 // ════════════════════════════════════════════════════════════════════════
 import { askVia } from './intent-ledger.js';
-import { afterRefusal, quoted } from './quoted-ask.js';
+import { afterRefusal, quoted, rereadOthers } from './quoted-ask.js';
 import { PLACES } from './training-sections.js';
 
 const WORD = /^[a-z0-9_]{1,64}$/;
@@ -32,11 +32,6 @@ function refused(ans, verb) {
   return { ok: false, error: (typeof b.error === 'string' && b.error) || (ans && ans.error) || 'refused', verb,
     fee: int(b.fee), price: int(b.price), purse: int(b.purse), busy: typeof b.busy === 'string' ? b.busy.slice(0, 40) : null,
     today: int(b.today), max: int(b.max) };
-}
-
-function rereadOthers(account, cs) {
-  const all = account && typeof account.characters === 'function' ? account.characters() : [];
-  return Promise.all(all.filter((o) => o !== cs && o && o.status !== 'closed' && typeof o.load === 'function').map((o) => o.load()));
 }
 
 /** Start training one skill. Resolves to { ok: true, skill } or the refusal { ok: false, error, verb, ... }.

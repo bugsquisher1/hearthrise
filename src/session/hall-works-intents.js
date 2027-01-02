@@ -9,18 +9,13 @@
 //       server's again; it names its verb `hall_work_buy` (src/data/refusal-words.js).
 // ════════════════════════════════════════════════════════════════════════
 import { askVia } from './intent-ledger.js';
-import { afterRefusal } from './quoted-ask.js';
+import { afterRefusal, rereadOthers } from './quoted-ask.js';
 import { refusalOf } from './refusal.js';
 import { newIdem } from './catch-up.js';
 
 const VERB = 'hall_work_buy';
 const usable = (account, cs) => !!account && !!account.server && typeof account.server.rpc === 'function'
   && !!cs && cs.status !== 'closed' && Number.isInteger(cs.slot);
-
-function rereadOthers(account, cs) {
-  const all = account && typeof account.characters === 'function' ? account.characters() : [];
-  return Promise.all(all.filter((o) => o !== cs && o && o.status !== 'closed' && typeof o.load === 'function').map((o) => o.load()));
-}
 
 /** Buy work `work` at `priceSeen` gold. Resolves { ok: true, work, gold } or the refusal { ok: false, error, verb, ... }. */
 export function buyHallWork(account, cs, work, priceSeen) {

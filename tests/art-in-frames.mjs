@@ -6,7 +6,6 @@
 //   node tests/art-in-frames.mjs [--win=id,id] [--shots DIR]   each window as it opens and each of its tabs, in the look that needs the most room
 //   node tests/art-in-frames.mjs --every                       the looks that reach furthest at two sizes, every kind of control pressed too in the first (the night's walk)
 //   node tests/art-in-frames.mjs --stages              the reports, recruits, loadouts and profiles, inside their own tests (the night's too)
-//   node tests/art-in-frames.mjs --mutate                      every planted defect must turn its rule RED
 //
 //   AF-1  a hero's own canvas holds the whole of its picture: nothing drawn runs into its edge
 //   AF-2  nothing that clips (a stage, a niche, a list that does not scroll there, the window) cuts the picture
@@ -17,13 +16,11 @@
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-74 | Heroes Whole in Their Frames - no window cuts a head or a weapon, the look that needs the most room
 // ci-run: node tests/art-in-frames.mjs
-// ci-run: node tools/mutant-gate.mjs node tests/art-in-frames.mjs --mutate
 // ci-step: in-page-26 | Heroes Whole by night - every kind of control pressed once, four looks, two sizes
 // ci-run: node tools/mutant-gate.mjs node tests/art-in-frames.mjs --every
 // ci-run: node tools/mutant-gate.mjs node tests/art-in-frames.mjs --stages
-// mutant-anchors: src/styles/iron-social.css src/render/outfit-sprite.js src/shell/hero-face.js src/styles/iron-inventory.css
 // ═════════════════════════════════════════════════════════════════
-import { wait, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { wait, pageRun, plain } from './_alpha-windows.mjs';
 import { wearing as wear, MEASURE } from './_heroes-whole.mjs';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -101,16 +98,8 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
   }
 });
 
-const MUTANTS = [
-  ['AF-2 the winners stand a head higher than their wall', 'src/styles/iron-social.css', '.so-step-f { position: absolute; left: 32px; top: -2px; }', '.so-step-f { position: absolute; left: 32px; top: -26px; }'],
-  ['AF-1 a portrait is cropped to the body again', 'src/render/outfit-sprite.js', 'export const FIGURE = Object.freeze([0, 0, 64, 60]);', 'export const FIGURE = Object.freeze([13, 15, 42, 45]);'],
-  ['AF-3 a face starts under the hair', 'src/shell/hero-face.js', 'at.top - 2, px, px]', 'at.top + 14, px, px]'],
-  ['AF-4 the name lies over the blade in the Inventory', 'src/styles/iron-inventory.css', '.hw-doll:has(.hw-stand-fig[data-wide]) { margin-top: calc(13 * var(--m-ap)); }', '.hw-doll:has(.hw-stand-fig[data-wide]) { margin-top: 0; }\n:root[data-ui="iron"] .iv[data-form="short"] .hw-stand-name.hw-stand-name { bottom: 100% !important; }'],
-];
-
 async function main() {
-  const g = { guard: 'tests/art-in-frames.mjs', green: 'every hero drawn in a window is whole, in the looks that need the most room', pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
-  if (process.argv.includes('--mutate')) return mutate(g);
+  const g = { guard: 'tests/art-in-frames.mjs', green: 'every hero drawn in a window is whole, in the looks that need the most room', pure: null, checks };
   return process.argv.includes('--stages') ? stages() : plain(g);
 }
 

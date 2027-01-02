@@ -21,7 +21,6 @@
 //         hunting hero's time is said whole or not at all ("Session 2h …")
 //   HI-9  a hero at the Training Yard says Training, never Hunting
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-22 | Heroes under the new interface - rows whole in view, one page a hero, nothing said twice
 // ci-run: node tests/heroes-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/heroes-iron.mjs --mutate
@@ -93,6 +92,21 @@ async function checks(overrides, shots, opts) {
           }
         }
         if (errors.length) fails.push('HI-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
+        await ctx.close();
+      }
+      /* the longest rows: in Polish with Talent Points to spend each row takes a second line, and the fourth hero was out of view with nothing saying so (the outside checker, 2027-01-02) */
+      for (const [width, height] of [[1366, 641], [1366, 768], [1600, 899], [1920, 1080]]) {
+        const at = ' in Polish at ' + width + 'x' + height, pts = (e) => { e.talents = talentsAt(30, 'sword'); };
+        const { ctx, page, up } = await open({ viewport: { width, height }, shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript(() => localStorage.setItem('hr.lang', 'pl-PL@1')); }, mutateEnv: (e) => { account(true)(e); pts(e); }, each: pts });
+        if (!up || !(await openFour(page))) fails.push('HI-1 four heroes did not open' + at);
+        else {
+          await page.waitForTimeout(500); await shot(page, 'heroes-pl-' + width + 'x' + height);
+          const r = await page.evaluate(LOOK, W), two = await page.$$eval(W + '.hz-list .hz-facts', (l) => l.filter((e) => e.offsetHeight > 30).length);
+          const over = await page.$$eval(W + '.hz-list > .hz-row', (l) => l.slice(1).filter((e, i) => e.getBoundingClientRect().top < l[i].getBoundingClientRect().bottom + 2).length);
+          if (process.env.HI_SAY) console.log(at, two, over, r.whole, r.scrolls, await page.$$eval(W + '.hz-list > .hz-row', (l) => l.map((e) => e.offsetHeight).join()));
+          if (two !== 4) fails.push('HI-1 CONTROL: ' + two + ' rows take a second line' + at);
+          if (r.whole !== 4 || r.scrolls || over) fails.push('HI-1 only ' + r.whole + ' of 4 heroes stand whole in view' + at + (over ? ', and rows lie on each other' : ''));
+        }
         await ctx.close();
       }
     }
@@ -214,7 +228,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     if (runs('HI-5')) {
-      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: account(true) });
+      const { ctx, page, up } = await open({ tablet: true, viewport: { width: 1366, height: 768 }, mutateEnv: account(true) });
       if (!up || !(await openWin(page, 'o', 'characters'))) fails.push('HI-5 the live window did not open');
       else {
         await wait(page, (w) => document.querySelectorAll(w + '.hw-char').length === 4, W, 4000);
@@ -233,7 +247,7 @@ const MUTANTS = [
   ['HI-8 a hunt on a short screen folds the points away', 'src/styles/heroes.css', '{ position: absolute; right: 0; top: calc(2 * var(--m-ap)); }', '{ flex: none; }'],
   ['HI-8 no row says its Talent Points', 'src/shell/windows/characters-iron.js', "  prop(spend, 'hidden', !points);", "  prop(spend, 'hidden', true);"],
   ['HI-8 an icon hangs over its button\'s edge', 'src/styles/heroes.css', 'grid-template-columns: minmax(0, 1fr); place-items: center;', 'place-items: center;'],
-  ['HI-1 a small laptop keeps the tall rows', 'src/styles/heroes.css', '.hz:not(.is-hunting) .hz-row { padding-block: clamp(0px, 100vh - 756px, 2 * var(--m-ap)); }', '.hz:not(.is-hunting) .hz-row { padding-block: calc(4 * var(--m-ap)); }'],
+  ['HI-1 a small laptop keeps the tall rows', 'src/styles/heroes.css', '.hz:not(.is-hunting) .hz-row { padding-block: 0; }', '.hz:not(.is-hunting) .hz-row { padding-block: calc(4 * var(--m-ap)); }'],
   ['HI-7 the time is squeezed beside the activity', 'src/styles/heroes.css', '.hz.is-hunting .hz-row:not(.is-shut) { grid-template-columns: 48px minmax(0, 1fr) 140px auto; }', '.hz.is-hunting .hz-row:not(.is-shut) { grid-template-columns: 48px minmax(0, 1fr) 320px auto; }'],
   ['HI-7 a hero not playing takes the playing row\'s columns', 'src/styles/heroes.css', '.hz.is-hunting .hz-row:not(.is-shut) { grid-template-columns: 48px minmax(0, 1fr) 140px auto; }', '.hz.is-hunting .hz-row { grid-template-columns: 48px minmax(0, 1fr) 160px auto; }'],
   ['HI-1 the rows keep their full height in a hunt', 'src/shell/windows/characters-iron.js', "cls(root, 'is-hunting', !!hunt && !hunt.ended);", "cls(root, 'is-hunting', false);"],

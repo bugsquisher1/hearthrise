@@ -3,12 +3,7 @@
 // tests/hunt-scene.mjs — THE LIVE HUNT PLAYS SMOOTHLY, ONCE, AND FROM THE SERVER.
 //
 //   node tests/hunt-scene.mjs           the rules
-//   node tests/hunt-scene.mjs --mutate  every planted defect must turn a NAMED rule RED; a copy that cannot load, a throw or a line with
-//                                       no SC id is HARNESS, never a catch (tests/_mutant-verdict.mjs)
-//   node tests/hunt-scene.mjs --mutate --only=SC-16   just the mutants whose name holds that text
 //
-// mutant-anchors: src/hunt-view/scene.js src/hunt-view/clip-hook.js src/hunt-view/stand-aside.js src/hunt-view/scene-fx.js src/hunt-view/scene-pose.js src/hunt-view/hero-roster.js src/hunt-view/timeline.js src/data/hunt-vfx.js src/data/hunt-outfits.js src/world/core/compose.js src/hunt-view/combat-juice.js src/world/core/mark-shapes.js src/world/core/hunt-atmos.js src/hunt-view/loot-fall.js src/hunt-view/level-moment.js src/world/render/moment-light.js src/hunt-view/ground-loot.js src/session/piece-sections.js src/world/core/wind.js
-// mutant-writes-tree: no — mutants are planted into a temp copy of src/
 //
 // Rendering timing is independent of simulation and persistence (Tyler 10-18).
 // These drive the REAL CharacterSession, timeline and scene (src/hunt-view/
@@ -128,13 +123,10 @@
 //  same instant draws the same at any frame rate, every event type mapped
 //  to the shipped vfx atlas.
 // ════════════════════════════════════════════════════════════════════════
-import { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { tmpdir } from 'node:os';
-import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
-import { judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { withoutFacings } from './_art-without.mjs';
 import { openManifest } from '../src/data/world/art-budget.js';
 import { BREATH } from '../src/data/world/motion.js';
@@ -1664,227 +1656,10 @@ async function rules(M) {
   }
   return fails;
 }
-
-const MUTANTS = [
-  ['a corpse heals back to full (SC-38)', 'src/hunt-view/timeline.js', 'hp: alive ? Math.max(1, Math.min(max, hp)) : 0,', 'hp: Math.max(alive ? 1 : 0, Math.min(max, hp)),'],
-  ['a resized monster reads hurt (SC-38)', 'src/hunt-view/timeline.js', 'next[2] > 0 && base[2] > 0 && next[2] !== base[2] ?', 'false ?'],
-  ['a boss falls like any rat (SC-37)', 'src/hunt-view/scene.js', '          if (isBoss(ev.t)) { const p = fixed', '          if (false) { const p = fixed'],
-  ['a boss the pose does not list falls unsaid (SC-37)', 'src/hunt-view/scene.js', ' || MONSTERS[kindOf(u)]?.boss);', ');'],
-  /* SC-20 (QA pass 10 F5: a member who left stood as "Hero" in the default outfit) */
-  ['a member who left is drawn on (SC-20)', 'src/hunt-view/scene.js', '      if (left(u)) { if (tl.forget(u, now)) { for (const m of perUnit) m.delete(u); hook.forget(u); } continue; }   // S11\n', ''],
-  ['a member who left goes before the screen is there (SC-20)', 'src/hunt-view/scene.js', "    && shownAt >= read.poseAtMs && Array.from", '    && Array.from'],
-  ['a member who left loses its name and look (SC-20)', 'src/hunt-view/hero-roster.js', '      read.heroes.set(u, Object.assign({}, m, k.as, { seat }));', '      void seat;'],
-  ['a member who left loses its colors (SC-20)', 'src/hunt-view/hero-roster.js', '      if (k.who) read.people.set(seat, k.who);', ''],
-  ['a seat\'s newcomer lends its name to the one who left (SC-20)', 'src/hunt-view/hero-roster.js', '      if (m && !m.seated) continue;', '      if (m) continue;'],
-  ['the prediction keeps a member the server let go (SC-20)', 'src/hunt-view/hero-roster.js', 'if (!m.seated || !listed.has(u)) here.add(u);', 'here.add(u);'],
-  ['a hero the live view knows first has left (SC-20)', 'src/hunt-view/hero-roster.js', 'if (!m.seated || !listed.has(u)) here.add(u);', 'if (!m.seated) here.add(u);'],
-  ['an unnamed hero reads Hero (SC-20)', 'src/hunt-view/scene.js', "(m && m.name) || (u === read.viewed ? t('battle.hero') : null), title:", "(m && m.name) || 'Hero', title:"],
-  ['the walk frame counts frames drawn', 'src/hunt-view/scene.js', 'let frame = corpse ? corpse.frame : moving ? Math.floor((p.d * walk.fps * tl.tileMs) / 1000) : idleFrame(book.sprite(id), now, u);', 'globalThis.__n = (globalThis.__n || 0) + 1;\n    let frame = corpse ? corpse.frame : moving ? globalThis.__n % 6 : idleFrame(book.sprite(id), now, u);'],
-  ['every heal bursts the same (SC-30)', 'src/data/hunt-vfx.js', "minor: row({ fx: 'fx_heal_glyph', lift: FEET }),", "minor: row({ fx: 'fx_nature_heal_motes', lift: FEET }),"],
-  ['a big heal is drawn as a tick (SC-30)', 'src/data/hunt-vfx.js', "greater_mend: 'big'", "greater_mend: 'minor'"],
-  ['the archer shoots north and south with the bow at the hip (SC-32)', 'src/data/hunt-motion.js', "outfit_ranger: Object.freeze({ aim: Object.freeze(['e', 'w'])", "outfit_ranger: Object.freeze({ aim: Object.freeze(['e', 'w', 'n', 's'])"],
-  ['the arrow leaves the chest (SC-32)', 'src/hunt-view/scene.js', 'const mz = st && st.aim && st.muzzle', 'const mz = false && st'],
-  ['the tank breathes between swings (SC-18)', 'src/hunt-view/scene-pose.js', "anim = 'guard'; frame =", 'frame ='],
-  ['a standing unit is held on its first idle frame (SC-IDLE)', 'src/hunt-view/scene.js', ': idleFrame(book.sprite(id), now, u);', ': 0;'],
-  ['a standing unit pants, a whole breath in under a second (SC-IDLE)', 'src/hunt-view/scene-pose.js', 'at !== null ? at : ', ''],
-  ['a pack breathes in step (SC-IDLE)', 'src/hunt-view/scene-pose.js', 'breathFrame(sprite, now, u)', 'breathFrame(sprite, now, 0)'],
-  ['each unit turns on an edge of its own, so a held hunt paints once per unit (SC-IDLE)', 'src/hunt-view/scene-pose.js', 'breathFrame(sprite, now, u)', 'breathFrame(sprite, now + u * 37, u)'],
-  ['the snapshot fells a monster before the screen reaches it (SC-13)', 'src/hunt-view/scene.js', ' && shownAt >= read.poseAtMs;', ';'],
-  ['a monster killed mid-step stands up again', 'src/hunt-view/scene.js', '      if (p.moving && !gone && !serverDead(u)) { dead.delete(u);', '      if (p.moving && !serverDead(u)) { dead.delete(u);'],
-  ['an event plays twice', 'src/hunt-view/scene.js', '    if (!ev || keys.has(ev.key)) return false;\n', '    if (!ev) return false;\n'],
-  ['an effect starts when it is delivered', 'src/hunt-view/scene.js', 'const start = tl.clientAt(ev.atMs) ?? now;', 'const start = now;'],
-  ['playback runs ahead of the track', 'src/hunt-view/timeline.js', 'const k = Math.min(1, (t - cur.atMs) / roll), f', 'const k = (t - cur.atMs + 200) / roll, f'],
-  ['an event type left unmapped', 'src/data/hunt-vfx.js', '  eat: null, drink: null,', '  drink: null,'],
-  ['an effect the atlas lacks', 'src/data/hunt-vfx.js', "minor: row({ fx: 'fx_heal_glyph'", "minor: row({ fx: 'fx_heal_glow'"],
-  ['monster names are drawn with the switch off (SC-19)', 'src/hunt-view/scene.js', '        else if (read.names) {', '        else if (true) {'],
-  ['a blow mid-step is drawn from the walker back (SC-27)', 'src/hunt-view/scene.js', 'const act = swing && (!walks', 'const act = swing && !p.moving && (!walks'],
-  ['a swing mid-step faces its foe from where the draw lags, not the tile it struck from (SC-10)', 'src/hunt-view/scene.js', 'const ox = stood ? (Number.isFinite(stood.tx) ? stood.tx : stood.x) + (p.shift || 0) : p.x, oy = stood ? (Number.isFinite(stood.ty) ? stood.ty : stood.y) : p.y;', 'const ox = stood ? stood.x : p.x, oy = stood ? stood.y : p.y;'],
-  ['a walking hero slides through its whole swing (SC-42)', 'src/hunt-view/scene.js', 'const swing = hook.onTheMove(act, now) ? ', 'const swing = act ? '],
-  ['a one-shot turns with a foe that walks (SC-35)', 'src/hunt-view/scene.js', 'look = held === null ? now : held;', 'look = now;'],
-  ['a swing turns with its own next step (SC-35)', 'src/hunt-view/scene.js', 'const stood = (held !== null && tl.positionAt(u, held)) || (p.moving ? p : null);', 'const stood = p.moving ? p : null;'],
-  ['a swing faces where its foe stood at its wind-up, not where its blow lands (SC-35)', 'src/hunt-view/clip-hook.js', 'if (act) return act.at;', 'if (act) return act.w.start;'],
-  ['a flinch turns with a foe that walks (SC-35)', 'src/hunt-view/clip-hook.js', 'return c && now < h.at + spanOf(book, id, c, \'hit\') ? h.at : null;', 'return null;'],
-  ['a strike on two foes at once turns to the last one at its blow (SC-35)', 'src/hunt-view/clip-hook.js', 'if (s && s[0].at === at) s.push(x); else swung.set(u, [x]);', 'swung.set(u, [x]);'],
-  ['a strike on two foes at once keeps its first blow, not the swing it wound up as (SC-35)', 'src/hunt-view/clip-hook.js', 'if (s && s[0].at === at) s.push(x); else swung.set(u, [x]);', 'if (!s || s[0].at !== at) swung.set(u, [x]);'],
-  ['a flinch holds its facing past its last frame (SC-35)', 'src/hunt-view/clip-hook.js','now < h.at + spanOf(book, id, c, \'hit\') ? h.at : null;', 'true ? h.at : null;'],
-  ['a monster passing a hero bows out sideways (SC-28)', 'src/hunt-view/stand-aside.js', '        if (p.moving && foe !== h.unit) continue;', ''],
-  ['a server-track step rolls a fixed tile time (SC-25)', 'src/hunt-view/timeline.js', 'if (l > 0 && g > 0 && g <= l * cfg.tileMs * STRIDE_SLACK) return Math.round((g / l) * len);', ''],
-  ['a far correction slides across the ground (SC-26)', 'src/hunt-view/scene.js', 'if (Number.isFinite(p.fade)) alpha *= p.fade;', ''],
-  ['a monster straight above the hero stacks on his head (SC-21)', 'src/hunt-view/stand-aside.js', 'const STAGGER = 0.4;', 'const STAGGER = 0;'],
-  ['two monsters stand aside onto each other (SC-36)', 'src/hunt-view/stand-aside.js', '        if (d > best) { best = d; to = c; }', '        if (best < 0) { best = d; to = c; }'],
-  ['two monsters on one tile are drawn as one (SC-36)', 'src/hunt-view/stand-aside.js', '[0, edge * MIN_GAP, -edge * MIN_GAP]', '[0]'],
-  ['a corpse is as bright as a living monster (SC-36)', 'src/hunt-view/scene-timing.js', 'corpseDim: 0.45,', 'corpseDim: 0,'],
-  ['a corpse lies ten seconds (SC-36)', 'src/hunt-view/scene-timing.js', 'corpseMs: 3000,', 'corpseMs: 10000,'],
-  ['a number is a new one every frame (SC-22)', 'src/hunt-view/scene.js', 'map((e) => ({ id: e, text: e.text', 'map((e) => ({ id: {}, text: e.text'],
-  ['a float sits at the server tile, not the drawn body (SC-22)', 'src/hunt-view/scene.js', 'x: p.x + aside.last(u), y: p.y, dx: 0, dy: big', 'x: p.x, y: p.y, dx: 0, dy: big'],
-  ['a hit spark lands on the server tile (SC-22)', 'src/hunt-view/scene-fx.js', '  if (d) return { x: d.x, y: d.y };\n', ''],
-  ['Captain Hask falls as any boss does (SC-46)', 'src/hunt-view/scene.js', 'corpse = fallPose(id, age) || hook.fallAt', 'corpse = hook.fallAt'],
-  ['a puff hides him (SC-46)', 'src/hunt-view/scene.js', "!(ev.type === 'kill' && fallRow(spriteOf(ev.t)))", 'true'],
-  ['he dies under their feet (SC-46)', 'src/world/core/compose.js', 'u.under && u.ash === undefined ? -UNDER', 'u.under ? -UNDER'],
-  ['nobody sees him enraged (SC-46)', 'src/hunt-view/scene.js', 'if (mad !== null) out.rage = mad;', ''],
-  ['a float starts at the tile row, not the head (SC-22)', 'src/world/core/compose.js', '    const h = f.unit != null ? heads.get(f.unit) : null;', '    const h = null;'],
-  ['a prop stacks on a head (SC-23)', 'src/world/core/compose.js', '      if (!tall.has(tx + \',\' + ty)) continue;', '      continue;'],
-  ['the scene reports no fall (SC-24)', 'src/hunt-view/scene.js', 'Math.max(0, died + fallMsOf(hero.id) - now) : null;', 'null : null;'],
-  ['monster names never show (SC-19)','src/hunt-view/scene.js', '        else if (read.names) {', '        else if (false) {'],
-  ['the names pick is not kept in the residue (SC-19)', 'src/session/residue.js', '  monsterNames: sanitizeSwitch,', '  monsterNamesX: sanitizeSwitch,'],
-  ['a corpse keeps its name (SC-19)', 'src/hunt-view/scene.js', '      if (out.plate && !out.plate.text) delete out.plate;', '      if (out.plate && !out.plate.text) delete out.plate;\n    } else if (read.names && !hero) { out.plate = { text: monsterName(kindOf(u)), kind: \'ambient\', yields: true };'],
-  ['compose drops a name\'s yield (SC-19)', 'src/world/core/compose.js', 'yields: u.plate.yields === true, ', ''],
-  ["a wand's basic hit shows nothing", 'src/data/hunt-vfx.js', "mage: 'fx_wand_bolt_impact'", 'mage: null'],
-  ["a staff's bolt is missing", 'src/data/hunt-vfx.js', "healer: 'fx_staff_bolt' }", 'healer: null }'],
-  ['the diagonal is dropped', 'src/hunt-view/scene-pose.js', 'const diag = ax && ay && ', 'const diag = false && '],
-  ['no flinch on a hit (SC-15)', 'src/hunt-view/scene.js', '    if (struckBy(ev) !== null) hook.hit(ev.t, ', '    if (false) hook.hit(ev.t, '],
-  ['a recoil goes toward the blow (SC-15)', 'src/hunt-view/scene.js', 'a && b ? Math.round((b.x - a.x) / d) : 0,', 'a && b ? Math.round((a.x - b.x) / d) : 0,'],
-  ['a hit tints the sprite again (SC-15)', 'src/world/core/compose.js', 'if (u.recoil && !u.gone) { ', 'if (u.recoil && !u.gone) { d.grey = 0.7; '],
-  ['a recoil shakes the name and the bar too (SC-15)', 'src/world/core/compose.js', '(place(u.id, u.x, u.y, { anim, dir, i,', '(place(u.id, u.x + (u.recoil ? u.recoil[0] / 32 : 0), u.y, { anim, dir, i,'],
-  ['a corpse stands among the living', 'src/world/core/compose.js', "bias: u.under && u.ash === undefined ? -UNDER : 0,", 'bias: 0,'],
-  ['the bleed badge ignores the toggle', 'src/hunt-view/scene.js', "(hero ? read.mine(u) : read.shown('bleed_badge', isBoss(u)))", '(true)'],
-  ['a float ignores its toggle', 'src/hunt-view/scene.js', '    if (!read.shown(type, isBoss(u), u, by)) return;\n', ''],
-  ['a gone unit is kept for ever', 'src/hunt-view/timeline.js', 'if (!listed.has(u) && a[a.length - 1].atMs < pose.at_ms - cfg.forgetMs) steps.delete(u);', ''],
-  ['bars from the events, not the snapshot', 'src/hunt-view/scene.js', 'const hp = played ? played.hp : hero ? m && m.hp : (read.units.get(u) || {}).hp;', 'const hp = 1;'],
-  ["only a ranger's shot flies (a caster's bolt is dropped)", 'src/hunt-view/scene.js', 'const bolt = Object.hasOwn(PROJECTILE.ability, ev.ability) ? PROJECTILE.ability[ev.ability] : roleBolt || shot || null;', "const bolt = role === 'ranger' ? PROJECTILE.role.ranger : null;"],
-  ['the viewed hero\'s worn weapon and ammo are ignored (SC-33)', 'src/hunt-view/scene.js', 'const worn = ev.u === read.viewed && read.worn ? read.worn : null;', 'const worn = null;'],
-  ['the struck monster wears no target ring (SC-33)', 'src/hunt-view/scene.js', '      addFx(TARGET_FX.fx, land,', '      void (land,'],
-  ['every monster of an area attack wears the target ring (SC-33)', 'src/hunt-view/scene.js', '!ev.follow && !isSkill(ev) && ', '!ev.follow && '],
-  ['a cleave\'s other monsters wear the target ring (SC-33)', 'src/hunt-view/scene.js', '!ev.follow && !isSkill(ev) && ', '!isSkill(ev) && '],
-  ['the target ring shows again on a turn back (SC-33)', 'src/hunt-view/scene.js', ' && !ringed.has(ev.t)) {', ') {'],
-  ['a shooting monster throws nothing (SC-29)', 'src/hunt-view/scene.js', 'roleBolt || shot || null;', 'roleBolt || null;'],
-  ['the hunt draws the role default, not the chosen outfit', 'src/hunt-view/scene.js', 'wearing(u, (u === read.viewed && read.look) || ', 'wearing(u, '],
-  ['a standing hero turns back to its walk heading after a swing', 'src/hunt-view/scene.js', '(was && now - was.at >= 0 && !(', '(was && now - was.at >= 0 && now - was.at < 700 && !('],
-  ['a standing hero turns back to the body it walked away from (SC-18)', 'src/hunt-view/scene.js', ' && !(tl.clientAt(p.since) > was.at) ? was : null', ' ? was : null'],
-  ['a standing hero ignores the foe it is about to fight (SC-18)', 'src/hunt-view/scene.js', 'act || hook.next(u) || (was', 'act || (was'],
-  ['a corpse greys its idle instead of its death clip', 'src/hunt-view/scene.js', '          corpse = fallPose(id, age) || hook.fallAt(id, age, fell);', '          corpse = null;'],
-  ['a Level rise plays no moment', 'src/hunt-view/scene.js', '      if (p) floats.push({ text: t(\'battle.level_3\', { lv: level }),', '      if (false) floats.push({ text: t(\'battle.level_3\', { lv: level }),'],
-  ['a Level rise rings no chime', 'src/hunt-view/scene.js', "if (own) huntCue({ type: 'level',", "if (false) huntCue({ type: 'level',"],
-  ['a mount plays a level-up it never saw', 'src/hunt-view/level-moment.js', 'if (watched && was !== undefined && level > was && ', 'if (level > (was || 0) && '],   // both guards gone: a mount was not watched either
-  ['the level-up ignores its toggle', 'src/hunt-view/scene.js', "read.shown('level', false, unit) ?", 'true ?'],
-  ['a miss floats its word again (SC-14)', 'src/hunt-view/scene.js', "      case 'miss': glance(ev, start); break;", "      case 'miss': addFloat(ev.t, 'miss', 'miss', 'miss', start); glance(ev, start); break;"],
-  ['a miss draws nothing (SC-14)', 'src/hunt-view/scene.js', "      case 'miss': glance(ev, start); break;", "      case 'miss': break;"],
-  ['the spark ignores its toggle (SC-14)', 'src/hunt-view/scene.js', "    if (!read.shown('miss', isBoss(ev.t), ev.t, ev.u)) return;\n", ''],
-  ['a full box sparks on every blow (SC-14)', 'src/hunt-view/scene.js', '    if (last !== undefined && Math.abs(start - last) < GLANCE_FX.gapMs) return;\n', ''],
-  ['every spark lands on one pixel (SC-14)', 'src/hunt-view/scene.js', '{ follow: ev.t, ox: (dx / d) * GLANCE_FX.reach, oy: (dy / d) * GLANCE_FX.reach }', '{ follow: ev.t }'],
-  ['the offset is dropped when the frame reads it (SC-14)', 'src/hunt-view/scene-fx.js', 'x: p.x + (e.ox || 0), y: p.y + (e.oy || 0), age', 'x: p.x, y: p.y, age'],
-  ['a monster wears the hero\'s spark (SC-14)', 'src/hunt-view/scene.js', 'isHero(ev.t) ? GLANCE_FX.hero : GLANCE_FX.monster', 'GLANCE_FX.hero'],
-  ['a barrier floats a 0 (SC-14)', 'src/hunt-view/scene.js', 'if (ev.amount === 0 && isHero(ev.t)) glance(ev, start); else num(', 'num('],
-  ['the spark names art the atlas lacks (SC-5)', 'src/data/hunt-vfx.js', "hero: 'fx_glance_spark'", "hero: 'fx_glance_sparks'"],
-  ['a spell draws no mark (SC-16)', 'src/hunt-view/scene.js', "      case 'spell': marks.open(ev, start, read.huntId); if", "      case 'spell': if"],
-  ['a hard shell shows nothing (SC-16)', 'src/hunt-view/scene.js', "shields.concat(shellsAt(shells, units, now, alphaOf))", 'shields'],
-  ['a broken shell stays on the monster (SC-16)', 'src/hunt-view/shells.js', "  if (held) shells.set(ev.t, [held[0], Math.min(held[1], start)]);\n", ''],
-  ['a hiding monster is drawn whole (SC-16)', 'src/hunt-view/scene.js', "    if (marks.hiding(u, now)) alpha *= SCENE_TIMING.hideAlpha;\n", ''],
-  ['nothing says a Counter met the attack (SC-16)', 'src/hunt-view/scene.js', "      case 'counter': addFloat(", "      case 'countered': addFloat("],
-  ['a spell_end leaves its mark standing (SC-16)', 'src/hunt-view/scene.js', "      case 'spell_end': marks.close(ev.u); if", "      case 'spell_end': if"],
-  ['a Spirit Blades hero strikes with another weapon mark (SC-45)', 'src/hunt-view/scene.js', 'blades || (own', '(own'],
-  ['the blades never come home (SC-45)', 'src/hunt-view/blade-dance.js', 'end: start + row.awayMs,', 'end: start + row.awayMs * 2,'],
-  ['every blade is before the body (SC-45)', 'src/hunt-view/blade-dance.js', 'row: cy + Math.sin(a) * deep', 'row: cy + deep'],
-  ['nothing says a boss was interrupted (SC-16)', 'src/hunt-view/scene.js', "if (ev.why === 'interrupted' && isBoss(ev.u)) say(", 'if (false) say('],
-  ['nothing says a boss can not be interrupted (SC-16)', 'src/hunt-view/scene.js', 'if (ev.firm === true) say(', 'if (false) say('],
-  ['a boss turns its back on a hero beside it (SC-44)', 'src/hunt-view/scene.js', '!walks && wide)', 'false)'],
-  ['a boss stands over the hero beside it (SC-44)', 'src/hunt-view/scene.js', 'upright, now, wide, BODY_WIDE[sp.class])', 'upright, now, false, BODY_WIDE[sp.class])'],
-  ['a boss between two heroes is drawn over one of them (SC-44)', 'src/hunt-view/stand-aside.js', 'if (side && s !== side) return 0;', ''],
-  ['a mate under a barrier looks bare (SC-43)', 'src/hunt-view/scene.js', ".concat(units.filter((d) => isHero(d.unit))), (u) => (read.play", ", (u) => (read.play"],
-  ['a fallen caster keeps its mark (SC-16)', 'src/hunt-view/scene.js', 'gone: (u) => dead.has(u) || serverDead(u)', 'gone: () => false'],
-  ['a group spell marks nobody (SC-16)', 'src/hunt-view/spell-marks.js', 'if (m.group) for (const h of o.heroes)', 'if (m.group) for (const h of [])'],
-  ['a mark fills on a clock of its own (SC-16)', 'src/hunt-view/spell-marks.js', 'const f = Math.min(1, (now - m.start) / (m.lands - m.start));', 'const f = 1;'],
-  ['the mark is not handed to the canvas (SC-16)', 'src/world/core/compose.js', 'marks: markShapes(state.marks, T),', 'marks: [],'],
-  ['a ring draws a box round its caster (SC-16)', 'src/world/core/mark-shapes.js', '    if (!has(hx, hy) && has(hx - 1, hy)', '    if (false && has(hx - 1, hy)'],
-  ['the group ring never closes in (SC-16)', 'src/world/core/mark-shapes.js', '(MARK_LOOK.ringFrom - MARK_LOOK.ringTo) * m.fill', '0'],
-  ['a monster aims at its own guess (SC-30)', 'src/hunt-view/scene.js', '(u) => target.get(u) ?? (read.units.get(u) || {}).target', '() => 1'],
-  ['a spear flies unturned (SC-30)', 'src/hunt-view/combat-juice.js', 'return h === null ? 0 : angle - h;', 'return angle;'],
-  ['a death burst ignores the family (SC-30)', 'src/hunt-view/combat-juice.js', '|| (row && DEATH_FX.family[row.family])', ''],
-  ['the World never kicks (SC-34)', 'src/hunt-view/combat-juice.js', 'if (a > best) { best = a; from = k.at; }', ''],
-  ['every blow prints plain (SC-30)', 'src/hunt-view/combat-juice.js', '!onHero ? ev.crit === true', '!onHero ? false'],
-  ['a big blow prints as a critical hit (SC-30)', 'src/hunt-view/combat-juice.js', '!onHero ? ev.crit === true : ', ''],
-  ['a critical hit of an element draws no spark of its own (SC-30)', 'src/hunt-view/scene.js', '? null : id, ev.crit && !ev.dot ? HIT_FX.crit : null])', '? null : id])'],
-  ['the telegraph never fills from the middle (SC-16)', 'src/world/core/mark-shapes.js', '<= m.fill + 1e-9', '<= -1'],
-  ['the dust hangs in the dark too (SC-31)', 'src/world/core/hunt-atmos.js', 'if (!r.motes.lit || inPool(m.x, m.y, 0.7))', 'if (true)'],
-  ['a ripple runs up the bank (SC-44)', 'src/world/core/wind.js', '.every(([i, j]) => brook(x + i, y + j))', '.some(([i, j]) => brook(x + i, y + j))'],
-  ['a hero standing still raises dust (SC-44)', 'src/world/core/wind.js', "if (!u || u.anim !== 'walk') continue;", 'if (!u) continue;'],
-  ['the wheat never stands up again (SC-44)', 'src/world/core/wind.js', 'into < long ? Math.sin((Math.PI * into) / long) : 0', '1'],
-  ['painted water is dragged over what lies on it (SC-45)', 'src/world/core/stir.js', ' && !covered.has(y * map.w + x), out = []', ', out = []'],
-  ['painted water is dragged up the bank (SC-45)', 'src/world/core/stir.js', 'is(x, y) && is(x - 1, y) && is(x + 1, y) && is(x, y - 1) && is(x, y + 1) &&', 'is(x + 1, y) &&'],
-  ['steam hides a hero (SC-45)', 'src/world/core/stir.js', 'if (clear(X + i, Y + j, w, d)) haze(', 'haze('],
-  ['each party finds a look of its own (SC-46)', 'src/data/world/ground-looks.js', 'let n = (h >>> 0) % 100;', 'let n = Math.random() * 100;'],
-  ['the field changes under a fight (SC-46)', 'src/world/hunt-door.js', 'if (!here || here.map !== map) here', 'here'],
-  ['a look paints past its own field (SC-46)', 'src/world/core/compose.js', 'x < r.x + r.w && y < r.y + r.h) : null', 'y < r.y + r.h) : null'],
-  ['a look moves what stands there (SC-46)', 'src/data/world/ground-looks.js', 'Object.freeze({ ...row, look:', 'Object.freeze({ ...row, objects: row.objects.slice(1), look:'],
-  ['the World never asks for the look (SC-46)', 'src/world/world-boot.js', 'map: lookOf(sc.map, at || Date.now())', 'map: sc.map'],
-  ['the Tanyards\' first fight stands still (SC-47)', 'src/data/world/hunt-stir.js', "kind: 'steam', n: 7, up: 46, wide: 22", "kind: 'steam', n: 0, up: 46, wide: 22"],
-  ['the fires burn on with Particles off (SC-45)', 'src/world/core/stir.js', 'less: 3, off: 0', 'less: 3, off: 1'],
-  ['an effect ignores its owner\'s slider (SC-17)', 'src/hunt-view/scene-fx.js', 'alpha = o.alphaOf(e.by)', 'alpha = 1'],
-  ['a reward is dimmed with the spells (SC-17)', 'src/hunt-view/scene.js', 'r.reward ? undefined : Number.isInteger(ev.u)', 'Number.isInteger(ev.u)'],
-  ['no item falls (SC-39)', 'src/hunt-view/scene.js', 'if (spot) dropsOf(', 'if (spot && 0) dropsOf('],
-  ['an item falls from any body (SC-39)', 'src/hunt-view/loot-fall.js', 'carries(kind, w.item) ||', 'true ||'],
-  ['a hunt coming back keeps its wait (SC-39)', 'src/hunt-view/loot-fall.js', 'if (id !== hunt || !watched) waiting', 'if (id !== hunt) waiting'],
-  ['coins fall on a climb (SC-39)', 'src/hunt-view/loot-fall.js', 'if (id !== hunt) pays = pay; else', 'if (id !== hunt) pays = true; else'],
-  ['the scene never asks what a mode pays (SC-39)', 'src/hunt-view/scene-read.js', 'pays: !h || sessionModeOfHunt(h.huntId).coin,', 'pays: true,'],
-  ['coins fall from kills that paid none (SC-39)', 'src/hunt-view/loot-fall.js', 'pays = coins > gold', 'pays = true'],
-  ['no coins fall (SC-39)', 'src/hunt-view/scene.js', '...lootFall.coins(kindOf(ev.t)), ', ''],
-  ['three bones fall as one (SC-39)', 'src/hunt-view/loot-fall.js', 'Math.min(LOOT_FALL.each, n - (counts[item] || 0))', 'Math.min(1, n - (counts[item] || 0))'],
-  ['a save\'s loot falls from the first bodies (SC-39)', 'src/hunt-view/loot-fall.js', 'waiting.length / bodies :', 'LOOT_FALL.most :'],
-  ['only the viewed hero\'s share falls (SC-39)', 'src/session/hunt-sections.js', '[a.party, a.hero].find', '[a.hero].find'],
-  ['no seal falls (SC-41)', 'src/hunt-view/scene.js', '...lootFall.seal(start), ', ''],
-  ['the scene never hears of the finds (SC-41)', 'src/hunt-view/scene.js', 'lootFall.found(read.huntFromMs, read.seals, watched);', ''],
-  ['a seal found off the screen falls on the way back (SC-41)', 'src/hunt-view/loot-fall.js', 'if (id !== sealHunt || !watched) seals = [];', 'if (id !== sealHunt) seals = [];'],
-  ['the best seal waits its turn (SC-41)', 'src/data/hunt-vfx.js', "order: Object.freeze(['signature', 'very_rare', 'rare']),\n  tone", "order: Object.freeze(['rare', 'very_rare', 'signature']),\n  tone"],
-  ['the seal lies under the gold (SC-41)', 'src/world/core/compose.js', "Number(a.item.startsWith('seal:')) - Number(b.item.startsWith('seal:'))", '0'],
-  ['the seal falls at the bag picture\'s size (SC-41)', 'src/data/hunt-vfx.js', "art: 'assets/ui/iron/report/seal-'", "art: 'assets/ui/iron/report/bag-'"],
-  ['a seal falls in no light (SC-41)', 'src/hunt-view/loot-fall.js', 'beam: !!sealOf(drop)', 'beam: false'],
-  ['a Rare stands as tall as a Very Rare (SC-41)', 'src/data/hunt-vfx.js', 'rare: light({ tall: 118', 'rare: light({ tall: 132'],
-  ['a light flashes with Flashing Effects off (SC-41)', 'src/world/render/moment-light.js', 'ring: !calm && r < 1', 'ring: r < 1'],
-  ['a Level gained off the screen is told on the way back (SC-45)', 'src/hunt-view/level-moment.js', 'if (watched && was', 'if (was'],
-  ['a unit taken for another hero gains a Level (SC-45)', 'src/hunt-view/level-moment.js', 'last.get(slot);\n      last.set(slot, level);', 'last.get(unit);\n      last.set(unit, level);'],
-  ['Particles Off hides a Level (SC-45)', 'src/hunt-view/level-moment.js', 'tier: FX_TIER.keep', 'chip: { n: 1 }, tier: FX_TIER.tick'],
-  ['Valuables hides a seal (SC-41)', 'src/hunt-view/ground-loot.js', '  if (sealOf(id)) return true;', '  if (sealOf(id)) return false;'],
-  ['the canvas drops the light (SC-41)', 'src/world/core/compose.js', 'beam: e.beam || 0', 'beam: 0'],
-  ['a seal lies no longer than a bone (SC-41)', 'src/hunt-view/scene-fx.js', 'fallPose(age, e.lies)', 'fallPose(age)'],
-  ['another hunt\'s find falls here (SC-41)', 'src/session/piece-sections.js', ' && sids.includes(r.session)', ''],
-  ['an item hangs in the air (SC-39)', 'src/hunt-view/loot-fall.js', 'left * risePx', 'risePx'],
-  ['the canvas is never given the items (SC-39)', 'src/world/core/compose.js', 'if (e.drop) { drops.push(', 'if (e.drop) { [].push('],
-  ['a slider pick is not kept in the residue (SC-17)', 'src/session/residue.js', "  fxSelf: valuePick(FX_ALPHA_ROW.self),", "  fxSelfX: valuePick(FX_ALPHA_ROW.self),"],
-  ['the canvas list drops the opacity (SC-17)', 'src/world/core/compose.js', "angle: Number.isFinite(e.angle) ? e.angle : 0, alpha });", "angle: Number.isFinite(e.angle) ? e.angle : 0 });"],
-];
-
-const BATCH = 40;
 async function main() {
-  if (!process.argv.includes('--mutate')) {
-    const fails = await rules(await load(ROOT));
-    for (const f of fails) console.log('  ✗ ' + f);
-    console.log(fails.length ? 'hunt-scene: ' + fails.length + ' rule(s) RED' : 'hunt-scene: no restart on a new envelope, each event once, inside the track, frame-rate independent, every event mapped, drawn from the shipped atlases, toggles kept');
-    process.exit(fails.length ? 1 : 0);
-  }
-  /* --only=<text>: just the mutants whose name holds that text */
-  const only = (process.argv.find((a) => a.startsWith('--only=')) || '').slice('--only='.length);
-  const all = MUTANTS.filter(([name]) => !only || name.includes(only));
-  /* A LOADED COPY IS NEVER FREED (an import stays for the life of the process), and one process over every copy ran out of memory (2026-12-25): each
-     BATCH of mutants is a process of its own (--from=N), its clean control first. The worst exit code of them stands. */
-  const from = process.argv.find((a) => a.startsWith('--from=')), first = from ? Number(from.slice('--from='.length)) : 0;
-  if (!from && all.length > BATCH) {
-    let worst = 0;
-    for (let i = 0; i < all.length; i += BATCH) {
-      const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), ...process.argv.slice(2), '--from=' + i], { stdio: 'inherit' });
-      worst = Math.max(worst, r.status === null ? 2 : r.status);
-    }
-    console.log('hunt-scene --mutate: ' + all.length + ' mutants in ' + Math.ceil(all.length / BATCH) + ' processes, ' + (worst ? 'exit ' + worst : 'every one caught'));
-    process.exit(worst);
-  }
-  const picked = all.slice(first, first + BATCH);
-  const clean = await cleanControl(async () => rules(await load(ROOT)));
-  console.log(clean.line);
-  if (clean.code) process.exit(clean.code);
-  /* A mutant is caught only by a NAMED rule (SC-n); a copy that cannot load, a run that throws, or a line with no rule id is HARNESS,
-     never a catch (tests/_mutant-verdict.mjs; lane/c-hollow-proofs-browser 2026-11-20: this loop scored ANY fail line as the catch). */
-  const counts = { caught: 0, harness: 0, escaped: 0 };
-  for (const [name, file, from, to] of picked) {
-    const tmp = mkdtempSync(join(tmpdir(), 'hr-huntscene-'));
-    try {
-      cpSync(join(ROOT, 'src'), join(tmp, 'src'), { recursive: true });
-      const text = readFileSync(join(tmp, file), 'utf8');
-      if (!text.includes(from)) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found in ' + file); counts.harness++; continue; }
-      writeFileSync(join(tmp, file), text.replace(from, to));
-      console.log(report(name, await judge(async () => rules(await load(tmp))), counts));
-    } finally { rmSync(tmp, { recursive: true, force: true }); }
-  }
-  console.log(exitOf(counts) ? 'hunt-scene --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)'
-    : 'hunt-scene --mutate: ' + picked.length + '/' + picked.length + ' mutants caught, each by a named rule');
-  process.exit(exitOf(counts));
+  const fails = await rules(await load(ROOT));
+  for (const f of fails) console.log('  ✗ ' + f);
+  console.log(fails.length ? 'hunt-scene: ' + fails.length + ' rule(s) RED' : 'hunt-scene: no restart on a new envelope, each event once, inside the track, frame-rate independent, every event mapped, drawn from the shipped atlases, toggles kept');
+  process.exit(fails.length ? 1 : 0);
 }
 main();

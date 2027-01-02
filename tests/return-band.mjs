@@ -133,9 +133,8 @@ async function drawnRule({ fails, open, shot }) {
    2 px at a time through the height where its scrollbar comes. */
 async function stillRule({ fails, open }) {
   const o = await open({ viewport: { width: 1654, height: 898 }, bars: true, shippedFonts: true, ...away(HOUR), before: (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')) });
-  await o.page.waitForTimeout(800);
-  if (!(await o.page.$(HS))) await openWin(o.page, 'l', 'hunt-summary');
-  if (!(await wait(o.page, (q) => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, HS + '.rp-back', 12000))) { fails.push('RB-12 CONTROL: no report'); await o.ctx.close(); return; }
+  /* after an hour away it opens by itself. Never by its key here: on a slow machine it opened between the look and the key, was closed by it, and came back without its band */
+  if (!(await wait(o.page, (q) => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, HS + '.rp-back', 25000))) { fails.push('RB-12 CONTROL: no report'); await o.ctx.close(); return; }
   const moves = (settle) => o.page.evaluate(async ([q, ms]) => {
     const box = document.querySelector(q.trim()), body = box.querySelector('.hs-win-body'), title = box.querySelector('.hsum-title'), seen = [];
     await new Promise((k) => setTimeout(k, ms));

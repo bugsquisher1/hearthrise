@@ -131,6 +131,7 @@
 /* a laptop's page or a browser on half the screen: the five stand 180 or 120 px apart (stage.js), so a long name takes two lines; the panel says Recommended beside the weapon picked */
 :root[data-ui="iron"] .is-near .id-plaque { width: max-content; max-width: max(114px, calc(60px * var(--z) - 6px)); box-sizing: border-box; padding-inline: 4px; white-space: normal; text-wrap: balance; letter-spacing: 0; }
 :root[data-ui="iron"] .is-near .id-plaque > .id-best { display: none; }
+:root[data-ui="iron"] .is-far:has(.id-create) .id-spot > .id-plaque { display: none; }   /* a phone held sideways: five names in 250 px lay over one another, and the window names each weapon */
 :root[data-ui="iron"] .id-spot > .id-mark:is(:hover, :focus-visible) + .id-plaque { color: var(--k-btn-sel); }
 :root[data-ui="iron"] .id-spot > [aria-pressed="true"] + .id-plaque { color: var(--k-btn-hover); background: var(--k-body); box-shadow: 0 0 0 1px var(--k-void), 0 0 0 2px var(--k-warn), 0 0 0 3px var(--k-void); }
 :root[data-ui="iron"] .id-nametag { left: var(--px); top: var(--py); transform: translate(-50%, -100%); font: 700 var(--t-small)/1.1 var(--f-ui); color: var(--k-ink); }
@@ -258,3 +259,25 @@
 :root[data-ui="iron"] .id-mail { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 @media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] :is(.id-wait > i, .id-veil.is-up) { animation: none; } }
+
+/* ── A PHONE (an outside checker, 2027-01-01) ── the sixteen colors in two rows a thumb can hit, every one in reach; held sideways the form scrolls inside its frame, and
+   the picked weapon's name stands under the weapons, the rule on classes last */
+@media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
+  :root[data-ui="iron"][data-upright] .id-colors:has([role]) { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  :root[data-ui="iron"][data-upright] .id-colors > span { margin-block: 4px 0; }
+  :root[data-ui="iron"][data-upright] .id-colors > [role] { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; }
+  :root[data-ui="iron"][data-upright] .id-dye { width: auto; height: 32px; }
+}
+@media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) { @media (orientation: landscape) {
+  :root[data-ui="iron"][data-upright] .id-win:not(.id-tall) { display: flex; flex-direction: column; max-height: calc(100dvh - 23px); }
+  :root[data-ui="iron"][data-upright] .id-win:not(.id-tall) > .id-body { flex: 0 1 auto; min-height: 0; overflow: hidden auto; }
+  :root[data-ui="iron"][data-upright] .id-fill { display: flex; flex-direction: column; }
+  :root[data-ui="iron"][data-upright] .id-fill > * { flex: none; }
+  :root[data-ui="iron"][data-upright] .id-fill > .id-rule { order: 1; margin-top: 10px; }
+} }
+/* a tablet held upright: the same two rows of colors; its squares were 18 px wide under a finger (an outside checker, 2027-01-01) */
+@media (orientation: portrait) {
+  :root[data-ui="iron"][data-upright] .id-colors:has([role]) { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  :root[data-ui="iron"][data-upright] .id-colors > [role] { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; }
+  :root[data-ui="iron"][data-upright] .id-dye { width: auto; height: 32px; }
+}

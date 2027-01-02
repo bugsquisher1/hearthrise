@@ -65,15 +65,18 @@ import { PartyPeers } from './party-peers.js';
 import { createIntentLedger } from './intent-ledger.js';
 import { purseOf, newerPurse, storageOf } from './item-sections.js';
 import { stripView, glanceStorage } from './glance.js';
-import { backOnline, back } from './page-away.js';
+import { back } from './page-away.js';
 import { AskAgain, FIRST_READ_TRIES, ownedSlots, rowOf, saidOf, accountLimitOf, huntOpenIn } from './roster-read.js';
 import { newIdem } from './catch-up.js';
+import { oneLoadLink } from './one-load.js';
+import { createTogether } from './together.js';
 export { accountLimitOf };   // the server's play-at-once limit from a read (roster-read.js), on this module's surface as before
 import { bootOf } from './boot-read.js';
 import { itemRowsOf } from './account-items.js';
 import { startRead, dropPre, adopt, seed } from './join-read.js';
 import { lastClimbOf } from './tower-sections.js';
 import { AccountCoach } from './account-coach.js';
+import { behindWall } from './gm-wall.js';
 import { heardNews } from './tab-bus.js';
 
 /* What the account's characters share: the depot (2026-11-27-account-depot.sql) and the
@@ -128,16 +131,18 @@ export class AccountSession {
        tab's sign-in: src/net/auth.js 'switched'); this account's purse, Storage, roster and heroes stay its own, and its
        server link sends nothing as that one (auth.tokensFor). */
     this.uid = o.auth.userId();
-    this.server = o.server;
+    /* its full reads leave one at a time (one-load.js), and a Game Master's page asks nothing the server refuses it (gm-wall.js, which says why in this order) */
+    this.server = oneLoadLink(behindWall(o.server));
     /** The asks in flight (intent-ledger.js): the server link's, shared with every CharacterSession. */
     this.intents = (o.server && o.server.intents) || createIntentLedger();
     this.config = o.config || SESSION_CONFIG;
     this.tabId = tabSessionId(o.tab, this.config);
-    this._tab = o.tab || null; this._device = o.device || null;
+    this._tab = o.tab || null; this._device = o.device || null; this._coming = [];   // the heroes this load still opens (comes)
     this._ending = false;
     this._channel = o.channel || null;
     this._timers = o.timers || {};
-    this._nudges = new Map();
+    this._nudges = new Set();   // the slots told to read, until this burst's one read
+    this._together = createTogether(this, { setTimer: (fn, ms) => (this._timers.setTimer || setTimeout)(fn, ms), clearTimer: (t) => (this._timers.clearTimer || clearTimeout)(t), now: () => this._nowMs() });
     this._chars = new Map();
     this._towns = new Map();
     this._listeners = new Set();
@@ -148,7 +153,7 @@ export class AccountSession {
     this._pre = new Map();           // slot -> its push topic joined before the start read, until that hero opens on it (join-read.js)
     this._bootSocial = null;         // the start read's social snapshot, until the social side starts on it (takeBootSocial)
     /* WHAT THE COACH HAS TAUGHT is the account's (1039-account-coach.sql): one store, every open hero reads it and repaints on it. */
-    this.coach = new AccountCoach(o.server || null);
+    this.coach = new AccountCoach(this.server || null);
     this.coach.subscribe(() => this.redraw('coach'));
     /* THIS LOGIN'S OTHER TABS (tab-bus.js, audit 2026-11-29 R-22): versions told and heard, a newer one re-read from the server, never applied */
     this._bus = o.tabBus || null;
@@ -227,7 +232,7 @@ export class AccountSession {
       gone (QA pass 13: "In town, idle" 72 s after a reconnect, while hunting), so every open hero re-reads once. */
   backOnline() {
     this._again.wake();
-    for (const cs of this._chars.values()) backOnline(cs);
+    this._together.online(Array.from(this._chars.values()));
   }
 
   /** The account's gold, { gold, v }: the newest purse any open hero has read, or null. */
@@ -289,8 +294,7 @@ export class AccountSession {
 
   /** The account's heroes this tab does NOT have open, as the roster last read them: [{ slot, name, level, doing }] in
       slot order, the server's rows (a hero still to be named is no hero yet), [] before the first read. A reload reopens only
-      what this tab had open (lastOpen), so the strip lists these as one-press opens (src/app/character-strip.js): "only
-      showed 3 chars" (Andy 2026-11-09, a work PC whose tab had never opened the fourth). */
+      what this tab had open (lastOpen), so the strip lists these as one-press opens (src/app/character-strip.js). */
   notOpen() {
     return (this._roster || []).filter((r) => r.exists && !this._chars.has(r.slot))
       .map((r) => ({ slot: r.slot, name: r.name, level: r.level, doing: r.doing }));
@@ -300,10 +304,13 @@ export class AccountSession {
   lastOpen() { const d = openOf(this._device, this.userId, this.config); return openOf(this._tab, this.userId, this.config) || (d && { ...d, device: true }); }
   forgetOpen() { for (const st of [this._tab, this._device]) if (st) st.remove(this.config.openKey); }
 
+  /** The heroes about to be opened beside the first: kept with the open ones until openOthers has answered, or a reload in between brought back one hero of four. */
+  comes(slots) { this._coming = slots; }
+
   /* This tab's open heroes and the shown one, kept in the tab store and the device's for the next load (lastOpen); not while signing out. */
   _keepOpen() {
     if (this._ending) return;
-    for (const st of [this._tab, this._device]) if (st) st.set(this.config.openKey, JSON.stringify({ uid: this.userId, slots: this.characters().map((c) => c.slot), viewed: this.viewed }));
+    for (const st of [this._tab, this._device]) if (st) st.set(this.config.openKey, JSON.stringify({ uid: this.userId, slots: [...new Set(this.characters().map((c) => c.slot).concat(this._coming))], viewed: this.viewed }));
   }
 
   /** Show another open character. Only the pointer moves; every CharacterSession is left exactly as it was. */
@@ -429,6 +436,7 @@ export class AccountSession {
     /* The gold is the ACCOUNT's (2026-12-15-account-gold.sql): every hero reads the newest purse any of them has seen. */
     cs.accountPurse = () => this._purse;
     /* ...so a press that spends it first saves the hunts that buy from the store (spend-save.js). */
+    cs.onRejoin = (c) => this._together.rejoined(c); cs.readAll = (list) => this._together.ask(list);   // together.js
     cs.onSpend = (verb) => saveBeforeSpend(this._chars.values(), verb, this._timers);
     cs.subscribe((s) => this._notePurse(s));
     /* ...and so is the Storage: every hero reads the newest copy any of them was told (item-sections.js bankOf). */
@@ -507,7 +515,7 @@ export class AccountSession {
     /* each _open takes its seat (or answers 'limit', sending nothing) before its first await, in slot-list
        order, so the limit holds however many start together */
     await Promise.all(want.map((slot) => this._openOnce(slot)));
-    return this.characters().map((c) => c.slot);
+    this.comes([]); this._keepOpen(); return this.characters().map((c) => c.slot);
   }
 
   /**
@@ -528,20 +536,20 @@ export class AccountSession {
      (_noteStorage); a re-read per hero per move went over hr_load's budget (Andy, 2026-10-26). The farm land ('farm')
      is in each hero's envelope only: every OTHER open character re-reads (single-flight, read-gate.js). */
   /* THE SERVER SAYS THIS HERO'S PARTY CHANGED (an invite, a member, the leader's Start, a kick): a hero idle in town asks
-     nothing on its own, so another player's move reaches its screen only this way. One re-read, however many came. */
+     nothing on its own, so another player's move reaches its screen only this way. One re-read, however many came and
+     for however many heroes (together.js). */
   _nudged(slot) {
-    if (this._nudges.has(slot)) return;
-    const set = this._timers.setTimer || ((fn, ms) => setTimeout(fn, ms));
-    this._nudges.set(slot, set(() => {
-      this._nudges.delete(slot);
-      const cs = this._chars.get(slot);
-      if (cs && cs.status !== 'closed') cs.load();
-    }, SESSION_CONFIG.nudgeMs));
+    if (this._nudges.size) { this._nudges.add(slot); return; }
+    this._nudges.add(slot);
+    (this._timers.setTimer || setTimeout)(() => {
+      const told = this.characters().filter((cs) => this._nudges.has(cs.slot));
+      this._nudges.clear(); this._together.ask(told);
+    }, SESSION_CONFIG.nudgeMs);
   }
 
   _sharedChanged(kind, from) {
     if (!SHARED_KINDS.has(kind)) return;
-    for (const [slot, cs] of this._chars) if (slot !== from) cs.load();
+    this._together.soon(this.characters().filter((cs) => cs.slot !== from));
   }
 
   close(slot) {
@@ -576,21 +584,17 @@ export class AccountSession {
   }
 
   /* SIGNED OUT IS NOT ONLINE (report #78; 2027-03-26-signout-presence.sql). The server holds this account's heroes "open in a
-     client" and the account "online" for 75 s after its last social poll, so the players-online count and a friend's dot outlived
-     a sign-out by a minute. ONE ask with no argument (the server reads who asks from the token), after the poll has stopped (a
-     later one would stamp the heroes again) and before the login is forgotten. A hero that hunts or works keeps playing: the
-     server reads that from the hero's own state, never from this stamp.
-     IT NEVER HOLDS THE SIGN-OUT: a refusal, a network failure or a throw is what happened before this existed (the stamps age
-     out), and an answer that has not come in SIGN_OUT_LEAVE_MS is not waited for. */
+     client" and the account "online" for 75 s after its last social poll. ONE ask with no argument (the server reads who asks from
+     the token), after the poll has stopped (a later one would stamp the heroes again) and before the login is forgotten. A hero
+     that hunts or works keeps playing: the server reads that from the hero's own state, never from this stamp.
+     IT NEVER HOLDS THE SIGN-OUT: after a refusal, a failure or SIGN_OUT_LEAVE_MS without an answer the stamps age out. */
   _leavePresence() {
     const set = this._timers.setTimer || ((fn, ms) => setTimeout(fn, ms));
     const clear = this._timers.clearTimer || ((t) => clearTimeout(t));
     return new Promise((done) => {
       const bound = set(() => done(false), SIGN_OUT_LEAVE_MS);
       const end = (ok) => { clear(bound); done(ok); };
-      let ask;
-      try { ask = this.server.rpc('hr_presence_leave', {}); } catch (e) { end(false); return; }
-      Promise.resolve(ask).then((ans) => end(!!(ans && ans.ok)), () => end(false));
+      this.server.rpc('hr_presence_leave', {}).then((ans) => end(!!(ans && ans.ok)), () => end(false));   // a throw is a rejection here: the link is async (gm-wall.js)
     });
   }
 }

@@ -169,7 +169,7 @@ export async function openStress({ ground = 'wickstead', depth = 25, boss = fals
       values ($1, $2, 'stat', $3, $4, '', 'done', now()) on conflict do nothing`, [uid, i, 'ev:kill_monster:' + call.of, call.wins]);
   } else {
     await onGround();
-    await p.page.click('[data-hs-act="stance"][data-risk="bold"]');
+    if (depth > 25) await p.page.click('[data-hs-act="limit"][data-to="' + (depth > 35 ? 50 : 35) + '"]');   // the Depth Limit starts at 25
     await p.page.click('[data-hs-act="enter"]');
     await p.page.waitForSelector('[data-hs-act="leave"]:not([hidden])');
     await sql('update public.hunt_instances set danger = $1, danger_top = $1 where id = (select id from public.hunt_instances order by created_at desc limit 1)', [dangerAt(ground, depth)]);

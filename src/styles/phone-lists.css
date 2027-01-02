@@ -22,6 +22,41 @@
 :root[data-ph-page="talents"] #app #panel-world .itl-over-foot > .itl-pop { min-height: 100%; padding: 10px 14px 0; border: 0; box-shadow: none; background: none; display: flex; flex-direction: column; }
 :root[data-ph-page="talents"] #app #panel-world .itl-over-foot .itl-act { margin-top: auto; padding: 8px 0 10px; }
 :root[data-ph-page="talents"] #app #panel-world .itl-over-foot .itl-act > button { min-height: 46px; }
+:root[data-phone][data-ui] .wk .wk-run-do > .wk-end { flex: none; }
+/* THE DEPTH GUIDE on a phone: the whole page, its two leaves one under the other on the same paper */
+:root[data-phone][data-ui] #panel-world .hw-hunts-cols > .dg.is-page { position: absolute; inset: 0; z-index: 6; margin: 0; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); background: var(--k-paper); }
+:root[data-phone][data-ui] .dg.is-page > .dg-tabs { position: static; height: auto; padding-top: env(safe-area-inset-top, 0px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; align-items: stretch; background: var(--k-void); }
+:root[data-phone][data-ui] .dg.is-page .dg-tab { min-height: 46px; margin: 0; padding: 5px 4px; white-space: normal; line-height: 1.2; letter-spacing: 0; }
+:root[data-phone][data-ui] .dg.is-page > .dg-book { position: relative; inset: auto; overflow: hidden auto; margin: 12px 14px 0; scrollbar-width: none; }
+:root[data-phone][data-ui] .dg.is-page > .dg-back { position: static; grid-row: 3; min-height: 44px; margin: 8px 14px; }
+:root[data-phone][data-ui] .dg.is-page .dg-leaf { position: static; overflow: visible; margin-bottom: 14px; }
+:root[data-phone][data-ui] .dg.is-page :is(.dg-book > canvas, .dg-more) { display: none; }
+/* the Work Queue: its jobs in three equal places, each press as large as a thumb */
+@media (orientation: portrait) {
+  :root[data-phone][data-ui] .wk .wk-q:not([hidden]) { display: grid; gap: 4px; }
+  :root[data-phone][data-ui] .wk .wk-q-jobs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  :root[data-phone][data-ui] .wk .wk-q-jobs > li { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
+  :root[data-phone][data-ui] .wk .wk-q-x { min-height: 40px; }
+}
+/* the food no hero uses: its name whole, and Use for All Heroes under it, as wide as the page */
+@media (orientation: portrait) {
+  :root[data-phone][data-ui] .stg-unused { flex-wrap: wrap; gap: 6px 10px; }
+  :root[data-phone][data-ui] .stg-unused > [data-hs-act="use-all"] { order: 2; flex: 1 1 100%; min-height: 42px; }
+  :root[data-phone][data-ui] .stg-u-x { width: 40px; height: 40px; margin: -4px -8px -4px -4px; }
+}
+/* the first Talent Tree is chosen by comparing three: they stand side by side on a phone too, each number under its name */
+@media (orientation: portrait) {
+  :root[data-ph-page="talents"] #app #panel-world .itl .itl-three:has(.is-nums) { grid-template: auto auto 1fr / repeat(3, minmax(0, 1fr)); gap: 0 5px; }
+  :root[data-ph-page="talents"] #app #panel-world .itl-three:has(.is-nums) > .itl-choice { grid-row: 1 / 4; display: grid; grid-template: subgrid / minmax(0, 1fr); gap: 8px; justify-items: center; align-items: start; padding: 8px 4px; text-align: center; }
+  :root[data-ph-page="talents"] #app #panel-world .itl-three > .itl-choice.is-nums > :is(img, span) { grid-column: 1; }
+  :root[data-ph-page="talents"] #app #panel-world .itl-three > .itl-choice.is-nums > img { grid-row: 1; align-self: start; }
+  :root[data-ph-page="talents"] #app #panel-world .itl-three > .itl-choice.is-nums > span:not([class]) { grid-row: 1; padding-top: 38px; align-self: start; }
+  :root[data-ph-page="talents"] #app #panel-world .itl-three .itl-nums { display: grid; align-self: start; align-content: start; gap: 4px; width: 100%; margin: 0; }
+  :root[data-ph-page="talents"] #app #panel-world .itl-three .itl-nums > span { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; justify-items: center; }
+  :root[data-ph-page="talents"] #app #panel-world .itl-three .itl-ult { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-self: start; gap: 2px; width: 100%; margin: 0; }
+  :root[data-ph-page="talents"] #app #panel-world .itl-three :is(.itl-nums, .itl-ult) small { font-size: var(--t-micro); line-height: 1.2; }
+  :root[data-ph-page="talents"] #app #panel-world .itl-three .itl-choice b { font-size: var(--t-small); line-height: 1.2; overflow-wrap: anywhere; }
+}
 :root[data-ph-page="talents"] #app #panel-world .itl { gap: 6px; padding-bottom: 8px; }
 :root[data-ph-page="talents"] #app #panel-world :is(.itl-party, .itl-back) { display: none; }
 :root[data-ph-page="talents"] #app #panel-world .itl-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0 -14px; padding: 0; }
@@ -35,7 +70,7 @@
 :root[data-ph-page="talents"] #app #panel-world .itl-foot > .hh-tool { min-height: 44px; }
 
 /* ── Action Bar: one slot, what can stand in it, and when it is used ── */
-:root[data-ph-page="configure-action"] #app #panel-world .hs-win[data-hs-win="configure-action"] { transform: none; width: auto; min-width: 100%; max-width: 100%; height: auto; }
+:root[data-ph-page="configure-action"] #app #panel-world .hs-win[data-hs-win="configure-action"] { transform: none; width: auto; min-width: 0; max-width: calc(100% - var(--ph-side)); height: auto; }
 :root[data-ph-page="configure-action"] #app #panel-world .hs-win[data-hs-win="configure-action"] > .hs-win-body { padding: 0; margin: 0; overflow: visible; }
 :root[data-ph-page="configure-action"] #app #panel-world .cfa-host { width: 100%; height: 100%; margin: 0; padding: 0; container-type: normal; }
 :root[data-ph-page="configure-action"] #app #panel-world .cfa { display: flex; flex-direction: column; gap: 6px; height: 100%; margin: 0; padding: 8px 14px; box-sizing: border-box; }
@@ -61,6 +96,10 @@
 :root[data-ph-page="configure-action"] #app #panel-world .cfa-foot > .cfa-say { flex: 1 0 100%; margin: 0; }
 :root[data-ph-page="configure-action"] #app #panel-world .cfa-foot > .cfa-say:empty { display: none; }
 :root[data-ph-more][data-ph-page="configure-action"] #app #panel-world .cfa-mid > .cfa-side { padding-bottom: calc(96px + var(--ph-safe)); }
+/* a lesson that says when to use it: Use When stands first in the sheet, not under the fold (an outside checker, 2027-01-01) */
+:root[data-ph-more][data-ph-page="configure-action"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .cfa-mid > .cfa-side { display: flex; flex-direction: column; }
+:root[data-ph-more][data-ph-page="configure-action"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .cfa-side > * { flex: none; }
+:root[data-ph-more][data-ph-page="configure-action"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .cfa-side > .cfa-when { order: -1; margin: 0 0 10px; }
 :root[data-ph-more][data-ph-page="configure-action"] #app #panel-world .cfa-foot { position: absolute; z-index: 10; inset: auto 0 calc(-1 * var(--ph-foot)); padding: 8px 14px calc(14px + var(--ph-safe)); background: var(--k-body); border-top: 1px solid var(--k-groove); }
 
 /* ── Work: the trades, their jobs, and the hero's Work Time ── */
@@ -119,8 +158,56 @@
 :root[data-ph-page="tower"] #app #panel-world .bt-door .hw-after-pick { max-width: none; }
 :root[data-ph-page="tower"] #app #panel-world .bt-pl > :is(span, b, em) { overflow: visible; white-space: normal; }
 :root[data-ph-page="tower"] #app #panel-world .bt-pl > b { font-size: var(--t-body); }
+:root[data-ph-page="tower"] #app #panel-world .ic-right > .ic-count { position: static; margin-top: 8px; }
+:root[data-ph-page="tower"] #app #panel-world .ic-right > .ic-keys { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+:root[data-ph-page="tower"] #app #panel-world .ic-keys > .ic-key { min-height: 44px; }
+:root[data-ph-page="tower"] #app #panel-world .ic-right > .ik-tabs > .ik-tab { flex: 1 1 0; min-width: 0; padding-inline: 2px; white-space: normal; line-height: 1.1; }
+:root[data-ph-page="tower"] #app #panel-world .ic-right > .ic-count { flex-wrap: wrap; }
+:root[data-ph-page="tower"] #app #panel-world .ic-count > .hh-tool { flex: none; min-width: 40px; min-height: 40px; }
+:root[data-ph-page="tower"] #app #panel-world .ic-count > .ic-week { flex: 1 0 100%; }
+/* the Catacombs: a wing's name over its best room, whole beside its key; the Story keeps its place beside three long tabs */
+:root[data-ph-page="tower"] #app #panel-world .bt-wings > .bt-wing { height: auto; min-height: 48px; padding: 4px 6px; }
+:root[data-ph-page="tower"] #app #panel-world .bt-wing > span { display: block; white-space: normal; }
+:root[data-ph-page="tower"] #app #panel-world .bt-wing > img { position: absolute; top: 0; right: 0; }
+:root[data-ph-page="tower"] #app #panel-world .bt-wing b { padding-right: 24px; }
+:root[data-ph-page="tower"] #app #panel-world .bt > .bt-top > .ik-tabs { flex: 1 1 0; min-width: 0; }
+:root[data-ph-page="tower"] #app #panel-world .bt-top .ik-tab { flex: 0 1 auto; min-width: min-content; white-space: normal; line-height: 1.1; }
+:root[data-ph-page="tower"] #app #panel-world .bt-top > .bt-story-link { flex: none; }
+:root[data-ph-page="tower"] #app #panel-world .bt-folk > .bt-who { left: 224px; gap: 1px; max-width: 150px; padding-right: 0; }
+:root[data-ph-page="tower"] #app #panel-world .bt-top .ik-tab + .ik-tab { margin-left: 4px; }
+:root[data-ph-page="tower"]:not(:lang(en)) #app #panel-world .bt-top .ik-tab { padding-inline: 2px; letter-spacing: 0; }
+/* while a chest opens its light has the page: the words over it, the presses under it, then what it held in one list */
+:root[data-ph-page="tower"] #app #panel-world .ic-stage > .ic-say { left: 12px; right: 12px; top: 16px; text-align: center; }
+:root[data-ph-page="tower"] #app #panel-world .ic-chest > .ic-sill { flex-wrap: wrap; gap: 6px; }
+:root[data-ph-page="tower"] #app #panel-world .ic-sill > button { flex: 1 1 0; min-width: 0; min-height: 44px; height: auto; white-space: normal; line-height: 1.1; }
+:root[data-ph-page="tower"] #app #panel-world .ic-sill > :not(button) { flex: 1 0 100%; }
+:root[data-ph-page="tower"] #app #panel-world .ic-loot > .ic-finds { grid-template-columns: minmax(0, 1fr); }
+/* one scrolling page: After the Climb comes last on it, Start Floor and Enter Tower stand at its foot (they held a third of the page, and its records were cut) */
+:root[data-ph-page="tower"] #app #panel-world .bt > .bt-pane:not([hidden], .is-chest) { display: grid; grid-auto-rows: max-content; grid-template-columns: max-content minmax(0, 1fr); align-content: start; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
+:root[data-ph-page="tower"] #app #panel-world .bt-pane > .bt-cols { overflow: visible; }
+:root[data-ph-page="tower"] #app #panel-world :is(.bt-pane > .bt-foot, .bt-foot > .bt-door):not([hidden]) { display: contents; }
+:root[data-ph-page="tower"] #app #panel-world :is(.bt-pane > *, .bt-foot > *, .bt-door > .hw-after) { grid-column: 1 / -1; }
+:root[data-ph-page="tower"] #app #panel-world .bt-door > .hw-after { margin-top: 10px; }
+:root[data-ph-page="tower"] #app #panel-world .hw-after > .hw-after-pick { grid-area: 2 / 1; width: 100%; field-sizing: fixed; }
+:root[data-ph-page="tower"] #app #panel-world .bt-door > :is(.bt-start, .bt-go) { position: sticky; z-index: 3; bottom: 0; margin: 10px 0 0; align-self: end; }
+:root[data-ph-page="tower"] #app #panel-world .bt-door > .bt-start { padding: 6px 8px 6px 0; }
+:root[data-ph-page="tower"] #app #panel-world .bt-start::before { content: ''; position: absolute; z-index: -1; inset: 0 -100vw 0 -14px; background: var(--k-body); box-shadow: 0 -12px 12px -4px var(--k-body); }
+:root[data-ph-page="tower"] #app #panel-world .bt-start::after { bottom: 21px; }
+:root[data-ph-page="tower"] #app #panel-world .bt-door > .bt-go { z-index: 4; bottom: 6px; margin-bottom: 6px; }
+:root[data-ph-page="tower"] #app #panel-world .bt-door > .hw-after::after { grid-area: 2 / 1; }
+@media (orientation: portrait) {
+  /* the Hearth Chest: the key and its chances, then what the chest holds, down one page (the second column stood nine pixels wide) */
+  :root[data-ph-page="tower"] #app #panel-world .ic-chest[data-view="keys"] > .ic-cols { display: flex; flex-direction: column; gap: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
+  :root[data-ph-page="tower"] #app #panel-world .ic-cols > :is(.ic-left, .ic-right) { flex: none; padding: 0; overflow: visible; }
+  :root[data-ph-page="tower"] #app #panel-world .ic-cols > .ic-right { order: -1; }
+  :root[data-ph-page="tower"] #app #panel-world .ic-chest .ik-sec, :root[data-ph-page="tower"] #app #panel-world .ic-chest .ic-head { margin: 10px 0 4px; }
+  :root[data-ph-page="tower"] #app #panel-world .ic-chest .ic-head > .ik-sec { margin: 0; }
+}
 :root:is([data-ph-page="hunt-party"], [data-ph-page="friends"], [data-ph-page="clan"], [data-ph-page="honor"]) #app #panel-world .so-top > .so-field { margin: 0; }
 :root[data-ph-page="hunt-party"] #app #panel-world .so-camp { height: 214px; }
+/* nothing twice: every seat's Health and Mana are on the faces under the page, and Leave Hunt in the hunt's own box while the hero shown hunts */
+:root[data-ph-page="hunt-party"] #app #panel-world .so-seat :is(.ik-bar, .so-nobar) { display: none; }
+:root[data-ph-page="hunt-party"]:has(.ph-face.is-on[data-doing="hunt"]) #app #panel-world .so-foot > .hh-tool[data-hs-act="so-home"] { display: none; }
 :root[data-ph-page="hunt-party"] #app #panel-world .so-foot > .so-bonuses { flex: 1 0 100%; }
 :root[data-ph-page="hunt-party"] #app #panel-world .so-foot > .so-gap { display: none; }
 :root[data-ph-page="hunt-party"] #app #panel-world .so-foot > button { flex: 1 1 0; min-width: 0; min-height: 44px; padding-inline: 4px; white-space: normal; line-height: 1.1; }
@@ -145,21 +232,33 @@
 :root:is([data-ph-page="havora"], [data-ph-page="hearth"], [data-ph-page="farm"], [data-ph-page="house"]) #app #panel-world .ti { overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; padding-bottom: 0; }
 :root:is([data-ph-page="havora"], [data-ph-page="hearth"], [data-ph-page="farm"], [data-ph-page="house"]) #app #panel-world .ti > .ti-counter { flex: none; display: block; overflow: visible; }
 :root:is([data-ph-page="havora"], [data-ph-page="hearth"], [data-ph-page="farm"], [data-ph-page="house"]) #app #panel-world .ti-counter > .ti-pan { max-height: none; overflow: visible; }
-:root:is([data-ph-page="havora"], [data-ph-page="hearth"], [data-ph-page="farm"], [data-ph-page="house"]) #app #panel-world .ti-counter > .ti-foot { position: sticky; z-index: 3; bottom: 0; padding-bottom: 8px; background: var(--k-body); }
+:root:is([data-ph-page="havora"], [data-ph-page="hearth"], [data-ph-page="farm"], [data-ph-page="house"]) #app #panel-world .ti-counter > .ti-foot { position: sticky; z-index: 3; bottom: 0; padding-bottom: 8px; background: var(--k-body); box-shadow: 0 -12px 12px -4px var(--k-body); }   /* the rows fade under it, not cut */
 :root[data-ph-page="clan"] #app #panel-world .so-cl > * { flex: none; height: auto; max-height: none; overflow: visible; }
 :root[data-ph-page]:where(:not([data-ph-page="other"], [data-ph-page="character"], [data-ph-page="inventory"], [data-ph-page="chat"], [data-ph-page="hunts"], [data-ph-page="training"])) #app #panel-world :is(.ti-field, .so-steps) { margin-inline: auto; }
 :root[data-ph-page]:where(:not([data-ph-page="other"], [data-ph-page="character"], [data-ph-page="inventory"], [data-ph-page="chat"], [data-ph-page="hunts"], [data-ph-page="training"])) #app #panel-world .ti-hearth .ti-scene { width: 324px; margin-inline: auto; }
 :root[data-ph-page]:where(:not([data-ph-page="other"], [data-ph-page="character"], [data-ph-page="inventory"], [data-ph-page="chat"], [data-ph-page="hunts"], [data-ph-page="training"])) #app #panel-world .bk-pages { margin-left: 18px; }
-:root[data-ph-page]:where(:not([data-ph-page="other"], [data-ph-page="character"], [data-ph-page="inventory"], [data-ph-page="chat"], [data-ph-page="hunts"], [data-ph-page="training"])) #app #panel-world .bk-index { width: 256px; }
 :root[data-ph-page]:where(:not([data-ph-page="other"], [data-ph-page="character"], [data-ph-page="inventory"], [data-ph-page="chat"], [data-ph-page="hunts"], [data-ph-page="training"])) #app #panel-world .bk-tabs { margin-left: 12px; }
 
-/* ── the smallest phone: a lesson needs the tabs' room, or its ability is out of sight ── */
-@media (orientation: portrait) and (max-height: 600px) {
-  :root[data-ph-page="configure-action"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .cfa-tabs { display: none; }
+/* ── a lesson needs the tabs' room, or its ability is out of sight; not one about the tabs. Held sideways it needs the slots' too ── */
+  :root[data-ph-page="configure-action"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)):not(:has(.cfa-tabs [data-coach-ring])) .cfa-tabs { display: none; }
+@media (orientation: landscape) {
+  :root[data-ph-page="configure-action"] #app #panel-world .hs-win:has(.cfa-list [data-coach-ring]) .cfa-strip { display: none; }
+  :root[data-ph-page="configure-action"] #app #panel-world .cfa-foot.cfa-foot { height: auto; flex-wrap: nowrap; align-items: center; }   /* its three presses in one row beside what it says: on a second row Save left the page */
+  :root[data-ph-page="configure-action"] #app #panel-world .cfa-foot.cfa-foot > .cfa-say { flex: 1 1 0; }
+  :root[data-ph-page="talents"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .itl-pop:has(> .itl-three) > :is(.itl-pop-t, .ik-sec, .ik-row, .itl-fx, .itl-none, .itl-gap, .itl-name) { display: none; }
+  :root[data-ph-page="talents"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .itl .itl-pop > .itl-three { max-height: calc(100dvh - var(--ph-foot) - 128px); overflow: hidden auto; }   /* its gold frame stands whole, the trees move inside it */
+  /* Hunts under a lesson, a hero at a job: why the hunt can't start and its Stop Job take the place of Start Hunt, off until then (they lay under it) */
+  :root[data-ph-page="hunts"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .hw-hd-foot:has(.hw-enter-holds:not([hidden])) > .hw-hunt-enter:disabled { display: none; }
+  :root[data-ph-page="skills-trade"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .wk:has(.wk-left [data-coach-ring]) { display: flex; flex-direction: column; }
+  /* Work under a lesson: what the lesson points at has the page, not the row of trades and the foot (nine pixels of the job to press were left) */
+  :root[data-ph-page="skills-trade"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .wk-foot, :root[data-ph-page="skills-trade"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .wk:has(.wk-left [data-coach-ring]) > .wk-rack { display: none; }
+  /* the three trees: their two presses beside them, so a lesson over them leaves each tree's name and numbers in sight */
+  :root[data-ph-page="talents"] #app #panel-world .itl-over-foot > .itl-pop:has(> .itl-three) { display: grid; grid-template-columns: minmax(0, 1fr) 170px; align-content: start; column-gap: 12px; padding-top: 2px; }
+  :root[data-ph-page="talents"] #app #panel-world .itl-pop:has(> .itl-three) > .itl-act { grid-area: 1 / 2 / span 9; position: sticky; top: 0; align-self: start; display: grid; gap: 6px; margin: 0; padding: 4px 0; }
 }
 
 /* ── held sideways ── */
-@media (max-height: 420px) {
+@media (orientation: landscape) {
 :root:is([data-ph-page="hunt-party"], [data-ph-page="friends"], [data-ph-page="clan"], [data-ph-page="honor"]) #app #panel-world .so-top { flex-wrap: nowrap; }
 :root:is([data-ph-page="hunt-party"], [data-ph-page="friends"], [data-ph-page="clan"], [data-ph-page="honor"]) #app #panel-world .so-top > .so-tabs { flex: 1 1 auto; margin: 0 10px 0 -14px; }
 :root:is([data-ph-page="hunt-party"], [data-ph-page="friends"], [data-ph-page="clan"], [data-ph-page="honor"]) #app #panel-world .so-top > .so-field { flex: 0 1 330px; min-width: 0; flex-wrap: nowrap; }
@@ -182,11 +281,96 @@
 :root[data-ph-page="market"] #app #panel-world .mk-foot { display: none; }
 :root[data-ph-page="shop"] #app #panel-world .sp-niche-b { min-height: 72px; }
 :root[data-ph-page="shop"] #app #panel-world .sp[data-tab="services"] > .sp-left { flex: 1 0 100%; max-width: none; }
-:root[data-ph-page="hunt-party"]:not(:lang(en)) #app #panel-world .so-seat-n { gap: 3px; font: 700 var(--t-micro)/1.2 var(--f-ui); }
 :root[data-ph-page="honor"] #app #panel-world .so-honor > .so-foot { margin-bottom: 16px; }
-:root[data-ph-page="tower"] #app #panel-world .bt-door { flex-wrap: wrap; }
-:root[data-ph-page="tower"] #app #panel-world .bt-door > .bt-start { display: flex; align-items: center; gap: 8px; }
-:root[data-ph-page="tower"] #app #panel-world .bt-door > .hw-after { flex: 1 0 100%; grid-template-columns: 200px max-content minmax(0, 1fr); }
-:root[data-ph-page="tower"] #app #panel-world .bt-door .hw-after-wear { grid-area: 1 / 2 / 3 / 3; }
-:root[data-ph-page="tower"] #app #panel-world .bt-door .hw-after-note { grid-area: 1 / 3 / 3 / 4; align-self: start; margin: 0; }
+}
+/* a small phone (iPhone SE): a page's picture gives its height to what stands under it */
+@media (orientation: portrait) {
+  :root[data-ph-page] #app #panel-world :is(.ti:not(.ti-hearth) > .ti-scene, .bt .bt-shaft) { height: clamp(96px, calc(60dvh - 236px), 150px); }
+  :root[data-ph-page] #app #panel-world .dr > .dr-scene { height: clamp(112px, calc(60dvh - 217px), 178px); }
+  :root[data-ph-page] #app #panel-world .so-cl .so-wall { height: clamp(76px, calc(60dvh - 256px), 126px); }
+}
+:root[data-ph-page="clan"] #app #panel-world .so-clan > .so-foot { position: relative; z-index: 2; background: var(--k-body); }
+
+/* HUNT PREPARATION, UPRIGHT: one page to scroll, the ground and its Depth Limit first, then the heroes, Start Hunt at its foot (all of it stood in the foot and pushed Start Hunt under the heroes along the bottom) */
+@media (orientation: portrait) {
+  :root[data-ph-page] #app #panel-world .rdy.is-iron:not([hidden]) { display: flex; flex-direction: column; overflow: hidden auto; padding-bottom: 0; overscroll-behavior: contain; scrollbar-width: none; }
+  :root[data-ph-page] #app #panel-world .rdy.is-iron > * { flex: none; }
+  :root[data-ph-page] #app #panel-world .rdy > .rdy-page { overflow: visible; max-height: none; }
+  :root[data-ph-page] #app #panel-world .rdy :is(.rdy-foot, .hw-hd-foot) { display: contents; }
+  :root[data-ph-page] #app #panel-world .rdy .rdy-ground { order: -3; margin-bottom: 8px; }
+  :root[data-ph-page] #app #panel-world .rdy .hw-stance.hf-risk { order: -2; flex: none; margin-bottom: 12px; }
+  :root[data-ph-page] #app #panel-world .rdy .hw-hunt-enter { position: sticky; bottom: 0; z-index: 2; flex: none; width: 100%; min-height: 46px; margin: auto 0 0; }
+}
+
+/* THE ARENA: every tab on the page, the party over one hero's weapon and target, and Fight a foot under them all (it lay over the weapons) */
+:root[data-ph-page="arena"] #app #panel-world .hs-win-body:has(> .ar) { overflow: hidden auto; padding-block: 0; }
+:root[data-ph-page="arena"] #app #panel-world .ar { flex: 1 0 auto; }
+:root[data-ph-page="arena"] #app #panel-world .ar-top > .ik-tabs { flex: 1 0 calc(100% + 28px); flex-wrap: wrap; margin: 0 -14px; }
+:root[data-ph-page="arena"] #app #panel-world .ar-page { flex: 1 0 auto; }
+:root[data-ph-page="arena"] #app #panel-world .ar-mine { margin-bottom: 0; }
+:root[data-ph-page="arena"] #app #panel-world .ar-heroes { overflow: hidden; }
+:root[data-ph-page="arena"] #app #panel-world .ar-opts:has(> .ik-sock) { display: grid; grid-template-columns: repeat(auto-fill, 40px); justify-content: space-between; gap: 6px 2px; padding: 2px; }
+:root[data-ph-page="arena"] #app #panel-world .ar-opts > .ik-sock { width: 40px; height: 40px; }
+:root[data-ph-page="arena"] #app #panel-world .ar-foot { z-index: 2; align-self: stretch; flex-wrap: wrap; width: auto; gap: 6px; margin: 0 -14px; padding: 8px 14px 12px; background: var(--k-body); }
+:root[data-ph-page="arena"] #app #panel-world .ar-foot > .ar-msg { flex: 1 0 100%; }
+:root[data-ph-page="arena"] #app #panel-world .ar-foot > .ar-msg:empty { display: none; }
+:root[data-ph-page="arena"] #app #panel-world .ar-foot > button { flex: 1 1 0; min-width: 0; min-height: 44px; }
+:root[data-ph-page="arena"] #app #panel-world .ar-log > li { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+
+/* BOSS TRIALS: the boss, the three contests a row each, then the board; Fight a foot under them all */
+:root[data-ph-page="trials"] #app #panel-world .trl { flex: none; }
+:root[data-ph-page="trials"] #app #panel-world .trl-in { display: flex; flex-direction: column; gap: 6px; }
+:root[data-ph-page="trials"] #app #panel-world .trl-left { display: contents; }
+:root[data-ph-page="trials"] #app #panel-world .trl-room { display: block; flex: none; height: 150px; }   /* the page scrolls: a low one keeps its picture */
+:root[data-ph-page="trials"] #app #panel-world .trl-room > canvas { left: 50%; translate: -50% 0; }
+:root[data-ph-page="trials"] #app #panel-world .trl-name { flex-wrap: wrap; gap: 0 12px; }
+:root[data-ph-page="trials"] #app #panel-world .trl-jobs { grid-template-columns: minmax(0, 1fr); gap: 4px; margin: 6px 0; }
+:root[data-ph-page="trials"] #app #panel-world .trl-job { grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; min-height: 48px; padding: 4px 10px; }
+:root[data-ph-page="trials"] #app #panel-world .trl-job-n { grid-area: 1 / 2; margin: 0; white-space: normal; text-align: left; }
+:root[data-ph-page="trials"] #app #panel-world .trl-face { grid-area: 1 / 1; }
+:root[data-ph-page="trials"] #app #panel-world .trl-job-w { grid-area: 1 / 3; text-align: right; }
+:root[data-ph-page="trials"] #app #panel-world .trl-with { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+:root[data-ph-page="trials"] #app #panel-world .trl-right { order: 1; overflow: hidden; }
+:root[data-ph-page="trials"] #app #panel-world .trl-scroll { flex: none; overflow: hidden; }
+:root[data-ph-page="trials"] #app #panel-world .trl .so-steps { display: block; width: 400px; margin-left: calc((100% - 400px) / 2); }
+:root[data-ph-page="trials"] #app #panel-world .trl-go { order: 2; position: sticky; bottom: 0; z-index: 2; flex-wrap: wrap; gap: 4px 12px; margin: 0 -14px; padding: 8px 14px 12px; background: var(--k-body); }
+:root[data-ph-page="trials"] #app #panel-world .trl-do { flex: 1 0 100%; order: 1; }
+:root[data-ph-page="trials"] #app #panel-world .trl-do > button { flex: 1 1 0; min-width: 0; min-height: 44px; padding-inline: 6px; white-space: normal; line-height: 1.1; }
+:root[data-ph-page="trials"] #app #panel-world .trl .so-top3 { column-gap: 8px; }
+:root[data-ph-page="trials"] #app #panel-world .trl-left-n { flex: 1 1 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; text-align: left; }
+
+/* CHARACTER PROFILE: the hero whole in its alcove beside its numbers (a low page cut it at the head and the knees), the equipment under both */
+:root[data-ph-page="inspect"] #app #panel-world .so-profile { height: 100%; }
+:root[data-ph-page="inspect"] #app #panel-world .so-pf { grid-template-columns: 148px minmax(0, 1fr); align-content: start; gap: 4px 14px; overflow: hidden auto; }
+:root[data-ph-page="inspect"] #app #panel-world .so-pf-c { grid-column: 1 / -1; }
+:root[data-ph-page="inspect"] #app #panel-world .so-pf .so-stand { height: 250px; margin: 0 0 0 -26px; }
+:root[data-ph-page="inspect"] #app #panel-world .so-pf .ic-niche { top: 0; }
+:root[data-ph-page="inspect"] #app #panel-world .so-pf .ik-pedestal { display: block; top: 204px; }
+:root[data-ph-page="inspect"] #app #panel-world .so-pf .so-hero:not([data-wide]) { left: -28px; top: -8px; width: 256px; height: 256px; }
+:root[data-ph-page="inspect"] #app #panel-world .so-pf .so-hero[data-wide] { top: 50px; }
+:root[data-ph-page="inspect"] #app #panel-world .so-pf .so-stand-n { top: 26px; }
+:root[data-ph-page="inspect"] #app #panel-world .so-pf .so-stand-t { top: 47px; }
+:root[data-ph-page="inspect"] #app #panel-world .so-foot { position: static; height: auto; padding: 6px 0 8px; }
+:root[data-ph-page="inspect"] #app #panel-world .so-foot > button { min-height: 44px; }
+@media (orientation: landscape) {
+  :root[data-ph-page="inspect"] #app #panel-world .so-pf { grid-template-columns: 148px minmax(0, 1fr) 340px; }
+  :root[data-ph-page="inspect"] #app #panel-world .so-pf-c { grid-column: auto; padding-bottom: 54px; }
+  :root[data-ph-page="inspect"] #app #panel-world .so-foot { position: absolute; right: 14px; bottom: 0; }
+}
+
+/* ── held upright, what fills the page is what the page is for (an outside checker, 2027-01-01: two rows of goods, two of Storage) ── */
+@media (orientation: portrait) {
+  :root[data-ph-page="talents"] #app #panel-world .itl > .itl-foot { grid-template-columns: minmax(0, 1fr) 104px 84px; align-items: center; }
+  :root[data-ph-page="talents"] #app #panel-world .itl-foot > .itl-price { grid-area: 2 / 1; white-space: normal; line-height: 1.15; }
+  :root[data-ph-page="talents"] #app #panel-world .itl > .itl-top { grid-template-columns: minmax(0, 1fr); }
+  :root[data-ph-page="talents"] #app #panel-world .itl-top > .itl-left { line-height: 18px; }
+  :root[data-ph-page="storage"] #app #panel-world .stg-chests > .stg-chest { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; height: 46px; min-height: 0; padding: 0 30px 4px 8px; }
+  :root[data-ph-page="storage"] #app #panel-world .stg-chest > .stg-chest-art { flex: none; margin: 0; zoom: .7; }
+  :root[data-ph-page="storage"] #app #panel-world .stg-chests > .stg-chest > small { bottom: auto; right: 8px; }
+  :root[data-ph-page="storage"] #app #panel-world .stg-foot > .stg-qty { flex: 1 0 100%; }
+  :root[data-ph-page="shop"] #app #panel-world .sp > .sp-awning { height: 58px; }
+  :root[data-ph-page="shop"]:not([data-ph-more]) #app #panel-world .sp:not([data-tab="services"]) > .sp-counter { flex: none; height: 116px; }
+  :root[data-ph-page="shop"]:not([data-ph-more]) #app #panel-world .sp:not([data-tab="services"]) .sp-stage { z-index: 1; margin: 0 0 -24px; background: none; box-shadow: none; pointer-events: none; }   /* the gold at the right of its first heading */
+  :root[data-ph-page="shop"]:not([data-ph-more]) #app #panel-world .sp:not([data-tab="services"]) .sp-stage::before { display: none; }
+  :root[data-ph-page="shop"]:not([data-ph-more]) #app #panel-world .sp:not([data-tab="services"]) .sp-till { left: auto; right: 0; padding-left: 10px; background: var(--k-body); }
 }

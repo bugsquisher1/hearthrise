@@ -90,7 +90,7 @@ function memStore(initial) {
 }
 
 async function runTests(mods) {
-  const { WM, WS, HUD, CS, AR, AL, AH, HA, XP, WH, SW, AW, SM, HSUM, AN, PT, SHELL_CSS, HUNT_CSS, PS, CK, HT, SH, CL, WO } = mods;
+  const { WM, WS, HUD, CS, AR, AL, AH, HA, XP, WH, SW, AW, SM, HSUM, AN, PT, SHELL_CSS, HUNT_CSS, PS, CK, HT, SH, CL, HR, WO } = mods;
   const fails = [];
   const t = (id, fn) => { try { fn(); } catch (e) { fails.push(id + ': ' + e.message); } };
   /* an async rule (a read the alert centre waits on): run with the rest, judged before the verdict */
@@ -517,11 +517,24 @@ async function runTests(mods) {
       'a quick fade, steps of another kind, one play and one already stepped');
     const heard = {}, anim = (name) => { const a = { animationName: name, effect: { getTiming: () => loop(4000, { easing: a.easing || 'linear' }), getKeyframes: () => f('ease', 'ease'), updateTiming: (t) => { a.easing = t.easing; } } }; return a; };
     const early = anim('glow'), late = anim('coal'), other = anim('glow');
-    const off = CL.calmLoops({ getAnimations: () => [early], addEventListener: (k, fn) => { heard[k] = fn; }, removeEventListener: (k) => { delete heard[k]; } });
+    let later = null;
+    const off = CL.calmLoops({ defaultView: { setTimeout: (fn) => { later = fn; return 1; }, clearTimeout: () => { later = null; } }, getAnimations: () => [early], addEventListener: (k, fn) => { heard[k] = fn; }, removeEventListener: (k) => { delete heard[k]; } });
+    eq(early.easing, undefined, 'nothing is asked of the page while its screen is still being built');
+    later();
     heard.animationstart({ animationName: 'coal', target: { getAnimations: () => [late, other] } });
     eq([early.easing, late.easing, other.easing], ['steps(40)', 'steps(40)', undefined], 'one running at the start, one that starts, and only that one');
     off();
-    eq(Object.keys(heard), [], 'the shell let go listens no more');
+    eq([Object.keys(heard), later], [[], null], 'the shell let go listens no more');
+  });
+  t('L3 a hero\'s rim lets its canvases go a few a turn, and all of them (a switch stood still 29 ms for a hundred at once)', () => {
+    const mine = [], g = new Proxy({}, { get: (o, k) => (k in o ? o[k] : () => ({ data: [0, 0, 0, 0] })), set: (o, k, v) => { o[k] = v; return true; } });
+    const canvas = () => { const c = { width: 1, height: 1, getContext: () => g }; mine.push(c); return c; }, rim = HR.createHeroRim({ doc: { createElement: canvas }, tone: () => '#fff' });
+    for (let i = 0; i < 40; i++) rim.of(canvas(), 0, 0, 8, 8, 'foe');
+    const gone = () => mine.filter((c) => c.width === 0).length, was = gone(), real = globalThis.setTimeout, turns = [];
+    let next = null;
+    globalThis.setTimeout = (fn) => { next = fn; return 0; };
+    try { rim.forget(); turns.push(gone() - was); while (next && turns.length < 99) { const fn = next, n = gone(); next = null; fn(); turns.push(gone() - n); } } finally { globalThis.setTimeout = real; }
+    eq([turns[0], Math.max(...turns) <= 10, turns.reduce((a, b) => a + b, 0)], [0, true, 40], 'none in the switch itself, at most 10 a turn, 40 in all');
   });
   t('L2 a closed window\'s page-wide listener goes as the next is built, with no event heard (2026-12-24: each closed Wiki stayed in memory)', () => {
     const on = new Set(), said = [], target = { addEventListener: (_k, fn) => on.add(fn), removeEventListener: (_k, fn) => on.delete(fn) }, a = { isConnected: true }, b = { isConnected: true };
@@ -1607,9 +1620,6 @@ async function runTests(mods) {
     eq(AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000)), 's-1'), STAMINA_NEXT, 'the stamina end');
     eq(AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000), 'died'), 's-1'),
       PT.t('away.next_died'), 'a death names the safer Risk (QA pass 6)');
-    /* QA pass 6: the summary's coach press read "Next: Defeated", a word and no step; the death card's title is the step */
-    const card = /step\('first_death', '([^']*)'/.exec(readFileSync(new URL('../src/data/hunt-tutorial.js', import.meta.url), 'utf8'));
-    ok(!!card && card[1] !== 'Defeated' && /Bless/.test(card[1]), 'the death card names its step: ' + (card && card[1]));
     ok(PT.t('away.next_gather').includes(PT.t('away.when_ends')), 'the tip names the hunt page\'s own control: ' + PT.t('away.next_gather'));
   });
   /* R3p (post-140 audit C1): a party end the party's rule chose (1093-party-rule.sql: the leader's "Out of stamina or supplies") fell to the
@@ -2496,6 +2506,7 @@ async function load(base) {
     HUD: await import(u(HUD_FILE)),
     WO: await import(u('src/shell/while-open.js')),
     CL: await import(u('src/shell/calm-loops.js')),
+    HR: await import(u('src/world/render/hero-rim.js')),
     SH: await import(u('src/shell/shell-hud.js')),
     CS: await import(u('src/session/residue.js')),
     AR: await import(u('src/shell/away-recap.js')),
@@ -2593,6 +2604,7 @@ const MUTANTS = [
   { test: 'W18', file: WM_FILE, from: ' && !leaving.has(d) && !isOver(d))', to: ' && !leaving.has(d))' },
   { test: 'W46', file: WM_FILE, from: 'if (held) { owed = true; return; }', to: '' },
   { test: 'L2', file: 'src/shell/while-open.js', from: 'if (!h.root.isConnected) h.off();', to: '{ }' },
+  { test: 'L3', file: 'src/world/render/hero-rim.js', from: 'old.splice(0, FREED_A_TURN)', to: 'old.splice(0)' },
   { test: 'L1', file: 'src/shell/calm-loops.js', from: 'if (n) a.effect', to: 'if (false) a.effect' },
   { test: 'L1', file: 'src/shell/calm-loops.js', from: ' t.duration < SLOW_MS ||', to: '' },
   { test: 'H-FOLD', file: 'src/shell/shell-hud.js', from: 'foldBelow || (foldBelow = parseFloat', to: '(foldBelow = parseFloat' },

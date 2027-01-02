@@ -20,7 +20,7 @@
 //                          moved), the recruits gathered one named invite at a time, Tamsin's party task, the Risk pick, the depth, a fall
 //                          back explained, and a Blessing only on Bold (lane/first-hour-rewrite, 2026-11-23)
 //   (first-dangerous-run, the first Dangerous run's card and "How hard can you hunt?", left with the tiers: lane/retire-tier-chain 2026-11-26,
-//    12-targets 8.4 item 4; the Risk pick that replaces it is first-hour-roads' and AW-99's)
+//    12-targets 8.4 item 4)
 //   tutorial-second-hero   a second hero skips the knowledge cards and keeps the ones that set its own state
 //   tutorial-no-wall       no Got it recorder or shell facts: never a wall; no card names an empty slot
 //   tutorial-never-backward  town -> Thicket -> town -> Sewer -> town -> Cellar, reloading between:
@@ -61,6 +61,7 @@ async function load(root) {
   M.sets = await imp('src/data/world/atlas-sets.js');
   M.audit = await imp('src/data/monster-audit.js');
   M.tut = await imp('src/data/hunt-tutorial.js');
+  M.path = await imp('src/data/the-path.js');
   M.hunts = await imp('src/data/hunts.js');
   M.danger = await imp('src/data/danger.js');
   M.recruits = await imp('src/data/recruits.js');
@@ -281,68 +282,20 @@ function walkChain(M, T, extra) {
   const set = (more) => { f = { ...f, ...more }; };
   const L = (n) => set({ levelXp: M.xp.charXpForLevel(n), charLevel: n, skillLevel: n, hpMax: M.vit.maxHpFor(n, 0),
     blessings: { ...f.blessings, prices: [M.wage.blessingPrice(n)] } });
-  const read = (id) => (f.read instanceof Set ? set({ read: new Set([...f.read, id]) }) : null);
-  const at = (id, pct) => (s) => (s && s.id === id ? { ...s, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: pct }] } : s);
-  const save = (slots) => set({ slots, stored: slots.map((s) => (s ? { type: s.type, id: s.id, conditions: s.conditions } : null)) });
-  const RATS = 'cellar_giant_rats', WOLVES = 'thicket_gray_wolves', PUPS = 'thicket_gray_whelps', BRIARS = 'thicket_briarcoats';
   const press = {
-    /* TAMSIN FIRST (designer 2026-11-10): her rats taken before the first hunt, counted in it, paid on the way back with a helmet to wear */
-    rats_count: () => set({ tally: tallyFact([[RATS, 25, true]], []) }),
-    tamsin_owes: () => set({ huntId: null, endReason: 'left', tally: tallyFact([], [RATS]), upgrades: ['bronze_helm'] }),
-    equip_upgrades: () => set({ upgrades: [] }),
     back_down: () => set({ huntId: 'mill_cellar', endReason: null }),
     to_the_cellar: () => set({ huntId: 'mill_cellar', visited: new Set([...f.visited, 'mill_cellar']) }),
-    first_kill: () => set({ levelXp: 3 }),
-    first_level: () => L(2),
     plant_land: () => set({ tradeXp: { ...(f.tradeXp || {}), farming: 28 }, landPlanted: true }),
-    bar_intro: () => { read('bar_intro'); L(3); },
-    add_skill: () => read('add_skill'),
-    why_it_waits: () => read('why_it_waits'),
-    spell_runes: () => save(f.slots.map((s) => (s && s.type === 'ability' && s.usable === false
-      ? { ...s, usable: true, store: (f.store.find((r) => r.partner === M.abilities.ABILITIES[s.id].rune) || {}).id } : s))),
-    food_when: () => save(f.slots.map(at('cooked_shrimp', 45))),
-    food_order: () => save(f.slots.map(at('salted_shrimp', 45))),
-    /* the player takes the offer: the spell into the card's empty slot, its store rune on (the server: it can fire) */
-    first_spell: () => {
-      const c = M.tut.cardFor(M.tut.currentCard(f), f);
-      const spell = /data-id="([a-z_]+)"/.exec(c.hooks.join(' '))[1], store = /data-store="([a-z_]+)"/.exec(c.hooks.join(' '))[1];
-      const slots = f.slots.slice();
-      slots[c.barSlot] = { type: 'ability', id: spell, store, conditions: [], enabled: true, usable: true, count: null };
-      save(slots);
-    },
-    earn_the_thicket: () => L(5),
-    leave_cellar: () => set({ huntId: null, endReason: 'left', sellable: 5 }),
-    sell_loot: () => set({ sellable: 0 }),
-    loot_rules: () => set({ lootRules: { rat_tail: 'sell' } }),
-    cook_catch: () => set({ tradeXp: { ...(f.tradeXp || {}), cooking: 30 }, staminaMs: 8 * 3600000 }),
-    styles: () => read('styles'),
     bless: () => set({ blessings: { ...f.blessings, held: f.blessings.of, prices: [] } }),
-    /* the Roads (switch on): Spend as suggested spends every point left */
     talent_point: () => set({ talents: { ...f.talents, left: 0 } }),
-    tamsins_task: () => set({ tally: tallyFact([[PUPS, 0]], [RATS]) }),
-    into_the_thicket: () => set({ huntId: 'meadowbrook_thicket', endReason: null, visited: new Set([...f.visited, 'meadowbrook_thicket']), sellable: null }),
-    help_page: () => read('help_page'),
-    tamsin_pays: () => { L(9); set({ huntId: null, endReason: 'left', tally: tallyFact([], [RATS, PUPS, WOLVES, BRIARS]), sellable: 0, staminaMs: 30 * 60000 }); },   // the day's hunting is behind it: Cook your catch waits for that
-    /* ...and the hero hunts on until its stamina runs out: the day-one town cards wait for that end (plan L08, retention R3) */
-    save_setup: () => set({ presets: 1, endReason: 'stamina', staminaMs: 0 }),
-    /* Level 7 is the day-one goals' Level (lane/b-first-hour): paid at 7, the hero meets "Make your own runes" next.
-       Its press: a rune of the bar's spell family made and carried. */
-    /* its hunting day over (2026-12-25): a job started, or its Got it */
-    stamina_out: () => { read('stamina_out'); set({ staminaMs: 8 * 3600000, job: { recipe: 'meal_b0', due: false } }); },
-    own_runes: () => {
-      const s = f.slots.find((x) => x && x.type === 'ability' && M.abilities.ABILITIES[x.id] && M.abilities.ABILITIES[x.id].rune);
-      set({ carried: { ...f.carried, [M.abilities.ABILITIES[s.id].rune]: 45 } });
-    },
-    /* the Weighhouse at Level 5 (market release 1): read, its Got it */
-    weighhouse: () => read('weighhouse'),
+    into_the_thicket: () => set({ huntId: 'meadowbrook_thicket', endReason: null, visited: new Set([...f.visited, 'meadowbrook_thicket']) }),
   };
   /* THE SEWER BETWEEN THE CELLAR AND THE THICKET (owner 2026-12-22): once town has no card left the hero goes below (its party's cards on the way are
-     first-hour-roads'), eats there, so "Eat on time" comes (the two read-on-sight cards it meets are read), and comes home at the Thicket's floor. */
+     kept-cards-at-their-moment'), and comes home at the Thicket's floor. */
   const below = () => {
     if (f.huntId === 'millrace_sewer') { L(M.HUNTS.meadowbrook_thicket.band[0]); set({ huntId: null, endReason: 'left', supplies: [] }); return true; }
     if (f.huntId || f.charLevel < M.HUNTS.millrace_sewer.band[0] || f.visited.has('millrace_sewer')) return false;
-    set({ huntId: 'millrace_sewer', endReason: null, visited: new Set([...f.visited, 'millrace_sewer']), sellable: null,
-      supplies: [{ item: 'cooked_shrimp', source: 'own', count: 6 }], read: f.read instanceof Set ? new Set([...f.read, 'first_eat', 'fight_settings']) : f.read });
+    set({ huntId: 'millrace_sewer', endReason: null, visited: new Set([...f.visited, 'millrace_sewer']) });
     return true;
   };
   for (let n = 0; n < 60; n++) {
@@ -571,143 +524,149 @@ const cases = {
   /* A CARD THAT ASKS NEVER WALLS (first-hour play 2026-10-31): a hero who only watches gets Cash in at the Thicket's floor,
      the skipped lessons come back in the Thicket (Tyler: the bar is taught during combat), and each has its Got it. A bow
      with nothing loaded says so before the wait for a first kill that would never come. */
-  'first-hour-never-walls': async (M) => {
-    const K = tutKit(M, null, M.kit.START_EQUIPMENT.weapon, M.kit.START_EQUIPMENT.shield);
-    const floor = M.HUNTS.millrace_sewer.band[0];
-    const fresh = (L, more) => tutAt(M, K, L, { levelXp: M.xp.charXpForLevel(L), huntId: 'millrace_sewer', visited: new Set(['mill_cellar', 'millrace_sewer']), ...(more || {}) });
-    const id = (f) => (M.tut.currentCard(f) || {}).id;
-    /* THE CELLAR ITSELF IS SILENT (Tyler 2026-12-25): with no lesson at its doors, no card of the chain stands over the first fight, at any Level */
-    for (const L of [1, 2, floor - 1, floor, floor + 1]) {
-      const inCellar = id(fresh(L, { huntId: 'mill_cellar', visited: new Set(['mill_cellar']) }));
-      if (inCellar) return 'in the Mill Cellar at Level ' + L + ' the card ' + inCellar + ' stands over the fight';
-    }
-    /* ...and the farm card waits for town */
-    const homeFromSewer = tutAt(M, K, floor + 1, { levelXp: M.xp.charXpForLevel(floor + 1), visited: new Set(['mill_cellar', 'millrace_sewer']), read: new Set(['styles']) });
-    if (id(homeFromSewer) !== 'plant_land') return 'home from the Sewer with the land bare, the card is ' + id(homeFromSewer) + ', not Plant your land';
-    const seen = [];
-    /* town: every asking card has its way past too: at the Sewer's floor down to an empty coach (the party's own cards take over), and at the
-       Thicket's floor up to the Thicket's Enter */
-    const thicketFloor = M.HUNTS.meadowbrook_thicket.band[0];
-    let t = tutAt(M, K, floor, { levelXp: M.xp.charXpForLevel(floor), visited: new Set(['mill_cellar']), sellable: 3 });
-    t = { ...t, read: new Set(seen) };
-    /* each card's Got it is the shell's (launcher.js actCoach): a read for one that teaches or asks, a hide for this visit for one the server
-       finishes (Sell junk since the retention dive 2026-11-20: Got it means later, not never) */
-    const readsDone = (d) => d.kind === 'read' || (d.kind === 'any' && d.of.some(readsDone));
-    let reachedThicket = false;
-    for (let n = 0; n < 14; n++) {
-      const c = M.tut.currentCard(t);
-      if (!c && t.charLevel < thicketFloor) { t = { ...t, charLevel: thicketFloor, levelXp: M.xp.charXpForLevel(thicketFloor), visited: new Set([...t.visited, 'millrace_sewer']) }; continue; }
-      if (!c) return 'the town chain ended with no Thicket card';
-      if (c.id === 'into_the_thicket') { reachedThicket = true; break; }
-      t = c.gotIt || readsDone(c.done) ? { ...t, read: new Set([...t.read, c.id]) } : { ...t, hid: new Set([...(t.hid || []), c.id]) };
-    }
-    if (!reachedThicket) return 'fourteen Got its in town never reached Into the Thicket: ' + (M.tut.currentCard(t) || {}).id;
-    /* the food sums wait until the hero has eaten; then they ask, and Got it moves on */
-    if (id(fresh(floor)) === 'food_when') return 'Eat on time came before the hero ate';
-    const fed = (more) => fresh(floor, { read: new Set(['first_eat', 'fight_settings', 'plant_land']), supplies: [{ item: 'cooked_shrimp', source: 'own', count: 6 }], ...(more || {}) });
-    if (id(fed()) !== 'food_when') return 'a hero who has eaten six times is on ' + id(fed());
-    /* THE FOOD LESSON WAITS FOR A HERO SPENDING FOOD (the playthrough audit 2026-11-15, F5): three meals is not six, and the audit's own hunt,
-       8 meals in 2 hours of the Thicket (4 an hour, in armor on Normal), is not twelve an hour; six in ten minutes is */
-    const meals = (n, ms) => fed({ supplies: [{ item: 'cooked_shrimp', source: 'own', count: n }], huntMs: ms });
-    if (id(meals(3, 0)) === 'food_when') return 'Eat on time came after three meals';
-    if (id(meals(8, 2 * 3600000)) === 'food_when') return 'Eat on time came at 8 meals in 2 hours (4 an hour): the audit\'s hero, who is not spending food';
-    if (id(meals(6, 10 * 60000)) !== 'food_when') return 'a hero eating 6 times in 10 minutes is on ' + id(meals(6, 10 * 60000)) + ', not Eat on time';
-    if (id(fed({ read: new Set(['first_eat', 'fight_settings', 'plant_land', 'food_when']) })) === 'food_when') return 'Got it does not pass Eat on time';
-    /* QA pass 15: "Press slot 3" while slot 3 read Out of Cooked Shrimp: a slot the server struck is never the press */
-    const struck = K.slots.map((s) => (s && s.id === 'cooked_shrimp' ? { ...s, usable: false } : s));
-    if (!K.slots.some((s) => s && s.id === 'cooked_shrimp')) return 'CONTROL: the kit bar holds no Cooked Shrimp slot';
-    if (id(fed({ slots: struck })) === 'food_when') return 'Eat on time asks for a press on a food slot the server struck (Out of Cooked Shrimp)';
-    /* the first card on a new hero is the first hunt itself (Tyler 2026-12-26: tasks are taught on a later trip): the style waits until home from it
-       (designer 2026-11-12, first-30 play: before any hunt it sent the hero into the bag, not to the Cellar) */
+  /* THE CARDS TODAY'S PHONE SCREENS BORROW, AND THE EIGHT THAT STAY: each at its own moment, and not before it. The first day itself is the
+     quests' (tests/quests.mjs, tests/first-steps-world.mjs). */
+  'kept-cards-at-their-moment': async (M) => {
+    const imp = (p) => import(pathToFileURL(join(M.root, p)).href + V);
+    const K = tutKit(M), SEWER_L = M.HUNTS.millrace_sewer.band[0], THICKET_L = M.HUNTS.meadowbrook_thicket.band[0];
+    const id = (f) => (M.tut.currentCard(f) || {}).id || null;
+    const home = (L, more) => tutAt(M, K, L, { visited: new Set(['mill_cellar', 'millrace_sewer']), ...(more || {}) });
+    const alone = (cid, f) => ({ ...f, hid: new Set(M.tut.HUNT_TUTORIAL.map((r) => r.id).filter((x) => x !== cid)) });
+    const only = (cid, f) => id(alone(cid, f)) === cid;
+    /* a new hero is sent to the Cellar, and the fight there is never talked over, at any Level */
     if (id(tutAt(M, K, 1)) !== 'to_the_cellar') return 'a new hero starts on ' + id(tutAt(M, K, 1));
-    /* short over the town (it fits 667x375 without covering the bar), the five ways inside the bag */
-    const sc = M.tut.cardFor(M.tut.HUNT_TUTORIAL.find((r) => r.id === 'styles'), tutAt(M, K, 1));
-    if (sc.text.split(' ').length > 10 || !sc.text.includes('Equip') || !(sc.textIn || '').includes('then Equip')) return 'the style card reads ' + JSON.stringify([sc.text, sc.textIn]);
-    if (id(tutAt(M, K, 1, { read: new Set(['styles']) })) !== 'to_the_cellar') return 'after the style card comes ' + id(tutAt(M, K, 1, { read: new Set(['styles']) }));
-    /* Tamsin's rats never wall the first hunt: Got it, or the Take, and the Cellar's card follows */
-    if (id(tutAt(M, K, 1, { read: new Set(['styles']) })) !== 'to_the_cellar') return 'Got it on Tamsin\'s rats leads to ' + id(tutAt(M, K, 1, { read: new Set(['styles']) }));
-    if (id(tutAt(M, K, 1, { read: new Set(['styles']), tally: tallyFact([['cellar_giant_rats', 0]], []) })) !== 'to_the_cellar') return 'her rats taken, the next card is not the Cellar';
-    const back = tutAt(M, K, floor, { levelXp: M.xp.charXpForLevel(floor), visited: new Set(['mill_cellar']), sellable: 3, read: new Set(seen.concat('styles')), blessings: tutAt(M, K, floor).blessings });
-    /* RD-Q3 a (only Bold dies; lane/first-hour-rewrite): back from the Cellar on Steady the first card is the sale, and the Blessing card waits
-       for a hero who can die (Bold in its plan, or a death on record) */
-    if (id(back) !== 'sell_loot') return 'back from the Cellar the first card is ' + id(back) + ', not Sell junk';
-    if (id({ ...back, danger: { limit: 26, held: {}, playing: null } }) !== 'bless') return 'back from the Cellar at Depth Limit 26 the first card is ' + id({ ...back, danger: { limit: 26, held: {}, playing: null } }) + ', not the Blessings';
-    /* the bow: the worn set says nothing is loaded (fact `ammo`); unknown says nothing */
-    const B = tutKit(M, null, 'practice_bow', null);
-    const bow = (more) => tutAt(M, B, 1, { ammo: null, ...(more || {}) });
-    const town = bow({ visited: new Set(['mill_cellar']), read: new Set(['styles']) }), said = M.tut.cardFor(M.tut.currentCard(town), town);
-    if (said.id !== 'load_shot' || !said.text.includes('press Bronze Arrows, then Add to Action Bar.') || !said.hooks.some((h) => h.includes('data-item="bronze_arrows"'))) return 'a bow with nothing loaded in town reads ' + JSON.stringify(said);
-    /* and before the first kill that would never come */
-    if (id(bow({ huntId: 'millrace_sewer', visited: new Set(['mill_cellar', 'millrace_sewer']), read: new Set(['styles']) })) !== 'load_shot_hunt') return 'a bow with nothing loaded in a hunt is on ' + id(bow({ huntId: 'millrace_sewer', visited: new Set(['mill_cellar', 'millrace_sewer']) }));
-    const S = { read: new Set(['styles']) };
-    if (id(bow({ ...S, ammo: 'bronze_arrows' })) !== 'to_the_cellar') return 'a loaded bow is on ' + id(bow({ ...S, ammo: 'bronze_arrows' }));
-    if (id(bow({ ...S, ammo: undefined })) !== 'to_the_cellar') return 'a worn set the server never sent walls the coach: ' + id(bow({ ...S, ammo: undefined }));
-    if (id(bow({ ...S, slots: [...B.slots, { type: 'attack_with_item', id: 'bronze_arrows', conditions: [], enabled: true, usable: true, count: 50 }] })) !== 'to_the_cellar') return 'arrows on the bar still read as nothing to shoot';
-    if (id(tutAt(M, K, 1, { ...S, ammo: null })) !== 'to_the_cellar') return 'a sword with no ammo is told it has nothing to shoot';
-    /* A spell costs runes: the ring walks deeper as the player goes (deepest first; launcher.js ringPlan takes the first on screen) */
-    const off = fresh(floor + 1, { huntId: 'meadowbrook_thicket', visited: new Set(['mill_cellar', 'meadowbrook_thicket']), read: new Set(seen) });
-    const offer = M.tut.cardFor(M.tut.currentCard(off), off);
-    if (offer.id !== 'first_spell' || !/data-store/.test(offer.hooks[0]) || !/data-id/.test(offer.hooks[1]) || !/data-tab/.test(offer.hooks[2])) return 'A spell costs runes rings ' + JSON.stringify(offer.hooks);
-    /* the press it names is a tab Configure action has (Abilities, Food & drink, Ammo): "then Runes" named none (designer re-read 2026-11-11) */
-    if (!offer.text.includes(', open Abilities, ') || /open Runes/.test(offer.text)) return 'the spell offer names a tab that is not there: ' + offer.text;
+    for (const L of [1, 2, SEWER_L, THICKET_L + 1]) {
+      const f = tutAt(M, K, L, { huntId: 'mill_cellar', visited: new Set(['mill_cellar']), talents: { left: 1 }, staminaMs: 60000 });
+      if (id(f)) return 'in the Mill Cellar at Level ' + L + ' the card ' + id(f) + ' stands over the fight';
+    }
+    /* back down: under the Sewer's floor, never at it */
+    const cellar = (L, more) => tutAt(M, K, L, { visited: new Set(['mill_cellar']), ...(more || {}) });
+    if (!only('back_down', cellar(SEWER_L - 1))) return 'home from the Cellar at Level ' + (SEWER_L - 1) + ' the hero is not sent back down';
+    if (only('back_down', cellar(SEWER_L))) return 'at the Sewer\'s own Level the hero is still sent back to the Cellar';
+    if (only('back_down', cellar(SEWER_L - 1, { partyTop: 40 }))) return 'a party with a Level 40 hero is sent to a Cellar it cannot enter';
+    if (M.tut.HUNT_TUTORIAL.find((c) => c.id === 'back_down').start !== 'mill_cellar') return 'Back Down does not start the Cellar';
+    /* the recruits: ready, in town, and only for a hero who has hunted */
+    const rec = { ready: true, count: 3, level: 5 };
+    if (id(home(5, { recruits: rec, roster: [{ slot: 0 }] })) !== 'recruit_town') return 'three recruits wait and the card is ' + id(home(5, { recruits: rec, roster: [{ slot: 0 }] }));
+    if (only('recruit_town', home(5, { recruits: { ...rec, ready: false }, roster: [{ slot: 0 }] }))) return 'recruits not ready are offered';
+    if (only('recruit_town', home(5, { recruits: rec, roster: [{ slot: 0 }, { slot: 1 }] }))) return 'an account with two heroes is offered the recruits again';
+    /* a party in town goes below first, at its Level and not under it; past it, it is not sent back */
+    const four = (L, more) => cellar(L, { inParty: true, ...(more || {}) });
+    if (id(four(SEWER_L)) !== 'go_below') return 'a party in town at Level ' + SEWER_L + ' is on ' + id(four(SEWER_L));
+    if (only('go_below', four(SEWER_L - 1))) return 'a party under the Sewer\'s Level is sent into it';
+    if (only('go_below', home(SEWER_L, { inParty: true }))) return 'a party home from the Sewer is sent there as if it were new';
+    /* the second trip's food and the third's task: a party, home from the Sewer, one lesson a trip */
+    const party = (L, more) => home(L, { inParty: true, carried: { ...M.kit.START_INVENTORY, raw_rat_meat: 6 }, ...(more || {}) });
+    if (!only('cook_first', party(SEWER_L))) return 'rat meat in the bag and no word on cooking it';
+    if (only('cook_first', party(SEWER_L, { carried: { ...M.kit.START_INVENTORY } }))) return 'cooking is asked with nothing to cook';
+    if (only('cook_first', party(SEWER_L, { tradeXp: { farming: 0, cooking: 9 } }))) return 'a party that has cooked is asked to cook';
+    if (!only('sewer_task', party(SEWER_L))) return 'the Rat King task is never offered';
+    if (only('sewer_task', party(SEWER_L, { tally: tallyFact([['sewer_rat_king', 0]], []) }))) return 'the Rat King task is held and still asked for';
+    if (only('sewer_task', party(SEWER_L, { lesson: 'food' }))) return 'two lessons on one trip to town';
+    if (only('sewer_task', { ...party(SEWER_L), inParty: false })) return 'a lone hero is sent for the party\'s task';
+    /* Talent Points: from Level 2, only while a point is left, never without the server's section */
+    const tp = (left, L = 3, more) => home(L, { talents: { left }, ...(more || {}) });
+    if (!only('talent_point', tp(1)) || only('talent_point', tp(0)) || only('talent_point', tp(1, 1)) || only('talent_point', home(3))) return 'Talent Points come at the wrong moment: ' + [only('talent_point', tp(1)), only('talent_point', tp(0)), only('talent_point', tp(1, 1)), only('talent_point', home(3))].join();
+    const tc = M.tut.HUNT_TUTORIAL.find((c) => c.id === 'talent_point');
+    if (M.tut.coachWindow(tc) !== 'character' || M.tut.coachTab(tc) !== 'talents') return 'Talent Points point at ' + M.tut.coachWindow(tc) + '/' + M.tut.coachTab(tc);
+    /* the farm: each EMPTY plot, with a seed in the bag, in town; one harvest and it is known */
+    const farm = (land, more) => home(5, { land, landPlanted: true, tradeXp: { farming: 28, cooking: 0 }, ...(more || {}) });
+    const T1 = { ready: {}, empty: 1 };
+    if (!only('plant_land', farm(T1))) return 'one plot planted, one bare, seeds held: no word on the bare one';
+    if (only('plant_land', farm({ ready: {}, empty: 0 }))) return 'every plot planted and the farm card is still up';
+    if (only('plant_land', farm(T1, { bag: { ...M.kit.START_INVENTORY, turnip_seed: 0 } }))) return 'no seed left and the farm card is still up';
+    if (only('plant_land', farm(T1, { tradeXp: { farming: M.gathering.CROPS.turnip.xp, cooking: 0 } }))) return 'a farm harvested once is taught again';
+    if (only('plant_land', farm(null, { landPlanted: null }))) return 'with no field from the server, a hero with Farming XP is asked to plant';
+    if (only('plant_land', farm(T1, { huntId: 'millrace_sewer' }))) return 'the farm is asked for in a hunt';
+    if (only('plant_land', farm(T1, { visited: new Set(['mill_cellar']) }))) return 'a party ready for the Sewer is taught the farm before it';
+    if (M.tut.coachIcon(M.tut.HUNT_TUTORIAL.find((c) => c.id === 'plant_land'), () => false) !== 'farm') return 'the farm card does not ring the Farm\'s icon';
+    /* the Burning Tower: Level 10, offered by the server, never climbed */
+    const L10 = M.tut.TOWER_LEVEL;
+    if (L10 !== 10) return 'the Burning Tower card opens at Level ' + L10;
+    if (!only('burning_tower', home(10, { towerBest: 0 })) || only('burning_tower', home(9, { towerBest: 0 })) || only('burning_tower', home(10, { towerBest: null })) || only('burning_tower', home(10, { towerBest: 23 }))) return 'the Burning Tower card comes at the wrong moment';
+    if (only('burning_tower', home(10, { towerBest: 0, read: new Set(['burning_tower']) }))) return 'Got It does not pass the Burning Tower card';
+    /* a Blessing only where a hero can die: Depth Limit 26, never 25; under the free Level it costs nothing */
+    const lim = (limit, more) => home(SEWER_L, { danger: { limit, held: {}, playing: null }, ...(more || {}) });
+    if (!only('bless', lim(26)) || only('bless', lim(25))) return 'the Blessing card: at Depth Limit 26 ' + only('bless', lim(26)) + ', at 25 ' + only('bless', lim(25));
+    if (!only('bless', lim(25, { death: { xp: 5, saved: null } }))) return 'a hero who has died is never told of Blessings';
+    if (only('bless', lim(26, { blessings: { ...home(SEWER_L).blessings, held: 1 } }))) return 'a Blessed hero is asked to bless';
+    const bc = M.tut.cardFor(M.tut.HUNT_TUTORIAL.find((c) => c.id === 'bless'), lim(26));
+    if (bc.title !== 'Bless Before Going Deeper' || bc.text !== 'Open the Shop, go to Services and press Bless. A Blessing reduces the XP lost on death.') return 'the Blessing card reads ' + JSON.stringify([bc.title, bc.text]);
+    /* in a hunt: stamina nearly out, food that will run out within the hour, a bow with nothing loaded */
+    const out = (more) => home(5, { huntId: 'millrace_sewer', ...(more || {}) });
+    if (!only('stamina_low', out({ staminaMs: 59 * 60000 })) || only('stamina_low', out({ staminaMs: 61 * 60000 })) || only('stamina_low', out()) || only('stamina_low', home(5, { staminaMs: 60000 }))) return 'Low Stamina comes at the wrong moment';
+    const ate = (n, left, min) => out({ supplies: [{ item: 'cooked_shrimp', source: 'own', count: n }], carried: { ...M.kit.START_INVENTORY, cooked_shrimp: left }, huntMs: min * 60000 });
+    if (!only('first_eat', ate(6, 5, 60)) || only('first_eat', ate(6, 7, 60)) || only('first_eat', ate(5, 1, 60))) return 'Low Food: with 5, 7 and too few meals it reads ' + [ate(6, 5, 60), ate(6, 7, 60), ate(5, 1, 60)].map((f) => only('first_eat', f)).join();
+    if (only('first_eat', { ...ate(6, 5, 60), slots: [] })) return 'Low Food is said of a bar with no food on it';
+    const B = tutKit(M, null, 'practice_bow', null), bow = (more) => tutAt(M, B, 1, { ammo: null, ...(more || {}) });
+    const load = M.tut.cardFor(M.tut.currentCard(bow()), bow());
+    if (load.id !== 'to_the_cellar' && load.id !== 'load_shot') return 'a bow with nothing loaded is on ' + load.id;
+    const lt = M.tut.cardFor(M.tut.HUNT_TUTORIAL.find((c) => c.id === 'load_shot'), bow());
+    if (!only('load_shot', bow()) || !lt.text.includes('press Bronze Arrows, then Add to Action Bar.') || !lt.hooks.some((h) => h.includes('data-item="bronze_arrows"'))) return 'a bow with nothing loaded in town reads ' + JSON.stringify(lt);
+    if (!only('load_shot_hunt', bow({ huntId: 'millrace_sewer' }))) return 'a bow with nothing loaded in a hunt is told nothing';
+    for (const [why, f] of [['loaded', bow({ ammo: 'bronze_arrows' })], ['with no worn set sent', bow({ ammo: undefined })], ['with arrows on the bar', bow({ slots: [...B.slots, { type: 'attack_with_item', id: 'bronze_arrows', conditions: [], enabled: true, usable: true, count: 50 }] })], ['a sword', tutAt(M, K, 1, { ammo: null })]]) {
+      if (only('load_shot', f)) return why + ', the hero is told it has nothing to shoot';
+    }
+    /* the bag at 80 of 100 stacks, once the top bar shows Storage */
+    const P = await imp('src/session/path-sections.js');
+    const shown = (level) => (w) => P.windowShownFor(w, { level, events: new Set(['start', 'first_leave']) });
+    if (!only('storage', home(5, { stacks: 80 })) || only('storage', home(5, { stacks: 79 }))) return 'Inventory Nearly Full: at 80 of 100 ' + only('storage', home(5, { stacks: 80 })) + ', at 79 ' + only('storage', home(5, { stacks: 79 }));
+    /* with nowhere to record a Got It, a card that ends on one is passed by, never a wall */
+    if (only('storage', home(5, { stacks: 90, read: null })) || only('stamina_low', out({ staminaMs: 60000, read: null }))) return 'with no record of Got It a card that ends on one is shown for good';
+    if (P.windowShownFor('storage', { level: 4, events: new Set(['start']) }) !== false) return 'CONTROL: the Path shows Storage at Level 4';
+    for (const r of M.tut.HUNT_TUTORIAL) {
+      const w = M.tut.coachWindow(r);
+      if (w && M.tut.currentCard({ ...alone(r.id, home(5, { stacks: 90 })), shown: (x) => x !== w })) return r.id + ' points at ' + w + ', which the top bar hides';
+    }
+    if (typeof shown(5)('hunts') !== 'boolean') return 'CONTROL: the Path answers nothing for Hunts';
+    /* the Thicket: at its Level and not before; a hero past it, or home from further on, is never sent back */
+    const TOWER = (await imp('src/data/tower.js')).TOWER_RULES.hunt;
+    const thick = (L, more) => cellar(L, { ...(more || {}) });
+    if (!only('into_the_thicket', thick(THICKET_L)) || only('into_the_thicket', thick(THICKET_L - 1))) return 'Into the Thicket at Level ' + THICKET_L + ' ' + only('into_the_thicket', thick(THICKET_L)) + ', a Level under ' + only('into_the_thicket', thick(THICKET_L - 1));
+    if (only('into_the_thicket', thick(THICKET_L, { visited: new Set(['wickstead']) })) || only('into_the_thicket', thick(12))) return 'a hero past the Thicket is sent back to it';
+    if (only('into_the_thicket', thick(THICKET_L, { huntId: TOWER }))) return 'a hero on a Burning Tower climb is sent to the Thicket';
+    /* with no town section sent at all the way on still opens */
+    if (!only('into_the_thicket', { ...thick(THICKET_L), tally: null, blessings: null, land: null, bag: null, carried: null, stacks: null, staminaMs: null })) return 'with no town sections the way to the Thicket is walled';
     return null;
   },
-  /* TAMSIN'S RATS (designer 2026-11-10; Tyler 2026-12-26: the fight comes first, so no card asks for them): a player who takes them at the Task Board
-     hears nothing of the count in the fight, is paid with a helmet the hero wears at once, and the second trip down says when the Cellar ends (its endsAtLevel, never "safe to
-     close": audit 2026-11-29 R-01, the casual's night ended minutes after that close). Every card is read off the server's tally: the held
-     row's own done, the day's pays. */
-  'tamsin-first': async (M) => {
+  /* THE NUMBERS THE OLD CARDS HELD, asked of the data the quests and windows read now */
+  'first-day-numbers': async (M) => {
     const imp = (p) => import(pathToFileURL(join(M.root, p)).href + V);
-    const { ringPlan } = await imp('src/shell/launcher-coach.js');
-    const { tutorialFactsOf } = await imp('src/session/tutorial-sections.js');
-    const { MONSTERS } = await imp('src/data/monsters.js');
-    const RATS = 'cellar_giant_rats', WOLVES = 'thicket_gray_wolves';
-    const rats = M.tally.tallyTask(RATS);
-    /* the Cellar is walked once, and its rooms hold three Giant Rats (tests/tally-first-task-fits.mjs plays it); the gold is the scale-ground rule, read from the data and only required to be paid */
-    if (rats.count !== 2 || !(rats.gold > 0)) return 'her Cellar task asks ' + rats.count + ' rats for ' + rats.gold + ' gp, one walk of the Cellar holds three, so 2';
-    /* "she pays you gold and a helmet": her Cellar pieces are a helmet in every weight, each worn at Level 1 */
-    const cellar = Object.values(M.grounds.HUNT_GROUNDS).find((g) => g.hunt === rats.hunt);
-    const kinds = new Set(cellar.pockets.flatMap((p) => [...(p.spawns || []), ...(p.pack || [])].map((s) => s.monster)));
-    const pieces = [...kinds].flatMap((k) => (MONSTERS[k].drops || []).filter((d) => d.band === 'scarce').map((d) => M.items.ITEMS[d.id])).filter((it) => it && it.type === 'armor');
-    const weights = new Set(pieces.map((it) => M.coreModel.ARMOUR_WEIGHT[it.armourClass]));
-    if (pieces.length < 3 || pieces.some((it) => it.slot !== 'helmet' || (it.reqLv || 1) > 1) || !M.tally.TALLY_RULES.weights.every((w) => weights.has(w))) {
-      return 'her Cellar pick is not a helmet worn at Level 1 in every weight: ' + pieces.map((it) => it.n + '/' + it.slot + '/' + it.reqLv).join(', ');
+    const T = M.tally.tallyTask, want = { cellar_giant_rats: 2, thicket_gray_whelps: 10, thicket_gray_wolves: 18, thicket_briarcoats: 12 };
+    for (const [task, n] of Object.entries(want)) if (T(task).count !== n || !(T(task).gold > 0)) return 'Tamsin asks ' + T(task).count + ' for ' + task + ' and pays ' + T(task).gold + ' gp, want ' + n + ' and some gold';
+    if (M.tut.validate().length) return 'the cards do not hold together: ' + M.tut.validate().join('; ');
+    /* a Level 1 helmet in every weight, and each role's weight is one that role wears */
+    const { WEIGHT_FOR_ROLE } = await imp('src/data/hunt-roles.js');
+    const helmets = Object.entries(M.items.ITEMS).filter(([, it]) => it.slot === 'helmet' && it.reqLv <= 1);
+    for (const role of ['tank', 'melee_dps', 'ranger', 'mage', 'healer']) {
+      const w = WEIGHT_FOR_ROLE[role], piece = helmets.find(([, it]) => M.coreModel.ARMOUR_WEIGHT[it.armourClass] === w);
+      if (!piece || !wornByRole(piece[0], role)) return 'a ' + role + ' is given ' + w + ' armor, which costs its style (' + (piece && piece[0]) + ')';
     }
-    const K = tutKit(M, 'tank');
-    const lessons = ['styles', 'plant_land'];
-    const at = (L, more) => tutAt(M, K, L, { levelXp: L > 1 ? M.xp.charXpForLevel(L) : 0, read: new Set(lessons), ...(more || {}) });
-    const said = (f) => { const c = M.tut.currentCard(f); return c ? M.tut.cardFor(c, f) : null; };
-    const id = (f) => (said(f) || {}).id || null;
-    const inCellar = { huntId: 'mill_cellar', visited: new Set(['mill_cellar']) };
-    /* 1. never before the first hunt, nor after it (Tyler 2026-12-26: "Talents, food and tasks are taught later") */
-    if (id(at(1)) !== 'to_the_cellar') return 'a new hero in town reads ' + id(at(1)) + ', not the first hunt';
-    if (M.tut.HUNT_TUTORIAL.some((r) => r.ring && r.ring.task === RATS)) return 'a card asks for her Cellar task, which the party would walk past';
-    /* 2. in the Cellar nothing is said of her count, running or done (Tyler 2026-12-25: the fight is not talked over); her pay is asked for in town */
-    for (const done of [false, true]) {
-      const said2 = id(at(3, { ...inCellar, tally: tallyFact([[RATS, done ? 25 : 4, done]], []) }));
-      if (said2) return 'her count ' + (done ? 'done' : 'running') + ', the Cellar reads ' + said2;
+    if (!Object.keys(M.kit.START_INVENTORY).some((x) => M.consumables.CONSUMABLES[x] && M.consumables.CONSUMABLES[x].kind === 'food' && M.kit.START_INVENTORY[x] > 0)) return 'the start kit carries no food';
+    /* the Weighhouse opens at the Level and the bench its migrations set, and at neither one below */
+    const W = M.path, gate = readFileSync(join(M.root, MARKET_SQL[0]), 'utf8');
+    if (!gate.includes('min_skill_level int not null default ' + W.WEIGHHOUSE_BENCH)) return 'the Weighhouse opens at a bench of ' + W.WEIGHHOUSE_BENCH + ', and its migration does not';
+    const dir = join(ROOT, 'supabase/migrations'), levels = new Set();
+    for (const f of readdirSync(dir).filter((n) => n.endsWith('.sql'))) {
+      for (const m of readFileSync(join(dir, f), 'utf8').matchAll(/min_level int not null default (\d+)|alter column min_level set default (\d+)|^update public\.hr_market_config set (?:[a-z_]+ = [a-z0-9]+, )*min_level = (\d+)/gm)) levels.add(Number(m[1] || m[2] || m[3]));
     }
-    /* 4. paid: the helmet first, then back down, the Cellar ringed */
-    const paid = tallyFact([], [RATS]);
-    if (id(at(3, { visited: new Set(['mill_cellar']), tally: paid, upgrades: ['bronze_helm'] })) !== 'equip_upgrades') return 'paid a helmet, the town card is not Wear what you found';
-    const down = said(at(3, { visited: new Set(['mill_cellar']), tally: paid }));
-    if (!down || down.id !== 'back_down' || !/^The tutorial hunt isn't finished\. Go back to the Mill Cellar and carry on\.$/.test(down.text)) return 'paid and dressed, the town card reads ' + JSON.stringify(down && [down.id, down.text]);
-    if (!ringPlan(down, { open: (w) => w === 'hunts' }).some((q) => q.includes('data-hunt="mill_cellar"'))) return 'Back down rings ' + JSON.stringify(ringPlan(down, { open: (w) => w === 'hunts' }));
-    if (id(at(5, { visited: new Set(['mill_cellar']), tally: paid, sellable: 0 })) === 'back_down') return 'a Level 5 hero is sent back down';
-    /* 5. her rats are not her wolves: the Thicket's task is still asked for, and its pay still waited for */
-    const townUp = { visited: new Set(['mill_cellar']), read: new Set([...lessons, 'sell_loot', 'add_skill', 'weighhouse']), blessings: { ...at(8).blessings, held: 3, prices: [] } };
-    if (id(at(8, { ...townUp, tally: paid })) !== 'tamsins_task') return 'her rats paid, the wolves\' card is passed by: ' + id(at(8, { ...townUp, tally: paid }));
-    /* ...at the Thicket's floor, never under it: at the Sewer's Levels neither the wolves nor their pay is spoken of (2026-12-22) */
-    for (const L of [5, 7]) if (id(at(L, { ...townUp, tally: paid })) !== null) return 'a Level ' + L + ' hero in town, under the Thicket, is on ' + id(at(L, { ...townUp, tally: paid }));
-    const thicket = { huntId: 'meadowbrook_thicket', visited: new Set(['mill_cellar', 'meadowbrook_thicket']), read: new Set([...lessons, 'food_when', 'food_order', 'first_spell', 'help_page', 'more_heroes', 'sell_loot']) };
-    if (id(at(9, { ...thicket, tally: tallyFact([[WOLVES, 12]], [RATS]) })) !== 'tamsin_pays') return 'her rats paid, the wolves\' pay is not waited for: ' + id(at(9, { ...thicket, tally: tallyFact([[WOLVES, 12]], [RATS]) }));
-    /* 6. the facts are the server's tally section: the held row's own count and done, the day's pays */
-    const sect = { held: [{ place: 1, task: RATS, hunt: 'mill_cellar', monster: 'rat', kills: 25, target: 25, keep: false, done: true, done_at: '2026-11-10T10:00:00Z', wait: null }],
-      recent: [{ claim: 'c1', at: '2026-11-10T09:00:00Z', task: WOLVES, gold: 480, item: 'bronze_helm', qty: 1, pick: 'piece' }], paid_today: 1, per_day: 3, held_max: 3, weight: 'heavy', order: [] };
-    const env = { state: { level_xp: M.xp.charXpForLevel(3) }, level: { xp: M.xp.charXpForLevel(3), level: 3, into: 0, need: 1 }, tally: sect };
-    const facts = tutorialFactsOf({ read: (k) => env[k] });
-    if (JSON.stringify(facts.tally.tasks) !== JSON.stringify({ [RATS]: { kills: 25, target: 25, done: true } }) || facts.tally.paidTasks.join() !== WOLVES) return 'the tally facts read ' + JSON.stringify(facts.tally);
+    if (!levels.has(W.WEIGHHOUSE_LEVEL)) return 'the Weighhouse opens at Level ' + W.WEIGHHOUSE_LEVEL + ', and no migration sets it (' + [...levels].join(', ') + ')';
+    /* the bench is the best MAKING trade: gathering opens nothing */
+    const { benchLevelOf } = await imp('src/session/trade-sections.js');
+    const bench = (trades) => benchLevelOf({ read: (k) => (k === 'trade_jobs' && trades ? { trades: Object.fromEntries(Object.entries(trades).map(([t, level]) => [t, { xp: 1, level }])), job: null } : undefined) });
+    if (bench({ smithing: 31, cooking: 4, mining: 60 }) !== 31 || bench({ mining: 60 }) !== null || bench(null) !== null) return 'the bench reads ' + JSON.stringify([bench({ smithing: 31, mining: 60 }), bench({ mining: 60 }), bench(null)]);
+    const cm = M.hunts.HUNT_INDEX.mill_cellar && (await imp('src/data/hunt-grounds.js')).HUNT_GROUNDS;
+    if (!cm || !Object.values(cm).some((g) => g.hunt === 'mill_cellar' && Number.isInteger(g.endsAtLevel) && g.endsAtLevel >= M.HUNTS.millrace_sewer.band[0])) return 'the Mill Cellar ends before the Sewer opens';
     return null;
+  },
+  /* every fact a card or the What Next line reads is one the shell or the server's reader states: an unknown one reads as nothing, for good */
+  'every-fact-is-stated': (M) => {
+    const code = readFileSync(join(M.root, 'src/data/hunt-tutorial.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const said = ['src/session/tutorial-sections.js', 'src/shell/launcher-coach.js'].map((p) => readFileSync(join(M.root, p), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n');
+    const asked = new Set([...code.matchAll(/\b(?:f|facts)\.([a-zA-Z]+)\b/g)].map((m) => m[1]));
+    const missing = [...asked].filter((k) => !new RegExp('[{,(\\s]' + k + '\\s*[:,]').test(said));
+    if (missing.length) return 'the cards read facts nobody states: ' + missing.join(', ');
+    return asked.size >= 20 ? null : 'only ' + asked.size + ' facts were read';
   },
   /* THE COACH STAYS UP WITH CHAT OPEN (designer 2026-11-10: with Chat open the screen said nothing at minute 9). Chat is the one window that does not
      take the card's place, in town under the icon row and in a hunt under the hunt bar; any other open window still does. */
@@ -715,7 +674,7 @@ const cases = {
     const imp = (p) => import(pathToFileURL(join(M.root, p)).href + V);
     const { pointerFor, coachCovered } = await imp('src/shell/launcher-coach.js');
     const { SHELL_WINDOWS } = await imp('src/data/shell-windows.js');
-    const env = { state: { level_xp: M.xp.charXpForLevel(3) }, level: { xp: M.xp.charXpForLevel(3), level: 3, into: 0, need: 1 }, hunt_settings: { preset: 1, slots: [] }, hunt: { session_id: 's1', hunt_id: 'millrace_sewer', ended: false, session: {}, hero: {}, pose: { units: [] } } };
+    const env = { state: { level_xp: M.xp.charXpForLevel(3) }, level: { xp: M.xp.charXpForLevel(3), level: 3, into: 0, need: 1 }, talents: { live: true, level: 3, auto: false, hand: 'shield', points: { road: 1, hearth: 0, both: 0 }, weapons: {} }, hunt_settings: { preset: 1, slots: [] }, hunt: { session_id: 's1', hunt_id: 'millrace_sewer', ended: false, session: {}, hero: {}, pose: { units: [] } } };
     const cs = { read: (k) => env[k], record: { residue: {} }, setResidue: () => true };
     const ctx = (open) => ({ character: cs, glyphs: {}, hud: { isShown: () => false }, wm: { isOpen: (id) => open.includes(id), openIds: () => open, rows: () => SHELL_WINDOWS.slice(), row: (w) => SHELL_WINDOWS.find((r) => r.id === w) } });
     const card = (open, hunting) => (/data-tutorial="([a-z0-9_]+)"/.exec(pointerFor(ctx(open), hunting)) || [])[1] || null;
@@ -731,417 +690,32 @@ const cases = {
     if (coachCovered({ openIds: () => [], rows: () => SHELL_WINDOWS.slice() }) !== false) return 'with no window open the card is covered';
     return null;
   },
-  'tutorial-walk-through': async (M) => {
-    const bad = M.tut.validate();
-    if (bad.length) return bad.join('; ');
-    const steps = M.tut.HUNT_TUTORIAL;
-    const fresh = M.xp.charLevelFromXp(0);
-    const H = M.HUNTS;
-    /* What the player holds and can reach after each CHAIN step: the walk-through, in code (a reactive card starts on
-       its own fact and a party card is never on a solo hero's way: the chain is what a fresh solo hero walks). */
-    const can = { hunts: new Set(Object.values(H).filter((h) => h.band[0] <= fresh).map((h) => h.id)), inHunt: null, entered: new Set(), pulled: [] };
-    if (!Object.keys(M.kit.START_INVENTORY).some((id) => M.supplies.SUPPLIES[id] && M.supplies.SUPPLIES[id].kind === 'heal')) {
-      return 'the start kit carries no food the hunt bag can eat';
+  /* THE STARTING BARS (designer 2026-11-05): a style's default bar is what a hero sees until its first Save, and nothing on it is struck. It carries the
+     food the start kit holds, and a player's own "Carried runes only", with none, is what the server strikes. Then the same through the real envelope. */
+  'starting-bars': async (M) => {
+    const sets = { tank: [M.kit.START_EQUIPMENT.weapon, M.kit.START_EQUIPMENT.shield], sword: ['practice_sword'], hammer: ['practice_club'], axes: ['practice_hatchets'],
+      bow: ['practice_bow'], crossbow: ['practice_crossbow'], mage: ['practice_wand', 'practice_spellbook'], healer: ['practice_staff'] };
+    for (const [set, [weapon, shield]] of Object.entries(sets)) {
+      const K = tutKit(M, null, weapon, shield), struck = K.slots.filter((s) => s.usable === false);
+      if (struck.length) return set + ': the default bar holds a struck slot: ' + struck.map((s) => s.id).join();
+      if (!K.slots.some((s) => s.type === 'consume' && M.kit.START_INVENTORY[s.id] > 0)) return set + ': the food in the start kit is not on the bar';
+      if (!K.slots.some((s) => s.type === 'consume' && M.basics.BASIC_INDEX[s.id])) return set + ': no Shop food stands behind it';
     }
-    const kit = M.kit.START_INVENTORY;
-    const town = (s) => (s.when || []).some((w) => w.kind === 'in_town');
-    for (const s of steps) {
-      const d = s.done;
-      if (s.party || s.reactive) continue;
-      /* a card that waits for a ground's Level is met once the ground before it has earned it: the Sewer, which the party's own card enters */
-      for (const w of s.when || []) if (w.kind === 'unlock' && !can.hunts.has(w.hunt)) {
-        const via = steps.find((x) => x.party && x.done.kind === 'enter' && can.hunts.has(x.done.hunt) && H[x.done.hunt].band[1] >= H[w.hunt].band[0]);
-        if (!via) return s.id + ': no open ground on the way reaches Level ' + H[w.hunt].band[0] + ', where ' + w.hunt + ' opens';
-        can.hunts.add(w.hunt);
-      }
-      if (d.kind === 'enter') {
-        if (!can.hunts.has(d.hunt)) return s.id + ': ' + d.hunt + ' is locked at this point (floor ' + H[d.hunt].band[0] + ')';
-        can.inHunt = d.hunt; can.entered.add(d.hunt);
-      } else if (d.kind === 'planted') {
-        /* the kit's seed, a crop a Farming 1 hero may plant (hr_farm_plant has no hunt check: doable in the cellar wait) */
-        const crop = M.gathering.CROPS[s.ring.crop];
-        if (!crop || !(kit[crop.seed] > 0) || crop.req > 1) return s.id + ': the kit cannot plant ' + s.ring.crop;
-      } else if (d.kind === 'trade_xp') {
-        /* the kit holds the job's input, its job opens at trade Level 1, and the step is in town (a job does not run in a hunt; the bench cut) */
-        const j = M.trades.KIT_RECIPES.find((x) => x.id === s.ring.job);
-        const face = j && M.trades.jobFaces().find((x) => x.id === j.id);
-        if (!j || M.trades.recipeLevel(j.kind, j.band) > 1 || !face || !face.inputs.every((i) => kit[i] > 0)) return s.id + ': the kit cannot ' + s.ring.job;
-        if (!town(s)) return s.id + ': ' + d.trade + ' is asked for while a hunt may run';
-      } else if (d.kind === 'tally_taken') {
-        /* Tamsin takes no task while the hero hunts; hers is a solo task on a ground this chain enters next */
-        const t = M.tally.tallyTask(d.task);
-        if (!town(s)) return s.id + ': a task is asked for while a hunt may run (Take is off)';
-        if (t.party || !steps.some((x) => !x.party && x.done.kind === 'enter' && x.done.hunt === t.hunt)) return s.id + ': ' + d.task + ' is not on the solo way';
-      } else if (d.kind === 'ladder_done') {
-        if (!steps.some((x) => x.done.kind === 'tally_taken') || !can.entered.has(M.tally.tallyTask(steps.find((x) => x.done.kind === 'tally_taken').done.task).hunt)) return s.id + ': paid for a task never hunted';
-      } else if (d.kind === 'kills' || d.kind === 'level') {
-        if (!can.inHunt) return s.id + ': needs a hunt in progress';
-      } else if (d.kind === 'unlock') {
-        if (!can.inHunt) return s.id + ': needs a hunt in progress to earn the level';
-        if (H[d.hunt].band[0] <= fresh) return s.id + ': ' + d.hunt + ' is already open to a fresh character (the step is empty)';
-        if (H[d.hunt].band[0] > H[can.inHunt].band[1]) return s.id + ': ' + can.inHunt + ' stops being worth it before ' + d.hunt + ' opens';
-        can.hunts.add(d.hunt);
-      } else if (d.kind === 'ended') {
-        if (!can.inHunt) return s.id + ': no hunt to end';
-        can.inHunt = null;
-      } else if (d.kind === 'food_cond' || d.kind === 'food_order') {
-        /* the condition the card moves is the registry's own row, in steps the editor takes (5%) */
-        if (!M.cm.METRICS.some((m) => m.id === 'self_hp_pct')) return s.id + ': the condition the card names is not in the registry';
-      } else if (d.kind === 'blessed') {
-        /* free at the Level the card asks it (the Sewer's floor, under the free limit) and in town */
-        if (!town(s) || !(M.blessings.BLESSING.freeUntilLevel > H.millrace_sewer.band[0])) return s.id + ': Blessings are not free in town when the card asks';
-      } else if (d.kind === 'pull') {
-        if (can.inHunt !== M.grounds.HUNT_GROUNDS[d.ground].hunt) return s.id + ': not hunting ' + d.ground;
-        const pk = M.grounds.HUNT_GROUNDS[d.ground].pockets[d.pocket];
-        if (pk && (pk.forParty || 1) > 1) return s.id + ': pocket ' + d.pocket + ' of ' + d.ground + ' is built for a party of ' + pk.forParty;
-        const route = M.grounds.HUNT_GROUNDS[d.ground].route;
-        const prev = can.pulled.length ? route.indexOf(can.pulled[can.pulled.length - 1]) : -1;
-        if (route.indexOf(d.pocket) <= prev) return s.id + ': pocket ' + d.pocket + ' comes before one already reached';
-        can.pulled.push(d.pocket);
-      }
-    }
-    /* B5 is doable for EVERY starting weapon: each rune spell a role's default bar names has a store rune to pick. */
-    for (const [role, list] of Object.entries(M.rules.ROLE_RULES)) {
-      for (const sl of list) {
-        const a = M.abilities.ABILITIES[sl.action.id];
-        if (a && a.rune && !M.basics.BASIC_SUPPLIES.some((b) => b.partner === a.rune)) return role + ': ' + a.n + ' needs a rune the store does not sell (the rune card cannot be finished)';
-      }
-    }
-    const cellar = M.grounds.HUNT_GROUNDS.mill_cellar;
-    if (cellar.hunt !== steps.find((x) => x.done.kind === 'enter').done.hunt) return 'the first hunt is not the cellar ground';
-    /* THE WHOLE CHAIN, ONE HERO (2026-10-21: the launcher showed only card 1): every card in order, from facts. */
-    const T = tutKit(M, 'tank');
-    const order = walkChain(M, T).map((x) => x.id);
-    /* the sword's default sets hold no rune spell (playtest 2026-10-29 #9: Flame Strike sat struck from minute one); "A spell
-       costs runes" offers it in the Cellar, and a hero who takes it (store rune on) meets "Make your own runes" on day one */
-    /* THE WEIGHHOUSE AT LEVEL 5 (market release 1, 2026-12-20): the first return's last card */
-    /* the panel's order (2026-10-31): the style before any hunt, Blessings first on the way back, the food sums once the hero has eaten.
-       The panel again (2026-11-01, "about ten tips before hunt 2"): what the first two hunts need comes first; the spell offer and the
-       Help page wait for the Sewer (owner 2026-12-22: it comes before the Thicket), where a hero has time to read, and Decide once for the second return */
-    /* THE FIGHT FIRST (Tyler 2026-12-26): nothing is asked before the first hunt, her rats included */
-    /* (no "Add to your bar" card since 2026-12-23: a sword and shield starts with its own recovery, Stand Fast, on the bar; tutorial-once.mjs
-       TO-15 plays the card for a weapon whose recovery is not on its starting bar) */
-    /* PLANT YOUR LAND IN TOWN (audit 2026-11-18 A4): home from the first hunt, before back down, never two minutes into it */
-    /* THE CELLAR IS SILENT AND ENDS ITSELF (Tyler 2026-12-25): from its Enter the next card is the first return's */
-    const want = ['to_the_cellar', 'styles', 'sell_loot', 'weighhouse', /* the Sewer */ 'food_when', 'first_spell', 'help_page', 'plant_land',
-      'loot_rules', 'tamsins_task', 'into_the_thicket', 'tamsin_pays', 'cook_catch', 'save_setup', 'stamina_out', 'own_runes', null];
-    if (order.join() !== want.join()) return 'a sword-and-shield hero walks ' + order.join(' > ') + ', wanted ' + want.join(' > ');
-    /* NO SOLO WALL: paid, a solo hero at the Sewer's floor is done (What next), at any Level up to the Sewer's top. */
-    const done = walkChain(M, T).pop().facts;
-    const sewerBand = H.millrace_sewer.band[0];
-    for (let L = sewerBand; L <= H.millrace_sewer.band[1]; L++) {
-      const c = M.tut.currentCard({ ...done, levelXp: M.xp.charXpForLevel(L), charLevel: L });
-      if (c && !c.reactive) return 'a solo Level ' + L + ' hero meets ' + c.id + ' (a wall for a solo hero)';
-    }
-    /* A hero in a party meets the Sewer card at its floor, never below it, and not once in the sewer. */
-    const atSewer = { ...done, job: null, visited: new Set(['mill_cellar']), levelXp: M.xp.charXpForLevel(sewerBand), charLevel: sewerBand };
-    if ((M.tut.currentCard({ ...atSewer, inParty: true, read: new Set([...atSewer.read, 'cook_first']) }) || {}).id !== 'go_below') return 'a party hero at the Sewer floor does not meet go_below';
-    /* under the floor, judged on the party card alone (since the Sewer opens at the Thicket's floor, lane/d-party-pace, the solo chain's "After the Cellar" asks
-       the same Level first, so the whole chain can't tell the card's own floor from that one) */
-    const goBelow = M.tut.HUNT_TUTORIAL.filter((r) => r.id === 'go_below');
-    if ((M.tut.currentCard({ ...atSewer, charLevel: sewerBand - 1, levelXp: M.xp.charXpForLevel(sewerBand - 1), inParty: true }, goBelow) || {}).id === 'go_below') return 'a party hero under the Sewer floor meets go_below';
-    if ((M.tut.currentCard({ ...atSewer, inParty: true }, goBelow) || {}).id !== 'go_below') return 'a party hero at the Sewer floor does not meet go_below on its own row';
-    /* A PARTY AT THE FLOOR IS SENT BELOW BEFORE THE WOLVES (lane/d-party-pace; Tyler 2026-11-18 "Yes, open at 5"): walk the chain to its last town card before the
-       Sewer, then the same hero in a party meets go_below, never "Into the Thicket"; a hero at the Thicket's floor meets the wolves. */
-    const chain = walkChain(M, T);
-    const before = chain.filter((x) => x.id && !x.facts.visited.has('millrace_sewer')).pop();
-    if (!before || before.facts.huntId) return 'the chain has no town step before the Sewer to stand on';
-    const party5 = { ...before.facts, read: new Set([...(before.facts.read || []), before.id]), inParty: true, levelXp: M.xp.charXpForLevel(sewerBand), charLevel: Math.max(before.facts.charLevel, sewerBand) };
-    /* THE SEWER FIRST, THEN ONE LESSON A TRIP (Tyler 2026-12-26): a party home from the Cellar is asked for nothing but the way down, rat meat in the bag or not;
-       home from below, the meal, then her task (src/shell/coach-trips.js keeps them to one a trip; tests/first-day.mjs FD-TRIPS plays the rest) */
-    const meat = { carried: { ...party5.carried, raw_rat_meat: 6 }, bag: { ...party5.bag, raw_rat_meat: 6 } }, first5 = (M.tut.currentCard({ ...party5, ...meat }) || {}).id;
-    if (first5 !== 'go_below') return 'a party at the Sewer floor with rat meat in the bag meets ' + (first5 || 'no card') + ', not go_below';
-    const home5 = { ...party5, ...meat, visited: new Set([...party5.visited, 'millrace_sewer']) }, taught = [];
-    for (const want5 of ['cook_first', 'sewer_task']) {
-      const got5 = (M.tut.currentCard({ ...home5, read: new Set([...party5.read, ...taught]) }) || {}).id;
-      if (got5 !== want5) return 'home from the Sewer with ' + (taught.join(', ') || 'nothing') + ' taught, a party meets ' + (got5 || 'no card') + ', not ' + want5;
-      if ((M.tut.currentCard({ ...home5, read: new Set([...party5.read, ...taught]), lesson: 'talents' }) || {}).id === want5) return want5 + ' comes on a trip that already had a lesson';
-      taught.push(want5);
-    }
-    const alone = M.tut.currentCard({ ...party5, inParty: false });
-    if (alone) return 'a hero alone at the same point, under the Thicket, meets ' + alone.id;
-    if (!chain.some((x) => x.id === 'tamsins_task' && x.facts.charLevel >= H.meadowbrook_thicket.band[0])) return 'the chain never meets Tamsin\'s wolves at the Thicket\'s floor';
-    if (M.tut.currentCard({ ...atSewer, inParty: true, huntId: 'millrace_sewer' })) return 'the tutorial does not end once the party is in the sewer: ' + M.tut.currentCard({ ...atSewer, inParty: true, huntId: 'millrace_sewer' }).id;
-    /* ...even when the server's record holds the Sewer alone (no best on the Thicket yet): a ground past it counts */
-    if (M.tut.currentCard({ ...atSewer, inParty: true, huntId: 'millrace_sewer', visited: new Set() })) return 'in the sewer the coach sends the party back to ' + M.tut.currentCard({ ...atSewer, inParty: true, huntId: 'millrace_sewer', visited: new Set() }).id;
-    /* past the Sewer's band the door below is not asked for, even of a party that never went: the Thicket is the way on */
-    const pastSewer = { ...atSewer, charLevel: H.millrace_sewer.band[1] + 1, levelXp: M.xp.charXpForLevel(H.millrace_sewer.band[1] + 1), inParty: true, advised: 'meadowbrook_thicket' };
-    if (['go_below', 'sewer_task'].includes((M.tut.currentCard(pastSewer) || {}).id)) return 'a party past the Sewer band is sent below: ' + M.tut.currentCard(pastSewer).id;
-    if (M.tut.currentCard({ ...pastSewer, charLevel: H.wickstead.band[0] + 3, levelXp: M.xp.charXpForLevel(H.wickstead.band[0] + 3), visited: new Set(['mill_cellar', 'wickstead']) })) return 'a hero past the Thicket band is still coached';
-    /* A town fact the server never sent is not a wall: no skills, no land, no tally, no rules, no Blessings, no shell facts. */
-    const thicket = H.meadowbrook_thicket.band[0];
-    const blind = { levelXp: M.xp.charXpForLevel(thicket), charLevel: thicket, skillLevel: thicket, skillXp: null, huntId: null, visited: new Set(['mill_cellar']), unitKinds: new Set(), landPlanted: null, tally: null, inParty: false };
-    if ((M.tut.currentCard(blind) || {}).id !== 'into_the_thicket') return 'with no town sections the coach asks for ' + (M.tut.currentCard(blind) || {}).id;
-    if (M.tut.currentCard({ ...blind, huntId: 'meadowbrook_thicket' })) return 'with no town sections a hero in the Thicket is asked for ' + M.tut.currentCard({ ...blind, huntId: 'meadowbrook_thicket' }).id;
-    /* ...and a hero in Wickstead, the record holding it alone, is never sent back to the Thicket: a ground past it counts */
-    const W12 = H.wickstead.band[0], inWick = { ...atSewer, charLevel: W12, levelXp: M.xp.charXpForLevel(W12), huntId: 'wickstead', visited: new Set() };
-    if ((M.tut.currentCard(inWick) || {}).id === 'into_the_thicket' || (M.tut.currentCard({ ...inWick, huntId: null, visited: new Set(['wickstead']) }) || {}).id === 'into_the_thicket') return 'a hero of Wickstead is sent back to the Thicket';
-    const fell = { ...inWick, charLevel: W12 - 1, levelXp: M.xp.charXpForLevel(W12 - 1), huntId: null, visited: new Set(['wickstead']) };
-    if ((M.tut.currentCard(fell) || {}).id === 'into_the_thicket') return 'a hero of Wickstead that lost a Level is sent back to the Thicket';
-    /* The way down exists: the cellar map has an exit into the sewer map. */
-    const cm = M.maps.WORLD_MAPS.find((m) => m.id === cellar.map);
-    if (!cm.exits.some((e) => e.to === 'millrace_sewer')) return 'the cellar has no way down into the sewer';
-    return null;
-  },
-  'tutorial-bar-chain': async (M) => {
-    /* TYLER 2026-10-25: the tutorial teaches the bar DURING combat. For EVERY starting weapon, on the bar the server
-       shows a fresh hero (the role's defaults, then the kit's START_BAR, with the server's struck state): Your action bar,
-       then Spells need runes (the struck slot, its spell, its rune family, the store's rune at the server's price), then
-       Eat on time (the real waste at the real max HP, by the Configure action's own sum), then Order matters, then the
-       Thicket. Each finishes on what the SERVER then says. */
-    const imp = (p) => import(pathToFileURL(join(M.root, p)).href + V);
-    const { wasteLine } = await imp('src/shell/action-table.js');
-    const sets = { tank: ['practice_sword', 'practice_shield'], axes: ['practice_hatchets'], hammer: ['practice_club'], mage: ['practice_wand', 'practice_spellbook'],
-      bow: ['practice_bow'], crossbow: ['practice_crossbow'], healer: ['practice_staff'],
-      /* the player's own choice: Carried runes only, with none (no default bar is struck) */
-      'axes, Rend on Carried runes only': ['practice_hatchets', null, ['rend']], 'mage, Frost Lance on Carried runes only': ['practice_wand', 'practice_spellbook', ['frost_lance']] };
-    for (const [set, [weapon, shield, carriedRunes]] of Object.entries(sets)) {
-      const K = tutKit(M, null, weapon, shield);
-      const T = carriedRunes ? carriedOnly(K, carriedRunes) : K;
-      const L3 = tutAt(M, T, M.HUNTS.millrace_sewer.band[0], { huntId: 'millrace_sewer', visited: new Set(['mill_cellar', 'millrace_sewer']), tradeXp: { farming: 28, cooking: 0 }, skillXp: { melee: 0 }, landPlanted: true, read: new Set() });
-      const say = (f) => { const c = M.tut.currentCard(f); return c ? M.tut.cardFor(c, f) : null; };
-      const read = L3;
-      const struck = T.slots.findIndex((s) => s.type === 'ability' && s.usable === false);
-      const card = say(read);
-      if (struck >= 0) {
-        const a = M.abilities.ABILITIES[T.slots[struck].id];
-        const fam = M.items.ITEMS[a.rune].family;
-        const st = T.store.find((r) => r.partner === a.rune);
-        const want = 'Press slot ' + (struck + 1) + ', pick ' + M.basics.BASIC_INDEX[st.id].n + ', then Save.';
-        if (!fam || !card || card.id !== 'spell_runes' || card.text !== want
-          || card.barSlot !== struck || !card.hooks.some((h) => h.includes('data-store="' + st.id + '"'))) return set + ': the rune card reads ' + JSON.stringify(card && { id: card.id, text: card.text, barSlot: card.barSlot }) + ', wanted it to start "' + want + '"';
-        /* a store with no rune of that family: the card cannot be finished, so it is passed by, never shown */
-        const noStore = M.tut.currentCard({ ...read, store: T.store.filter((r) => r.partner !== a.rune) });
-        if (!noStore || noStore.id === 'spell_runes') return set + ': with no store rune to name, the rune card is ' + (noStore ? 'still up' : 'up with no words (the coach goes blank)');
-      } else if (card && card.id === 'spell_runes') return set + ': no spell is struck, yet the rune card is up';
-      /* Saved with the store's rune on that slot: the server now says it can fire */
-      const fixed = { ...read, slots: T.slots.map((s) => ({ ...s, usable: true })), supplies: [{ item: 'cooked_shrimp', source: 'own', count: 6 }],
-        read: new Set([...(read.read || []), 'first_eat', 'fight_settings']) };
-      const eat = say(fixed);
-      const food = T.slots.findIndex((s) => s.type === 'consume' && s.id === 'cooked_shrimp');
-      const heal = M.consumables.CONSUMABLES.cooked_shrimp.amount;
-      const lost = M.tut.wasteAt(heal, 60, fixed.hpMax);
-      const line = wasteLine({ kind: 'food', amount: heal }, 60, fixed.hpMax);
-      if (lost > 0 ? !line.includes(lost + ' of the ' + heal + ' it heals is wasted') : line !== '') return set + ': the coach\'s waste (' + lost + ') is not Configure action\'s: "' + line + '"';
-      /* where it says to stop: Configure action's 5% steps down from 60 until nothing is wasted, never under 50% */
-      let stop = 60;
-      while (stop - 5 >= 50 && M.tut.wasteAt(heal, stop, fixed.hpMax) > 0) stop -= 5;
-      /* ONE VISIT SETS BOTH (the playthrough audit 2026-11-15, F4): the card that lowers the own food names the store food slot and the same line,
-         so its advice does not make the "Own food first" card; a bar with no store food above the new line is told nothing more */
-      const storeSlot = T.slots.findIndex((x) => x.type === 'consume' && x.id === 'salted_shrimp');
-      const bothSlots = stop < 60 && storeSlot >= 0;
-      const eatWant = bothSlots ? 'Press slot ' + (food + 1) + ' and slot ' + (storeSlot + 1) + ', and set both to ' + stop + '% HP.'
-        : lost > 0 ? 'Press slot ' + (food + 1) + ' and set it to ' + stop + '% HP.' : 'Press slot ' + (food + 1) + ' and set its HP with − or +.';
-      if (!eat || eat.id !== 'food_when' || eat.barSlot !== food || eat.text !== eatWant || (lost > 0 && eat.goal !== stop)) return set + ': the eat card reads ' + JSON.stringify(eat && [eat.text, eat.goal]) + ', wanted ' + JSON.stringify(eatWant);
-      const noStore = say({ ...fixed, slots: fixed.slots.filter((x) => x.id !== 'salted_shrimp') });
-      if (noStore && noStore.id === 'food_when' && noStore.text.includes('set both')) return set + ': with no store food on the bar the eat card still names one: ' + noStore.text;
-      /* REGRESSION ("Tell your hero when" never showed, PRIORITY_BOARD 2026-10-25 #2): any Save restates the whole bar, so the
-         kit's own 60% food slot comes back STORED; that is not the player choosing when to eat. */
-      const kitStored = { ...fixed, stored: T.slots.map((s) => ({ type: s.type, id: s.id, conditions: s.conditions })) };
-      if ((say(kitStored) || {}).id !== 'food_when') return set + ': a Save that restates the kit\'s bar (food still at 60%) finished "Eat on time": ' + (say(kitStored) || {}).id;
-      /* the player sets 45%: the stored bar and the shown bar both say so */
-      const at = (pct) => (s) => (s && s.id === 'cooked_shrimp' ? { ...s, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: pct }] } : s);
-      const set45 = { ...fixed, slots: fixed.slots.map(at(45)), stored: kitStored.stored.map(at(45)) };
-      /* the Shop's slot of that very food eats the hero's own first (1670-own-version-first.sql), so its order asks nothing; the lesson is a bar whose
-         own food is another one */
-      if ((say(set45) || {}).id === 'food_order') return set + ': the order card asks of Salted Shrimp, whose slot eats the Cooked Shrimp first';
-      const trout = (g) => ({ ...g, slots: g.slots.map((s) => (s && s.id === 'cooked_shrimp' ? { ...s, id: 'cooked_trout' } : s)), carried: { ...(g.carried || {}), cooked_trout: 20 } });
-      const order = say(trout(set45));
-      const shop = T.slots.findIndex((s) => s.type === 'consume' && s.id === 'salted_shrimp');
-      if (!order || order.id !== 'food_order' || order.barSlot !== shop || order.text !== 'Press slot ' + (shop + 1) + ' and lower it to 45% HP.') return set + ': the order card reads ' + JSON.stringify(order && order.text);
-      const both = (s) => (s && s.id === 'salted_shrimp' ? { ...s, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 45 }] } : at(45)(s));
-      const fixedOrder = { ...set45, slots: fixed.slots.map(both), stored: kitStored.stored.map(both) };
-      /* a bar with no rune spell, of a style that has one, is offered it ("A spell costs runes"); Got it moves on */
-      const offer = !T.slots.some((s) => s.type === 'ability' && M.abilities.ABILITIES[s.id].rune)
-        && Object.values(M.abilities.ABILITIES).some((a) => a.active && a.rune && a.disciplines.includes(T.discipline));
-      /* the spell offer and the Help page wait for the Thicket's time (panel 2026-11-01) */
-      const inThicket = { ...fixedOrder, huntId: 'meadowbrook_thicket', visited: new Set([...fixedOrder.visited, 'meadowbrook_thicket']) };
-      if (['first_spell', 'help_page'].includes((say({ ...fixedOrder, huntId: 'mill_cellar' }) || {}).id)) return set + ': in the first hunt the card is ' + (say({ ...fixedOrder, huntId: 'mill_cellar' }) || {}).id;
-      if ((say(inThicket) || {}).id !== (offer ? 'first_spell' : 'help_page')) return set + ': in the Thicket, with the bar set, the card is ' + (say(inThicket) || {}).id;
-      if (offer && (say({ ...inThicket, read: new Set([...inThicket.read, 'first_spell']) }) || {}).id !== 'help_page') return set + ': after Got it on the spell offer the card is ' + (say({ ...inThicket, read: new Set([...inThicket.read, 'first_spell']) }) || {}).id;
-      /* the store slot moved BEFORE the own food at the same HP: the first slot whose conditions pass fires, so it eats
-         first; the card asks to move it after the own slot (lowering it to the same HP would not do) */
-      const swapped = fixedOrder.slots.slice();
-      [swapped[food], swapped[shop]] = [swapped[shop], swapped[food]];
-      const early = say(trout({ ...fixedOrder, slots: swapped }));
-      if (!early || early.id !== 'food_order' || early.barSlot !== food || early.text !== 'Press slot ' + (food + 1) + ', then Later until it\'s after slot ' + (shop + 1) + '.') return set + ': a store slot ahead of the own food reads ' + JSON.stringify(early && early.text);
-      /* the own food gone (struck "none left"): the store eating first is the fallback working, not a wrong order */
-      if ((say(trout({ ...set45, slots: set45.slots.map((s) => (s && s.id === 'cooked_shrimp' ? { ...s, count: 0 } : s)) })) || {}).id === 'food_order') return set + ': with no own food left the order card still asks';
-      /* no food slot on the bar at all (the player emptied it): no card names one (#2: "Press the Cooked Shrimp slot") */
-      const bare = { ...fixed, slots: fixed.slots.map((s) => (s && s.type === 'consume' ? null : s)) };
-      const b = say(bare);
-      if (b && /eat|food|Cooked Shrimp/i.test(b.text) && b.id !== 'earn_the_thicket') return set + ': with no food on the bar the coach still says: ' + b.text;
-    }
-    /* THROUGH THE REAL ENVELOPE (src/session/tutorial-sections.js): the server's struck state, stored bar and Got it reads */
-    const tsb = await imp('src/session/tutorial-sections.js');
-    /* the kit's sword-and-shield hero has no struck spell: it reads the bar, then eats on time; a hatchet hero who
-       put Rend on Carried runes only, with none, is the struck spell the rune card speaks of */
-    const tank = tutKit(M, 'tank');
     const T = carriedOnly(tutKit(M, null, 'practice_hatchets'), ['rend']);
-    const env = (stored, usable, K = T, ground = 'millrace_sewer') => ({ state: { level_xp: M.xp.charXpForLevel(5) }, level: srvLevel(M, M.xp.charXpForLevel(5)), skills: { farming: { xp: 28, level: 1 } },
-      hunt: { session_id: 's', hunt_id: ground, ended: false, session: {}, hero: { hp_max: 170 }, pose: { units: [] } },
-      hunt_settings: { preset: 0, role: K.role, discipline: K.discipline, stance: 'balanced', store: K.storeRows,
-        slots: K.slots.map((s) => ({ action: { type: s.type, id: s.id }, conditions: s.conditions, join: 'and', usable: usable || s.usable, count: s.count })), bar: stored } });
-    const cardOn = (e, sh) => { const c = tsb.pointerCardOf({ read: (k) => e[k], slot: 0 }, sh); return c && c.id; };
-    if (tank.slots.some((s) => s.usable === false)) return 'the kit\'s sword-and-shield bar shows a struck slot: ' + tank.slots.filter((s) => s.usable === false).map((s) => s.id).join();
-    if (cardOn(env([], false, tank, 'meadowbrook_thicket'), { read: ['bar_intro'] }) !== 'first_spell') return 'through the envelope a tank in the Thicket, the bar read, sees ' + cardOn(env([], false, tank, 'meadowbrook_thicket'), { read: ['bar_intro'] });
-    if (cardOn(env([], false, tank, 'mill_cellar'), { read: [] })) return 'through the envelope a tank in the Cellar is on ' + cardOn(env([], false, tank, 'mill_cellar'), { read: [] });
-    if (cardOn(env([])) !== 'spell_runes') return 'through the envelope (no Got it recorder) a hatchet hero at Level 5 sees ' + cardOn(env([]));
-    if (cardOn(env([]), { read: [] }) !== 'spell_runes') return 'through the envelope with a recorder the rune card is not up';
-    const kitWire = T.slots.map((s) => ({ action: { type: s.type, id: s.id }, conditions: s.conditions, join: 'and' }));
-    const fedEnv = { ...env(kitWire, true), hunt_analyzer: { hero: { supplies: { own: { cooked_shrimp: 6 } } } } };
-    const fedRead = { read: ['first_eat', 'fight_settings'] };
-    if (cardOn(fedEnv, fedRead) !== 'food_when') return 'through the envelope, the kit bar restated by a Save finishes "Eat on time": ' + cardOn(fedEnv, fedRead);
-    return null;
-  },
-  'starter-bars': async (M) => {
-    /* NO DEAD BUTTON (designer 2026-11-05, lane/d-caster-first-fights). A style's DEFAULT bar is what a hero sees
-       until its first Save (after that the bar is the player's): the kit's sword and shield, or a weapon taken up from
-       the bag in minute one. Per style: nothing is struck, ever. A weapon hero whose style has a rune spell is offered it
-       ("A spell costs runes"), the hammer its Quarry Blow since the spell rule (Tyler 32-5: a rune choice from Level 1); a caster's spells are already on its bar. A player who then
-       sets rune spells to Carried runes only, with none, has each explained by "Spells need runes" (that slot, its family's
-       store rune at the server's price), one after another, and then the chain goes on to "Eat on time". (Before the
-       card: Hunts' Before you go names each one and its fix, alpha-windows AW-27.) */
-    const sets = { tank: [M.kit.START_EQUIPMENT.weapon, M.kit.START_EQUIPMENT.shield], sword: ['practice_sword'], hammer: ['practice_club'],
-      axes: ['practice_hatchets'], bow: ['practice_bow'], crossbow: ['practice_crossbow'], mage: ['practice_wand', 'practice_spellbook'], healer: ['practice_staff'],
-      'mage, Carried runes only': ['practice_wand', 'practice_spellbook', ['frost_lance', 'arcane_barrier']], 'healer, Carried runes only': ['practice_staff', null, ['circle_of_renewal', 'green_sickness']],
-      'axes, Carried runes only': ['practice_hatchets', null, ['rend']] };
-    /* (the axes carry Rend on theirs since the spell rule, lane/c-spell-rule 2026-11-21, Tyler 32-3; the bow and the crossbow carry Flame Volley on their default set since the balance audit's fix 7, lane/d-audit-fixes-sim 2026-11-19: like a
-       caster's, their spell is already on the bar, so nothing is offered) */
-    const want = { tank: '-/first_spell', sword: '-/first_spell', hammer: '-/first_spell', axes: '-/-', bow: '-/-', crossbow: '-/-',
-      mage: '-/-', healer: '-/-', 'mage, Carried runes only': 'frost_lance+arcane_barrier/-', 'healer, Carried runes only': 'circle_of_renewal+green_sickness/-', 'axes, Carried runes only': 'rend/-' };
-    const seen = [];
-    for (const [set, [weapon, shield, carriedRunes]] of Object.entries(sets)) {
-      const base = tutKit(M, null, weapon, shield);
-      const K = carriedRunes ? carriedOnly(base, carriedRunes) : base;
-      if (!carriedRunes && K.slots.some((s) => s.usable === false)) return set + ': the default bar holds a struck slot: ' + K.slots.filter((s) => s.usable === false).map((s) => s.id).join();
-      const walk = walkChain(M, K);
-      const ids = walk.map((s) => s.id);
-      const struck = K.slots.map((s, i) => (s.type === 'ability' && s.usable === false ? i : -1)).filter((i) => i >= 0);
-      const row = (struck.map((i) => K.slots[i].id).join('+') || '-') + '/' + (ids.includes('first_spell') ? 'first_spell' : '-');
-      if (row !== want[set]) return set + ': struck/offer reads ' + row + ', the ruling is ' + want[set];
-      /* what the offer says of the spell it names: only what is true of that spell (Rend trains Melee, a Volley's trade holds on free arrows) */
-      const offered = walk.find((s) => s.id === 'first_spell');
-      if (offered) {
-        /* THE SPELL THIS HERO CAN CAST NOW (retention dive 2026-11-20, dead moment E): a fresh hero, alone, at skill level 1, is never
-           offered a row locked behind its skill or one that casts only in a party (Frost Slam: Melee 12, party only) */
-        const lone = (x) => !x.unlock && !M.abilities.partyOnly(x, K.role);
-        const a = Object.values(M.abilities.ABILITIES).find((x) => x.active && x.rune && x.disciplines.includes(K.discipline) && lone(x));
-        const named = M.abilities.ABILITIES[/data-id="([a-z_]+)"/.exec(offered.card.hooks.join(' '))[1]];
-        if (!named || named.unlock || M.abilities.partyOnly(named, K.role)) return set + ': a lone Level 1 hero is offered ' + (named && named.n) + ', which it cannot cast (unlock ' + (named && named.unlock) + ', party ' + JSON.stringify(named && named.party) + ')';
-        /* the same hero in a party with Melee 12 may be offered the party spell its weapon lists first */
-        if (set === 'tank') {
-          const party = { ...offered.facts, inParty: true, visited: new Set([...(offered.facts.visited || []), 'millrace_sewer']), skillXp: { ...offered.facts.skillXp, melee: M.xp.skillXpForLevel('melee', 12) } };
-          const pc = M.tut.cardFor(M.tut.currentCard(party), party);
-          if (!(pc && pc.id === 'first_spell' && pc.hooks.some((h) => h.includes('data-id="frost_slam"')))) return 'tank: in a party at Melee 12 the offer is ' + JSON.stringify(pc && [pc.id, pc.hooks]) + ', want Frost Slam';
-        }
-        const st = K.store.find((r) => r.partner === a.rune);
-        const offerWant = 'Press ' + M.tut.slotWords([offered.card.barSlot]) + ', open Abilities, then pick ' + a.n + ' and ' + M.basics.BASIC_INDEX[st.id].n + '.';
-        if (offered.card.text !== offerWant || !offered.card.hooks.some((h) => h.includes('data-id="' + a.id + '"')) || !offered.card.hooks.some((h) => h.includes('data-store="' + st.id + '"'))) return set + ': the offer of ' + a.n + ' reads ' + JSON.stringify([offered.card.text, offered.card.hooks]) + ', wanted ' + JSON.stringify(offerWant);
-      }
-      if (!struck.length) { if (ids.includes('spell_runes')) return set + ': nothing is struck, yet "Spells need runes" is up'; seen.push(set + ' ' + row); continue; }
-      const first = walk.find((s) => s.id === 'spell_runes');
-      if (!first) return set + ': a struck slot and no "Spells need runes"';
-      /* (a slot fixed here may wait on a count: Why it waits, read, is not what this loop asks of the rune card) */
-      let f = { ...first.facts, read: new Set([...first.facts.read, 'why_it_waits']) };
-      for (const i of struck) {
-        const c = M.tut.currentCard(f), card = c && M.tut.cardFor(c, f);
-        const st = K.store.find((r) => r.partner === M.abilities.ABILITIES[K.slots[i].id].rune);
-        if (!card || card.id !== 'spell_runes' || card.barSlot !== i || !st || !card.hooks.some((h) => h.includes('data-store="' + st.id + '"'))
-          || card.text !== 'Press slot ' + (i + 1) + ', pick ' + M.basics.BASIC_INDEX[st.id].n + ', then Save.')
-          return set + ': slot ' + (i + 1) + ' (' + K.slots[i].id + ') is struck and the card is ' + JSON.stringify(card && { id: card.id, barSlot: card.barSlot, text: card.text });
-        f = { ...f, slots: f.slots.map((s, k) => (k === i ? { ...s, usable: true, store: st.id } : s)) };
-      }
-      f = { ...f, supplies: [{ item: 'cooked_shrimp', source: 'own', count: 6 }], read: new Set([...f.read, 'first_eat', 'fight_settings']) };
-      const next = M.tut.currentCard(f);
-      if ((next && next.id) !== 'food_when') return set + ': with every struck slot fixed the chain goes on at ' + (next && next.id) + ', not food_when';
-      seen.push(set + ' ' + row);
-    }
-    console.log('    starter bars (struck/offer): ' + seen.join(' | '));
-    return null;
-  },
-  /* WHY IT WAITS (designer 2026-11-05): the words are the server's slots', on the real default bars, Got it to finish, never asked twice. */
-  'tutorial-town-chain': async (M) => {
-    /* THE FIRST RETURN, then the Thicket: sell what only pays coin (the Shop's own Sell all loot set, from the shell), decide
-       once (a loot rule), cook, styles (Got it), Blessings before the wolves (the SERVER's free limit and protection), Tamsin
-       (the armor weight for the hero's role), the Thicket, paid (not while hunting another ground), keep this bar. */
-    const T = tutKit(M, 'tank');
-    const steps = walkChain(M, T);
-    const said = (id) => (steps.find((s) => s.id === id) || {}).card;
-    /* the Blessing card only where a hero can die (RD-Q3 a): never on the Steady walk, and on Bold it names the Services press */
-    if (said('bless')) return 'a hero at Depth Limit 25 is asked to bless';
-    const bold = walkChain(M, T, { danger: { limit: 26, held: {}, playing: null } });
-    const bless = (bold.find((s) => s.id === 'bless') || {}).card;
-    if (!bless || bless.text !== 'Open the Shop, go to Services and press Bless. A Blessing reduces the XP lost on death.' || bless.title !== 'Bless Before Going Deeper') return 'the Blessing card at Depth Limit 26 reads ' + JSON.stringify(bless && [bless.title, bless.text]);
-    const tam = said('tamsins_task');
-    const wolves = M.tally.tallyTask('thicket_gray_wolves').count;   // her row's (TL-1: an evening's goal, 12-targets 17)
-    if (wolves !== 18 || !tam || tam.textIn !== 'Pick heavy armor, then press Take on Gray Wolf Pups.' || tam.text !== 'Open Tamsin\'s Tally (Q) and press Take on 10 Gray Wolf Pups.') return 'Tamsin\'s card reads ' + JSON.stringify(tam && [tam.text, tam.textIn]);
-    /* THE THICKET'S LADDER IN ORDER (the Pups came first, 2026-12-09): each rung paid, her card names the next one to take, and the last one paid ends it */
-    {
-      const P = 'thicket_gray_whelps', W = 'thicket_gray_wolves', B = 'thicket_briarcoats', R = 'cellar_giant_rats';
-      const at = steps.find((s) => s.id === 'tamsin_pays').facts, row = M.tut.HUNT_TUTORIAL.find((s) => s.id === 'tamsin_pays');
-      const card = (paid) => M.tut.cardFor(row, { ...at, huntId: null, tally: tallyFact([], [R, ...paid]) }).text;
-      const want = [[[P], 'Take on 18 Gray Wolves.'], [[P, W], 'Take on 12 Briarcoat Wolves.']];
-      for (const [paid, words] of want) {
-        if (card(paid) !== 'Open Tamsin\'s Tally (Q) and press ' + words) return 'with ' + paid.join('+') + ' paid her card reads ' + JSON.stringify(card(paid));
-        const up = M.tut.currentCard({ ...at, huntId: 'meadowbrook_thicket', tally: tallyFact([], [R, ...paid]) });
-        if (!up || up.id !== 'tamsin_pays') return 'with ' + paid.join('+') + ' paid, her next rung is not asked (' + (up && up.id) + ')';
-      }
-      const done = { ...at, huntId: null, tally: tallyFact([], [R, P, W, B]) };
-      if ((M.tut.currentCard(done) || {}).id === 'tamsin_pays') return 'all three Thicket tasks paid, her card is still up';
-    }
-    /* words inside a window name the server's slot */
-    const cook = said('cook_catch');
-    if (!cook || cook.textIn !== 'Press 100, then Start Cooking.' || /\{slot:/.test(cook.text + cook.textIn)) return 'the cooking card inside its window reads ' + JSON.stringify(cook && cook.textIn);
-    for (const role of ['tank', 'melee_dps', 'ranger', 'mage', 'healer']) {
-      const w = M.tut.WEIGHT_FOR_ROLE[role];
-      const piece = Object.entries(M.items.ITEMS).find(([, it]) => it.slot === 'helmet' && M.coreModel.ARMOUR_WEIGHT[it.armourClass] === w && it.reqLv <= 5);
-      if (!piece || !wornByRole(piece[0], role)) return 'Tamsin\'s card advises ' + w + ' for a ' + role + ', which costs its style (' + (piece && piece[0]) + ')';
-    }
-    const pays = said('tamsin_pays');
-    if (!pays || !pays.text.includes(M.tally.tallyTask('thicket_gray_whelps').gold + ' gp from Tamsin')) return 'the paid card reads ' + JSON.stringify(pays && pays.text);
-    /* hunting ANOTHER ground (the Glade), the Thicket's payment card is not the one up (#25 of the walk) */
-    const held = steps.find((s) => s.id === 'tamsin_pays').facts;
-    if ((M.tut.currentCard({ ...held, huntId: 'mosslight_glade' }) || {}).id === 'tamsin_pays') return 'hunting the Glade, the coach still says to hunt the Thicket';
-    /* back below it (the Sewer), the card waits too: it is about the Thicket, never shown while hunting elsewhere */
-    if ((M.tut.currentCard({ ...held, huntId: 'millrace_sewer' }) || {}).id === 'tamsin_pays') return 'hunting the Sewer, the coach still says to hunt the Thicket';
-    /* THE COUNT IS THE SERVER'S (audit 2026-11-15 F3: "Hunt the Thicket until your 200 Gray Wolves are down" beside a tally reading 200/200): her row done, the card says what is left (her gold), in the hunt and in town */
-    const WOLVES = 'thicket_gray_wolves', RATS = 'cellar_giant_rats';
-    const down = { ...held, tally: tallyFact([[WOLVES, 60, true, 60]], [RATS, 'thicket_gray_whelps']) };
-    const wolfGold = M.tally.tallyTask(WOLVES).gold; /* the scale-ground rule sets it (lane/prices-wage-hours), never a typed figure */
-    for (const [where, facts, next] of [['in the Thicket', { ...down, huntId: 'meadowbrook_thicket' }, 'Leave the hunt and collect ' + wolfGold + ' gp from Tamsin.'], ['in town', { ...down, huntId: null }, 'Open Tamsin\'s Tally (Q) and collect ' + wolfGold + ' gp.']]) {   // her icon and key (QA pass 8)
-      /* in the Thicket it is the card up; in town another card may lead, so her card's words are read from its own row */
-      const step = facts.huntId ? M.tut.currentCard(facts) : M.tut.HUNT_TUTORIAL.find((s) => s.id === 'tamsin_pays'), c = step && Object.assign({ id: step.id }, M.tut.cardFor(step, facts));
-      if (!c || c.id !== 'tamsin_pays' || c.text !== next) return 'her wolves counted, ' + where + ' the paid card reads ' + JSON.stringify(c && { id: c.id, text: c.text });
-    }
-    /* an open task keeps the count it was taken at (TL-1): the card reads the server's, as the HUD does; a first take reads the row's */
-    for (const n of [wolves, 200]) {
-      const left = { ...held, huntId: 'meadowbrook_thicket', tally: tallyFact([[WOLVES, 12, false, n]], [RATS, 'thicket_gray_whelps']) };
-      if (!new RegExp('^Kill ' + n + ' Gray Wolves, then collect ' + wolfGold + ' gp').test((M.tut.currentCard(left) && M.tut.cardFor(M.tut.currentCard(left), left).text) || '')) return 'CONTROL: with wolves left of ' + n + ' the paid card reads ' + JSON.stringify(M.tut.currentCard(left) && M.tut.cardFor(M.tut.currentCard(left), left).text);
-    }
-    /* in a party a leaver takes the others home (Tyler 10-22; party panel 11-03: the card did not say so on a member's screen) */
-    const cashRow = M.tut.HUNT_TUTORIAL.find((c) => c.id === 'leave_cellar');
-    const inParty = M.tut.cardFor(cashRow, { charLevel: 5, inParty: true }), alone = M.tut.cardFor(cashRow, { charLevel: 5, inParty: false });
-    if (inParty.text !== 'Tell the party in chat, then press Leave Hunt.' || /party/.test(alone.text)) return 'the Cash in card reads ' + JSON.stringify([inParty.text, alone.text]);
-    /* the card stays up while the hero levels on: it names the goal reached, never a Level that goes stale */
-    const later = M.tut.cardFor(cashRow, { charLevel: 6, inParty: false });
-    if (/Level \d/.test(later.text)) return 'Cash in on a Level 6 hero reads ' + JSON.stringify(later.text);
-    /* back in town from the Thicket with loot to sell, Sell does not come back; Decide once and Cook come now, not on the first return */
-    const back = { ...steps.find((s) => s.id === 'loot_rules').facts, sellable: 6 };
-    if ((M.tut.currentCard(back) || {}).id !== 'loot_rules') return 'back from the Sewer with no plan yet the coach says ' + (M.tut.currentCard(back) || {}).id;
-    const said1 = M.tut.cardFor(M.tut.currentCard(back), back);
-    if (!/one item/.test(said1.textIn || '') || /each item/.test(said1.text + ' ' + said1.textIn)) return 'Decide once asks for more than one plan: ' + JSON.stringify([said1.text, said1.textIn]);
-    const beforeHunt2 = steps.filter((s) => !s.facts.visited.has('millrace_sewer')).map((s) => s.id);
-    if (!beforeHunt2.includes('sell_loot')) return 'the first return never sells: ' + beforeHunt2.join(', ');
-    for (const later of ['loot_rules', 'cook_catch', 'first_spell', 'help_page', 'no_defense']) if (beforeHunt2.includes(later)) return later + ' came before the second hunt: ' + beforeHunt2.join(', ');
-    /* a hero who skipped ahead of the Thicket still meets them: they ask on being there or past it */
-    if ((M.tut.currentCard({ ...back, visited: new Set(['mill_cellar', 'wickstead']) }) || {}).id !== 'loot_rules') return 'a hero past the Thicket never meets Decide once';
+    if (T.slots.filter((s) => s.usable === false).map((s) => s.id).join() !== 'rend') return 'Rend on Carried runes only, with none, is not the struck slot';
+    const { tutorialFactsOf } = await import(pathToFileURL(join(M.root, 'src/session/tutorial-sections.js')).href + V);
+    const env = { state: { level_xp: M.xp.charXpForLevel(5) }, level: srvLevel(M, M.xp.charXpForLevel(5)),
+      hunt_settings: { preset: 0, role: T.role, discipline: T.discipline, stance: 'balanced', store: T.storeRows, bar: [],
+        slots: T.slots.map((s) => ({ action: { type: s.type, id: s.id }, conditions: s.conditions, join: 'and', usable: s.usable, count: s.count })) } };
+    const f = tutorialFactsOf({ read: (k) => env[k], slot: 0 }, { read: ['talent_point'], roster: [{ slot: 0, name: 'x' }] });
+    if (!f || f.slots.length !== T.slots.length || f.slots.findIndex((s) => s.usable === false) !== T.slots.findIndex((s) => s.usable === false)) return 'through the envelope the struck slot is lost: ' + JSON.stringify(f && f.slots.map((s) => s.usable));
+    if (!(f.read instanceof Set) || !f.read.has('talent_point')) return 'through the envelope what was read is lost';
     return null;
   },
   'coach-and-work-truth': async (M) => {
-    /* THE PLAYTHROUGH AUDIT'S LANE L1 (2026-11-29): no ring without its words, no ring on a dead control, a finished job named, no dead Buy. */
+    /* THE PLAYTHROUGH AUDIT'S LANE L1 (2026-11-29): no ring without its words, no dead Buy. */
     const imp = (p) => import(pathToFileURL(join(M.root, p)).href + V);
-    const { ringCoach, ringPlan } = await imp('src/shell/launcher-coach.js');
+    const { ringCoach } = await imp('src/shell/launcher-coach.js');
     const { renderLaunchers } = await imp('src/shell/launcher.js');
     const { SHELL_WINDOWS } = await imp('src/data/shell-windows.js');
     const { patchWorkBlocksPane } = await imp('src/shell/windows/time-rule-pane.js');
@@ -1154,29 +728,14 @@ const cases = {
     const root = (card) => ({ querySelector: (q) => (q.includes('data-hs-act="leave"') ? leave : q.startsWith('.hs-pointer') ? card : null), querySelectorAll: () => (leave.a['data-coach-ring'] !== undefined ? [leave] : []) });
     const env = { state: { level_xp: 0 }, level: srvLevel(M, 0), hunt_settings: { preset: 1, slots: [] } };
     const ctx = { character: { read: (k) => env[k] }, wm: { isOpen: () => false, openIds: () => ['tally'], rows: () => [] } };
-    /* (the card that rings Leave hunt is Cash in: the finished rat count says to stay since 2026-12-19, tests/tutorial-once.mjs TO-15) */
-    if (ringCoach(ctx, card('leave_cellar'), [root(null)]) || leave.hasAttribute('data-coach-ring')) return 'R-04: Leave hunt is rung while no card says why';
-    if (ringCoach(ctx, card('leave_cellar'), [root({})]) !== leave) return 'R-04: with its card on screen Leave hunt is not rung';
+    if (ringCoach(ctx, card('load_shot_hunt'), [root(null)]) || leave.hasAttribute('data-coach-ring')) return 'R-04: Leave hunt is rung while no card says why';
+    if (ringCoach(ctx, card('load_shot_hunt'), [root({})]) !== leave) return 'R-04: with its card on screen Leave hunt is not rung';
     const rows = SHELL_WINDOWS.filter((r) => r.launcher !== false);
     const row = (open) => renderLaunchers({ character: { read: (k) => env[k] }, glyphs: {}, hud: { isShown: () => false },
       wm: { isOpen: (id) => open.includes(id), openIds: () => open, rows: () => rows, row: (id) => rows.find((r) => r.id === id) } });
     /* the first card is the welcome, with its own press (Tyler 2026-12-25): no icon is rung before the tutorial's own button starts it */
     if (/data-coach-ring/.test(row([])) || !/data-hs-act="coach-start"/.test(row([]))) return 'R-04: a fresh hero\'s first card has no press of its own, or an icon is rung beside it';
     if (/data-coach-ring/.test(row(['tally']))) return 'R-04: with a window over the coach, an icon is rung with no card';
-    /* R-02: a running job finishes Cook your catch; a finished one asks for Collect and rings it; collected, the card goes */
-    const T = tutKit(M, 'tank');
-    const at = walkChain(M, T).find((s) => s.id === 'cook_catch');
-    if (!at) return 'R-02: the walk never reaches Cook your catch';
-    const up = (more) => (M.tut.currentCard({ ...at.facts, ...more }) || {}).id;
-    if (up({ job: false }) !== 'cook_catch') return 'R-02: with no job the cook card is not up: ' + up({ job: false });
-    /* playtest loop 7: its job keeps the party in town, so never while the day still has hunting in it */
-    if (up({ job: false, staminaMs: 8 * 3600000 }) === 'cook_catch') return 'R-02: Cook your catch asks for a town job with 8h of hunting left';
-    if (up({ job: { recipe: 'meal_b0', due: false } }) === 'cook_catch') return 'R-02: Cook your catch asks again over a running job';
-    if (up({ job: { recipe: 'meal_b0', due: true } }) !== 'job_due') return 'R-02: a finished job names no Collect: ' + up({ job: { recipe: 'meal_b0', due: true } });
-    const due = M.tut.cardFor(card('job_due'), { ...at.facts, job: { recipe: 'meal_b0', due: true } });
-    if (!(ringPlan(due, { open: (id) => id === 'skills-trade' })[0] || '').includes('[data-hs-act="tjob-collect"]')) return 'R-02: the job card does not ring Collect';
-    /* R-13: no ring on the worn weapon (the style card) */
-    if (ringPlan(card('styles'), { open: (id) => id === 'inventory' }).some((q) => q.includes('data-slot="weapon"'))) return 'R-13: the style card rings the worn weapon';
     /* R-10: a block the server will not sell today hides Buy and says why in words that match "10 h of 10 h" */
     const els = new Map();
     const pane = { ...el(), querySelector: (q) => { if (!els.has(q)) els.set(q, el()); return els.get(q); }, querySelectorAll: () => [] };
@@ -1185,492 +744,6 @@ const cases = {
     const ask = els.get('[data-hs-act="wblock-ask"]'), said = els.get('.hw-wblock-quote');
     if (!ask || !ask.hasAttribute('hidden')) return 'R-10: a work block the server will not sell shows a dead Buy';
     if (!said || /Not enough of today/.test(said.textContent) || !/2h/.test(said.textContent)) return 'R-10: the day_ending line reads ' + JSON.stringify(said && said.textContent);
-    return null;
-  },
-  /* NEVER A CARD FOR A HIDDEN WINDOW (lane/ux-reveal + lane/ux-next-step): the Path hides windows until their row is reached
-     (path-sections.js). At every card of the played chain, with the Path's reveal read off the step's own facts, the card's window is shown;
-     and the cards that could beat the reveal (Bag nearly full before Level 5, the Farm and Work at Level 5) are passed by while it is hidden. */
-  'cards-follow-the-path': async (M) => {
-    const P = await import(pathToFileURL(join(ROOT, 'src/session/path-sections.js')).href + sourceQuery(ROOT));
-    const T = tutKit(M, 'tank');
-    const shownAt = (f) => {
-      const events = new Set(['start']);
-      if (f.visited instanceof Set && f.visited.size) events.add('first_leave');
-      if (f.inParty === true || f.partied === true) events.add('party_ready');
-      return (id) => P.windowShownFor(id, { level: f.charLevel || 1, events });
-    };
-    for (const s of walkChain(M, T)) {
-      const f = { ...s.facts, shown: shownAt(s.facts) };
-      const c = M.tut.currentCard(f);
-      const w = c && M.tut.coachWindow(c);
-      if (w && !f.shown(w)) return 'at Level ' + f.charLevel + ' the card ' + c.id + ' points at ' + w + ', which the Path still hides';
-    }
-    /* home from the Cellar early: Level 3, in town (the walk itself comes home at Level 5) */
-    const early = { facts: tutAt(M, T, 3, { visited: new Set(['mill_cellar']) }) };
-    const full = { ...early.facts, stacks: 100, bagCap: 100, hid: new Set(M.tut.HUNT_TUTORIAL.map((r) => r.id).filter((id) => id !== 'storage')) };
-    /* CONTROL: with every window shown the full bag does send this hero to Storage, so the pass below is the Path's doing */
-    if ((M.tut.currentCard(full) || {}).id !== 'storage') return 'CONTROL: a full bag at Level ' + full.charLevel + ' shows ' + (M.tut.currentCard(full) || {}).id + ', not Bag nearly full';
-    const hidden = M.tut.currentCard({ ...full, shown: shownAt(full) });
-    if (hidden && M.tut.coachWindow(hidden) === 'storage') return 'a Level ' + full.charLevel + ' hero is sent to Storage, which the Path hides until Level 5';
-    if (!(P.windowShownFor('storage', { level: 4, events: new Set(['start']) }) === false)) return 'CONTROL: the Path shows Storage at Level 4';
-    return null;
-  },
-  'tutorial-reactive': async (M) => {
-    /* THE CARDS THAT EXPLAIN WHAT JUST HAPPENED, each on its own server fact, each worded from the server's numbers. A
-       reactive card placed before the chain interrupts it while its fact holds; a day-one card waits for the chain. */
-    const T = tutKit(M, 'tank');
-    const steps = walkChain(M, T);
-    const inThicket = { ...steps.find((s) => s.id === 'tamsin_pays').facts, supplies: [] };
-    const say = (f) => { const c = M.tut.currentCard(f); return c ? M.tut.cardFor(c, f) : null; };
-    const R = (f, ...ids) => ({ ...f, read: new Set([...(inThicket.read || [])].filter((x) => x !== 'first_eat' && x !== 'fight_settings').concat(ids)) });
-    const own = (n) => [{ item: 'cooked_shrimp', source: 'own', count: n, gold: 0 }];
-    /* the food card waits for food that runs low (QA pass 14: it came at the first meal, 149 of 150 left): six meals in half an hour with four left is
-       twenty minutes of food; two meals with eighteen left is not news */
-    const ate = say(R({ ...inThicket, supplies: own(6), carried: { cooked_shrimp: 4 }, huntMs: 30 * 60000 }));
-    if ((say(R({ ...inThicket, supplies: own(2), carried: { cooked_shrimp: 18 } })) || {}).id === 'first_eat') return 'the food card came at the second meal with 18 left';
-    const food = T.slots.findIndex((s) => s.id === 'cooked_shrimp'), shop = T.slots.findIndex((s) => s.id === 'salted_shrimp');
-    const ateWant = 'Cooked Shrimp runs out within the hour. After that, your heroes buy Shop food with your gold. Cooking your own saves it.';
-    if (!ate || ate.id !== 'first_eat' || ate.text !== ateWant || ate.barSlot !== food || shop < 0) return 'the ate card reads ' + JSON.stringify(ate && ate.text) + ', wanted it to start "' + ateWant + '"';
-    if ((say(R({ ...inThicket, supplies: own(2) }, 'first_eat')) || {}).id !== 'tamsin_pays') return 'read, the ate card does not give the chain back';
-    const drink = T.slots.findIndex((s) => s.id === 'thin_turnip_juice');
-    const drank = say(R({ ...inThicket, supplies: [{ item: 'thin_turnip_juice', source: 'store', count: 1 }] }));
-    if (!drank || drank.id !== 'first_drink' || drank.text !== 'The blue bar is mana. The hero takes a drink when it is low.' || drank.barSlot !== drink) return 'the drink card reads ' + JSON.stringify(drank && drank.text);
-    /* the card speaks of the drink the hero HAD (QA pass 14: the untouched bar holds its own Turnip Juice before the store's): its own juice drunk */
-    const ownDrink = T.slots.findIndex((s) => s.id === 'turnip_juice');
-    const brewed = say(R({ ...inThicket, supplies: [{ item: 'turnip_juice', source: 'own', count: 1, gold: 0 }] }));
-    if (ownDrink < 0 || !brewed || brewed.id !== 'first_drink' || brewed.text !== 'The blue bar is mana. The hero drinks Turnip Juice when it is low.' || brewed.barSlot !== ownDrink) {
-      return 'with its own juice drunk the drink card reads ' + JSON.stringify(brewed && brewed.text) + ' on slot ' + (brewed && brewed.barSlot) + ' (own juice on slot ' + ownDrink + ')'; }
-    /* a damage hero on its own default, Offensive (a tank's own is Defensive since 1621-party-styles-role-defaults, so the lesson is a ranger's) */
-    const dps = { ...inThicket, supplies: own(3), role: 'ranger', stance: 'offensive' };
-    const beat = say(R(dps, 'first_eat'));
-    /* the fight setting is "Fighting style", never "stance" (Steam EA fit bar B5: Risk is the other choice) */
-    if (!beat || beat.id !== 'fight_settings' || beat.text !== 'Set Fighting Style to Defensive.') return 'the stance card reads ' + JSON.stringify(beat && beat.text);
-    if ((say(R({ ...dps, stance: 'defensive' }, 'first_eat')) || {}).id === 'fight_settings') return 'the stance changed, yet the stance card is up';
-    /* a tank already on Defensive, its own default, is never told to set Defensive (v0.3.38's defaults: it was) */
-    if ((say(R({ ...inThicket, supplies: own(3), stance: 'defensive' }, 'first_eat')) || {}).id === 'fight_settings') return 'a tank already on Defensive is told to set its Fighting Style to Defensive';
-    /* A BEATING IS A RATE (panel 2026-11-01: "Your hero has eaten 35 times this hunt" over a full-health hero, 8.5 h in, about 4 an hour) */
-    const H = 3600000;
-    if ((say(R({ ...dps, supplies: own(35), huntMs: 8.5 * H }, 'first_eat', 'food_when')) || {}).id === 'fight_settings') return '35 meals in 8.5 h read as a beating';
-    if ((say(R({ ...dps, supplies: own(3), huntMs: 4 * 60000 }, 'first_eat')) || {}).id !== 'fight_settings') return '3 meals in 4 minutes are not a beating';
-    /* BACK FROM AN ABSENCE, the "just now" card (a beating) stands aside for that hunt (it speaks of what the player did not see) and comes back on
-       the next. Low Food and Mana speak of what is true now since 2026-12-25 (round 0: 21 shrimp left and nothing said), so they show on a return too */
-    const sid = { sessionId: 's-back' };
-    const backNow = (more) => say(R({ ...inThicket, ...sid, back: 's-back', ...more }));
-    if ((backNow({ supplies: own(6), carried: { cooked_shrimp: 4 }, huntMs: 30 * 60000 }) || {}).id !== 'first_eat') return 'on a return, food about to run out is not said';
-    if ((backNow({ supplies: [{ item: 'thin_turnip_juice', source: 'store', count: 1 }] }) || {}).id !== 'first_drink') return 'on a return, what Mana is goes unsaid';
-    if ((say(R({ ...dps, ...sid, back: 's-back', supplies: own(3) }, 'first_eat')) || {}).id === 'fight_settings') return 'on a return "Taking a beating?" is up';
-    if ((say(R({ ...inThicket, sessionId: 's-next', back: 's-back', supplies: own(6), carried: { cooked_shrimp: 4 }, huntMs: 30 * 60000 })) || {}).id !== 'first_eat') return 'the next hunt never says "Your hero just ate"';
-    /* THE RECRUITS (Tyler RD-Q6 a, 1053-recruits.sql): one hero whose server section says the recruit press is ready */
-    const one = { roster: [{ slot: 0, level: 6, name: 'Corliss', open: true, hunting: true }], slotsOwned: 4, playLimit: 4, name: 'Corliss',
-      recruits: { ready: true, count: 3, level: 6 } };
-    const more = say(R({ ...inThicket, ...one, huntMs: 5 * 60000 }));
-    if (!more || more.id !== 'more_heroes' || more.text !== 'Open Heroes and recruit 3 heroes for the party.') return 'the recruits card reads ' + JSON.stringify(more && more.text);
-    if ((say(R({ ...inThicket, ...one, recruits: { ready: false, count: 3, level: 1 } })) || {}).id === 'more_heroes') return 'the recruits card came before the press was ready';
-    if ((say(R({ ...inThicket, ...one, recruits: null })) || {}).id === 'more_heroes') return 'the recruits card came with no offer from the server';
-    /* a card that asks never walls (played 2026-11-01: it sat ahead of the Thicket's lessons in every hunt past 5 minutes) */
-    if (!more.gotIt || (say(R({ ...inThicket, ...one, huntMs: 5 * 60000 }, 'more_heroes')) || {}).id === 'more_heroes') return 'Got it does not pass the recruits card';
-    if ((say(R({ ...inThicket, ...one, roster: [...one.roster, { slot: 1, level: 6, name: 'Bree', open: false, hunting: false }], huntMs: 6e5 })) || {}).id === 'more_heroes') return 'with 2 heroes the recruits card is still up';
-    /* two of the account's heroes in town and no party: hunt together, the other hero's tab */
-    const town = steps.find((s) => s.id === 'save_setup').facts;
-    const two = { roster: [{ slot: 0, level: 9, name: 'Corliss', open: true, hunting: false }, { slot: 2, level: 1, name: 'Bree', open: true, hunting: false }], slotsOwned: 2, playLimit: 4 };
-    const pair = say(R({ ...town, ...two }));
-    if (!pair || pair.id !== 'party_own' || pair.text !== 'Open Hunts, pick The Sewer and press Bring Bree.' || !pair.hooks.includes('[data-hs-win="hunts"] [data-hs-act="bring"][data-slot="2"]')) return 'the party card reads ' + JSON.stringify(pair && { text: pair.text, hooks: pair.hooks });
-    /* ...and it stands inside All characters, where the recruits arrive "No party" (newcomer audit 2026-12-05, played: with that window open after the
-       recruit press no card was up at all, so nothing said where a party is made); its ring stays on the strip's tab, which that window leaves in view */
-    /* ...now inside Hunts, on the ground's one press (lane/ux-party-moment: one Bring all, never a right-click per hero) */
-    if (M.tut.coachWindow(pair) !== 'hunts') return 'Hunt together does not show inside Hunts, where Bring all is: ' + M.tut.coachWindow(pair);
-    if ((say(R({ ...town, ...two, partied: true })) || {}).id === 'party_own') return 'a hero who has hunted in a party is asked to make one';
-    const up = say(R({ ...town, upgrades: ['bronze_platebody'] }));
-    if (!up || up.id !== 'equip_upgrades' || up.text !== 'Open Inventory and press Equip upgrades.') return 'the upgrade card reads ' + JSON.stringify(up && up.text);
-    const full = say(R({ ...town, stacks: 80, bagCap: 100, bankStacks: 0 }));
-    if (!full || full.id !== 'storage' || full.text !== 'Once your bag is full, new finds go to Storage. **Sell All Junk** in the Shop makes room.') return 'the storage card reads ' + JSON.stringify(full && full.text);
-    if ((say(R({ ...town, stacks: 80, bagCap: 100, bankStacks: 1 })) || {}).id === 'storage') return 'the storage card is up with a stack stored';
-    if ((say(R({ ...inThicket, staminaMs: (M.sessions.STAMINA_LOW_MIN - 1) * 60000 })) || {}).id !== 'stamina_low') return 'low stamina in a hunt shows no card';
-    /* a death, through the real envelope (death_log + blessings, the death popup's own numbers) */
-    const imp = (p) => import(pathToFileURL(join(M.root, p)).href + V);
-    const tsb = await imp('src/session/tutorial-sections.js');
-    const tiers = (held, L) => [{ tier: 1, permille: M.blessings.BLESSING.cutPm, price: M.wage.blessingPrice(L), held }];
-    const deathEnv = (L, saved, held) => ({ state: { level_xp: M.xp.charXpForLevel(L) }, level: srvLevel(M, M.xp.charXpForLevel(L)), name: 'Corliss',
-      hunt: { session_id: 's', hunt_id: 'mosslight_glade', ended: true, session: { end_reason: 'died' }, hero: {}, pose: { units: [] } },
-      death_log: [{ id: 1, at: '2026-10-25T00:30:00Z', hunt: 'mosslight_glade', monster: 'rook_the_poacher', xp: 0, xp_lost: { level: 10 }, saved }],
-      blessings: { held: [], permille: 0, free_until: M.blessings.BLESSING.freeUntilLevel, tiers: tiers(held, L) } });
-    const died = (e, sh) => { const c = tsb.pointerCardOf({ read: (k) => e[k], slot: 0 }, sh); return c || {}; };
-    /* a return, through the real envelope: the open hunt's session against the shell's `back` */
-    const hungry = { state: { level_xp: M.xp.charXpForLevel(6) }, level: srvLevel(M, M.xp.charXpForLevel(6)), hunt: { session_id: 's-b', hunt_id: 'meadowbrook_thicket', ended: false, session: { bag: [{ item: 'cooked_shrimp', left: 4, loaded: 10 }] }, hero: {}, pose: { units: [] } },
-      hunt_settings: { preset: 0, role: T.role, discipline: T.discipline, stance: T.stance || 'balanced', store: T.storeRows, slots: T.slots.map((s) => ({ action: { type: s.type, id: s.id }, conditions: s.conditions, join: 'and', usable: s.usable, count: s.count })), bar: [] },
-      hunt_analyzer: { hunt_ms: 30 * 60000, hero: { supplies: { own: { cooked_shrimp: 6 } } } } };   // six meals in half an hour, four left: the food runs low
-    const onEnv = (back) => (tsb.pointerCardOf({ read: (k) => hungry[k], slot: 0 }, { read: ['bar_intro', 'plant_land'], back }) || {}).id;
-    if (onEnv(null) !== 'first_eat') return 'through the envelope a hero who ate sees ' + onEnv(null);
-    if (onEnv('s-b') !== 'first_eat') return 'through the envelope a return never says the food runs low: ' + onEnv('s-b');
-    /* ...and the shell's `back` does reach the card that stands aside: the same hero beaten hard, three meals in four minutes with plenty left */
-    Object.assign(hungry, { hunt_settings: { ...hungry.hunt_settings, role: 'ranger', stance: 'offensive' }, hunt_analyzer: { hunt_ms: 4 * 60000, hero: { supplies: { own: { cooked_shrimp: 3 } } } },
-      hunt: { ...hungry.hunt, session: { bag: [{ item: 'cooked_shrimp', left: 140, loaded: 150 }] } } });
-    if (onEnv(null) !== 'fight_settings') return 'CONTROL: through the envelope a beaten hero sees ' + onEnv(null);
-    if (onEnv('s-b') === 'fight_settings') return 'through the envelope a return still says "Heavy Damage Taken"';
-    const d1 = died(deathEnv(9, { level: 190 }, false));
-    if (d1.id !== 'first_death' || d1.text !== 'Open the Shop, go to Services and press Bless. A Blessing reduces the XP lost on death.') return 'the death card reads ' + JSON.stringify(d1.text);
-    /* its numbers read as the death popup's do (door panel 2026-11-04: "saved 15490 more" under "kept 15,490") */
-    if (died(deathEnv(9, { level: 15490 }, false)).id !== 'first_death') return 'a death with a big save is not the death card';
-    const d0 = died(deathEnv(9, null, false));
-    if (d0.id !== 'first_death' || d0.text !== 'Open the Shop, go to Services and press Bless. A Blessing reduces the XP lost on death.') return 'the death card with no Blessing reads ' + JSON.stringify(d0.text);
-    if (died(deathEnv(9, null, true)).id === 'first_death') return 'blessed again, the death card is still up';
-    /* a death its mode took nothing for (the Burning Tower spits you out: QA gate 2026-11-17, "Next: Defeated" and a Bless upsell) is no death card */
-    const towerFall = deathEnv(9, null, false);
-    towerFall.hunt = { ...towerFall.hunt, hunt_id: 'the_burning_tower' };
-    if (died(towerFall).id === 'first_death') return 'a free Tower fall put up the death card';
-    /* Level 31, past the guide: the paid Blessings card, the server's prices */
-    const paid = died(deathEnv(31, null, false), { read: [] });
-    const total = M.wage.blessingPrice(31);
-    if (paid.id !== 'bless_paid' || paid.text !== 'Open the Shop, go to Services and press Bless. A Blessing reduces the XP lost on death.' || !(total > 0)) return 'at Level 31 the Blessing card reads ' + JSON.stringify(paid.text) + ' (' + paid.id + ')';
-    /* the day-one cards wait for the chain: Level 9, a task held, in town: Tamsin's card, not the house */
-    const homeNext = { owned: false, next: { name: 'House', gold: 400, items: [{ id: 'normal_log', qty: 30 }, { id: 'copper_ore', qty: 20 }] } };
-    const L9 = (f) => ({ ...f, levelXp: M.xp.charXpForLevel(9), charLevel: 9 });
-    if ((say(R(L9({ ...inThicket, huntId: null, home: homeNext, bag: { normal_log: 3 } }), 'loot_rules', 'cook_catch')) || {}).id !== 'tamsin_pays') return 'a day-one card jumped the chain';
-    const after = L9({ ...town, presets: 1 });
-    /* PLAN L08 (retention R3): the house card waits for the first stamina end, then sets the job: the material still short, as a
-       counted job on its node (the Work window's row rings with that count), and the hero waits in town when it is done. */
-    const early = say(R({ ...after, home: homeNext, bag: { normal_log: 3 } }));
-    if (early && early.id === 'home') return 'the house card spoke before the stamina ran out: ' + JSON.stringify(early.text);
-    /* the first hunting day that ran out says so first (2026-12-25), then the day-one cards: D is a hero who read it */
-    const D = (f, ...ids) => R(f, 'stamina_out', 'stamina_buy', ...ids), spent = { ...after, endReason: 'stamina', home: homeNext, bag: { normal_log: 3 } }, out = say(R({ ...spent, staminaMs: 0 }));
-    if (!out || out.id !== 'stamina_out') return 'home with the hunting day over the card is ' + (out && out.id) + ', not Out of Stamina';
-    if ((say(R({ ...spent, staminaMs: 12 * 3600000 })) || {}).id === 'stamina_out') return 'a party back with 12h of Stamina is told it is out of Stamina';
-    const home = say(D({ ...after, endReason: 'stamina', home: homeNext, bag: { normal_log: 3 } }));
-    if (!home || home.id !== 'home' || home.text !== 'Chop 27 Normal Logs while stamina refills.' || home.anchor !== 'crafting'
-        || !home.ring || home.ring.job !== 'log_b0' || home.ring.count !== 27) return 'the house card reads ' + JSON.stringify(home && [home.text, home.anchor, home.ring]);
-    const juice = say(D({ ...after, home: { owned: true, next: null }, land: { ready: { turnip: 2 } }, bag: {} }));
-    if (!juice || juice.id !== 'harvest_juice' || juice.text !== 'Harvest the turnips on the Farm, then press them into juice in Work.') return 'the juice card reads ' + JSON.stringify(juice && juice.text);
-    if (juice.anchor !== 'farm') return 'crops ready and the juice card points at ' + juice.anchor;
-    /* Harvested: "Cook your turnips", so the ring goes to the bench's press; it stayed on the Farm, with nothing left to press there (door panel 2026-11-04) */
-    const cook = say(D({ ...after, home: { owned: true, next: null }, land: { ready: {} }, bag: { turnip: 3 } }));
-    if (!cook || cook.id !== 'harvest_juice' || cook.text !== 'Open Work, go to Jobs and start ' + M.trades.KIT_RECIPES.find((r) => r.id === 'drink_b0').name + '.' || cook.anchor !== 'crafting' || !cook.ring || cook.ring.job !== 'drink_b0') return 'the harvested juice card points at ' + JSON.stringify(cook && [cook.anchor, cook.ring, cook.text]);
-    /* own juice in the bag: asked once a hunt has bought the store's drinks (a Mage's twenty minutes), never for a hero who
-       hardly drinks (played 10-31: a sword hero drank one store juice in twelve hours and the card hid What next for days) */
-    const storeJuice = (n) => [{ item: 'thin_turnip_juice', source: 'store', count: n }];
-    /* the start bar drinks its own juice first (QA pass 14), and so does a slot of the Shop's version of it (1670-own-version-first.sql), so the card
-       asks only of a bar that does neither: here one saved with another Shop drink */
-    const twinOnly = after.slots.filter((s) => !(s && s.id === 'turnip_juice')), storeAt = twinOnly.findIndex((s) => s && s.id === 'thin_turnip_juice');
-    const noOwn = twinOnly.map((s, i) => (i === storeAt ? { ...s, id: 'thin_carrot_juice' } : s));
-    const slotJ = say(D({ ...after, slots: noOwn, home: { owned: true, next: null }, bag: { turnip_juice: 6 }, carried: { turnip_juice: 6 }, supplies: storeJuice(12) }));
-    if (storeAt < 0 || !slotJ || slotJ.id !== 'juice_slot' || slotJ.text !== 'Put Turnip Juice in a slot before slot ' + (storeAt + 1) + '.' || slotJ.barSlot !== storeAt) return 'the juice slot card reads ' + JSON.stringify(slotJ && slotJ.text);
-    const ownFirst = say(D({ ...after, home: { owned: true, next: null }, bag: { turnip_juice: 6 }, carried: { turnip_juice: 6 }, supplies: storeJuice(12) }));
-    if (after.slots.findIndex((s) => s && s.id === 'turnip_juice') < 0 || (ownFirst && ownFirst.id === 'juice_slot')) return 'a bar that drinks its own juice first is asked to slot it (' + JSON.stringify(ownFirst && ownFirst.text) + ')';
-    const underShop = say(D({ ...after, slots: twinOnly, home: { owned: true, next: null }, bag: { turnip_juice: 6 }, carried: { turnip_juice: 6 }, supplies: storeJuice(12) }));
-    if (underShop && underShop.id === 'juice_slot') return 'a Shop drink that spends the hero\'s own juice first is asked for a slot of it (' + JSON.stringify(underShop.text) + ')';
-    for (const sup of [storeJuice(1), null]) {
-      const sip = say(D({ ...after, slots: noOwn, home: { owned: true, next: null }, bag: { turnip_juice: 6 }, carried: { turnip_juice: 6 }, supplies: sup }));
-      if (sip && sip.id === 'juice_slot') return 'a hero who bought ' + (sup ? '1 store drink' : 'nothing (in town)') + ' is asked to slot own juice';
-    }
-    /* juice pressed at Work lands in Storage: asked at once (playtest loop 12) */
-    const pressed = say(D({ ...after, slots: noOwn, home: { owned: true, next: null }, bag: {}, carried: {}, bank: { turnip_juice: 1460 }, supplies: storeJuice(1) }));
-    if (!pressed || pressed.id !== 'juice_slot') return 'juice in Storage asks nothing: ' + JSON.stringify(pressed && pressed.id);
-    /* the player put Flame Strike on the bar, store rune on (the kit's sword sets hold no rune spell: playtest 2026-10-29 #9) */
-    const fs = { type: 'ability', id: 'flame_strike', store: 'plain_fire_rune', conditions: [], enabled: true, usable: true, count: null };
-    const runeless0 = after.slots.filter((s) => !(s && s.type === 'ability' && M.abilities.ABILITIES[s.id] && M.abilities.ABILITIES[s.id].rune));
-    const juiced = { ...after, home: { owned: true, next: null }, bag: { turnip_juice: 6 }, carried: { turnip_juice: 6 }, slots: [...runeless0, fs],
-      stored: [...after.stored, { type: 'consume', id: 'turnip_juice', conditions: [] }, { type: 'ability', id: 'flame_strike', conditions: [] }] };
-    if ((say(D({ ...juiced, slots: runeless0, endReason: 'stamina' })) || {}).id === 'own_runes') return 'with no rune spell on the bar the coach asks for runes';
-    /* PLAN L08: the rune card, a day-one town card, waits for the stamina end too */
-    if ((say(D(juiced)) || {}).id === 'own_runes') return 'the rune card spoke before the stamina ran out';
-    const runes = say(D({ ...juiced, endReason: 'stamina' }));
-    if (!runes || runes.id !== 'own_runes' || runes.text !== 'Open Work and start Mine Rune Essence to make runes.') return 'the rune card reads ' + JSON.stringify(runes && runes.text);
-    /* (the Weighhouse card stands next at Level 5 and over: market release 1, it is not the rune card asking again) */
-    const owned = say(D({ ...juiced, carried: { ...juiced.carried, chalked_fire_rune: 45 } }));
-    if (owned && owned.id !== 'weighhouse') return 'with own runes the coach still asks: ' + owned.id;
-    /* THE FIRST HOUR (lane/b-first-hour, designer 2026-10-28). The day-one goals open at Level 7, the Thicket's first half hour. */
-    /* ...once the stamina has run out (plan L08) */
-    const L7 = { ...town, presets: 1, levelXp: M.xp.charXpForLevel(7), charLevel: 7, endReason: 'stamina' };
-    if ((say(D({ ...L7, home: homeNext, bag: { normal_log: 3 } })) || {}).id !== 'home') return 'at Level 7 past the chain the house card is not up: ' + (say(D({ ...L7, home: homeNext, bag: { normal_log: 3 } })) || {}).id;
-    if ((say(D({ ...L7, levelXp: M.xp.charXpForLevel(6), charLevel: 6, home: homeNext, bag: { normal_log: 3 } })) || {}).id === 'home') return 'the house card came before Level 7';
-    /* THE HEARTH CARD LEFT with the old Inner Flame skill (lane/cloud-retire-flame-skill, 2026-12-05): back from the Cellar with a
-       stack of fuel, no card asks a hero to stand at the fire and burn it (the company flame takes Remains while heroes hunt). */
-    const back = walkChain(M, T).find((s) => s.id === 'sell_loot').facts;
-    if (M.tut.HUNT_TUTORIAL.some((r) => r.id === 'fuel_hearth')) return 'the Feed the Hearth card is back in the chain';
-    for (const bag of [{ bones: 9, lamp_jelly: 3 }, { bones: 40 }]) {
-      const c = say({ ...back, bag: { ...back.bag, ...bag }, carried: { ...back.carried, ...bag } });
-      if (c && (c.id === 'fuel_hearth' || /Burn all|Feed the Hearth/.test(c.text + ' ' + (c.title || '')))) return 'back with fuel the coach asks for a burn: ' + JSON.stringify({ id: c.id, text: c.text });
-    }
-    /* Defense that never trains: in town after a hunt wearing nothing that counts; armor or a shield worn ends it */
-    const bare = say(D({ ...town, armoured: false }));
-    if (!bare || bare.id !== 'no_defense' || !bare.text.includes('Leather Gloves')) return 'unarmoured in town the card is ' + JSON.stringify(bare && { id: bare.id, text: bare.text });
-    if (!M.items.ITEMS.leather_gloves || M.items.ITEMS.leather_gloves.n !== 'Leather Gloves') return 'the Defense card names Leather Gloves, which is not the item\'s name';
-    if ((say(D({ ...town, armoured: true })) || {}).id === 'no_defense') return 'wearing armor, the Defense card is still up';
-    /* through the real envelope: the server's worn set, read by the engine's own wearsArmour (a staff alone counts for
-       nothing; the kit's Practice Shield does) */
-    const worn = (equipment) => died({ state: { level_xp: M.xp.charXpForLevel(5) }, level: srvLevel(M, M.xp.charXpForLevel(5)), equipment, hunt: { session_id: 's', hunt_id: 'meadowbrook_thicket', ended: true, session: { end_reason: 'left' }, hero: {}, pose: { units: [] } } }, { read: [] }).id;
-    if (worn({ weapon: 'practice_staff' }) !== 'no_defense') return 'through the envelope a staff-only hero in town sees ' + worn({ weapon: 'practice_staff' });
-    if (worn({ ...M.kit.START_EQUIPMENT }) === 'no_defense') return 'through the envelope the kit\'s sword and shield hero is told Defense is not training';
-    /* THE FIRST-HOUR RUNG DROPS (the bench cut, lane/bench-cut-data 2026-11-28; 09-crafting 4.13): the Graypelt Cloak is a Gray Wolf's
-       Rare and Klappa's Klub a Gray Whelp's Scarce row, so no card stitches or reforges either, and the Equip upgrades card wears them */
-    const cloak = M.items.ITEMS.graypelt_cloak;
-    if (!cloak || !(cloak.reqLv > 1 && cloak.reqLv < 15)) return 'the first-hour rung is gone (a cloak worn between Level 2 and 14)';
-    const atCloak = { ...juiced, carried: { ...juiced.carried, chalked_fire_rune: 45, wolf_pelt: 12 }, levelXp: M.xp.charXpForLevel(cloak.reqLv), charLevel: cloak.reqLv };
-    const sc = say(D(atCloak));
-    if (sc && (sc.id === 'stitch_cloak' || /Stitch/.test(sc.text || ''))) return 'a card still stitches the cloak: ' + JSON.stringify(sc && { id: sc.id, text: sc.text });
-    const kclub = M.items.ITEMS.klappas_club;
-    const atClub = { ...atCloak, carried: { ...juiced.carried, chalked_fire_rune: 45 }, levelXp: M.xp.charXpForLevel(kclub.reqLv), charLevel: kclub.reqLv, weapon: 'practice_club' };
-    const kc = say(D(atClub));
-    if (kc && (kc.id === 'klappas_club' || /Reforge/.test(kc.text || ''))) return 'a card still reforges the club: ' + JSON.stringify(kc && { id: kc.id, text: kc.text });
-    /* the Weighhouse by its own gate, Leaderboards from the Level the gear runs thin: one read each, the icon ringed, after the chain */
-    const chainDone = walkChain(M, T).pop().facts;
-    /* (the walk reads the Weighhouse card at Level 7 since it opens at 5: these ask it afresh) */
-    const atL = (n, ...read) => ({ ...chainDone, levelXp: M.xp.charXpForLevel(n), charLevel: n, read: new Set([...chainDone.read].filter((x) => x !== 'weighhouse').concat(read)) });
-    if ((say(atL(M.tut.WEIGHHOUSE_LEVEL - 1)) || {}).id === 'weighhouse') return 'the Weighhouse card came below its Level';
-    const wh = say(atL(M.tut.WEIGHHOUSE_LEVEL));
-    if (!wh || wh.id !== 'weighhouse' || !wh.gotIt || M.tut.coachIcon(wh, () => false) !== 'market') return 'at its Level the Weighhouse card reads ' + JSON.stringify(wh);
-    if ((say(atL(M.tut.WEIGHHOUSE_LEVEL, 'weighhouse')) || {}).id === 'weighhouse') return 'Got it does not pass the Weighhouse card';
-    /* A CRAFTER IS TOLD TOO (11-05: the card waited for Level 10 while hr_market_eligible also opens at a bench skill of 30): below the Level, the best
-       bench skill at its level puts the card up; one under, or a bench the server never sent, does not. Through the envelope, the bench is the
-       company's best MAKING trade (`trade_jobs.trades`, 1079's hr_market_eligible): a gathering trade at 60 opens nothing. */
-    /* (judged on the Weighhouse row alone: under Level 5 the chain's own Cellar cards still lead, so the whole chain can't tell its gate) */
-    const whRow = M.tut.HUNT_TUTORIAL.filter((r) => r.id === 'weighhouse');
-    const bench = (lv) => (M.tut.currentCard({ ...atL(M.tut.WEIGHHOUSE_LEVEL - 1), benchLevel: lv }, whRow) || {}).id;
-    if (bench(M.tut.WEIGHHOUSE_BENCH) !== 'weighhouse') return 'a bench skill at ' + M.tut.WEIGHHOUSE_BENCH + ' below Level ' + M.tut.WEIGHHOUSE_LEVEL + ' meets ' + bench(M.tut.WEIGHHOUSE_BENCH) + ', not the Weighhouse card';
-    if (bench(M.tut.WEIGHHOUSE_BENCH - 1) === 'weighhouse' || bench(null) === 'weighhouse') return 'the Weighhouse card came below its bench level, or on a bench the server never sent';
-    const benchOf = (trades) => tsb.tutorialFactsOf({ read: (k) => ({ state: { level_xp: M.xp.charXpForLevel(3) }, level: srvLevel(M, M.xp.charXpForLevel(3)), trade_jobs: trades ? { trades, job: null } : undefined })[k], slot: 0 }).benchLevel;
-    const sk = (id, level) => ({ [id]: { xp: 1, level } });
-    if (benchOf({ ...sk('smithing', 31), ...sk('cooking', 4), ...sk('mining', 60) }) !== 31 || benchOf(sk('mining', 60)) !== null || benchOf(undefined) !== null) return 'through the envelope the bench reads ' + JSON.stringify([benchOf({ ...sk('smithing', 31), ...sk('mining', 60) }), benchOf(sk('mining', 60)), benchOf(undefined)]);
-    const benchGate = readFileSync(join(M.root, 'supabase/migrations/2027-03-03-market-bench-gate.sql'), 'utf8');
-    if (!benchGate.includes('min_skill_level int not null default ' + M.tut.WEIGHHOUSE_BENCH)) return 'the Weighhouse card opens at a bench of ' + M.tut.WEIGHHOUSE_BENCH + ', and its migration does not';
-    if ((say(atL(M.tut.ROLL_LEVEL - 1, 'weighhouse')) || {}).id === 'roll_of_honor') return 'the Leaderboards card came below its Level';
-    const roll = say(atL(M.tut.ROLL_LEVEL, 'weighhouse'));
-    if (!roll || roll.id !== 'roll_of_honor' || roll.title !== 'Leaderboards' || M.tut.coachIcon(roll, () => false) !== 'honor') return 'the Leaderboards card reads ' + JSON.stringify(roll);
-    /* THE BURNING TOWER (QA gate 2026-11-17: only a click on the Hearth opened it): one card at its Level while the server sends the Tower's
-       section, its way the Places menu's line; never with the switch off, below its Level, once read, or once the record holds a floor */
-    const atTower = (n, best, ...read) => ({ ...atL(n, 'weighhouse', 'roll_of_honor', ...read), towerBest: best });
-    const tc = say(atTower(M.tut.TOWER_LEVEL, 0));
-    if (!tc || tc.id !== 'burning_tower' || tc.title !== 'The Burning Tower' || !/Open the Places menu and pick Burning Tower\.$/.test(tc.text) || !tc.gotIt || M.tut.coachIcon(tc, () => false) !== 'tower')
-      return 'at its Level the Tower card reads ' + JSON.stringify(tc && { id: tc.id, title: tc.title, text: tc.text });
-    if ((say(atTower(M.tut.TOWER_LEVEL - 1, 0)) || {}).id === 'burning_tower') return 'the Tower card came below its Level';
-    if ((say(atTower(M.tut.TOWER_LEVEL, null)) || {}).id === 'burning_tower') return 'the Tower card came with the Tower switched off';
-    if ((say(atTower(M.tut.TOWER_LEVEL, 12)) || {}).id === 'burning_tower') return 'the Tower card came to a hero with a floor on its record';
-    if ((say(atTower(M.tut.TOWER_LEVEL, 0, 'burning_tower')) || {}).id === 'burning_tower') return 'Got it does not pass the Tower card';
-    /* through the envelope: the section's best floor while the server sends it, none without it */
-    const towerSec = { hunt: 'the_burning_tower', rules: { room_size: 5, landing_every: 10, floor_limit_ms: 180000, landing_limit_ms: 600000, floor_top: 300 }, best_floor: 0, checkpoints: [0] };
-    const towerOf = (sec) => tsb.tutorialFactsOf({ read: (k) => ({ state: { level_xp: M.xp.charXpForLevel(10) }, level: srvLevel(M, M.xp.charXpForLevel(10)), tower: sec })[k], slot: 0 }).towerBest;
-    if (towerOf(towerSec) !== 0 || towerOf({ ...towerSec, best_floor: 23 }) !== 23 || towerOf(undefined) !== null) return 'through the envelope the Tower reads ' + JSON.stringify([towerOf(towerSec), towerOf(undefined)]);
-    const DEED = { name: 'House', gold: 400, items: [{ id: 'copper_ore', qty: 20 }, { id: 'normal_log', qty: 30 }] };
-    const CHEST = { name: 'Millrace Crate', gold: 1500, items: [{ id: 'normal_log', qty: 40 }] };
-    /* A CARD THAT CAN NEVER SHOW (the gold card waited on a hero slot's price for weeks after slots went free): every fact the cards read is one the
-       session or the shell states */
-    const codeOf = (f) => readFileSync(join(M.root, f), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
-    const stated = codeOf('src/session/tutorial-sections.js') + codeOf('src/shell/launcher-coach.js');
-    const asked = [...new Set([...codeOf('src/data/hunt-tutorial.js').matchAll(/\bf\.([a-zA-Z]+)/g)].map((m) => m[1]))], unstated = asked.filter((k) => !new RegExp('\\b' + k + '\\b').test(stated));
-    if (asked.length < 30 || unstated.length) return 'the cards read ' + asked.length + ' facts, and nothing states ' + (unstated.join(', ') || 'enough of them');
-    const rich = (lv, ...read) => ({ ...atL(lv, 'weighhouse', 'roll_of_honor', ...read), gold: 15000, slotsOwned: 2, home: { owned: false, next: DEED }, chest: CHEST });
-    if ((say(rich(10)) || {}).id !== 'home') return 'at Level 10 with 15,000 gp the card is ' + (say(rich(10)) || {}).id + ', not the House\'s';
-    /* A CARD THAT ASKS NEVER WALLS: Hunt together (optimizer panel 11-03: "Next: Hunt together" for two days over a woodcutting alt) finishes on its Got it, and what is behind it comes */
-    const walled = { ...rich(M.tut.ROLL_LEVEL), roster: [{ slot: 0, level: 16, name: 'A', open: true, hunting: false }, { slot: 1, level: 1, name: 'Bree', open: true, hunting: false }], self: 0 };
-    if ((say(walled) || {}).id !== 'party_own') return 'the Hunt together setup put up ' + (say(walled) || {}).id;
-    const past = (say({ ...walled, read: new Set([...walled.read, 'party_own']) }) || {}).id;
-    if (past === 'party_own') return 'Got it does not pass Hunt together: ' + past;
-    if (say({ ...atL(M.tut.ROLL_LEVEL, 'weighhouse'), huntId: 'mosslight_glade' }) && say({ ...atL(M.tut.ROLL_LEVEL, 'weighhouse'), huntId: 'mosslight_glade' }).id === 'roll_of_honor') return 'the Leaderboards card is up in a hunt';
-    /* the Level hr_market_config opens at: a column default, or a top-level update of its one row, in any migration of the chain (the
-       Weighhouse moved to Level 5 in market release 1: its migration sets it so) */
-    const dir = join(M.root, 'supabase/migrations');
-    const opens = new Set();
-    for (const f of readdirSync(dir).filter((n) => n.endsWith('.sql'))) {
-      const sql = readFileSync(join(dir, f), 'utf8');
-      for (const m of sql.matchAll(/min_level int not null default (\d+)|alter column min_level set default (\d+)|^update public\.hr_market_config set (?:[a-z_]+ = [a-z0-9]+, )*min_level = (\d+)/gm)) opens.add(Number(m[1] || m[2] || m[3]));
-    }
-    if (!opens.has(M.tut.WEIGHHOUSE_LEVEL)) return 'What next says the Weighhouse opens at Level ' + M.tut.WEIGHHOUSE_LEVEL + ', and no migration sets it (' + [...opens].join(', ') + ')';
-    return null;
-  },
-  /* "Plant your land" asks for EACH empty plot (playtest 2026-10-29 #12: one plot finished it, a plant pays Farming XP):
-     it stays up while an open plot is bare and a seed is held; a full field, no seed, or a harvest's XP finishes it. The
-     facts' `empty` is the server's field: open plots (under the cap, not an extra) holding no crop. */
-  'tutorial-plant-every-plot': async (M) => {
-    const T = tutKit(M, 'tank');
-    /* in town, home from the first hunt (the card waits for town: audit 2026-11-18 A4), the weapon card read */
-    const at = (land, more) => M.tut.currentCard(tutAt(M, T, 2, { visited: new Set(['mill_cellar']), read: new Set(['styles']),
-      tradeXp: { farming: 28, cooking: 0 }, skillXp: { melee: 0 }, landPlanted: true, land, ...(more || {}) }));
-    const id = (land, more) => (at(land, more) || {}).id;
-    if (id({ ready: {}, empty: 1 }) !== 'plant_land') return 'one plot planted, one bare, seeds held: the card is ' + id({ ready: {}, empty: 1 });
-    /* PLANT YOUR LAND WAITS FOR TOWN AND SAYS WHERE (audit 2026-11-18 A4: two minutes into the first hunt it asked for a seed "in each empty
-       plot" with no word on where the land is). In the Cellar it is never the card; in town it names the way, the Places menu's Farm, and rings it. */
-    const cellar = (more) => M.tut.currentCard(tutAt(M, T, 2, { huntId: 'mill_cellar', visited: new Set(['mill_cellar']), land: { ready: {}, empty: 2 }, ...(more || {}) }));
-    for (const read of [new Set(), new Set(['bar_intro']), new Set(['bar_intro', 'rats_count'])]) {
-      if ((cellar({ read }) || {}).id === 'plant_land') return 'two minutes into the first hunt the coach asks for a seed (read: ' + [...read].join(', ') + ')';
-    }
-    const card = at({ ready: {}, empty: 2 }, { landPlanted: false, tradeXp: { farming: 0, cooking: 0 }, skillXp: { melee: 0 } });
-    const said = card ? M.tut.cardFor(card, tutAt(M, T, 2, { visited: new Set(['mill_cellar']) })) : null;
-    if (!said || said.id !== 'plant_land' || !/^Open the Places menu, select Farm \(J\) /.test(said.text)) return 'in town the farm card reads ' + JSON.stringify(said && [said.id, said.text]) + ' (it names the Places menu\'s Farm)';
-    if (M.tut.coachIcon(card, () => false) !== 'farm') return 'the farm card does not ring the Farm\'s way with its window shut';
-    if (id({ ready: {}, empty: 0 }) === 'plant_land') return 'every open plot planted, yet "Plant your land" is still up';
-    if (id({ ready: {}, empty: 1 }, { bag: { ...M.kit.START_INVENTORY, turnip_seed: 0 } }) === 'plant_land') return 'no seed left to plant, yet "Plant your land" is still up';
-    if (id({ ready: {}, empty: 2 }, { tradeXp: { farming: M.gathering.CROPS.turnip.xp, cooking: 0 }, skillXp: { melee: 0 } }) === 'plant_land') return 'a harvested field came back bare and walled the chain';
-    /* the field not sent (an older server): Farming XP still finishes it, as before */
-    if (id(null, { landPlanted: null }) === 'plant_land') return 'with no field section, a hero with Farming XP is asked to plant';
-    const tsb = await import(pathToFileURL(join(M.root, 'src/session/tutorial-sections.js')).href + V);
-    const env = { state: { level_xp: M.xp.charXpForLevel(2) }, level: srvLevel(M, M.xp.charXpForLevel(2)), inventory: { turnip_seed: 7 },
-      farm_land: { cap: 2, plot_level: 1, deeds: 0, upgrade: null, plots: [{ i: 0, crop: 'turnip', ready: false, ready_in_s: 600, waterable: false, by: 0, extra: false },
-        { i: 3, crop: 'turnip', ready: true, ready_in_s: 0, waterable: false, by: 1, extra: true }] } };
-    const f = tsb.tutorialFactsOf({ read: (k) => env[k], slot: 0 });
-    if (!f || !f.land || f.land.empty !== 1) return 'through the envelope, a cap-2 field with one plot growing (and an extra) reads empty ' + (f && f.land && f.land.empty);
-    return null;
-  },
-  'tutorial-second-hero': (M) => {
-    /* NOTHING ASKED TWICE (first principle, Tyler 2026-10-18): once another hero on the account is past Level 5, a new
-       hero skips the knowledge cards and still meets the ones that set its OWN state (its runes, its food, its Blessings). */
-    const T = tutKit(M, 'tank');
-    const vet = { roster: [{ slot: 0, level: 1, name: 'New', open: true, hunting: false }, { slot: 1, level: M.tut.KNOWN_LEVEL + 1, name: 'Old', open: false, hunting: false }], self: 0 };
-    const seen = walkChain(M, T, vet).map((x) => x.id);
-    const know = M.tut.HUNT_TUTORIAL.filter((r) => r.knowledge).map((r) => r.id);
-    if (seen.some((id) => know.includes(id))) return 'a second hero meets ' + seen.filter((id) => know.includes(id)).join(', ');
-    for (const id of ['food_when', 'tamsins_task']) if (!seen.includes(id)) return 'a second hero never meets ' + id + ' (' + seen.join(' > ') + ')';
-    /* its Blessing is its own state: a second hero on Bold is still told */
-    if (!walkChain(M, T, { ...vet, danger: { limit: 26, held: {}, playing: null } }).some((x) => x.id === 'bless')) return 'a second hero at Depth Limit 26 never meets bless';
-    /* its runes: a hatchet hero who put Rend on Carried runes only, with none, is struck, and a second hero is still told */
-    const axes = walkChain(M, carriedOnly(tutKit(M, null, 'practice_hatchets'), ['rend']), vet).map((x) => x.id);
-    if (!axes.includes('spell_runes')) return 'a second hatchet hero never meets spell_runes (' + axes.join(' > ') + ')';
-    const first = walkChain(M, T, { roster: [{ slot: 0, level: 1, name: 'New', open: true, hunting: false }, { slot: 1, level: M.tut.KNOWN_LEVEL, name: 'Young', open: false, hunting: false }], self: 0 }).map((x) => x.id);
-    if (!first.includes('weighhouse') || !first.includes('styles')) return 'a hero whose only other hero is Level ' + M.tut.KNOWN_LEVEL + ' skips the lessons';
-    /* A CELLAR HERO'S OWN STEP FIRST (played on live 10-28: Pellow, Level 2 in town, was shown "Hunt together" because
-       Corliss, Level 6, stood in town): the party card waits for THIS hero to pass the Cellar stretch */
-    const pair = { roster: [{ slot: 0, level: 2, name: 'Pellow', open: true, hunting: false }, { slot: 1, level: 6, name: 'Corliss', open: true, hunting: false }], self: 0, name: 'Pellow' };
-    const floor = M.HUNTS.millrace_sewer.band[0];
-    for (let lv = 1; lv < floor; lv++) {
-      const c = M.tut.currentCard(tutAt(M, T, lv, { ...pair, visited: new Set(['mill_cellar']), levelXp: M.xp.charXpForLevel(lv) + 3 }));
-      if (c && c.id === 'party_own') return 'a Level ' + lv + ' hero in the Cellar stretch is asked to Hunt together before its own steps';
-    }
-    return null;
-  },
-  /* THE REDESIGN'S FIRST HOUR, PLAYED ON THE REBUILT CHAIN (lane/first-hour-rewrite, 2026-11-23; 20-v030-the-roads.md section 3). The same club
-     hero walks the chain with the Roads switch off and on (on: a Talent point at Level 2, spent, and nothing else moves), then
-     the company: the recruits, every hero into one party one named invite at a time, the party's ground and Tamsin's party task; then the
-     Danger scale's cards on the first party ground the scale opens on (the Risk pick, the depth, a fall back explained, a Blessing only on Bold). */
-  /* TOWN WORK IN THE FIRST HOUR (lane/work-discovery, blind audit 2026-12-07: no card named Work in 85 minutes; a company's Sewer hunt runs its
-     whole day, so no hero was idle to work). Twenty minutes into the Sewer: Send one to cook (ringing The rest hunt on, then Leave hunt); in
-     town: Cook food first (before the town's other cards); a job running: not again, done: Job done; cooked: Back to your party while the rest hunt; the party home: Build your home, for the house. */
-  'work-first-hour': async (M) => {
-    const K = tutKit(M, null, 'practice_club');
-    const town = walkChain(M, K).find((s) => s.id === 'tamsins_task').facts;
-    const lv = 7, sewer = 'millrace_sewer';
-    const roster = (hunting, where = sewer) => [0, 1, 2, 3].map((slot) => ({ slot, level: lv, name: ['Brannoc', 'Tess', 'Lark', 'Bren'][slot], open: true, hunting: slot === 0 ? false : hunting, huntId: slot === 0 || !hunting ? null : where }));
-    const sewerReads = ['sewer_party', 'sewer_target', 'sewer_distance', 'sewer_bar', 'sewer_bars', 'sewer_aggro', 'sewer_analyzer', 'sewer_away', 'sewer_challenge', 'sewer_gear', 'depth', 'fell_back', 'talent_point', 'king_ahead', 'sewer_task', 'crowd_ability'];
-    const base = { ...town, self: 0, name: 'Brannoc', slotsOwned: 4, playLimit: 4, recruits: null, inParty: true, partyNames: ['Brannoc', 'Tess', 'Lark', 'Bren'],
-      levelXp: M.xp.charXpForLevel(lv), charLevel: lv, visited: new Set(['mill_cellar', sewer]), sellable: 0, job: false, tradeXp: {},
-      read: new Set([...(town.read || []), ...sewerReads]), home: { owned: false, next: { name: 'House', gold: 400, items: [{ id: 'normal_log', qty: 30 }] } } };
-    const id = (more) => (M.tut.currentCard({ ...base, ...more }) || {}).id || null;
-    const hunt = (ms) => ({ huntId: sewer, huntMs: ms, roster: roster(true) });
-    if (id(hunt(19 * 60000)) === 'sewer_work') return 'Send one to cook speaks before the Sewer is 20 minutes old';
-    if (id(hunt(20 * 60000)) !== 'sewer_work') return 'twenty minutes into the Sewer the card is ' + id(hunt(20 * 60000)) + ', not Send one to cook';
-    const sw = M.tut.cardFor(M.tut.HUNT_TUTORIAL.find((r) => r.id === 'sewer_work'), { ...base, ...hunt(20 * 60000) });
-    const { ringPlan } = await import(pathToFileURL(join(M.root, 'src/shell/launcher-coach.js')).href + V);
-    {
-      const plan = ringPlan(sw, { open: () => false });
-      if (plan[0] !== '[data-hs-group="town"]' || /leave|rule-hunt-on/.test(plan.join())) return 'Town Work rings ' + JSON.stringify(plan) + ', want the Places menu and never Leave Hunt (it takes all four home)';
-    }
-    const home = { huntId: null, endReason: 'left', roster: roster(true) };
-    if (id(home) !== 'cook_party') return 'home from the Sewer with no job the card is ' + id(home) + ', not Cook food';
-    if (id({ ...home, upgrades: [{ id: 'x' }] }) !== 'cook_party') return 'home to cook, a found upgrade comes first: ' + id({ ...home, upgrades: [{ id: 'x' }] });
-    if (id({ ...home, job: { recipe: 'meal_b0', due: false } }) === 'cook_party') return 'Cook food asks again over a running job';
-    if (id({ ...home, job: { recipe: 'meal_b0', due: true } }) !== 'job_due') return 'the cook\'s finished job names no Collect: ' + id({ ...home, job: { recipe: 'meal_b0', due: true } });
-    const cooked = { ...home, tradeXp: { cooking: 30 } };
-    if (id(cooked) !== 'back_to_party') return 'cooked, with the party hunting, the card is ' + id(cooked) + ', not Back to your party';
-    /* QA blind 12-11: the party hunts Wickstead now, so no card sends the cook back down the Sewer */
-    if (id({ ...cooked, roster: roster(true, 'wickstead') }) === 'back_to_party') return 'Back to your party names The Sewer while the party hunts Wickstead';
-    if (id({ ...cooked, roster: roster(false) }) !== 'home') return 'cooked, with the party home, the card is ' + id({ ...cooked, roster: roster(false) }) + ', not Build your home';
-    const said = M.tut.cardFor(M.tut.HUNT_TUTORIAL.find((r) => r.id === 'home'), { ...base, ...cooked, roster: roster(false) });
-    if (!/to build the first house\.$/.test(said.text) || said.ring.count !== 30) return 'the first house card reads ' + JSON.stringify([said.text, said.ring]);
-    if (id({ ...home, roster: roster(false) }) === 'cook_party') return 'Cook food for the party speaks with nobody hunting';
-    return null;
-  },
-  'first-hour-roads': (M) => {
-    const K = tutKit(M, null, 'practice_club');
-    const id = (f) => (M.tut.currentCard(f) || {}).id || null;
-    const off = walkChain(M, K).map((x) => x.id);
-    const on = walkChain(M, K, { talents: { points: 1, left: 1 } });
-    const onIds = on.map((x) => x.id);
-    const at = onIds.indexOf('talent_point');
-    /* never over the first fight (new-player test 2026-12-22): it waits for town, first thing home from the Cellar once her rats are settled */
-    if (at < 0 || onIds[at - 1] !== 'to_the_cellar' || on[at].facts.huntId) return 'with the Roads on, the Talent point does not lead the way home from the Cellar: ' + onIds.join(' > ');
-    if (onIds.filter((x) => x !== 'talent_point').join() !== off.join()) return 'the Roads on moves the rest of the first hour: ' + onIds.join(' > ') + ' vs ' + off.join(' > ');
-    const tp = on[at].card;
-    if (tp.title !== 'Talent Point' || tp.text !== 'Open Character, go to Talents and spend Talent Points.' || M.tut.coachWindow(tp) !== 'character' || M.tut.coachTab(tp) !== 'talents') return 'the Talent card reads ' + JSON.stringify(tp && [tp.title, tp.text, tp.anchor]);
-    if (off.includes('talent_point')) return 'with the Roads off a Talent card comes';
-    /* THE COMPANY: Level 5 in town, the recruits joined, the party made one invite at a time (played 2026-11-23: done on the first invite) */
-    const floor = M.HUNTS.millrace_sewer.band[0];
-    const last = on.filter((s) => s.id && !s.facts.visited.has('millrace_sewer')).pop();
-    const town = { ...last.facts, read: new Set([...last.facts.read, last.id]) };
-    const roster = [{ slot: 0, level: floor, name: 'Brannoc', open: true, hunting: false }, { slot: 1, level: floor, name: 'Tess', open: true, hunting: false },
-      { slot: 2, level: floor, name: 'Lark', open: true, hunting: false }, { slot: 3, level: floor, name: 'Bren', open: true, hunting: false }];
-    const co = (names, more) => ({ ...town, roster, self: 0, name: 'Brannoc', slotsOwned: 4, playLimit: 4, recruits: null,
-      inParty: names.length >= 2, partyNames: names, levelXp: M.xp.charXpForLevel(floor), charLevel: floor, ...(more || {}) });
-    const invites = [];
-    for (let seated = ['Brannoc']; seated.length <= 4; ) {
-      const c = M.tut.currentCard(co(seated));
-      const said = c && M.tut.cardFor(c, co(seated));
-      if (seated.length === 4) { if (c && c.id === 'party_own') return 'the whole company seated, Hunt together is still up'; break; }
-      if (!said || said.id !== 'party_own') return 'with ' + seated.join(', ') + ' seated the card is ' + (said && said.id) + ', not Hunt together';
-      /* two or more out: one Bring All (lane/ux-party-moment); one out: that hero's own Bring */
-      const next = / press Bring (\w+)\.$/.exec(said.text);
-      const out = ['Tess', 'Lark', 'Bren'].filter((n) => !seated.includes(n));
-      if (!next || (out.length > 1 ? next[1] !== 'All' : next[1] !== out[0])) return 'Hunt together names ' + JSON.stringify(said.text) + ' with ' + seated.join(', ') + ' seated';
-      invites.push(next[1]);
-      seated = out.length > 1 && seated.length === 1 ? [...seated, out[0], out[1]] : [...seated, out[0]];
-    }
-    if (invites.join() !== 'All,Bren') return 'the invites named ' + invites.join(', ');
-    /* A POINT SPENT FOR THE HERO IS NEVER HELD OVER TOWN (02-architecture 8b.1 finding 5, played: back from the Cellar with three recruits the
-       only card up was "Spent as suggested"): in town Hunt together shows. ONE WORD FOR AN AUTO-SPENT POINT (designer re-read 2026-12-11: the
-       Talent card and the Talent line said the same thing): the line (talent-news.js) says it, so no Talent card comes in the hunt either */
-    const auto = { talents: { points: 4, left: 0, auto: true } };
-    const townAuto = M.tut.currentCard(co(['Brannoc'], auto));
-    if (!townAuto || townAuto.id !== 'party_own') return 'an auto-spent Talent point in town shows ' + (townAuto && townAuto.id) + ', want Hunt together';
-    const huntAuto = M.tut.currentCard(co(['Brannoc'], { ...auto, huntId: 'mill_cellar', huntMs: 60000 }));
-    if (huntAuto && huntAuto.id === 'talent_point') return 'in the hunt an auto-spent point still raises the Talent card beside its Talent line';
-    const hungry = co(['Brannoc', 'Tess', 'Lark', 'Bren'], { carried: { ...town.carried, raw_rat_meat: 6 }, bag: { ...town.bag, raw_rat_meat: 6 } }), four = { ...hungry, read: new Set([...hungry.read, 'cook_first']) };
-    /* the way down first (Tyler 2026-12-26: food and tasks are taught on later trips, one each): the walk above holds their order */
-    if (id(hungry) !== 'go_below') return 'the company of four in town with rat meat meets ' + id(hungry) + ', not the Sewer';
-    if (id(four) !== 'go_below') return 'the company of four in town meets ' + id(four) + ', not the Sewer';
-    /* ...before the weapon lesson (played 2026-12-17: "Weapon sets the style" stood first over three idle recruits); home from below it comes, and a lone hero's is as before */
-    const unread = { read: new Set([...four.read].filter((x) => x !== 'styles')), weapon: M.kit.START_EQUIPMENT.weapon }, later = { visited: new Set([...four.visited, 'millrace_sewer']) };
-    if (id({ ...four, ...unread }) !== 'go_below') return 'a party never below yet is taught ' + id({ ...four, ...unread }) + ' first, not sent below';
-    if (id({ ...four, ...later, read: new Set([...unread.read, 'sewer_task', 'crowd_ability']), weapon: unread.weapon }) !== 'styles') return 'home from the Sewer the weapon lesson is gone: ' + id({ ...four, ...later, read: new Set([...unread.read, 'sewer_task', 'crowd_ability']) });
-    if (id({ ...four, ...unread, inParty: false }) !== 'styles') return 'a lone hero home from its first hunt is on ' + id({ ...four, ...unread, inParty: false }) + ', not the weapon lesson';
-    /* THE ROAD'S ORDER (owner 2026-12-22): her Rat King task is asked on the way down (sewer_task, above); home from the Sewer the wolves wait for the
-       Thicket's floor, and at it the company takes them, on the ground it hunts next */
-    const back = { ...four, visited: new Set([...four.visited, 'millrace_sewer']), read: new Set([...four.read, 'sewer_task', 'crowd_ability', 'plant_land', 'risk_pick', 'loot_rules', 'weighhouse']) };
-    const thicketAt = M.HUNTS.meadowbrook_thicket.band[0], risen = { ...back, charLevel: thicketAt, levelXp: M.xp.charXpForLevel(thicketAt) };
-    if (['tamsins_task', 'tamsin_pays', 'into_the_thicket'].includes(id(back))) return 'a company home from the Sewer at Level ' + floor + ' is sent to the Thicket: ' + id(back);
-    if (id(risen) !== 'tamsins_task') return 'a company home from the Sewer at the Thicket\'s floor is on ' + id(risen) + ', not Tamsin\'s wolves';
-    const tw = M.tut.cardFor(M.tut.currentCard(risen), risen);
-    if (!/Gray Wolf Pups/.test(tw.text) || tw.ring.task !== 'thicket_gray_whelps') return 'its Tamsin card reads ' + JSON.stringify([tw.text, tw.textIn, tw.ring]);
-    /* THE DANGER SCALE: the first party ground the scale opens on (DANGER_GROUNDS, a floor at the Sewer's or later). Never the Cellar. */
-    const ground = Object.keys(M.danger.DANGER_GROUNDS).map((g) => M.HUNTS[g]).filter((h) => h && !h.staged && h.band[0] >= floor)
-      .sort((a, b) => a.band[0] - b.band[0])[0];
-    if (!ground) return 'no open ground is on the scale';
-    const L = ground.band[0];
-    /* back from the first hunt on the scale (12-targets 24.5: the card waits for the Risk to have meant something in the hunt's bar) */
-    const deep = (more) => ({ ...four, levelXp: M.xp.charXpForLevel(L), charLevel: L, partied: true, read: new Set([...four.read, 'go_below', 'tamsins_task', 'sewer_task', 'crowd_ability']), visited: new Set([...four.visited, ground.id, 'millrace_sewer']),
-      danger: { limit: 25, held: {}, playing: null }, ...(more || {}) });
-    /* THE SEWER FIRST (lane/ux-next-step, 8b.1 finding 1): a four just gathered, never below yet, is sent there before the Risk and before Sell junk */
-    const fresh = { ...deep(), visited: new Set([...four.visited, ground.id].filter((h) => h !== 'millrace_sewer')), sellable: 4 };
-    const below = M.tut.currentCard({ ...fresh, read: new Set([...fresh.read].filter((x) => x !== 'go_below')) });
-    if (!below || below.id !== 'go_below') return 'a four just gathered in town is shown ' + (below && below.id) + ', want Into the sewer, together';
-    const pick = M.tut.currentCard(deep());
-    const ps = pick && M.tut.cardFor(pick, deep());
-    if (!ps || ps.id !== 'risk_pick' || ps.text !== 'Open Hunts, pick ' + ground.name + ' and check the Depth Limit.' || ps.textIn !== 'Down to Depth 25, heroes cannot die. Past it, heroes can die, and the danger grows with every Depth.') return 'at Level ' + L + ' the Depth Limit card reads ' + JSON.stringify(ps && [ps.id, ps.text, ps.textIn]);
-    if (id(deep({ danger: { limit: 24, held: {}, playing: null } })) === 'risk_pick') return 'a Depth Limit picked, its card is still up';
-    /* (lane/scale-early-grounds) the gate is a party ground ON THE SCALE at the hero's Level: read at the first Level from the recruits' on that no
-       open scale ground's band holds (the Thicket's band now starts at the recruits' 5, so the Sewer's floor is no longer such a Level) */
-    const covered = (x) => Object.keys(M.danger.DANGER_GROUNDS).some((g) => { const h = M.HUNTS[g]; return h && !h.staged && h.band[0] >= floor && x >= h.band[0] && x <= h.band[1]; });
-    const bare = Array.from({ length: 400 }, (_, i) => floor + i).find((x) => !covered(x));
-    if (!Number.isInteger(bare)) return 'CONTROL: every Level from the recruits\' on is on a scale ground';
-    if (id(deep({ charLevel: bare, levelXp: M.xp.charXpForLevel(bare) })) === 'risk_pick') return 'the Risk card comes at Level ' + bare + ', before a party ground is on the scale (floor ' + floor + ')';
-    const hunting = deep({ huntId: ground.id, read: new Set([...deep().read, 'risk_pick']), danger: { risk: 'steady', held: {}, playing: { hunt: ground.id, from: 'steady', risk: 'steady', start: 0, step: 0, cool: 0 } }, depth: { depth: 1, of: 20 } });
-    const dc = M.tut.cardFor(M.tut.currentCard(hunting), hunting);
-    if (!dc || dc.id !== 'depth' || dc.title !== 'Depth 1 of 20' || dc.text !== 'The party goes deeper when fights go well. Deeper monsters are tougher and give more XP and loot.') return 'on the scale the depth card reads ' + JSON.stringify(dc && [dc.id, dc.title, dc.text]);
-    if (id({ ...hunting, huntId: 'mill_cellar', danger: null, depth: null }) === 'depth') return 'off the scale the depth card is up';
-    const fell = { ...hunting, huntId: null, read: new Set([...hunting.read, 'depth']), falls: 1 };
-    if (id(fell) !== 'fell_back') return 'a fall back in the report shows ' + id(fell) + ', not Fell back';
-    if (id({ ...fell, falls: 0 }) === 'fell_back') return 'no fall back, yet the card is up';
-    /* a Blessing only where a hero can die */
-    /* every other card read: the Blessing card alone is judged, on the full table (a table without an Enter card has no Level cap) */
-    const others = new Set(M.tut.HUNT_TUTORIAL.map((r) => r.id).filter((x) => x !== 'bless'));
-    const blessFacts = (danger) => ({ ...tutAt(M, K, floor, { visited: new Set(['mill_cellar']), read: others, hid: others }), danger });
-    if (id(blessFacts({ limit: 25, held: {}, playing: null })) === 'bless') return 'a hero at Depth Limit 25 is asked to bless';
-    if (id(blessFacts({ limit: 26, held: {}, playing: null })) !== 'bless') return 'a hero at Depth Limit 26 is never asked to bless: ' + id(blessFacts({ limit: 26, held: {}, playing: null }));
     return null;
   },
   'tutorial-no-wall': (M) => {
@@ -1687,10 +760,10 @@ const cases = {
     for (const s of walkChain(M, T).concat(steps)) {
       if (!s.card) continue;
       if (/\{|undefined|NaN|null|\s\s/.test(s.card.text)) return s.id + ' says: ' + s.card.text;
-      /* every slot a card names holds what it speaks of; "A spell costs runes" names the EMPTY slot to put its spell in */
+      /* every slot a card names holds what it speaks of */
       for (const [, n] of s.card.text.matchAll(/[Ss]lots? (\d+)/g)) {
         const held = !!(s.facts.slots && s.facts.slots[Number(n) - 1]);
-        if (s.id === 'first_spell' || s.id === 'add_skill' ? held : !held) return s.id + ' names slot ' + n + (held ? ', which is taken' : ', which is empty');
+        if (!held) return s.id + ' names slot ' + n + ', which is empty';
       }
     }
     return null;
@@ -1738,7 +811,7 @@ const cases = {
        mutant that drops the solo cap escaped once its plant could load): each chain card the walk meets, asked of its own facts at Level L, is passed by */
     for (const s of walkChain(M, tutKit(M, 'tank'))) {
       const c = s.id && M.tut.HUNT_TUTORIAL.find((r) => r.id === s.id);
-      if (!c || c.party || (c.reactive && !c.dayOne)) continue;
+      if (!c || c.party || c.reactive) continue;
       const past = M.tut.currentCard({ ...s.facts, charLevel: L, levelXp: M.xp.charXpForLevel(L), skillLevel: L });
       if (past && past.id === c.id) return 'the chain card ' + c.id + ' is asked of a hero at Level ' + L + ', past the Thicket';
     }
@@ -1869,7 +942,7 @@ const cases = {
      own press on the tab opens it for good; in town it stays open. */
   'coach-rests-in-a-hunt': async (M) => {
     const imp = (p) => import(pathToFileURL(join(M.root, p)).href + V);
-    const { pointerFor, restsNow, COACH_HUNT_OPEN_MS } = await imp('src/shell/launcher-coach.js');
+    const { pointerFor, COACH_HUNT_OPEN_MS } = await imp('src/shell/launcher-coach.js');
     let t = 1000;
     const env = { state: { level_xp: M.xp.charXpForLevel(3) }, level: { xp: M.xp.charXpForLevel(3), level: 3, into: 0, need: 1 }, level: srvLevel(M, M.xp.charXpForLevel(3)), hunt_settings: { preset: 1, slots: [] }, hunt: { session_id: 's1', hunt_id: 'mill_cellar', ended: false, session: {}, hero: {}, pose: { units: [] } } };
     const cs = { read: (k) => env[k], record: { residue: {} }, setResidue: (k, v) => { cs.record = { residue: { ...cs.record.residue, [k]: v } }; return true; } };
@@ -1881,7 +954,7 @@ const cases = {
     const past = M.HUNTS.meadowbrook_thicket.band[0] + 1;
     env.state = { level_xp: M.xp.charXpForLevel(past) }; env.level = srvLevel(M, M.xp.charXpForLevel(past));
     env.hunt = Object.assign({}, env.hunt, { hunt_id: 'meadowbrook_thicket' });
-    env.skills = { defense: { xp: 0, level: 1 } };   /* no armor worn: the one next step that stands in a hunt */
+    env.talents = { live: true, level: 3, auto: false, hand: 'shield', points: { road: 1, hearth: 0, both: 0 }, weapons: {} };   /* a Talent Point to spend: the card that stands in a hunt */
     const first = key(true);
     if (!first || first.includes(':')) return 'a new card in a hunt is not open: ' + first;
     t += 60 * 60000;
@@ -1890,15 +963,6 @@ const cases = {
     cs.setResidue('coach', { seen: first });
     if (key(true) !== first) return 'the player opened it and it folded again: ' + key(true);
     if (!(COACH_HUNT_OPEN_MS >= 10000)) return 'a card has too little time to be read: ' + COACH_HUNT_OPEN_MS;
-    /* A title that says nothing alone keeps its words, however long the hunt (newcomer panel 2026-11-01). */
-    for (const id of ['leave_cellar']) {
-      const c = M.tut.HUNT_TUTORIAL.find((s) => s.id === id);
-      /* opened, then an hour on (lane/c-hollow-proofs: asked once, any card reads open, its first look starts its clock, so the mutant that drops
-         holdOpen escaped once its plant could load) */
-      restsNow(ctx, c);
-      t += 60 * 60000;
-      if (!c.holdOpen || restsNow(ctx, c)) return 'under the hunt bar ' + id + ' folds to its bare title';
-    }
     return null;
   },
   'coach-hold': async (M) => {
@@ -1924,18 +988,16 @@ const cases = {
       if (shown()) return 'after Enter, at Level ' + L + ', the coach shows ' + shown();
     }
     env.hunt = { ...env.hunt, hunt_id: 'millrace_sewer' }; env.state = { level_xp: M.xp.charXpForLevel(M.HUNTS.millrace_sewer.band[0]) }; env.level = srvLevel(M, env.state.level_xp);
-    /* Eat on time, then the player's own Save: the card gives way at once (a long-read card is never held over it) */
+    /* a Talent Point, spent by the player: the card gives way at once */
     t += 600000;
-    const food = (pct) => ({ action: { type: 'consume', id: 'cooked_shrimp' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: pct }], join: 'and' });
-    env.hunt_settings = { preset: 1, slots: [food(60)], bar: [] };
-    env.hunt_analyzer = { hero: { supplies: { own: { cooked_shrimp: 6 } } } };
-    if (shown() !== 'food_when') return 'with the kit\'s food slot on the bar the coach shows ' + shown();
-    env.hunt_settings = { preset: 1, slots: [food(50)], bar: [food(50)] };
-    if (shown() === 'food_when') return 'a saved bar is held over: ' + shown();
-    /* Cash in: the player's own press, the same */
+    env.talents = { live: true, level: 3, auto: false, hand: 'shield', points: { road: 1, hearth: 0, both: 0 }, weapons: {} };
+    if (shown() !== 'talent_point') return 'with a Talent Point to spend the coach shows ' + shown();
+    env.talents = { live: true, level: 3, auto: false, hand: 'shield', points: { road: 0, hearth: 0, both: 0 }, weapons: {} };
+    if (shown() === 'talent_point') return 'a point the player spent is held over: ' + shown();
+    /* out of the hunt, the player's own press, the same */
     env.state = { level_xp: M.xp.charXpForLevel(M.HUNTS.meadowbrook_thicket.band[0]) }; env.level = srvLevel(M, env.state.level_xp);
     env.hunt = Object.assign({}, env.hunt, { ended: true });
-    if (shown() !== 'into_the_thicket') return 'out of the cellar the coach shows ' + shown();
+    if (shown() !== 'into_the_thicket') return 'out of the hunt the coach shows ' + shown();
     return null;
   },
   'coach-ring': async (M) => {
@@ -1952,53 +1014,38 @@ const cases = {
       if (row.icon && (!w || w.launcher === false)) return 'anchor ' + a + ' starts at an icon ' + row.window + ' does not have';
     }
     /* a card whose controls live in a window shows inside it */
-    if (M.tut.coachWindow(card('food_when')) !== 'configure-action' || M.tut.coachWindow(card('plant_land')) !== 'farm' || M.tut.coachWindow(card('first_kill')) !== null) return 'the card-in-window map is wrong';
+    if (M.tut.coachWindow(card('storage')) !== 'inventory' || M.tut.coachWindow(card('plant_land')) !== 'farm' || M.tut.coachWindow(card('stamina_low')) !== null) return 'the card-in-window map is wrong';
     const at = (open, more) => ({ open: (id) => id === open, configuring: null, weight: null, ...more });
     const first = (id, a) => ringPlan(typeof id === 'string' ? card(id) : id, a)[0] || '';
     const want = [
       ['to_the_cellar', at(null), '.hs-launchers [data-hs-open="hunts"]'],
       ['to_the_cellar', at('hunts'), '.hw-hunt-enter[data-hunt="mill_cellar"]'],
       ['into_the_thicket', at('hunts'), '.hw-hunt-enter[data-hunt="meadowbrook_thicket"]'],
-      ['leave_cellar', at(null), '[data-hs-act="leave"]'],
+      ['load_shot_hunt', at(null), '[data-hs-act="leave"]'],
       ['plant_land', at(null), '.hs-launchers [data-hs-open="farm"]'],
       ['plant_land', at('farm'), '[data-crop="turnip"] [data-hs-act="sow"]'],
-      ['cook_catch', at(null), '.hs-launchers [data-hs-open="skills-trade"]'],
-      ['cook_catch', at('skills-trade'), '.wk-start:not([disabled])'],   // Work's own window (2026-12-25): the trade, 100, then Start Cooking, deepest first
-      ['tamsins_task', at(null), '.hs-launchers [data-hs-open="tally"]'],
+      ['cook_first', at(null), '.hs-launchers [data-hs-open="skills-trade"]'],
+      ['talent_point', at(null), '.hs-launchers [data-hs-open="talents"]'],
+      ['sewer_task', at(null), '.hs-launchers [data-hs-open="tally"]'],
       /* a first Take asks for the weight that suits, so it is rung; the picker only while the Take is off */
-      ['tamsins_task', at('tally', { weight: false }), '[data-hs-act="take"][data-task="thicket_gray_whelps"]'],
-      ['tamsins_task', at('tally', { weight: true }), '[data-hs-act="take"][data-task="thicket_gray_whelps"]'],
+      ['sewer_task', at('tally', { weight: false }), '[data-hs-act="take"][data-task="sewer_rat_king"]'],
+      ['sewer_task', at('tally', { weight: true }), '[data-hs-act="take"][data-task="sewer_rat_king"]'],
     ];
     for (const [id, a, sel] of want) if (!first(id, a).includes(sel)) return id + ' rings ' + JSON.stringify(first(id, a)) + ', wanted ' + sel;
-    if (!ringPlan(card('tamsins_task'), at('tally', { weight: false })).some((q) => q.includes('.ht-weights'))) return 'with the Take off and no weight the picker is never rung';
+    if (!ringPlan(card('sewer_task'), at('tally', { weight: false })).some((q) => q.includes('.ht-weights'))) return 'with the Take off and no weight the picker is never rung';
     if (!ringPlan(card('to_the_cellar'), at('hunts')).some((q) => q.includes('.hw-hunt[data-hunt="mill_cellar"]'))) return 'Hunts open on a phone list: the Mill Cellar line is never ringed';
-    /* first_level: the Level circle is no control (audit 2026-11-29 R-13: the ring sat on an empty XP ring) */
-    for (const id of ['first_kill', 'tamsin_pays', 'first_level']) if (ringPlan(card(id), at(null)).length) return id + ' rings something, but names no control';
     /* a card on the bar's stamina rings that hook (the bar draws it: lane/b-action-bar-fix) */
-    for (const [id, hook] of [['earn_the_thicket', '[data-coach-hook="stamina"]']]) if (first(id, at(null)) !== hook) return id + ' rings ' + JSON.stringify(first(id, at(null))) + ', wanted ' + hook;
-    /* the bar card: the slot that holds the food, then Save once THAT slot's Configure action is open */
+    if (first('stamina_low', at(null)) !== '[data-coach-hook="stamina"]') return 'Low Stamina rings ' + JSON.stringify(first('stamina_low', at(null)));
+    /* the bar card: the slot that holds the food (its own menu once that is open), and nothing inside Configure action: no Save is rung for a slot nobody was
+       asked to change (played 2026-10-25) */
     const slot = (type, id, conditions) => ({ type, id, store: null, conditions: conditions || [], enabled: true, usable: true, count: null });
     const bar = { slots: [slot('ability', 'challenge'), slot('ability', 'power_strike'), slot('consume', 'cooked_shrimp', [{ metric: 'self_hp_pct', op: 'lt', value: 60 }])] };
-    const barCard = M.tut.cardFor(card('food_when'), bar);
-    /* the slot's own menu once it is open (Edit Slot), else the slot */
+    const fed = { ...bar, supplies: [{ item: 'cooked_shrimp', source: 'own', count: 1 }], carried: { cooked_shrimp: 19 } };
     const EDIT = '[data-hs-widget="action-bar"] .hi-menu.is-open[data-slot="2"] [data-x="edit"]', onSlot = (c) => { const p = ringPlan(c, at(null)); return p[0] === EDIT && p[1] === '[data-hs-widget="action-bar"] .hb-slot[data-slot="2"]:not(.is-empty)'; };
-    if (!onSlot(barCard)) return 'the bar card rings ' + first(barCard, at(null));
-    /* inside Configure action on the food slot: the HP condition's − (the card's hook) until the slot is changed, then Save */
-    if (!first(barCard, at('configure-action', { configuring: 2 })).includes('[data-cond="0"] [data-x="dec"]')) return 'Configure action open on the food slot: the − is not ringed first: ' + first(barCard, at('configure-action', { configuring: 2 }));
-    if (!first(barCard, at('configure-action', { configuring: 2, edited: true })).includes('[data-x="save"]')) return 'Configure action open on the food slot, changed: Save is not ringed';
-    /* "set it to 50% HP": the − stays ringed until the slot reaches the card's goal, then Save (one press at
-       55% must not send the player to Save) */
-    const goalCard = M.tut.cardFor(card('food_when'), { ...bar, hpMax: 200 });
-    if (goalCard.goal !== 50 || goalCard.text !== 'Press slot 3 and set it to 50% HP.') return 'Eat on time at 200 HP aims at ' + goalCard.goal + ': ' + goalCard.text;
-    if (!first(goalCard, at('configure-action', { configuring: 2, edited: true, cond0: 55 })).includes('[data-x="dec"]')) return 'at 55% of a 50% goal the ring left the −';
-    if (!first(goalCard, at('configure-action', { configuring: 2, edited: true, cond0: 50 })).includes('[data-x="save"]')) return 'at the goal 50% Save is not ringed';
-    /* a card the player only reads ("Your hero just ate", ringing its slot) rings nothing inside Configure action: no Save
-       for a slot nobody was asked to change (played 2026-10-25: Save was ringed over the untouched slot) */
-    const ate = M.tut.cardFor(card('first_eat'), { ...bar, supplies: [{ item: 'cooked_shrimp', source: 'own', count: 1 }], carried: { cooked_shrimp: 19 } });
-    if (!ate || !onSlot(ate)) return 'Your hero just ate rings ' + (ate && first(ate, at(null)));
-    if (ringPlan(ate, at('configure-action', { configuring: 2 })).length) return 'Your hero just ate rings ' + JSON.stringify(ringPlan(ate, at('configure-action', { configuring: 2 }))) + ' inside Configure action';
-    if (!ringPlan(barCard, at('configure-action', { configuring: 0 })).some((q) => q.includes('.hb-slot[data-slot="2"]'))) return 'Configure action open on another slot: the food slot lost its ring';
-    if (ringPlan(M.tut.cardFor(card('food_when'), { slots: [] }), at(null)).length) return 'no food on the bar, yet a slot is ringed';
+    const ate = M.tut.cardFor(card('first_eat'), fed);
+    if (!ate || !onSlot(ate)) return 'Low Food rings ' + (ate && first(ate, at(null)));
+    if (ringPlan(ate, at('configure-action', { configuring: 2 })).length) return 'Low Food rings ' + JSON.stringify(ringPlan(ate, at('configure-action', { configuring: 2 }))) + ' inside Configure action';
+    if (M.tut.cardFor(card('first_eat'), { ...fed, slots: [] })) return 'no food on the bar, yet Low Food is said';
     /* the icon row: a fresh hero's welcome has its own press, so no icon is rung; nor with Hunts open */
     const env = { state: { level_xp: 0 }, level: srvLevel(M, 0), hunt_settings: { preset: 1, slots: [] } };
     const rows = SHELL_WINDOWS.filter((r) => r.launcher !== false);
@@ -2009,144 +1056,6 @@ const cases = {
     env.level = srvLevel(M, M.xp.charXpForLevel(8));   // sent to the Thicket: the Hunts icon carries the ring, once, last attribute
     if ((row([]).match(/data-coach-ring/g) || []).length !== 1 || !/data-hs-open="hunts"[^>]*data-key="H" data-coach-ring="">/.test(row([]))) return 'a Level 8 hero\'s Hunts icon is not ringed: ' + row([]);
     if (/data-coach-ring/.test(row(['hunts']))) return 'with Hunts open an icon is still ringed';
-    return null;
-  },
-  'tutorial-never-backward': async (M) => {
-    /* #58 (Andy 10-22): the pointer followed WHERE the hero was, not where it had been: town -> Thicket
-       showed the Sewer card, back in town the Thicket card again; out of the Sewer, the Thicket card again.
-       One hero walked town -> Thicket -> town -> Wickstead (the ground past it) -> town -> Cellar, reloading between, through the
-       real envelope readers (src/session/tutorial-sections.js pointerCardOf): the card never moves back. */
-    const imp = (p) => import(pathToFileURL(join(M.root, p)).href + V);
-    const { pointerCardOf } = await imp('src/session/tutorial-sections.js');
-    /* the player set when the hero eats (Eat on time: an HP of their own, stored) */
-    const eat = { action: { type: 'consume', id: 'cooked_shrimp' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 50 }], join: 'and' };
-    /* the server's sections: the latest hunt session (open or ended), the personal bests (finished hunts of 10+ min),
-       the skills (Farming and Cooking XP: this hero planted and cooked), the shared land and Tamsin's tally */
-    const land = (n) => ({ cap: 2, plot_level: 1, deeds: 0, upgrade: null, plots: Array.from({ length: n }, (_, i) => ({ i, crop: 'turnip', ready: false, ready_in_s: 600 })) });
-    const tally = (held, paid) => ({ held: Array.from({ length: held }, (_, i) => ({ place: i + 1, task: 'thicket_gray_wolves', hunt: 'meadowbrook_thicket', monster: 'gray_wolf', kills: 40, target: 200 })),
-      recent: Array.from({ length: paid }, () => ({ claim: 'c1', at: '2026-10-24T10:00:00Z', task: 'thicket_briarcoats', gold: 480, item: 'bronze_helm', qty: 1 })),
-      paid_today: paid, per_day: 3, held_max: 3, weight: 'heavy', order: [] });
-    const env = (L, hunt, ended, bests, more) => ({ state: { level_xp: M.xp.charXpForLevel(L) }, level: srvLevel(M, M.xp.charXpForLevel(L)),
-      ...(hunt ? { hunt: { session_id: 's-' + hunt, hunt_id: hunt, ended, session: {}, hero: {}, pose: { units: [] } } } : {}),
-      hunt_bests: { min_ms: 600000, grounds: Object.fromEntries((bests || []).map((g) => [g, { solo: { xp_h: 1, balance_h: 1 } }])) },
-      hunt_settings: { preset: 1, slots: [eat], bar: [eat], role: 'tank' },
-      skills: { melee: { xp: 0, level: L }, farming: { xp: 28, level: 1 }, cooking: { xp: 30, level: 1 } },
-      farm_land: land(1), tally: tally(1, 0), ...(more || {}) });
-    const party2 = { party: { id: '0a47c0de-0000-4000-a000-00000000aa01', members: [{ seat: 0, name: 'Mira' }, { seat: 1, name: 'Tyler' }], self_seat: 0, leader_seat: 0 } };
-    /* a reload reads the same server sections into a fresh session: nothing the browser held survives it */
-    const cardOf = (e) => { const s = JSON.parse(JSON.stringify(e)); const c = pointerCardOf({ read: (k) => s[k] }, { advised: s.level.level >= M.HUNTS.wickstead.band[0] ? 'wickstead' : 'millrace_sewer' }); return c ? c.id : null; };
-    const ids = M.tut.HUNT_TUTORIAL.map((s) => s.id);
-    /* a party card stands beside "What next" (a hero who makes a party after the solo chain meets it then), and so
-       does a reactive card (it explains what just happened, whenever its own fact comes) */
-    const side = new Set(M.tut.HUNT_TUTORIAL.filter((s) => s.party || s.reactive || s.id === 'sewer_task').map((s) => s.id));
-    const rank = (id) => (id && (id.startsWith('goal') || side.has(id)) ? ids.length : ids.indexOf(id));
-    const T = M.HUNTS.meadowbrook_thicket.band[0], S = M.HUNTS.millrace_sewer.band[0], W = M.HUNTS.wickstead.band[0];
-    const TB = ['meadowbrook_thicket'];
-    const walk = [
-      ['town, the Sewer left', env(T, 'millrace_sewer', true, ['millrace_sewer']), 'into_the_thicket'],
-      ['in the Thicket', env(T, 'meadowbrook_thicket', false), 'tamsin_pays'],
-      ['town, out of the Thicket', env(T, 'meadowbrook_thicket', true, TB), 'tamsin_pays'],
-      ['reload in town', env(T, 'meadowbrook_thicket', true, TB), 'tamsin_pays'],
-      ['town, out of a Thicket hunt too short for a best', env(T, 'meadowbrook_thicket', true), 'tamsin_pays'],
-      /* at Wickstead's Level Hunts advises Wickstead, so her wolves no longer lead (2026-12-25): nothing in the hunt, the next goal in town */
-      ['in the Thicket, Wickstead open', env(W, 'meadowbrook_thicket', false), null],
-      ['town, out of the Thicket, Wickstead open', env(W, 'meadowbrook_thicket', true, TB), 'goal'],
-      /* Andy's flow (#58): on to Wickstead with the wolves still held; out of it the card stays forward */
-      ['in Wickstead, the wolves still held', env(W, 'wickstead', false, TB), null],
-      ['town, out of Wickstead, the wolves still held', env(W, 'wickstead', true, TB), 'goal'],
-      ['reload in town, the wolves still held', env(W, 'wickstead', true, TB), 'goal'],
-      /* a death cost it Wickstead's Level (only Bold): under the cards' own cap again, and still past the Thicket */
-      ['town, out of Wickstead, a Level lost', env(W - 1, 'wickstead', true, TB), 'goal'],
-      ['paid on the way back', env(W, 'meadowbrook_thicket', true, TB, { tally: tally(0, 1) }), 'goal'],
-      ['in Wickstead', env(W, 'wickstead', false, TB, { tally: tally(0, 1) }), null],
-      ['town, out of a short Wickstead hunt', env(W, 'wickstead', true, TB, { tally: tally(0, 1) }), 'goal'],
-      ['back in the Cellar (Thicket and Wickstead bests)', env(W, 'mill_cellar', false, ['meadowbrook_thicket', 'wickstead'], { tally: tally(0, 1) }), null],
-      /* a day later Tamsin's payment is out of the section and nothing is held; the harvest emptied the land */
-      ['a day later, nothing held, the land harvested', env(W, 'mill_cellar', true, TB, { tally: tally(0, 0), farm_land: land(0) }), 'goal'],
-      ['reload in town', env(W, 'mill_cellar', true, TB, { tally: tally(0, 0), farm_land: land(0) }), 'goal'],
-      ['in a party at the Sewer floor (a friend joined)', env(S, 'mill_cellar', true, [], { tally: tally(0, 0), ...party2 }), 'go_below'],
-      ['in the Sewer with the party', env(S, 'millrace_sewer', false, TB, { tally: tally(0, 0), ...party2 }), null],
-      ['town, out of the Sewer, party kept', env(S, 'millrace_sewer', true, TB, { tally: tally(0, 0), ...party2 }), 'goal'],
-    ];
-    let prev = -1;
-    const seen = [];
-    for (const [where, e, want] of walk) {
-      const id = cardOf(e);
-      seen.push(where + ': ' + id);
-      if (want === null ? id !== null : !(id || '').startsWith(want)) return 'at "' + where + '" the pointer showed ' + id + ', wanted ' + want + ' (' + seen.join(' | ') + ')';
-      if (id === null) continue;   /* a hunt with nothing to press draws no card */
-      if (rank(id) < prev) return 'the pointer moved BACK at "' + where + '": ' + seen.join(' | ');
-      prev = rank(id);
-    }
-    return null;
-  },
-  /* GOT IT NEVER HOLDS THE CHAIN (2026-11-18, lane/a-first-hours played on the local world: "Feed the Hearth" hidden with Got it held every card
-     after it, the farm's included, until the hero burned fuel). The class: every card a Got it HIDES (one a server fact finishes, launcher.js
-     markCoachHid; a card that teaches is read instead, first-hour-never-walls). At each step of the walked chain, hiding the card up puts up
-     exactly the card the chain shows without that card (never nothing, never one further on: no card the player has not seen is passed); the
-     reported case, in town at Level 3 with 12 Bones, moves from the Hearth to the farm; and the shell hands the hidden set to the chain. */
-  /* ONE SCRIPT, GATED BY LEVEL (QA pass 16 B, 12-targets 24.2; shots d1-06 and d1-10): at Level 2 in the Cellar, "After the Cellar" and Tamsin's
-     count hidden with Got it, the next card up said "Cash in: Leave the hunt"; back in town at Level 3 "Into the Thicket" stood beside Hunts'
-     "2 Levels under". No card that sends the hero on is up under its ground's floor
-     (the Sewer's for the leave, the Thicket's for the wolves), and at the floor they all are again. */
-  'tutorial-one-script': async (M) => {
-    const T = tutKit(M, 'tank');
-    const floor = M.hunts.HUNT_INDEX.meadowbrook_thicket.band[0], first = M.hunts.HUNT_INDEX.millrace_sewer.band[0];
-    const RATS = 'cellar_giant_rats';
-    const ON = new Set(['leave_cellar', 'tamsins_task', 'into_the_thicket', 'tamsin_pays']);
-    const id = (c) => (c ? c.id : null);
-    const cellar = tutAt(M, T, first - 3, { huntId: 'mill_cellar', visited: new Set(['mill_cellar']), tally: tallyFact([[RATS, 4, false, 15]], []),
-      hid: new Set(['earn_the_thicket', 'rats_count']) });
-    /* every card the player could press Got it on, one after another: none of them sends the hero on */
-    for (let f = cellar, i = 0; i < 30; i++) {
-      const c = M.tut.currentCard(f);
-      if (!c) break;
-      if (ON.has(c.id)) return 'at Level ' + (first - 3) + ' in the Cellar, After the Cellar hidden, the coach is on ' + c.id;
-      f = { ...f, hid: new Set([...f.hid, c.id]) };
-    }
-    for (const L of [first - 2, first - 1, first, floor - 1]) {
-      const town = tutAt(M, T, L, { visited: new Set(['mill_cellar']), read: new Set(['styles']), tally: tallyFact([], [RATS]), hid: new Set(['earn_the_thicket']) });
-      let f = town;
-      for (let i = 0; i < 30; i++) {
-        const c = M.tut.currentCard(f);
-        if (!c) break;
-        if (ON.has(c.id)) return 'in town at Level ' + L + ' (the Thicket opens at ' + floor + ') the coach is on ' + c.id;
-        f = { ...f, hid: new Set([...f.hid, c.id]) };
-      }
-    }
-    /* at the floor the way on is spoken again: walking the town's cards with Got it reaches Tamsin's wolves or the Thicket */
-    let f = tutAt(M, T, floor, { visited: new Set(['mill_cellar']), read: new Set(['styles']), tally: tallyFact([], [RATS]) });
-    const met = [];
-    for (let i = 0; i < 30; i++) {
-      const c = M.tut.currentCard(f);
-      if (!c) break;
-      met.push(c.id);
-      f = { ...f, hid: new Set([...(f.hid || []), c.id]) };
-    }
-    if (!met.includes('tamsins_task') || !met.includes('into_the_thicket')) return 'at Level ' + floor + ' in town the cards walk ' + met.join(' > ') + ', want Tamsin\'s wolves and Into the Thicket';
-    return null;
-  },
-  /* QA PASS 16 B's OTHER COACH FINDINGS (12-targets 24.2, 24.5, 24.6): the morning's What next leads with the day's goal, never the harvest;
-     a four that levels together still meets "Pick a Risk" (not a knowledge card a second hero past Level 5 passes by). */
-  'qa16-coach': async (M) => {
-    const T = tutKit(M, 'tank');
-    const roster = [0, 1, 2, 3].map((slot) => ({ slot, level: 8, name: 'H' + slot }));
-    const home = { owned: true, next: { name: 'Farmstead', gold: 270000, items: [{ id: 'copper_ore', qty: 25 }] } };
-    const morning = tutAt(M, T, 22, { visited: new Set(['mill_cellar', 'millrace_sewer', 'meadowbrook_thicket']), land: { ready: { turnip: 5 }, planted: 5 }, home, bag: { copper_ore: 25 }, gold: 600000,
-      tally: tallyFact([['sewer_rat_king', 0, false, 1]], []), inParty: true, roster, slotsOwned: 4 });
-    const g = M.tut.nextGoal(morning);
-    if (!g || /Harvest/.test(g.text) || !/Farmstead/.test(g.text)) return 'the morning\'s What next leads with ' + JSON.stringify(g && g.text) + ', want the Farmstead the purse covers, the harvest after it';
-    if (![g.text, ...g.also].some((x) => /Harvest/.test(x))) return 'the harvest left What next: ' + JSON.stringify(g);
-    /* Pick a Risk for the four, back in town from the Sewer at Level 8 with no Risk picked: every other card it meets pressed Got it */
-    let f = tutAt(M, T, 8, { visited: new Set(['mill_cellar', 'millrace_sewer']), danger: { limit: 25, held: {}, playing: null }, inParty: true, roster, advised: 'millrace_sewer' });
-    const met = [];
-    for (let i = 0; i < 40; i++) {
-      const c = M.tut.currentCard(f);
-      if (!c) break;
-      met.push(c.id);
-      f = { ...f, hid: new Set([...(f.hid || []), c.id]) };
-    }
-    if (!met.includes('risk_pick')) return 'a four at Level 8 home from the Sewer never meets Pick a Risk: ' + met.join(' > ');
     return null;
   },
   'tutorial-got-it-moves-on': async (M) => {
@@ -2184,204 +1093,16 @@ const cases = {
        mutant escaping once the plant could load) */
     const f = tutorialFactsOf({ slot: 0, read: (k) => ({ state: { level_xp: M.xp.charXpForLevel(5) }, level: srvLevel(M, M.xp.charXpForLevel(5)) })[k] }, sh);
     if (!f || !(f.hid instanceof Set && f.hid.has('plant_land'))) return 'the coach\'s facts drop the hidden cards: ' + JSON.stringify(f && f.hid && [...f.hid]);
-    /* GOT IT MEANS LATER, NOT NEVER (retention dive 2026-11-20, R5: Got it at Level 1 hid "Cash in" and "Into the Thicket" for good): a hide
+    /* GOT IT MEANS LATER, NOT NEVER (retention dive 2026-11-20, R5: Got it at Level 1 hid "Back Down" and "Into the Thicket" for good): a hide
        holds for the visit it was pressed on. Pressed in hunt s1, it holds in s1; back in town from s1, or in the next hunt, the card shows again. */
     const hunt = (session, ended) => ({ session_id: session, hunt_id: 'mill_cellar', ended, session: {}, hero: {}, pose: { units: [] } });
     let res = residueOf({ coach: { read: ['bar_intro'] } });
     const hero = (h) => ({ slot: 0, read: (k) => (k === 'hunt' ? h : undefined), record: { data: {}, residue: res }, setResidue: (k, v) => { res = residueOf({ ...res, [k]: v }); return true; } });
-    if (!L.markCoachHid(hero(hunt('s1', false)), { id: 'leave_cellar' })) return 'Got it on "Cash in" recorded no hide';
+    if (!L.markCoachHid(hero(hunt('s1', false)), { id: 'back_down' })) return 'Got it on "Back Down" recorded no hide';
     const hidIn = (h) => [...(L.coachFactsOf(hero(h), null).hid || [])].join();
-    if (hidIn(hunt('s1', false)) !== 'leave_cellar') return 'in the hunt Got it was pressed in, the hidden cards are ' + JSON.stringify(hidIn(hunt('s1', false)));
-    if (hidIn(hunt('s1', true)) !== '') return 'back in town from that hunt "Cash in" is still hidden: ' + JSON.stringify(hidIn(hunt('s1', true)));
-    if (hidIn(hunt('s2', false)) !== '') return 'in the next hunt "Cash in" is still hidden: ' + JSON.stringify(hidIn(hunt('s2', false)));
-    /* SELL JUNK IS THE SERVER'S TO FINISH: a read (the old Got it) no longer finishes it, so junk on a later return is said again */
-    const junk = town({ sellable: 5, bag: { ...M.kit.START_INVENTORY }, read: new Set([...town().read, 'sell_loot']) });
-    const up = (fx) => { for (let i = 0; i < 40; i++) { const c = M.tut.currentCard(fx); if (!c || c.id === 'sell_loot') return id(c); fx = { ...fx, hid: new Set([...(fx.hid || []), c.id]) }; } return null; };
-    if (up(junk) !== 'sell_loot') return 'with junk in the bag on a later return, Sell junk read once never comes back (the coach walks to ' + up(junk) + ')';
-    return null;
-  },
-  'tutorial-shell-facts': async (M) => {
-    /* LANE 2 (board 2026-10-25 §4): THE SHELL'S FACTS make the twelve hidden cards visible. Through the shell's own
-       readers (src/shell/launcher.js coachFactsOf over a real envelope and an AccountSession's roster): each card's
-       trigger shows it, its ring lands on the real control (ringPlan: the card's hooks, deepest first), and the
-       server's next answer (or the Got it press, residue `coach.read`) moves the card on. */
-    const imp = (p) => import(pathToFileURL(join(M.root, p)).href + V);
-    const L = await imp('src/shell/launcher-coach.js');
-    const { residueOf } = await imp('src/session/residue.js');
-    const { AccountCoach } = await imp('src/session/account-coach.js');
-    const base = JSON.parse(readFileSync(join(M.root, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
-    /* a CharacterSession as the shell reads it: its record (data + the allowlisted residue), setResidue, and the ACCOUNT's coach
-       (src/session/account-coach.js: what has been read and taught is the account's, 1039), held here with no server */
-    const hero = (env, coach, slot = 0) => {
-      const cs = { slot, puts: [], read: (k) => cs.record.data[k], record: { data: env, residue: residueOf({ coach: coach || {} }) },
-        setResidue(f, v) { cs.puts.push([f, v]); cs.record = { data: cs.record.data, residue: { ...cs.record.residue, ...residueOf({ [f]: v }) } }; return true; },
-        accountCoach: new AccountCoach(null, { read: (coach && coach.read) || [] }) };
-      return cs;
-    };
-    const acct = (open, rows, limit) => ({ characters: () => open, lastRoster: () => rows, statedLimit: () => limit });
-    const ctxOf = (cs, account, t) => ({ character: cs, account, now: t === undefined ? undefined : () => t, wm: { openIds: () => [], isOpen: () => false } });
-    const card = (cs, account) => L.heldCard(ctxOf(cs, account));
-    const at = (open) => ({ open: (id) => id === open, configuring: null, weight: null });
-    const KNOWN = ['bar_intro', 'first_eat', 'first_drink', 'fight_settings', 'styles', 'storage'];
-    /* a Level 6 hero back from the Cellar: the fixture's loot plus a Bronze Helm and Leather Gloves it can wear (gear
-       by Level), a bar with no lesson left on it (the bar cards are tutorial-bar-chain's) */
-    const bag0 = { ...base.inventory, bronze_helm: 1, leather_gloves: 1 };
-    for (const id of ['iron_helm', 'iron_platebody', 'steel_sword', 'bronze_sword', 'shortbow']) delete bag0[id];
-    const town = (more) => Object.assign(JSON.parse(JSON.stringify(base)), {
-      state: { active_kind: 'idle', active_id: null, gold: 5200, level_xp: M.xp.charXpForLevel(6) }, inventory: bag0,
-      hunt: { ...base.hunt, hunt_id: 'mill_cellar', ended: true, session: { end_reason: 'left' } }, hunt_analyzer: { ...base.hunt_analyzer, ended: true },
-      hunt_settings: { ...base.hunt_settings, slots: [], bar: [] },
-      skills: { ...base.skills, farming: { xp: 28, level: 1, frac: 0 } } }, more || {});
-
-    /* E1 Wear what you found: the bag holds what Equip upgrades would put on (upgrade-line.js upgradeOf), in town */
-    const e1 = hero(town(), { read: KNOWN });
-    const c1 = card(e1, acct([e1], [{ slot: 0, exists: true, level: 6, name: 'Tyler' }, { slot: 1, exists: false }], 4));
-    if (!c1 || c1.id !== 'equip_upgrades') return 'a bag holding better gear in town shows ' + (c1 && c1.id) + ', want "Wear what you found"';
-    if (L.ringPlan(c1, at(null))[0] !== '.hs-launchers [data-hs-open="inventory"]') return 'Wear what you found rings ' + L.ringPlan(c1, at(null))[0];
-    if (!L.ringPlan(c1, at('inventory'))[0].includes('[data-hs-act="equip-upgrades"]')) return 'with the bag open Equip upgrades is not ringed: ' + L.ringPlan(c1, at('inventory'))[0];
-    /* worn: the server's next answer holds nothing better: the card moves on, to Sell what only pays coin (the Shop's
-       own Sell all loot set: bag-model.js lootSale over the server's bids) */
-    const worn = { ...base.equipment, helmet: 'bronze_helm', gloves: 'leather_gloves' };
-    const left = { ...bag0 }; delete left.bronze_helm; delete left.leather_gloves;
-    const c2env = town({ equipment: worn, inventory: left });
-    const c2 = card(hero(c2env, { read: KNOWN }), null);
-    if (!c2 || c2.id !== 'sell_loot') return 'with nothing better left and loot in the bag the coach shows ' + (c2 && c2.id) + ', want "Sell what only pays coin"';
-    const sellPlan = L.ringPlan(c2, at('shop'));
-    if (!sellPlan[0].includes('[data-coach-hook="sell-confirm"]') || !sellPlan[1].includes('[data-hs-act="sell-loot"]') || !sellPlan[2].includes('.hw-tab[data-tab="sell"]'))
-      return 'Sell what only pays coin rings, in order, ' + JSON.stringify(sellPlan) + ' (want the confirmation, Sell all loot, the Sell tab)';
-    if (!(L.coachFactsOf(hero(c2env), null).sellable > 0)) return 'the shell says Sell all loot sells nothing over ' + JSON.stringify(Object.keys(left));
-    /* sold: what is left is what Sell all loot keeps (bones for the Great Hearth, food that cooks): the card moves on */
-    const kept = {}; for (const id of ['bones', 'cooked_trout', 'cooked_shrimp', 'goldenroot_tea', 'normal_log', 'copper_ore', 'chalked_fire_rune', 'bronze_arrows']) if (left[id]) kept[id] = left[id];
-    const c3 = card(hero(town({ equipment: worn, inventory: kept }), { read: KNOWN }), null);
-    if (!c3 || c3.id === 'sell_loot' || c3.id === 'equip_upgrades') return 'after the sale the coach still shows ' + (c3 && c3.id);
-    if (L.coachFactsOf(hero(town({ inventory: kept })), null).sellable !== 0) return 'Sell all loot would still sell from ' + JSON.stringify(Object.keys(kept));
-    /* without the Shop's prices the shell cannot say: unknown, never a wall */
-    if (L.coachFactsOf(hero(town({ shop: undefined })), null).sellable !== null) return 'with no shop section the shell still claims a sellable count';
-
-    /* GOT IT: a card that only teaches offers Got it where the press can be recorded; the press adds its id to the ACCOUNT's
-       reads (account-coach.js; a fold writes only the hero's display residue); without a recorder there is no button and the card is passed by */
-    const sc = M.tut.HUNT_TUTORIAL.find((r) => r.id === 'styles');
-    const g = hero(town({ equipment: { ...worn, weapon: M.kit.START_EQUIPMENT.weapon }, inventory: kept, bag_rules: { ...base.bag_rules, loot: { rat_tail: 'sell' } },
-      skills: { ...base.skills, farming: { xp: 28, level: 1, frac: 0 }, cooking: { xp: 30, level: 1, frac: 0 } } }), { read: KNOWN.filter((x) => x !== 'styles') });
-    if (!L.coachHtml(g, M.tut.cardFor(sc, {})).includes('data-hs-act="coach-got"')) return 'Every weapon is a style has no Got it';
-    const noRec = { slot: 0, read: g.read, record: g.record, setResidue: g.setResidue };
-    if (L.coachHtml(noRec, M.tut.cardFor(sc, {})).includes('coach-got')) return 'Got it is offered where the press cannot be recorded';
-    const gotCtx = { character: g, account: null, wm: { openIds: () => [], isOpen: () => false } };
-    const atStyles = L.heldCard(gotCtx);
-    if (!atStyles || atStyles.id !== 'styles') return 'after cooking, in town, the coach shows ' + (atStyles && atStyles.id) + ', want "Every weapon is a style"';
-    /* the summary's Next is a step, never a tip's title (first-30 play 2026-11-12: "Next: Every weapon is a style") */
-    if (L.heldStep(gotCtx) !== null) return 'the summary Next names the tip ' + JSON.stringify(L.heldStep(gotCtx).title);
-    /* the bag's icon while it is shut; inside it nothing (audit 2026-11-29 R-13: the worn weapon's slot was rung, a press there changes nothing) */
-    if (L.ringPlan(atStyles, at(null))[0] !== '.hs-launchers [data-hs-open="inventory"]' || L.ringPlan(atStyles, at('inventory')).length) return 'the styles card rings ' + JSON.stringify(L.ringPlan(atStyles, at('inventory')));
-    /* a press on a box still showing another card finishes nothing: the card it would finish was never read (a skipped step, QA 2026-11-04) */
-    L.actCoach(gotCtx, null, 'coach-got', { type: 'click', target: { closest: () => ({ getAttribute: () => 'plant_land' }) } });
-    if (g.accountCoach.read.has('styles') || g.puts.some(([f]) => f === 'coach')) return 'a Got it drawn on another card finished the held one: ' + JSON.stringify(g.puts);
-    L.actCoach(gotCtx, null, 'coach-got', { type: 'click', target: { closest: () => ({ getAttribute: () => 'styles' }) } });
-    if (!g.accountCoach.read.has('styles')) return 'Got it read ' + JSON.stringify([...g.accountCoach.read]) + ', want the account\'s reads to hold styles';
-    if ((L.heldCard(gotCtx) || {}).id === 'styles') return 'after Got it the styles card is still up';
-    const fold = hero(town(), { read: ['bar_intro', 'styles'] });
-    const fc = { character: fold, account: null, wm: { openIds: () => [], isOpen: () => false } };
-    if (L.heldCard(fc)) {
-      L.actCoach(fc, { ownerDocument: null, contains: () => false }, 'coach-min', { type: 'click' });
-      const p = fold.puts.find(([f]) => f === 'coach');
-      if (!p || p[1].min !== true || 'read' in p[1] || !fold.accountCoach.read.has('styles')) return 'folding the coach wrote ' + JSON.stringify(p) + ' (a fold is the hero\'s, the reads the account\'s)';
-    }
-    if ('read' in residueOf({ coach: { read: ['c0'], min: true } }).coach) return 'the hero\'s residue still carries the coach\'s reads';
-
-    /* READ ON SIGHT: "Your hero just ate" is marked read once its open box has been on screen its reading time; a Got it
-       card never is; off screen the clock starts again */
-    /* (every read card carries a Got it since 2026-12-25, the food card too, so the rule is proven on that card without its own) */
-    const eat = { ...M.tut.HUNT_TUTORIAL.find((r) => r.id === 'first_eat'), gotIt: false };
-    const fs = M.tut.HUNT_TUTORIAL.find((r) => r.id === 'fight_settings');
-    const s = hero(town(), { read: [] });
-    const ms = L.readMs(eat);
-    if (L.noteCoachSight(ctxOf(s, null, 0), eat, true) || L.noteCoachSight(ctxOf(s, null, ms - 1), eat, true)) return 'a read-on-sight card was marked before its reading time';
-    if (!L.noteCoachSight(ctxOf(s, null, ms + 1), eat, true) || !L.coachReadOf(s).has('first_eat')) return 'a read-on-sight card on screen its reading time was not marked read';
-    const s2 = hero(town(), { read: [] });
-    L.noteCoachSight(ctxOf(s2, null, 0), eat, true); L.noteCoachSight(ctxOf(s2, null, 10), eat, false);
-    if (L.noteCoachSight(ctxOf(s2, null, ms + 1), eat, true)) return 'a card off screen kept its reading clock';
-    L.noteCoachSight(ctxOf(s2, null, 0), fs, true);
-    if (L.noteCoachSight(ctxOf(s2, null, 60000), fs, true)) return 'a Got it card was marked read on sight';
-
-    /* FOLDED NEVER STICKS (Tyler 2026-10-28, "Your hero just drank" sat folded forever): a folded read-on-sight card is
-       on screen as its tab and is read there; a card a read finishes has a way out that records the read: folded, its
-       close; open, Got it and the cross (play-through 2026-12-22: the switch off keeps the cross; ?ui=iron hides it by its sheet, iron.css); a card the server
-       finishes has no close (its done is the server's) */
-    const drink = { ...M.tut.HUNT_TUTORIAL.find((r) => r.id === 'first_drink'), gotIt: false };
-    const sf = hero(town(), { read: [], min: true, seen: 'first_drink' });
-    const tab = L.coachHtml(sf, drink);
-    if (!/is-min/.test(tab)) return 'the folded fixture did not draw a tab: ' + tab;
-    const dom = { querySelector: (sel) => (sel.includes(':not(.is-min)') && /is-min/.test(tab)) || !sel.includes('[data-tutorial="first_drink"]') ? null : {} };
-    if (!L.coachOnScreen([dom], drink)) return 'a folded read-on-sight card is not counted as on screen (it never finishes)';
-    L.noteCoachSight(ctxOf(sf, null, 0), drink, L.coachOnScreen([dom], drink));
-    if (!L.noteCoachSight(ctxOf(sf, null, L.readMs(drink) + 1), drink, L.coachOnScreen([dom], drink))) return 'a folded read-on-sight card was not read on its tab';
-    for (const [c, open] of [[drink, false], [drink, true], [fs, false], [fs, true]]) {
-      const x = hero(town(), open ? { read: [] } : { read: [], min: true, seen: c.id });
-      const h = L.coachHtml(x, c);
-      if (!h.includes('data-hs-act="coach-close"') || (open && !h.includes('data-hs-act="coach-got"')))
-        return (open ? 'open ' + c.id + ' has no Got it, or no close' : 'folded ' + c.id + ' has no close');
-    }
-    /* the OPEN card keeps its cross with the switch off (play-through 2026-12-22: iron's one-close rule had dropped it from the markup; iron.css hides it) */
-    const openCard = L.coachHtml(hero(town(), { read: [] }), fs);
-    if (/is-min/.test(openCard) || !/has-close/.test(openCard) || !openCard.includes('data-hs-act="coach-close"')) return 'the open ' + fs.id + ' card has no cross: ' + openCard.slice(0, 200);
-    /* the close press on the card the coach holds records its read; folded stays folded */
-    const fx = { character: hero(g.record.data, { read: KNOWN.filter((x) => x !== 'styles'), min: true }), account: null, wm: { openIds: () => [], isOpen: () => false } };
-    const held = L.heldCard(fx);
-    if (!held || !L.coachHtml(fx.character, held).includes('coach-close')) return 'the held first card (' + (held && held.id) + ') has no close';
-    L.actCoach(fx, null, 'coach-close', { type: 'click' });
-    if (!L.coachReadOf(fx.character).has(held.id)) return 'close on folded ' + held.id + ' did not record its read';
-    const srv = M.tut.HUNT_TUTORIAL.find((r) => r.done && r.done.kind !== 'read' && r.done.kind !== 'any');
-    if (L.coachHtml(hero(town(), { read: [] }), srv).includes('coach-close')) return srv.id + ' (finished by the server) offers a close';
-
-    /* D4 THE RECRUITS (Tyler RD-Q6 a, 1053-recruits.sql): one hero in the Thicket whose server section says the recruit press is ready:
-       All characters, then its one press, ringed; a press not ready yet, or no section, is no card; a second hero finishes it */
-    const thicket = (sessionMs, ready) => Object.assign(JSON.parse(JSON.stringify(base)), {
-      state: { active_kind: 'combat', active_id: 'meadowbrook_thicket', gold: 5200, level_xp: M.xp.charXpForLevel(6) },
-      hunt: { ...base.hunt, hunt_id: 'meadowbrook_thicket', ended: false },
-      hunt_analyzer: { ...base.hunt_analyzer, hunt_ms: sessionMs, hero: { ...base.hunt_analyzer.hero, supplies: [] } },
-      hunt_settings: { ...base.hunt_settings, slots: [], bar: [] }, equipment: worn, inventory: kept, skills: { ...base.skills, farming: { xp: 28, level: 1, frac: 0 } },
-      recruits: ready === undefined ? null : { ready, at: 5, level: 6, first: 0, slots: [1, 2, 3], sets: ['tank', 'healer', 'ranger'] } });
-    const solo = hero(thicket(6 * 60000, true), { read: KNOWN });
-    const rows1 = [{ slot: 0, exists: true, level: 6, name: 'Tyler' }, { slot: 1, exists: false }];
-    /* the shell's facts count the slots the roster owns, not the heroes in them (the What next line's empty-slot rule reads it) */
-    const owned = L.coachFactsOf(solo, acct([solo], rows1, 4));
-    if (!owned || owned.slotsOwned !== 2 || !Array.isArray(owned.roster) || owned.roster.length !== 1) return 'the shell\'s facts read ' + JSON.stringify(owned && { slotsOwned: owned.slotsOwned, roster: owned.roster });
-    const d4 = card(solo, acct([solo], rows1, 4));
-    if (!d4 || d4.id !== 'more_heroes' || d4.text !== 'Open Heroes and recruit 3 heroes for the party.')
-      return 'one hero in the Thicket with the recruit press ready, the coach shows ' + JSON.stringify(d4 && [d4.id, d4.text]);
-    const d4ring = L.ringPlan(d4, at(null));
-    /* the press in All characters, then the strip's All characters (a phone's strip calls it Heroes, UI-10) */
-    if (JSON.stringify(d4ring) !== JSON.stringify(['[data-hs-act="recruit-go"]', '.char-tool.is-all'])) return 'the recruits card rings ' + JSON.stringify(d4ring);
-    if ((card(hero(thicket(6 * 60000, false), { read: KNOWN }), acct([solo], rows1, 4)) || {}).id === 'more_heroes') return 'the recruits card came before the press was ready';
-    if ((card(hero(thicket(6 * 60000), { read: KNOWN }), acct([solo], rows1, 4)) || {}).id === 'more_heroes') return 'the recruits card came with no offer from the server';
-    const rows2 = [{ slot: 0, exists: true, level: 6, name: 'Tyler' }, { slot: 1, exists: true, level: 6, name: 'Wren' }];
-    if ((card(solo, acct([solo], rows2, 4)) || {}).id === 'more_heroes') return 'a second hero on the roster did not finish the recruits card';
-
-    /* D5 HUNT TOGETHER: two of the account's heroes playing, both in town, no party: the other hero's tab is ringed */
-    const a0 = hero(town({ equipment: worn, inventory: kept }), { read: [...KNOWN, 'loot_rules'] });
-    const a1 = hero(town({ equipment: worn, inventory: kept, name: 'Wren' }), {}, 1);
-    const d5 = card(a0, acct([a0, a1], rows2, 4));
-    if (!d5 || d5.id !== 'party_own' || !d5.text.includes('Bring Wren')) return 'two heroes in town show ' + JSON.stringify(d5 && [d5.id, d5.text]) + ', want "Hunt together" naming Wren';
-    /* the Hunts icon while it is shut; open, the ground page's Bring, then the ground's line (lane/ux-party-moment) */
-    if (L.ringPlan(d5, at(null))[0] !== '.hs-launchers [data-hs-open="hunts"]') return 'Hunt together rings ' + L.ringPlan(d5, at(null))[0];
-    const d5open = L.ringPlan(d5, at('hunts'));
-    if (d5open[0] !== '[data-hs-win="hunts"] [data-hs-act="bring-all"]' || d5open[1] !== '[data-hs-win="hunts"] [data-hs-act="bring"][data-slot="1"]'
-      || d5open[2] !== '[data-hs-win="hunts"] .hw-hunt[data-hunt="millrace_sewer"]') return 'with Hunts open Hunt together rings ' + JSON.stringify(d5open);
-    /* ...and the other hero OUT HUNTING is named too (QA pass 16 B: the recruits gathered and left the first hero, out hunting, alone): it
-       joins at the next Start (1051's planned seat); once its plan joins this hero (the `company` section's joins), the card is done */
-    const a1h = hero(Object.assign(thicket(60000), { name: 'Wren' }), {}, 1);
-    const d5h = card(a0, acct([a0, a1h], rows2, 4));
-    if (!d5h || d5h.id !== 'party_own' || !d5h.text.includes('Bring Wren')) return 'with the other hero out hunting Hunt together reads ' + JSON.stringify(d5h && [d5h.id, d5h.text]) + ', want it naming Wren';
-    const a1p = hero(Object.assign(thicket(60000), { name: 'Wren', company: { wear_upgrades: true, if_one_falls: 'all_home', joins: { slot: 0, name: 'Tyler' }, heroes: 2 } }), {}, 1);
-    if ((card(a0, acct([a0, a1p], rows2, 4)) || {}).id === 'party_own') return 'Hunt together is up for a hero already planned into this one\'s party';
-
-    /* THE SERVICES TAB (Tyler 2026-10-25): a Blessing card rings the Shop's icon, then its Services tab, then the next Bless */
-    const bl = M.tut.cardFor(M.tut.HUNT_TUTORIAL.find((r) => r.id === 'bless'), { blessings: { held: 0, of: 3, freeUntil: 30, best: 750, prices: [0, 0, 0] } });
-    if (L.ringPlan(bl, at(null))[0] !== '.hs-launchers [data-hs-open="shop"]') return 'the Blessing card rings ' + L.ringPlan(bl, at(null))[0] + ', want the Shop icon';
-    const inShop = L.ringPlan(bl, at('shop'));
-    if (!inShop[0].includes('[data-hs-act="bless"]:not([disabled])') || !inShop[1].includes('.hw-tab[data-tab="services"]')) return 'in the Shop the Blessing card rings ' + JSON.stringify(inShop);
-    if (M.tut.coachWindow(bl) !== 'shop' || M.tut.coachTab(bl) !== 'services') return 'the Blessing card does not point into the Shop\'s Services tab';
-    if (/open Services/.test(bl.text)) return 'the Blessing card still says "open Services": ' + bl.text;
+    if (hidIn(hunt('s1', false)) !== 'back_down') return 'in the hunt Got it was pressed in, the hidden cards are ' + JSON.stringify(hidIn(hunt('s1', false)));
+    if (hidIn(hunt('s1', true)) !== '') return 'back in town from that hunt "Back Down" is still hidden: ' + JSON.stringify(hidIn(hunt('s1', true)));
+    if (hidIn(hunt('s2', false)) !== '') return 'in the next hunt "Back Down" is still hidden: ' + JSON.stringify(hidIn(hunt('s2', false)));
     return null;
   },
 };
@@ -2394,27 +1115,9 @@ const mutants = [
     edits: [['src/data/hunt-tutorial.js', 'Number.isSafeInteger(f.gold) && f.gold >= n.price ?', 'Number.isSafeInteger(f.gold) ?']] },
   { name: 'the coach never reads the server\'s hall_works section', case: 'what-next-hall-gold',
     edits: [['src/session/tutorial-sections.js', 'works: hallWorksOf(cs), busy:', 'busy:']] },
-  /* NEVER A CARD FOR A HIDDEN WINDOW (lane/ux-reveal + lane/ux-next-step) */
-  { name: 'a card points at a window the Path still hides', case: 'cards-follow-the-path',
-    edits: [['src/data/hunt-tutorial.js', '    if (!windowShown(facts, coachWindow(r))) continue;', '']] },
-  /* THE PARTY POINTER WHERE THE RECRUITS ARRIVE (newcomer audit 2026-12-05) */
-  { name: 'Hunt together points at a hero tab again, not at Bring all in Hunts', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', "    'hunt_picker', { kind: 'any', asks: true, of: [READ, { kind: 'party_gathered' }", "    'strip', { kind: 'any', asks: true, of: [READ, { kind: 'party_gathered' }"]] },
   /* THE SPELL OFFER IS ONE THE HERO CAN CAST NOW (retention dive 2026-11-20, dead moment E) */
-  { name: 'Try a rune spell offers a spell under its unlock or party only', case: 'starter-bars',
-    edits: [['src/data/hunt-tutorial.js', 'x.disciplines.includes(f.discipline) && castsNow(x)) : null;', 'x.disciplines.includes(f.discipline)) : null;']] },
-  /* GOT IT MEANS LATER, NOT NEVER (retention dive 2026-11-20, R5) */
-  /* ONE SCRIPT, GATED BY LEVEL (QA pass 16 B, 12-targets 24.2) */
-  { name: 'Into the Thicket speaks at Level 3 (QA pass 16 d1-10)', case: 'tutorial-one-script',
-    edits: [['src/data/hunt-tutorial.js', "when: [THICKET_OPEN, { kind: 'not_climbing' }, { kind: 'level_at', at: 1, below: 12 }]", "when: [{ kind: 'level_at', at: 1, below: 12 }]"]] },
-  { name: 'the harvest leads What next again (QA pass 16: seven mornings of turnips)', case: 'qa16-coach',
-    edits: [['src/data/hunt-tutorial.js', "  const work = shown('house') ? workLine(facts) : null, deed = shown('house') ? deedLine(facts) : null;\n", "  if (facts.land && readyWords(facts.land.ready).words.length) add('harvest', 'farm', t('coach.goal_harvest', { crops: listed(readyWords(facts.land.ready).words) }));\n  const work = shown('house') ? workLine(facts) : null, deed = shown('house') ? deedLine(facts) : null;\n"]] },
-  { name: 'Pick a Risk is a knowledge card a four passes by', case: 'qa16-coach',
-    edits: [['src/data/hunt-tutorial.js', "'hunt_picker', orGotIt({ kind: 'risk_set' }), { reactive: true, gotIt: true,", "'hunt_picker', orGotIt({ kind: 'risk_set' }), { reactive: true, knowledge: true, gotIt: true,"]] },
   { name: 'a card hidden with Got it stays hidden on every later visit', case: 'tutorial-got-it-moves-on',
     edits: [['src/shell/launcher-coach.js', 'Array.isArray(r.hid) && r.hidIn === visitOf(cs) ? r.hid : []', 'Array.isArray(r.hid) ? r.hid : []']] },
-  { name: 'Sell junk read once never comes back', case: 'tutorial-got-it-moves-on',
-    edits: [['src/data/hunt-tutorial.js', "'shop', { kind: 'any', of: [{ kind: 'loot_sold' },", "'shop', { kind: 'any', of: [READ, { kind: 'loot_sold' },"]] },
   /* GOT IT NEVER HOLDS THE CHAIN (2026-11-18) */
   { name: 'a card hidden with Got it holds every card after it again', case: 'tutorial-got-it-moves-on',
     edits: [['src/data/hunt-tutorial.js', '    if (facts.hid instanceof Set && facts.hid.has(r.id) && !r.stays) continue;\n', '']] },
@@ -2424,24 +1127,6 @@ const mutants = [
     edits: [['src/session/tutorial-sections.js', "    hid: hid ? new Set(Array.from(hid).filter((id) => typeof id === 'string' && ID.test(id))) : null,\n", '    hid: null,\n']] },
   { name: 'a hidden card passes by the cards after it too', case: 'tutorial-got-it-moves-on',
     edits: [['src/data/hunt-tutorial.js', '    if (facts.hid instanceof Set && facts.hid.has(r.id) && !r.stays) continue;\n', '    if (facts.hid instanceof Set && facts.hid.size && rows.indexOf(r) >= Math.min(...[...facts.hid].map((h) => rows.findIndex((x) => x.id === h)).filter((i) => i >= 0))) continue;\n']] },
-  { name: 'an open task\'s card reads the board\'s count, not the count it was taken at (TL-1)', case: 'tutorial-town-chain',
-    edits: [['src/data/hunt-tutorial.js', 'f?.tally?.tasks?.[r.id]?.target || r.count', 'r.count']] },
-  { name: 'her wolves are 200 again (a day of them for a lone hero, 12-targets 17)', case: 'tutorial-town-chain',
-    edits: [['src/data/tally-tasks.js', "label: 'Gray Wolves', count: 18,", "label: 'Gray Wolves', count: 200,"]] },
-  { name: 'her Cellar task is 120 rats again (27 minutes of a ground the game sends a hero out of at 16)', case: 'tamsin-first',
-    edits: [['src/data/tally-tasks.js', "label: 'Giant Rats', count: 2,", "label: 'Giant Rats', count: 120,"]] },
-  { name: 'the weapon lesson stands over a party never below yet', case: 'first-hour-roads',
-    edits: [['src/data/hunt-tutorial.js', ", { kind: 'below_met', hunt: SEWER }] }),", '] }),']] },
-  { name: 'Back down rings the Thicket', case: 'tamsin-first',
-    edits: [['src/data/hunt-tutorial.js', "'hunt_picker', { kind: 'in_hunt', hunt: CELLAR }, { when: [IN_TOWN, UNDER_FIRST,", "'hunt_picker', { kind: 'in_hunt', hunt: THICKET }, { when: [IN_TOWN, UNDER_FIRST,"]] },
-  { name: 'Back down sends a Level 5 hero to the Cellar', case: 'tamsin-first',
-    edits: [['src/data/hunt-tutorial.js', "when: [IN_TOWN, UNDER_FIRST, { kind: 'party_under', below:", "when: [IN_TOWN, { kind: 'party_under', below:"]] },
-  { name: 'her rats count as her wolves (the Thicket\'s task is never asked for)', case: 'tamsin-first',
-    edits: [['src/data/hunt-tutorial.js', 'mine.some((id) => taskFloor(id) >= taskFloor(p.task))', 'mine.length > 0']] },
-  { name: 'a paid Thicket rung ends the ladder before the next one is asked', case: 'tutorial-town-chain',
-    edits: [['src/data/hunt-tutorial.js', 'if (THICKET_LADDER.some((r) => tl.tasks[r.id] || tl.paidTasks.includes(r.id))) return false;', 'if (THICKET_LADDER.some((r) => tl.tasks[r.id])) return false; if (tl.paidTasks.length) return true;']] },
-  { name: 'the coach never sees a held task\'s done', case: 'tamsin-first',
-    edits: [['src/session/tutorial-sections.js', '{ kills: h.kills, target: h.target, done: h.done }', '{ kills: h.kills, target: h.target, done: false }']] },
   { name: 'any open window hides the coach again, Chat too', case: 'coach-beside-chat',
     edits: [['src/shell/launcher-coach.js', '  return open.some((id) => !beside.has(id));', '  return true;']] },
   { name: 'Chat is not marked as a window the card stays up beside', case: 'coach-beside-chat',
@@ -2468,47 +1153,6 @@ const mutants = [
     edits: [['src/shell/launcher-coach.js', 'coachCovered(ctx.wm)', 'ctx.wm.row(ctx.wm.openIds()[0] || "") && ctx.wm.row(ctx.wm.openIds()[0]).modal']] },
   { name: 'the launcher keeps the pointer in a hunt (over Leave hunt)', case: 'tutorial-launcher-card',
     edits: [['src/shell/launcher.js', "(ctx.hud && ctx.hud.isShown('hunt-topbar') ? '' : pointerFor(ctx))", 'pointerFor(ctx)']] },
-  /* QA gate 2026-11-17: a free Tower fall raised "Defeated" and a Bless upsell; the Tower had no tip */
-  { name: 'a saved bar naming Turnip Juice counts as juice made (the harvest card never comes)', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', "(used(f, 'drink', 'own') || []).some((r) => r.item === 'turnip_juice')),", "(Array.isArray(f.stored) && f.stored.some((s) => !!s && s.id === 'turnip_juice'))),"]] },
-  { name: 'the juice slot card asks of a bar that drinks its own juice first', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', ' ? true : own >= 0 && (st < 0 || own < st);', ' ? true : false;']] },
-  { name: 'the order card asks over a Shop food that eats the hero\'s own version first', case: 'tutorial-bar-chain',
-    edits: [['src/data/hunt-tutorial.js', ' || ownVersionOf(S.id) === O.id) continue;', ') continue;']] },
-  { name: 'the juice slot card asks over a Shop drink that spends the own juice first', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', '    return st >= 0 && ownVersionOf(f.slots[st].id) === p.item && ', '    return false && ']] },
-  { name: 'the drink card names the bar\'s first drink, not the one it had', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', '    let i = had ? slotOf(f, (s) => mana(s) && s.id === had) : -1;', '    let i = -1;']] },
-  { name: 'a free-death mode raises the death card', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', "f.endReason === 'died' && f.freeDeath !== true,", "f.endReason === 'died',"]] },
-  { name: 'the Tower card never comes', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', "  tower_open: (p, f) => f.towerBest !== null && f.towerBest !== undefined,", '  tower_open: () => false,']] },
-  /* both gates off (lane/c-hollow-proofs 2026-11-20): tower_climbed reads an unknown best floor as unknown and holds the card on its own, so
-     tower_open alone was an equivalent mutant, "caught" only by a plant missing src/hunt-view */
-  { name: 'the Tower card comes with the switch off', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', "  tower_open: (p, f) => f.towerBest !== null && f.towerBest !== undefined,", '  tower_open: () => true,'],
-      ['src/data/hunt-tutorial.js', '  tower_climbed: (p, f) => known(f.towerBest, (b) => b > 0),', '  tower_climbed: (p, f) => (f.towerBest || 0) > 0,']] },
-  { name: 'a card waits on a fact nothing states', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', "  tower_open: (p, f) => f.towerBest !== null && f.towerBest !== undefined,", '  tower_open: (p, f) => f.towerBest !== null && f.towerBest !== undefined && f.slotCost !== 0,']] },
-  { name: 'Hunt together walls the coach again', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', "'hunt_picker', { kind: 'any', asks: true, of: [READ, { kind: 'party_gathered' }, { kind: 'party_hunted' }] }, { reactive: true, gotIt: true, when:", "'hunt_picker', { kind: 'any', of: [{ kind: 'party_gathered' }, { kind: 'party_hunted' }] }, { reactive: true, when:"]] },
-  /* THE WHOLE COMPANY, NOT ONE INVITE (lane/first-hour-rewrite, played 2026-11-23: done on the first invite, two recruits stood in town) */
-  { name: 'Hunt together is done on the first invite', case: 'first-hour-roads',
-    edits: [['src/data/hunt-tutorial.js', "party_gathered: (p, f) => known(outsideParty(f), (o) => o.length === 0 && f.inParty === true),", "party_gathered: (p, f) => f.inParty === true,"]] },
-  { name: 'the Talent card opens the Character window on its sheet, not its Talents tab', case: 'first-hour-roads',
-    edits: [['src/data/hunt-tutorial.js', "then the tab', 'character', true, 'talents'),", "then the tab', 'character', true),"]] },
-  { name: 'a hero at Depth Limit 25 is asked to bless (nobody dies there)', case: 'first-hour-roads',
-    edits: [['src/data/hunt-tutorial.js', '    : !!f.death || (!!f.danger', '    : true || (!!f.danger']] },
-  { name: 'a company home from the Sewer is sent to the wolves under the Thicket', case: 'first-hour-roads',
-    edits: [['src/data/hunt-tutorial.js', "when: [IN_TOWN, THICKET_OPEN], ring: { task: WOLVES.id }", "when: [IN_TOWN], ring: { task: WOLVES.id }"]] },
-  { name: 'a hero in town under the Thicket is told to kill wolves (2026-12-22)', case: 'tamsin-first',
-    edits: [['src/data/hunt-tutorial.js', "{ when: [THICKET_OPEN, { kind: 'not_elsewhere', hunt: WOLVES.hunt }, { kind: 'level_at', at: 1, below: 12 }] }", "{ when: [{ kind: 'not_elsewhere', hunt: WOLVES.hunt }, { kind: 'level_at', at: 1, below: 12 }] }"]] },
-  { name: 'the depth card does not say the depth', case: 'first-hour-roads',
-    edits: [['src/data/hunt-tutorial.js', "return d ? { title: t('coach.depth_title', { depth: d.depth, of: d.of || DEPTHS }), text: t('coach.depth') } : null;", "return d ? { text: t('coach.depth') } : null;"]] },
-  { name: 'the Depth Limit card stays up once a limit is picked', case: 'first-hour-roads',
-    edits: [['src/data/hunt-tutorial.js', 'risk_set: (p, f) => known(f.danger, (d) => d.limit !== DEPTH_LIMIT.start),', 'risk_set: (p, f) => known(f.danger, (d) => false),']] },
-  { name: 'Cash in says nothing of the party on a member\'s screen', case: 'tutorial-town-chain',
-    edits: [['src/data/hunt-tutorial.js', "  leave_cellar: (f) => ({ text: f.inParty === true ?", "  leave_cellar: (f) => ({ text: f.inParty === 'never' ?"]] },
   { name: 'an unlock no player can get is named (the copy audit\'s five)', case: 'unlocks-a-player-can-get',
     edits: [['src/data/skill-unlocks.js', "|| it.reqSkill === LEVEL_REQ) && reach.has(id)) add(", '|| it.reqSkill === LEVEL_REQ)) add(']] },
   { name: 'weapons stay on their style skill (the Iron Sword never reaches the Level line)', case: 'unlocks-a-player-can-get',
@@ -2521,20 +1165,8 @@ const mutants = [
     edits: [['src/shell/launcher-coach.js', '/data-coach="([a-z0-9_:]+)"/', '/data-tutorial="([a-z0-9_]+)"/'],
       ['src/shell/launcher-coach.js', "have.getAttribute('data-coach') !== key", "have.getAttribute('data-tutorial') !== key"],
       ['src/shell/launcher-coach.js', "have.getAttribute('data-coach') === key", "have.getAttribute('data-tutorial') === key"]] },
-  { name: 'Cash in folds to its bare title in a hunt', case: 'coach-rests-in-a-hunt',
-    edits: [['src/shell/coach-rest.js', '  if (card.holdOpen) return false;\n', '']] },
   { name: 'the coach never rests in a hunt', case: 'coach-rests-in-a-hunt',
     edits: [['src/shell/launcher-coach.js', "return card ? coachHtml(cs, card, false, !!hunting && restsNow(ctx, card), keylessOn(ctx)) : '';", "return card ? coachHtml(cs, card) : '';"]] },
-  { name: 'the first hunt\'s lessons wall Cash in again', case: 'first-hour-never-walls',
-    edits: [['src/data/hunt-tutorial.js', "lesson_time: (p, f) => f.charLevel < HUNT_INDEX[p.hunt].band[0] || reached(f, p.hunt),", 'lesson_time: () => true,']] },
-  { name: 'a bow with nothing loaded says nothing', case: 'first-hour-never-walls',
-    edits: [['src/data/hunt-tutorial.js', "no_shot: (p, f) => (f.ammo === undefined || !Array.isArray(f.slots) || !f.carried ? null : !canShoot(f)),", 'no_shot: () => false,']] },
-  { name: 'the coach rings the Runes tab for ever', case: 'first-hour-never-walls',
-    edits: [['src/data/hunt-tutorial.js', "hooks: ['[data-hs-win=\"configure-action\"] [data-store=\"{store}\"]', '[data-hs-win=\"configure-action\"] [data-x=\"pick\"][data-id=\"{spell}\"]',\n        '[data-hs-win=\"configure-action\"] [data-x=\"tab\"][data-tab=\"spells\"]'] }),", "hooks: ['[data-hs-win=\"configure-action\"] [data-x=\"tab\"][data-tab=\"spells\"]', '[data-hs-win=\"configure-action\"] [data-x=\"pick\"][data-id=\"{spell}\"]',\n        '[data-hs-win=\"configure-action\"] [data-store=\"{store}\"]'] }),"]] },
-  { name: 'the card never advances past the first unmet step', case: 'tutorial-walk-through',
-    edits: [['src/data/hunt-tutorial.js', '    if (judge(r.done, facts, { openedIn, id: r.id }) !== false) continue;\n', '']] },
-  { name: 'the first kill does not finish its card', case: 'tutorial-walk-through',
-    edits: [['src/data/hunt-tutorial.js', '  kills: (p, f) => f.levelXp > 0,', '  kills: () => false,']] },
   { name: 'a sewer spawn moved into the wall', case: 'sewer-on-the-map',
     edits: [['src/data/grounds/dens.js', " 055174a2", " 005174a2"]] },
   { name: 'a sewer monster with no walk art', case: 'formation-rows',
@@ -2546,39 +1178,6 @@ const mutants = [
   { name: 'the King\'s hall is kept for a party again', case: 'one-king',
     edits: [['src/data/hunt-grounds.js', "      filled(box([51, 17, 57, 29], [54, 24], ['rat_king', 'drain_rat', 'drain_rat'], ['drain_rat', 'drain_rat', 'drain_rat', 'drain_rat', 'drain_rat'])),", "      { ...filled(box([51, 17, 57, 29], [54, 24], ['rat_king', 'drain_rat', 'drain_rat'], ['drain_rat', 'drain_rat', 'drain_rat', 'drain_rat', 'drain_rat'])), forParty: 2 },"],
       ['src/data/checks/hunt-grounds.js', "    if (p && p.forParty !== undefined) bad('pocket ' + i + ' forParty is retired: one kind of hunt (Tyler 2026-12-12)');", '']] },
-  /* THE FIRST HOUR (lane/b-first-hour, 2026-10-28) */
-  /* THE PANEL, ROUND 2 (2026-11-01): the coach's load before hunt 2, a return's stale cards, What next's goals */
-  { name: 'Decide once is back before the second hunt', case: 'tutorial-town-chain',
-    edits: [['src/data/hunt-tutorial.js', "{ knowledge: true, gotIt: true, lesson: 'loot', when: [IN_TOWN, FIRST_BEHIND], inWindow:", "{ knowledge: true, gotIt: true, lesson: 'loot', when: [IN_TOWN], inWindow:"]] },
-  /* TOWN WORK IN THE FIRST HOUR (lane/work-discovery) */
-  { name: 'Send one to cook never speaks', case: 'work-first-hour',
-    edits: [['src/data/hunt-tutorial.js', 'paced: true, when: SEWER_AT(1200),', 'paced: true, when: SEWER_AT(1200 * 600),']] },
-  { name: 'Cook food for the party speaks with nobody hunting', case: 'work-first-hour',
-    edits: [['src/data/hunt-tutorial.js', "      { kind: 'own_hero_hunting' }], ring: { job: 'meal_b0' },", "      ], ring: { job: 'meal_b0' },"]] },
-  { name: 'Back to your party speaks with no party hunting', case: 'work-first-hour',
-    edits: [['src/data/hunt-tutorial.js', "{ kind: 'in_party' }, { kind: 'own_hero_hunting', hunt: SEWER },", "{ kind: 'in_party' },"]] },
-  { name: 'Back to your party names The Sewer wherever the party hunts', case: 'work-first-hour',
-    edits: [['src/data/hunt-tutorial.js', "{ kind: 'own_hero_hunting', hunt: SEWER },", "{ kind: 'own_hero_hunting' },"]] },
-  { name: 'Cook your catch asks with hours of hunting left', case: 'coach-and-work-truth',
-    edits: [['src/data/hunt-tutorial.js', ", { kind: 'any', of: [{ kind: 'stamina_low' }, { kind: 'food_short', n: 40 }] }] }),\n  step('tamsins_task'", "] }),\n  step('tamsins_task'"]] },
-  { name: 'Cook your catch is back before the second hunt', case: 'tutorial-town-chain',
-    edits: [['src/data/hunt-tutorial.js', "when: [IN_TOWN, FIRST_BEHIND, { kind: 'carries', item: 'shrimp', n: 100 }, { kind: 'any', of: [{ kind: 'stamina_low' }, { kind: 'food_short', n: 40 }] }]", "when: [IN_TOWN]"]] },
-  { name: 'Decide once asks for every stack again', case: 'tutorial-town-chain',
-    edits: [['src/data/hunt-tutorial.js', "inWindow: 'Open the Hunt Loot tab and set one item to Sell.'", "inWindow: 'Open the Hunt Loot tab and set each item to Sell.'"]] },
-  { name: 'Eat on time lowers the own food and leaves the store food eating first', case: 'tutorial-bar-chain',
-    edits: [['src/data/hunt-tutorial.js', "    if (j >= 0) return { text: t('coach.food_when_both',", "    if (false) return { text: t('coach.food_when_both',"]] },
-  { name: 'Eat on time is back after three meals', case: 'first-hour-never-walls',
-    edits: [['src/data/hunt-tutorial.js', 'const FOOD_LESSON_EATS = 6;', 'const FOOD_LESSON_EATS = 3;']] },
-  { name: 'Eat on time asks for a press on an empty food slot (QA pass 15)', case: 'first-hour-never-walls',
-    edits: [['src/data/hunt-tutorial.js', ' && hpBelow(s) !== null && s.usable !== false);', ' && hpBelow(s) !== null);']] },
-  { name: 'Eat on time reads a count again, not a rate (8 meals in 2h)', case: 'first-hour-never-walls',
-    edits: [['src/data/hunt-tutorial.js', 'const FOOD_LESSON_PER_HOUR = 12;', 'const FOOD_LESSON_PER_HOUR = 0;']] },
-  { name: 'a beating is a count again, not a rate (35 meals in 8.5 h)', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', 'sum(r) >= p.n && sum(r) * 3600000 >= p.perHour * (f.huntMs || 0)', 'sum(r) >= p.n']] },
-  { name: 'the "just now" cards speak over a return', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', "fresh_hunt: (p, f) => !f.back || f.back !== f.sessionId,", "fresh_hunt: () => true,"]] },
-  { name: 'the envelope never says which hunt the player came back to', case: 'tutorial-reactive',
-    edits: [['src/session/tutorial-sections.js', "huntId: open ? open.huntId : null, sessionId: open ? open.sessionId : null,", "huntId: open ? open.huntId : null,"]] },
   /* A NEXT STEP IS A PRESS (owner 2026-12-23, "Next gear at Level 8: Graypelt Cloak (Meadowbrook Thicket)": "this is a bad next step") */
   { name: 'a ground of a later Level is a next step', case: 'what-next-one-goal',
     edits: [['src/data/hunt-tutorial.js', 'const better = step && step.band[0] <= facts.charLevel && ', 'const better = step && ']] },
@@ -2611,75 +1210,13 @@ const mutants = [
     edits: [['src/shell/away-recap.js', '(was && was.s === h.sessionId) || !a', '!a']] },
   { name: 'the coach keeps its goals to itself', case: 'what-next-one-goal',
     edits: [['src/shell/launcher-coach.js', "const also = Array.isArray(card.also) && card.also.length ? card.also : null;", "const also = null;"]] },
-  { name: 'More than one hero walls a hero who wants one', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', "'characters', orGotIt({ kind: 'heroes', atLeast: 2 }),", "'characters', { kind: 'heroes', atLeast: 2 },"]] },
-  { name: 'the Leaderboards card is gone', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', "'honor', READ, { reactive: true, knowledge: true, gotIt: true, lesson: 'ranks', when: [IN_TOWN, { kind: 'level_at', at: ROLL_LEVEL, below: WANT_BELOW }] }", "'honor', READ, { reactive: true, knowledge: true, gotIt: true, lesson: 'ranks', when: [IN_TOWN, { kind: 'level_at', at: 9999 }] }"]] },
-  { name: 'the Weighhouse line names a Level its gate does not', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', 'export const WEIGHHOUSE_LEVEL = 5;', 'export const WEIGHHOUSE_LEVEL = 12;']] },
-  { name: 'a crafter at bench 30 is never told the Weighhouse is open (11-05)', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', ' || (Number.isInteger(f.benchLevel) && f.benchLevel >= WEIGHHOUSE_BENCH)', '']] },
-  { name: 'a gathering skill opens the Weighhouse card', case: 'tutorial-reactive',
-    edits: [['src/session/tutorial-sections.js', "Object.hasOwn(TRADES, id) && TRADES[id].stage === 'make'", 'Object.hasOwn(TRADES, id)']] },
-  { name: 'the own-juice card asks a hero who hardly drinks (core-loop 10-31)', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', "{ kind: 'bought_drinks', n: JUICE_BOUGHT }] }] }),", "{ kind: 'carries', item: 'turnip_juice' }] }] }),"]] },
-  /* ("What next hides a made piece's bench level" and "a weapon recipe back on the bench" retired with the bench cut, 2026-11-28: no bench
-     row is left to plant, and the gear line has no "made in" words to hide. The three Hearth card mutants, its fuel count, its ringed
-     stack and its Inner Flame end, retired with the card and the skill, lane/cloud-retire-flame-skill 2026-12-05) */
-  { name: 'the day-one goals wait for Level 8 again (about two hours in)', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', 'const DAY_ONE_LEVEL = 7;', 'const DAY_ONE_LEVEL = 8;']] },
-  { name: 'the Defense card never sees a hero with nothing worn that counts', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', 'unarmoured: (p, f) => known(f.armoured, (a) => a === false),', 'unarmoured: (p, f) => known(f.armoured, (a) => a === null),']] },
-  { name: 'the envelope says every hero wears armor (the worn set unread)', case: 'tutorial-reactive',
-    edits: [['src/session/tutorial-sections.js', 'armoured: eq ? wearsArmour(eq, ITEMS) : undefined,', 'armoured: eq ? true : undefined,']] },
-  { name: 'the ring stays on the bench when the words have moved to the bag', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', "...(said.anchor ? { anchor: said.anchor } : {}), ", '']] },
-  { name: 'the tutorial sends a fresh character to the sewer first', case: 'tutorial-walk-through',
-    edits: [['src/data/hunt-tutorial.js', "'hunt_picker', { kind: 'enter', hunt: CELLAR },", "'hunt_picker', { kind: 'enter', hunt: 'millrace_sewer' },"]] },
-  { name: 'the party-only Rat King card is back in the solo chain', case: 'tutorial-walk-through',
-    edits: [['src/data/hunt-tutorial.js', "'hunt_picker', { kind: 'enter', hunt: 'millrace_sewer' }, { party: true, paced: true, stays: true, start: SEWER, when: [IN_TOWN], inWindow: t('coach.go_below_in') }),",
-      "'hunt_picker', { kind: 'enter', hunt: 'millrace_sewer' }, { party: true }),\n  step('the_king', 'The Rat King', 'The last room is his.', 'world', { kind: 'pull', ground: 'millrace_sewer', pocket: 5 }),"]] },
-  { name: 'a hero in the sewer is sent back to the Thicket card (enter judged on the current hunt only)', case: 'tutorial-walk-through',
-    edits: [['src/data/hunt-tutorial.js', ' || past(h, hunt)', '']] },
-  { name: 'out of a hunt, the pointer forgets it was there (#58: the Thicket card came back)', case: 'tutorial-never-backward',
-    /* where the server has seen this hero hunt is hunt-sections.js groundsSeenOf since the Chronicle reads it too */
-    edits: [['src/session/hunt-sections.js', '  if (h && h.huntId) seen.add(h.huntId);\n', '']] },
-  { name: 'out of the Sewer with the wolves held, the Thicket card returns (#58, Andy)', case: 'tutorial-never-backward',
-    edits: [['src/data/hunt-tutorial.js', "{ kind: 'any', of: [{ kind: 'ladder_done' }, { kind: 'been', hunt: WOLVES.hunt, past: true }] }", "{ kind: 'ladder_done' }"]] },
-  { name: 'the pointer ignores the personal-best grounds (#58)', case: 'tutorial-never-backward',
-    edits: [['src/session/hunt-sections.js', 'new Set(Object.keys((huntBestsOf(cs) || {}).grounds || {}))', 'new Set()']] },
-  { name: 'the Thicket\'s cards open with the Sewer, three Levels early', case: 'tutorial-walk-through',
-    edits: [['src/data/hunt-tutorial.js', "{ kind: 'unlock', hunt: THICKET }", "{ kind: 'unlock', hunt: 'millrace_sewer' }"]] },
-  { name: 'the sewer opens to a fresh character', case: 'tutorial-walk-through',
-    edits: [['src/data/hunts.js', 'band: [5, 9],', 'band: [1, 9],']] },
-  { name: 'the party card walls a solo hero again', case: 'tutorial-walk-through',
-    edits: [['src/data/hunt-tutorial.js', "if (!(f.inParty === true && f.charLevel >= HUNT_INDEX[r.done.hunt].band[0]) || (typeof f.advised === 'string' && aheadOf(f.advised, r.done.hunt))) return false;", 'if (!true) return false;']] },
-  /* lane/d-party-pace (Tyler 2026-11-18 "Yes, open at 5"): a party at 5 is sent below before the wolves, never through the Thicket first */
-  { name: 'the party card waits for the Thicket again: a fresh four at 5 is sent to the wolves', case: 'tutorial-walk-through',
-    edits: [['src/data/hunt-tutorial.js', "'hunt_picker', { kind: 'enter', hunt: 'millrace_sewer' }, { party: true, paced: true, stays: true, start: SEWER, when: [IN_TOWN], inWindow: t('coach.go_below_in') }),", "'hunt_picker', { kind: 'enter', hunt: 'millrace_sewer' }, { party: true, when: [{ kind: 'been', hunt: THICKET }] }),"]] },
-  { name: 'the party card meets a party below the Sewer floor', case: 'tutorial-walk-through',
-    edits: [['src/data/hunt-tutorial.js', "if (!(f.inParty === true && f.charLevel >= HUNT_INDEX[r.done.hunt].band[0]) || (typeof f.advised === 'string' && aheadOf(f.advised, r.done.hunt))) return false;", "if (!(f.inParty === true) || (typeof f.advised === 'string' && aheadOf(f.advised, r.done.hunt))) return false;"]] },
-  { name: 'cooking is not asked for (the town half is untaught)', case: 'tutorial-walk-through',
-    edits: [['src/data/hunt-tutorial.js', '  trade_xp: (p, f) => known(tradeXpIn(f, p.trade), (xp) => xp > 0),', '  trade_xp: () => true,']] },
-  { name: 'a town section the server never sent walls the coach', case: 'tutorial-walk-through',
-    edits: [['src/data/hunt-tutorial.js', '    if (!tl) return true;\n    if (!tl.tasks || !tl.paidTasks) return tl.paid', '    if (!tl) return false;\n    if (!tl.tasks || !tl.paidTasks) return tl.paid']] },
-  { name: 'a harvest brings "Plant your land" back (the land alone judges it)', case: 'tutorial-plant-every-plot',
-    edits: [['src/data/hunt-tutorial.js', "    return (xp === null && f.landPlanted == null) || xp > 0 || f.landPlanted === true;", '    return (xp === null && f.landPlanted == null) || f.landPlanted === true;']] },
-  { name: 'one plant finishes "Plant your land" again (any Farming XP)', case: 'tutorial-plant-every-plot',
-    edits: [['src/data/hunt-tutorial.js', "      return f.land.empty === 0 || (xp !== null && xp >= crop.xp) ||", "      return f.land.empty === 0 || (xp !== null && xp > 0) ||"]] },
-  { name: 'a harvested field walls the chain (no sticky XP)', case: 'tutorial-plant-every-plot',
-    edits: [['src/data/hunt-tutorial.js', "      return f.land.empty === 0 || (xp !== null && xp >= crop.xp) ||", "      return f.land.empty === 0 ||"]] },
-  { name: 'the facts count an extra plot as open land', case: 'tutorial-plant-every-plot',
-    edits: [['src/session/tutorial-sections.js', ".filter((p) => !p.extra && p.i < field.cap).length", ".length"]] },
-  { name: 'Tamsin\'s card comes back the day after she paid', case: 'tutorial-never-backward',
-    edits: [['src/data/hunt-tutorial.js', ' || (tl.weight === true && reached(f, tallyTask(p.task).hunt))', '']] },
-  { name: 'a party never meets the Sewer card', case: 'tutorial-never-backward',
-    edits: [['src/session/tutorial-sections.js', 'inParty: !!party && party.seats.length >= 2,', 'inParty: false,']] },
   { name: 'the town lessons are asked of a hero past the Thicket', case: 'tutorial-launcher-card',
-    edits: [['src/data/hunt-tutorial.js', '    if (past && (!r.reactive || r.dayOne)) continue;\n', '']] },
+    edits: [['src/data/hunt-tutorial.js', '    if (past && !r.reactive) continue;\n', '']] },
   { name: 'a card the player finished stays up (Save looks ignored)', case: 'coach-hold',
     edits: [['src/shell/launcher-coach.js', '  if (!had || had.card.id === card.id) return show(card, had ? had.since : now);\n', '  if (!had || had.card.id === card.id) return show(card, had ? had.since : now);\n  if (had) return had.card;\n']] },
-  { name: 'the Cellar is talked over again', case: 'coach-hold',
+  { name: 'Low Stamina speaks in the last minute, not the last hour', case: 'kept-cards-at-their-moment',
+    edits: [['src/data/hunt-sessions.js', 'export const STAMINA_LOW_MIN = 60;', 'export const STAMINA_LOW_MIN = 1;']] },
+  { name: 'the Cellar is talked over again', case: 'kept-cards-at-their-moment',
     edits: [['src/data/hunt-tutorial.js', '  if (facts.huntId === CELLAR) return null;   // the Mill Cellar is a fight\n', '']] },
   { name: 'no ring on the icon a card starts at', case: 'coach-ring',
     edits: [['src/data/hunt-tutorial.js', 'return a && a.icon && !open(a.window) ? a.window : null;', 'return null;']] },
@@ -2688,101 +1225,40 @@ const mutants = [
   { name: 'the icon row draws no ring of its own (a repaint drops it)', case: 'coach-ring',
     edits: [['src/shell/launcher.js', "data-key=\"' + esc(key) + '\"' + (ringed ? ' data-coach-ring=\"\"' : idle ?", "data-key=\"' + esc(key) + '\"' + (idle ?"]] },
   /* lane/b-tutorial-cards (the 2026-10-25 curriculum) */
-  { name: 'REGRESSION "Tell your hero when" never showed: any stored food slot with a condition finishes the food lesson (a Save restates the kit\'s 60%)', case: 'tutorial-bar-chain',
-    edits: [['src/data/hunt-tutorial.js', ' && hpBelow(s) !== null && hpBelow(s) !== START_FOOD_PCT) : null),', ' && hpBelow(s) !== null) : null),']] },
-  { name: 'the offer names the hero\'s own rune, not the store\'s', case: 'starter-bars',
-    edits: [['src/data/hunt-tutorial.js', "spell: a.n, rune: name(st.id) })", "spell: a.n, rune: name(a.rune) })"]] },
-  { name: 'the offer names a tab Configure action does not have', case: 'starter-bars',
-    edits: [['src/data/hunt-tutorial.js', "f.grouped.tab() : BAR_TEXT.tab_spells, spell: a.n", "f.grouped.tab() : 'Runes', spell: a.n"]] },
-  { name: 'a default bar shows a struck slot again (the Mage\'s Frost Lance names no store rune)', case: 'starter-bars',
-    edits: [['src/data/rule-subjects.js', "const storeOf = (id) => { const r = ABILITIES[id]; const b = r && r.rune ?", "const storeOf = (id) => { const r = ABILITIES[id]; const b = r && r.rune && id !== 'frost_lance' ?"]] },
-  { name: 'the rune card ignores the server\'s struck state (names a spell the store already feeds)', case: 'tutorial-bar-chain',
-    edits: [['src/data/hunt-tutorial.js', "s.type === 'ability' && s.usable === false && !!ABILITIES[s.id]", "s.type === 'ability' && !!ABILITIES[s.id]"]] },
-  { name: 'STARTER BARS: the sword-and-shield hero is never offered a rune spell (no rune lesson in its first hour)', case: 'starter-bars',
-    edits: [['src/data/hunt-tutorial.js', "    if (!a || !st || !name(st.id) || !fam || free < 0 || !Number.isInteger(st.price)) return null;", '    return null;']] },
-  { name: 'STARTER BARS: "Spells need runes" explains only the first struck slot (the Mage\'s second stays dead)', case: 'starter-bars',
-    edits: [['src/data/hunt-tutorial.js', "  rune_ready: (p, f) => (Array.isArray(f.slots) ? struckSpell(f) < 0 : null),", "  rune_ready: (p, f) => (Array.isArray(f.slots) ? f.slots.some((s) => s && s.usable === true && s.store) || struckSpell(f) < 0 : null),"]] },
-  { name: 'the order card never sees a store slot that eats at a higher HP', case: 'tutorial-bar-chain',
-    edits: [['src/data/hunt-tutorial.js', 'if (hpBelow(S) > hpBelow(O) || (s < o && hpBelow(S) >= hpBelow(O))) return', 'if (s < o && hpBelow(S) >= hpBelow(O)) return']] },
-  { name: 'the order card asks while the own food is gone (the fallback working)', case: 'tutorial-bar-chain',
-    edits: [['src/data/hunt-tutorial.js', "hpBelow(O) === null || O.count === 0) continue;", 'hpBelow(O) === null) continue;']] },
-  { name: 'the coach\'s waste is not Configure action\'s sum', case: 'tutorial-bar-chain',
-    edits: [['src/data/hunt-tutorial.js', 'export const wasteAt = (amount, pct, max) => amount - Math.round((max * (100 - pct)) / 100);', 'export const wasteAt = (amount, pct, max) => amount - Math.round((max * pct) / 100);']] },
-  { name: 'the eat card sends a low hero under the designer\'s 50% to waste nothing', case: 'tutorial-bar-chain',
-    edits: [['src/data/hunt-tutorial.js', 'const PCT_STEP = 5, EAT_FLOOR_PCT = 50;', 'const PCT_STEP = 5, EAT_FLOOR_PCT = 0;']] },
-  { name: 'every slot the coach names is "slot 1"', case: 'tutorial-bar-chain',
-    edits: [['src/data/hunt-tutorial.js', '  const n = ix.map((i) => i + 1);', '  const n = ix.map(() => 1);']] },
-  { name: 'a card that cannot be stated truly is shown anyway', case: 'tutorial-bar-chain',
-    edits: [['src/data/hunt-tutorial.js', '    if (stated(r, facts)) return r;\n', '    return r;\n']] },
-  { name: 'the envelope reader drops the server\'s struck state', case: 'tutorial-bar-chain',
-    edits: [['src/session/tutorial-sections.js', '  enabled: s.enabled !== false, usable: s.usable !== false,', '  enabled: s.enabled !== false, usable: true,']] },
-  { name: 'the shell\'s Got it reads never reach the coach', case: 'tutorial-bar-chain',
-    edits: [['src/session/tutorial-sections.js', "    read: read ? new Set(Array.from(read).filter((id) => typeof id === 'string' && ID.test(id))) : null,", '    read: null,']] },
   { name: 'the bar card rings no slot', case: 'coach-ring',
-    edits: [['src/data/hunt-tutorial.js', 'const barSlot = Number.isInteger(said.barSlot) ? said.barSlot : item && at(item) >= 0 ? at(item) : null;', 'const barSlot = null;']] },
-  { name: 'a read card shows with no Got it recorder (a wall until lane 2): an unrecorded read is "not read"', case: 'tutorial-no-wall',
+    edits: [['src/data/hunt-tutorial.js', 'barSlot: Number.isInteger(said.barSlot) ? said.barSlot : null, textIn', 'barSlot: null, textIn']] },
+  { name: 'a read card shows with no Got it recorder (a wall until lane 2): an unrecorded read is "not read"', case: 'kept-cards-at-their-moment',
     edits: [['src/data/hunt-tutorial.js', '  read: (p, f, c) => (f.read instanceof Set ? f.read.has(c.id) : null),', '  read: (p, f, c) => (f.read instanceof Set ? f.read.has(c.id) : false),']] },
-  { name: 'a "Got it, or X" card walls the coach until X (an unknown read reads as false in any)', case: 'tutorial-no-wall',
+  { name: 'a "Got it, or X" card walls the coach until X (an unknown read reads as false in any)', case: 'kept-cards-at-their-moment',
     edits: [['src/data/hunt-tutorial.js', "    return said.includes(null) ? null : false;", '    return false;']] },
-  { name: 'the knowledge cards are asked of a second hero', case: 'tutorial-second-hero',
-    edits: [['src/data/hunt-tutorial.js', '  if (r.knowledge && secondHero(f)) return false;\n', '']] },
-  { name: 'a reactive card is capped by the guide\'s Level (no paid-Blessing card at Level 31)', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', '    if (past && (!r.reactive || r.dayOne)) continue;', '    if (past) continue;']] },
-  /* RETIRED (lane/c-hollow-proofs 2026-11-20): "the death card reads no Blessing from the death log" (tutorial-sections.js `saved: null`)
-     was "caught" only by a plant missing src/hunt-view. Loaded, no rule can catch it: the death card is a label since the 11-14 ruling
-     ("Shop → Services → Bless"), and no card reads `death.saved` any more (hunt-tutorial.js: `died` and `below_free` only). An equivalent
-     mutant on a field with no reader; the field itself is DISCOVERIES 2026-11-20 #4. */
-  { name: 'the food card never sees the analyzer', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', "  food_low: (p, f) => (!f.carried ? null : known(used(f, 'food', 'own'),", "  food_low: (p, f) => (!f.carried ? null : known(null,"]] },
-  { name: 'the food card comes at the first meals (QA pass 14)', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', "{ kind: 'food_low', min: FOOD_LOW_MIN, n: FOOD_LESSON_EATS }", "{ kind: 'eaten_at_least', n: 1 }"]] },
-  /* PLAN L08 (retention R3): the day-one town cards wait for the stamina end, and the house card sets the job's count */
-  { name: 'Out of Stamina shows over a full Stamina', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', "when: [IN_TOWN, { kind: 'stamina_ended' }, { kind: 'stamina_low' }]", "when: [IN_TOWN, { kind: 'stamina_ended' }]"]] },
-  { name: 'the house card speaks before the stamina runs out', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', "{ kind: 'level_at', at: DAY_ONE_LEVEL }, { kind: 'any', of: [{ kind: 'stamina_ended' }, { kind: 'party_cooked' }] }, { kind: 'home_unowned' }", "{ kind: 'level_at', at: DAY_ONE_LEVEL }, { kind: 'home_unowned' }"]] },
-  { name: 'the house card sends the hero gathering with no count', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', 'ring: { job: job.id, count: n } };', 'ring: { job: job.id } };']] },
-  { name: 'a day-one card jumps the chain (placed before it)', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', "  /* ── F. Day one: each waits for the chain, then starts on its own fact ── */\n", ''],
-      ['src/data/hunt-tutorial.js', "  /* ── A. Before the first pull ──",
-        "  step('home', 'First House', 'x', 'house', { kind: 'home_owned' }, { reactive: true, dayOne: true, when: [IN_TOWN, { kind: 'level_at', at: DAY_ONE_LEVEL }, { kind: 'home_unowned' }] }),\n  /* ── A. Before the first pull ──"],
-      ['src/data/hunt-tutorial.js', "  step('home', 'First House',\n    'Gather logs and ore for the first house.',\n    'house', { kind: 'home_owned' }, { reactive: true, dayOne: true, lesson: 'home', when: [IN_TOWN, { kind: 'level_at', at: DAY_ONE_LEVEL }, { kind: 'any', of: [{ kind: 'stamina_ended' }, { kind: 'party_cooked' }] }, { kind: 'home_unowned' }] }),\n", '']] },
-  { name: 'Tamsin\'s payment card shows while the hero hunts another ground', case: 'tutorial-town-chain',
-    edits: [['src/data/hunt-tutorial.js', "{ when: [THICKET_OPEN, { kind: 'not_elsewhere', hunt: WOLVES.hunt }, { kind: 'level_at', at: 1, below: 12 }] }),", "{ when: [THICKET_OPEN, { kind: 'level_at', at: 1, below: 12 }] }),"]] },
-  { name: 'the first-return cards come back after the Thicket', case: 'tutorial-town-chain',
-    edits: [['src/data/hunt-tutorial.js', "'shop', { kind: 'any', of: [{ kind: 'loot_sold' }, FIRST_BEHIND] },", "'shop', { kind: 'loot_sold' },"]] },
-  /* lane 2: the shell's facts, Got it, read on sight, the hooks' order */
-  { name: 'the shell passes the coach no facts (the twelve cards stay hidden)', case: 'tutorial-shell-facts',
-    edits: [['src/shell/launcher-coach.js', 'card = pastRested(ctx, cardNow(ctx, cs, sh), without)', 'card = pastRested(ctx, pointerCardOf(cs, undefined), without)']] },
-  { name: 'the coach counts the bag, not what Sell all loot sells', case: 'tutorial-shell-facts',
-    edits: [['src/shell/launcher-coach.js', 'lootSale(bag, rulesOf(cs), shop, upgradeNeeds(homeOf(cs), chestsOf(cs))).lines.length', 'bag.length']] },
-  { name: 'Got it records nothing', case: 'tutorial-shell-facts',
-    edits: [['src/shell/launcher-coach.js', "  return !!c && !!card && c.mark('read', [card.id]);", '  return false;']] },
-  { name: 'the hero\'s residue keeps the coach\'s reads again', case: 'tutorial-shell-facts',
-    edits: [['src/session/residue.js', "  if (typeof v.seen === 'string' && /^[a-z0-9_]{1,256}$/.test(v.seen)) out.seen = v.seen;\n", "  if (typeof v.seen === 'string' && /^[a-z0-9_]{1,256}$/.test(v.seen)) out.seen = v.seen;\n  if (Array.isArray(v.read)) out.read = v.read;\n"]] },
-  { name: 'a folded read-on-sight card is never on screen (it sits there forever, v0.2.63)', case: 'tutorial-shell-facts',
-    edits: [['src/shell/launcher-coach.js', `'.hs-pointer[data-tutorial="' + card.id + '"]'`, `'.hs-pointer[data-tutorial="' + card.id + '"]:not(.is-min)'`]] },
-  { name: 'a Got it card is marked read on sight', case: 'tutorial-shell-facts',
-    edits: [['src/shell/launcher-coach.js', 'const readOnSight = (card) => readable(card) && !card.gotIt;', 'const readOnSight = (card) => readable(card);']] },
-  { name: 'a read-on-sight card is marked at once', case: 'tutorial-shell-facts',
-    edits: [['src/shell/launcher-coach.js', '  if (now - s.since < readMs(card)) return false;\n', '']] },
-  { name: 'the slots owned are the heroes, not the slots', case: 'tutorial-shell-facts',
-    edits: [['src/shell/launcher-coach.js', 'slotsOwned: rows && !rows.some((r) => r.unknown) ? rows.length : null,', 'slotsOwned: rows ? rows.filter((r) => r.exists).length : null,']] },
-  /* QA pass 16 B: a hero planned into the party (its company section's joins) is asked for again */
-  { name: 'a hero planned into the party is still outside it', case: 'tutorial-shell-facts',
-    edits: [['src/shell/launcher-coach.js', 'joins: ((companyPlanOf(c) || {}).joins || {}).slot ?? null, withFriend', 'joins: null, withFriend']] },
-  { name: 'a hero out hunting is never asked into the party', case: 'tutorial-shell-facts',
-    edits: [['src/data/hunt-tutorial.js', "h.open === true && typeof h.hunting === 'boolean' && ", 'h.open === true && h.hunting === false && ']] },
-  { name: 'one press of − sends the player to Save before the card\'s goal HP', case: 'coach-ring',
-    edits: [['src/shell/launcher-coach.js', 'if (at.edited && !(Number.isFinite(card.goal) && Number.isFinite(at.cond0) && at.cond0 > card.goal)) return [save];', 'if (at.edited) return [save];']] },
-  { name: 'the hooks ring in the order written (the tab over its own control)', case: 'tutorial-shell-facts',
-    edits: [['src/shell/launcher-coach.js', 'default: return (card.hooks || []).slice().reverse();', 'default: return (card.hooks || []).slice();']] },
-  { name: 'the Blessing cards still point at the old Services window', case: 'tutorial-shell-facts',
-    edits: [['src/data/hunt-tutorial.js', "'shop', true, 'services'),", "'services', true),"]] },
-  /* iron play-test P2-7: an open card's one way out is Got it; the cross is the folded tab's alone */
-  { name: 'an open card loses the cross beside Got it', case: 'tutorial-shell-facts',
-    edits: [['src/shell/launcher-coach.js', `esc(t('coach.minimize')) + '"></button>' + close + '<b class="hs-coach-title">'`, `esc(t('coach.minimize')) + '"></button><b class="hs-coach-title">'`]] },
+  { name: "a hero who skipped the Sewer is still taught the farm first", case: 'kept-cards-at-their-moment',
+    edits: [['src/data/hunt-tutorial.js', "lesson_time: (p, f) => f.charLevel < HUNT_INDEX[p.hunt].band[0] || reached(f, p.hunt),", "lesson_time: () => true,"]] },
+  { name: "a bow with nothing loaded says nothing", case: 'kept-cards-at-their-moment',
+    edits: [['src/data/hunt-tutorial.js', "no_shot: (p, f) => (f.ammo === undefined || !Array.isArray(f.slots) || !f.carried ? null : !canShoot(f)),", "no_shot: () => false,"]] },
+  { name: "Low Food comes after too few meals", case: 'kept-cards-at-their-moment',
+    edits: [['src/data/hunt-tutorial.js', "const FOOD_LESSON_EATS = 6;", "const FOOD_LESSON_EATS = 3;"]] },
+  { name: "two lessons on one trip to town", case: 'kept-cards-at-their-moment',
+    edits: [['src/data/hunt-tutorial.js', "    if (r.lesson && !facts.huntId && facts.lesson && facts.lesson !== r.lesson) continue;\n", ""]] },
+  { name: "Depth Limit 25 asks for a Blessing", case: 'kept-cards-at-their-moment',
+    edits: [['src/data/hunt-tutorial.js', "f.danger.limit > SAFE_DEPTH ||", "f.danger.limit >= SAFE_DEPTH ||"]] },
+  { name: "the Burning Tower card opens early", case: 'kept-cards-at-their-moment',
+    edits: [['src/data/hunt-tutorial.js', "export const TOWER_LEVEL = 10;", "export const TOWER_LEVEL = 9;"]] },
+  { name: "one planted plot ends the farm card", case: 'kept-cards-at-their-moment',
+    edits: [['src/data/hunt-tutorial.js', "return f.land.empty === 0 ||", "return f.landPlanted === true ||"]] },
+  { name: "a card that cannot be stated truly is shown anyway", case: 'kept-cards-at-their-moment',
+    edits: [['src/data/hunt-tutorial.js', "    if (stated(r, facts)) return r;\n", "    return r;\n"]] },
+  { name: "a card points at a window the top bar hides", case: 'kept-cards-at-their-moment',
+    edits: [['src/data/hunt-tutorial.js', "    if (!windowShown(facts, coachWindow(r))) continue;\n", ""]] },
+  { name: "a default bar shows a struck slot (the Mage's Frost Lance names no store rune)", case: 'starting-bars',
+    edits: [['src/data/rule-subjects.js', "const storeOf = (id) => { const r = ABILITIES[id]; const b = r && r.rune ?", "const storeOf = (id) => { const r = ABILITIES[id]; const b = r && r.rune && id !== 'frost_lance' ?"]] },
+  { name: "the envelope reader drops the server's struck state", case: 'starting-bars',
+    edits: [['src/session/tutorial-sections.js', "  enabled: s.enabled !== false, usable: s.usable !== false,", "  enabled: s.enabled !== false, usable: true,"]] },
+  { name: "the shell's Got It reads never reach the coach", case: 'starting-bars',
+    edits: [['src/session/tutorial-sections.js', "    read: read ? new Set(Array.from(read).filter((id) => typeof id === 'string' && ID.test(id))) : null,", "    read: null,"]] },
+  { name: "a gathering trade opens the Weighhouse", case: 'first-day-numbers',
+    edits: [['src/session/trade-sections.js', "&& TRADES[id].stage === 'make')", ")"]] },
+  { name: "a card reads a fact nobody states", case: 'every-fact-is-stated',
+    edits: [['src/session/tutorial-sections.js', "    towerBest: towerFact(cs),\n", ""]] },
 ];
 
 /* fixtures/h1.js `plant`, widened to the world engine and its manifests (the map cases read them):

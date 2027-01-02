@@ -68,6 +68,6 @@ export function footHtml(v, sc, book) {
 export function popHtml(ctx, sc, v, now, book) {
   const p = /** @type {any} */ (popOf(v, sc, now));
   if (!p) return '';
-  return '<div class="ik-panel itl-pop' + (p.top ? ' is-top' : '') + (p.wide || p.across ? ' is-wide' : '') + '" role="dialog" aria-label="' + esc(p.title) + '"><h3>' + esc(p.title) + (p.sub ? '<small class="is-big">' + esc(p.sub) + '</small>' : '') + '</h3>' + (p.wide ? '<div class="itl-grid">' + partsHtml(ctx, p.parts, book) + '</div>' : partsHtml(ctx, p.parts, book))
+  return '<div class="ik-panel itl-pop' + (p.top ? ' is-top' : '') + (p.wide || p.across ? ' is-wide' : '') + '" role="dialog" aria-label="' + esc(p.title) + '"><h3 class="itl-pop-t">' + esc(p.title) + (p.sub ? '<small class="is-big">' + esc(p.sub) + '</small>' : '') + '</h3>' + (p.wide ? '<div class="itl-grid">' + partsHtml(ctx, p.parts, book) + '</div>' : partsHtml(ctx, p.parts, book))
     + (p.acts.length ? '<div class="itl-act">' + p.acts.map((b) => IK.btn(b.label, { act: b.act, primary: b.primary, off: b.off, attrs: b.attrs })).join('') + '</div>' : '') + '</div>';
 }

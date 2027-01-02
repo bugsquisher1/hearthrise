@@ -68,6 +68,7 @@ import { pathToFileURL } from 'node:url';
 import { bootReplay, manifest, ROOT } from './schema-replay.mjs';
 import { pressMade } from './_slots.mjs';
 import { gmPass } from './_gm-lock.mjs';
+import { UNASKED } from '../src/session/gm-wall.js';
 
 const MUTATE = process.argv.includes('--mutate') || process.argv.includes('--selftest');
 const CONTROL = Boolean(process.env.HR_MUTANT_CONTROL);
@@ -103,7 +104,7 @@ const claimsOf = async (db, u) => (u === GM ? gmPass(db, u) : { sub: u, role: 'a
 function kit(db) {
   const one = async (sql, params) => { const r = (await db.query(sql, params)).rows[0]; return r ? Object.values(r)[0] : undefined; };
   const claims = async (u, path, ip) => db.query(`select set_config('request.jwt.claim.sub', $1, true), set_config('request.jwt.claims', $2, true), set_config('request.headers', $3, true), set_config('request.path', $4, true)`,
-    [u || '', u ? js(await claimsOf(db, u)) : '', ip === null ? '' : js({ 'cf-connecting-ip': ip || IP }), path || '']);
+    [u || '', u ? js(await claimsOf(db, u)) : '', ip === null ? '' : js({ 'cf-connecting-ip': ip || IP, 'content-length': '64' }), path || '']);
   /* As PostgREST: the subject, the path, the role. `door`: the pre-request hook runs first, as it does on production. */
   const call = async (u, sql, params, o = {}) => {
     const m = /public\.(hr_[a-z0-9_]+)\(/.exec(sql);
@@ -245,13 +246,14 @@ const ARMS = {
     const { k } = W;
     const deny = ['hr_chat_send', 'hr_whisper_send', 'hr_friend_request', 'hr_friend_answer', 'hr_friend_remove', 'hr_block_set', 'hr_hunt_party_invite', 'hr_hunt_party_invite_player',
       'hr_hearth_burn', 'hr_claim_discord_gift', 'hr_companion_grant', 'hr_buy_gem_unlock',
-      'hr_town_works_give', 'hr_town_show', 'hr_crier_send', 'hr_boss_call', 'hr_nothing_decided_yet'];
+      'hr_town_works_give', 'hr_town_show', 'hr_crier_send', 'hr_boss_call', 'hr_nothing_decided_yet',
+      ...UNASKED];   // what a Game Master's page no longer asks: one the wall lets in must be asked again
     for (const n of deny) {
-      const r = await k.call(GM, 'select public.hr_server_now()', [], { path: '/rpc/' + n, door: true });
+      const r = await k.call(GM, 'select public.hr_load(0)', [], { path: '/rpc/' + n, door: true });
       if (!r || r.raised !== 'hr_gm_walled') say(`the door let the walled account reach ${n}: ${js(r)}`);
     }
     for (const path of ['/chat_messages', '/clan_members', '/bug_reports', '/', '']) {
-      const r = await k.call(GM, 'select public.hr_server_now()', [], { path, door: true });
+      const r = await k.call(GM, 'select public.hr_load(0)', [], { path, door: true });
       if (!r || r.raised !== 'hr_gm_walled') say(`the door let the walled account reach "${path}": ${js(r)}`);
     }
     const ok = await k.call(GM, 'select public.hr_load(0)', [], { door: true });
@@ -980,7 +982,7 @@ const END_ARMS = {
     /* A NAME WITH NO VERB BEHIND IT, and A LISTED VERB CLOSED TO CLIENTS: each is a dead name to the detector, and strict raises. */
     for (const [what, plant, name] of [
       ['a planted dead name', `insert into public.hr_gm_wall_allow (rpc, why) values ('hr_gm_door_probe_dead', 'gm-tools guard')`, 'hr_gm_door_probe_dead'],
-      ['a listed verb closed to clients', 'revoke execute on function public.hr_server_now() from authenticated', 'hr_server_now']]) {
+      ['a listed verb closed to clients', 'revoke execute on function public.hr_load(integer) from authenticated', 'hr_load']]) {
       const seen = await rolledBack(k, async () => {
         await k.db.exec(plant);
         const lax = await k.one('select public.hr_assert_grant_hygiene(false)');

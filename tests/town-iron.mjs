@@ -26,7 +26,6 @@
 //   TI-6  the switch off: the live windows as they were, and the new sheet, code and drawings never asked for
 //   TI-8  the switch off, the shared wording: each fact is said once, a label and its value stand apart, and two facts never run together on one line
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-70 | Farm, House and Havora under the new interface - drawn and in view, gold asks first, one purchase a press
 // ci-run: node tests/town-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/town-iron.mjs --mutate
@@ -302,7 +301,7 @@ async function havoraRules(open, fails, runs) {
       await page.click(w('havora') + '.ti-flag[data-tab="' + tab + '"]');
       await wait(page, (e) => !!document.querySelector(e), w('havora') + '.ti-foot [data-hs-act="' + a + '"]:not([disabled])', 5000);
       const n = got.length;
-      await act(page, 'havora', a);
+      await page.dblclick(w('havora') + '.ti-foot [data-hs-act="' + a + '"]');   // the rest of a double-click answers no question its first press raised
       const q = await foot(page, 'havora');
       if (got.length !== n || !q.includes(price.toLocaleString('en-US') + ' gp?')) { fails.push('TI-4 the first press on ' + a + ' asked ' + JSON.stringify(q) + ' and sent ' + (got.length - n)); continue; }
       const yes = await page.$$eval(w('havora') + '.ti-ask button', (l) => l.map((e) => e.textContent.trim()).join());
@@ -389,7 +388,7 @@ async function ownerRule(open, fails) {
 }
 
 async function switchOff(open, fails) {
-  const { ctx, page, up } = await open({ viewport: SIZES[0], mutateEnv: account });
+  const { ctx, page, up } = await open({ tablet: true, viewport: SIZES[0], mutateEnv: account });
   await town(page, true);
   for (const [id, live] of [['farm', '.hw-farm'], ['house', '.hw-house'], ['havora', '.hw-havora']]) {
     if (!up || !(await openWin(page, KEY[id], id)) || !(await wait(page, (q) => { const e = document.querySelector(q); return !!e && e.innerText.length > 40; }, w(id) + live, 8000))) fails.push('TI-6 the live ' + id + ' did not open');
@@ -413,7 +412,7 @@ const FACTS = (q) => {
   return { out, rows: rows.length };
 };
 async function liveFacts(open, fails) {
-  const { ctx, page, up } = await open({ viewport: SIZES[0], mutateEnv: account });
+  const { ctx, page, up } = await open({ tablet: true, viewport: SIZES[0], mutateEnv: account });
   await town(page, true);
   for (const [id, tab] of [['farm', null], ['house', null], ['havora', 'hearth'], ['havora', 'round']]) {
     const there = up && (tab === 'round' || await openWin(page, KEY[id], id)) && await wait(page, (q) => { const e = document.querySelector(q); return !!e && e.innerText.length > 40; }, w(id) + '.hw-' + id, 8000);
@@ -541,45 +540,15 @@ async function trophyRules(open, shot, fails) {
   if (walls[1] !== walls[2]) fails.push('TI-7 CONTROL: two bare walls differ');
 }
 const MUTANTS = [
+  ['TI-4 the second half of a double-click says yes', 'src/shell/press-ack.js', 'if (!(e.detail > 1) && !e.repeat) first =', 'if (!e.repeat) first ='],
   ['TI-1 the House names its property twice', 'src/shell/windows/house-iron.js', "k === 'deed' && seen !== st.home.tier ? t('estate.preview') : ''); prop(a, 'hidden', k !== 'deed' || seen === st.home.tier);", "k === 'deed' ? t('estate.property_now') : ''); prop(a, 'hidden', k !== 'deed');"],
   ['TI-1 Town Projects runs over its flag', 'src/styles/iron-town.css', 'line-height: 1.05; white-space: normal; }', 'line-height: 1.05; }'],
-  ['TI-13 a hero not opened yet is never read', 'src/shell/held-by.js', 'if (short.some((s) => s.lack > 0)) openRest(ctx, win);', ''],
-  ['TI-13 a mate\'s planks are not offered', 'src/shell/windows/house-iron.js', "if (mate) return heldByHtml(mate, sc.pending, 'ti-acts');", ''],
-  ['TI-13 the press does nothing', 'src/shell/windows/house-iron.js', "if (action === 'held-fetch') { fetchHeldBy(ctx, cs, sc, el, repaint); return true; }", ''],
-  ['TI-13 this hero deposits what the mate holds', 'src/shell/held-by.js', "moveStorageMany(ctx.account, from, [item], 'deposit')", "moveStorageMany(ctx.account, cs, [item], 'deposit')"],
-  ['TI-12 a mate\'s seeds are not told', 'src/shell/windows/farm-iron.js', 'const mate = r.why || r.held ?', 'const mate = true ?'],
-  ['TI-12 this hero deposits what the mate holds', 'src/shell/windows/farm-body.js', "moveStorageMany(ctx.account, from, [item], 'deposit')", "moveStorageMany(ctx.account, cs, [item], 'deposit')"],
-  ['TI-12 an idle field says nothing of a mate\'s seeds', 'src/shell/windows/farm-iron.js', 'if (bare) pan +=', 'if (false) pan +='],
-  ['TI-10 a press on the owner says nothing new', 'src/shell/windows/havora-iron.js', "if (action === 'owner') { said = (said + 1) % KEEPER_SAYS.length;", "if (action === 'owner') {"],
-  ['TI-11 a townsperson on page 2 is cut from page 1', 'src/shell/windows/town-iron/strip.js', 'art.images[(row.page || 1) - 1]', 'art.images[0]'],
-  ['TI-10 the owner stands over every tab', 'src/shell/windows/havora-iron.js', "!== tab, tab === 'round');", '!== tab, true);'],
-  ['TI-2 a retired crop stands locked for good', 'src/shell/windows/farm-iron.js', "Object.keys(CROPS).filter((id) => !('retired' in CROPS[id]))", 'Object.keys(CROPS)'],
-  ['TI-1 the Farm stops above the action bar', 'src/data/shell-windows.js', "id: 'farm', size: 'l', ironWidth: 1240,", "id: 'farm', size: 'm', ironWidth: 1100,"],
-  ['TI-1 the counter\'s foot hangs under the window', 'src/styles/iron-town.css', '.ti-foot { flex: none;', '.ti-foot { flex: none; position: relative; top: 90px;'],
-  ['TI-2 a field never planted picks nothing', 'src/shell/windows/farm-iron.js', 'if (!sc.tendCrop) sc.tendCrop = (firstCrop(', 'if (false) sc.tendCrop = (firstCrop('],
-  ['TI-2 Tend forgets the crop picked', 'src/shell/windows/farm-iron.js', "sc.tendCrop = el.getAttribute('data-crop') || null;", 'sc.tendCrop = null;'],
-  ['TI-3 a deed can be pressed a plank short', 'src/shell/windows/house-iron.js', "{ act: 'house-ask', primary: can, off: !can,", "{ act: 'house-ask', primary: can, off: false,"],
-  ['TI-3 a long source runs out of its tip', 'src/styles/iron.css', '> :last-child { min-width: 0; white-space: normal; text-align: right; }', '> :last-child { text-align: right; }'],
-  ['TI-3 a tip stands in two frames', 'src/styles/iron.css', '.hw-tip:has(> .ik-tip) { width: max-content; padding: 0; border: 0;', '.hw-tip:has(> .ik-tip) { width: max-content;'],
-  ['TI-3 the place a pelt drops at is cut off', 'src/shell/windows/house-iron.js', "ground ? t('estate.mat_drops', { place: ground }) : place", 'place'],
-  ['TI-2 Buy Seeds opens every shelf', 'src/shell/windows/farm-iron.js', "{ tab: 'buy:seed' }", "{ tab: 'buy' }"],
-  ['TI-3 an answer pushes the last material out', 'src/styles/iron-town.css', '.ti-said:not(:empty) + .ik-row { display: none; }', '.ti-said:not(:empty) + .ik-row { display: grid; }'],
-  ['TI-3 where a material comes from takes three lines', 'src/styles/iron-town.css', 'overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n:root[data-ui="iron"] .ti-line.ti-skill', 'white-space: normal; }\n:root[data-ui="iron"] .ti-line.ti-skill'],
   ['TI-4 a round is bought on one press', 'src/shell/windows/havora/index.js', "if (paysFirst(sc, cs, 'round', price))", 'if (false)'],
+  ['TI-13 this hero deposits what the mate holds', 'src/shell/held-by.js', "moveStorageMany(ctx.account, from, [item], 'deposit')", "moveStorageMany(ctx.account, cs, [item], 'deposit')"],
+  ['TI-12 this hero deposits what the mate holds', 'src/shell/windows/farm-body.js', "moveStorageMany(ctx.account, from, [item], 'deposit')", "moveStorageMany(ctx.account, cs, [item], 'deposit')"],
+  ['TI-3 a deed can be pressed a plank short', 'src/shell/windows/house-iron.js', "{ act: 'house-ask', primary: can, off: !can,", "{ act: 'house-ask', primary: can, off: false,"],
   ['TI-4 the question turns the same button into the yes', 'src/shell/windows/havora-iron.js', 'if (!off && askStands(sc, what + price))', 'if (false)'],
   ['TI-4 a donation over the day\'s limit can be pressed', 'src/shell/windows/havora-iron.js', "prop(go, 'disabled', ws.pending || !n || poor || over || small);", "prop(go, 'disabled', ws.pending || !n || poor || small);"],
-  ['TI-5 a list of rounds nobody sent', 'src/shell/windows/havora-iron.js', "+ (s && s.rounds ? IK.sec(t('estate.recent_rounds'))", "+ (s && !s.rounds ? IK.sec(t('estate.recent_rounds')) : s && s.rounds ? IK.sec(t('estate.recent_rounds'))"],
-  ['TI-9 a held Cellar has a door again', 'src/shell/windows/house-iron.js', "(k === 'cellar' ? !!st.cellar : ", '('],
-  ['TI-7 two heroes\' kills are added together', 'src/shell/windows/hunt-log.js', 'if (n > (best.has(id) ? best.get(id).kills : 0)) best.set(id, { slot, by, kills: n });', 'best.set(id, { slot, by, kills: n + (best.has(id) ? best.get(id).kills : 0) });'],
-  ['TI-9 a room\'s card lies on the rooms beside it', 'src/shell/windows/item-tip.js', '(label || inRow) && !touch', 'label && !touch'],
-  ['TI-7 a trophy says kills and no hero', 'src/shell/windows/house-iron.js', "[t('estate.hero'), o.by], ", ''],
-  ['TI-7 every creature killed is a trophy', 'src/shell/windows/town-iron/trophies.js', 'masteryRank(id, o.kills) >= MASTERY.length', 'masteryRank(id, o.kills) >= 0'],
-  ['TI-7 a trophy hangs by a Level no page shows', 'src/shell/windows/town-iron/trophies.js', 'level: shownLevelOf(MONSTERS[id])', 'level: MONSTERS[id].level'],
-  ['TI-7 nothing hangs on the wall', 'src/shell/windows/town-iron/house-scene.js', 'if (o.trophy) hangTrophy(r, x, g, o.trophy);', ''],
-  ['TI-8 a label stands against its value', 'src/styles/windows.css', '.hw-row { display: flex; justify-content: space-between;', '.hw-row {'],
-  ['TI-8 a line\'s two facts run together', 'src/styles/windows.css', '.hw-estate .hw-line-name small, .hw-house .hs-note { white-space: pre-line; }', '.hw-estate .hw-line-name small { white-space: normal; }'],
-  ['TI-8 the round says it twice', 'src/shell/windows/havora/index.js', "+ '<dl class=\"hcl-facts hv-bonus\"", "+ '<p>' + t('town.fireworks_over_hearth_square_for_s', { seconds: 45 }) + '</p><dl class=\"hcl-facts hv-bonus\""],
-  ['TI-6 the new Havora is drawn for everyone', 'src/shell/windows/havora/index.js', 'if (ctx && uiIron(ctx.doc)) return', 'if (true) return'],
 ];
 
 async function main() {

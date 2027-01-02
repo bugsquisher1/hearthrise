@@ -23,7 +23,7 @@ export const loadIronHud = (doc) => Promise.all([body || !uiIron(doc) ? null : l
   phone || !phoneLook(doc) ? null : lateImport(PHONE_URL).then((m) => { phone = m; })]).then(() => {});
 
 /** What the shell holds where that look is not drawn. */
-export const NO_PHONE = { patch() {}, foot: () => /** @type {DOMRect[]} */ ([]), destroy() {} };
+export const NO_PHONE = { patch() {}, foot: () => /** @type {{ r: any, anchor: string }[]} */ ([]), destroy() {} };
 
 /** The phone's HUD mounted in the shell (./phone-hud.js) while `doc` draws the new phone look, else NO_PHONE. */
 export const mountPhone = (ctx, worldHud) => (phone && phoneLook(ctx.doc) ? phone.mountPhoneHud(ctx, worldHud) : NO_PHONE);

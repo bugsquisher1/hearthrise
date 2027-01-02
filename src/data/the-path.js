@@ -147,3 +147,8 @@ export function levelsOf(rowOf, mods) {
   return list.filter((x) => Number.isInteger(x) && x > 0);
 }
 
+/* THE MARKET'S DOOR (hr_market_config's default: the window says the live Level, and tests/hunt-core/sewer.mjs pins both numbers to their migrations). It opens on
+   either route the server takes (hr_market_eligible, 2027-03-03-market-bench-gate.sql): the Level, or a making skill at its own. An unsent bench opens nothing. */
+export const WEIGHHOUSE_LEVEL = 5;
+export const WEIGHHOUSE_BENCH = 30;
+export const marketOpenFor = (level, bench) => (Number.isInteger(level) && level >= WEIGHHOUSE_LEVEL) || (Number.isInteger(bench) && bench >= WEIGHHOUSE_BENCH);

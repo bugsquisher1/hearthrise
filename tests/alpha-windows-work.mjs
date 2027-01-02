@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+// screen: tablet (the old Work window and its jobs list; a computer's bench is read by work-iron)
 // mutant-rule-functions: checks pure jobsRules jobWordRules
 // mutant-runner-functions: main
 // ════════════════════════════════════════════════════════════════════════
@@ -60,7 +60,6 @@ async function jobsRules(base) {
   const JQ = await imp('src/session/job-quotes.js');
   const TU = await imp('src/session/tutorial-sections.js');
   const BU = await imp('src/shell/windows/inventory/bury.js');
-  const LC = await imp('src/shell/launcher-coach.js');
   const SK = await imp('src/shell/windows/skills.js');
   const TP = await imp('src/session/town-poll.js');
   const { tradeXpTable } = await imp('src/core/trades.js');
@@ -180,12 +179,11 @@ async function jobsRules(base) {
   /* the coach: the company's trade XP and best Level are the section's, unknown while it is dark; a card's ring.job is the row's Start */
   const facts = (sections) => TU.tutorialFactsOf(at({ level: { level: 3, xp: 900, into: 0, need: 1 }, ...sections }));
   const f1 = facts({ trade_jobs: sec }), f0 = facts({});
-  if (!f1 || !f1.tradeXp || f1.tradeXp.smithing !== 0 || f1.benchLevel !== 5 || !f0 || f0.tradeXp !== null || f0.benchLevel !== null) fails.push('AW-J1 the coach reads the trades as ' + JSON.stringify([f1 && f1.tradeXp, f1 && f1.benchLevel, f0 && f0.tradeXp]));
-  /* a gathering trade never opens the Weighhouse card: the server's door reads the making trades */
-  const mined = facts({ trade_jobs: tradeJobsFixture(now, { mining: 40 }) });
-  if (!mined || mined.benchLevel !== 1) fails.push('AW-J1 Mining 40 reads as a bench Level of ' + (mined && mined.benchLevel));
-  const ring = LC.ringPlan({ anchor: 'crafting', ring: { job: 'meal_b0' } }, { open: (id) => id === 'skills-trade', configuring: null });
-  if (!(ring[0] || '').includes('.hw-work-row[data-id="meal_b0"] [data-hs-act="work-go"]')) fails.push('AW-J1 ring.job rings ' + JSON.stringify(ring));
+  const benches = [TS.benchLevelOf(at({ trade_jobs: sec })), TS.benchLevelOf(at({}))];
+  if (!f1 || !f1.tradeXp || f1.tradeXp.smithing !== 0 || benches[0] !== 5 || !f0 || f0.tradeXp !== null || benches[1] !== null) fails.push('AW-J1 the coach reads the trades as ' + JSON.stringify([f1 && f1.tradeXp, benches, f0 && f0.tradeXp]));
+  /* a gathering trade never opens the Weighhouse: the server's door reads the making trades */
+  const mined = TS.benchLevelOf(at({ trade_jobs: tradeJobsFixture(now, { mining: 40 }) }));
+  if (mined !== 1) fails.push('AW-J1 Mining 40 reads as a bench Level of ' + mined);
   /* (A COUNTED FUEL RUN's own count and spent instant left with the fuel runs, 2026-12-05: a retired pointer gets no bag line) */
   if (BU.buryLine(at({ state: { active_kind: 'artisan', active_id: 'fuel_bones', accrued_to: now }, inventory: { bones: 2529 }, bench_run: { left: 1 } })) !== '') fails.push('AW-J1 a retired fuel pointer gets a bag line');
   /* the work day: the server's cap and what is left, nothing worked out here */
@@ -667,7 +665,7 @@ async function checks(overrides, shots, opts) {
         if (!/Wolf Pelt\s*Briarcoat Wolf and Old Grayjaw\s*\d/.test(await page.evaluate(() => document.querySelector('[data-hs-win="hunts"] .hw-hd-mats')?.innerText || ''))) fails.push('AW-60 the Thicket\'s Materials read ' + await say('[data-hs-win="hunts"] .hw-hd-mats'));
         /* The tooltip: a stack with no bid says who won't buy it, in plain words. */
         await openWin(page, 'b', 'inventory');
-        await page.hover('[data-hs-win="inventory"] .hw-pocket[data-item="chalked_fire_rune"]');
+        await page.tap('[data-hs-win="inventory"] .hw-pocket[data-item="chalked_fire_rune"]');
         const tip = await wait(page, () => document.querySelector('.hw-tip.is-on'), null, 1500) ? await say('.hw-tip') : '';
         if (!/Cannot Be Sold/.test(tip) || /priced/.test(tip)) fails.push('AW-60 the rune\'s tooltip reads ' + tip);
         await page.mouse.move(2, 2);
@@ -990,7 +988,7 @@ async function checks(overrides, shots, opts) {
         e.work_day = { cap_ms: 36000000, today_ms: 0, left_ms: 36000000, premium: false };
         e.trade_jobs = tradeJobsFixture(e.now, { cooking: 3, smithing: 5 });
       };
-      const { ctx, page, errors, up } = await open({ viewport: { width, height: 768 }, mutateEnv: hunting, before: (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')) });
+      const { ctx, page, errors, up } = await open({ computer: true, viewport: { width, height: 768 }, mutateEnv: hunting, before: (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')) });
       if (!up || !(await openWin(page, 'g', 'skills-trade'))) fails.push('AW-J9 the hunt\'s Work window did not open under the switch');
       else {
         await wait(page, (w) => { const b = document.querySelector(w + ' .wk-start'); return !!b && b.getClientRects().length > 0 && !!b.getAttribute('data-off-why'); }, W, 6000).catch(() => {});
@@ -1169,7 +1167,8 @@ async function checks(overrides, shots, opts) {
         /* the amount picked first stands through a pick: the answer moves the hero's record, which drops a pick of its own accord */
         s.answer.hr_trade_job_count_quote = (b) => { const r = s.env.trade_jobs.recipes.find((x) => x.id === b.p_recipe); return { ok: true, at: s.env.now, recipe: b.p_recipe, quote: Object.assign({}, r.quote, { count: b.p_count }) }; };
         const COUNT = W + ' .hw-jobs-detail .hw-job-count', typed = (n) => wait(page, ([q, c]) => { const e = document.querySelector(q); return e.value === c && !document.querySelector('.hw-jobs-detail [data-hs-act="work-go"]').disabled; }, [COUNT, n], 6000);
-        await page.fill(COUNT, '1'); await page.press(COUNT, 'Tab');
+        /* typed slowly: the amount is asked for as the typing rests (work.js TYPING_MS) and leaving the box asks nothing more */
+        await page.fill(COUNT, '1'); await wait(page, () => false, null, 600); await page.press(COUNT, 'Tab');
         if (!(await typed('1'))) say('the amount typed did not stand before the pick');
         for (const r of s.env.trade_jobs.recipes) if (r.id === 'meal_b0') r.r_level = 11;
         if (!(await choose('', '')) || !(await typed('1')) || sent(s, 'hr_trade_job_count_quote').length !== 2) say('the pick lost the amount: ' + (await page.inputValue(COUNT)) + ', ' + sent(s, 'hr_trade_job_count_quote').length + ' asked');
@@ -1320,6 +1319,7 @@ const MUTANTS = [
   ['AW-FIT the rate forgets the trade\'s Level', 'src/shell/windows/work-bench.js', 'yieldPm(tr.level, r.rLevel)', 'yieldPm(1, r.rLevel)'],
   ['AW-FIT the pick is not sent', 'src/shell/windows/work.js', "if (ev.type === 'change' && action === 'tjob-fit') return actFit(ctx, el, sc, repaint);", ''],
   ['AW-FIT one not owned can be picked', 'src/shell/windows/work-bench.js', "f.leftMs < 1 && f.stock < 1 ? ' disabled'", "false ? ' disabled'"],
+  ['AW-FIT leaving the box asks for the same amount again', 'src/session/job-quotes.js', '  if (!fresh && sameAgain(picks.get(recipe), c, cs, done)) return true;\n', ''],
   ['AW-FIT a pick puts the amount back to the most', 'src/shell/windows/work-bench.js', '    if (ans.ok) again(repaint);\n', ''],
   ['AW-FIT the answer is not taken', 'src/session/trade-intents.js', '    takeWork(cs, b.work);\n', ''],
   ['AW-FIT a job it does nothing for says nothing', 'src/shell/windows/work-bench.js', "if (own.idle) return t('work.fit_idle');", ''],
@@ -1465,8 +1465,7 @@ const MUTANTS = [
   ['jobs: a refused start keeps the old quote', 'src/session/trade-intents.js', '    if (recipe && b.quote) replaceQuote(cs, recipe, b.quote);\n', ''],
   ['jobs: a job\'s length is the browser\'s', 'src/session/job-quotes.js', 'Math.max(0, ends - at) + rule : count(q.spent_ms)', 'Math.max(0, ends - Date.now()) + rule : count(q.spent_ms)'],
   ['jobs: the coach reads no trade XP', 'src/session/tutorial-sections.js', '    tradeXp: tradeXpOf(cs),\n', ''],
-  ['jobs: a gathering trade opens the Weighhouse card', 'src/session/tutorial-sections.js', "Object.hasOwn(TRADES, id) && TRADES[id].stage === 'make'", 'Object.hasOwn(TRADES, id)'],
-  ['jobs: the coach rings no job', 'src/shell/launcher-coach.js', "typeof g.job !== 'string' ? [] : [inWin(", "true ? [] : [inWin("],
+  ['jobs: a gathering trade opens the Weighhouse', 'src/session/trade-sections.js', "Object.hasOwn(TRADES, id) && TRADES[id].stage === 'make'", 'Object.hasOwn(TRADES, id)'],
   ['jobs: an idle hero on a job is not counted', 'src/session/trade-sections.js', 'const from = job ? job.startedAt :', "const from = job && isWorkKind(st.active_kind) ? job.startedAt :"],
   ['jobs: a job counts from the old watermark', 'src/session/trade-sections.js', 'const from = job ? job.startedAt :', 'const from = job ? ms(st.accrued_to) :'],
   ['jobs: a job ended before the reset spends the new day', 'src/session/trade-sections.js', 'spent && spent.dayMs === utcDayStart(nowMs) ? spent.leftMs : null', 'spent ? spent.leftMs : null'],

@@ -44,7 +44,7 @@
 //         4.17: no bench): a raw fish a Cooking job takes offers Cook, which opens the Work window on
 //         that job's row and sends nothing; the bag moves only from the server
 // ════════════════════════════════════════════════════════════════════════
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+// screen: tablet (the old Storage window; a computer's is read by storage-iron)
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, tradeJobsFixture, winDrawn } from './_client-harness.mjs';
@@ -357,7 +357,7 @@ async function checks(overrides, shots, opts) {
             if (await page.evaluate((w) => document.querySelector(w + '.hw-store-more').open, W)) fails.push('AW-113 Storage opens with Details open');
             await page.click(W + '.hw-store-more > summary');
             const first = await pressSays();
-            if (first[0] !== 'one' || !/^Press a stack to move one,/.test(first[1])) fails.push('AW-113 Storage opens on ' + JSON.stringify(first));
+            if (first[0] !== 'one' || first[1].trim() !== 'Press a stack to move one. Hold it to choose how many.') fails.push('AW-113 Storage opens on ' + JSON.stringify(first));
             await page.selectOption(W + '[data-hs-act="press-moves"]', 'all');
             await page.waitForTimeout(1900);
             const now = await pressSays();

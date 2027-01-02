@@ -26,11 +26,11 @@
 //   Drift fails the build. That is the whole point.
 // ════════════════════════════════════════════════════════════════════════
 
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { join, normalize } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { basename } from 'node:path';
+import { basename, dirname } from 'node:path';
 import { wholeViewOrRerun } from './pack/whole.mjs';
 import { HELD, PENDING, OWN_BASES_SQL } from './lib/cut-places.mjs';
 import { guardLists } from './lib/whole-list.mjs';
@@ -261,7 +261,10 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
    added, the Level 30 rings and earrings; no row moves. ORDER: first of the four, 3362 to 3365. EDGE: before the engine. */
 /* 3560-spirit-blades-items-catalogue (claude/project-thread-19prx3, 2026-12-27; src/data/spirit-blades.js): 3362-master-items-catalogue is staged before it and this forward file carries it whole,
    with Spirit Blades and the sword used alone archived. */
-const OUT = join(ROOT, 'supabase', 'migrations', '3560-spirit-blades-items-catalogue.generated.sql');
+/* SINCE 2026-12-31 THE WHOLE LIST IS supabase/current/lists/items.sql and no migration carries it whole: after this generator ran, node tools/changed-rows.mjs --new <slug> items
+   writes the migration of the rows that changed. The files named above are history. (The name is read from supabase/migrations.) */
+const OUT_NAME = '../current/lists/items.sql';
+const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational
    call: OUT is the FOURTH file in tests/schema-apply-order.json and is already
@@ -2627,6 +2630,7 @@ if (CHECK) {
   console.log(`item buffs in sync (${itemBuffs.length} foods, digest ${BUFF_DIGEST.slice(0, 12)}…)`);
   console.log(`room perks in sync (${roomPerks.length} rungs, digest ${ROOM_PERK_DIGEST.slice(0, 12)}…)`);
 } else {
+  await mkdir(dirname(OUT), { recursive: true });
   await writeFile(OUT, out(OUT, sql), 'utf8');
   console.log(`wrote ${OUT}`);
   console.log(`  ${items.length} items · ${itemSlots.length} slot pairs · ${activities.length} activities`);

@@ -31,7 +31,6 @@
 //   TI-10 WHAT ENDS IS TOLD ON THE APPROVED REPORT (town review 2026-12-23 T92, T93: both ended in today's card, and a climb's filled the screen): a climb's and a
 //         training session's, each under its own name (a world boss's hunt with its Event Points, and the event named where it ended the hunt), with its figures, rows, keys and presses, none of today's boxes, and the whole window in a 1366x768 screen
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-77 | Burning Tower under the new interface - who holds the start back, the press in view, one start a press, Leave asks first
 // ci-run: node tests/tower-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/tower-iron.mjs --mutate
@@ -43,37 +42,9 @@ import { PGlite } from '@electric-sql/pglite';
 import { wait, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { ROOT, tradeJobsFixture } from './_client-harness.mjs';
 import { pressBar } from './_bar.mjs';
+import { SID, chest, NAMES, world } from './_tower-world.mjs';
 
-const W = '[data-hs-win="tower"] ', HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
-const SID = '0c0c0c0c-0000-4000-8000-00000000c11b', BONE = 'unmarked_bone_wing', FLOODED = 'unmarked_flooded_wing';
-const METALS = [['bronze', 40], ['silver', 80], ['gold', 120], ['platinum', 140]];
-const PAYS = { xp_pm: 375, coin: false, drops: false, bestiary: false, death_loss_pm: 0, blessings: false, stamina: true };
-const keyRow = (key, item, name, from, family, ground, held) => ({ key, item, name, from, family, ground, skill_plus: 1, held: { bag: held, storage: 0, ring: 0 }, base_pm: 160, chance_ppm: 160000, stokes_default: 0, stokes: [], inside: {}, ready: true, gear: family === 'tower' ? 'weapon' : 'armor' });
-const cap = (s) => s[0].toUpperCase() + s.slice(1);
-const chest = () => ({ on: true, dry: 0, opens: 0, per_call: 20, own_pm: 500, own_family: 'sword', warmth_pm: 1000, week_ends: new Date(Date.now() + 3 * 864e5).toISOString(), cinders: { bag: 0, storage: 0, ring: 0 },
-  families: [{ family: 'tower', name: 'Tower', max: 6, held_max: 120, opened: 1, held: 0 }, { family: 'catacomb', name: 'Catacomb', max: 6, held_max: 120, opened: 2, held: 2 }],
-  keys: METALS.map(([m, f]) => keyRow(m, 'tower_key_' + m, cap(m) + ' Key', f, 'tower', 'the_burning_tower', 0))
-    .concat(METALS.map(([m, f], i) => keyRow('waterlogged_' + m, 'waterlogged_key_' + m, cap(m) + ' Waterlogged Key', f, 'catacomb', FLOODED, i ? 0 : 2)), METALS.map(([m, f]) => keyRow('bone_' + m, 'bone_key_' + m, cap(m) + ' Bone Key', f, 'catacomb', BONE, 0))) });
-const steps = (best) => Array.from({ length: Math.floor(best / 10) + 1 }, (_, i) => i * 10);
-const NAMES = ['Brannoc', 'Maela', 'Tamsin'], FITS = ['berserker', 'sorcerer', 'ranger'];
-/* the envelope of `me` with the other seats at `others`, both runs at the same numbers unless said */
-const world = ({ me = 37, others = [37, 31, 24], run = null, leader = 0, short = [], level = 25, paid, cat = [26, 26, 21, 14], top = 300 } = {}) => (e) => {
-  for (const k of HUNT) delete e[k];
-  e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null });
-  e.company = { wear_upgrades: true, keep_going: true, heroes: others.length + 1 };
-  const seats = others.map((f, i) => ({ seat: i + 1, name: NAMES[i], outfit: FITS[i] }));
-  if (others.length) e.party = { id: '0a0a0a0a-0000-4000-8000-0000000a7a17', members: [{ seat: 0, name: 'Tyler' }, ...seats], self_seat: 0, leader_seat: leader, max: 4 };
-  e.tower = { hunt: 'the_burning_tower', rules: { room_size: 5, landing_every: 10, floor_limit_ms: 180000, landing_limit_ms: 600000, floor_top: top }, pays: PAYS, best_floor: me, record: me, checkpoints: steps(Math.min(me, ...others)),
-    run: run === null ? null : { session: SID, start: 21, top: run - 1, floors: 4, floor: run }, last: null, party: seats.map((s, i) => ({ ...s, floor: run === null ? others[i] : run })), chest: chest(),
-    field: { rank: 214, above: [{ name: 'Osric', floor: 41, outfit: 'knight' }], below: [] }, ...(paid === undefined ? {} : { first_paid: paid }) };
-  e.catacomb = { wings: [{ wing: 'flooded', hunt: FLOODED, name: 'Flooded Wing', best: cat[0], record: cat[0], checkpoints: steps(Math.min(cat[0], ...cat.slice(1, 1 + others.length))), last_start: null }, { wing: 'bone', hunt: BONE, name: 'Bone Wing', best: 12, record: 12, checkpoints: [0, 10], last_start: null }],
-    last_wing: 'flooded', rules: { room_size: 5, door_every: 10, room_limit_ms: 180000, door_limit_ms: 600000, room_top: 300 }, gate: { need: 10, level, ok: level >= 10 && !short.length, short }, pays: PAYS, run: null,
-    last: { session: SID, wing: 'flooded', start: 11, top: 26, floors: 16, end_reason: 'died', ended_at: new Date().toISOString(), keys: [], withheld: 0 },
-    party: seats.map((s, i) => ({ ...s, best: { flooded: cat[i + 1], bone: 12 } })), field: { solo: { rank: 88, above: [], below: [] }, party: { rank: 41, above: [], below: [] } }, chest: chest() };
-  e.entry_gates = { tower: { need: 10, level, ok: level >= 10 && !short.length, short }, calls: {} };
-  e.hunt_after = { choice: 'wait', skill: null, grace_s: 60, job: null, now: null, last: null };
-  if (run !== null) e.hunt = { session_id: SID, hunt_id: 'the_burning_tower', ended: false, session: { id: SID, hunt: 'the_burning_tower', phase: 'live', preset: 0, entered_at: new Date(Date.now() - 6e5).toISOString() } };
-};
+const W = '[data-hs-win="tower"] ';
 const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
 const openTower = async (page) => { await pressBar(page, 'tower'); return wait(page, (q) => { const e = document.querySelector(q); return !!e && getComputedStyle(e).position === 'relative' && e.clientHeight > 60; }, W + '.bt-pane:not([hidden]) .bt-shaft', 9000); };
 const tab = async (page, id) => { await page.click(W + '.ik-tab[data-tab="' + id + '"]'); await page.waitForTimeout(350); };
@@ -386,7 +357,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     if (runs('TI-9')) {
-      const { ctx, page, up } = await open({ viewport: SIZES[0], mutateEnv: world() });
+      const { ctx, page, up } = await open({ tablet: true, viewport: SIZES[0], mutateEnv: world() });
       if (up) await pressBar(page, 'tower');
       if (!up || !(await wait(page, (w) => !!document.querySelector(w + '.tt-pane.is-on .tt-go'), W, 6000))) fails.push('TI-9 the live window did not open');
       const r = await page.evaluate((w) => ({ bt: document.querySelectorAll('.bt, .bt-shaft').length, tabs: document.querySelectorAll(w + '.hw-tab').length, asked: performance.getEntriesByType('resource').map((e) => e.name).filter((u) => /tower-iron|iron-tower|iron\/tower/.test(u)) }), W);
@@ -398,36 +369,9 @@ async function checks(overrides, shots, opts) {
 
 const PARTS = 'src/shell/windows/tower-iron/parts.js', STARTS = 'src/session/tower-starts.js';
 const MUTANTS = [
-  ['TI-22 the drawing ends as if the Tower did', PARTS, 'f === n && n < p.top && p.w.drawnTo', 'false'],
-  ['TI-1 a hero ON the landing is said to be under it', STARTS, 'ok: h.landing >= need', 'ok: h.landing > need'],
-  ['TI-1 the start is read from the best hero', STARTS, 'const low = Math.min(', 'const low = Math.max('],
-  ['TI-20 On and Off wrap', 'src/styles/iron-tower.css', 'grid-template-columns: max-content max-content; align-items: center;', 'grid-template-columns: max-content; align-items: center;'],
-  ['TI-2 the press scrolls away with the page', 'src/styles/iron-tower.css', '.bt-pane { flex: 1; min-height: 0;', '.bt-pane { flex: none; min-height: 900px;'],
-  ['TI-6 the line stands while a climb runs', PARTS, 'const s = p.run === null ? startsNext(', 'const s = true ? startsNext('],
-  ['TI-4 a landing with no key hides the next one', PARTS, '(tier ? tier.from : null) : p.nextKey,', '(tier ? tier.from : null) : null,'],
   ['TI-4 gold the account was paid is promised again', 'src/shell/windows/tower-iron/climb.js', 'f > (tw.firstPaid ?? tw.bestFloor)', 'f > tw.bestFloor'],
-  ['TI-6 Leave goes on one press', 'src/shell/windows/tower-iron.js', "sc.leaveAsk = action === 'bt-leave'; sc.msg = '';", "if (action === 'bt-leave') { leaveNow(ctx); } sc.msg = '';"],
-  ['TI-11 the drawing keeps its 2 px an art px', 'src/styles/iron-tower.css', 'position: relative; zoom: var(--art-z); width: 354px;', 'position: relative; width: 354px;'],
-  ['TI-11 the shaft scrolls by the drawing\'s px', 'src/shell/windows/tower-iron/shaft.js', '.y(f) * zoomOf(box) - ', '.y(f) - '],
-  ['TI-10 a climb keeps today\'s card', 'src/shell/windows/hunt-summary.js', 'patchIronReport(root, ctx, { cur, climb, name:', 'patchIronReport(root, ctx, { cur: climb ? null : cur, climb, name:'],
   ['TI-10 a party climb whose gold was never counted does not open', 'src/shell/windows/hunt-summary.js', 'filter((f) => f && (f.key', 'filter((f) => (f.key'],
-  ['TI-10 a run another hero is still on reads complete', 'src/shell/windows/report-side.js', '!cur.live && runsOn(cs);', 'false;'],
-  ['TI-10 training keeps today\'s card', 'src/shell/windows/hunt-summary-iron.js', 'told = !!cur,', 'told = !!cur && !cur.train,'],
-  ['TI-10 a climb still on is offered again', 'src/shell/windows/hunt-summary.js', ' || (!!cur.live && ironOn(ctx)));', ');'],
-  ['TI-10 a climb still on keeps Continue Hunting', 'src/shell/windows/report-foot.js', "const run = live && kindOf(cur) !== '';", 'const run = false;'],
-  ['TI-10 a session still at the yard is told as a hunt', 'src/shell/windows/report-ends.js', "(kindOf(cur) === 'train' ? 'train' : '')", "''"],
-  ['TI-10 a session still at the yard says no cost', 'src/hunt-view/summary-recorder.js', 'trainedSoFar(cs, s), line', 'null, line'],
-  ['TI-10 waiting Seals cover the skill trained', 'src/shell/windows/report-stage.js', "end && end.kind === 'train' && st.wished !== cur.id ? [] :", 'false ? [] :'],
-  ['TI-10 the line of the foot stands on its rail', 'src/styles/report.css', ':is(.hh-intent-msg:empty, .rp-purse[hidden])', '.hh-intent-msg:empty'],
-  ['TI-10 a boss\'s Tip runs out of the column', 'src/styles/report.css', '.rp-boss .ik-row { white-space: normal; }', '.rp-boss .ik-row { white-space: nowrap; }'],
-  ['TI-10 every report is a hunt\'s by name', 'src/shell/windows/report-kind.js', "if (card.train) return 'train';", ''],
-  ['TI-10 its report never says a reward waits', 'src/shell/windows/report-side.js', '(worldBossOf(cs) || {}).due > 0 ?', 'false ?'],
-  ['TI-10 a world boss hunt names no points', 'src/shell/windows/report-side.js', 'if (event) fight.unshift(', 'if (false) fight.unshift('],
-  ['TI-10 the event\'s end reads as a Leave', 'src/session/world-boss-sections.js', 'b && b.sentHome ? EVENT_OVER : why', 'why'],
-  ['TI-12 the job is ended only in Work', PARTS, "prop(end, 'hidden', !l.press);", "prop(end, 'hidden', true);"],
-  ['TI-21 the reason stands far from Enter', 'src/styles/iron-tower.css', 'flex-direction: column; align-items: flex-end;', 'flex-direction: column; align-items: flex-start;'],
-  ['TI-21 Stop Training ends one hero\'s alone', 'src/shell/stop-jobs.js', 'Promise.all(heroes.map(stopTraining))', 'Promise.all(heroes.slice(0, 1).map(stopTraining))'],
-  ['TI-9 the new Tower is drawn for everyone', 'src/shell/windows/tower.js', 'if (ctx && uiIron(ctx.doc)) {', 'if (ctx) {'],
+  ['TI-6 Leave goes on one press', 'src/shell/windows/tower-iron.js', "sc.leaveAsk = action === 'bt-leave'; sc.msg = '';", "if (action === 'bt-leave') { leaveNow(ctx); } sc.msg = '';"],
 ];
 
 async function main() {

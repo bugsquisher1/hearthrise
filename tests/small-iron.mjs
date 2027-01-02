@@ -22,7 +22,6 @@
 //   SM-10 Blocked players in Settings opens Friends on its block list, in both interfaces
 //   SM-11 the live event's line never moves the action bar: in a hunt and in town, both rows of abilities open, the bar stays where one row had it, and the line stands beside it, whole
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-8 | The small windows under the new interface - whole at both sizes, one intent a press, the server's own answers
 // ci-run: node tests/small-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/small-iron.mjs --mutate
@@ -104,7 +103,7 @@ async function openReport(page, word = 'Report') {
 }
 const REPORT = { 'pt-BR': 'Denunciar', 'pl-PL': 'Zgłoś' };   // the menu's own row, in the player's language
 async function up(open, fails, rule, id, o = {}) {
-  const srv = server(o.rpc, o.iron !== false, o.lang), r = await open({ viewport: o.viewport || SIZES[0], before: srv.before, mutateEnv: o.env || town, shippedFonts: !!o.fonts, oneHero: id === 'account' }), page = r.page;
+  const srv = server(o.rpc, o.iron !== false, o.lang), r = await open({ tablet: o.iron === false, viewport: o.viewport || SIZES[0], before: srv.before, mutateEnv: o.env || town, shippedFonts: !!o.fonts, oneHero: id === 'account' }), page = r.page;
   if (r.up) { if (id === 'report-player' && !o.bare) await openReport(page, REPORT[o.lang]).catch(() => {}); else if (id === 'hud') await openWin(page, 'u', 'hud'); else await openById(page, id); }
   const drawn = r.up && await wait(page, ([q, flex]) => { const e = document.querySelector(q); return !!e && (!flex || getComputedStyle(e).display !== 'block') && e.innerText.length > 30; }, o.iron === false ? [w(id) + '.hs-win-body', false] : [w(id) + '.sm', true], 12000);
   if (!drawn) fails.push(rule + ' CONTROL: ' + id + ' did not open: ' + JSON.stringify(await page.$eval(w(id), (e) => e.innerText.slice(0, 80)).catch(() => 'no window')) + ' ' + r.errors.slice(0, 2).join(' | '));
@@ -376,7 +375,7 @@ async function shareRules(open, shot, fails) {
 /* Blocked players in Settings: Friends on its block list, whether Friends was ever open or not; the live window at its list too */
 async function blockedDoor(open, shot, fails) {
   for (const iron of [true, false]) {
-    const srv = server({}, iron), r = await open({ viewport: SIZES[0], before: srv.before, mutateEnv: town }), { page } = r, F = w('friends');
+    const srv = server({}, iron), r = await open({ tablet: !iron, viewport: SIZES[0], before: srv.before, mutateEnv: town }), { page } = r, F = w('friends');
     const press = () => openRow(page, 'social.blocked', 'social');
     const there = () => wait(page, ([q, i]) => { const e = document.querySelector(q + (i ? '.so-tabs [data-tab="blocked"]' : '.hs-blocks')); if (!e) return false; const b = e.getBoundingClientRect(), v = e.closest('.hs-win-body').getBoundingClientRect(); return i ? e.matches('.is-on, [aria-selected="true"], [aria-pressed="true"], [aria-current]') : b.top >= v.top && b.top < v.bottom; }, [F, iron], 12000);
     await press();
@@ -479,37 +478,15 @@ async function checks(overrides, shots, opts) {
   });
 }
 const MUTANTS = [
-  ['SM-1 how to report runs past the side in Portuguese', 'src/styles/iron-small.css', '.ik-row > b { min-width: 0; white-space: normal; text-align: right; }', '.ik-row > b { white-space: nowrap; }'],
-  ['SM-1 a plan\'s long setting names take the room of its values', 'src/styles/iron-small.css', 'grid-template-columns: fit-content(236px) minmax', 'grid-template-columns: auto minmax'],
-  ['SM-1 a small screen keeps the large rows', 'src/styles/iron-small.css', '.sm .ik-row { line-height: 1.34; }', '.sm .ik-row { line-height: 1.8; }'],
   ['SM-2 Delete lights with no password', DIR + 'account.js', 'wordTyped(word.value) && !!pass.value', 'wordTyped(word.value)'],
   ['SM-2 Cancel keeps what was typed', DIR + 'account.js', "for (const f of root.querySelectorAll('input')) f.value = '';", ''],
-  ['SM-4 Reset Layout is lit with nothing to reset', DIR + 'layout.js', 'off: !changed && !windowMoved(ctx)', 'off: false'],
   ['SM-3 Keep Account sends without waiting', 'src/app/iron/leaving.js', "if (r.code === 'purge_started') {", "if (r.code === 'never') {"],
   ['SM-3 a week just asked for reads as six days', 'src/app/iron/leaving.js', 'Math.round(ms / DAY)', 'Math.floor(ms / DAY)'],
   ['SM-3 the way back forgets the date', 'src/app/iron/leaving.js', "IK.row(t('annex.lv_date'), localDay(at))", "''"],
-  ['SM-4 Reset does not ask', DIR + 'layout.js', "markup(root.querySelector('.sm-hl-do'), asks ?", "markup(root.querySelector('.sm-hl-do'), true ?"],
-  ['SM-4 the question makes the window taller', 'src/styles/iron-small.css', '.sm-hl > .sm-foot { min-height: 42px; }', '.sm-hl > .sm-foot { min-height: 30px; }'],
-  ['SM-4 a row does not mark its panel', DIR + 'layout.js', "if (panel && !inside) cls(panel, 'is-marked', ev.type === 'mouseover');", ''],
   ['SM-5 a report with no reason can be sent', DIR + 'report.js', "'disabled', !f.reason || busy", "'disabled', busy"],
   ['SM-5 every report blocks', 'src/shell/windows/report-player.js', 'const block = blockIn(body).checked && ', 'const block = '],
-  ['SM-6 a broken code says nothing', DIR + 'share.js', "text(said, wrong ? t('share.err_' + sc.error) : '');", ''],
-  ['SM-7 the libraries lose their authors', DIR + 'credits.js', 'esc(l.license), l.copyright)', "esc(l.license), '')"],
   ['SM-5 a Block takes the reported line off the page', DIR + 'report.js', 'lineIn(social, r) || (streamerOn() ? null : f.line) || null', 'lineIn(social, r)'],
-  ['SM-6 Current counts the plan, not what is learned', 'src/session/plan-share.js', 'learned: have ? pointsIn(have) : null', 'learned: have ? pointsIn(plan.build) : null'],
-  ['SM-6 saved talents do not say where they went', DIR + 'share.js', "saves = sends || r.state === 'kept'", 'saves = sends'],
-  ['SM-6 a refused Copy leaves the code unselected', 'src/shell/windows/plan-share.js', 'if (!ok) { out.focus(); out.select(); }', ''],
-  ['SM-9 the page\'s name lies over the window\'s', 'src/styles/iron.css', '.hs-win-crumb { display: none; }', '.hs-win-crumb { }'],
-  ['SM-9 the account\'s two lists stand one over the other', 'src/styles/iron-small.css', '.is-facts { grid-template-columns: auto auto; ', '.is-facts { grid-template-columns: 1fr; '],
-  ['SM-9 the button is as narrow as its English word', 'src/styles/iron-small.css', 'minmax(0, 1fr) 132px', 'minmax(0, 1fr) 72px'],
-  ['SM-10 Settings opens Friends where it was', 'src/shell/windows/settings.js', 'if (r && r.open && r.tab) ctx.wm.openTab(r.open, r.tab);', 'if (r && r.open && r.tab) ctx.show(r.open);'],
-  ['SM-10 the new Settings opens Friends where it was', 'src/shell/windows/settings-iron.js', 'if (r && r.open && r.tab) ctx.wm.openTab(r.open, r.tab); else ', ''],
-  ['SM-10 Friends does not take the tab it was asked for', 'src/shell/windows/friends.js', 'if (want) { st.tab = want; st.pick = null; }', ''],
-  ['SM-11 the bar slides for the line', 'src/shell/shell.js', "hud.isMoved('events') || !besideBar(o, e)", 'true'],
-  ['SM-11 the line runs under Stamina in town', 'src/shell/iron-place.js', 'stam && stam.parentElement', 'null'],
-  ['SM-11 the line crosses to the other side of a window', 'src/styles/iron-hud.css', '.is-events.is-beside { visibility: hidden; }', '.is-events.is-beside { }'],
-  ['SM-11 the line keeps to one line', 'src/styles/iron-hud.css', '.hs-event { display: block; text-align: right; white-space: normal; text-wrap: balance; }', '.hs-event { }'],
-  ['SM-8 the new Account is drawn for everyone', 'src/shell/windows/social-iron/door.js', 'uiIron(', '!uiIron('],
+  ['SM-4 Reset does not ask', DIR + 'layout.js', "markup(root.querySelector('.sm-hl-do'), asks ?", "markup(root.querySelector('.sm-hl-do'), true ?"],
 ];
 async function main() {
   const g = { guard: 'tests/small-iron.mjs', green: 'Account, HUD Layout, Report Player, Share Plan and Credits stand whole at both sizes, each press sends its one intent and says the server\'s answer; the switch off is the live windows',

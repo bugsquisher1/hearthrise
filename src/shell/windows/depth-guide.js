@@ -15,6 +15,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { whole, gold, shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
+import { phoneLook } from '../../render/phone-look.js';
 import { dec, LANG } from '../../data/lang.js';
 import { CLIMB, FALLEN, SAFE_DEPTH } from '../../data/danger.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
@@ -43,7 +44,7 @@ const table = (rows, c = '') => '<div class="dg-t ' + c + '" role="table">' + ro
 const span = (/** @type {number[]} */ [a, b]) => (a === b ? String(a) : a + '–' + b);
 
 /* a book shorter than LOW px stands over a running fight at 1366 x 768 (data-size low); AXIS the columns' tags over them and the Depths' line under them */
-const LOW = 440, AXIS = 42;
+const LOW = 440, AXIS = 42, PAGE = 560;   // PAGE: the height a phone's one long page draws its pictures for
 
 /* a page longer than the book ends on a whole row, with the arrow of the ground's own page (hunt-facts.js) at its foot; data-hs-ends: the window leaves its end alone */
 const LEAF = '<div class="dg-leaf" data-hs-ends></div><button type="button" class="hf-more dg-more" aria-label="' + esc(t('depth.scroll_down')) + '"><i aria-hidden="true"></i></button>', ARROW = 14;
@@ -56,6 +57,16 @@ function cutLeaf(leaf) {
   leafEnds(leaf);
 }
 
+/* the open book's two leaves laid on its drawn spread; answers a leaf's width */
+function spread(book, leaves, w, h, tab) {
+  const cv = book.firstElementChild;
+  if (cv.width * 2 !== w || cv.height * 2 !== h || !cv.dgAt) cv.dgAt = drawSpread(cv, w, h);
+  /* a column of whole segments (20 of them, at two screen px an art px) where the page is a sliver short of it */
+  const at = cv.dgAt, room = Math.min(at.mid - at.x0 - 38, at.x1 - at.mid - 44) & ~1, wide = room % 40 > 27 ? room - room % 40 + 40 : room;
+  [at.x0 + 16, at.mid + 26].forEach((x, i) => { Object.assign(leaves[i].style, { left: x + 'px', width: wide + 'px', top: at.y0 + 14 + 'px' }); if (leaves[i].dgTab !== tab) { leaves[i].scrollTop = 0; leaves[i].dgTab = tab; } });
+  return wide;
+}
+
 /* ── THE BOOK ── */
 export function patchGuide(root, ctx, sc, v) {
   const cols = root.querySelector('.hw-hunts-cols');
@@ -63,7 +74,7 @@ export function patchGuide(root, ctx, sc, v) {
   if (!v) { if (el) { el.remove(); hideTip(ctx.doc); } return; }
   const born = !el;
   if (!el) {
-    el = element(ctx.doc, '<section class="dg" aria-label="' + esc(t('depth.guide')) + '"><div class="dg-tabs" role="tablist"></div>' + IK.btn(t('depth.back'), { act: 'depth-map', cls: 'dg-back' }) + '<div class="dg-book"><canvas aria-hidden="true"></canvas>' + LEAF + LEAF + '</div></section>');
+    el = element(ctx.doc, '<section class="dg" aria-label="' + esc(t('depth.guide')) + '"><div class="dg-tabs" role="tablist"></div>' + IK.btn(t(phoneLook(ctx.doc) ? 'controls.close' : 'depth.back'), { act: 'depth-map', cls: 'dg-back' }) + '<div class="dg-book"><canvas aria-hidden="true"></canvas>' + LEAF + LEAF + '</div></section>');
     for (const more of el.querySelectorAll('.dg-more')) {
       const leaf = more.previousElementSibling;
       leaf.addEventListener('scroll', () => leafEnds(leaf), { passive: true });
@@ -71,7 +82,8 @@ export function patchGuide(root, ctx, sc, v) {
     }
     cols.append(el);
   }
-  const tab = LEAVES.some(([k]) => k === sc.gtab) ? sc.gtab : 'rewards', book = el.querySelector('.dg-book'), w = book.clientWidth & ~1, h = book.clientHeight & ~1;
+  const tab = LEAVES.some(([k]) => k === sc.gtab) ? sc.gtab : 'rewards', book = el.querySelector('.dg-book'), page = phoneLook(ctx.doc), w = book.clientWidth & ~1, h = page ? PAGE : book.clientHeight & ~1;   // a phone reads both leaves down one page
+  cls(el, 'is-page', page);
   if (w < 300 || h < 200) return;
   const hunt = v.r.hunt, sprite = tab === 'rewards' ? featuredSprite(ctx.doc, hunt, () => ctx.refresh('hunts')) : null;
   if (tab === 'records') askRecords(sc, ctx, hunt);
@@ -80,15 +92,13 @@ export function patchGuide(root, ctx, sc, v) {
   if (el.getAttribute('data-sig') === sig) return;
   attr(el, 'data-sig', sig);
   el.querySelector('.dg-tabs').innerHTML = LEAVES.map(([k, words]) => '<button type="button" role="tab" class="dg-tab" data-hs-act="depth-tab" data-tab="' + k + '" aria-selected="' + (k === tab) + '">' + esc(t(words)) + '</button>').join('');
-  const cv = book.firstElementChild;
-  if (cv.width * 2 !== w || cv.height * 2 !== h || !cv.dgAt) cv.dgAt = drawSpread(cv, w, h);
-  /* a column of whole segments (20 of them, at two screen px an art px) where the page is a sliver short of it */
-  const at = cv.dgAt, room = Math.min(at.mid - at.x0 - 38, at.x1 - at.mid - 44) & ~1, wide = room % 40 > 27 ? room - room % 40 + 40 : room, leaves = el.querySelectorAll('.dg-leaf');
-  [at.x0 + 16, at.mid + 26].forEach((x, i) => { Object.assign(leaves[i].style, { left: x + 'px', width: wide + 'px', top: at.y0 + 14 + 'px' }); if (leaves[i].dgTab !== tab) { leaves[i].scrollTop = 0; leaves[i].dgTab = tab; } });
+  const leaves = el.querySelectorAll('.dg-leaf');
+  let wide = w;
+  if (page) { if (book.dgTab !== tab) book.scrollTop = 0; book.dgTab = tab; } else wide = spread(book, leaves, w, h, tab);
   attr(el, 'data-size', h > 900 ? 'big' : h > 660 ? 'large' : h < LOW ? 'low' : null);
-  const o = { ctx, sc, v, hunt, w: wide, h: h - at.y0 - 40, big: h > 900, sprite, recent, again: () => patchGuide(root, ctx, sc, v) };
+  const o = { ctx, sc, v, hunt, w: wide, h: page ? h : h - book.firstElementChild.dgAt.y0 - 40, big: h > 900, sprite, recent, again: () => patchGuide(root, ctx, sc, v) };
   ({ rewards: rewardsLeaf, moves: movesLeaf, records: recordsLeaf })[tab](leaves[0], leaves[1], o);
-  leaves.forEach(cutLeaf);
+  if (!page) leaves.forEach(cutLeaf);
   if (born) el.querySelector('.dg-tab[aria-selected="true"]').focus({ preventScroll: true });
 }
 

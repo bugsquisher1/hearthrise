@@ -10,8 +10,10 @@
 //                        sheet for that URL (src/world/atlas.js)
 //
 // Keyed by the absolute URL, so 'assets/x.png' and its full form are one entry.
-// A failed load is dropped, so the next request may retry it. The set is
-// bounded by the shipped atlases. (DOM icons are kept as nodes instead:
+// A failed load is dropped, so the next request may retry it.
+// WHAT IS HELD HAS A LIMIT (2026-12-31): the sheets asked for last, HELD_MB of them decoded. It was every sheet the page ever read: the town is
+// about 110 MB, each hunting ground 15 to 55 more, all of them 1,100, and none left before the page closed. A sheet let go here is still whoever's
+// drawing from it, and asked for again while anyone has it, that same one is given: never a second copy. Else the browser's store has it. (DOM icons are kept as nodes instead:
 // src/render/paint.js keyedChild and rows' keep.)
 // A LOAD THAT STALLS (neither loaded nor failed by LOAD_WAIT_MS: a request stuck on a bad line) is let go and asked
 // again, LOAD_TRIES in all, then fails like any failed load (report #81: a sheet that never came held the town's view;
@@ -23,7 +25,11 @@
 
 import { siteJson } from '../utils/site-file.js';
 
-const HELD = new Map();   // absolute URL -> Promise<ImageBitmap|HTMLImageElement>
+const HELD = new Map();   // absolute URL -> Promise<ImageBitmap|HTMLImageElement>, the one asked for longest ago first
+const SIZES = new Map();   // absolute URL -> MB decoded, once it has landed
+const LET_GO = new Map();   // absolute URL -> WeakRef of the sheet let go: still there while a pane draws from it
+/** The town and three or four hunting grounds. */
+export const HELD_MB = 256;
 export const LOAD_WAIT_MS = 15000;
 export const LOAD_TRIES = 3;
 export const ERROR_WAIT_MS = 1500;
@@ -48,7 +54,9 @@ function decodedOrLate(win, img) {
 export function heldImage(doc, src) {
   const url = new URL(src, doc.baseURI).href;
   let ready = HELD.get(url);
-  if (ready) return ready;
+  if (ready) { HELD.delete(url); HELD.set(url, ready); return ready; }
+  const still = LET_GO.has(url) && LET_GO.get(url).deref();
+  if (still) { ready = Promise.resolve(still); HELD.set(url, ready); landed(url, still); return ready; }
   const win = doc.defaultView;
   const bitmap = !!win && typeof win.createImageBitmap === 'function';
   ready = new Promise((ok, no) => {
@@ -82,7 +90,22 @@ export function heldImage(doc, src) {
     attempt(1);
   });
   HELD.set(url, ready);
+  ready.then((img) => { if (HELD.get(url) === ready) landed(url, img); }, () => {});
   return ready;
+}
+
+/* Over HELD_MB the sheets asked for longest ago go, never the one that just landed; one still on its way weighs nothing yet and stays. */
+function landed(at, img) {
+  SIZES.set(at, img.width * img.height * 4 / 1048576);
+  LET_GO.set(at, new WeakRef(img));
+  let mb = 0;
+  for (const n of SIZES.values()) mb += n;
+  for (const url of Array.from(HELD.keys())) {
+    if (mb <= HELD_MB) return;
+    if (url === at || !SIZES.has(url)) continue;
+    mb -= SIZES.get(url);
+    SIZES.delete(url); HELD.delete(url);
+  }
 }
 
 const JSONS = new Map();

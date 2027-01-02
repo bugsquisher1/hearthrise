@@ -1,3 +1,32 @@
+## v0.3.65 — 2027-01-01 (Nowe ekrany na telefonie)
+
+**Telefony mają nowe ekrany.** Trzymaj telefon pionowo lub poziomo. Walka zajmuje większość ekranu, a każde okno otwiera się na całej stronie. Dotknij bohatera, aby zobaczyć zdolności i zapasy. Dotknij Menu, aby otworzyć całą resztę.
+
+**Tablety używają ich w pionie.** W poziomie tablet pokazuje te same ekrany co komputer.
+
+**Stare ekrany nadal są dostępne.** W Ustawieniach, na stronie Obraz, zmień Styl interfejsu na Klasyczny.
+
+**Nowości na telefonach i tabletach:** Kolejka prac, Dodaj wszystkim bohaterom i Pierwsze kroki ukończone. Pierwszy Rzadki przedmiot otwarty na nowym koncie też ma własne okno.
+
+## v0.3.64 — 2027-01-01 (Jeden samouczek)
+
+**Pierwsze kroki są teraz jedynym samouczkiem.** Powtórz samouczek pokazuje te same kroki. Większość dawnych wskazówek zniknęła. Kilka zostało, na przykład ta o małej ilości jedzenia.
+
+**Gra działa płynniej.** Ekran logowania pobiera mniej danych, a gra zatrzymuje się na krócej, gdy zmieniasz bohatera lub gdy bohater ginie.
+
+**Poprawki**
+- Rzadki przedmiot, którego nie nosi żaden bohater, jest oznaczany jako ulepszenie tylko wtedy, gdy jest wyraźnie lepszy. Załóż ulepszenia pomija Rzadkie przedmioty oznaczone jako Kompromis.
+- Cecha, której twój bohater i drużyna nie mogą użyć, nie czyni już Rzadkiego przedmiotu ulepszeniem.
+- Ostrzeżenie o braku amunicji zostaje, dopóki bohater nie będzie mógł strzelać.
+- Gdy Animacje spoczynku są wyłączone, woda, dym i ogień w mieście stoją w miejscu.
+- Gra używa mniej pamięci po odwiedzeniu kilku łowisk.
+
+## v0.3.63 — 2027-01-01 (Stabilniejsze wczytywanie)
+
+**Lżejsze ponowne wczytywanie.** Podczas ponownego wczytywania strona pobiera teraz dane twoich bohaterów po jednym żądaniu naraz, a nie kilka jednocześnie. Po zerwaniu połączenia drużyna czterech potrzebuje jednego żądania zamiast trzech.
+
+**Stabilniejsze ponowne łączenie.** Po zerwaniu połączenia gra łączy się ponownie w ciągu kilku sekund, a gracze, którzy stracili połączenie razem, wracają stopniowo. Karta, która wybudza się z uśpienia, łączy się ponownie niemal natychmiast.
+
 ## v0.3.62 — 2027-01-01 (Jaśniejsze pierwsze kroki)
 
 **Pierwsze kroki wyjaśniają więcej.** Mówią teraz, do czego służą Wigor i Czas pracy, dokąd trafia łup i jak przerwać ciężki atak bossa.

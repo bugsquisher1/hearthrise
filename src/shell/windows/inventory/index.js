@@ -25,7 +25,7 @@
 // player was shown last time (the residue `bagSeen`).
 // ════════════════════════════════════════════════════════════════════════
 import { text, cls, prop, style } from '../../../render/paint.js';
-import { MOBILE_QUERY } from '../../../render/mobile-query.js';
+import { onPhone } from '../../../render/phone-look.js';
 import { whole, gold } from '../../../render/format.js';
 import { closeFloatMenu } from '../float-menu.js';
 import { stateOf, scratchOf } from './state.js';
@@ -186,7 +186,7 @@ function fitNow(root, iron = null) {
   if (!view) return;
   const fit = () => {
     if (root.classList.contains('is-carry')) return;
-    const phone = view.matchMedia(MOBILE_QUERY).matches;
+    const phone = onPhone(view);
     if (iron) { IRON.body.fitIronBag(root, iron); return; }   // ?ui=iron: iron.js, its forms
     seatFoot(root, phone); fitDoll(root, phone); seatFoot(root, phone);
     snapBag(root, phone);

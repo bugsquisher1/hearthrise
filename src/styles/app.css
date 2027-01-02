@@ -141,6 +141,9 @@
 .auth-links { margin: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding-top: 10px; border-top: 2px solid var(--steel-sep); }
 /* The account cards' text link: its gold words are shell.css's (ONE BUTTON SYSTEM); here its size and its press's room. */
 .auth-link { font-size: var(--t-small); padding: 2px 0; }
+:root.is-touch .auth-link { min-height: var(--tap); }   /* a big tablet's finger too: the phone rules below end at 1024 px */
+:root.is-touch .auth-legal:not(.is-links) .auth-link { padding: 11px 4px; margin: 0 -4px; }
+:root.is-touch a.auth-link { display: inline-flex; align-items: center; }
 /* THE ACCOUNT ID (the closed notice, closed-notice.js): sunk like a field, whole on one line wherever it fits, one press selects it all. */
 .auth-id { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 .auth-id-value { flex: 1 1 18em; min-height: 36px; box-sizing: border-box; display: flex; align-items: center; padding: 4px 10px; background: var(--bg-0); box-shadow: var(--steel-well);

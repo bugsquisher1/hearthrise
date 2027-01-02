@@ -10,7 +10,8 @@
 //   MR-2  the merged record holds what both sides wrote and nothing else (a ceiling is the sum of both growths)
 //   MR-3  the security list names each entry once. A join by hand had left six entries twice, three of them naming files that have
 //         other numbers now: a reviewer reads the wrong file. A union merge keeps both sides of an edited entry, and this is what says so
-//   MR-4  tools/settle-merge.mjs settles a conflict only inside a generated region; any other is left for a person
+//   MR-4  tools/settle-merge.mjs settles a conflict only inside a generated region, or one the generated lines alone made; any other is left
+//         for a person
 // --selftest: the union lines gone, a record with a total in it, an entry twice and a reader that settles everything must each be red.
 // mutant-anchors: none — every plant is a string in memory or a file in a scratch repository
 // ci-step: client-guards | Records merge by themselves - two branches' lines are both kept, and a security entry stands once
@@ -25,7 +26,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMain } from './_is-main.mjs';
 import { readMoves, ceilingsOf } from './edge-bundle.mjs';
-import { settleRegions, GROUPS } from '../tools/settle-merge.mjs';
+import { settleRegions, joinWorkflow, lostCommands, GROUPS } from '../tools/settle-merge.mjs';
 import { REGION_OPEN, REGION_CLOSE } from '../tools/lib/ci-register.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -136,7 +137,7 @@ const listProblems = (text) => doubled(text).map((d) => 'MR-3 ' + SECURITY + ' n
   + '). If a merge kept both sides of one entry, keep the newer; if two entries took one number, give the later one the next free number');
 
 /** MR-4: what tools/settle-merge.mjs takes and what it leaves. */
-function settleProblems(settle = settleRegions) {
+function settleProblems(settle = settleRegions, join3 = joinWorkflow) {
   const O = REGION_OPEN, C = REGION_CLOSE, marks = GROUPS[0].files['.github/workflows/smoke.yml'], out = [];
   const hunk = (a, b, base = null) => ['<<<<<<< ours', ...a, ...(base ? ['||||||| base', ...base] : []), '=======', ...b, '>>>>>>> theirs'];
   const play = (...ls) => settle(ls.flat().join('\n'), marks);
@@ -150,6 +151,19 @@ function settleProblems(settle = settleRegions) {
   const d = play(O, hunk(['a'], ['b'], ['z']), C);
   ok(!d.left.length && d.text === [O, 'a', C].join('\n'), 'the base part of a three-way hunk is never kept');
   ok(play(O, '<<<<<<< ours', 'a').left.length === 1, 'a hunk that never ends is a person\'s');
+  /* a branch from before the marks were shortened, with a step, a job and a note of its own, joined to one that shortened them */
+  const job = (n, ...notes) => ['', ...notes.map((l) => '  # ' + l), '  ' + n + ':', '    steps:', '      - run: node tests/' + n + '.mjs'];
+  const long = ['', '      # ── SELF-REGISTERED GUARDS: generated from each header ──', '      # tests/x.mjs', '      - name: X', '      # ── END SELF-REGISTERED GUARDS ──'];
+  const file = (...ls) => ls.flat().join('\n') + '\n';
+  const gate = (...n) => ['', '  gate:', '    needs: [' + n.join(', ') + ']', ''];
+  const base = file('x: 1', 'jobs:', job('a', 'why a'), long, job('b'), long, gate('a', 'b'));
+  const ours = file('x: 1', 'jobs:', job('b'), '', O, '      - name: X', C, job('a'), '', O, '      - name: X', C, gate('b', 'a'));
+  const theirs = file('x: 1', 'jobs:', job('a', 'why a', 'and more'), long, job('n', 'why n'), long, job('b'), long, gate('a', 'n', 'b'));
+  const j = join3(base, ours, theirs);
+  ok(j && j.text === file('x: 1', 'jobs:', job('a'), job('b'), '', '  gate:', '    needs: []', job('n'), '') && JSON.stringify(j.notes) === '[["a",["and more"]],["n",["why n"]]]', 'a branch with the long marks and another order of jobs joins without a person, its new job and notes kept');
+  ok(join3(base, ours.replace('tests/a.mjs', 'tests/a1.mjs'), theirs.replace('tests/a.mjs', 'tests/a2.mjs')) === null, 'two people\'s own lines that meet stay a person\'s');
+  const run = (...c) => c.map((x) => '        run: node tests/' + x + '.mjs').join('\n');
+  ok(lostCommands(run('a', 'b', 'old'), run('a', 'b', 'mine'), run('a', 'b', 'old', 'hand'), run('a', 'mine')).join() === 'node tests/b.mjs,node tests/hand.mjs', 'a command a side added, or both kept, is named when the result does not run it');
   return out;
 }
 
@@ -168,6 +182,8 @@ function selftest() {
     ['a security entry twice, word for word', () => listProblems(list + first + '\n'), 'MR-3'],
     ['a security entry twice, one side edited', () => listProblems(list + first.replace(/\|$/, 'edited |') + '\n'), 'MR-3'],
     ['a reader that settles every conflict', () => settleProblems(settleAll), 'MR-4'],
+    ['a join that drops the other branch\'s notes', () => settleProblems(settleRegions, (...v) => { const j = joinWorkflow(...v); return j && { ...j, notes: [] }; }), 'MR-4'],
+    ['a join that takes our side where people\'s lines meet', () => settleProblems(settleRegions, (...v) => joinWorkflow(...v) || { text: v[1], notes: [] }), 'MR-4'],
   ];
   let bad = 0;
   for (const [name, run, want] of cases) {

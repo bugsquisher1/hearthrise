@@ -42,7 +42,7 @@ import { stripUnits } from './party-unit.js';
 import { markPlayer, playerTargetOf } from '../shell/context-menu.js';
 import { t } from '../render/player-text.js';
 import { lowerFirst } from '../render/format.js';
-import { MOBILE_QUERY } from '../render/mobile-query.js';
+import { phoneList } from '../render/mobile-query.js';
 import { uiIron } from '../render/ui-skin.js';
 import { recruitsOf } from '../session/recruit-sections.js';
 import { companyOf, inviteAll, inviting, inviteAsk, groupedLine } from '../shell/own-party.js';
@@ -101,7 +101,7 @@ const STRIP_HTML = '<ol class="char-tabs"></ol>'
 /* WHERE A HERO IS, ON ITS ROLE GLYPH (QA phone pass 2026-12-11: a phone's tabs are glyphs alone, so after the leader's Leave nothing on screen
    said the other three hunt on): a sword pip for a fight, a target for training, the Town group's castle for town; drawn where the doing line is not (app.css). */
 const ROLE_HTML = '<span class="char-role" aria-hidden="true"><span class="char-roleglyph"></span><i class="char-where" hidden></i></span>';
-const WHERE_GLYPH = Object.freeze({ hunting: 'attack', training: 'uiTarget', idle: 'uiCastle', busy: 'uiCastle' });
+const WHERE_GLYPH = Object.freeze({ hunting: 'uiSword', training: 'uiTarget', idle: 'uiCastle', busy: 'uiCastle' });
 
 const TAB_HTML = '<li class="char-tab-row"><button type="button" class="char-tab" data-app="show">'
   + ROLE_HTML
@@ -306,7 +306,7 @@ export function mountCharacterStrip(host, o) {
      (.is-names): each stands over two lines in the line's room, the viewed hero's whole before any other's. Judged again only when what decides it moves (the lines and names, and the room), so a still strip writes nothing. The room moves after a patch
      too (a hunt takes the place away, the launchers come), hence the observer. */
   const beside = Array.from(host.querySelectorAll('.char-place, .char-strip-tools'));
-  const phone = win.matchMedia ? win.matchMedia(MOBILE_QUERY) : null;
+  const phone = phoneList(win);
   let fitKey = '';
   /* A TAB NEVER NARROWS (three blind players, 2026-12-20: "Working: Smelt Bronze Bars" became "In town", every tab beside it moved and the press
      landed on the wrong hero): each keeps the widest it has stood, slot -> px, up to its equal share of the row's room. */
@@ -331,7 +331,7 @@ export function mountCharacterStrip(host, o) {
     const cut = () => read.some((e) => e.scrollWidth > e.clientWidth);   // no slack: half a pixel over is an ellipsis ("Working: Cook Shri...")
     cls(host, 'is-names', false);
     for (const step of PHONE_STEPS) cls(host, step, false);
-    const rows = tabs.map((b) => b.parentElement), small = !!phone && phone.matches;
+    const rows = tabs.map((b) => b.parentElement), small = !!phone?.matches;
     const loose = () => { for (const r of rows) style(r, 'min-width', ''); };
     loose();
     for (const tight of [false, true]) {

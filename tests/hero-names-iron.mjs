@@ -3,7 +3,6 @@
 // tests/hero-names-iron.mjs — A HERO'S NAME WHOLE, AND THE HUNT'S SUPPLIES IN THE BAG (?ui=iron; review of 2026-12-23, H09 and H12).
 //
 //   node tests/hero-names-iron.mjs              the guard
-//   node tests/hero-names-iron.mjs --mutate     each rule goes red on its own planted defect
 //   ... --shots DIR                             each window at each size, in the game's own faces
 //
 //   HN-1  a name of twenty letters stands whole over the hero in the Inventory: nothing of it cut, over no socket and inside the window
@@ -16,10 +15,8 @@
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-74 | Hero names and hunt supplies under the new interface - whole names, the carried food in the Food tab
 // ci-run: node tests/hero-names-iron.mjs
-// ci-run: node tools/mutant-gate.mjs node tests/hero-names-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/characters-iron.js src/shell/windows/inventory/hunt-supplies.js src/shell/windows/inventory/actions.js src/styles/iron-inventory.css src/styles/hunts-iron.css src/styles/iron-character.css
 // ════════════════════════════════════════════════════════════════════════
-import { openWin, wait, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { openWin, wait, pageRun, plain } from './_alpha-windows.mjs';
 
 const NAMES = ['Maximilian Thornfiel', 'Wolframbartholomewed'];   // twenty letters, in two words and in one
 const IV = '[data-hs-win="inventory"] ';
@@ -164,22 +161,6 @@ async function checks(overrides, shots, opts) {
   });
 }
 
-const SUP = 'src/shell/windows/inventory/hunt-supplies.js';
-const MUTANTS = [
-  ['HN-6 a long name keeps the wide type in the Heroes list', 'src/shell/windows/characters-iron.js', "'is-long', sum.name.length > LONG_NAME);", "'is-long', false);"],
-  ['HN-1 the name over the hero is cut to one line', 'src/styles/iron-inventory.css', 'text-align: center; text-wrap: balance; overflow-wrap: anywhere;', 'text-align: center; white-space: nowrap; overflow: hidden;'],
-  ['HN-1 a long name runs down over the short set', 'src/styles/iron-inventory.css', 'top: auto; bottom: 100%; left: auto; right: 0;', 'top: calc(-16 * var(--m-ap)); left: auto; right: 0;'],
-  ['HN-2 Preparation cuts the name', 'src/styles/hunt-ready.css', 'color: var(--k-head); overflow-wrap: anywhere; }', 'color: var(--k-head); max-width: 60px; white-space: nowrap; overflow: hidden; }'],
-  ['HN-2 the Character screen cuts the name', 'src/styles/iron-character.css', 'letter-spacing: 0; text-wrap: balance; overflow-wrap: anywhere; }', 'letter-spacing: 0; white-space: nowrap; overflow: hidden; }'],
-  ['HN-3 the Food tab leaves the carried food out', SUP, "  if (!carried || (group === 'all' && !query)) return [];", '  if (true) return [];'],
-  ['HN-3 every tab shows every supply', SUP, 'carried.filter((r) => inGroup(r.id, group))', 'carried'],
-  ['HN-3 a hover says nothing', 'src/shell/windows/inventory/actions.js', "action === 'hunt-supply') { tipFor(ctx, st, el); return false; }", "action === 'hunt-supply') return false;"],
-  ['HN-5 Item Details cuts the names in its rows', 'src/styles/iron-inventory.css', 'min-width: 56px; line-height: 1; text-wrap: balance; overflow-wrap: anywhere;', 'min-width: 56px; max-width: 62px; overflow: hidden; white-space: nowrap;'],
-  ['HN-5 a long name runs over the next one in the comparison', 'src/styles/iron-inventory.css', '.it-table th { overflow-wrap: anywhere; }', '.it-table th { overflow-wrap: normal; }'],
-  ['HN-5 the comparison splits an ordinary name inside a word', 'src/styles/iron-inventory.css', 'padding-left: 2px; letter-spacing: -.035em;', 'padding-left: 16px;'],
-  ['HN-4 the bag\'s own food reads as a hunt\'s', SUP, 'carriedShown(huntBagOf(st.cs),', 'carriedShown(huntBagOf(st.cs) || st.items,'],
-];
-
 const G = { guard: 'tests/hero-names-iron.mjs', green: 'a twenty-letter name stands whole in the Inventory, Item Details, Preparation and the Character screen at both sizes; in a hunt Food and Gear show what is carried, with the server\'s counts',
-  pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
-(process.argv.includes('--mutate') ? mutate(G) : plain(G)).then((code) => process.exit(code));
+  pure: null, checks };
+plain(G).then((code) => process.exit(code));

@@ -6,7 +6,8 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/setwin.js';
 import { ROWS } from '../../../data/settings-iron.js';
-import { visible, write } from '../../settings-model.js';
+import { write } from '../../settings-model.js';
+import { visible } from '../../settings-shown.js';
 import { attr, text } from '../../../render/paint.js';
 import { t } from '../../../render/player-text.js';
 import { rowHtml } from './control.js';

@@ -67,7 +67,7 @@ import { patchParts } from '../goto.js';
 import { t } from '../../render/player-text.js';
 import { trainingPhrase } from '../../session/training-sections.js';
 import { patchAfter, actAfter, keyAfter } from './hunt-after-pane.js';
-import { heldCard, coachGround, sentGround } from '../launcher-coach.js';
+import { heldCard, coachGround } from '../launcher-coach.js';
 import { partyJobBlock, pressJobBlock } from '../job-words.js';
 import { patchHolds, yardHold, actStopJobs, HOLD_ACTS } from '../stop-jobs.js';
 import { patchPlan, actPlan, PLAN_ACTS, stanceHtml, patchStance, sayFoot } from './company-pane.js';
@@ -268,7 +268,7 @@ renderHunts.patch = function patchHunts(body, shown) {
   const tip = heldCard(shown);
   coachedTab(sc, coachGround(tip));
   sc.paged = sc.paged || (sc.opened && phoneLook(ctx.doc)); sc.opened = false; sc.door = false;   // a phone opens on the recommended ground's page; Back leads to the others
-  if (followsAdvice(sc) && list.length) { sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null, sentGround(tip), level, taskGround(tallyOf(cs), list, level)).hunt; sc.auto = true; } if (iron && sc.auto && !phoneLook(ctx.doc) && firstPickWaits(cs, ctx.peers ? ctx.peers() : [cs])) sc.pick = null;
+  if (followsAdvice(sc) && list.length) { sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null, coachGround(tip), level, taskGround(tallyOf(cs), list, level)).hunt; sc.auto = true; } if (iron && sc.auto && !phoneLook(ctx.doc) && firstPickWaits(cs, ctx.peers ? ctx.peers() : [cs])) sc.pick = null;
   /* a member its party is still out without opens on the party's ground, Rejoin under it */
   const rejoin = rejoinOf(party, now);
   if (rejoin && sc.auto && list.some((x) => x.hunt === rejoin)) sc.pick = rejoin;
@@ -580,7 +580,6 @@ renderHunts.act = function actHunts(shown, body, action, ev, el, repaint = () =>
   }
   return false;
 };
-
 /* The DOM events beyond click and change: the Call out series' slider follows the thumb (boss-call-pane.js; shell.js onExtra routes only
    the types a renderer names); a key on the list's line. */
 renderHunts.events = Object.freeze(['input', 'keydown']);

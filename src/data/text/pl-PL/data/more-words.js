@@ -118,7 +118,6 @@ export const MORE_WORDS = {
   Reinforced: 'Wzmocnione',
   Fitted: 'Dopasowane',
   True: 'Prawdziwe',
-  'Hunt Analyzer': 'Analiza polowania',
   'Hunt analyzer': 'Analiza polowania',
   Alerts: 'Powiadomienia',
   'Menu icons': 'Ikony menu',

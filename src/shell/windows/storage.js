@@ -46,7 +46,6 @@
 // RARES (storage-rares.js) stand after the stacks of the side they are on, each moved whole by one press.
 // ════════════════════════════════════════════════════════════════════════
 import { uiIron } from '../../render/ui-skin.js';
-import { phoneLook } from '../../render/phone-look.js';
 import { bodyLoader } from '../body-loader.js';
 import { lazySheet } from '../lazy-sheet.js';
 import { bagOf, bankOf, depotOf, shopOf, bagExpandOf, goldOf, rulesOf } from '../../session/item-sections.js';
@@ -73,7 +72,7 @@ import { amountHtml, amountOf, stepAmount } from '../widgets/amount.js';
 import { dispatchBlock, runDispatch } from '../loot-dispatch.js';
 import { t } from '../../render/player-text.js';
 import { heroGroundOf } from '../widgets/first-target.js';
-import { MOBILE_QUERY } from '../../render/mobile-query.js';
+import { onPhone, phoneLook } from '../../render/phone-look.js';
 import { countedChest, depositChest } from '../open-chest.js';
 import { keylessOn } from '../key-words.js';
 import { moreHtml } from '../more.js';
@@ -83,7 +82,7 @@ const SCRATCH = new WeakMap();
 const IRON = bodyLoader(new URL('./storage-iron.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading',
   lazySheet(new URL('../../styles/iron-storage.css', import.meta.url).href + new URL(import.meta.url).search, 'iron-storage'));
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('storage', { query: '', pending: false, msg: '', press: null, pressed: false, queue: [], iron: false, ask: null, form: null, next: false }, { ask: null }); SCRATCH.set(cs, s); } return s; };
-const LONG_PRESS_MS = 500;
+export const LONG_PRESS_MS = 500;
 
 /* ...its view the newest pick of any hero (shared-view.js), the rest this hero's own */
 export const residueOf = (cs) => Object.assign({}, cs && cs.record && cs.record.residue, { storeView: sharedView(cs, 'storeView') });
@@ -212,7 +211,7 @@ const WATCHED = new WeakSet();
 function fitWells(root) {
   const view = root.ownerDocument.defaultView;
   if (!view) return;
-  const fit = () => snapWells(root, view.matchMedia(MOBILE_QUERY).matches);
+  const fit = () => snapWells(root, onPhone(view));
   fit();
   const frame = root.closest('.hs-win');
   if (WATCHED.has(root) || !frame || !view.ResizeObserver) return;

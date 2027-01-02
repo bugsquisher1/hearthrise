@@ -14,6 +14,7 @@
 // THE FACES are the account's heroes: a press shows that hero here, on the tab that stands. Talents are their own window (the foot's press).
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/character.js';
+import '../../../data/text/late/sheet.js';
 import { IK } from '../../../render/iron-kit.js';
 import { rows, text, cls, prop, attr, element } from '../../../render/paint.js';
 import { whole } from '../../../render/format.js';

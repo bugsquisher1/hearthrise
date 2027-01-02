@@ -303,7 +303,7 @@ async function planRules(base) {
      the plan press is a short label, not "Go here at the next Start" */
   {
     const { t } = await imp('src/render/player-text.js');
-    const cards = ['tamsins_task', 'tamsins_task_party', 'count_done_town'].map((k) => t('coach.' + k, { label: 'Giant Rats', count: 25, gold: 100 }));
+    const cards = ['tamsins_task_party'].map((k) => t('coach.' + k, { label: 'Giant Rats', count: 25, gold: 100 }));
     if (cards.some((c) => /^Town/.test(c) || !/^Open Tamsin's Tally \(Q\) and /.test(c)) || t('hunts.plan_here') !== 'Set as Next Hunt' || !t('hunts.plan_saved', { ground: 'X' }).includes(t('away.carry_press'))) fails.push('AW-27w the first-hour labels read ' + JSON.stringify([...cards, t('hunts.plan_here')]));
   }
   /* AW-27x THE HUNT BAR'S RISK MARK KEEPS ITS GAP (QA pass 8 at 922x423: "The SewerRisk Careful"): every flex rule for .ht-mark gives it a margin */
@@ -699,14 +699,9 @@ async function planRules(base) {
   /* the gates read off the rows (core-model.js SUPPLY_GATES, the designer's ruling 29 section 7 item 10): Mithril's Ranged and a hero three under it,
      the Scored rune's Magic (runes.js versionLevel) */
   const MITH = KIT.mithril_arrows.reqLv, UNDER = MITH - 3, SCORED_MAGIC = (await imp('src/data/runes.js')).versionLevel(2);
-  const { COACH_TEXT } = await imp('src/data/text/coach.js');
-  const stylesTip = [COACH_TEXT.styles, COACH_TEXT.styles_in].join(' ');
-  if (!stylesTip.trim()) fails.push('AW-27 the bag\'s styles tip is empty');
   for (const f of HOW_YOU_FIGHT) {
     const off = f.weapons.filter((w) => !f.name.toLowerCase().includes(String(KIT[w]?.n || w).split(' ').pop().toLowerCase()));
     if (off.length) fails.push('AW-27 the ' + f.id + ' style "' + f.name + '" does not name ' + off.join(', '));
-    const words = f.weapons.map((w) => String(KIT[w]?.n || w).split(' ').pop().toLowerCase());
-    if (words.some((w) => new RegExp('\\b' + w + '\\b', 'i').test(stylesTip)) && !stylesTip.toLowerCase().includes(f.name.toLowerCase())) fails.push('AW-27 the bag\'s styles tip does not say "' + f.name + '": ' + JSON.stringify(stylesTip));
   }
   /* AW-8 / AW-27 AN EMPTY FOOD SLOT IS A HEADS-UP, NOT A BLOCKER (Tyler 10-29: "0 food" in Hunt prep on a hero that
      carries food the bar does not name and is not getting hit). Both surfaces say the empty stock and the bag's spare

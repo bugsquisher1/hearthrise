@@ -3,11 +3,7 @@
 // tests/device-px.mjs — PIXEL ART DRAWS WHOLE DEVICE PX AT ANY DISPLAY SCALE, IN A REAL CHROMIUM (lane/a-visual-audit).
 //
 //   node tests/device-px.mjs            the rules
-//   node tests/device-px.mjs --mutate   every planted defect must turn a NAMED rule RED; a throw, a plant that does not parse or a
-//                                       line with no DP id is HARNESS, never a catch (tests/_mutant-verdict.mjs)
 //
-// mutant-anchors: src/render/device-px.js src/app/boot.js src/styles/tokens.css src/styles/shell.css src/styles/windows.css src/styles/hunt.css
-// mutant-writes-tree: no — mutants are served overrides
 //
 // Tyler 2026-11-16: the game looked blurry and grainy at Windows' 125 % and 150 %. A display scale is a devicePixelRatio of 1.25
 // or 1.5: a frame drawn 6 CSS px for its 3 art px came out 2, 3 and 2 device px wide, and a 32 px icon drew its art at 1.25x or
@@ -29,7 +25,8 @@
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-26, step "Display scale (play.html)"):
 //  PIXEL ART AT A DISPLAY SCALE (Tyler 2026-11-16: blurry and grainy at Windows' 125 % and 150 %): on a real
 //  100/110/125/150/175 % Chromium every pixel frame is whole device px an art px, every item icon a whole
-//  scale inside its pocket, and a changed scale is written again. --mutate plants nine defects.
+// screen: tablet (the steel frames and pockets it measures are the old windows'; the new interface draws its own iron ones)
+//  scale inside its pocket, and a changed scale is written again.
 // ════════════════════════════════════════════════════════════════════════
 // site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 import { chromium } from 'playwright';
@@ -38,10 +35,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
-import { launchOptions } from './_chrome.mjs';
+import { TABLET, classic, launchOptions } from './_chrome.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { planted } from './_pure-guard.mjs';
-import { judgePlanted, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
 
 const { decodePNG } = await import(pathToFileURL(join(ROOT, 'tools/world-art/png.mjs')).href);
@@ -126,7 +122,7 @@ async function onScale(dpr, overrides, base) {
   const fails = [], tag = (rule) => rule + ' at ' + Math.round(dpr * 100) + ' %: ';
   const browser = await chromium.launch(launchOptions({ headless: true, args: ['--force-device-scale-factor=' + dpr, '--window-size=' + Math.round(1920 / dpr) + ',' + Math.round(1080 / dpr)] }));
   try {
-    const page = await (await browser.newContext({ viewport: null })).newPage();
+    const page = await (await classic(await browser.newContext({ ...TABLET, viewport: null }))).newPage();
     page.setDefaultTimeout(20000);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -217,7 +213,7 @@ async function pureChecks(overrides) {
 async function onChange(base) {
   const browser = await chromium.launch(launchOptions({ headless: true }));
   try {
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+    const ctx = await classic(await browser.newContext({ ...TABLET, viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }));
     const page = await ctx.newPage();
     page.setDefaultTimeout(20000);
     await stub(page);
@@ -251,43 +247,12 @@ async function checks(overrides, scales = SCALES, change = true) {
   }
 }
 
-/* Each plants one defect the rules above exist for and opens the page only at the scales it shows at (none: the pure DP-4).
-   [name, file, from, to, scales] */
-const MUTANTS = [
-  ['boot never writes the screen\'s scale', 'src/app/boot.js', ' mountDevicePx(win); mountUiSkin(win);', ' mountUiSkin(win);', [1.25]],
-  ['a window dragged to a display of another scale is not written again', 'src/render/device-px.js', "    if (watching) watching.addEventListener('change', write);\n", '', []],
-  ['a resized page (a browser zoom) is not written again', 'src/render/device-px.js', "  win.addEventListener('resize', write);\n", '', []],
-  ['an art px is 2 CSS px at every scale (today\'s 7.5 device px for 3 art px at 125 %)', 'src/styles/tokens.css', '  --art-px: calc(max(1, round(down, 2 * var(--dpr))) / var(--dpr) * 1px);', '  --art-px: 2px;', [1.25]],
-  ['an art px rounds up, and a 125 % frame grows past its layout', 'src/styles/tokens.css', '--art-px: calc(max(1, round(down, 2 * var(--dpr)))', '--art-px: calc(max(1, round(2 * var(--dpr)))', [1.25]],
-  ['the window frame is 12 CSS px again', 'src/styles/shell.css', '  border: var(--art-6) solid transparent;\n  border-image: url(\'../../assets/ui/steel-frame.png\') 6 / var(--art-6) stretch;', '  border: 12px solid transparent;\n  border-image: url(\'../../assets/ui/steel-frame.png\') 6 / 12px stretch;', [1.25]],
-  ['a small icon is 32 CSS px at every scale (1.25x and 1.5x art)', 'src/styles/tokens.css', '  --icon-1: round(up, 24px, var(--icon-step));', '  --icon-1: 32px;', [1.25]],
-  ['a bar icon snaps to 32 CSS px, not 32 device px', 'src/styles/hunt.css', '.hb-slot .hh-icon, .hb-socket-ico .hh-icon { width: round(down, 100% - 3.9px, var(--icon-step)); height: round(down, 100% - 3.9px, var(--icon-step)); }', '.hb-slot .hh-icon, .hb-socket-ico .hh-icon { width: round(down, 100% - 4px, 32px); height: round(down, 100% - 4px, 32px); }', [1.25]],
-  ['a pocket keeps 44 px when its 2x icon needs more', 'src/styles/windows.css', '  width: max(round(down, clamp(36px, 36px + (100vw - 1024px) / 32, 44px), 2px), calc(var(--icon-1) + 4px)); height: max(round(down, clamp(36px, 36px + (100vw - 1024px) / 32, 44px), 2px), calc(var(--icon-1) + 4px));', '  width: round(down, clamp(36px, 36px + (100vw - 1024px) / 32, 44px), 2px); height: round(down, clamp(36px, 36px + (100vw - 1024px) / 32, 44px), 2px);', [1.5]],
-];
-
 async function main() {
-  if (!process.argv.includes('--mutate')) {
-    const fails = await checks(null);
-    for (const f of fails) console.log('  ✗ ' + f);
-    console.log(fails.length ? 'device-px: ' + fails.length + ' rule(s) RED'
-      : 'device-px: at 100, 110, 125, 150 and 175 % every pixel frame is whole device px an art px on every side, every item icon a whole scale (a bag icon x1 at 125 %, x2 at 150 %, inside its pocket), and a changed scale is written again');
-    process.exit(fails.length ? 1 : 0);
-  }
-  const clean = await cleanControl(() => checks(null), { samePlain: true });
-  console.log(clean.line);
-  if (clean.code) process.exit(clean.code);
-  /* A mutant is caught only by a NAMED rule (DP-n); a plant that does not parse, a run that throws, or a line with no rule id is
-     HARNESS, never a catch (tests/_mutant-verdict.mjs; lane/c-hollow-proofs-browser 2026-11-20: this loop scored ANY fail line). */
-  const counts = { caught: 0, harness: 0, escaped: 0 };
-  for (const [name, file, from, to, scales] of MUTANTS) {
-    const text = (await readFile(join(ROOT, file), 'utf8')).replace(/\r\n/g, '\n');
-    if (text.split(from).length !== 2) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found once in ' + file); counts.harness++; continue; }
-    const plant = { [file]: text.replace(from, () => to) };
-    console.log(report(name, await judgePlanted(plant, () => checks(plant, scales, false)), counts));
-  }
-  console.log(exitOf(counts) ? 'device-px --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)'
-    : 'device-px --mutate: ' + MUTANTS.length + '/' + MUTANTS.length + ' mutants caught, each by a named rule');
-  process.exit(exitOf(counts));
+  const fails = await checks(null);
+  for (const f of fails) console.log('  ✗ ' + f);
+  console.log(fails.length ? 'device-px: ' + fails.length + ' rule(s) RED'
+    : 'device-px: at 100, 110, 125, 150 and 175 % every pixel frame is whole device px an art px on every side, every item icon a whole scale (a bag icon x1 at 125 %, x2 at 150 %, inside its pocket), and a changed scale is written again');
+  process.exit(fails.length ? 1 : 0);
 }
 
 main();

@@ -97,7 +97,7 @@ const leechHeld = (cs) => (bagOf(cs) || []).concat(bankOf(cs) || []).some((r) =>
 const TREES = [...FOLLOW_TREE, inWin('talents', '.itl-auto[data-on="false"]:not([disabled])'), inWin('talents', '[data-pop="auto"][aria-expanded="false"]')];
 const STOP = inWin('hunts', '.hw-enter-holds > div:not([hidden]) [data-hs-act="stop-jobs"]:not([disabled])');
 /* the presses inside the quest's own window, deepest first; one not here goes its tutorial row's own way (./launcher-coach.js ringPlan) */
-const INSIDE = Object.freeze({ rare: [inWin(REPORT, 'button[data-step="equip"]:not([disabled])')], bar: [inWin(CFG, ':has([data-x="pick"][data-type="ability"][aria-selected="true"]:not(.is-locked)) [data-x="save"]:not([disabled])'), inWin(CFG, '[data-x="pick"][data-type="ability"][aria-selected="false"]:not(.is-held):not(.is-locked):not([disabled])'), inWin(CFG, '[data-x="tab"][data-tab="spells"][aria-selected="false"]')],
+const INSIDE = Object.freeze({ rare: [inWin(REPORT, 'button[data-step="equip"]:not([disabled])')], bar: [inWin(CFG, ':has([data-x="pick"][data-type="ability"][aria-selected="true"]:not(.is-locked)) [data-x="save"]:not([disabled], [data-idle])'), inWin(CFG, '[data-x="pick"][data-type="ability"][aria-selected="false"]:not(.is-held):not(.is-locked):not([disabled])'), inWin(CFG, '[data-x="tab"][data-tab="spells"][aria-selected="false"]')],
   meal: ordered('cooking', FIRST_MEAL, FIRST_BATCH), fish: ordered('fishing', 'fish_b0', 100), cook: ordered('cooking', FIRST_MEAL, 100), farm: [inWin('farm', '[data-hs-act="tend"]:not([disabled])')], talents: TREES, mine: ordered('mining', 'rune_stone_b0', 100), craft: ordered('runecutting', BLANK, 100), loadout: [inWin('hunt-prep', '[data-hs-act="save"].is-primary:not([disabled])'), inWin('hunt-prep', '[data-coach-hook="setup-save"]:not([disabled])')], chest: [inWin('tower', ':is([data-hs-act="ic-open"], [data-hs-act="chest-use"]):not([disabled])'), tabOf('tower', 'chest')],
   risk: [inWin('hunts', '[data-hs-act="limit"][data-to="25"]:not([disabled])'), pick('meadowbrook_thicket')],
   ratking: [inWin('hunts', '[data-hs-act="call-now"]:not([disabled])'), inWin('hunts', ':has(.hw-hunt[data-hunt="' + SEWER + '"][aria-selected="true"]) .hw-hd-tab[data-tab="boss"][aria-selected="false"]'), pick(SEWER), STOP],
@@ -123,7 +123,7 @@ const onScreen = (doc, sel) => [...(doc.querySelectorAll ? doc.querySelectorAll(
 /* the way to a closed window: its icon, or the group or the phone page that holds it */
 function wayTo(ctx, win, id) {
   if (win === CFG) return ['.hb-slot.is-empty.is-plus', '.hb-slot.is-empty'];   // it opens on a slot of the Action Bar
-  if (phoneLook(ctx.doc)) return ['.ph-menu [data-hs-open="' + win + '"]', '.ph-base [data-win="' + win + '"]', '.ph-base [data-win="menu"]'];
+  if (phoneLook(ctx.doc)) return ['.ph-menu [data-hs-open="' + win + '"]', '.ph-strip [data-win="' + win + '"]:not([hidden])', '.ph-base [data-win="' + win + '"]', '.ph-base [data-win="menu"]'];   // the box's own Hunt and Work, lit in town, before the Menu's
   const row = SHELL_WINDOWS.find((w) => w.id === win), group = row && 'group' in row ? row.group : null;
   if (row && 'launcher' in row && row.launcher === false) return ['.hi-dock [data-hs-open="' + win + '"]', '.hk-tasks [data-step="quest-' + id + '"]', '.hk-tasks-go[aria-expanded="false"]', '[data-hs-act="setups"]'];   // no icon of its own: its View in the Tasks list, once that is open (played 2026-12-30: the ring stayed on the list's icon and its card over the list), or an older look's corner of the Action Bar
   return ['.hs-launchers [data-hs-open="' + win + '"]', '.hi-dock [data-hs-open="' + win + '"]'].concat(group ? ['.hs-launchers [data-hs-group="' + group + '"]'] : []);
@@ -133,7 +133,7 @@ function wayTo(ctx, win, id) {
 function viaOf(ctx, win) {
   const row = SHELL_WINDOWS.find((w) => w.id === win), has = (sel) => !!ctx.doc.querySelector(sel);
   if (!row || !('group' in row) || !(uiIron(ctx.doc) || phoneLook(ctx.doc))) return '';   // an older phone's row is icons without a name: the frame shows the press
-  const group = phoneLook(ctx.doc) ? (has('.ph-base [data-win="' + win + '"]') ? null : 'menu') : row.group, menu = LAUNCHER_GROUPS.find((g) => g.id === group);
+  const group = phoneLook(ctx.doc) ? (has(':is(.ph-base [data-win="' + win + '"], .ph-strip [data-win="' + win + '"]:not([hidden]))') ? null : 'menu') : row.group, menu = LAUNCHER_GROUPS.find((g) => g.id === group);
   return menu ? ' ' + t('quests.via', { menu: menu.label, window: row.label }) : '';
 }
 
@@ -142,7 +142,7 @@ const base = (q, here = false) => ({ id: 'quest_' + q.id, quest: q, title: say(q
 /* what a finished step changed, said on its Claim: the reason it was worth doing (Tyler 2026-12-30: "why their decisions matter") */
 const DONE = Object.freeze(['mill_cellar', 'bar', 'task', 'meal', 'gear', 'talents', 'again']);
 const beatKing = (cs) => ((callGateOf(cs, 'rat_king') || { have: 0 }).have > 0);
-const doneText = (ctx, q) => (DONE.includes(q.id) ? say(q, '_done') : q.id === 'sewer' ? say(q, beatKing(ctx.character) ? '_king' : '_done') : say(q, '_t'));
+const doneText = (ctx, q) => (DONE.includes(q.id) ? say(q, q.id === 'bar' && ctx.peers().length > 1 ? '_done_party' : '_done') : q.id === 'sewer' ? say(q, beatKing(ctx.character) ? '_king' : '_done') : say(q, '_t'));
 
 const PLACED = new WeakSet();   // the accounts whose first Talent Points were placed for them: the Claim says how, where they look at it
 function claimCard(ctx, q, top) {
@@ -162,16 +162,17 @@ function leaderOf(ctx) {
 }
 const ledCard = (q, leader) => ({ ...base(q), part: 'led', text: t('hunts.off_follower', { leader }), win: undefined, near: false, rings: [] });
 
-const tabOfHero = (cs) => ['.char-tab[data-slot="' + cs.slot + '"] .char-tab-main', '.char-tab[data-slot="' + cs.slot + '"]'];
+const tabOfHero = (cs) => ['.ph-face[data-slot="' + cs.slot + '"]', '.char-tab[data-slot="' + cs.slot + '"] .char-tab-main', '.char-tab[data-slot="' + cs.slot + '"]'];
+/* on a phone the heroes stand at the bottom: the words say so, and the ring is on the face (an outside checker, 2027-01-01: "at the top of the screen", nothing ringed) */
+const toHero = (ctx, cs, key, onPhone) => ({ text: t(phoneLook(ctx.doc) ? onPhone : 'quests.one_' + key, { name: nameOf(cs) || '' }), rings: tabOfHero(cs) });
 
 /* an older phone cooks and shops from lists of its own: those two cards name its presses (played on one, 2026-12-30) */
 export const olderText = (q, text) => (['meal', 'gear'].includes(q.id) ? say(q, '_list') : text);
 
 function openCard(ctx, q, top, stand) {
   const def = QUEST_BY_ID[q.id], row = def.card && ROWS[def.card], here = top === def.win;
-  /* the row brings its pages; its words, its Got It and its one-press start stay behind */
-  const led = row ? stand(ctx, { ...row, ...base(q, here), id: row.id, plain: def.first, start: undefined, stays: undefined, gotIt: undefined, hooks: row.hooks, ...(['hunted', 'returned'].includes(def.done.fact) ? { ring: { hunt: def.done.arg } } : {}) }) : null;
-  if (led && led.page) return led;
+  /* the row brings its rings; its words, its Got It and its one-press start stay behind */
+  const led = row ? stand(ctx, { ...row, ...base(q, here), id: row.id, start: undefined, stays: undefined, gotIt: undefined, hooks: row.hooks, ...(['hunted', 'returned'].includes(def.done.fact) ? { ring: { hunt: def.done.arg } } : {}) }) : null;
   if (q.id === 'imbue' && leechHeld(ctx.character)) {
     const inv = top === 'inventory';
     return !top || inv ? { ...base(q), part: 'wear', win: inv ? top : undefined, near: inv, rings: inv ? WEAR : wayTo(ctx, 'inventory', q.id) } : top === def.win ? { ...base(q), part: 'shut', win: top, near: false, rings: shutRing(ctx, top) } : null;
@@ -190,15 +191,15 @@ function openCard(ctx, q, top, stand) {
   if (row && led && !uiIron(ctx.doc) && !(here && (q.id === 'talents' || q.id === 'tower' || q.id === 'meal'))) return { ...led, ...base(q, here), text: here ? olderText(q, base(q, here).text) : base(q).text, id: row.id, part: here ? 'in' : top === coachWindow(led) ? 'way' : undefined };
   /* the hero on screen has two already (a healer starts with three): the way starts at one who has not */
   const short = q.id === 'bar' && !here && (barAbilities(ctx.character) || []).length > 1 ? ctx.peers().find((p) => (barAbilities(p) || []).length < 2) : null;
-  if (short) return { ...base(q), part: 'hero', text: t('quests.one_bar_hero', { name: nameOf(short) || '' }), rings: tabOfHero(short) };
+  if (short) return { ...base(q), part: 'hero', ...toHero(ctx, short, 'bar_hero', 'phone.bar_hero') };
   /* the hero on screen has no Talent Point and another has: Auto-Allocate would do nothing (reviewed 2026-12-29: a notice had switched the hero, and the ring stood on a dead button) */
   const rich = q.id === 'talents' && !spare(ctx.character) ? ctx.peers().find((p) => p.slot !== ctx.character.slot && spare(p) > 0) : null;
-  if (rich) return { ...base(q, here), part: 'hero', win: here ? top : undefined, near: here, text: t('quests.one_talents_hero', { name: nameOf(rich) || '' }), rings: tabOfHero(rich) };
+  if (rich) return { ...base(q, here), part: 'hero', win: here ? top : undefined, near: here, ...toHero(ctx, rich, 'talents_hero', 'phone.talents_hero') };
   let way = here && !def.first && !INSIDE[q.id] && !row && q.id !== 'eat' ? [] : here ? INSIDE[q.id === 'eat' ? 'again' : q.id] || (led && led.rings) || undefined : wayTo(ctx, def.win, q.id);
   const words = base(q, here);
   if (here && !uiIron(ctx.doc)) words.text = olderText(q, words.text);
   /* an ability picked and not saved: when it is used is the choice the step is about, where it has one (./windows/action-iron/when.js draws the two) */
-  if (here && q.id === 'bar') { const picked = ctx.doc.querySelector('.cfa-foot [data-x="save"]:not([disabled])') && ctx.doc.querySelector(inWin(CFG, '[data-x="pick"][data-type="ability"][aria-selected="true"]:not(.is-locked)')), ability = picked && (ABILITIES[picked.getAttribute('data-id')] || {}).n; if (ability) words.text = say(q, ctx.doc.querySelector('.cfa-way') ? '_when' : '_save', { ability }); }
+  if (here && q.id === 'bar') { const picked = ctx.doc.querySelector('.cfa-foot [data-x="save"]:not([disabled], [data-idle])') && ctx.doc.querySelector(inWin(CFG, '[data-x="pick"][data-type="ability"][aria-selected="true"]:not(.is-locked)')), ability = picked && (ABILITIES[picked.getAttribute('data-id')] || {}).n; if (ability) words.text = say(q, ctx.doc.querySelector('.cfa-way') ? '_when' : '_save', { ability }); }
   /* never the ability already on the bar (reviewed 2026-12-28: on a phone it is the only row in sight, and a second copy shares its cooldown) */
   /* the weapon's own interrupt first: the boss before this step taught it */
   if (here && q.id === 'bar' && ownStop(ctx.character) && !(barAbilities(ctx.character) || []).includes(ownStop(ctx.character))) way = way.flatMap((r) => (r.includes('[data-x="pick"]') && r.includes('[aria-selected="false"]') ? [r + '[data-id="' + ownStop(ctx.character) + '"]', r] : [r]));
@@ -220,7 +221,7 @@ function openCard(ctx, q, top, stand) {
   if (here && q.id === 'talents') words.text = say(q, ctx.doc.querySelector(TREES.at(-1)) ? '_in' : '_follow', { name: nameOf(ctx.character) || '' });
   if (here && q.id === 'meal' && ctx.peers().map(openJobOf).some((j) => !!j && j.trade === 'cooking')) return { ...words, id: row.id, part: 'in', text: t('quests.one_meal_on'), win: def.win, near: true, rings: [] };
   if (here && q.id === 'imbue' && ctx.peers().map(openJobOf).some((j) => !!j && j.recipe === LEECH)) way = [];   // it is being made: no second hero is sent for one
-  if (!here && (def.first || def.visit) && way && (!def.card || q.id === 'task')) words.text += viaOf(ctx, def.win);
+  if (!here && (def.first || def.visit || phoneLook(ctx.doc)) && way && (!def.card || q.id === 'task')) words.text += viaOf(ctx, def.win);
   return { ...(led || {}), ...words, id: row ? row.id : 'quest_' + q.id, part: here ? 'in' : undefined, win: def.win, near: here && !!row, rings: way };
 }
 
@@ -330,7 +331,7 @@ function cardNow(ctx, quests, o, usual) {
     /* someone who went to a harder ground instead is never sent back to the cellar (reviewed 2026-12-28) */
     if (c && c.id === 'back_down' && ctx.peers().some((p) => { const o2 = huntOf(p); return o2 && o2.huntId !== 'mill_cellar'; })) return null;
     /* nothing said that heroes fight on their own, and an ability was tapped to use it (reviewed 2026-12-29) */
-    if (!c && q && o.tips && out && h.huntId === FIRST_STEPS[0].id && !topOf(ctx.wm)) { const boss = bossFought(cs) && uiIron(ctx.doc) && !phoneLook(ctx.doc); return { ...base(q), id: boss ? 'quest_watch_boss' : 'quest_watch', ofBoss: boss, text: boss ? bossSays(ctx) : t('quests.watch'), rings: [] }; }   // ...nor that an attack can be stopped (Tyler, 2026-12-25: "teach the interrupt mechanic on the boss"; gone since the quests took the tutorial over)
+    if (!c && q && o.tips && out && h.huntId === FIRST_STEPS[0].id && !topOf(ctx.wm)) { const boss = bossFought(cs) && uiIron(ctx.doc); return { ...base(q), id: boss ? 'quest_watch_boss' : 'quest_watch', ofBoss: boss, text: boss ? bossSays(ctx) : t('quests.watch'), rings: [] }; }   // ...nor that an attack can be stopped (Tyler, 2026-12-25: "teach the interrupt mechanic on the boss"; gone since the quests took the tutorial over)
     return c && { ...c, skips: t('quests.skip') };
   }
   const top = topOf(ctx.wm), def = q && QUEST_BY_ID[q.id];
@@ -420,7 +421,7 @@ export async function sendClaim(ctx, sc, repaint, id, btn = null, slot = ctx.cha
   sc.id = id;
   const quests = questsOf(ctx.character, ctx.peers()), found = quests && quests.open.find((x) => x.id === id), q = found && takenAs(found, slot), gives = q ? q.gives : [];
   const r = await runIntent(sc, repaint, () => claimQuest(ctx.account, ctx.peers().find((p) => p.slot === slot) || ctx.character, id), t('quests.claiming'), () => '', ctx.character);
-  if (r.ok && q && from) showPaid(ctx.doc, from, q, ctx.peers(), strip, low);
+  if (r.ok && q && from) showPaid(ctx.doc, from, q, ctx.peers(), ...(strip && phoneLook(ctx.doc) && shutsAfter(id) ? [null, { top: 0 }] : [strip, low]));   // a phone's page that shuts leaves the next card low on the screen: over it, by the top
   if (r.ok) for (const cs of ctx.peers()) {
     const h = huntOf(cs), mine = new Set(gives.filter((g) => g.slot === cs.slot).map((g) => g.item));
     if (!mine.size || (h && !h.ended)) continue;

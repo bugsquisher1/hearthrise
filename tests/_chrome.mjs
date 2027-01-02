@@ -102,6 +102,22 @@ export function launchOptions(extra = {}, env = process.env, exists = existsSync
    A browser that died is relaunched. It goes down with the process: Playwright kills
    the browsers it launched on exit, and every runner ends in process.exit. */
 let shared = null;
+/* THE SCREEN A TEST READS (2026-12-31). A computer draws the new interface and nothing else, so a page opens as one unless the test says otherwise. A phone
+   and a tablet whose player went back to Classic still draw the old windows (src/render/phone-look.js), so every touched page opens as that player's
+   (classic below); a test of what a phone or a tablet draws by itself says so: its page takes the key out again (FRESH). A test of those windows says `// screen: tablet` in its header, and every page it opens is a touch screen's unless
+   that page asks for a mouse ({ hasTouch: false }); a page of another test takes { hasTouch: true } itself. */
+export const TABLET = Object.freeze({ hasTouch: true });
+export const ofTablet = (test = process.argv[1]) => !!test && existsSync(test) && /^\/\/ screen: tablet\b/m.test(readFileSync(test, 'utf8'));
+let tablet = null;
+
+/** A touched page opens as a player's who went back to the Classic screens, unless the test picked before. */
+export async function classic(ctx) {
+  await ctx.addInitScript(() => { try { if (!sessionStorage.getItem('hr-t-look') && !localStorage.getItem('hr-phone-look')) localStorage.setItem('hr-phone-look', 'old'); } catch (e) { /* about:blank has no store */ } });
+  return ctx;
+}
+/** ...and as a new player's: what the phone or tablet draws by itself (a page's own init script, or its context's after `classic`). */
+export const FRESH = (at) => at.addInitScript(() => { try { if (!sessionStorage.getItem('hr-t-look')) { sessionStorage.setItem('hr-t-look', '1'); localStorage.removeItem('hr-phone-look'); } } catch (e) { /* about:blank */ } });
+
 export async function leaseBrowser(chromium, extra = { headless: true }) {
   let browser = shared && await shared.catch(() => null);
   if (!browser || !browser.isConnected()) {
@@ -110,7 +126,7 @@ export async function leaseBrowser(chromium, extra = { headless: true }) {
   }
   const mine = new Set();
   return {
-    newContext: async (o) => { const c = await browser.newContext(o); mine.add(c); return c; },
+    newContext: async (o) => { const all = (tablet ??= ofTablet()) ? { ...TABLET, ...o } : o, c = await browser.newContext(all); mine.add(c); if (all && all.hasTouch) await classic(c); return c; },
     close: async () => { for (const c of mine) await c.close().catch(() => {}); mine.clear(); },
   };
 }

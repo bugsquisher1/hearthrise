@@ -10,7 +10,6 @@
 // read after the joins (hr_boot) is every one's catch-up and its push's base (no hr_load each, no rebase each, no whole frame after).
 // Old-laptop player 10-31: 64 calls and 1.45 MB in 2 minutes hidden. Timing only: nothing here is read as owned or spent.
 // ════════════════════════════════════════════════════════════════════════
-import { bootOf } from './boot-read.js';
 import { seed, holdFrames, releaseFrames, takeWhole } from './join-read.js';
 
 /**
@@ -74,13 +73,13 @@ export async function back(account, viewedHunter) {
   if (!joins.length) return;
   const set = account._timers.setTimer || ((fn, ms) => setTimeout(fn, ms));
   const bound = new Promise((done) => set(() => done(false), account.config.joinWaitMs));
-  const landed = [];
+  const landed = [], alone = [];
   for (const [cs, ok] of await Promise.all(joins.map(([cs, p]) => Promise.race([p, bound]).then((ok) => [cs, ok === true])))) {
-    if (ok && !account._away && !account._ending) landed.push(cs); else backAlone(cs);
+    if (ok && !account._away && !account._ending) landed.push(cs); else backAlone(cs, (x) => alone.push(x));
   }
+  if (alone.length) account._together.ask(alone);   // one read, not one each
   if (!landed.length) return;
-  const boot = bootOf(await account.server.rpc('hr_boot', { p_slots: landed.map((cs) => cs.slot), p_view: null, p_roster: false }), account.config);
-  for (const cs of landed) backRead(cs, boot ? boot.answerOf(cs.slot).body : null, !!boot && boot.seeded.has(cs.slot));
+  await account._together.woken(landed);   // together.js: a slow read holds nobody's frames for long
 }
 
 /** THE ACCOUNT'S ONE READ CAME for a batched hero (back): `body` is the hero (hr_boot's answer for it) and, `seeded`, its
@@ -96,18 +95,18 @@ export function backRead(cs, body, seeded) {
 }
 
 /** A batched hero whose join did not land in time (or the page went away again): it catches up by itself, and its join, when it lands,
-    asks as any join does (a rebase, and in town one hello). @param {any} cs */
-export function backAlone(cs) {
+    asks as any join does (a rebase, and in town one hello). @param {any} cs @param {(cs: any) => void} [read]  its plain read, asked with the others' */
+export function backAlone(cs, read) {
   const pending = !!cs._joining;
   cs._joining = null;
   releaseFrames(cs);
   /* landed after the wait (it asked nothing then): the join's own asks, now */
-  if (!pending && cs._joinLanded) { cs._joinLanded = false; cs._rebase(); catchUp(cs, false); } else catchUp(cs, true);
+  if (!pending && cs._joinLanded) { cs._joinLanded = false; cs._rebase(); catchUp(cs, false, read); } else catchUp(cs, true, read);
 }
 
 /** BACK ON SCREEN, ONE HERO'S OWN CATCH-UP: a viewed hunter's settle (its live start point), an unviewed hunter's plain read, and in
-    town the hello its join asks (or one now when it has no join to ask it: `joined` false). @param {any} cs @param {boolean} joined */
-export function catchUp(cs, joined) {
+    town the hello its join asks (or one now when it has no join to ask it: `joined` false). @param {any} cs @param {boolean} joined @param {(cs: any) => void} [read] */
+export function catchUp(cs, joined, read = (x) => { x.load(); }) {
   if (cs._closed || cs._away) return;
-  if (cs._huntOpen()) { if (cs._viewed) backHello(cs); else cs.load(); cs._armHuntPoll(); } else if (!joined) cs.hello();
+  if (cs._huntOpen()) { if (cs._viewed) backHello(cs); else read(cs); cs._armHuntPoll(); } else if (!joined) cs.hello();
 }

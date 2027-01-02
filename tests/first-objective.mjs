@@ -23,12 +23,11 @@
 //  THE FIRST OBJECTIVE IS NEVER UNDER CHAT (designer D-1 section 1.3, FB-5): at 1280x720 and 1920x1080 with Chat small or open at its home,
 //  the coach's card and the control it rings stand clear of Chat, the ring is a screen control, and so in the window it opens.
 // ════════════════════════════════════════════════════════════════════════
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 import { chromium } from 'playwright';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { leaseBrowser } from './_chrome.mjs';
-import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
+import { ROOT, serve, SDK_STUB, signIn as enter } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { isMain } from './_is-main.mjs';
@@ -85,7 +84,8 @@ export async function check(size, overrides, form = 'window') {
   for (const [rel, fn] of Object.entries(overrides || {})) served[rel] = fn(await readFile(join(ROOT, rel), 'utf8'));
   const { server, port } = await serve(served);
   const browser = await leaseBrowser(chromium);
-  const ctx = await browser.newContext({ viewport: { width: size.width, height: size.height } });
+  /* the plate is the old interface's, which a tablet still draws; a computer's Chat stands at its home from the start */
+  const ctx = await browser.newContext({ viewport: { width: size.width, height: size.height }, hasTouch: form === 'plate' });
   try {
     const page = await ctx.newPage();
     page.setDefaultTimeout(20000);
@@ -93,10 +93,7 @@ export async function check(size, overrides, form = 'window') {
     const s = { env, version: 1, residue: form === 'window' ? { chatOpen: { on: true, at: 1 } } : {} };
     await stub(page, s);
     await page.goto('http://127.0.0.1:' + port + '/play.html', { waitUntil: 'load', timeout: 45000 });
-    await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
-    await page.fill('input[name=email]', 'qa@example.test');
-    await page.fill('input[name=password]', 'not-a-real-password');
-    await page.click('.auth-submit');
+    await enter(page);
     await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
     await page.click('[data-app="play"][data-slot="0"]');
     const tag = size.width + 'x' + size.height + ' ' + form;
@@ -147,10 +144,7 @@ export async function checkOffer(size, overrides) {
     const s = { env, version: 1, residue: {} };
     await stub(page, s);
     await page.goto('http://127.0.0.1:' + port + '/play.html', { waitUntil: 'load', timeout: 45000 });
-    await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
-    await page.fill('input[name=email]', 'qa@example.test');
-    await page.fill('input[name=password]', 'not-a-real-password');
-    await page.click('.auth-submit');
+    await enter(page);
     await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
     await page.click('[data-app="play"][data-slot="0"]');
     if (!(await wait(page, () => document.querySelector('.hs-pointer.is-offer')))) { fails.push(tag + ' CONTROL: the offer card never came up'); return fails; }
@@ -177,9 +171,9 @@ export async function checkOffer(size, overrides) {
 
 /* Each mutant is served over the page's own copy, never written to the tree. */
 const MUTANTS = [
-  /* Chat's home moved under the icon row, where the card docks (the icon row itself, and so the ring on Hunts, stays clear) */
-  ['Chat opens where the card docks (FO-1)', { 'src/styles/shell.css': (css) => css + '\n[data-hs-win="chat"] { left: auto !important; right: 0 !important; top: 58px !important; bottom: auto !important; }\n' }, 'FO-1'],
-  ['Chat opens over the icon row (FO-2)', { 'src/styles/shell.css': (css) => css + '\n[data-hs-win="chat"] { left: auto !important; right: 0 !important; top: 0 !important; bottom: auto !important; }\n' }, 'FO-'],
+  /* a computer's Chat moved over the dock at the lower right, where the card points (the dock itself, and so the ring, stays clear) */
+  ['Chat opens where the card docks (FO-1)', { 'src/styles/shell.css': (css) => css + '\n[data-hs-win="chat"] { left: auto !important; right: 0 !important; top: 330px !important; bottom: auto !important; }\n' }, 'FO-1'],
+  ['Chat opens over the dock (FO-2)', { 'src/styles/shell.css': (css) => css + '\n[data-hs-win="chat"] { left: auto !important; right: 0 !important; top: 560px !important; bottom: auto !important; }\n' }, 'FO-'],
   /* a new account's small Chat (the plate) moved where the card docks */
   ['Chat\'s plate stands where the card docks (FO-1, plate)', { 'src/styles/shell.css': (css) => css + '\n.hs-peek { position: fixed !important; left: auto !important; right: 0 !important; top: 58px !important; bottom: auto !important; }\n' }, 'FO-1', null, 'plate'],
   /* lane/roads-polish: the offer card at a tip's width again, and the tip's ring left on while the offer owns the box */
@@ -190,7 +184,7 @@ const MUTANTS = [
      mutant takes both down, and the Hunts icon rings */
   ['the tip\'s ring stays while the offer stands (FO-5)', { 'src/shell/launcher-coach.js': (js) => swapOnce(
     swapOnce(js, '  return !!said && !!said.offerShown(cs) && !coachCovered(wm);', '  return false;'),
-    'const plan = !all.length || (card && (card.door || card.quest)) || coachOnScreen(roots, card) || phoneLook(ctx.doc) ? all :', 'const plan = true ? all :') }, 'FO-5', OFFER_SIZES[0]],
+    'const plan = !all.length || (card && (card.door || card.quest)) || coachOnScreen(roots, card) || (phoneLook(ctx.doc) && !ctx.doc.documentElement.hasAttribute(\'data-ph-page\')) ? all :', 'const plan = true ? all :') }, 'FO-5', OFFER_SIZES[0]],
 ];
 /* a mutant's one swap: its anchor must stand exactly once, or the mutant is a harness fault (never a silent no-op) */
 function swapOnce(text, from, to) {

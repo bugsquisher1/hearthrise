@@ -39,7 +39,7 @@
 //  viewed hero found off the top list; empty boards honest; refusals in words and not
 //  hammered; only sourced boards offered; a sheet on the phone. --mutate plants nine.
 // ════════════════════════════════════════════════════════════════════════
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+// screen: tablet (the old Leaderboards; a computer's are read by social-iron)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -163,8 +163,8 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
 
   const { server, port } = await serve(overrides);
   const browser = await leaseBrowser(chromium);
-  const open = async (viewport, touch) => {
-    const ctx = await browser.newContext({ viewport, hasTouch: !!touch, isMobile: false });
+  const open = async (viewport) => {
+    const ctx = await browser.newContext({ viewport });
     const page = await ctx.newPage();
     page.setDefaultTimeout(6000);
     page.setDefaultNavigationTimeout(30000);   // a page load is the machine's, not a rule (a cold load on a busy runner passed 6 s: run 44979114749 in-page-39)
@@ -267,7 +267,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
     { // HP-8
-      const { ctx, page, errors, s } = await open({ width: 922, height: 423 }, true);
+      const { ctx, page, errors, s } = await open({ width: 922, height: 423 });
       await page.keyboard.press('z');
       const drawn = await wait(page, () => document.querySelectorAll('[data-hs-win="honor"] .hr-roll:not(.hr-near) > .hr-line').length >= 4);
       await page.waitForTimeout(600);   // the 120 ms slide-in ends and the World makes room for the sheet

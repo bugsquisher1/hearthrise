@@ -15,9 +15,8 @@
 import { bagCapOf, bagOf, equipmentOf, skillsOf, roleOf, rulesOf } from '../../session/item-sections.js';
 import { levelOf } from '../../session/character-sections.js';
 import { settingsOf } from '../../session/hunt-sections.js';
-import { wornPiecesOf, freePiecesOf } from '../../session/piece-sections.js';
+import { wornPiecesOf } from '../../session/piece-sections.js';
 import { wearPiece } from '../../session/piece-intents.js';
-import { anyoneWears, pieceSeats, wearsWeight, wields } from '../piece-suits.js';
 import { text, cls, prop, attr } from '../../render/paint.js';
 import { runIntent } from '../intent-words.js';
 import { upgradePlan, upgradeWords, preferredWeight, dressWeight } from '../upgrade-plan.js';
@@ -30,13 +29,15 @@ import { lateImport } from '../../utils/late-import.js';
 /* asked for by a full bag alone; not a literal import(), as ../watch-doors.js says */
 const ROOM_URL = new URL('../wear-room.js', import.meta.url).href + new URL(import.meta.url).search;
 
-/** THE ACCOUNT'S FREE RARES THIS HERO MAY PUT ON (blind playthrough 2026-12-13, C2-F7: a Rare Oak Staff, the worn staff's numbers and a
-    Trait, was never offered): the free pieces whose Traits are sized on this hero's seat (../piece-suits.js pieceSeats, the row's own
-    "Suits <name>"), so Equip upgrades never puts a tank's Rare on the archer; and a weapon of the kind it wields, armor of its role's
-    weight, or a jewel or a cape, with another seat's Trait, as its base alone, the Trait no gain. [] before the server has said the seat. */
-export function freeFor(cs) {
-  const seat = (roleOf(cs) || {}).id;
-  return seat ? freePiecesOf(cs).flatMap((p) => (pieceSeats(p).includes(seat) ? [p] : wields(cs, p.base) || wearsWeight(cs, p.base) || anyoneWears(p.base) ? [{ ...p, traits: [], suits: pieceSeats(p) }] : [])) : [];
+/* THE RARES' OWN RULES COME LATE (../free-rares.js: Item Details' verdict is 4 KB the town's first paint does not need, SITE-10). Asked for at the first read, a
+   moment after the page opens; until it is here no free Rare is offered and a worn one counts whole. Every window that marks gear brings it along itself. */
+const RARES_URL = new URL('../free-rares.js', import.meta.url).href + new URL(import.meta.url).search;
+let rares = null, asked = false;
+/** free-rares.js, once it is here. */
+export const setRares = (r) => { rares = r; };
+function raresHere() {
+  if (!rares && !asked) { asked = true; lateImport(RARES_URL).then(setRares, () => { asked = false; }); }
+  return rares;
 }
 
 /** The free Rares `cs` may take in a press for the whole party: none a hero before it took (`taken`), and one worn for its base alone waits for the
@@ -44,14 +45,14 @@ export function freeFor(cs) {
 export const freeInParty = (cs, free, taken, party) => free.filter((p) => !taken.has(p.id) && !(p.suits && party.some((o) => o !== cs && p.suits.includes((roleOf(o) || {}).id))));
 
 /** THE HERO AS THE UPGRADE PICK READS IT (src/core/upgrade-pick.js): its bag, worn set, skills, Level, worn Trait pieces, the free Rares
-    its seat suits (freeFor) and the weight a tie goes to, all from the server's sections. `over`: { bag, equipment } read instead
+    its seat suits (../free-rares.js freeFor) and the weight a tie goes to, all from the server's sections. `over`: { bag, equipment } read instead
     (upgradeOf's own), with no free Rare (the company's Start wears the `equip` delta only). Shared with ../loot-for.js. */
 export function wearInput(cs, over) {
   const lv = levelOf(cs), s = settingsOf(cs);
-  const eq = (over && over.equipment) || equipmentOf(cs) || {}, rules = rulesOf(cs), chosen = dressWeight(eq);
+  const eq = (over && over.equipment) || equipmentOf(cs) || {}, rules = rulesOf(cs), chosen = dressWeight(eq), own = over ? null : raresHere();
   /* a stack the player locked is never on the pick, as the server's own read leaves it (upgrade-pick.js wearInputOf) */
-  return { bag: ((over && over.bag) || bagOf(cs) || []).filter((r) => !(rules && rules.locked.has(r.id))), equipment: eq, skills: skillsOf(cs), level: lv ? lv.level : null, pieces: wornPiecesOf(cs),
-    free: over ? [] : freeFor(cs), chosen, prefer: preferredWeight(chosen, eq, s ? s.role : null) };
+  return { bag: ((over && over.bag) || bagOf(cs) || []).filter((r) => !(rules && rules.locked.has(r.id))), equipment: eq, skills: skillsOf(cs), level: lv ? lv.level : null, pieces: own ? own.wornAtWork(cs) : wornPiecesOf(cs),
+    free: own ? own.freeFor(cs) : [], chosen, prefer: preferredWeight(chosen, eq, s ? s.role : null) };
 }
 
 /** This character's plan, from what the server sent (empty `ops` when nothing is better); a tie between armor weights

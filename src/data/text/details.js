@@ -153,7 +153,6 @@ export const DETAILS_TEXT = Object.freeze({
   open_cache: 'Open Cache',
   unlock_outfit: 'Unlock Outfit',
   imbue_on: 'Imbue {slot}',
-  why_town: 'Available in Town',
   why_locked: 'Item Locked',
   why_level: 'Current Level {have}',
   why_skill: 'Current {skill} {have}',

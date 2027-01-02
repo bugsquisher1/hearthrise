@@ -41,7 +41,6 @@ import { playOf, signatureRuleOf } from '../item-lore.js';
 import { runIntent } from '../intent-words.js';
 import { roleName } from '../role-name.js';
 import { asksFirst, askStands, holdAsks } from '../armed-ask.js';
-import { leaveNow } from '../return-report.js';
 import '../../data/text/late/early.js';
 import { skillWord } from '../training-words.js';
 import { takeSquareWish } from '../rare-square.js';
@@ -58,7 +57,7 @@ import { allOwn, comingHome, counted, evenOf, readMates, toldOf } from './report
 import { spriteOf as roleSprite, wayWord } from './recruit.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
 import { tallyOf } from '../../session/tally-sections.js';
-import { dressReport, patchSide, netOf, gemOf, lootKept, STEADY_MS } from './report-side.js';
+import { actSide, dressReport, patchSide, netOf, gemOf, lootKept, STEADY_MS } from './report-side.js';
 import { findFacts, findOf, pickFind, pickPiece, pickSeals, sideOf, placeFacts } from './report-find.js';
 import { actGear } from './report-gear.js';
 import { actSalvage, actSell, patchSalvage, patchSell, twoLines } from './report-sell.js';
@@ -71,6 +70,7 @@ import { heldCard, tipsOn } from '../launcher-coach.js';
 import { reportStep } from '../iron-steps.js';
 import { endOf, endCards, partyClimb, patchEnd, readClimbers } from './report-ends.js';
 import '../../data/text/late/details.js';
+import '../../data/text/late/sheet.js';
 const SEAL = 'seal', KINDS = Object.freeze(['rare', 'very_rare', 'signature']);
 /* how many Rares the shelf keeps, and how many lines a comparison shows on a short and a tall screen (the last one opens the rest) */
 const SHELF_MAX = 24, NAME_CH = 14;
@@ -340,7 +340,7 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   cls(el.querySelector('.rr-sheet'), 'is-sealed', sealed || busy); cls(el.querySelector('.rr-sheet'), 'is-inked', inked);
   /* a find is a phone's whole page, read from its top, with the way back to the report on it */
   const back = /** @type {any} */ (el.querySelector('.rr-back')), page = inked && phoneLook(ctx.doc);
-  if (page && back.hidden) el.parentElement.scrollTop = 0;
+  if (page && back.hidden) for (const box of [el.parentElement, el.closest('.hsum-card')]) if (box) box.scrollTop = 0;
   prop(back, 'hidden', !page); cls(el.parentElement, 'is-find', page);
   cls(el, 'is-alone', !p);
   rows(el.querySelector('.rr-stacks'), still ? st.lay : [], { key: (s) => s.r, build: () => element(ctx.doc, '<li><span></span><b></b></li>'),
@@ -584,12 +584,3 @@ const stackAt = (canvas, lay, x) => {
   const b = canvas.getBoundingClientRect(), at = (x - b.left) / (b.width || 1) * SHEET[0];
   return lay.length ? lay.slice().sort((p, q) => Math.abs(p.cx - at) - Math.abs(q.cx - at))[0].r : null;
 };
-
-/** The foot's own presses: Leave Hunt and Return to Town. True when it was one of them. Leave Hunt asks on the foot's own line, beside its Confirm (H136: the question stood 420 px above it). */
-function actSide(ctx, sc, action, repaint) {
-  if (action === 'rare-home') { ctx.wm.close('hunt-summary'); return true; }
-  if (action !== 'rare-leave') return false;
-  if (sc.pending || asksFirst(sc, { key: 'leave', words: t('early.wb_leave_ask') })) { repaint(); return true; }
-  runIntent(sc, repaint, () => leaveNow(ctx), t('early.wb_leaving'), () => '', ctx.character);
-  return true;
-}

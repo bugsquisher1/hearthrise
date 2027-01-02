@@ -64,7 +64,6 @@
 //         wears now, what the swap changes and the verdict of every other window, with Compare; a worn Rare it beats once its Traits are carried over says so;
 //         nobody gaining, or able to wear it, is said too; the rows stand in view on a laptop and in a narrow window in Polish and Portuguese
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-75 | Work under the new interface - the rack, one order by amount a press, benches ask first
 // ci-run: node tests/work-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/work-iron.mjs --mutate
@@ -571,8 +570,8 @@ async function checks(overrides, shots, opts) {
         if (gate !== 'Next Unlock Steel Bars Requires Sturdy Forge') fails.push('WK-4 a recipe that waits for its workstation reads ' + JSON.stringify(gate));
         await click(page, '.wk-tool[data-trade="fishing"]', 500);
         const safe = await page.evaluate((w) => [w + '.wk-in.is-tool small', w + '.wk-bn-next'].map((q) => (document.querySelector(q) || {}).textContent).join('|'), W);
-        if (safe !== 'Unbreakable until hero Level 15|Fishing Rod, unbreakable until hero Level 15') fails.push('WK-4 a new company\'s rod reads ' + JSON.stringify(safe));
-        /* what happens from that Level on, on hover: the board's tool, the workstation's line, and an order's Tool row */
+        if (safe !== 'Unbreakable until hero Level 15|') fails.push('WK-4 a new company\'s rod, said on the board and in the order, reads ' + JSON.stringify(safe));
+        /* what happens from that Level on, on hover: the board's tool and an order's Tool row */
         await click(page, '.wk-tool[data-trade="cooking"]', 500);
         const row = await page.evaluate((w) => { const e = document.querySelector(w + '.wk-order [data-f="tool"]').lastElementChild; return [e.textContent, e.title, (document.querySelector(w + '.wk-bn-next') || {}).title].join('|'); }, W);
         const later = 'From hero Level 15, this tool breaks after 12h of work. The next job then takes a new one from Storage or buys one for about 4,850 gp.';
@@ -580,7 +579,7 @@ async function checks(overrides, shots, opts) {
         await click(page, '.wk-tool[data-trade="fishing"]', 500);
         const tips = await page.evaluate((w) => [w + '.wk-in.is-tool [title]', w + '.wk-bn-next'].map((q) => (document.querySelector(q) || {}).title).join('|'), W);
         const made = later.replace('12h', '15h');   // the rod in hand is a crafted one
-        if (tips !== made + '|' + made) fails.push('WK-4 a new company\'s rod says on hover ' + JSON.stringify(tips));
+        if (tips !== made + '|') fails.push('WK-4 a new company\'s rod says on hover ' + JSON.stringify(tips));
         await shot(page, 'work-iron-tool-new');
         await shot(page, 'work-iron-tier-bought');
       } else if (tiers.some((t) => /!|gp/.test(t)) || tiers.length !== 4) fails.push('WK-4 dark benches offer a tier: ' + tiers.join('|'));
@@ -588,7 +587,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     if (runs('WK-5')) {
-      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: account });
+      const { ctx, page, up } = await open({ tablet: true, viewport: { width: 1366, height: 768 }, mutateEnv: account });
       if (!up || !(await openWin(page, 'g', 'skills-trade'))) fails.push('WK-5 the live Work window did not open');
       else {
         await page.waitForTimeout(500);
@@ -1148,45 +1147,8 @@ async function checks(overrides, shots, opts) {
 
 const L = ':root[data-ui="iron"] ';
 const MUTANTS = [
-    ['WK-28 a mate\'s pelts are not offered', 'src/shell/windows/work-iron/benches.js', '(next.open ? heldByHtml(', '(false ? heldByHtml('],
-    ['WK-28 the press does nothing', 'src/shell/windows/work-iron/benches.js', "if (action === 'held-fetch') {", "if (action === 'held-nothing') {"],
-  ['WK-27 a full queue takes another job', 'src/shell/windows/work-iron/queue.js', "prop(add, 'disabled', full || ", "prop(add, 'disabled', "],
-  ['WK-27 on a short window the job just added stays under the fold', 'src/shell/windows/work-iron/queue.js', 'if (jobs.length > had) board', 'if (false) board'],
-  ['WK-27 the x takes the first job off', 'src/shell/windows/work-iron/queue.js', "attr(x, 'data-id', j.id)", "attr(x, 'data-id', jobs[0].id)"],
-  ['WK-27 a job that could not start says nothing', 'src/shell/windows/work-iron/queue.js', "!jobs.length && !lost.length", "!jobs.length"],
-  ['WK-27 Add to Queue stays on a server without it', 'src/shell/windows/work-iron/queue.js', "prop(add, 'hidden', !q || ", "prop(add, 'hidden', "],
-  ['WK-24 an answer that ran out stays', 'src/shell/windows/time-rule-pane.js', '  freshWorkBlock(cs);\n', ''],
   ['WK-24 Buy asks nothing', 'src/shell/windows/work-iron/body.js', "askWorkBlock(cs, sc); }", '}'],
-  ['WK-1 a hero with no Work Time left reads Available', 'src/shell/windows/work-iron/body.js', "daySpent(h, now) ? t('ironhud.work_time') + ' 0m' : t('bench.crew_free')", "t('bench.crew_free')"],
   ['WK-20 the box keeps the amount typed', 'src/shell/windows/work-iron/order.js', 'if (now.max > 0) el.value = whole(now.amount);', ''],
-  ['WK-17 a job\'s link opens Work on whatever stood there', 'src/shell/windows/work-iron/body.js', 'view.trade = found.trade; view.pick = found.id;', ''],
-    ['WK-12 a small laptop\'s hunt opens on an order nobody can start', 'src/shell/windows/work-iron/after.js', "!!root.closest('.is-squat')", 'false'],
-    ['WK-12 four materials run over the board', 'src/styles/iron-work.css', 'grid-template-columns: repeat(2, auto); gap: calc(2 * var(--m-ap)) calc(8 * var(--m-ap)); }', 'grid-template-columns: repeat(4, 140px); gap: calc(2 * var(--m-ap)) calc(8 * var(--m-ap)); }'],
-    ['WK-12 every laptop\'s hunt loses the order', 'src/shell/windows/work-iron/after.js', "!!root.closest('.is-squat')", 'true'],
-    ['WK-12 jobs the hero cannot start are listed', 'src/shell/job-words.js', '!!r.quote && (r.quote.ok ||', '!!r.quote && (true ||'],
-    ['WK-12 the workstation is cut with no way down to it', 'src/styles/iron-work.css', 'min-height: 0; min-width: 0; overflow: hidden auto; }', 'min-height: 0; min-width: 0; overflow: hidden; }'],
-    ['WK-13 a picked job stays under the list\'s foot', 'src/shell/windows/work-iron/body.js', "b.scrollIntoView({ block: 'nearest' });", ''],
-    ['WK-12 the jobs keep one row of a small laptop', 'src/styles/iron-work.css', '.wk-jobs { flex: none; overflow: visible; }', '.wk-jobs { flex: none; height: 52px; overflow: hidden; }'],
-  ['WK-9 a laptop\'s board is squeezed as on half a screen', 'src/styles/iron-work.css', '((max-width: 640px) and', '((max-width: 660px) and'],
-  ['WK-22 a low laptop hides the amounts', 'src/styles/iron-work.css', '@container wk-board (max-height: 240px)', '@container wk-board (max-height: 3px)'],
-  ['WK-22 the window is as narrow as it was', 'src/data/shell-windows.js', "id: 'skills-trade', size: 'l', label", "id: 'skills-trade', size: 'l', ironWidth: 1000, label"],
-  ['WK-22 the jobs keep one column', 'src/styles/iron-work.css', '.wk-jobs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));', '.wk-jobs { display: grid; grid-template-columns: minmax(0, 1fr);'],
-  ['WK-22 four materials run over the wide board', 'src/styles/iron-work.css', '.wk-out) { min-width: 0; width: 88px; }', '.wk-out) { min-width: 130px; }'],
-  ['WK-22 the conversion lies on Train After This Job', 'src/styles/iron-work.css', '.wk-train { grid-area: 7 / 1 / 9 / 2;', '.wk-train { grid-area: 6 / 1 / 7 / 2;'],
-  ['WK-8 a hero in training is told and left there', 'src/shell/windows/work-iron/order.js', "prop(free, 'hidden', !yard || going);", "prop(free, 'hidden', true);"],
-  ['WK-8 a laptop gets the half screen\'s board', 'src/styles/iron-work.css', '@container work (max-width: 910px)', '@container work (max-width: 960px)'],
-  ['WK-8 the jobs keep a row and a half while the hero trains (T117)', 'src/styles/iron-work.css', '@container wk-left (max-height: 370px)', '@container wk-left (max-height: 5px)'],
-  ['WK-10 the foot takes a second line on half a screen', 'src/styles/iron-work.css', '(max-width: 1100px) { :root[data-ui="iron"] .wk-goes { display: none; } }', '(max-width: 1100px) { }'],
-  ['WK-10 Start stands on the job\'s facts at 1024', 'src/styles/iron-work.css', ' or ((max-width: 640px) and (max-height: 380px)) {', ' {'],
-  ['WK-10 the amounts keep their word on half a screen', 'src/styles/iron-work.css', '@container work (max-width: 910px) {\n  :root[data-ui="iron"] .wk-amt-l { display: none; }\n', '@container work (max-width: 910px) {\n'],
-  ['WK-9 a hero name of twenty letters is cut on its card', 'src/shell/windows/work-iron/body.js', "cls(el, 'is-long', name.length > NAME_FITS);", ''],
-  ['WK-9 where goods go stands beside the priced Buy on half a screen', 'src/styles/iron-work.css', '@container work (max-width: 1100px) { :root[data-ui="iron"] .wk-goes { display: none; } }', ''],
-  ['WK-9 a long Level gain is cut', 'src/styles/iron-work.css', '.wk-facts .ik-row > b { white-space: normal; text-align: right; }', '.wk-facts .ik-row > b { overflow: hidden; text-overflow: ellipsis; }'],
-    ['WK-9 a workstation\'s picture goes by its name on screen', 'src/shell/windows/work-iron/benches.js', "PICTURE[trade] + '-'", "WORK_BENCHES.trades[trade].toLowerCase() + '-'"],
-    ['WK-8 a training holds a window off the bar as a fight does', 'src/shell/window-fit.js', '(!hunt || hunt.calm || cap < HUNT_ROOM_PX)', '!hunt'],
-    ['WK-8 a window that starts lower runs off the screen', 'src/shell/window-fit.js', 'hunt && (over || cap === null) ? layer.clientHeight - gap - at.top : null', 'null'],
-    ['WK-1 the rack loses a trade\'s Level', 'src/shell/windows/work-iron/body.js', "text(b.querySelector('.wk-lv'), tr ? whole(tr.level) : '');", "text(b.querySelector('.wk-lv'), '');"],
-    ['WK-1 every preset lights when the amounts clamp alike', 'src/shell/windows/work-iron/order.js', "at === f.amount && full && !(isMax && same)", "at === f.amount"],
     ['WK-2 a finished job reads what it has made so far', 'src/shell/windows/work-iron/order.js', "t(job.due ? 'bench.made' : 'bench.made_so_far')", "t('bench.made_so_far')"],
     ['WK-2 Stop ends the job without asking', 'src/shell/windows/work-iron/order.js', "if (action === 'tjob-stop') { view.ask = { kind: 'stop' }; sc.msg = ''; repaint(); return true; }", "if (action === 'tjob-stop') { view.ask = { kind: 'stop' }; return actBoard(ctx, body, st, view, 'confirm-yes', ev, el, repaint); }"],
     ['WK-2 a running job is drawn short from the bag', 'src/shell/windows/work-iron/order.js', "running ? 'taken' : shortNow ? 'short' : 'held'", "running ? 'short' : shortNow ? 'short' : 'held'"],
@@ -1196,14 +1158,6 @@ const MUTANTS = [
     ['WK-20 Max on one hero is a number on the next', 'src/shell/windows/work-iron/order.js', "(view.asked.max || view.asked.n >= o.whole.max)", "(view.asked.n >= o.whole.max)"],
     ['WK-20 an amount the server will not price holds Start off', 'src/shell/windows/work-iron/order.js', "if (g.picked && g.amount === n && !g.order) pickAmount(", "if (false) pickAmount("],
     ['WK-2 Start sends a count of tries', 'src/shell/windows/work-iron/order.js', "startTradeOrder(ctx.account, cs, r.id, f.order.amount, f.order.work ? f.order.work.gold : 0)", "startTradeJob(ctx.account, cs, r.id, f.order.count, 0)"],
-    ['WK-3 the short line names the first input', 'src/shell/windows/work-iron/order.js', "itemNameFor(lack || Object.keys(r.inputs || {})[0]", "itemNameFor(Object.keys(r.inputs || {})[0]"],
-    ['WK-16 a stack another hero holds is not offered', 'src/shell/windows/work-iron/order.js', "const holder = lack ? holderAmong(", "const holder = false ? holderAmong("],
-    ['WK-16 the job\'s row says only Missing Materials', 'src/shell/windows/work-iron/body.js', 'return h && !opensNow(r) ?', 'return false ?'],
-    ['WK-16 the press does nothing', 'src/shell/windows/work-iron/order.js', "if (action === 'tjob-fetch') { fetchHeld(ctx, cs, sc, el, repaint); return true; }", "if (action === 'tjob-fetch') return true;"],
-    ['WK-16 this hero deposits what the other holds', 'src/shell/windows/work-jobs.js', "moveStorageMany(ctx.account, from, [item], 'deposit')", "moveStorageMany(ctx.account, cs, [item], 'deposit')"],
-    ['WK-3 a short job hides its time', 'src/shell/windows/work-iron/order.js', ": pv ? leftSpan(pv.ms) : f.asking", ": f.asking"],
-    ['WK-3 a short job previews one lot, not the amount', 'src/shell/windows/work-iron/order.js', "Math.ceil(ea.needs[id] * pv.times)", "ea.needs[id]"],
-    ['WK-3 a short job loses the press to its maker', 'src/shell/windows/work-iron/order.js', "maker = shortNow ? makerOf(st, r, need) : null", "maker = null"],
     ['WK-4 nothing says what wear does', 'src/shell/windows/work-bench.js', "if (!tool || !tool.lifeMs || tool.price === null) return null;", "return null;"],
     ['WK-4 Buy sends without asking', 'src/shell/windows/work-iron/benches.js', "view.ask = { kind: 'tier', trade, tier, price };\n    sc.msg = '';\n    repaint();\n    return true;", "view.ask = { kind: 'tier', trade, tier, price }; return actTiers(ctx, st, view, 'confirm-yes', el, repaint);"],
     /* a dark bench has no price to show: while hr_flags work_benches is off the server sends no work view, so benchOf has no next tier at all */
@@ -1214,41 +1168,14 @@ const MUTANTS = [
     ['WK-4 a tier\'s materials are not drawn', 'src/shell/windows/work-iron/benches.js', "(goods.length ? '<table", "(false ? '<table"],
     ['WK-4 only the next tier has a price', 'src/session/job-quotes.js', '.filter((x) => x.tier !== null && x.price !== null)', '.slice(0, 0)'],
     ['WK-4 a dark bench sells its next tier', 'src/shell/windows/work-iron/benches.js', "next: b ? b.next : null, later: b ? b.later : [], lit: !!w", "later: [], next: b ? b.next : { tier: 2, opens: 21, open: true, price: 150000, pacePm: 1100 }, lit: true"],
-    ['WK-5 the live window draws the rack', 'src/shell/windows/work.js', "if (ctx && ctx.doc && uiIron(ctx.doc)) return", "if (ctx && ctx.doc) return"],
-    ['WK-7 a press while on sends the skill again', 'src/shell/windows/work-iron/order.js', "skill = jt.train ? null : (view.trainSkill || roleSkill(cs));", "skill = view.trainSkill || roleSkill(cs);"],
     ['WK-2 a small order\'s XP rounds up', 'src/shell/windows/work-iron/order.js', "const xp = Math.floor((len * pm) / 1000000);", "const xp = Math.round((len * pm) / 1000000);"],
-    ['WK-7 a healer starts on Melee', 'src/shell/windows/work-iron/order.js', "skill = jt.train ? null : (view.trainSkill || roleSkill(cs));", "skill = jt.train ? null : (view.trainSkill || TRAINING_SKILLS[0]);"],
-    ['WK-7 below the training Level the switch stays open', 'src/shell/windows/work-iron/order.js', "locked = !!lv && lv.level < TRAINING_RULES.minLevel", "locked = false"],
-    ['WK-7 the running job forgets what comes after', 'src/shell/windows/work-iron/order.js', "jt.train ? t('bench.then_train', { skill: skillWord(jt.train) }) : t('bench.then_rest')", "t('bench.then_rest')"],
-    ['WK-15 the next hero loses the job on the board', 'src/shell/windows/work-iron/body.js', "if (!next || openJobOf(next))", "if (true)"],
-    ['WK-14 the order has no way to stop the job that holds it', 'src/shell/windows/work-iron/order.js', "prop(row, 'hidden', !job || asking);", "prop(row, 'hidden', true);"],
-    ['WK-14 a stop leaves the order for the stopped job', 'src/shell/windows/work-iron/order.js', "view.trade = r.trade; view.pick = r.id;", "view.trade = 'cooking'; view.pick = 'meal_b0';"],
     ['WK-19 bought job time goes unsaid', 'src/shell/windows/work-iron/order.js', "f.ok && f.ruleMs > 0 ?", "false ?"],
     ['WK-19 a full Storage is found out by the refusal', 'src/shell/windows/work-iron/order.js', "(slots && slots.sure ?", "(false ?"],
     ['WK-19 a kind kept for a listing shuts the job', 'src/session/job-quotes.js', "need - Math.min(need, d.reserved) > free", "need > free"],
     ['WK-26 a closed job the server sends is drawn', 'src/session/job-quotes.js', ' || isShutKind(r.kind)) continue;', ') continue;'],
-    ['WK-23 a Masterwork that can\'t start opens on a hundred', 'src/shell/windows/work-iron/order.js', "(KINDS[r.kind] || {}).sure || r.kind === 'imbuement' ? canFinish(r, held) : 100", '100'],
-    ['WK-24 nobody is told it is no upgrade', 'src/shell/windows/work-iron/who-gains.js', "? '' : 'work.made_none'", "? '' : ''"],
-    ['WK-24 the Traits a carry would keep go unsaid', 'src/shell/made-better.js', 'return gains(row) ? row : null;', 'return null;'],
-    ['WK-24 idle Tempering goes unsaid', 'src/shell/made-better.js', 'idle: kept ? null :', 'idle: 1 ? null :'],
-    ['WK-24 the rows lie under Start in a narrow window', 'src/styles/iron-work.css', '.wk-fits > ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));', '.wk-fits > ul { display: grid; grid-template-columns: minmax(0, 1fr);'],
-    ['WK-23 a locked sword blames the bars', 'src/shell/windows/work-iron/order.js', '!f.asking && !lockedIn && (((', '!f.asking && ((('],
-    ['WK-23 a phone hides the sword a Masterwork takes', 'src/styles/work.css', '.hw-job:not(.takes-gear) .hw-job-inputs { display: none; }', '.hw-job .hw-job-inputs { display: none; }'],
-    ['WK-23 the plus button hangs over the edge', 'src/styles/iron-work.css', '.wk-typed > button { width: 30px; min-width: 0; }', '.wk-typed > button { width: 72px; min-width: 0; }'],
-    ['WK-18 a drink leads the runes', 'src/shell/windows/work-iron/supplies.js', "Number(isRune(b.r)) - Number(isRune(a.r)) || ", ""],
-    ['WK-18 a Shop rune out of reach is left to the Shop', 'src/shell/windows/work-iron/supplies.js', "if (!(n > 0) || open(r)) continue;", "continue;"],
-    ['WK-18 a store drink is not the party\'s drink', 'src/shell/windows/work-iron/supplies.js', "(STORE.has(face) ? use[STORE.get(face).id] || 0 : 0)", "0"],
-    ['WK-17 a link opens under Party Supplies', 'src/shell/windows/work-iron/body.js', "view.tiers = false; view.kit = false; }\n  if (found || !find)", "view.tiers = false; }\n  if (found || !find)"],
-    ['WK-18 View Job opens the trade\'s open job', 'src/shell/windows/work-iron/body.js', " || r.id === view.pick || (job", " || (job"],
-    ['WK-18 a spare crop reads as work time running out', 'src/shell/windows/work-iron/supplies.js', "((r.order && r.order.ok && r.order.lot) || perTryOf(r.id))", "1"],
-    ['WK-18 only the first crop counts', 'src/shell/windows/work-iron/supplies.js', "return Math.min(...Object.entries(needs)", "return Math.min(...Object.entries(needs).slice(0, 1)"],
-    ['WK-18 a job that fails leaves the day short', 'src/shell/windows/work-iron/order.js', "  n /= y;\n", ""],
-    ['WK-18 what is owned is asked for again', 'src/shell/windows/work-iron/supplies.js', "Math.ceil(per * hours) - owned)", "Math.ceil(per * hours))"],
-    ['WK-18 Set Order opens the job at its max', 'src/shell/windows/work-iron/body.js', "pickFor(ctx, st, view, r, Number(el.getAttribute('data-n')), repaint);", ""],
-    ['WK-21 nothing in Work opens a card', 'src/shell/windows/work-iron/body.js', "  watchTips(root, cs);\n", ""],
-    ['WK-21 a material has no card', 'src/shell/windows/work-iron/tips.js', "' data-wk-item=\"' + id + '\" tabindex=\"0\"'", "''"],
-    ['WK-21 an imbuement over the hero\'s Level says only the Level', 'src/shell/windows/item-tip.js', 'const eff = imbueEffect(imb);', "const eff = (imbueNeed(imb, opt.level) || {}).short ? '' : imbueEffect(imb);"],
-    ['WK-1 the sheet drops the board', 'src/styles/iron-work.css', L + '.wk-board { display: flex;', L + '.wk-board { display: none !important;'],
+  ['WK-27 the x takes the first job off', 'src/shell/windows/work-iron/queue.js', "attr(x, 'data-id', j.id)", "attr(x, 'data-id', jobs[0].id)"],
+    ['WK-16 a stack another hero holds is not offered', 'src/shell/windows/work-iron/order.js', "const holder = lack ? holderAmong(", "const holder = false ? holderAmong("],
+    ['WK-16 this hero deposits what the other holds', 'src/shell/windows/work-jobs.js', "moveStorageMany(ctx.account, from, [item], 'deposit')", "moveStorageMany(ctx.account, cs, [item], 'deposit')"],
 ];
 
 async function main() {

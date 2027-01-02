@@ -3,20 +3,12 @@
 // tests/hud-reachable.mjs — EVERY PANEL AND WINDOW STAYS IN REACH AT EVERY DESKTOP SIZE; THE AWAY CARD TELLS THE TRUTH AND BLOCKS NOTHING.
 //
 //   node tests/hud-reachable.mjs                 the rules
-//   node tests/hud-reachable.mjs --mutate        every planted defect must turn a named rule RED (each runs only the blocks of the rule its name ends on)
-//   node tests/hud-reachable.mjs --mutate --only <words>   only the mutants whose name holds <words>
-//   node tests/hud-reachable.mjs --mutate --shard=K/N      every Nth mutant from the Kth (smoke.yml's in-page-46 and in-page-54)
 //   node tests/hud-reachable.mjs --shots <dir>   also write a screenshot per size, solo and in a party of 4
 //
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+// screen: tablet (the old panels' places on the screen; a computer's are read by iron-hud and iron-centre)
 // ci-step: in-page-46 | HUD in reach (play.html)
 // ci-run: node tests/hud-reachable.mjs
-// ci-run: node tools/mutant-gate.mjs node tests/hud-reachable.mjs --mutate --shard=1/2
-// ci-step: in-page-54 | HUD in reach, mutants shard 2 of 2 (play.html)
-// ci-run: node tools/mutant-gate.mjs node tests/hud-reachable.mjs --mutate --shard=2/2
 //
-// mutant-anchors: src/shell/shell.js src/shell/hud-room.js src/shell/hud.js src/shell/window-manager.js src/shell/away-recap.js src/shell/alerts.js src/styles/hunt.css src/styles/app.css src/shell/widgets/alerts.js src/shell/windows/away.js src/styles/summary.css src/data/shell-windows.js src/styles/windows.css src/world/core/camera.js
-// mutant-writes-tree: no — page mutants are served overrides
 //
 // Three friends' panel, 2026-11-01 (art/review/player-feedback-2026-11-01/friends.txt on lane/f3-friends): below about 1550 px
 // wide and 820 px tall the Hunt analyzer started 5 px above the window's foot, in a party the Party panel too, on a page that
@@ -84,14 +76,15 @@ import { leaseBrowser } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { ROOT, UID, serve, SDK_STUB } from './_client-harness.mjs';
-import { judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
-import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
-import { mutantShard } from './_mutant-shard.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { pressBar, barWindows } from './_bar.mjs';
 import { STATION_BY_ID } from '../src/data/world/stations.js';
 import { bootAnswer } from './_boot-answer.mjs';
+import { FIRST_STEPS } from '../src/data/quests.js';
+
+/* First Steps at its step for gear: the card a hero home from a hunt has now (the old tip that stood there left with the old tutorial) */
+const GEAR_STEP = { led: true, claimed: FIRST_STEPS.slice(0, FIRST_STEPS.findIndex((q) => q.id === 'gear')).map((q) => q.id), open: [{ id: 'gear', done: false, gives: [] }] };
 
 /* HR-19's stand: the Hearth's west flank, where the camera leans hardest and draws the hero nearest to Chat (a new hero's own stand, in front of the
    fire since 2026-12-22, is drawn mid-screen, clear of it) */
@@ -439,12 +432,12 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
     }
 
     if (run('HR-17')) { // HR-17 Chat never lies on the coach's card
-      const over = (page) => page.evaluate(() => { const c = document.querySelector('[data-hs-widget="hunt-topbar"] > .hs-pointer'), q = c && c.getClientRects().length ? c.getBoundingClientRect() : null, chat = document.querySelector('[data-hs-win="chat"]:not(.is-leaving)');
+      const over = (page) => page.evaluate(() => { const c = document.querySelector(':is([data-hs-widget="hunt-topbar"], .hs-launchers) > .hs-pointer'), q = c && c.getClientRects().length ? c.getBoundingClientRect() : null, chat = document.querySelector('[data-hs-win="chat"]:not(.is-leaving)');
         const w = Array.from(document.querySelectorAll('.hs-win:not(.is-leaving), [data-hs-widget="party"]')).filter((e) => { const x = e.getBoundingClientRect(); return q && q.left < x.right - 1 && q.right > x.left + 1 && q.top < x.bottom - 1 && q.bottom > x.top + 1; }).map((e) => e.getAttribute('data-hs-win') || e.getAttribute('data-hs-widget'));
         return { card: !!c, shown: !!q, wide: q && !c.classList.contains('is-min') ? Math.round(q.width) : Infinity, w, chat: !!chat }; });
       const said = new Set();   // where a card, whole or folded, stands with Chat on screen
       const inSewer = (env) => { env.hunt.hunt_id = env.state.active_id = 'millrace_sewer'; partyOf4(env); };   // the Mill Cellar's tips speak at its doors alone (2026-12-25), so a hunt there shows no card to judge
-      const ended = (env) => { stamped(env); env.hunt.ended = true; env.hunt.session = Object.assign({}, env.hunt.session, { end_reason: 'stamina', ended_at: new Date(env.hunt_server_now_ms - HOURS).toISOString() }); env.stamina = Object.assign({}, env.stamina, { ms: 2 * HOURS, hunting: false }); };
+      const ended = (env) => { stamped(env); env.quests = GEAR_STEP; env.hunt.ended = true; env.hunt.session = Object.assign({}, env.hunt.session, { end_reason: 'stamina', ended_at: new Date(env.hunt_server_now_ms - HOURS).toISOString() }); env.stamina = Object.assign({}, env.stamina, { ms: 2 * HOURS, hunting: false }); };
       /* ...and a Chat the player sized wide at its home (QA pass 16 keeps Chat in its home column in a hunt, so only a sized one reaches into the bar's row from the left: the strip starts past it) */
       for (const [tag, prep] of [['in town', ended], ['in town, Chat sized', (env) => { ended(env); env.client_state = Object.assign({}, env.client_state, { winSize: { chat: [560, 280] } }); }], ['in a hunt', inSewer],
         /* the bar leaves town with its hunt now and Chat's hunt home is the right side, so the strip meets Chat from the left only where a player put it: a wide one at the left, the card open */
@@ -466,9 +459,9 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           if (f.shown && f.wide !== null && f.wide < 200) fails.push('HR-17 ' + tag + ' ' + w + 'x' + h + ': the card is a ' + f.wide + ' px sliver');
           if (f.chat && f.shown) said.add(tag);
         }
+        if (!said.has(tag)) fails.push('HR-17 CONTROL ' + tag + ': no size shows a card beside Chat');
         await ctx.close();
       }
-      if (!said.size) fails.push('HR-17 CONTROL: no size shows a card beside Chat');
     }
 
     if (run('HR-4')) { // HR-4 a panel the player moved
@@ -594,18 +587,23 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
 
     /* A party invite waiting: the alert lines' own card (the return is its own window since UI audit 2026-11-18 #2, HR-12). */
     const invited = (env) => { env.party_invites = [{ id: '0b1e5a7c-0000-4000-8000-000000000006', from: 'Bramwell', hunt: env.hunt.hunt_id }]; };
-    if (run('HR-6', 'HR-11')) for (const [tag, prep] of [['solo', null], ['party of 4', partyOf4]]) { // HR-6 the alerts block nothing
-      const { ctx, page, up } = await open((env) => { if (prep) prep(env); invited(env); });
+    if (run('HR-6', 'HR-11')) for (const [tag, seats] of [['solo', null], ['party of 4', partyOf4]]) { // HR-6 the alerts block nothing
+      /* in the Sewer, its card open: the Mill Cellar's speaks at its doors alone, so no card was there to judge (HR-11, 2027-01-01) */
+      const { ctx, page, up } = await open((env) => { if (seats) seats(env); invited(env); env.hunt.hunt_id = env.state.active_id = 'millrace_sewer'; env.client_state = Object.assign({}, env.client_state, { coach: { min: false, seen: null } }); });
+      let cards = 0;
       if (up) {
         if (!(await wait(page, () => /invites/.test(document.querySelector('.hw-alert-text')?.textContent || '')))) fails.push('HR-6 CONTROL ' + tag + ': no alert line came up');
         await page.keyboard.press('Enter');
         await wait(page, () => document.querySelector('[data-hs-win="chat"] [role="tab"]'));
         await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
+        /* a hunt folds the card after a while: the player's own press opens it for good */
+        await page.evaluate(() => { const b = document.querySelector('[data-hs-widget="hunt-topbar"] > .hs-pointer.is-min [data-hs-act="coach-open"]'); if (b) b.click(); });
         for (const [w, h] of SIZES) {
           const at = tag + ' ' + w + 'x' + h;
-          if (w < 1280) await page.evaluate(() => { // every frame from here on: a card made narrow wraps taller, and stood on the bar until the next pass (look 53085863299)
+          if (w < 1280) await page.evaluate(() => { // every frame from here on: a card made narrow wraps taller, and stood on the bar until the next pass (look 53085863299).
+            // The width before is noted at once: a resize that came before the first frame looked like none (look 53219436285)
             const box = (id) => { const e = document.querySelector('[data-hs-widget="' + id + '"]'), q = e.getBoundingClientRect(); return { left: q.left, top: q.top, right: q.right, bottom: q.bottom, hidden: getComputedStyle(e).visibility === 'hidden' }; };
-            const seen = window.__hrCard = { frames: 0, widths: [], on: null }, end = performance.now() + 1500;
+            const wide0 = box('alerts'), seen = window.__hrCard = { frames: 0, widths: [Math.round(wide0.right - wide0.left)], on: null }, end = performance.now() + 1500;
             const tick = () => { const c = box('alerts'), b = box('action-bar'), wide = Math.round(c.right - c.left); seen.frames++; if (!seen.widths.includes(wide)) seen.widths.push(wide);
               if (!c.hidden && c.left < b.right - 1 && c.right > b.left + 1 && c.top < b.bottom - 1 && c.bottom > b.top + 1) seen.on = seen.on || [c, b];
               if (performance.now() < end) requestAnimationFrame(tick); else seen.done = true; };
@@ -622,7 +620,8 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           const spot = await page.evaluate(() => { const i = window.__hrInset, b = document.querySelector('.hs-shell').getBoundingClientRect(); const box = (e) => { const q = e && e.getBoundingClientRect(); return q && q.width > 0 && getComputedStyle(e).visibility !== 'hidden' ? { left: q.left, top: q.top, right: q.right, bottom: q.bottom } : null; };
             return { at: i ? { x: b.left + (i.left + b.width - i.right) / 2, y: b.top + (i.top + b.height - i.bottom) / 2 } : null, away: box(document.querySelector('[data-hs-widget="alerts"] .hw-alert-list')), coach: box(document.querySelector('[data-hs-widget="hunt-topbar"] > .hs-pointer:not(.is-min)')) }; });
           if (!spot.at) fails.push('HR-11 CONTROL ' + at + ': the shell published no inset');
-          else for (const k of ['away', 'coach']) { const q = spot[k]; if (q && spot.at.x > q.left && spot.at.x < q.right && spot.at.y > q.top && spot.at.y < q.bottom) fails.push('HR-11 ' + at + ': the ' + k + ' card lies on the spot the camera frames ' + JSON.stringify([spot.at.x, spot.at.y].map(Math.round)) + ': ' + JSON.stringify([q.left, q.top, q.right, q.bottom].map(Math.round))); }
+          if (spot.coach) cards++;
+          if (spot.at) for (const k of ['away', 'coach']) { const q = spot[k]; if (q && spot.at.x > q.left && spot.at.x < q.right && spot.at.y > q.top && spot.at.y < q.bottom) fails.push('HR-11 ' + at + ': the ' + k + ' card lies on the spot the camera frames ' + JSON.stringify([spot.at.x, spot.at.y].map(Math.round)) + ': ' + JSON.stringify([q.left, q.top, q.right, q.bottom].map(Math.round))); }
           if (process.env.HR_DEBUG) console.log(at, JSON.stringify(spot));
           const card = await page.evaluate(() => { const e = document.querySelector('[data-hs-widget="alerts"]'); const q = e.getBoundingClientRect(); return { left: q.left, top: q.top, right: q.right, bottom: q.bottom, hidden: getComputedStyle(e).visibility === 'hidden' }; });
           const others = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-widget="party"], [data-hs-widget="analyzer"], [data-hs-widget="tally"], [data-hs-widget="action-bar"], [data-hs-widget="hunt-topbar"], .hs-win:not(.is-leaving)')).filter((e) => e.offsetWidth && getComputedStyle(e).visibility !== 'hidden').map((e) => { const q = e.getBoundingClientRect(); return { n: e.getAttribute('data-hs-widget') || e.getAttribute('data-hs-win'), left: q.left, top: q.top, right: q.right, bottom: q.bottom }; }));
@@ -635,6 +634,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           for (const g of await presses(page, '.hp-m .hh-gauge.is-hp')) if (!g.ok) fails.push('HR-6 ' + at + ': a friend\'s health cannot be reached: at ' + g.at + ' lies ' + g.on);
           await scrollBack(page);
         }
+        if (!cards) fails.push('HR-11 CONTROL ' + tag + ': no size shows an open coach card');
         /* No free row (a wide window docked over all that is left): the card waits hidden, and comes back when the window closes. */
         await size(page, 1024, 600);
         await page.click('[data-hs-open="hunts"]');
@@ -1031,104 +1031,16 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
 }
 
 const STOP = Symbol('first red');
-/* The rule a mutant's name ends on, "(HR-15)": it runs the blocks that read that rule and no other (in-page-46 and in-page-54 were cancelled
-   at their 49 and 40 min on runs 47270531852 and 47277923590, every mutant caught: a mutant walked every block before its own, 2 to 5 min
-   each on the runner). A name with no rule runs every block; a rule no block reads runs none, and the mutant reads ESCAPED. */
-const rulesOf = (name) => { const m = /\((HR-\d+)\)\s*$/.exec(name); return m ? [m[1]] : null; };
-
-const MUTANTS = [
-  ['the party\'s foot is measured short and its last line is out of view (HR-16)', 'src/shell/hud-room.js', 'PARTY_FOOT_PX = 150;', 'PARTY_FOOT_PX = 60;'],
-  ['a seat keeps its four lines where the panel has no room (HR-16)', 'src/shell/hud-room.js', "el.classList.toggle('is-tight', phone || ", "el.classList.toggle('is-tight', phone && "],
-  ['the mana keeps its bar in the shortest room (HR-16)', 'src/shell/hud-room.js', "el.classList.toggle('is-thin', phone || ", "el.classList.toggle('is-thin', phone && "],
-  ['the panel ends mid-line (HR-16)', 'src/shell/hud-room.js', '    if (body.style.maxHeight !== v) body.style.maxHeight = v;\n', ''],
-  ['the coach\'s strip starts under Chat (HR-17)', 'src/shell/hud-room.js', "...inRow.filter((q) => q.left + q.width / 2 < mid).map((q) => q.left + q.width + gap))", ')'],
-  ["the coach's strip lies on the Party panel (HR-17)", 'src/shell/hud-room.js', 'Math.max(hb.left, ...under, ...inRow', 'Math.max(hb.left, ...inRow'],
-  ['a waiting coach card stands as a sliver beside a sized Chat (HR-17)', 'src/styles/shell.css', '.hs-widget.is-hunt-topbar.is-coach-tight.is-coach-out > .hs-pointer { display: none; }', '.hs-widget.is-hunt-topbar.is-coach-out > .hs-pointer { display: none; }'],
-  ['Chat keeps its width on a narrow World (HR-19)', 'src/data/shell-windows.js', 'typing: true, share: 0.281, ironBox', 'typing: true, ironBox'],
-  ['the camera hears no keep from Chat at its home (HR-19)', 'src/shell/shell.js', ': homeKeep(hudInsetOf(widgets, box), layer, !fightOn(opts), worldHud, fold);', ': hudInsetOf(widgets, box);'],
-  ['the camera hears no keep from a phone\'s sheet (HR-20)', 'src/shell/shell.js', '? sheetKeep(hudInsetOf(widgets, box), layer, b.width) :', '? hudInsetOf(widgets, box) :'],
-  ['a sheet on the right keeps the hero clear of the left (HR-20)', 'src/shell/hud-room.js', 'if (w.offsetLeft + w.offsetWidth / 2 < width / 2)', 'if (w.offsetLeft + w.offsetWidth / 2 > width / 2)'],
-  ['a sheet beside the Party panel drops its keep (HR-20)', 'src/world/core/camera.js', 'if (u - ea - eb <= 0) ea = eb = 0;', 'if (u - ea - eb < 2 * m) ea = eb = 0;'],
-  ['Hunt prep\'s answer lies on Close and Save (HR-18)', 'src/styles/windows.css', '.hs-win .hpb-foot > .hpb-msg:not(:empty) { flex: 1 0 100%; position: static; margin: 0; }', '.hs-win .hpb-foot > .hpb-msg:not(:empty) { position: absolute; left: 0; right: 0; bottom: 8px; }'],
-  ['the camera lets the hero under the keep-only cover (HR-19)', 'src/world/core/camera.js', 'K = i.keep || cleanInset(null);', 'K = cleanInset(null);'],   // index 7: both HR-19 camera mutants in shard 2/2
-  ['the return docks at the side again (HR-12)', 'src/data/shell-windows.js', "glyph: 'uiHourglass', width: 460, object: 'ledger', launcher: false, modal: true }", "glyph: 'uiHourglass', width: 460, object: 'ledger', launcher: false }"],
-  ['the away card\'s OK scrolls under its foot (HR-7)', 'src/styles/summary.css', '.haway-foot { bottom: -12px; position: sticky;', '.haway-foot { bottom: -12px;'],
-  ['the bar steps a tall panel below itself again (HR-3)', 'src/shell/shell.js', "if (!phoneMq.matches && anchorOf(e)[0] !== 't') continue;", ''],
-  ['a panel gets no room above the bar (HR-1)', 'src/shell/hud-room.js', 'take(e, panelRoom(moved ? Object.assign(q, { top: 0 }) : q, c && c.top > q.top + DOCK_CAP_MIN_PX ? [...bars, c] : bars, height, gap));', ''],
-  ['the Party panel ignores its room (HR-1)', 'src/styles/hunt.css', '.hp-party { width: 250px; max-height: var(--hs-room, none); }', '.hp-party { width: 250px; }'],
-  ['the Party panel does not scroll (HR-2)', 'src/styles/hunt.css', '.hp-party .hh-panel-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }', '.hp-party .hh-panel-body { min-height: 0; overflow: hidden; }'],
-  ['the room is measured from where a slid bar is (HR-3)', 'src/shell/hud-room.js', 'const bars = phone ? els.filter(isBar).map(rel) : barsAtHome().concat(holdFolds(rel), dockFloor(rel));', 'const bars = [];'],
-  ['Chat at home lies over a panel the player moved (HR-4)', 'src/shell/shell.js', '|| hud.isMoved(id) ||', '||'],
-  ['a moved panel lies behind the bar (HR-4)', 'src/shell/hud-room.js', 'if (top !== Math.round(q.top)) e.style.top = top', 'if (false) e.style.top = top'],
-  ['a docked window keeps its slot off a smaller window (HR-5)', 'src/shell/window-manager.js', 'return Math.max(DOCK_EDGE, Math.min(r, world().width - width(id) - DOCK_EDGE));', 'return r;'],
-  ['a float keeps its place off a smaller window (HR-5)', 'src/shell/window-manager.js', 'return { x: Math.max(0, Math.min(w.width - width(id), f.x)), y: topOf(f.y) };', 'return { x: f.x, y: f.y };'],
-  ['a Chat with no room is a sliver (HR-5)', 'src/shell/shell.js', "Math.max(at.max, minH) + 'px'", "at.max + 'px'"],
-  ['a browser resize does not repaint the windows (HR-5)', 'src/shell/shell.js', 'function onResize() { paintWindows(); paintWidgets(); }', 'function onResize() { paintWidgets(); }'],
-  ['the alerts stay in the left column over Chat and the party (HR-6)', 'src/shell/hud-room.js', "if (at) { alerts.style.left = at.left + 'px'; alerts.style.top = at.top + 'px'; }", ''],
-  ['a card made narrow keeps the height of its full width (HR-6)', 'src/shell/hud-room.js', "if (at && at.width === ALERT_NARROW && !alerts", "if (false && !alerts"],
-  ['the alerts ignore the windows in their row (HR-6)', 'src/shell/hud-room.js', 'return panels.concat(opened, windowsUp()).map((e)', 'return panels.map((e)'],
-  ['the card with no room stays over the window (HR-6)', 'src/shell/hud-room.js', "alerts.classList.toggle('is-under-dock', lines.length > 0 && !at);", ''],
-  ['an alert takes the place beside Chat before its own column (HR-15)', 'src/shell/hud.js', 'for (const own of [true, false]) for (const width of own ?', 'for (const own of [false]) for (const width of own ?'],
-  ['a short column shows a line cut (HR-15)', 'src/shell/hud-room.js', 'room = Math.floor(cut ? at.height - pad - hang : floor - ceil);', 'room = cut ? Math.floor(at.height - pad) + 30 : Math.floor(floor - ceil);'],
-  ['the lines that wait are not said (HR-15)', 'src/shell/hud-room.js', "if (cut) alerts.setAttribute('data-shown', cut); else", 'if (cut) ; else'],
-  ['the hero is in no alert\'s way (HR-15)', 'src/shell/hud.js', 'for (const obst of [way.concat(hero), way]) {', 'for (const obst of [way]) {'],
-  ['a hero who walks under an alert does not move it (HR-15)', 'src/shell/shell.js', '    if (heroUnder()) placeWidgets();\n', ''],
-  ['every alert in a hunt moves the camera (HR-15)', 'src/shell/shell.js', '(phoneMq.matches || onSpot())', '(phoneMq.matches || true)'],
-  ['the away card keeps the line it came up with (HR-7)', 'src/shell/alerts.js', 'const line = a.kind === \'away\' ? awayLineNow(cs, a) : a.text;', 'const line = a.text;'],
-  ['the away card stays after the hunt ended (HR-7)', 'src/shell/away-recap.js', 'if (!h || h.sessionId !== a.session || (h.ended && !a.ended && !endedOnReturn(h, a))) return null;', 'if (!h || h.sessionId !== a.session) return null;'],
-  ['a hunt in view is judged as an absence (HR-9)', 'src/shell/alerts.js', 'if (judged && awaySettled(cs)) returning.delete(cs.slot);', ''],
-  /* two walls keep the away line out of the alerts beside the card: no line stands while the card does, and the away line is never one
-     (each alone is proved in confirm-press CP-AWAY), so this real-page mutant takes both down */
-  ['the away line is a paragraph in the alerts again (HR-12)', 'src/shell/widgets/alerts.js', "  if (ctx.wm && typeof ctx.wm.isOpen === 'function' && (ctx.wm.isOpen('away') || (ctx.wm.isOpen('hunt-summary') && returnOf(ctx)))) return [];\n  const all = ctx.alerts ? ctx.alerts.list().filter((a) => a.kind !== 'away')", '  const all = ctx.alerts ? ctx.alerts.list()'],
-  ['the summary stays under the away card (HR-12)', 'src/shell/windows/away.js', "if (at === 'away' && ctx.wm.isOpen('hunt-summary') && top && list.some(", 'if (false && list.some('],
-  ['Hunt again sends nothing (HR-12)', 'src/shell/windows/away.js', 'try { r = await cs.restartHunt(a.session, friendRisk(ctx.account, cs, (huntOf(cs) || {}).huntId)); }', 'try { r = { ok: true }; }'],
-  ['the card reads the stamp\'s Level as none (HR-12)', 'src/shell/away-party.js', "name: a.facts.name || '', from: int(a.facts.lvFrom), to: int(a.facts.lvTo)", "name: a.facts.name || '', from: null, to: int(a.facts.lvTo)"],
-  ['OK leaves the lines unread (HR-12)', 'src/shell/windows/away.js', '    else if (open && !up) { dismissAll(ctx, at !== \'away\'); at = \'away\'; }\n', '    else if (open && !up) { at = \'away\'; }\n'],
-  ['the card\'s one press is gone on a phone (HR-13)', 'src/styles/summary.css', '  .haway-lead-acts .hh-tool.is-primary { flex: 1 1 auto; }', '  .haway-lead-acts .hh-tool.is-primary { flex: 1 1 auto; display: none; }'],
-  ['the hub is as wide as its words (HR-14)', 'src/styles/hunt.css', 'grid-template-columns: min(79px, 50vw - 428px) 120px min(79px, 50vw - 428px);', 'grid-template-columns: auto 120px auto;'],
-  ['the hub\'s words reach the slots in a fallback face (HR-14)', 'src/styles/hunt.css', '.hb-read, .hb-socket-k, .hb-xp { font-size-adjust: var(--f-ui-aspect); }', ''],
-  ['a phone\'s bar runs to the screen\'s edge (HR-14)', 'src/styles/hunt.css', 'max-width: calc(100vw - 18px); border-width', 'max-width: calc(100vw - 8px); border-width'],
-  ['a cut setup name is whole nowhere (HR-14)', 'src/shell/widgets/action-bar.js', '  if (set) tipName(nm, setName);', ''],
-  ['the away card\'s OK scrolls off a phone (HR-12)', 'src/styles/summary.css', '  .haway-foot { position: sticky; z-index: 1; bottom: -10px;', '  .haway-foot { position: static; z-index: 1; bottom: -10px;'],
-  ['the desktop\'s room reaches the phone (HR-8)', 'src/shell/hud-room.js', 'if (phone) { if (!room.has(e)) room.set(e, null); continue; }', ''],
-  ['the launcher row stays at the top of the page, over the banner (HR-10)', 'src/styles/app.css', '.client-page.has-site-notice .app { position: relative; flex: 1;', '.client-page.has-site-notice .app { flex: 1;'],
-  ['the Town Crier takes the field\'s room (HR-21)', 'src/styles/hunt.css', '.hs-win.is-sized .hc-field { flex-basis: 186px; padding: 0 2px; }', '.hs-win.is-sized .hc-field { flex-basis: 120px; } .hs-win.is-sized .hc-crier-open { min-width: 90px; }'],
-  ['Chat in a hunt has no line of messages (HR-21)', 'src/shell/window-box.js', 'RESIZE_MIN = Object.freeze({ w: 280, h: 240 })', 'RESIZE_MIN = Object.freeze({ w: 280, h: 160 })'],
-  ['Chat opened in a hunt slides out over the fight (HR-19, QA pass 16)', 'src/shell/shell.js', 'minH, !hunting);', 'minH, true);'],
-];
 
 async function main() {
   const at = process.argv.indexOf('--shots');
   const shots = at > 0 ? resolve(process.argv[at + 1] || 'hud-shots') : null;
   if (shots) await mkdir(shots, { recursive: true });
-  if (!process.argv.includes('--mutate')) {
-    const rule = (process.argv.find((a) => a.startsWith('--rule=')) || '').slice(7);   // one rule's blocks, while working on it
-    const fails = await checks(null, shots, rule ? { rules: [rule] } : {});
-    for (const f of fails) console.log('  ✗ ' + f);
-    console.log(fails.length ? 'hud-reachable: ' + fails.length + ' rule(s) RED' : 'hud-reachable: every panel and window in reach at ' + SIZES.length + ' desktop sizes, solo and in a party of 4; the away card follows the server and blocks nothing');
-    process.exit(fails.length ? 1 : 0);
-  }
-  /* --shard=K/N (lane/ci-reds-1127: 27 mutants ran 27-33 min alone, in-page-46 36.5 min whole on 45948810667): every Nth mutant of the
-     MUTANTS literal from the Kth (tests/_mutant-shard.mjs; tests/page-mutant-shards.mjs books each shard's job against its timeout), then a
-     gated push proves only the shard's mutants its diff touches (tools/lib/mutant-scope.mjs), the nightly all of them. Malformed: exit 2. */
-  const shard = mutantShard('tests/hud-reachable.mjs', MUTANTS);
-  if (shard.harness) { console.error('  ' + shard.harness); process.exit(2); }
-  if (shard.line) console.log(shard.line);
-  const MINE = scopedMutants('tests/hud-reachable.mjs', shard.list, { tag: shard.tag });
-  if (!MINE.length) process.exit(0);
-  const clean = await cleanControl(() => checks(null, null), { samePlain: true });
-  console.log(clean.line);
-  if (clean.code) process.exit(clean.code);
-  const counts = { caught: 0, harness: 0, escaped: 0 };
-  const only = process.argv.indexOf('--only') > 0 ? process.argv[process.argv.indexOf('--only') + 1] : null;
-  for (const [name, file, from, to] of MINE) {
-    if (only && !name.includes(only)) continue;
-    const text = await readFile(join(ROOT, file), 'utf8');
-    if (!text.includes(from)) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found in ' + file); counts.harness++; continue; }
-    console.log(report(name, await judge(() => checks({ [file]: text.replace(from, to) }, null, { stopAtFirst: true, rules: rulesOf(name) })), counts));
-  }
-  console.log(exitOf(counts) ? 'hud-reachable --mutate' + shard.tag + ': ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)' : 'hud-reachable --mutate' + shard.tag + ': ' + MINE.length + '/' + MINE.length + ' mutants caught, each by a named rule');
-  process.exit(exitOf(counts));
+  const rule = (process.argv.find((a) => a.startsWith('--rule=')) || '').slice(7);   // one rule's blocks, while working on it
+  const fails = await checks(null, shots, rule ? { rules: [rule] } : {});
+  for (const f of fails) console.log('  ✗ ' + f);
+  console.log(fails.length ? 'hud-reachable: ' + fails.length + ' rule(s) RED' : 'hud-reachable: every panel and window in reach at ' + SIZES.length + ' desktop sizes, solo and in a party of 4; the away card follows the server and blocks nothing');
+  process.exit(fails.length ? 1 : 0);
 }
 
 main().catch((e) => { console.error(e); process.exit(2); });

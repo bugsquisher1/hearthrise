@@ -112,10 +112,17 @@
 :root[data-phone] #panel-world .hs-widget.is-launchers { position: static; min-width: 0; min-height: 0; pointer-events: none; }
 :root[data-phone] .hs-launchers { position: static; visibility: hidden; pointer-events: none; }
 :root[data-phone] .hs-launchers > .hs-pointer { visibility: visible; }
-:root[data-phone] .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer:not(#hs-none) { position: fixed; left: 8px; right: 8px; top: auto; bottom: calc(var(--ph-foot) + var(--ph-strip, 0px) + 6px); width: auto; max-width: 460px; margin: 0 auto; max-height: max(150px, 100dvh - 300px); pointer-events: auto; translate: none; }   /* its own room: a notice over it leaves it none (--coach-room) */
+:root[data-phone] .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer:not(#hs-none) { position: fixed; left: calc(var(--ph-side) + 8px); right: 8px; top: auto; bottom: calc(var(--ph-foot) + var(--ph-strip, 0px) + 6px); width: auto; max-width: 460px; margin: 0 auto; max-height: max(150px, 100dvh - 300px); pointer-events: auto; translate: none; }   /* its own room: a notice over it leaves it none (--coach-room) */
 :root[data-phone] .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer:not(.is-min) > .hs-coach-text { max-height: max(60px, 100dvh - 400px); overflow-y: auto; }
 :root[data-phone] #app :is(.is-coach-waiting, .is-coach-waiting > .hs-launchers) > .hs-pointer { visibility: visible; }   /* the page's foot is its place, whatever it speaks of */
 :root[data-phone] .hs-pointer::before { display: none; }
+/* NOTHING ON IT TO PRESS, in a hunt: its foot stands beside its name, so the fight keeps those rows (an outside checker, 2027-01-01) */
+:root[data-phone]:not([data-ph-page], [data-sheet]) .app .hs-widget.is-hunt-topbar > .hs-pointer:not(.is-min):not(:has(.hs-coach-got)) { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 8px; align-items: center; padding-block: 6px; }
+:root[data-phone]:not([data-ph-page], [data-sheet]) .app .hs-widget.is-hunt-topbar > .hs-pointer:not(.is-min):not(:has(.hs-coach-got)) > .hs-coach-foot { grid-area: 1 / 2; margin: 0; }
+:root[data-phone]:not([data-ph-page], [data-sheet]) .app .hs-widget.is-hunt-topbar > .hs-pointer:not(.is-min):not(:has(.hs-coach-got)) > .hs-coach-min { position: static; grid-area: 1 / 3; }
+:root[data-phone]:not([data-ph-page], [data-sheet]) .app .hs-widget.is-hunt-topbar > .hs-pointer:not(.is-min):not(:has(.hs-coach-got)) > .hs-coach-text { grid-column: 1 / -1; }
+@media (orientation: portrait) { :root[data-phone]:not([data-ph-page], [data-sheet]) .app .hs-widget.is-hunt-topbar > .hs-pointer:not(.is-min):not(:has(.hs-coach-got)) > .hs-coach-foot > .hs-quest-step { display: none; } }   /* the name and Skip Tutorial share the line */
+:root[data-phone] .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer.is-min:not(#hs-none) { right: auto; width: max-content; max-width: calc(100vw - 16px); }   /* folded, it is as wide as its words */
 :root[data-phone]:not([data-sheet="hunt"], [data-sheet="menu"]) .is-short-room > .hs-pointer:not(.is-min) { display: grid; }   /* a notice never takes its room here */
 :root[data-phone]:is([data-sheet="hunt"], [data-sheet="menu"]) #app :is(.hs-widget, .hs-launchers) > .hs-pointer { display: none; }   /* a page-wide lesson too (shell.css .is-middle): it lay over the Menu's last row */
 /* over the hero's sheet it stands at the page's head: it says what to press in the sheet */
@@ -128,16 +135,20 @@
 :root[data-phone] #app #panel-world .hs-win:not(.is-modal) > .hs-win-coach > .hs-pointer { position: relative; left: auto; top: auto; bottom: auto; width: auto; max-height: none; margin: 4px 14px 6px; }
 
 /* what the game tells you: across the page, under the place line */
-:root[data-phone] #app .hs-widget.is-alerts { left: 8px; right: 8px; top: calc(44px + env(safe-area-inset-top)); bottom: auto; width: auto; max-width: 420px; margin: 0 auto; transform: none; }
+:root[data-phone] #app .hs-widget.is-alerts { left: calc(var(--ph-side) + 8px); right: 8px; top: calc(44px + env(safe-area-inset-top)); bottom: auto; width: auto; max-width: 420px; margin: 0 auto; transform: none; }
 :root[data-phone] .is-alerts > .hw-alerts { width: 100%; }
-:root[data-phone]:is([data-ph-page], [data-sheet], :has(.hs-win:not(.is-leaving))) #app .hs-widget.is-alerts { visibility: hidden; }   /* a notice waits for the window or the sheet to close: a lesson's card stands where it would */
+/* one notice at a time, how many wait under it: four seals found in one fight covered the whole of it */
+:root[data-phone] .is-alerts :is(.hw-alert-list, .hw-alert-list > .hw-alert) { width: 100%; box-sizing: border-box; }
+:root[data-phone] .is-alerts .hw-alert-list > .hw-alert ~ .hw-alert:is(li) { display: none; }
+:root[data-phone] .is-alerts .hw-alerts-more:not(:empty) { display: block; width: fit-content; margin: 2px 0 0 auto; padding: 3px 10px; font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--k-title); background: var(--k-void); }
+:root[data-phone]:is([data-ph-page], [data-sheet], :has(.hs-win:not(.is-leaving)), :has(.bc:not([hidden]))) #app .hs-widget.is-alerts { visibility: hidden; }   /* a notice waits for the window or the sheet to close: a lesson's card stands where it would */
 
 /* a card waits until the tap is done: one whose tap opened something over it is put away unseen (windows/item-tip.js) */
 :root[data-phone] .hw-tip.is-on { animation: ph-tip 200ms steps(1); }
 @keyframes ph-tip { from { opacity: 0; } }
 
 /* ── a window: the whole page, over the place line and the row ── */
-:root[data-phone] #panel-world .hs-win:not(.is-modal) { container: phone-win / inline-size; inset: calc(12px + env(safe-area-inset-top)) 0 0; width: 100%; height: auto; max-width: none; max-height: none; }
+:root[data-phone] #panel-world .hs-win:not(.is-modal) { container: phone-win / inline-size; inset: calc(12px + env(safe-area-inset-top)) 0 0; width: 100%; height: auto; max-width: 100%; max-height: none; }
 
 /* ── Hunts: the regions, the grounds and the party on one page; a pick opens the ground's own page in their place (windows/hunts.js `paged`) ── */
 :root[data-phone] #panel-world .is-iron > .hw-hunts-cols { display: flex; flex-direction: column; min-height: 0; }
@@ -174,6 +185,20 @@
 :root[data-phone] #panel-world .is-iron .hd-read { grid-template-columns: minmax(max-content, 1fr) repeat(2, minmax(0, 1fr)); gap: 6px; }   /* Polish and Portuguese ran out at the right, six on a line */
 :root[data-phone] #panel-world .is-iron .hf-risk:has(.hw-limit:not([hidden]) > .hw-limit-set:not([hidden])) > .hf-risk-head { visibility: hidden; }   /* the Depth Limit's own row takes the line of the heading, and says its name there */
 :root[data-phone] #panel-world .is-iron .hw-limit-name { display: inline; }
+:root[data-phone] #app #panel-world .is-iron .hw-limit > .hw-limit-set { position: static; flex: 1; justify-content: space-between; padding: 0; background: none; font-size: var(--t-small); }   /* a row of its own, its presses as big as a thumb (they were 18 px) */
+:root[data-phone] #app #panel-world .is-iron .hw-limit .hh-seg { width: 48px; height: 38px; font-size: var(--t-body); }
+:root[data-phone] #app #panel-world .is-iron .hw-limit .hh-step-val { width: 60px; height: 38px; margin: 0 4px; font-size: var(--t-body); }
+:root[data-phone] #app #panel-world .is-iron .hf-risk:has(.hw-limit:not([hidden]) > .hw-limit-set:not([hidden])) > .hf-risk-head { display: none; }
+:root[data-phone] #panel-world .is-iron .hf-risk-go > span { font-size: var(--t-micro); }
+:root[data-phone] #app #panel-world .is-iron .hw-hd-page { padding-inline: 2px; scrollbar-gutter: auto; }
+/* upright the limit leads the Overview (windows/hunts-depth.js limitPlace): its plates, its row, then what a death takes */
+:root[data-phone] #app #panel-world .is-iron .hw-hd-pane > .hf-risk:not([hidden]) { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; padding: 0; border: 0; background: none; box-shadow: none; }
+:root[data-phone] #panel-world .hw-hd-pane > .hf-risk > .hf-risks { order: -2; }
+:root[data-phone] #panel-world .hw-hd-pane > .hf-risk > .hw-limit { order: -1; }
+:root[data-phone] #panel-world .hw-hd-pane > .hf-risk > .hw-stance-note:empty { display: none; }
+@media (orientation: portrait) {
+  :root[data-phone] #app #panel-world .is-iron .hw-hd-foot > .hh-intent-msg[data-of="risk"] { position: static; padding: 0; }
+}
 :root[data-phone] #panel-world .is-iron .hd-perf-best { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
 :root[data-phone] #panel-world .is-iron .hd-perf-best > div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0; padding: 0; }
 :root[data-phone] #panel-world .is-iron .hd-perf-best > div > b { margin-left: auto; }
@@ -196,7 +221,7 @@
 :root[data-phone] #panel-world .hs-win-body > .hsum { box-sizing: border-box; height: 100%; min-height: 0; }
 :root[data-phone] #panel-world .hsum > .hsum-card.is-on { display: flex; flex-direction: column; box-sizing: border-box; height: 100%; }
 :root[data-phone] #panel-world .hsum-card > .rr-cols { display: flex; flex-direction: column; gap: 10px; flex: 1 1 0; min-height: 0; overflow: hidden auto; }
-:root[data-phone] #panel-world .rr-cols > .rr-left { contain: none; flex: none; overflow: visible; margin: 0; padding: 0; }
+:root[data-phone] #panel-world .rr-cols > .rr-left { contain: none; flex: none; overflow: visible; height: auto; mask-image: none; margin: 0; padding: 0; }
 :root[data-phone] #panel-world .rr-cols > .rr { flex: none; order: -1; width: 100%; overflow: auto hidden; scrollbar-width: none; }
 :root[data-phone] #panel-world .rr > * { width: 580px; }
 /* the party two by two, each hero over what the hunt gave them (Tyler on an iPhone, 2026-12-27: "Hunt report is hard to read"): it was a strip 580 px
@@ -244,7 +269,7 @@
 :root[data-phone] #panel-world .rp-shelf { grid-template-columns: repeat(auto-fill, 44px); }
 
 /* ── held sideways: the same pieces, side by side ── */
-@container hud (min-width: 560px) {
+@media (orientation: landscape) {
   :root[data-phone] #app #panel-world .hb-bar.hi-bar { grid-template-columns: minmax(0, 1fr) minmax(0, 300px); grid-template-rows: 1fr auto; gap: 8px 20px; padding-top: 20px; }
   :root[data-phone] .hi-bar > :is(.hi-row, .hi-controls) { grid-column: 2; grid-row: 1 / 3; }
   :root[data-phone] .hi-bar > .ph-barfoot { grid-column: 1; grid-row: 2; }
@@ -347,14 +372,14 @@
 :root[data-phone] #panel-world .ti-sides > * { flex: none; }
 :root[data-phone] #panel-world .ti-between { order: -1; }
 
-@media (max-height: 420px) {
+@media (orientation: landscape) {
   :root[data-phone] #panel-world .ti-join { overflow: hidden auto; }
   :root[data-phone] #panel-world .ti-sides { flex: none; display: grid; grid-template: auto auto / repeat(2, minmax(0, 1fr)); gap: 12px 20px; overflow: visible; }
   :root[data-phone] #panel-world .ti-between { grid-column: 1 / -1; }
 }
 
 /* sideways, a window's page and its foot stand side by side */
-@container phone-win (min-width: 560px) {
+@media (orientation: landscape) {
   :root[data-phone] #panel-world .is-iron:not(.is-paged) > .hw-hunts-cols { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 190px; column-gap: 12px; }
   :root[data-phone] #panel-world .is-iron .hmap-tabs { grid-area: 1 / 1 / 2 / 3; }
   :root[data-phone] #panel-world .is-iron .hi-grounds { grid-area: 2 / 1; }
@@ -364,7 +389,8 @@
   :root[data-phone] #panel-world .is-iron .hw-hunt-detail > .hw-hd-tabs { grid-row: 2; }
   :root[data-phone] #panel-world .is-iron .hw-hunt-detail > .hw-hd-page { grid-row: 3; min-height: 0; margin: 0; }
   :root[data-phone] #panel-world .is-iron .hw-hunt-detail > .hw-hd-more { grid-row: 3; align-self: end; }
-  :root[data-phone] #panel-world .is-iron .hw-hunt-detail > .hw-hd-foot { grid-area: 1 / 2 / 4 / 3; align-self: end; margin: 0; }
+  :root[data-phone] #panel-world .is-iron .hw-hunt-detail > .hw-hd-foot { grid-area: 1 / 2 / 4 / 3; align-self: end; margin: 0; max-height: 100%; overflow: hidden auto; scrollbar-width: none; }
+  :root[data-phone] #panel-world .is-iron .hw-hunt-detail > .hw-hd-foot > :is(.hh-tool, .hw-primary) { position: sticky; bottom: 0; z-index: 1; }   /* the press stays while what stands over it scrolls */
   :root[data-phone] #panel-world .is-iron .hf-risk-head { padding-right: 18px; }
   :root[data-phone] #panel-world .hsum > .hsum-card.is-on { display: grid; grid-template: minmax(0, 1fr) auto / 236px minmax(0, 1fr); gap: 6px 14px; }
   :root[data-phone] #panel-world .hsum-card > .rp-head { grid-area: 1 / 1; align-content: start; min-height: 0; margin: 0; border: 0; overflow: hidden auto; scrollbar-width: none; }
@@ -416,7 +442,7 @@
   :root[data-phone] #panel-world .so-lb { grid-template-columns: 156px minmax(0, 1fr); }
 }
 
-@container phone-win (max-width: 559px) {
+@media (orientation: portrait) {
   :root[data-phone] #panel-world .ic-top { flex-direction: column; align-items: stretch; gap: 10px; }
   :root[data-phone] #panel-world .ic-top > .ik-tabs { flex: none; }
   :root[data-phone] #panel-world :is(.ic-top > .ic-party, .itl-party) { order: -1; justify-content: center; gap: 16px; padding: 4px 0; }
@@ -611,7 +637,19 @@
 :root[data-phone] #panel-world .stg-body > .stg-well { position: static; flex: 1 1 0; width: auto; height: auto; margin: 0; padding: 0; }
 :root[data-phone] #panel-world .stg-well > .hw-pockets { grid-template-columns: repeat(auto-fill, 44px); justify-content: center; }
 :root[data-phone] #panel-world .stg > .stg-foot { flex-wrap: wrap; }
-@media (max-height: 420px) { :root[data-phone] #panel-world .stg > .stg-chests { display: none; } }   /* held sideways: the goods and the foot before the row of chests */
+/* held sideways, a lesson stands beside the hero's own card, not on top of it: over it, its first line left the page (Replay Tutorial, 2026-12-31) */
+@media (orientation: landscape) {
+  :root[data-phone]:not([data-sheet="hero"]) .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer:not(.is-min, #hs-none) { right: calc(var(--ph-box) + 2px); bottom: calc(var(--ph-foot) + 8px); margin: 0; max-height: calc(100dvh - var(--ph-foot) - 60px); }
+  :root[data-phone]:not([data-sheet="hero"]) .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer:not(.is-min) > .hs-coach-text { max-height: calc(100dvh - var(--ph-foot) - 160px); }
+  :root[data-phone] .app .hs-coach-foot:has(> .hs-coach-claim) > .hs-quest-step { display: none; }   /* Claim takes its room: on a second line it hung out of the card */
+  /* over a hero's sheet there are 115 px: the words at the left, their presses at the right, and the reward was said in town */
+  :root[data-phone][data-sheet="hero"] .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer:not(.is-min, #hs-none) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; max-width: none; padding-right: 40px; }
+  :root[data-phone][data-sheet="hero"] .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer > :is(.hs-coach-title, .hs-coach-text) { grid-column: 1; }
+  :root[data-phone][data-sheet="hero"] .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer > .hs-coach-foot { grid-area: 1 / 2 / span 2; align-self: center; margin: 0; }
+  :root[data-phone][data-sheet="hero"] .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer > .hs-coach-min { position: absolute; grid-area: auto; inset: 6px 6px auto auto; margin: 0; }
+  :root[data-phone][data-sheet="hero"] .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer > .hs-quest-pays { display: none; }
+}
+@media (orientation: landscape) { :root[data-phone] #panel-world .stg > .stg-chests { display: none; } }   /* held sideways: the goods and the foot before the row of chests */
 
 :root[data-phone] #panel-world .so-seat .hh-tool { padding-inline: 4px; font-size: var(--t-micro); letter-spacing: 0; }
 
@@ -644,16 +682,25 @@
   :root[data-phone] #panel-world .rp-place .hsum-title { white-space: normal; }
 
   /* Recruit Heroes: one under the other, the hero at the left */
+  :root[data-phone] .rc.rc { margin-block: 12px 0; }
   :root[data-phone] .rc > .rc-list { grid-auto-flow: row; grid-auto-columns: auto; }
-  :root[data-phone] .rc .rc-hero { display: grid; grid-template-columns: 88px minmax(0, 1fr); column-gap: 10px; padding: 8px 0; text-align: left; }
+  :root[data-phone] .rc .rc-hero { display: grid; grid-template: auto 1fr / calc(88 * var(--m-ap)) minmax(0, 1fr); column-gap: 8px; padding: 10px 0; text-align: left; }   /* the stone's whole width: it lay over the words beside it */
   :root[data-phone] .rc .rc-hero + .rc-hero { border-left: 0; border-top: 1px solid var(--k-groove); box-shadow: none; }
-  :root[data-phone] .rc-hero > .rc-stand { grid-area: 1 / 1 / 4 / 2; }
-  :root[data-phone] .rc-hero > :is(.rc-role, .rc-does, .rc-weapon) { grid-column: 2; }
+  :root[data-phone] .rc-hero > .rc-stand { grid-area: 1 / 1 / 3 / 2; align-self: end; }
+  :root[data-phone] .rc-hero > :is(.rc-role, .rc-does) { grid-column: 2; }
   :root[data-phone] .rc-hero > .rc-does { min-height: 0; }
-  :root[data-phone] .rc-hero > :is(.rc-ways, .rc-name, .rc-fault) { grid-column: 1 / 3; }
+  :root[data-phone] .rc-hero > .rc-fault:empty { display: none; }
+  :root[data-phone] .rc-hero > :is(.rc-weapon, .rc-ways, .rc-name, .rc-fault) { grid-column: 1 / 3; }
+  :root[data-phone] .rc-hero > .rc-weapon { margin-top: 8px; }
   :root[data-phone] .rc-hero > .rc-ways { grid-template-columns: repeat(5, 44px); }
-  :root[data-phone] .rc > .rc-foot { position: sticky; bottom: calc(-6 * var(--m-ap)); z-index: 2; flex-wrap: wrap; padding: 6px 0; background: var(--k-body); }
-  :root[data-phone] .rc > .rc-foot > button { flex: 1 1 auto; }
+  :root[data-phone] .rc.rc > .rc-foot { position: sticky; bottom: 0; z-index: 2; flex-wrap: wrap; margin: 0 -14px; padding: 8px 14px; box-shadow: none; border-top: 1px solid var(--k-groove); background: var(--k-body); }
+  :root[data-phone] .rc.rc > .rc-foot > button { flex: 1 1 auto; }
+}
+
+/* held sideways: the window's name says it, so the second heading gives its line, and the foot stands on the page's end, never half under the heroes */
+@media (orientation: landscape) {
+  :root[data-phone] .rc.rc > .rc-head > .rc-title { display: none; }
+  :root[data-phone] .rc.rc > .rc-foot { bottom: 0; padding-block: 4px; box-shadow: none; }
 }
 
 /* ── Caches: whose cache, what it is, then the three rewards under one another, the picture at the left ── */
@@ -662,7 +709,7 @@
   :root[data-phone] .cb > .cb-party:not([hidden]) { gap: 6px; padding-bottom: 8px; }
   :root[data-phone] .cb .cb-party > li { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 4px; }
   :root[data-phone] .cb .cb-party > li > div { grid-column: 1; justify-content: center; }
-  :root[data-phone] .cb > .cb-head { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  :root[data-phone] .cb > .cb-head { grid-template-columns: minmax(0, 1fr); gap: 6px; padding-top: 12px; }
   :root[data-phone] .cb-head > .cb-figs { justify-content: space-between; }
   :root[data-phone] .cb .cb-fig:not([hidden]) ~ .cb-fig { margin-left: 0; padding-left: 0; border: 0; box-shadow: none; }
   :root[data-phone] .cb .cb-fig dd { font-size: var(--t-lead); }
@@ -746,4 +793,15 @@
   :root[data-phone] .hz .hz-do > [data-hs-act="hero-sheet"] { display: inline-block; }
   :root[data-phone] .hz-side > .ik-tabs { flex-wrap: wrap; }
   :root[data-phone] .hz > .hz-side { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--k-groove); }
+}
+/* Leaderboards, held either way: a big total beside its Level wrapped onto 4th place */
+:root[data-phone] #panel-world .so .so-top3 { height: auto; padding-bottom: 4px; }
+:root[data-phone] #panel-world .so .so-top3 strong { display: block; margin: 0; }
+/* on its side the list has half the page: the name has the whole line, the bars and the button stand under it, or a name keeps two letters */
+@media (orientation: landscape) {
+  :root[data-phone] .hs-win .hz .hz-row.hz-row:not(.is-shut) { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 4px 10px; padding-block: 2px; }
+  :root[data-phone] .hz .hz-row:not(.is-shut) > .hz-who { grid-area: 1 / 2 / 2 / 4; }
+  :root[data-phone] .hz .hz-row > .hz-bars { grid-area: 2 / 1 / 3 / 3; }
+  :root[data-phone] .hz .hz-row:not(.is-shut) > .hz-acts { grid-area: 2 / 3 / 3 / 4; }
+  :root[data-phone] .hz .hz-row:not(.is-shut) > .hz-lv { top: 34px; bottom: auto; }
 }

@@ -5,6 +5,35 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.65 — 2027-01-01 (New Phone Screens)
+
+**Phones have new screens.** Hold the phone upright or sideways. The fight fills most of the screen, and every window opens as a full page. Tap a hero for abilities and supplies. Tap Menu for everything else.
+
+**Tablets use them when held upright.** Held sideways, a tablet shows the same screens as a computer.
+
+**The old screens are still there.** In Settings, under Display, set Interface Style to Classic.
+
+**New on phones and tablets:** Work Queue, Use for All Heroes, and First Steps Complete. The first Rare a new account opens also has its own window.
+
+## v0.3.64 — 2027-01-01 (One Tutorial)
+
+**First Steps is now the only tutorial.** Replay Tutorial shows the same steps. Most old tips are gone. A few stay, such as Low Food.
+
+**Smoother to play.** The sign-in screen downloads less, and the game pauses less when you switch heroes or a hero dies.
+
+**Fixes**
+- A Rare no hero wears is marked as an upgrade only when it clearly is one. Equip Upgrades leaves a Trade-off alone.
+- A Trait your hero and party can't use no longer makes a Rare an upgrade.
+- The warning for a hero out of ammunition stays until the hero can shoot.
+- With Idle Animations off, the town's water, smoke, and fire stay still.
+- The game uses less memory after you visit several hunting grounds.
+
+## v0.3.63 — 2027-01-01 (Steadier Reloads)
+
+**Lighter reloads.** A reload now asks for your heroes' data one request at a time instead of several at once. After a dropped connection, a party of four needs one request instead of three.
+
+**Steadier reconnects.** After a dropped connection, the game reconnects within a few seconds, and players who dropped together come back spread out. A tab that wakes from sleep reconnects almost at once.
+
 ## v0.3.62 — 2027-01-01 (Clearer First Steps)
 
 **First Steps explains more.** It now says what stamina and Work Time are for, where your loot goes, and how to interrupt a boss's heavy attack.

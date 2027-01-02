@@ -29,6 +29,7 @@ import { isMain } from './_is-main.mjs';
 import { leftAs } from './_left.mjs';
 import { ownHeroSlots } from './_slots.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
+import { dbRefused, planting } from './_mutant-verdict.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const A = '000000c0-0000-4000-a000-0000901d8a01';
@@ -50,7 +51,7 @@ export const MUTANTS = {
   no_gap_read: { arm: 'TC-GAP', why: 'two lines go out inside 30 s', db: [SEND, "    if v_wait > 0 then raise exception using errcode = 'HR939', message = 'crier_busy'; end if;\n", '', "  if v_wait > 0 then\n    return public.hr_note_rejection('crier', p_slot, jsonb_build_object('ok', false, 'error', 'crier_busy', 'wait_s', v_wait)); end if;\n", ''] },
   race_keeps_charge: { arm: 'TC-GAP', why: 'a line that lost the race keeps the charge', db: [SEND, "    if v_wait > 0 then raise exception using errcode = 'HR939', message = 'crier_busy'; end if;\n", "    if v_wait > 0 then return jsonb_build_object('ok', false, 'error', 'crier_busy', 'wait_s', 1); end if;\n"] },
   flag_ignored: { arm: 'TC-OFF', why: 'the server-wide stop stops nothing', db: [SEND, "  if not public.hr_flag_on('town_crier') then\n", '  if false then\n'] },
-  flag_missing: { arm: 'TC-OFF', why: 'the flag row is gone, and the stop can\'t be thrown', ddl: "delete from public.hr_flags where key = 'town_crier'" },
+  flag_missing: { arm: 'TC-OFF', why: 'the flag row is gone, and the stop can\'t be thrown', ddl: "delete from public.hr_gm_switch_list where key = 'town_crier'; delete from public.hr_flags where key = 'town_crier'" },
   mute_unread: { arm: 'TC-MUTE', why: 'a muted press pays and dies at the row lock, a raised error and no refusal', db: [SEND, '  if public.hr_chat_muted_until(v_uid) is not null then\n', '  if false then\n'] },
   quote_hides_mute: { arm: 'TC-MUTE', why: 'the quote never says the mute, so the tab can\'t say why before a press', db: [QUOTE, "'muted_until', public.hr_chat_muted_until(p_user),", "'muted_until', null::timestamptz,"] },
   client_may_insert: { arm: 'TC-FORGE', why: 'a client role can insert a chat row', ddl: 'grant insert on public.chat_messages to authenticated' },
@@ -87,7 +88,7 @@ const claims = (db, uid) => db.query(`select set_config('request.jwt.claim.sub',
 async function as(db, uid, sql, params) {
   await claims(db, uid);
   await db.exec('set local role authenticated');
-  try { return await one(db, sql, params); } finally { await db.exec('reset role'); await claims(db, null); }
+  try { return await one(db, sql, params); } finally { await db.exec('reset role').catch(() => {}); /* the verb's own error is the one to read */ await claims(db, null).catch(() => {}); }
 }
 async function hero(db, uid, slot, name, level = 12) {
   await db.query('insert into auth.users (id) values ($1) on conflict (id) do nothing', [uid]);
@@ -393,9 +394,9 @@ async function runArm(db, X, id, mutant) {
         if (def.split(pairs[i]).length !== 2) throw Object.assign(new Error(`mutant anchor not found once in ${fn}: ${pairs[i].slice(0, 80)}`), { harness: true });
         def = def.replace(pairs[i], () => pairs[i + 1]);
       }
-      await db.exec(def);
+      await planting(() => db.exec(def));
     }
-    if (mutant && mutant.ddl) await db.exec(mutant.ddl);
+    if (mutant && mutant.ddl) await planting(() => db.exec(mutant.ddl));
     return await ARMS[id](db, X);
   } finally { await db.query('rollback'); await claims(db, null).catch(() => {}); }
 }
@@ -439,8 +440,8 @@ async function main() {
         } finally { rmSync(dir, { recursive: true, force: true }); }
       } else p = await runArm(db, X, m.arm, m);
     } catch (e) {
-      if (e && e.harness) { console.error(`✗ ${id}: harness: ${e.message}`); missed++; continue; }
-      p = ['threw: ' + String(e && e.message || e).slice(0, 200)];
+      if (!dbRefused(e)) { console.error(`✗ ${id}: HARNESS, not a catch: ${e && e.harness ? '' : 'it threw '}${String(e && e.message || e).slice(0, 300)}`); missed++; continue; }
+      p = ['the database refused: ' + e.message];
     }
     if (p.length) console.log(`✓ ${m.arm} goes red on ${id}: ${m.why}`);
     else { console.error(`✗ ${m.arm} stayed GREEN on ${id}: ${m.why}`); missed++; }

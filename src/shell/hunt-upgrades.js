@@ -19,6 +19,7 @@ import { dangerOf, depthOf } from '../session/danger-sections.js';
 import { answerLost } from '../session/market-gesture.js';
 import { huntEquip } from '../session/hunt-equip-intents.js';
 import { upgradePlan } from './upgrade-plan.js';
+import './free-rares.js';
 import { freeInParty, wearInput } from './widgets/upgrade-line.js';
 import { huntGear, huntPlan, huntPendingSlots } from './gear-gate.js';
 

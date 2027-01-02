@@ -13,18 +13,14 @@
 //                          nothing locally (the next envelope is the truth)
 //                          a 'device' row this device's own store (src/render/device-prefs.js); a
 //                          'screen' row the browser's full screen
-//   categoriesFor(ctx, rows, cats)   the categories that have a visible row
 //   search(rows, q)        rows whose label or help holds every word of q
 // ════════════════════════════════════════════════════════════════════════
 import { floatShown, withFloat } from '../hunt-view/float-prefs.js';
 import { switchOn, setSwitch, switchValue, setSwitchValue, switchWord, setSwitchWord } from '../session/player-switch.js';
 import { devicePref, setDevicePref } from '../render/device-prefs.js';
 import { uiIron } from '../render/ui-skin.js';
-import { setStyle } from '../render/ui-style.js';
-import { gmOf } from '../session/character-sections.js';
 import { serverNowOf } from '../session/hunt-sections.js';
 import { pageLang, fold } from '../data/lang.js';
-import { keylessOn } from './key-words.js';
 
 const residueOf = (ctx) => (ctx.character && ctx.character.record && ctx.character.record.residue) || {};
 /* Every hero this account has open, the viewed one among them (a store that is the player's, not one hero's). */
@@ -32,13 +28,6 @@ export const peersOf = (ctx) => {
   const all = typeof ctx.peers === 'function' ? ctx.peers() : [];
   return !ctx.character || all.includes(ctx.character) ? all : all.concat(ctx.character);
 };
-
-/* A key row (Controls) is listed only where there are keys: never on a touch screen or the phone layout, by tab or by search (QA pass 14). */
-export function visible(ctx, row) {
-  if (row.type === 'hotkey' && keylessOn(ctx)) return false;
-  if (row.id === 'ui.tips' && gmOf(ctx.character)) return false;   // the Game Master has none (launcher-coach.js tipsOn)
-  return typeof row.visibleWhen !== 'function' || row.visibleWhen(ctx) !== false;
-}
 
 export function read(ctx, row) {
   if (typeof row.shown === 'function') return row.shown(ctx);   // the server's own word
@@ -86,7 +75,6 @@ export function write(ctx, row, value) {
   if (b.store === 'hud') return ctx.hud.setVisible(b.id, value);
   if (b.store === 'device') { setDevicePref(ctx.doc.defaultView, b.id, row.type === 'toggle' ? (value ? 'on' : 'off') : value); return true; }
   if (b.store === 'screen') return fullScreen(ctx.doc, value);
-  if (b.store === 'style') return setStyle(ctx.doc.defaultView, value);
   if (b.store === 'set') {
     const to = b.sets.find((s) => s.id === value);
     return !!to && to.picks.map(([sw, v]) => setSwitchTo(peersOf(ctx), sw, v, serverNowOf(ctx.character))).some(Boolean);
@@ -96,11 +84,6 @@ export function write(ctx, row, value) {
   if (b.store === 'switch' && row.type === 'choice') return setSwitchWord(peersOf(ctx), b.sw, value, serverNowOf(ctx.character));
   if (b.store === 'switch') return setSwitch(peersOf(ctx), b.sw, value, serverNowOf(ctx.character));
   return false;
-}
-
-export function categoriesFor(ctx, rows, cats) {
-  const have = new Set(rows.filter((r) => visible(ctx, r)).map((r) => r.category));
-  return cats.filter((c) => have.has(c.id));
 }
 
 export function search(rows, q) {

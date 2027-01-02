@@ -138,6 +138,7 @@
 :root[data-ui="iron"] .hmap-pin:focus-visible .hmap-name { outline: 2px solid var(--k-map-wax); outline-offset: 2px; }
 :root[data-ui="iron"] .hs-win .hmap-pin[data-coach-ring][data-coach-ring] { outline: none; animation: none; }
 :root[data-ui="iron"] .hmap-pin[data-coach-ring] > .hmap-hit { outline: 3px solid var(--k-ember-3); outline-offset: 2px; box-shadow: 0 0 0 7px var(--k-mk-hide-3); animation: hs-coach-beat 1.2s steps(1) infinite; }   /* the pin itself is a point: its place wears the frame */
+@media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .hmap-pin[data-coach-ring] > .hmap-hit { animation: none; } }
 :root[data-ui="iron"] .hmap-name > .hmap-seal { display: inline-block; width: 11px; height: 13px; margin-right: 4px; vertical-align: -2px; }
 /* the zoom: two plates in the paper's corner */
 :root[data-ui="iron"] .hmap-zoom { position: absolute; z-index: 4; right: 26px; bottom: 8px; display: flex; }

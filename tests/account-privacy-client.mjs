@@ -7,7 +7,6 @@
 //   node tests/account-privacy-client.mjs --shots <dir>   the checks, and a picture of each screen (desktop and 922x423) in <dir>
 //   node tests/account-privacy-client.mjs --mutate        every planted defect must turn a NAMED check RED (tests/_mutant-verdict.mjs)
 //
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // ci-step: in-page-21 | Account privacy client (play.html)
 // ci-run: node tests/account-privacy-client.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/account-privacy-client.mjs --mutate
@@ -28,7 +27,7 @@
 //   APC-10 in the new interface: Download, a refused deletion, the deletion and Keep, from its own Settings page (played 2026-12-23, tested by nothing)
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
-import { launchOptions } from './_chrome.mjs';
+import { launchOptions, classic, TABLET } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ROOT, serve, SDK_STUB, signIn } from './_client-harness.mjs';
@@ -52,7 +51,8 @@ const shot = async (pg, name) => { if (SHOTS) await pg.screenshot({ path: join(S
 /* play.html at `viewport`, signed in and in town. The stub answers the three account verbs from `io` and records each ask; once
    io.leaving is set, every other Data-API call gets the door's 403 hr_account_leaving, as 1322's hr_access_check answers it. */
 async function openGame(browser, port, viewport, io, fails, look = '') {
-  const ctx = await browser.newContext({ viewport, acceptDownloads: true });
+  const ctx = await browser.newContext({ viewport, acceptDownloads: true, ...(look ? {} : TABLET) });
+  if (!look) await classic(ctx);
   const pg = await ctx.newPage();
   pg.on('pageerror', (e) => io.errors.push(e.message));
   await pg.route('**/src/vendor/supabase-js-*.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: SDK_STUB }));

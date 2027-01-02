@@ -17,7 +17,7 @@ import { IK } from '../render/iron-kit.js';
 import { whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { escapeHtml as esc } from '../utils/dom.js';
-import { MOBILE_QUERY } from '../render/mobile-query.js';
+import { onPhone } from '../render/phone-look.js';
 import { itemIconHtml } from './widgets/bits.js';
 import { openFilm } from './death-replay-view.js';
 
@@ -41,7 +41,7 @@ export const weaponIcon = (glyphs, w) => itemIconHtml(glyphs, w === 'shield' ? A
 
 /* THE PICTURE: the whole pit in the middle, at the largest step it fits in. On a phone, and in a window too low for the pit at full size (at half its names cover
    the heroes, fourth party audit 73), it is the sand at full size, as much of it as the screen holds, sliding after the heroes still standing. */
-const small = () => window.matchMedia(MOBILE_QUERY).matches;
+const small = () => onPhone(window);
 export function arenaCamera(mode) {
   const [x0, y0, x1, y1] = ARENA_FIELDS[ARENA_MODES[mode].field].room, x = (x0 + x1) / 2;
   let at = null, across = null;

@@ -28,6 +28,8 @@
 //         neighbour is well under a uniform scatter's)
 //   DR-7  OPEN GROUND STAYS BARE AND PROPS GATHER: laid pieces a hundred walkable cells at most MAX_PER_100 (6 outdoors, 12 indoors), at most
 //         MAX_ISOLATED of them standing alone, no one sprite over MAX_ONE_KIND of a big ground's pieces, none spaced like a grid (Clark-Evans)
+//   DR-8  ONLY THE GROUND IN USE IS LAID: the client's maps arrive (src/world/hunt-maps.js) with none laid, and the first read of one lays it once. All of
+//         them at once held the page 70 ms as the town opened (2027-01-01)
 //   DR-6  RUNS AND STORIES: a `line` row lays a straight run, an `at` row exactly its tiles, a `beneath` row one piece under each object
 // ═════════════════════════════════════════════════════════════════
 import { runPureGuard, ROOT } from './_pure-guard.mjs';
@@ -49,6 +51,16 @@ const OPEN = ['decal', 'hanging', 'small', 'loot', 'wallcap'];
 async function pure(base) {
   const out = [];
   const imp = (p) => import(pathToFileURL(join(base, p)).href);
+  /* DR-8, before anything else here reads a map: every row made with its own `laid` reader is watched */
+  const define = Object.defineProperties, read = [];
+  let lazy = 0;
+  Object.defineProperties = (o, props) => {
+    if (props.laid && props.laid.get && o.rows) { lazy++; const of = props.objects.get; props = { ...props, objects: { ...props.objects, get: () => { read.push(o.id); return of(); } } }; }
+    return define(o, props);
+  };
+  try { await imp('src/world/hunt-maps.js'); } finally { Object.defineProperties = define; }
+  if (!lazy) out.push('DR-8 every ground is laid as the maps load: none waits to be read');
+  if (read.length) out.push('DR-8 laid as the maps load, with no hero on it: ' + [...new Set(read)].join(', '));
   const [bookm, maps, terrain, compose, mapc, sets, dress, dressing] = await Promise.all(['src/world/core/book.js', 'src/data/world/maps/index.js',
     'src/data/world/drawn.js', 'src/world/core/compose.js', 'src/world/core/map-compile.js', 'src/data/world/atlas-sets.js',
     'src/data/world/dressing/dress.js', 'src/data/world/dressing/index.js'].map(imp));
@@ -114,6 +126,8 @@ async function pure(base) {
       if (why) out.push('DR-3 ' + row.id + ': ' + o.id + ' at ' + k + ' ' + why);
       seen.add(k);
     }
+    /* DR-8 */
+    if (row.objects !== row.objects) out.push('DR-8 ' + row.id + ' is laid again on every read');
     /* DR-4 */
     if (rules && JSON.stringify(dress.dressObjects(authoredRow, rules)) !== JSON.stringify(laid)) out.push('DR-4 ' + row.id + ': the same rows laid different pieces the second time');
   }
@@ -200,6 +214,9 @@ const MUTANTS = [
   ['the map index shows the undressed maps', 'src/data/world/maps/index.js', 'Object.freeze(AUTHORED_MAPS.map(dressed))', 'Object.freeze(AUTHORED_MAPS)'],
   /* the line carries the Saltings since its dressing joined (lane/v0312-grounds), the Ox Road and Quickthorn Maze since theirs (383c9f3abf, dc26189f06) */
   ['a ground loses its dressing', 'src/data/world/dressing/index.js', '  meadowbrook_thicket, mill_cellar, millrace_sewer, mosslight_glade, muster_barrows, ox_road, pyre_field, quickthorn_maze, sallow_moss, the_icehouse, the_saltings,\n', '  meadowbrook_thicket, mill_cellar, millrace_sewer, mosslight_glade, ox_road, pyre_field, quickthorn_maze, sallow_moss, the_icehouse, the_saltings,\n'],
+  ['every ground is laid as the maps load (DR-8)', 'src/data/world/dressing/index.js', '  return Object.freeze(Object.defineProperties({ ...row }, {', '  lay(); return Object.freeze(Object.assign({ ...row }, lay()));\n  return Object.freeze(Object.defineProperties({ ...row }, {'],
+  ['a ground is laid again on every read (DR-8)', 'src/data/world/dressing/index.js', 'if (!all) {', 'if (all || !all) {'],
+  ['a look lays its ground as the maps load (DR-8)', 'src/data/world/ground-looks.js', '    ...Object.getOwnPropertyDescriptors(row), look:', '    ...Object.getOwnPropertyDescriptors({ ...row }), look:'],
   ['the floor picks its plain tile for every cell', 'src/world/core/ground-variety.js', '  return h % VARIETY.micro;', '  return 0;'],
 ];
 

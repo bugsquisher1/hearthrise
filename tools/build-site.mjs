@@ -114,9 +114,10 @@ import { lex } from './guard-anchors.mjs';
 import { isMain } from '../tests/_is-main.mjs';
 import { strip } from '../tests/_js-strip.mjs';
 import { closedSheets } from './lib/closed-art.mjs';
+import { narrowSheet } from './lib/css-narrow.mjs';
 import { readBuild, stampFile, stripFile, stampKind, moduleSpecifiers, moduleStamps, pageTags } from './lib/version-stamp.mjs';
 import { loadEsbuild, minifiable, minifyModule, minifiableScript, minifyScript, bundleGame, gameListText, preloadBlock, moduleGraph, isEsm,
-  minifiableCss, minifyStylesheet, cssUnminified, cssRules, reaches, RUNTIME_MODULES, RUNTIME_FILES, GAME_LIST, ENTRY } from './lib/site-delivery.mjs';
+  minifiableCss, minifyStylesheet, cssUnminified, cssRules, reaches, RUNTIME_MODULES, RUNTIME_FILES, GAME_LIST, IRON_ENTRIES, ENTRY } from './lib/site-delivery.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -150,6 +151,7 @@ export const PUBLISH = Object.freeze([
   'assets/ui/iron/work/*.png',                               // the new interface's Work: the nine trades' signs, the five gathering places, the workstation tiers (iron-work.css)
   'assets/ui/iron/book/*.png',                               // the new interface's Book: the drawn creatures, their studies, each ground's props (src/shell/windows/book-iron/pictures.js)
   'assets/ui/iron/map/*.png',                                // the new interface's Hunts map: the land of each region at five sizes, the paper, the grounds' drawings (src/shell/windows/hunt-map-art.js)
+  'assets/ui/iron/door/square.webp',                         // ...and the Hearth's square they stand on, lossless
   'assets/ui/iron/door/*.png',                               // the new interface's first screens: the Hearth at night, the forged name, smoke, banner (src/app/iron)
   'notes/*.md',                                              // the same notes in Portuguese and Polish, the newest release alone
   'CHANGELOG.md',                                            // the newest release's notes on the first screens' notice board (src/app/iron/notices.js)
@@ -447,7 +449,12 @@ function stampProblems(site, all, floors = true) {
 export const BOOT_PAGE = 'play.html';
 const CEILINGS_FILE = 'tests/boot-path.baseline.jsonl';
 export const BOOT_BASELINE = join(ROOT, 'tests', 'boot-path.baseline.jsonl');
-export const BOOT_STAGES = Object.freeze(['sign-in', 'town']);
+/* 'computer': the town and the new interface's own files, which a computer waits for before it draws anything (2026-12-31: 170 KB in some fifty chunks,
+   asked for one round after another once the game half had run, and no ceiling saw them) */
+export const BOOT_STAGES = Object.freeze(['sign-in', 'town', 'computer']);
+/* What the page appends by hand before the town draws, which no import names: the icon atlas (src/app/glyphs-loader.js; the game screen waits for it).
+   No ceiling counted it, and 46 of its 81 KB were icons nothing drew (2027-01-01). */
+const BOOT_APPENDED = Object.freeze(['src/data/glyphs.js']);
 /* A cut bigger than this is red until --boot-path-write locks it in, so the ceiling follows every real cut down. */
 export const BOOT_SLACK = Object.freeze({ modules: 2, gzipBytes: 4096, files: 2, rounds: 0 });
 /* What a raise or a write leaves above the measure (THE MERGE RULE 3): the margin for two lanes' code compressing a few bytes
@@ -455,7 +462,7 @@ export const BOOT_SLACK = Object.freeze({ modules: 2, gzipBytes: 4096, files: 2,
 export const BOOT_ROOM = Object.freeze({ modules: 0, gzipBytes: 64, files: 0, rounds: 0 });
 const MIN_WHY = 20;
 /* Non-vacuity: a reader that found no page tag or no import measures nothing. */
-const BOOT_FLOORS = Object.freeze({ 'sign-in': 4, town: 5 });
+const BOOT_FLOORS = Object.freeze({ 'sign-in': 4, town: 5, computer: 20 });
 
 /** The files play.html itself asks for: classic and module scripts, stylesheets, preloads. { file, module }. */
 export function pageLoads(html) {
@@ -470,7 +477,10 @@ export function pageLoads(html) {
 }
 
 /** The repository paths a served game list names (src/app/game-modules.js: the source's modules, or the bundle's chunks). */
-export const gameList = (text) => Array.from(text.matchAll(/['"](src\/[^'"]+\.js)['"]/g), (m) => m[1]);
+const listed = (text) => Array.from(text.matchAll(/['"](src\/[^'"]+\.js)['"]/g), (m) => m[1]);
+export const gameList = (text) => listed(text.split('IRON_MODULES')[0]);
+/** ...and what it asks for beside them on a computer: the new interface's own. */
+export const ironList = (text) => listed(text.split('IRON_MODULES')[1] || '');
 
 /**
  * THE WATERFALL (QA pass 14, 2026-12-04): the round in which a browser asks for each script and stylesheet of the boot path, the page
@@ -479,9 +489,10 @@ export const gameList = (text) => Array.from(text.matchAll(/['"](src\/[^'"]+\.js
  * script until it has arrived (measured on the local Pages copy, tools/load-bench.mjs: two blocking scripts first in <head> put every
  * other file two rounds back). With no CSP meta the scanner asks for every tag in round 2. A module's static import that nothing asked
  * for sooner comes one round after its importer. The game list (boot.js's preloads) is asked for once the sign-in graph has run.
- * Pure: the page, the graph and the list are arguments. @returns {{ round: Map<string, number>, run: number }}
+ * `iron`: { named, entries }, the new interface's files the page asks for with that list, and its entries, asked for once the town is in.
+ * Pure: the page, the graph and the lists are arguments. @returns {{ round: Map<string, number>, run: number }}
  */
-export function waterfall(html, graph, list) {
+export function waterfall(html, graph, list, iron = { named: [], entries: [] }) {
   const page = html.replace(/<!--[\s\S]*?-->/g, '');
   const scanner = !/<meta\b[^>]*http-equiv\s*=\s*"Content-Security-Policy"/i.test(page);
   const round = new Map();
@@ -505,8 +516,11 @@ export function waterfall(html, graph, list) {
   };
   follow(round.keys());
   const run = Math.max(at, Math.max(...round.values()) + 1);   // the entry runs once its graph is in and the page is parsed
-  for (const f of list) ask(f, run);
+  for (const f of list.concat(iron.named)) ask(f, run);
   follow(list);
+  const town = Math.max(...round.values());
+  for (const f of iron.entries) ask(f, town + 1);
+  follow(iron.named.concat(iron.entries));
   return { round, run };
 }
 
@@ -524,16 +538,20 @@ export function bootPath(site, graph) {
     return set;
   };
   const signIn = closure(loads.map((l) => l.file));
-  const list = site.files.has(GAME_LIST) ? gameList(site.read(GAME_LIST)) : [];
+  const list = (site.files.has(GAME_LIST) ? gameList(site.read(GAME_LIST)) : []).concat(BOOT_APPENDED.filter((f) => site.files.has(f)));
   const town = closure([...signIn, ...list]);
-  const { round } = waterfall(site.read(BOOT_PAGE), graph, list);
+  /* the entry that never reads the list asks for none of it (the bundler drops an import nothing uses) */
+  const reads = site.files.has(ENTRY) && site.read(ENTRY).includes('IRON_MODULES');
+  const iron = { named: reads && site.files.has(GAME_LIST) ? ironList(site.read(GAME_LIST)) : [], entries: IRON_ENTRIES.filter((f) => site.files.has(f)) };
+  const computer = closure([...town, ...iron.named, ...iron.entries]);
+  const { round } = waterfall(site.read(BOOT_PAGE), graph, list, iron);
   const measure = (set) => {
     const files = Array.from(set).filter((f) => site.files.has(f)).sort();
     const gzip = files.reduce((a, f) => a + gzipSync(Buffer.from(site.read(f))).length, 0);
     const rounds = files.reduce((a, f) => Math.max(a, round.get(f) || 0), 0);
     return { modules: files.filter((f) => f.endsWith('.js')).length, files: files.length, gzipBytes: gzip, rounds, list: files };
   };
-  return { 'sign-in': measure(signIn), town: measure(town) };
+  return { 'sign-in': measure(signIn), town: measure(town), computer: measure(computer) };
 }
 
 /* WHAT A CEILING HOLDS: the modules and gzip bytes since 2026-11-19; the files a stage asks for (its requests for code and style) and the
@@ -631,7 +649,7 @@ export function deliveryProblems({ minified = new Map(), newUrl = [], missing = 
   const out = [];
   for (const [file, { source, served }] of sheets) {
     if (cssUnminified(served)) out.push('SITE-11 ' + file + ' is served as written (a comment or a line break): the delivery minifies every stylesheet (tools/lib/site-delivery.mjs minifyStylesheet).');
-    const want = cssRules(source), got = cssRules(served);
+    const want = cssRules(narrowSheet(source)), got = cssRules(served);
     const at = Array.from({ length: Math.max(want.length, got.length) }, (_, i) => i).find((i) => want[i] !== got[i]) ?? -1;
     if (at >= 0) {
       out.push('SITE-11 ' + file + ' is served with ' + got.length + ' rules where its source has ' + want.length + ', and rule ' + (at + 1) + ' differs: the source has '
@@ -723,7 +741,7 @@ async function build(out, deliver = DELIVERIES[0], moves = readMoves(readCeiling
     if (deliver === 'bundle') {
       bundled = await bundleGame(esbuild, out, version, logical);
       for (const [rel, text] of bundled.files) { mkdirSync(dirname(join(out, rel)), { recursive: true }); writeFileSync(join(out, rel), text); minified.delete(rel); }
-      writeFileSync(join(out, GAME_LIST), gameListText(bundled.game));
+      writeFileSync(join(out, GAME_LIST), gameListText(bundled.game, bundled.iron));
       minified.delete(GAME_LIST);
       writeFileSync(join(out, BOOT_PAGE), preloadBlock(logical(BOOT_PAGE), bundled.signIn.concat(GAME_LIST), version));   // the list is boot.js's static import too
     }
@@ -910,7 +928,7 @@ async function selftest() {
 async function deliveryCases(plan, read, clean) {
   const esbuild = loadEsbuild(ROOT);
   const files = plan.files, has = (p) => files.has(p), site = { files, read };
-  const roots = pageLoads(read(BOOT_PAGE)).filter((l) => l.module).map((l) => l.file).concat(gameList(read(GAME_LIST)));
+  const roots = pageLoads(read(BOOT_PAGE)).filter((l) => l.module).map((l) => l.file).concat(gameList(read(GAME_LIST)), IRON_ENTRIES);
   const { graph, missing } = await moduleGraph(esbuild, read, has, roots);
   const measured = bootPath(site, graph);
   /* the ceilings file as the tool writes it, read back by readMoves: pinAt() pins every stage at the measure (or as `edit` moves it) */
@@ -943,6 +961,12 @@ async function deliveryCases(plan, read, clean) {
   const deeper = (g) => { const b = bootPath(pageAs(null, without(g)), graph); return BOOT_STAGES.some((st) => b[st].rounds > measured[st].rounds); };
   const imported = list.find((g) => list.some((f) => f !== g && (graph.get(f) || { static: [] }).static.includes(g)) && deeper(g));
   const listLess = imported ? without(imported) : null;
+  /* the new interface's files named in the list, as the bundle names them; then a list that lost them, and an entry that never asks */
+  const late = measured.computer.list.filter((f) => f.endsWith('.js') && !measured.town.list.includes(f));
+  const ironText = read(GAME_LIST).replace('IRON_MODULES = Object.freeze([])', 'IRON_MODULES = Object.freeze(' + JSON.stringify(late) + ')');
+  const ironNamed = bootPath(pageAs(null, ironText), graph);
+  const deaf = bootPath({ files, read: (p) => (p === GAME_LIST ? ironText : p === ENTRY ? read(p).split('IRON_MODULES').join('NOTHING') : read(p)) }, graph);
+  const ironPin = fileOf(lineOf(Object.fromEntries(BOOT_STAGES.map((s) => [s, dimsOf({ ...ironNamed[s], gzipBytes: ironNamed[s].gzipBytes + 4096 })]))));
   const oneSheetMore = page.replace('</head>', '<link rel="stylesheet" href="src/styles/notice.css">\n</head>');
   const pinAt = (edit) => fileOf(pinLine(edit));
   /* the sign-in entry imports the game half statically (lane b-first-load's 520 files before the form, back) */
@@ -969,6 +993,8 @@ async function deliveryCases(plan, read, clean) {
     ['CONTROL a cut inside the slack', () => bootPathProblems(measured, pinAt((s, m) => ({ ...m, modules: m.modules + BOOT_SLACK.modules, gzipBytes: m.gzipBytes + BOOT_SLACK.gzipBytes, files: m.files + BOOT_SLACK.files }))), null],
     ['the sign-in entry imports the game half statically', () => bootPathProblems(bootPath(site, leaked), pinAt()), 'SITE-10', 'to the sign-in stage'],
     ['4 KB more code the sign-in screen loads', () => bootPathProblems(bootPath(heavier, graph), pinAt()), 'SITE-10', 'KB gzip (ceiling'],
+    ['the icon atlas grows by a kilobyte and more (a script the page appends, which no import names)',
+      () => bootPathProblems(bootPath({ files, read: (p) => (p === 'src/data/glyphs.js' ? read(p) + '\n// ' + kbNoise + '\n' : read(p)) }, graph), pinAt()), 'SITE-10', 'to the town stage'],
     ['a cut past the slack, not locked in', () => bootPathProblems(measured, pinAt((s, m) => ({ ...m, gzipBytes: m.gzipBytes + BOOT_SLACK.gzipBytes + 1 }))), 'SITE-10', 'lock the cut in'],
     ['a raise line with no reason', () => bootPathProblems(measured, fileOf(pinLine((s, m) => (s === 'town' ? { ...m, gzipBytes: m.gzipBytes - 1 } : m)), lineOf({ town: { gzipBytes: 1 } }, ''))), 'SITE-10', 'no reason'],
     ['a stage never pinned', () => bootPathProblems(measured, fileOf(lineOf({ town: dimsOf(measured.town) }))), 'SITE-10', 'no ceiling'],
@@ -994,6 +1020,9 @@ async function deliveryCases(plan, read, clean) {
       () => (page.match(HEAD_SCRIPTS) || []).length === 2 && scriptsFirst !== page ? bootPathProblems(bootPath(pageAs(scriptsFirst), graph), pinAt()) : ['HARNESS the head scripts are not where the plant expects'], 'SITE-10', 'rounds of requests (ceiling'],
     ['a game module the list no longer names (asked for a round after its importer)',
       () => (imported ? bootPathProblems(bootPath(pageAs(null, listLess), graph), pinAt()) : ['HARNESS no listed module another listed one imports']), 'SITE-10', 'rounds of requests (ceiling'],
+    ['CONTROL the new interface\'s files asked for beside the game half', () => (late.length > 20 ? bootPathProblems(ironNamed, ironPin) : ['HARNESS only ' + late.length + ' files are the new interface\'s own']), null],
+    ['the new interface\'s files are no longer in the list (asked for one round after another once the town is in)', () => bootPathProblems(measured, ironPin), 'SITE-10', 'rounds of requests (ceiling'],
+    ['the entry never asks for the new interface\'s files', () => bootPathProblems(deaf, ironPin), 'SITE-10', 'rounds of requests (ceiling'],
     ['one more stylesheet the page links', () => bootPathProblems(bootPath(pageAs(oneSheetMore), graph), pinAt()), 'SITE-10', 'files (ceiling'],
     ['a stage whose files and rounds were never pinned', () => bootPathProblems(measured, fileOf(lineOf(Object.fromEntries(BOOT_STAGES.map((s) => [s, { modules: measured[s].modules, gzipBytes: measured[s].gzipBytes }])), 'pinned before QA pass 14 by the proof'))), 'SITE-10', 'no ceiling on its files'],
     ['CONTROL every runtime URL load the source makes is an entry or a listed file', () => deliveryProblems({ newUrl, missing, bundled: true }), null],

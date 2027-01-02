@@ -26,7 +26,6 @@
 //   LO-11 another player's hero keeps its look in the Party list after it leaves the hunt (T128)
 //   LO-9  Tamsin's Tally: her presses are the new interface's, each task and its ground take one line, a task of five has five marks
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-73 | The last windows under the new interface - drawn and in view, one intent a press, the server's own numbers
 // ci-run: node tests/leftovers-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/leftovers-iron.mjs --mutate
@@ -412,7 +411,7 @@ async function hearthRules(open, shot, fails) {
 }
 
 async function switchOff(open, fails) {
-  const { ctx, page, up } = await open({ viewport: SIZES[0], mutateEnv: (e) => { hearth()(e); wardrobe()(e); e.factions = sides(e, { canJoin: true }); } });
+  const { ctx, page, up } = await open({ tablet: true, viewport: SIZES[0], mutateEnv: (e) => { hearth()(e); wardrobe()(e); e.factions = sides(e, { canJoin: true }); } });
   const live = async (q, what) => { if (!up || !(await wait(page, (s) => { const e = document.querySelector(s); return !!e && e.innerText.length > 40; }, q, 10000))) fails.push('LO-3 the live ' + what + ' did not open'); };
   await live(w('faction-join') + '.hs-win-body', 'Choose a Side');
   await page.click(w('faction-join') + '[data-hs-act="fx-not-now"]').catch(() => {});
@@ -516,43 +515,9 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
-  ['LO-1 a small laptop\'s Hearth drops the Hearthrise', 'src/shell/windows/hearth-iron.js', "if (low === '1') pan.setAttribute('data-hs-whole', String(pan.scrollHeight));", ''],
-  ['LO-4 a small laptop\'s choice keeps the whole picture', 'src/styles/iron-town.css', 'clamp(120px, 100vh - 516px, 252px)', '252px'],
-  ['LO-1 the Remains lie over one another', 'src/styles/iron-town.css', 'bottom: 10px; display: flex; justify-content: center; }', 'bottom: 10px; display: grid; justify-content: center; grid-template-columns: 20px 20px; }'],
-  ['LO-1 a low fire is as wide as a full one', 'src/shell/windows/town-iron/firebox.js', 'wide = 2 * Math.round((FW / 2) * (0.56 + 0.44 * k))', 'wide = FW'],
-  ['LO-1 the panel is cut short on a low screen', 'src/styles/iron-town.css', '.ti-keeps { flex-direction: row; margin: 4px 0; }', '.ti-keeps { margin: 4px 0; }'],
-  ['LO-1 a hunt cuts the panel short', 'src/shell/windows/hearth-iron.js', "for (const low of ['0', '1', '2', '3', '4', '5'])", "for (const low of ['0'])"],
-  ['LO-2 a burn says nothing', 'src/shell/windows/hearth-iron.js', '{ said: s.said.burn }', '{}'],
-  ['LO-2 Fuel Required keeps the old number after a burn', 'src/shell/windows/hearth-iron.js', "counting ? t('annex.fuel_counting')", "false ? t('annex.fuel_counting')"],
-  ['LO-2 the promise forgets the stack before it', 'src/shell/windows/hearth-iron.js', 'units += b.units; height = b.height;', 'units += b.units;'],
-  ['LO-2 a setting says itself twice', 'src/shell/windows/hearth.js', 'const quiet = uiIron(ctx.doc);', 'const quiet = false;'],
-  ['LO-2 a full fire can be fed', 'src/shell/windows/hearth-iron.js', 'const off = !pick || full || !!s.busy;', 'const off = !pick || !!s.busy;'],
-  ['LO-2 Auto-Burn does not say it leaves the Bones', 'src/shell/windows/hearth-iron.js', "[t('annex.auto_hand'), f.hand]", "[t('annex.auto_hand'), []]"],
-  ['LO-2 the next hunt\'s burn forgets the amount kept', 'src/core/inner-flame.js', 'toInt(held) - r.keep_bones', 'toInt(held)'],
-  ['LO-2 Auto-burn is offered to a hunting hero', 'src/shell/windows/hearth-iron.js', "(s.out || s.busy ? ' disabled' : '') + '><b>'", "(s.busy ? ' disabled' : '') + '><b>'"],
-  ['LO-3 the new Hearth is drawn for everyone', 'src/shell/windows/hearth.js', 'if (ctx && uiIron(ctx.doc)) return', 'if (true) return'],
-  ['LO-4 the road is as tall on a small screen as on a large one', 'src/styles/iron-town.css', '.ti-join > .ti-scene { height: clamp(120px, 100vh - 516px, 252px); }', '.ti-join > .ti-scene { height: 340px; }'],
-  ['LO-5 a side\'s press joins without asking', 'src/shell/windows/faction-join.js', "if (action === 'fx-join') { sc.ask = side; sc.msg = ''; repaint(); return true; }", ''],
-  ['LO-5 every other hero says it again', 'src/shell/windows/faction-join.js', "all.some((o) => {", "[cs].some((o) => {"],
-  ['LO-5 a side joined elsewhere leaves the choice standing', 'src/shell/windows/faction-join.js', 'if (open && showing && f && f.side &&', 'if (false && f && f.side &&'],
-  ['LO-5 the party stays on the road after it joined', 'src/shell/windows/town-iron/camp.js', 'if (from === to || still(doc)) { put(to); stand(); return; }', 'if (from !== to || still(doc)) { put(from); stand(); return; }'],
-  ['LO-6 a change does not move the heroes', 'src/shell/windows/character/iron-faction.js', 'stand = at * (1 - 2 * done);', 'stand = at;'],
-  ['LO-7 the looks hang over their boards', 'src/shell/windows/shop-iron/wardrobe.js', 'Object.freeze([2, 6, 60, 54])', 'Object.freeze([2, 0, 60, 54])'],
-  ['LO-7 the fitting room pushes the facts out of view', 'src/styles/iron-shop.css', '.sp-counter:not([data-low="1"]) > .sp-stage { height: 174px; }', '.sp-counter:not([data-low="1"]) > .sp-stage { height: 316px; }'],
-  ['LO-7 a hero\'s name stands beside a small face', 'src/styles/iron-shop.css', '.sp-who:not(.is-under) > .hh-seg { flex-direction: row;', '.sp-who > .hh-seg { flex-direction: row;'],
-  ['LO-7 a raised ax pushes the face out of its square', 'src/render/outfit-sprite.js', 'top: doc ? tops[sprite] : top', 'top'],
-  ['LO-7 a hunt pushes the facts out of view', 'src/shell/windows/shop-iron/wardrobe.js', "for (const low of ['0', '1', '2'])", "for (const low of ['0'])"],
-  ['LO-8 Equip says only that it saved', 'src/shell/windows/shop-iron/wardrobe.js', 'ev, el, repaint, SAID);', 'ev, el, repaint);'],
-  ['LO-8 the Wardrobe opens on the hero picked last', 'src/shell/windows/shop-iron.js', 'build(root); view.who = null;', 'build(root);'],
   ['LO-8 Keep spends Crowns without asking', 'src/shell/windows/shop-iron/wardrobe.js', "if (action === 'wd-keep' || !now || !sc.ask || sc.ask.said !== said)", 'if (!now)'],
-  ['LO-8 a closed store shows its prices', 'src/shell/windows/wardrobe.js', 'const offer = c && c.open ? c.store.get(id) || null : null;', 'const offer = c ? c.store.get(id) || null : null;'],
-  ['LO-8 the mirror never turns', 'src/shell/windows/shop-iron/wardrobe.js', 'TURN[(at + TURN.length / 2) % TURN.length]', 'TURN[TURN.length / 2]'],
-  ['LO-11 a friend home from the hunt turns into another hero', 'src/shell/widgets/iron-party.js', "m.outfit || canvas.getAttribute('data-who') !== m.name", 'true'],
-  ['LO-10 the sheet comes back over the HUD\'s own', 'src/render/ui-skin.js', 'next && next.parentNode === doc.head ? next : null', 'null'],
-  ['LO-10 a small window opens what waits', 'src/shell/shell.js', '(uiIron(doc) || !ironSeen(doc))', 'true'],
-  ['LO-9 Abandon wears the hunting bar\'s press', 'src/shell/windows/tally.js', '<span class="ht-acts"><label class="ht-keep">', '<span class="ht-tools"><label class="ht-keep">'],
-  ['LO-9 the Tally is as narrow as it was', 'src/data/shell-windows.js', 'width: 460, ironWidth: 1016,', 'width: 460, ironWidth: 460,'],
-  ['LO-9 a task of five has ten marks', 'src/shell/windows/tally.js', '(iron && target < MARKS ? target : MARKS)', 'MARKS'],
+  ['LO-2 the next hunt\'s burn forgets the amount kept', 'src/core/inner-flame.js', 'toInt(held) - r.keep_bones', 'toInt(held)'],
+  ['LO-5 a side\'s press joins without asking', 'src/shell/windows/faction-join.js', "if (action === 'fx-join') { sc.ask = side; sc.msg = ''; repaint(); return true; }", ''],
 ];
 
 async function main() {

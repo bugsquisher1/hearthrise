@@ -45,7 +45,8 @@ export function createScene(win, version) {
   /** @type {Record<string, any>} */
   const self = { canvas, onLight: null, onReady: null };
 
-  const url = (n) => ART + n + '.png?v=' + version;
+  /* the square is the screen's one big picture: a WebP that keeps every pixel, a fifth lighter than its PNG */
+  const url = (n) => ART + n + (n === 'square' ? '.webp?v=' : '.png?v=') + version;
   const stamp = new URL(import.meta.url).searchParams.get('v') || '';
   self.ready = Promise.all(['square', 'smoke', 'banner', 'puffs'].map((n) => heldImage(doc, url(n)))).then(([square, smoke, banner, puffs]) => {
     art = { square, smoke, banner, puffs };

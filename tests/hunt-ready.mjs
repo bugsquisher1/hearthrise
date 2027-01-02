@@ -16,7 +16,7 @@
 //   HR-5  Set for All sends the choice for every own hero that has another one
 //   HR-6  a hero at a job says the job and the time left under its name, and Start Without 1 Hero stands beside Start Hunt
 //   HR-7  during a hunt: no Start and no Risk, the after-hunt plan is read-only, the party's lines still answer, a loadout of another weapon type is off
-//   HR-8  it opens from Hunts and from Party Settings, Change Ground goes back to Hunts, and with today's look nothing of it is asked for
+//   HR-8  it opens from Hunts and from Party Settings, Change Ground goes back to Hunts, and a tablet, which draws the old windows, asks for nothing of it
 //   HR-9  a party with an open place offers the free hero by name there, and an Invite once none is free
 //   HR-10 food only Storage holds counts as the hero's: its cell says what the start packs, and no line says None or offers a Withdraw
 //   HR-11 each hero's imbuements stand under its own supplies with the hunted hours left, one that does nothing on this ground saying so
@@ -84,7 +84,7 @@ async function checks(overrides, shots, opts) {
     const show = async (id, o = {}, viewport = { width: 1440, height: 900 }) => {
       const each = (e, slot) => { if (o.pinned) e.now = new Date(Date.parse(e.now) + 1).toISOString();   // the server's clock stands too (_alpha-windows.mjs moves only the first answer's own)
         party(o)(e, slot); if (o.each) o.each(e, slot || 0); };
-      const at = await open({ viewport, shippedFonts: true, mutateEnv: (e) => each(e, 0), each, answer: { ...SAYS, ...(o.answer || {}) }, before: async (p) => { if (o.pinned) await p.clock.setFixedTime(Date.now()); if (!o.today) await p.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')); if (o.lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); } }), { page } = at;
+      const at = await open({ viewport, shippedFonts: true, mutateEnv: (e) => each(e, 0), each, answer: { ...SAYS, ...(o.answer || {}) }, tablet: !!o.today, before: async (p) => { if (o.pinned) await p.clock.setFixedTime(Date.now()); if (!o.today) await p.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')); if (o.lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); } }), { page } = at;
       let ok = at.up && await openWin(page, 'h', 'hunts') && await wait(page, (w) => document.querySelectorAll(w + '[data-hs-act="pick"]').length > 2, W, 30000), step = ok ? '' : 'Hunts';
       if (ok && !o.today) {
         if (!o.now) await page.evaluate((s) => document.querySelector(s).click(), W + '[data-hs-act="pick"][data-hunt="' + GROUND + '"]').catch(() => { ok = false; step = 'the ground'; });
@@ -215,7 +215,7 @@ async function checks(overrides, shots, opts) {
       }
       await done('HR-8', it);
       const old = await show('HR-8', { today: true });
-      if (old.ok && await old.page.evaluate(() => !!document.querySelector('[data-hs-act="to-ready"]') || performance.getEntriesByType('resource').some((r) => /hunt-ready/.test(r.name)))) fails.push('HR-8 today\'s look has the press or asks for the window');
+      if (old.ok && await old.page.evaluate(() => !!document.querySelector('[data-hs-act="to-ready"]') || performance.getEntriesByType('resource').some((r) => /hunt-ready/.test(r.name)))) fails.push('HR-8 a tablet has the press or asks for the window');
       await done('HR-8', old);
     }
 
@@ -271,6 +271,7 @@ async function checks(overrides, shots, opts) {
 
 const HERO = 'src/shell/windows/hunt-ready-hero.js', WIN = 'src/shell/windows/hunt-ready.js', PICK = 'src/shell/windows/hunt-ready-pick.js';
 const MUTANTS = [
+  ['HR-1 a hero\'s Stamina reads a minute more', HERO, 'staminaWords(s.staminaMs)', 'staminaWords(s.staminaMs + 60000)'],
   ['HR-1 the bag space is not said', HERO, "prop(bag, 'hidden', !room);", "prop(bag, 'hidden', true);"],
   ['HR-1 the heroes never stand', WIN, "  cls(root, 'is-tall', true);", "  cls(root, 'is-tall', false);"],
   ['HR-1 the page takes the foot out of the window', 'src/styles/hunt-ready.css', 'min-height: 0; overflow: hidden auto;', 'flex-shrink: 0; min-height: 900px; overflow: hidden;'],

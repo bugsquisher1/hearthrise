@@ -16,6 +16,7 @@ import { text, attr, cls, prop } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { gold, whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
+import { phoneLook } from '../../render/phone-look.js';
 import { IK } from '../../render/iron-kit.js';
 import { LANG } from '../../data/lang.js';
 import { SAFE_DEPTH } from '../../data/danger.js';
@@ -74,7 +75,7 @@ export function patchDepth(root, ctx, sc, v) {
   if (sc.seen && sc.seen.hunt !== hunt) sc.seen = null;
   patchPerf(det, v.bests && v.bests.grounds[hunt], !!v.party && v.party.seats.length > 1);
   prop(box, 'hidden', !f);
-  wirePlates(det);
+  wirePlates(det); limitPlace(det);
   if (f) { patchDanger(box, risk === 'bold' || earlyOf(hunt) ? hunt : ''); patchSection(box, ctx, sc, hunt, f); }
   patchLoot(root, ctx, sc, hunt, f, () => ctx.refresh('hunts'));
   patchCompare(root, ctx, sc, v);
@@ -170,6 +171,13 @@ export function actDepth(root, ctx, sc, action, el, repage) {
   else return false;
   repage();
   return true;
+}
+
+/* A phone held upright has no room for a fixed foot that deep: the limit leads the Overview there, over what it changes, and the foot keeps its presses. Sideways it is the foot's again. */
+function limitPlace(det) {
+  const doc = det.ownerDocument, box = det.querySelector('.hf-risk'), win = doc.defaultView, top = phoneLook(doc) && win.innerHeight > win.innerWidth;
+  const home = det.querySelector(top ? '.hw-hd-pane[data-pane="overview"]' : '.hw-hd-foot');
+  if (box && home && box.parentNode !== home) home.prepend(box);
 }
 
 /* what each limit allows, pays and costs, over its press in the page's fixed foot */

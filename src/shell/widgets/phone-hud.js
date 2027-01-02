@@ -49,10 +49,10 @@ import { moreStand, mountMore } from './phone-more.js';
 import { hudSheet } from './iron-hud-sheet.js';
 
 const STAMP = new URL(import.meta.url).search;
-const SHEET_FILES = Object.freeze([['phone', new URL('../../styles/phone.css', import.meta.url).href + STAMP], ['phone-hud', new URL('../../styles/phone-hud.css', import.meta.url).href + STAMP], ['phone-pages', new URL('../../styles/phone-pages.css', import.meta.url).href + STAMP], ['phone-lists', new URL('../../styles/phone-lists.css', import.meta.url).href + STAMP]]);
+const SHEET_FILES = Object.freeze([['phone', new URL('../../styles/phone.css', import.meta.url).href + STAMP], ['phone-hud', new URL('../../styles/phone-hud.css', import.meta.url).href + STAMP], ['phone-pages', new URL('../../styles/phone-pages.css', import.meta.url).href + STAMP], ['phone-moments', new URL('../../styles/phone-moments.css', import.meta.url).href + STAMP], ['phone-lists', new URL('../../styles/phone-lists.css', import.meta.url).href + STAMP], ['phone-side', new URL('../../styles/phone-side.css', import.meta.url).href + STAMP]]);
 const SHEETS = Object.freeze(['hero', 'hunt', 'menu']);
 /* a window is a page that ends above the bottom, which stays; not a question that waits for its answer, nor the report, which has its own way on (../window-fit.js isPage) */
-const ACTION = 'configure-action', isPage = (w) => (w.dataset.hsWin === ACTION || !w.classList.contains('is-modal')) && w.dataset.hsWin !== 'hunt-summary';
+const ACTION = 'configure-action', isPage = (w) => !w.classList.contains('is-modal') && w.dataset.hsWin !== 'hunt-summary';
 /* the presses beside the Hearth: the window, its place and its picture (phone-hud.css) */
 const NAV = Object.freeze([['character', 'l'], ['inventory', 'l'], ['chat', 'r'], ['menu', 'r']]);
 const GRIP = 30, DRAG = 50;   // px of a sheet's head that hold its handle, and how far down a drag puts it away
@@ -106,33 +106,40 @@ export function standFor(doc, el) {
   const see = (q) => { const e = doc.querySelector(q); return e && e.getClientRects().length ? e : null; }, box = el.closest('[data-hs-widget]'), of = box && box.getAttribute('data-hs-widget');
   const win = el.closest('.hk-tasks, [data-hs-widget="tally"]') ? 'tally' : el.closest('.hs-launchers') && el.getAttribute('data-hs-open');
   if (win) return see('.ph-menu [data-hs-open="' + win + '"]') || see('.ph-base [data-win="' + win + '"]') || see('.ph-strip [data-win="' + win + '"]') || see('.ph-base [data-win="menu"]');
+  if (el.matches('[data-hs-act="rare-home"]')) return see('.rr-back:not([hidden])');   // a find open on the report covers its Return to Town: Back first
   if (!box || box.getClientRects().length && of !== 'hunt-topbar') return moreStand(el);
   const faces = [...doc.querySelectorAll('.ph-face')], face = faces.find((f) => f.classList.contains('is-on')) || null;
   if (face) attr(face, 'data-bar', of === 'action-bar' ? '1' : null);   // the ring asks for the bar behind this face (coach-ring.js doorWords)
   if (of === 'action-bar') return face;
-  if (of === 'hunt-topbar') return see(el.closest('[data-hs-act="leave"]') ? '.ph-strip [data-ph="leave"]' : el.closest('[data-hs-act="details"]') ? '.ph-strip [data-ph="analyzer"]' : '.ph-strip > .ph-box');
+  if (of === 'hunt-topbar') return see(el.closest('[data-hs-act="leave"]') ? '.ph-strip :is([data-ph="leave"], [data-ph="go"]):not([hidden])' : el.closest('[data-hs-act="details"]') ? '.ph-strip [data-ph="analyzer"]' : '.ph-strip > .ph-box');
   if (of === 'analyzer') return see('.ph-strip [data-ph="analyzer"]');
   const name = of === 'party' && el.querySelector('.hp-name');
   return name ? faces.find((f) => f.getAttribute('aria-label') === name.getAttribute('title')) || null : null;
 }
 
+/* no hero's name in the title of the account's and the party's pages, nor of Character, whose figure carries it (Tyler 2026-12-31: nothing twice; the lit face says who is shown) */
+const OURS = new Set(['character', 'quests', 'hunt-party', 'friends', 'clan', 'honor', 'settings', 'report', 'patch-notes', 'credits', 'account', 'plan-share', 'inspect', 'report-player']);
 const DOING = Object.freeze({ train: 'away.ir_st_train', work: 'away.ir_st_work', town: 'away.ir_st_town' });
 const faceHtml = '<button type="button" class="ph-face"><canvas width="' + FACE + '" height="' + FACE + '" aria-hidden="true"></canvas><i class="ph-gauge is-hp" aria-hidden="true"><u></u></i><i class="ph-gauge is-mana" aria-hidden="true"><u></u></i><b></b></button>';
 const navHtml = (side) => NAV.filter((n) => n[1] === side).map(([id]) => '<button type="button" class="ph-nav" data-ph="nav" data-win="' + id + '"><i aria-hidden="true"></i><em hidden></em><span></span></button>').join('');
 const headHtml = '<header class="ph-head"><canvas width="' + FACE + '" height="' + FACE + '" aria-hidden="true"></canvas><h2></h2><span class="ph-lv"></span><dl>'
   + ['hp', 'mana', 'stam'].map((k) => '<div class="is-' + k + '"><dt></dt><dd></dd></div>').join('') + '</dl></header>';
 
+/* On a computer a word leads and windows share pictures. Here the picture leads, so each window has its own. */
+const PICTURES = Object.freeze({ 'hunt-party': 'uiHelm', tower: 'uiCastle', daily: 'uiGift', quests: 'uiQuests', 'patch-notes': 'uiBook', 'plan-share': 'uiMap' });
 /* MENU: every window the hero has, by its picture, four across; what waits in one is marked. The dock's own come first (iron-dock.js), then each group's. */
 function menuHtml(ctx) {
   const rows = launcherRows(ctx), talents = ctx.wm.row('talents'), plan = dockPlan(barPlan(rows), rowOffered(talents, ctx.character) ? talents : null), marks = marksFor(ctx), here = NAV.map((n) => n[0]);
   const n = (id) => marks.filter((m) => m.win === id).reduce((sum, m) => sum + m.n, 0), mark = (id) => (n(id) ? '<em>' + (n(id) > 99 ? '99+' : n(id)) + '</em>' : '');
   const cell = (attrs, picture, label, id) => '<button type="button" class="ph-cell" ' + attrs + '><span class="ph-pic">' + picture + '</span>' + mark(id) + '<b>' + esc(label) + '</b></button>';
-  const line = (r) => cell('data-hs-open="' + esc(r.id) + '"', glyphSvg(ctx.glyphs, r.glyph), r.label, r.id)
+  const line = (r) => cell('data-hs-open="' + esc(r.id) + '"', glyphSvg(ctx.glyphs, PICTURES[r.id] || r.glyph), r.label, r.id)
     + (r.menuTabs || []).map((m) => cell('data-ph="tab" data-win="' + esc(r.id) + '" data-tab="' + esc(m.tab) + '"', glyphSvg(ctx.glyphs, m.glyph), m.label, '')).join('');
   return '<div class="ph-cells">' + plan.sockets.filter((r) => !here.includes(r.id)).map((r) => cell('data-hs-open="' + esc(r.id) + '"', '<i data-nav="' + esc(DOCK_ICONS[r.id] || '') + '"></i>', r.label, r.id)).join('')
     + plan.words.map((e) => e.rows.filter((r) => !here.includes(r.id)).map(line).join('')
       + (e.group.account || []).map((p) => cell('data-app="' + esc(p.app) + '"', glyphSvg(ctx.glyphs, p.glyph), t(p.iron), '')).join('')).join('') + '</div>';
 }
+
+const SPOT_MS = 12000;   // how long a press keeps its spot clear of Skip Tutorial: one press there takes nothing, the next one counts
 
 /** Mount the phone's HUD over the shell's windows. { patch(), foot(), destroy(), sheet(id) } */
 export function mountPhoneHud(ctx, worldHud) {
@@ -235,7 +242,7 @@ export function mountPhoneHud(ctx, worldHud) {
     /* the page says whose it is, unless its own head does */
     if (top) {
       const mine = top.querySelector(':scope > .ph-hero') || top.appendChild(Object.assign(ctx.doc.createElement('span'), { className: 'ph-hero' })), name = nameOf(cs) || '';
-      text(mine, [...top.childNodes].some((n) => n !== mine && n.textContent.includes(name)) ? '' : name);
+      text(mine, OURS.has(open) || [...top.childNodes].some((n) => n !== mine && n.textContent.includes(name)) ? '' : name);
     }
     /* in town the line is the World's own Town and Home presses (src/app/world-pane.js), which stand in the strip this look hides; with only Town to see, a name */
     let views = 0;
@@ -252,7 +259,7 @@ export function mountPhoneHud(ctx, worldHud) {
     for (const b of root.querySelectorAll('.ph-nav')) { const id = b.getAttribute('data-win'); attr(b, 'aria-pressed', String(b === menuPress ? up() === 'menu' : open === id)); }
     const picks = upgradesFor(cs), marks = marksFor(ctx).filter((m) => m.win !== 'chat');
     mark('inventory', picks ? picks.picks.length : 0); mark('chat', unreadOf(ctx.account && ctx.account.social)); mark('menu', marks.reduce((n, m) => n + m.n, 0));
-    strip.patch();
+    strip.patch(); attr(page, 'data-ph-hunt', strip.el.querySelector('.ph-figs').hidden ? null : '');
     leadTo(doc);
     head(v);
     if (up() === 'menu') markup(menu.lastElementChild, menuHtml(ctx));
@@ -265,9 +272,15 @@ export function mountPhoneHud(ctx, worldHud) {
 
   /* A press outside the sheet that is up puts it away; a press that opens a window leaves nothing up behind it. */
   /* heard on the way down: a press on another hero's face mounts this HUD afresh before the page itself would hear it */
+  let calm = 0;   // a double tap on Shop, or on a report's Return to Town, never lands on what came under the finger (Skip Tutorial ended the tutorial at once, played 2026-12-31)
+  let spot = { x: 0, y: 0, at: -Infinity };   // the last press: Skip Tutorial drawn under it takes nothing for a moment, however late the page drew it (a slow machine, 2027-01-01)
   function onPress(e) {
     const at = e.target.closest ? e.target : null;
     if (!at) return;
+    if (e.isTrusted && at.closest('[data-hs-act="quest-skip"]') && e.timeStamp - spot.at < SPOT_MS && Math.hypot(e.clientX - spot.x, e.clientY - spot.y) < 24) { spot.at = -Infinity; calm = Math.max(calm, e.timeStamp + 400); e.stopPropagation(); e.preventDefault(); return; }
+    if (e.isTrusted) spot = { x: e.clientX, y: e.clientY, at: e.timeStamp };
+    if (e.isTrusted && e.timeStamp < calm) { e.stopPropagation(); e.preventDefault(); return; }
+    if (at.closest('.ph-menu .ph-cell, .ph-strip [data-ph="open"], .hsum-actions > button')) calm = e.timeStamp + 400;
     const side = more.up();
     if (side && (side.contains(at) ? !at.closest('button') && !at.closest('input') && !at.closest('label') && !at.closest('select') && e.clientY > 0 && e.clientY < side.getBoundingClientRect().top + GRIP : !at.closest('.mk-pop, .cfa-foot, .itl-over-foot, .hs-pointer, .hs-screen'))) { e.stopPropagation(); e.preventDefault(); more.shut(); return; }
     more.press(at);
@@ -314,8 +327,9 @@ export function mountPhoneHud(ctx, worldHud) {
     /** What the camera clears at the World's foot: the bottom and the box on it, or the sheet over them. */
     foot() {
       const q = up() === 'hero' ? worldHud.querySelector('.hs-widget.is-action-bar') : null;
-      return [root.querySelector('.ph-base'), strip.el, q].filter(Boolean).map((el) => el.getBoundingClientRect()).filter((r) => r.height > 0);
+      const side = root.offsetWidth > root.offsetHeight, fights = strip.el.getAttribute('data-doing') === 'hunt';   // held sideways the heroes stand in a column at the left, a hunt's box in one at the right (phone-side.css)
+      return [root.querySelector('.ph-base'), strip.el, q].filter(Boolean).map((el) => ({ r: el.getBoundingClientRect(), anchor: !side || el === q || (el === strip.el && !fights) ? 'bc' : el === strip.el ? 'mr' : 'ml' })).filter((f) => f.r.height > 0);
     },
-    destroy() { doc.removeEventListener('click', onPress, true); doc.removeEventListener('touchstart', down, true); doc.removeEventListener('touchend', lift, true); clearTimeout(settling); more.destroy(); cls(page, 'is-sheet-new', false); attr(page, 'data-ph-page', null); style(page, '--ph-strip', ''); root.remove(); },
+    destroy() { doc.removeEventListener('click', onPress, true); doc.removeEventListener('touchstart', down, true); doc.removeEventListener('touchend', lift, true); clearTimeout(settling); more.destroy(); cls(page, 'is-sheet-new', false); attr(page, 'data-ph-page', null); attr(page, 'data-ph-hunt', null); style(page, '--ph-strip', ''); root.remove(); },
   };
 }

@@ -26,6 +26,7 @@ import { nameOf } from '../session/item-sections.js';
 import { runIntent } from './intent-words.js';
 import { andWords } from '../data/party-words.js';
 import { text, prop, attr, cls } from '../render/paint.js';
+import { phoneLook } from '../render/phone-look.js';
 import { t } from '../render/player-text.js';
 import { trainingOf } from '../data/training.js';
 import { stopTradeJobs } from '../session/trade-intents.js';
@@ -83,7 +84,7 @@ export function patchHolds(det, ctx, v) {
 
 /* The press went and Bold came up under the pointer (2026-12-27, 23): its row keeps its room until the pointer leaves the ground's side. */
 function keepRoom(det, box, px) {
-  if (!det.matches(':hover')) return;
+  if (!det.matches(':hover') || phoneLook(det.ownerDocument)) return;   // a finger has already left: the room stood empty until the next touch (an outside checker, 2027-01-01)
   box.style.minHeight = px + 'px';
   det.addEventListener('pointerleave', () => { box.style.minHeight = ''; prop(box, 'hidden', Array.from(box.children).every((e) => e.hidden)); }, { once: true });
 }

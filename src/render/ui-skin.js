@@ -3,7 +3,7 @@
 //
 // THE TEAM'S SWITCH is status.json's `ui` (tools/site-status.mjs ui; src/net/site-status.js uiOf), so it turns with no release:
 //   absent     off for a player who never picked (today's interface)
-//   "iron"     on for every computer (COMPUTER_QUERY: a mouse), a tablet and a phone keep today's
+//   "iron"     on for every computer (COMPUTER_QUERY: a mouse); a phone and a tablet go by ./phone-look.js, on for each since 2027-01-01
 //   "off"      off for everyone, whatever they picked: a page that draws it goes back to today's within minutes, with no reload
 // THE DEVICE'S OWN PICK beats all but "off". A computer has no way back (owner 2026-12-29): only ?ui=iron counts. On a touch
 // screen: Settings (Interface Style, ./ui-style.js), or in the address
@@ -12,22 +12,19 @@
 //   ?ui=auto   forgets the pick
 // What the file last said is kept too, so a page starts in the right one before the file is read again. A file that could not be read changes nothing.
 //
-// On, <html> carries data-ui="iron". THE BUILD CONVENTIONS every overhaul lane keeps (docs/design/ui-overhaul/OWNER-BRIEFS.md
-// is the brief list, the prototype docs/design/ui-overhaul/P/ on claude/project-thread-f5rq57 the drawing):
-//   CSS   every new rule is scoped `:root[data-ui="iron"] …`, so the switch off draws exactly today's game. Each sheet has one
-//         marked block per lane ("IRON · <lane>"): a lane writes only inside its own blocks, so lanes never touch the same lines.
-//         Colours are tokens (tokens.css block "IRON") only; the materials (.m-* classes, assets/ui/iron/) are in windows.css.
+// On, <html> carries data-ui="iron". THE BUILD CONVENTIONS:
+//   CSS   every new rule is scoped `:root[data-ui="iron"] …`, so the switch off draws exactly today's game. Colours are tokens (tokens.css block
+//         "IRON") only; the materials (.m-* classes, assets/ui/iron/) are in windows.css.
 //   JS    a renderer that draws differently asks uiIron(doc) (or ctx.iron in the shell) and keeps today's branch while a phone or a tablet
 //         draws it. No server number, intent or RPC changes in a skin.
 //   SIZE  a window row's `size` ('s' | 'm' | 'l', src/data/shell-windows.js) sets its width under the switch
 //         (window-manager.js IRON_SIZES); 'l' lies over the dock like `over`. Every window fits 1366×768.
-//   PHONE unless the device picked the new phone look (./phone-look.js) the switch draws nothing on a phone (the one query, ./mobile-query.js; coordinator's ruling for the owner 2026-12-21,
-//         critic P0-1): a phone keeps today's layout and sheets and gets only the new wording. data-ui is the skin DRAWN, so every
-//         CSS rule and every uiIron() read agree; a size class that changes under the page (a desktop window dragged small, a fold
-//         opened) redraws it and tells the page (UI_SKIN_EVENT), which mounts the game again in that skin (src/app/boot.js).
+//   PHONE a phone draws the new phone look (./phone-look.js); one whose player went back keeps the Classic layout and sheets, with the new wording. data-ui is the
+//         skin DRAWN, so every CSS rule and every uiIron() read agree; a size class that changes under the page (a window dragged small, a fold opened,
+//         a tablet turned) redraws it and tells the page (UI_SKIN_EVENT), which mounts the game again in that skin (src/app/boot.js).
 // A display preference of this device: nothing gates or spends on it.
 // ════════════════════════════════════════════════════════════════════════
-import { MOBILE_QUERY } from './mobile-query.js';
+import { MOBILE_QUERY, phoneList, upright } from './mobile-query.js';
 
 export const UI_SKIN_KEY = 'hr-ui-skin';
 /** What the team's file last said on this device. */
@@ -52,11 +49,11 @@ export const skinFor = (pick, team, computer) => (team !== 'off' && (pick ? pick
 /** The skin drawn: the one that stands, except on a phone, which keeps today's game unless the device picked the new phone look (`look`). Pure. */
 export const skinDrawn = (picked, phone, look = false) => (phone ? (look ? 'iron' : '') : picked || '');
 
-export const asks = (win, q) => typeof win.matchMedia === 'function' && win.matchMedia(q).matches;
-export const kept = (win, k) => (win.HearthriseStorage ? win.HearthriseStorage.get(k) || '' : '');
+export const asks = (win, q) => !!win.matchMedia?.(q).matches;
+export const kept = (win, k) => win.HearthriseStorage?.get(k) || '';
 /** The pick that counts here: an "off" kept from before is none on a computer. */
 export const pickOf = (win) => {
-  const { pick } = pickUiSkin(win.location && win.location.search, kept(win, UI_SKIN_KEY));
+  const { pick } = pickUiSkin(win.location?.search, kept(win, UI_SKIN_KEY));
   return pick === 'off' && asks(win, COMPUTER_QUERY) ? '' : pick;
 };
 /** The skin that stands for `win` on any screen but a phone's. */
@@ -84,19 +81,19 @@ export const UI_SKIN_EVENT = 'hr-ui-skin';
 /** Read the switch and write data-ui on `win`'s <html> as the skin drawn (skinDrawn), and keep it so as the phone query changes.
     The skin drawn now ('' when off or on a phone). */
 export function mountUiSkin(win) {
-  const store = win.HearthriseStorage || null;
-  const { store: keep } = pickUiSkin(win.location && win.location.search, null), skin = skinPicked(win), look = !!win.document.documentElement.getAttribute('data-upright');
-  if (store && keep === '') store.remove(UI_SKIN_KEY);
-  else if (store && keep) store.set(UI_SKIN_KEY, keep);
-  const phone = typeof win.matchMedia === 'function' ? win.matchMedia(MOBILE_QUERY) : null;
+  const store = win.HearthriseStorage, root = win.document.documentElement;
+  const { store: keep } = pickUiSkin(win.location?.search, null), look = upright(win), skin = skinPicked(win) || (look && !asks(win, COMPUTER_QUERY) ? 'iron' : '');   // its tablet held sideways
+  if (keep === '') store?.remove(UI_SKIN_KEY);
+  else if (keep) store?.set(UI_SKIN_KEY, keep);
+  const phone = phoneList(win);
   const draw = () => {
-    const off = kept(win, UI_TEAM_KEY) === 'off', small = !!(phone && phone.matches);
-    const on = skinDrawn(skin && !off ? skin : '', small, look && !off);
-    win.document.documentElement[small && on ? 'setAttribute' : 'removeAttribute']('data-phone', 'fight');
+    const off = kept(win, UI_TEAM_KEY) === 'off', small = !!phone?.matches;
+    const on = off ? '' : skinDrawn(skin, small, look);
+    root[small && on ? 'setAttribute' : 'removeAttribute']('data-phone', 'fight');
     ironSheet(win.document, on === 'iron');
     if (on === 'iron') SEEN.add(win.document);
-    for (const el of [win.document.documentElement, win.document.body]) {   // body too: tokens.css's iron block must beat body[data-theme]
-      if (el) { if (on) el.setAttribute('data-ui', on); else el.removeAttribute('data-ui'); }
+    for (const el of [root, win.document.body]) {   // body too: tokens.css's iron block must beat body[data-theme]
+      el?.[on ? 'setAttribute' : 'removeAttribute']('data-ui', on);
     }
     return on;
   };
@@ -104,10 +101,10 @@ export function mountUiSkin(win) {
   const again = () => {
     const was = drawn;
     drawn = draw();
-    if (drawn !== was && typeof win.dispatchEvent === 'function') win.dispatchEvent(new win.CustomEvent(UI_SKIN_EVENT, { detail: drawn }));
+    if ((drawn !== was || (look && drawn))) win.dispatchEvent(new win.CustomEvent(UI_SKIN_EVENT, { detail: drawn }));   // a turned tablet keeps the skin, not the screens
   };
   DRAWS.set(win, again);
-  if ((skin || look) && phone && typeof phone.addEventListener === 'function') phone.addEventListener('change', again);
+  phone?.addEventListener?.('change', again);
   return drawn;
 }
 
@@ -140,4 +137,4 @@ const SEEN = new WeakSet();
 export const ironSeen = (doc) => SEEN.has(doc);
 
 /** Is the new interface DRAWN in `doc` (picked, and not on a phone)? Every JS check of the skin reads this, the same attribute the CSS reads. */
-export const uiIron = (doc) => !!(doc && doc.documentElement && doc.documentElement.getAttribute('data-ui') === 'iron');
+export const uiIron = (doc) => doc?.documentElement?.getAttribute('data-ui') === 'iron';

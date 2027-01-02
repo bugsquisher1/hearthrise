@@ -449,6 +449,7 @@ export function residueStore(character) {
  * @param {readonly object[]} o.widgets    the rows (src/data/hud-widgets.js)
  * @param {() => string} o.sizeClass       'desktop' | 'phone'
  * @param {() => boolean} [o.iron]         true with ?ui=iron on: a row's `iron` place is its default
+ * @param {() => boolean} [o.whole]        true on the new phone screens: every panel is shown, for Settings has no switch there to bring one back
  * @param {() => boolean} [o.slim]         true with ?ui=iron on a screen too narrow for the menu beside the bar: an unmoved row's `slim` is its dy
  * @param {{read():object|null, write(v:object):void}} o.store
  * @param {(id: string) => boolean} [o.inHunt]  true while hunt widget `id` belongs on screen (a hunt is running;
@@ -570,7 +571,7 @@ export function createHud(o) {
     /** Shown = the player's switch, and the row's `when` (a hunt widget only in a hunt). */
     isShown(id) {
       const row = rows.get(id);
-      return !!row && layout.get(id).visible && (row.when === 'always' || inHunt(id));
+      return !!row && ((o.whole && o.whole()) || layout.get(id).visible) && (row.when === 'always' || inHunt(id));
     },
     setVisible, setOpacity, reset, isMoved, setPlace, putBack, setFolded,
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },

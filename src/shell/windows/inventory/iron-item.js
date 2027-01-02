@@ -51,6 +51,7 @@ import { perkFacts } from '../../supply-says.js';
 import { subjectOf, settleNext, typeWords, skillWord, statsOf, statName, statText, effectsOf, isWorn, heroRows, roleWords, wornName } from './item-facts.js';
 import { actsHtml, bestOf } from './item-presses.js';
 import '../../../data/text/late/salvage.js';
+import '../../../data/text/late/sheet.js';
 import { raises, raiseWhy } from '../../salvage-words.js';
 import { partKind, salvageOf } from '../../../session/salvage.js';
 import { madeRows } from '../../made-better.js';

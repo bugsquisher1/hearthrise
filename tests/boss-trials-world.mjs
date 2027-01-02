@@ -13,7 +13,6 @@
 // The server's rules are mutation-proven in tests/boss-trials-server.mjs.
 // mutant-anchors: none, a walk of the real game
 // ════════════════════════════════════════════════════════════════════════
-// site-ui: today (each page picks its interface by itself)
 // ci-step: in-page-63 | Boss Trials, played - a try, its score and board, the fight to watch, on a hunt
 // ci-run: node tests/boss-trials-world.mjs
 import { resolve } from 'node:path';
@@ -78,7 +77,6 @@ try {
   const again = await film('[data-hs-act="trl-best"]');
   step('BW-4 the best after a reload plays to the same score', again.ok && again.end === first.end, JSON.stringify({ first, again }));
 
-  await page.evaluate(() => window.HearthriseStorage.set('hr-ui-skin', 'off'));
   await p.reload(); await p.enterHunt('mill_cellar');
   await page.evaluate(() => window.HearthriseStorage.set('hr-ui-skin', 'iron'));
   await page.setViewportSize({ width: 1366, height: 768 });

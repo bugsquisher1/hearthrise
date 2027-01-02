@@ -18,7 +18,7 @@ import { motionReduced } from '../../render/motion.js';
 import { bytesOf, readsTrue } from '../../render/true-pixels.js';
 import { zoomFor, isUltrawide, phoneZoom, frameView, viewAt, INSET_PARTS, cleanInset, sameInset, fightLook, autoHuntZoom, followCam } from '../core/camera.js';
 import { GRIDS } from '../../data/world/art-budget.js';
-import { MOBILE_QUERY } from '../../render/mobile-query.js';
+import { phoneList } from '../../render/mobile-query.js';
 import { phoneLook } from '../../render/phone-look.js';
 import { sizeNow } from '../../render/device-px.js';
 import { composeFrame, hitsUnder } from '../core/compose.js';
@@ -130,7 +130,7 @@ export function createCanvasBackend(o) {
   let zoomPick = null;
   /* the hunt's auto zoom (autoZoom): the step taken, the step wanted and since when, a fade under way; the eased follow's last frame */
   let autoPick = null, zoomWant = null, zoomWantAt = 0, zoomCut = false, followAt = 0, zoomSettled = true;
-  const phoneList = win.matchMedia ? win.matchMedia(MOBILE_QUERY) : null, phoneMq = () => !!(phoneList && phoneList.matches);   // one list, asked every frame
+  const phones = phoneList(win), phoneMq = () => !!phones?.matches;   // one list, asked every frame
   let zoomOwn = false, rise = 0;   // the viewer picked a step itself (setZoom `own`); the medallion's rise over the World's foot in a hunt, kept while a window hides it (setInset)
   const classStep = () => zoomFor(win.innerWidth * size, 1, GRIDS.base, null, win.innerHeight * size);   // the screen class's CSS px per art px
   const wideStep = () => (autoPick !== null && autoPick < classStep() ? autoPick : null);
@@ -1041,7 +1041,7 @@ export function createCanvasBackend(o) {
       return Array.from(sets).filter((s) => !o.arrived(s));
     },
     /** May the next sync draw? A new map's (or zoom's) view first bakes its ground, WARM_MS a frame; the frame after draws. So does a view over a chunk its sheet just filled. */
-    ready(state) {
+    ready(state, building) {
       if (!zoomSettled && map && canvas && map.kind === 'hunt' && !state.framed) {
         zoomSettled = true;
         if (dirty) measure();
@@ -1053,7 +1053,7 @@ export function createCanvasBackend(o) {
       const t0 = win.performance.now(), until = t0 + (paintedAt > -Infinity ? WARM_MS : DARK_MS);
       const shown = chunksOf(viewOf(state, t0).view, 0);
       if (ground.whole(shown)) { hold = !paint.warm(map, state, viewOf(state, t0).view, T, () => win.performance.now() < until); return !hold; }
-      ground.bake(shown, until);
+      if (!building) ground.bake(shown, until);   // the frame a hero's whole screen is built in has no room for a slice: its loop bakes from the next one
       return false;
     },
     sync(state) { if (map && canvas) draw(state); },

@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// ci-step: in-page-78 | A day skip, played - a hunt across a UTC midnight, the day's allowance reset
+// ci-run: node tools/mutant-gate.mjs node tests/day-skip-world.mjs
 // ════════════════════════════════════════════════════════════════════════
 // tests/day-skip-world.mjs — A DAY SKIP CROSSES A UTC MIDNIGHT THE WAY LIVE DOES: THE SERVER'S CLOCK MOVES, NO ROW DOES.
 //
@@ -17,7 +19,7 @@
 //         ends itself (outgrown), never "server" (too_many_buys was H-1's end)
 //   DS-4  the driven page stays signed in across the day (no refused call, no console error) and reloads into town on the server's day
 //   DS-5  close() puts the process's clock back on the wall; nothing left the machine
-// mutant-anchors: none: a manual walk of the real game (the clock rule's own proof is local-world.mjs --selftest)
+// mutant-anchors: none: a walk of the real game (the clock rule's own proof is local-world.mjs --selftest)
 // ════════════════════════════════════════════════════════════════════════
 import { mkdirSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
@@ -129,7 +131,7 @@ try {
     hunt && hunt.end_reason === 'stamina' && Date.parse(hunt.ended_at) > midnight, JSON.stringify(hunt));
   step('DS-3 every combat row journalled within two steps of its window\'s end, each on its window\'s own day, on both days',
     rows.length > 4 && worst <= 120000 && sides === 0 && rows.some((r) => r.at < midnight) && rows.some((r) => r.at >= midnight),
-    JSON.stringify({ rows: rows.length, worstMs: Math.round(worst), offDay: sides, first: rows[0], last: rows[rows.length - 1] }));
+    JSON.stringify({ rows: rows.length, worstMs: Math.round(worst), offDay: sides, late: rows.map((r, i) => [i, Math.round(r.at - r.to)]).filter((r) => Math.abs(r[1]) > 120000).slice(0, 12), first: rows[0], last: rows[rows.length - 1] }));
   const buys = await sql(`select (l.at at time zone 'utc')::date::text as day, count(*)::int as n from public.player_ledger l
     where l.user_id = $1 and l.kind = 'hunt' and l.intent = 'supply_buy' group by 1 order by 1`, [uid]);
   step('DS-3 the supply buys count on each day\'s own cap (rows on day D and D+1)',
@@ -141,7 +143,7 @@ try {
   const level = Number((await sql('select public.hr_level_of($1, 0) as l', [uid]))[0].l);
   const status = await p.page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
   step('DS-4 a reload after the day lands in town on the server\'s day, at the Level the hunt\'s end left',
-    inTown && Math.abs(reloaded - Date.now()) < 5000 && /Havora Town Home/.test(status) && level > 5 && new RegExp('Lv\\. ' + level + '\\b').test(status), JSON.stringify({ inTown, level, reloaded, server: Date.now(), status: status.slice(0, 300) }));
+    inTown && Math.abs(reloaded - Date.now()) < 5000 && /Havora Town Home/i.test(status) && level > 5 && new RegExp('Dayla ' + level + '\\b').test(status), JSON.stringify({ inTown, level, reloaded, server: Date.now(), status: status.slice(0, 300) }));
   step('DS-4 no call the page made was refused across the day', refused.length === 0, refused.slice(0, 8).join(' | '));
   step('DS-4 no console errors', p.errors.length === 0, p.errors.slice(0, 5).join(' | '));
   await p.shot('reloaded');

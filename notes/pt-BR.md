@@ -1,3 +1,32 @@
+## v0.3.65 — 2027-01-01 (Novas Telas no Celular)
+
+**O celular tem telas novas.** Segure o celular em pé ou deitado. A luta ocupa a maior parte da tela, e cada janela abre como uma página inteira. Toque em um herói para ver habilidades e suprimentos. Toque em Menu para todo o resto.
+
+**Os tablets usam essas telas quando estão em pé.** Deitado, o tablet mostra as mesmas telas do computador.
+
+**As telas antigas continuam disponíveis.** Em Configurações, na página Tela, mude Estilo da Interface para Clássica.
+
+**Novidades em celulares e tablets:** Fila de Serviços, Usar em Todos os Heróis e Primeiros Passos Concluídos. O primeiro item Raro que uma conta nova abre também tem uma janela própria.
+
+## v0.3.64 — 2027-01-01 (Um Só Tutorial)
+
+**Os Primeiros Passos agora são o único tutorial.** Rever Tutorial mostra os mesmos passos. A maioria das dicas antigas saiu. Algumas ficam, como a de pouca comida.
+
+**Jogo mais fluido.** A tela de entrada baixa menos dados, e o jogo para por menos tempo quando você troca de herói ou quando um herói morre.
+
+**Correções**
+- Um Raro que nenhum herói usa só é marcado como melhoria quando é claramente melhor. Equipar Melhorias não mexe em um Raro marcado como Troca.
+- Um Traço que o seu herói e o grupo não podem usar não faz mais um Raro contar como melhoria.
+- O aviso de herói sem munição fica na tela até o herói poder atirar.
+- Com Animações de Repouso desligadas, a água, a fumaça e o fogo da cidade ficam parados.
+- O jogo usa menos memória depois que você visita várias áreas de caça.
+
+## v0.3.63 — 2027-01-01 (Recargas Mais Estáveis)
+
+**Recargas mais leves.** Ao recarregar, a página agora pede os dados dos seus heróis uma requisição de cada vez, em vez de várias ao mesmo tempo. Depois que a conexão cai, um grupo de quatro precisa de uma requisição em vez de três.
+
+**Reconexões mais estáveis.** Depois que a conexão cai, o jogo se reconecta em alguns segundos, e os jogadores que caíram juntos voltam aos poucos. Uma aba que acorda do modo de espera se reconecta quase na hora.
+
 ## v0.3.62 — 2027-01-01 (Primeiros Passos Mais Claros)
 
 **Os Primeiros Passos explicam mais.** Agora dizem para que servem o Vigor e o Tempo de Serviço, para onde vai o seu saque e como interromper o ataque pesado de um chefe.

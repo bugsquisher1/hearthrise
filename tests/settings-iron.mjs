@@ -32,13 +32,13 @@
 //         the picture and cut away, and Portuguese "Sangramento ×3" ran over the "38", 2026-12-31)
 //   ST-7  the switch off: the live window as it was, and the new sheet and body never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-77 | Settings under the new interface - every setting has a home and does what it says, presets, restore and undo
 // ci-run: node tests/settings-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/settings-iron.mjs --mutate
 // mutant-anchors: src/shell/alert-prefs.js src/app/site-notice.js src/data/settings-iron.js src/hunt-view/scene-read.js src/shell/play-prefs.js src/shell/settings-model.js src/shell/windows/settings-iron.js src/shell/windows/settings-iron/account.js src/shell/windows/settings-iron/combat.js src/shell/windows/settings-iron/control.js src/shell/windows/settings-iron/desk.js src/shell/windows/settings-iron/find.js src/shell/windows/settings-iron/guide.js src/shell/windows/settings-iron/keys.js src/shell/windows/settings-iron/plan.js src/shell/windows/settings-iron/preview.js src/shell/windows/settings-iron/privacy.js src/shell/windows/settings-iron/restore.js src/shell/windows/settings.js src/styles/iron-settings.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { FRESH } from './_chrome.mjs';
 import { SETTINGS } from '../src/data/settings.js';
 import { KEEP, PAGES, PRESETS, ROWS, SCOPES, restorable } from '../src/data/settings-iron.js';
 import { readHunt } from '../src/hunt-view/scene-read.js';
@@ -228,7 +228,8 @@ async function checks(overrides, shots, opts) {
         const on = await calm();
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await pick('motion.reduced', 'off');
-        const off = await calm();
+        let off = await calm();
+        for (let i = 0; i < 10 && off.on; i++) { await page.waitForTimeout(200); off = await calm(); }   // a sheet is answered as it loads: read between its coming and that, its rule still asks the device
         await pick('motion.reduced', 'auto');
         const auto = await calm();
         await page.emulateMedia({ reducedMotion: null });
@@ -525,20 +526,17 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
-    /* a tablet keeps today's, may take the new one, and may go back */
+    /* a tablet draws the new one, its player may go back to Classic, and may return */
     if (runs('ST-14')) {
-      const { ctx, page, errors, up } = await open({ viewport: { width: 1180, height: 820 }, touch: true, mutateEnv: town, before: (pg) => pg.route('**/status.json*', (r) => r.fulfill({ contentType: 'application/json', body: '{"ui":"iron"}' })) });
+      const { ctx, page, errors, up } = await open({ viewport: { width: 1180, height: 820 }, touch: true, mutateEnv: town, before: async (pg) => { await FRESH(pg); await pg.route('**/status.json*', (r) => r.fulfill({ contentType: 'application/json', body: '{"ui":"iron"}' })); } });
       const PICK = W + '[data-sid="ui.style"]';
       const drawn = (v) => wait(page, (x) => (document.documentElement.getAttribute('data-ui') || '') === x && !!document.querySelector('main.game canvas'), v, 20000);
-      if (!up || !(await drawn(''))) fails.push('ST-14 a tablet that never picked does not draw today\'s interface');
-      else if (!(await openWin(page, 'Escape', 'settings')) || !(await page.$(PICK + ':visible'))) fails.push('ST-14 a tablet\'s Settings has no way to the new interface');
+      if (!up || !(await drawn('iron'))) fails.push('ST-14 a tablet that never picked does not draw the new interface');
       else {
-        await page.selectOption(PICK, 'iron');
-        if (!(await drawn('iron'))) fails.push('ST-14 New did not bring a tablet the new interface');
-        else {
-          if (await openSettings(page)) { await cat(page, 'display'); await page.selectOption(PICK, 'off'); }
-          if (!(await drawn(''))) fails.push('ST-14 Classic did not bring a tablet back to today\'s interface');
-        }
+        if (await openSettings(page)) { await cat(page, 'display'); await shot(page, 'settings-style-tablet'); if (await page.$(PICK)) await page.selectOption(PICK, 'off'); }
+        if (!(await drawn(''))) fails.push('ST-14 a tablet\'s Settings has no way back to the Classic interface');
+        else if (!(await openWin(page, 'Escape', 'settings')) || !(await page.$(PICK + ':visible'))) fails.push('ST-14 the Classic interface has no way to the new one');
+        else { await page.selectOption(PICK, 'iron'); if (!(await drawn('iron'))) fails.push('ST-14 New did not bring a tablet back to the new interface'); }
       }
       if (errors.length) fails.push('ST-14 console errors on a tablet: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
@@ -569,7 +567,7 @@ async function checks(overrides, shots, opts) {
     }
 
     if (runs('ST-7')) {
-      const { ctx, page, up } = await open({ viewport: SIZES[0], mutateEnv: town });
+      const { ctx, page, up } = await open({ tablet: true, viewport: SIZES[0], mutateEnv: town });
       if (!up || !(await openWin(page, 'Escape', 'settings'))) fails.push('ST-7 CONTROL: the live Settings did not open');
       const r = await page.evaluate((w) => ({ si: document.querySelectorAll('.si').length, live: document.querySelectorAll(w + '[role="switch"], ' + w + 'input, ' + w + 'select').length, asked: performance.getEntriesByType('resource').map((e) => e.name).filter((u) => /iron-settings|settings-iron/.test(u)) }), W);
       if (r.si || !r.live || r.asked.length) fails.push('ST-7 with the switch off the window is not the live one: ' + JSON.stringify(r));
@@ -584,7 +582,7 @@ const MUTANTS = [
   ['ST-16 the classic window has no Discord switch', 'src/shell/windows/settings.js', 'if (actDiscord(ctx, keptOf(root), r, el.checked, () => renderSettings.patch(body, ctx))) return renderSettings.patch(body, ctx);', ''],
   ['ST-16 the classic window keeps the code once linked', 'src/shell/windows/settings-discord.js', 'code = !linked(ctx) && v.code', 'code = v.code'],
   ['ST-15 the code stays once the account is linked', 'src/shell/windows/settings-iron/discord.js', 'v.code && !linked(ctx)', 'v.code'],
-  ['ST-15 a server that has no Discord yet shows the section', 'src/shell/windows/settings-iron.js', "p.sections.filter((s) => s.part !== 'discord' || s.rows.every((id) => visible(ctx, ROWS[id])))", 'p.sections'],
+  ['ST-15 a server that has no Discord yet shows the section', 'src/shell/windows/settings-iron.js', "p.sections.filter((s) => (s.part === 'discord' ? s.rows.every((id) => visible(ctx, ROWS[id])) : s.part || s.rows.some((id) => visible(ctx, ROWS[id]))))", 'p.sections'],
   ['ST-2 Viewed Hero Only shows everyone', 'src/hunt-view/scene-read.js', "textFrom !== 'me' ||", "textFrom !== 'nobody' ||"],
   ['ST-3 the foot is under the page', 'src/styles/iron-settings.css', 'height: 640px;', 'height: 1640px; flex-shrink: 0 !important;'],
   ['ST-4 a preset leaves whose text as it was', 'src/shell/windows/settings-iron/combat.js', "ctx.character.setResidue('textFrom', p.from);", ''],
@@ -603,7 +601,7 @@ const MUTANTS = [
   ['ST-14 the page in play never hears the team', 'src/app/site-notice.js', '{ heard: (text) => { heard = true; heardTeam(win, uiOf(text)); } }', '{ heard: (text) => { heard = true; if (!win.document.querySelector("main.game")) heardTeam(win, uiOf(text)); } }'],
   ['ST-14 a computer that went back to the old interface stays on it', 'src/render/ui-skin.js', "return pick === 'off' && asks(win, COMPUTER_QUERY) ? '' : pick;", 'return pick;'],
   ['ST-14 a computer is offered the old interface', 'src/render/ui-style.js', '!asks(win, COMPUTER_QUERY) && ', ''],
-  ['ST-14 a pick is read and never kept', 'src/shell/settings-model.js', "  if (b.store === 'style') return setStyle(ctx.doc.defaultView, value);\n", ''],
+  ['ST-14 a pick is read and never kept', 'src/shell/settings-shown.js', "? setStyle(ctx.doc.defaultView, value)", '? true'],
   ['ST-17 every word of the sample fight starts at one height', 'src/shell/windows/settings-iron/preview.js', 'foot - tall) - up + low;', 'foot - tall) - up;'],
   ['ST-17 the words are drawn under the picture', 'src/styles/iron-settings.css', '.si-preview > div { position: absolute; inset: 0; }', '.si-preview > div { }'],
   ['ST-7 the new Settings is drawn for everyone', 'src/shell/windows/settings.js', 'if (ctx && uiIron(ctx.doc)) return', 'if (ctx) return'],

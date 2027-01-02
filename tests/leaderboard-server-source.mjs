@@ -35,7 +35,7 @@
 //   · It does not prove production is in the state §0 gates for. That is a live
 //     query, not a replay.
 // ════════════════════════════════════════════════════════════════════════
-import { bootReplay, ROOT } from './schema-replay.mjs';
+import { bootReplay, plantedEnv, ROOT } from './schema-replay.mjs';
 import { ownHeroSlots } from './_slots.mjs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -876,7 +876,7 @@ async function mutate() {
     let out;
     try {
       out = spawnSync(process.execPath, [join(ROOT, 'tests', 'leaderboard-server-source.mjs')],
-        { encoding: 'utf8', timeout: 900000 });
+        { encoding: 'utf8', timeout: 900000, env: plantedEnv(m.file) });
     } finally {
       await writeFile(path, original, 'utf8');
     }

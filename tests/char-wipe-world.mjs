@@ -56,16 +56,23 @@ async function main() {
   };
   /* Home from the hunt: the Mill Cellar ends by itself once it is cleared, so Leave is pressed only while the hero is still out. */
   const home = async (page) => {
-    for (let i = 0; i < 20 && !(await page.$('.hsum-card .hsum-title')); i++) {
+    for (const end = Date.now() + 75000; Date.now() < end && !(await page.$('.hsum-card .hsum-title'));) {
       await page.click('[data-hs-act="leave"]', { timeout: 1000 }).catch(() => {});
+      /* a Mill Cellar won before Leave was pressed stands in town with the Gnawler's card: its View Report opens the report, titled by the boss (red beside other walks, 2027-01-01) */
+      const report = page.locator('button:visible', { hasText: /^View Report$/ }).first();
+      if (await report.count()) await report.click({ timeout: 1000 }).catch(() => {});
       await page.waitForTimeout(500);
     }
   };
-  const first = (page) => page.evaluate(() => {
-    /* the first screen: the recruits over the new hero (src/app/first-entry.js) */
-    const c = document.querySelector('[data-hs-win="recruit"]:not([hidden], .is-leaving)');
-    return c ? { press: c.querySelector('[data-hs-act="recruit-send"]').textContent.trim(), text: c.innerText.replace(/\s+/g, ' ').trim() } : null;
-  });
+  /* Read once its press is drawn: the window stands before its heroes do, and a flat 1.5 s read it half drawn on a slow machine (look 53219436285). */
+  const first = async (page) => {
+    await page.waitForSelector('[data-hs-win="recruit"]:not([hidden], .is-leaving) [data-hs-act="recruit-send"]', { timeout: 30000 }).catch(() => {});
+    return page.evaluate(() => {
+      /* the first screen: the recruits over the new hero (src/app/first-entry.js) */
+      const c = document.querySelector('[data-hs-win="recruit"]:not([hidden], .is-leaving)');
+      return c ? { press: (c.querySelector('[data-hs-act="recruit-send"]') || {}).textContent?.trim() || '', text: c.innerText.replace(/\s+/g, ' ').trim() } : null;
+    });
+  };
   try {
     /* WW-1: the game opened for the walk, then closed below, as the procedure wants it */
     await apply('2027-02-14-market-on.sql');
@@ -78,18 +85,21 @@ async function main() {
     const me = (await sql(`select user_id from public.player_state limit 1`)).user_id;
     await world.skip(0.7);   // short: a cleared Mill Cellar would not open again below
     await home(page);
-    await page.waitForFunction(() => /Mill Cellar/.test(document.querySelector('.hsum-card .hsum-title')?.textContent || ''), null, { timeout: 60000 });
+    await page.waitForFunction(() => /^(Mill Cellar|The Gnawler Defeated)/.test(document.querySelector('.hsum-card .hsum-title')?.textContent || ''), null, { timeout: 60000 });
     /* Read every card the coach puts up for a while, as a player pressing Got it does. */
-    for (let i = 0; i < 4; i++) { const b = await page.$('.hs-pointer .hs-coach-close'); if (b) await b.click().catch(() => {}); await page.waitForTimeout(300); }
+    for (let i = 0; i < 4; i++) { const b = await page.$('.hs-pointer .hs-coach-close'); if (b) await b.click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(300); }
     await db.query(`update public.player_state set client_state = client_state || $1::jsonb where user_id = $2 and slot = 0`, [JSON.stringify({ coach: { read: ['old_card_one', 'old_card_two'] }, awaySeen: { at: Date.now(), s: 'old' }, hudLayout: { desktop: { chat: { dx: 40 } } } }), me]);
     await p.reload();
     if (await page.$('[data-app="play"]')) await page.click('[data-app="play"]');
     await page.waitForSelector('.hs-launchers');
     /* by its key: the press closes the report and draws the button again under the pointer, and the driver pressed on for a button the open window hides (2027-01-01) */
-    await page.waitForSelector('[data-hs-win="hunt-summary"]', { timeout: 30000 });
+    /* (no report comes back when the walk opened it from the Gnawler's card: it was read) */
+    await page.waitForSelector('[data-hs-win="hunt-summary"]', { timeout: 8000 }).catch(() => {});
     await page.keyboard.press('h');
     await page.click('.hw-hunt[data-hunt="mill_cellar"]');
-    await page.click('.hw-hunt-enter');
+    /* a won Mill Cellar offers Replay Tutorial, which starts no hunt: the party goes to the next ground instead */
+    if (/Replay Tutorial/.test(await page.textContent('.hw-hunt-enter'))) await page.click('.hw-hunt[data-hunt="millrace_sewer"]');
+    await page.click('.hw-hunt-enter', { timeout: 15000 });
     await page.waitForSelector('[data-hs-act="leave"]');
     await world.skip(0.3);   // short: the hunt stays open through the wipe
     /* A market listing and a party, through the verbs, and a second hero's slot it bought. */
@@ -194,7 +204,7 @@ async function main() {
     await world.skip(0.8);
     await world.skip(0.8);
     await home(page);
-    const summed = await page.waitForFunction(() => /Mill Cellar/.test(document.querySelector('.hsum-card .hsum-title')?.textContent || ''), null, { timeout: 60000 }).then(() => true, () => false);
+    const summed = await page.waitForFunction(() => /^(Mill Cellar|The Gnawler Defeated)/.test(document.querySelector('.hsum-card .hsum-title')?.textContent || ''), null, { timeout: 60000 }).then(() => true, () => false);
     const fought = await sql(`select level_xp::bigint xp, (select count(*)::int from public.player_ledger where user_id = $1 and kind = 'hunt') windows from public.player_state where user_id = $1 and slot = 0`, [me]);
     await shot(page, 'first-summary');
     step('WW-8 Level 1, and the real engine fights its first hunt through to a summary', levelAtStart.lv === 1 && Number(fought.xp) > Number(levelAtStart.xp) && summed, JSON.stringify({ levelAtStart, fought, summed }));

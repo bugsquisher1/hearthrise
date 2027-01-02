@@ -95,14 +95,14 @@ export function dressReport(root, ctx) {
 export function netOf(card) { const k = goldKeptOf(card); return fin(card.balance) ? card.balance : k ? k.net : fin(card.gold) ? card.gold : null; }
 
 /** HUNT HIGHLIGHTS as [label, value, tone] rows: each hero's Personal Best this hunt set (the server's `hunt_bests.latest`; the hero is named where the
- *  party's differ), the creatures killed for the first time (a boss before the rest), each once and no more than the column holds, in one order whoever is on screen, and the standing earned. */
+ *  party's differ), the bosses killed for the first time (owner 2027-01-02: no line for any other creature), each once and no more than the column holds, in one order whoever is on screen, and the standing earned. */
 export function highlightsOf(cur, cards, heroes) {
   if (!cur) return [];
   const set = heroes.map((o) => [nameOf(o), (huntBestsOf(o) || {}).latest, cards.get(o.slot)]).filter(([, l, c]) => l && c && idsOf(c).includes(l.session));
   /* a party's heroes earn the same XP, so a best they all set is one line */
   const same = set.length > 0 && set.length === cards.size && set.every(([, l]) => l.xpH === set[0][1].xpH);
   const bests = (same ? set.slice(0, 1) : set).map(([name, l]) => [same ? t('hunts.f_best') : t('summary.rp_best_by', { name }), t('hunts.f_per_h', { n: whole(l.xpH), unit: 'XP' }), 'gold']);
-  const firsts = [...new Set([...cards].sort(([a], [b]) => a - b).flatMap(([, c]) => c.first || []))].filter((m) => MONSTERS[m]).sort((a, b) => Number(!!MONSTERS[b].boss) - Number(!!MONSTERS[a].boss)).slice(0, FIRSTS).map((m) => [t('summary.rp_first'), MONSTERS[m].name, 'gold']);
+  const firsts = [...new Set([...cards].sort(([a], [b]) => a - b).flatMap(([, c]) => c.first || []))].filter((m) => MONSTERS[m] && MONSTERS[m].boss).slice(0, FIRSTS).map((m) => [t('summary.rp_first'), MONSTERS[m].name, 'gold']);
   /* a hunting ground is open before its Levels, so it is new to try, never "Unlocked" nor the "Next" one, which is the advice's (back-in-town.js), and one these heroes hunted is no news (review 2026-12-28) */
   const seen = new Set(heroes.flatMap((o) => [...groundsSeenOf(o)]));
   const opened = placesOpened(cur.lvFrom, cur.lvTo).filter((p) => !p.hunt || !seen.has(p.hunt)).slice(0, 2).map((p) => [p.hunt ? t('early.nu_reached') : t('early.nu_opened'), p.name, 'gold']);
@@ -161,7 +161,7 @@ export function figures(cards, lost, list = cards) {
   const coins = sum((c) => (goldKeptOf(c) || { coins: null }).coins), spent = sum((c) => (goldKeptOf(c) || { spent: null }).spent), loot = sum((c) => c.lootValue);
   return { coins, spent, loot, net, figs: [
     ms > 0 ? ['ms', t('panes.for_how_long'), lengthWords(ms), ups > 0 ? t(many ? 'summary.rp_party_levels' : 'summary.rp_levels', { count: ups }) : ''] : null,
-    xp !== null ? ['xp', t(lost > 0 ? 'early.wb_net_xp' : 'summary.ir_fig_xp'), whole(xp - lost), xpH ? t(many ? 'summary.rp_party_xp_h' : 'summary.ir_xp_h', { amount: whole(xpH) }) : ''] : null,
+    xp !== null ? ['xp', t(lost > 0 ? 'early.wb_net_xp' : many ? 'summary.rp_party_xp' : 'summary.ir_fig_xp'), whole(xp - lost), xpH ? t(many ? 'summary.rp_party_xp_h' : 'summary.ir_xp_h', { amount: whole(xpH) }) : ''] : null,
     net !== null ? ['net', t('summary.ir_fig_gold'), gold(net), fin(netH) ? t('summary.rp_gold_h', { gold: gold(netH) }) : ''] : null,
     /* a party's kills are every hero's: the count of the one there longest, never the sum */
     kills > 0 ? ['kills', t('summary.fig_kills'), whole(kills), rated && ms > 0 ? t('summary.rp_kills_h', { amount: whole(Math.round(kills * 3600000 / ms)) }) : ''] : null,
@@ -258,6 +258,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   /* what a Seal is, until the first few have been opened (blind newcomers, 2026-12-25: three of three pressed Open All without knowing) */
   const what = seals.querySelector('.rp-seals-what');
   prop(what, 'hidden', gmOf(cs) || (!sealsSaid(waits, sec) && what.hidden));   // once said it keeps its room while the report is open: the finds under it never jump as Open All opens them
+  cls(what, 'is-done', !sealsSaid(waits, sec));   // ...but says it no more once none is closed (report.css)
   text(what, t('summary.rp_seals_what'));
   /* ── Deaths ── */
   const falls = heroes.flatMap((o) => deathsOf(o, cards.get(o.slot)).map((x, i) => Object.assign({ k: o.slot + ':' + i, name: nameOf(o) }, x))), deaths = left.querySelector('.rp-deaths');

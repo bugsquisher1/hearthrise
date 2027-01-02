@@ -62,7 +62,7 @@
 //         hover names its key (four-hero review 2026-12-24)
 //   IT-33 in a hunt every hero of yours with no seat in it stands under Your Heroes, below the party's cards and over the action bar: what it does, a job's time left;
 //         a press shows that hero, and in town the list is gone (the hero strip is back). A full party of friends leaves each one line, every seat whole
-//   IT-35 a live event a day ahead stands over the players online and never puts the count away, in town and in a hunt, from 955 to 3440 px (owner 2026-12-24:
+//   IT-35 a live event a day ahead stands over the players online and never puts the count away in town; a hunt shows the event alone, from 955 to 3440 px (owner 2026-12-24:
 //         "Lost player numbers?" under the Christmas Event's line)
 //   IT-39 the first tap on Leave Hunt moves nothing on a tablet, in three languages
 //   IT-38 a party invite is shown over a window that leaves no room, its Join pressable; any other notice waits
@@ -180,7 +180,7 @@ async function townRule({ fails, open, shot, runs }) {
 const FOUR = (e) => { e.tally = TALLY; e.hunt.hunt_id = 'millrace_sewer';   // the Mill Cellar shows no Analyzer (iron-hud.css THE FIRST FIGHT)
   const m = e.party.members; for (const n of [3, 4]) m.push({ ...m[1], unit: n, name: n === 4 ? 'Bartholomew Ashgrove' : 'Hero ' + n, seat: n - 1 }); for (const x of m) Object.assign(x, { hunting: true, hero_slot: x.seat }); Object.assign(e.party, { id: '00000000-0000-4000-8000-0000000000aa', hunt: 'millrace_sewer', max: 4, hold_seat: null, invited: [], leader_seat: 1, leave_together: true }); };
 async function huntRule({ fails, open, shot, runs }) {
-  const o = await open({ ...VIEW, before: iron, oneHero: true, shippedFonts: true, mutateEnv: FOUR });
+  const o = await open({ ...VIEW, before: iron, oneHero: true, shippedFonts: true, mutateEnv: LOOTED });
   if (!o.up || !(await wait(o.page, (go) => !!document.querySelector('.hi-analyzer .ha-tabs') && !!document.querySelector(go) && !!document.querySelector('.ht-bar'), GO, 8000))) { fails.push('IT-3 no hunt on screen'); await o.ctx.close(); return; }
   await o.page.evaluate(() => document.fonts.ready);
   await o.page.waitForTimeout(900);
@@ -234,6 +234,7 @@ async function huntRule({ fails, open, shot, runs }) {
     if (at !== 'the fight over bar 5' || !by || !by[0] || by[1] < 0 || by[1] > 24) fails.push('IT-11 a tip that names a slot stands ' + at + ', over it and px above: ' + JSON.stringify(by));
     /* ...and one that names no control has its places by the Party and the Analyzer: from here on this card rings nothing */
     await o.page.evaluate(NO_RING);
+    const tall = await o.page.addStyleTag({ content: TALL_LIST });
     const tips = [await tipAt()];
     await details(true);
     tips.push(await tipAt());
@@ -242,9 +243,11 @@ async function huntRule({ fails, open, shot, runs }) {
     await words('A hunt goes deeper over time. '.repeat(12));
     tips.push(await tipAt());
     await low.evaluate((e) => e.remove());
-    if (tips.join(' | ') !== 'left 3 | waits 5 | right 5 | waits 5') fails.push('IT-11 where the tip stands at 1366, and the loot lines shown, with Party Settings shut, open, over a shorter Analyzer, and with a long text: ' + tips.join(' | '));
-    /* three notices with room for fewer: a short tip under them stands clear of their "2 more" line as well (H87); the tall Analyzer keeps it out of the other column */
-    const was = o.s.env, small = await o.page.addStyleTag({ content: '.is-hunt-topbar > .hs-pointer > :not(.hs-coach-text) { display: none !important; } .hi-analyzer { min-height: 560px !important; } .hi-feed-l.is-loot > li { display: none !important; }' });
+    if (tips.join(' | ') !== 'left 5 | waits 5 | right 5 | waits 5') fails.push('IT-11 where the tip stands at 1366, and the loot lines shown, with Party Settings shut, open, over a shorter Analyzer, and with a long text: ' + tips.join(' | '));
+    /* three notices with room for fewer: a short tip under them stands clear of their "2 more" line as well (H87); the tall Analyzer keeps it out of the other column, and
+       the notices stand as high as over the list's old foot, or the action bar leaves no room under them */
+    await tall.evaluate((e) => e.remove());
+    const was = o.s.env, small = await o.page.addStyleTag({ content: '.is-hunt-topbar > .hs-pointer > :not(.hs-coach-text) { display: none !important; } .hi-analyzer { min-height: 560px !important; } .hs-widget.is-alerts { translate: 0 -31px; } .hi-feed-l.is-loot > li { display: none !important; }' });
     await details(false);
     await words('One Tank, one Healer, and two heroes who deal damage.');   // two lines, too tall for the room over the notices
     o.s.env = clone(was);
@@ -400,8 +403,10 @@ async function noticeRule({ fails, open, shot }) {
   await o.ctx.close();
 }
 
-/* a four whose hunt has filled the loot list */
-const LOOTED = (e) => { FOUR(e); for (const v of ['hero', 'party']) if (e.hunt_analyzer && e.hunt_analyzer[v]) e.hunt_analyzer[v].loot = { reinforced_bronze_helm: 1, bronze_platebody: 3, rat_tail: 12, leather_boots: 1, leather_hood: 2, bronze_helm: 2, cooked_shrimp: 2 }; };
+/* a four whose hunt has filled the loot list: five finds and Other Loot (the list names finds alone, Tyler 2027-01-01) */
+const LOOTED = (e) => { FOUR(e); for (const v of ['hero', 'party']) if (e.hunt_analyzer && e.hunt_analyzer[v]) e.hunt_analyzer[v].loot = { cache_millrace_sewer: 1, cache_mill_cellar: 1, cache_meadowbrook_thicket: 1, cache_coppercap_warrens: 2, cache_mosslight_glade: 1, rat_tail: 12, bronze_platebody: 3 }; };
+/* The list lost the line under it (Show Loot, 2027-01-01), so a tip fits more often: the scenes where it must give way keep that line's height. */
+const TALL_LIST = '.hi-feed { padding-bottom: 36px !important; }';
 /* A tip that needs two lines of the loot list's room, a tall Party and Chat open at 1366: Chat stands on the right, the tip under the Party and the list whole on the
    screen, and none of them moves again (hunting review 2026-12-23 H148: each gave way to the other, and the list's foot stopped 32 px under the screen). */
 async function settleRule({ fails, open, shot }) {
@@ -409,7 +414,7 @@ async function settleRule({ fails, open, shot }) {
   if (o.up) await p.click('.hi-feed-chat', { timeout: 6000 }).catch(() => {});
   if (!o.up || !(await wait(p, () => !!document.querySelector('[data-hs-win="chat"]:not(.is-leaving)') && !!document.querySelector('.is-hunt-topbar > .hs-pointer') && document.querySelectorAll('.hi-feed-l.is-loot > li').length === 6, null, 8000))) { fails.push('IT-20 no hunt with Chat, a tip and six kinds of loot'); await o.ctx.close(); return; }
   await p.evaluate(NO_RING);   // beside its slot over the bar it asks the list for no room (Tyler 2026-12-25)
-  await p.addStyleTag({ content: '.hi-analyzer { min-height: 470px !important; } [data-hs-widget="party"] { padding-bottom: 80px; }' });
+  await p.addStyleTag({ content: TALL_LIST + ' .hi-analyzer { min-height: 470px !important; } [data-hs-widget="party"] { padding-bottom: 80px; }' });
   const seen = [];
   for (let i = 0; i < 6; i++) {
     await p.waitForTimeout(i ? 250 : 900);
@@ -1016,8 +1021,8 @@ async function slimAt({ page }, where, fails, shot) {
 /* IT-30: `n` tanks' lines, as the engine writes them (party-hold.js turnWords), drawn by a style so they stand still */
 const LINES = (n) => '.hp-m:nth-child(-n+' + n + ') .hp-turn { display: block !important; } .hp-m:nth-child(-n+' + n + ') .hp-turn::before { content: "Holds next lap"; }';
 async function wholeRule({ fails, open, shot }) {
-  for (const [width, height, n, close] of [[1366, 641, 2, true], [1366, 641, 4, true], [1280, 593, 2, true], [1920, 1080, 4, false]]) {
-    const at = width + 'x' + height + ' with ' + n + ' lines', o = await open({ viewport: { width, height }, before: iron, oneHero: true, shippedFonts: true, mutateEnv: FOUR });
+  for (const [width, height, n, close] of [[1366, 641, 2, false], [1366, 641, 4, true], [1280, 593, 2, true], [1920, 1080, 4, false]]) {
+    const at = width + 'x' + height + ' with ' + n + ' lines', o = await open({ viewport: { width, height }, before: iron, oneHero: true, shippedFonts: true, mutateEnv: LOOTED });
     if (!o.up || !(await wait(o.page, () => document.querySelectorAll('.hp-party .hp-m').length === 4, null, 8000))) { fails.push('IT-30 CONTROL: no party of four at ' + at); await o.ctx.close(); continue; }
     await o.page.evaluate(() => document.fonts.ready);
     const style = await o.page.addStyleTag({ content: LINES(n) });
@@ -1030,7 +1035,7 @@ async function wholeRule({ fails, open, shot }) {
     const r = await read();
     if (r.lines !== n) fails.push('IT-30 CONTROL: ' + at + ' draws ' + r.lines);
     if (r.out || r.scroll > 1 || r.close !== close) fails.push('IT-30 the party\'s cards at ' + at + ' read ' + JSON.stringify(r));
-    if (close && n === 2 && width === 1366) {
+    if (close && width === 1366) {
       await style.evaluate((e) => e.remove());
       await o.page.waitForTimeout(700);
       const back = await read();
@@ -1159,7 +1164,9 @@ async function onlineRule({ fails, open, shot }) {
       const b = await boxes(o.page, { online: '.hs-online', event: '.hs-event', zoom: '.world-zoom', dock: '.hi-dock' });
       const r = await o.page.$eval('.hs-online', (e) => getComputedStyle(e).visibility + ' ' + e.querySelector('.hs-online-n').textContent);
       const met = ['event', 'zoom', 'dock'].filter((k) => over(b.online, b[k]));
-      if (r !== 'visible 6 Players Online' || !b.event || !inside(b.online, width) || met.length) fails.push('IT-35 in ' + where + ' at ' + width + ' under an event the count is ' + r + ', on ' + (met.join() || 'nothing') + ': ' + JSON.stringify(b));
+      /* a hunt shows no count (2027-01-01, the quieter hunt screen): the event's line alone is held clear of the zoom and the dock */
+      const on = where === 'hunt' ? ['zoom', 'dock'].filter((k) => over(b.event, b[k])) : met;
+      if (where === 'hunt' ? b.online || !b.event || !inside(b.event, width) || on.length : r !== 'visible 6 Players Online' || !b.event || !inside(b.online, width) || met.length) fails.push('IT-35 in ' + where + ' at ' + width + ' under an event the count is ' + r + ', on ' + (met.join() || 'nothing') + ': ' + JSON.stringify(b));
     }
     if (o.errors.length) fails.push('IT-35 console errors: ' + o.errors.slice(0, 2).join(' | '));
     await o.ctx.close();
@@ -1585,7 +1592,7 @@ const MUTANTS = [
   ['IT-11 a tip with no room is drawn all the same', 'src/styles/iron-hud.css', ':is(.is-coach-waiting, .is-coach-waiting > .hs-launchers) > .hs-pointer { visibility: hidden; }', '.is-coach-waiting > .hs-launchers > .hs-pointer { visibility: hidden; }'],
   ['IT-8 a waiting tip\'s ring stays', 'src/shell/launcher-coach.js', " && !r.querySelector('.is-coach-waiting')", ''],
   ['IT-11 a tip knows one column', 'src/shell/hud-room.js', 'was.far ? [far, near] : [near, far]', '[near]'],
-  ['IT-11 the loot list never gives a tip room', 'src/shell/hud-room.js', "plate.classList.toggle('is-short', on)", "plate.classList.toggle('is-short', false)"],
+  ['IT-20 the loot list never gives a tip room', 'src/shell/hud-room.js', "plate.classList.toggle('is-short', on)", "plate.classList.toggle('is-short', false)"],
   ['IT-14 the notices lie over Item Details', 'src/shell/hud-room.js', ", .hs-win:not(.is-leaving) .iv-item.is-on'));", "'));"],
   ['IT-14 a notice once narrow stays hidden', 'src/shell/hud-room.js', "if (!at && alerts.style.getPropertyValue('--hs-alert-w'))", 'if (false)'],
   ['IT-14 the count under a cut stack is part of its height while it shows', 'src/shell/hud-room.js', 'more && more.offsetHeight ? ', 'false ? '],

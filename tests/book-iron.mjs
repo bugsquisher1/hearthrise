@@ -22,7 +22,7 @@
 //         every Glossary entry is in the new UI's words, its numbers the game's, and no item is described with a word the game has dropped
 //   BK-9  a Slayer title is offered only when the server has them and THIS hero's own kills reach the rank; the press asks once, at no price and with
 //         no count; a refusal is said and changes nothing; Owned shows only from the server's envelope
-//   BK-10 a title ready to claim is one alert, told once, whose button opens its creature's page; the Book's icon counts it and the index marks it
+//   BK-10 a title ready to claim is told once (a computer says it in Chat, a phone's notice opens its creature's page); the Book opens on that page once, the index marks it and a phone's icon counts it
 //   BK-11 a House trophy another hero earned: its page, which counts this hero's own kills, names that hero and their kills
 //         until it is claimed, and the icon opens the Book on it once. The kills are asked for as the page opens, after a hunt ends, and in a hunt
 //         only when they could have finished a creature there; a server without the titles is asked nothing
@@ -185,6 +185,10 @@ async function titleWatch(imp) {
   const party = world({ 0: { gray_wolf: 10000, rat: 10000, drain_rat: 10000 }, 1: { gray_wolf: 10000 } }, { heroes: 2 }); await party.look();
   if (party.told.length !== 2 || !/2 more titles/.test(party.told[0].text) || /more title/.test(party.told[1].text)) bad('three at once are one line, and each hero has its own:', party.told.map((x) => x.text));
   const at = shownAlerts({ alerts: { list: () => party.told.map((x) => Object.assign({ key: 'k' + x.slot }, x)).concat({ key: 'k9', slot: 0, kind: 'title', action: 'titles', text: 'other' }) } });
+  /* a phone's notice opens that creature's page (a computer says it in Chat, and the Book's icon leads there) */
+  const { renderAlerts } = await imp('src/shell/widgets/alerts.js'), line = Object.assign({ key: 'k0' }, near.told[0]), went = [];
+  await renderAlerts.act({ alerts: { list: () => [line], dismiss: () => {} }, character: near.heroes[0], account: near.account, peers: () => near.heroes, wm: { goTo: (id, o) => went.push([id, o]), openTab: (id) => went.push([id]) } }, { ownerDocument: null }, 'alert-do', { type: 'click' }, { getAttribute: () => 'k0' });
+  if (JSON.stringify(went) !== '[["wiki",{"tab":"bestiary","find":"gray_wolf"}]]') bad('its press opens', went);
   if (at.length !== 2 || !/2 heroes/.test(at[0].text)) bad('a party\'s lines on screen, beside a title bought with gold:', at.map((x) => x.text));
   return fails;
 }
@@ -459,21 +463,26 @@ async function checks(overrides, shots, opts) {
       const lines = () => page.evaluate(() => [...document.querySelectorAll('.hw-alert-list > li')].map((l) => l.innerText.replace(/\s+/g, ' ')).filter((x) => /title/i.test(x)));
       const at = () => page.evaluate((w) => { const e = document.querySelector(w + '.bk-leaf .bk-title'); return e ? e.textContent.trim() : ''; }, W), marked = async () => (await words(page, '.bk-entry-row.is-waits')).join();
       const shut = async () => { await page.keyboard.press('/'); await wait(page, (w) => !document.querySelector(w), W, 3000); };
-      if (!it.up || !(await wait(page, () => /Slayer/.test((document.querySelector('.hw-alert-list') || {}).textContent || ''), null, 12000))) fails.push('BK-10 no alert at ' + viewport.width + ': ' + JSON.stringify(await lines()));
+      for (let i = 0; i < 60 && it.up && !asks; i++) await page.waitForTimeout(200);
+      if (!it.up || !asks) fails.push('BK-10 CONTROL: the kills were never asked for at ' + viewport.width);
       else {
         await shot(page, 'book-iron-title-alert-' + viewport.width);
-        const said = await lines(), n = await count();
-        if (said.length !== 1 || !/earned the title Giant Rat Slayer/.test(said[0]) || !/Open Bestiary/i.test(said[0])) fails.push('BK-10 the alert reads ' + JSON.stringify(said));
+        await page.waitForTimeout(1200);
+        const said = await lines(), plain = await count();
+        if (plain) fails.push('BK-10 on a computer the Book\'s icon counts ' + plain);
+        /* a phone's row has the number: the same page, its row drawn once as a phone's */
+        await page.evaluate(() => document.documentElement.setAttribute('data-phone', '')); await openWin(page, 'c', 'character');
+        await wait(page, () => !!document.querySelector('.hs-launchers [data-hs-open="wiki"] .hs-launch-count'), null, 6000);
+        const n = await count();
+        await page.evaluate(() => document.documentElement.removeAttribute('data-phone')); await page.keyboard.press('c'); await page.waitForTimeout(300);
+        if (said.length) fails.push('BK-10 a title pops up over the game ' + JSON.stringify(said));
         if (!/^1\|.*1 Title to Claim/.test(n)) fails.push('BK-10 the Book\'s icon counts ' + n);
-        await page.evaluate(() => { const b = [...document.querySelectorAll('.hw-alert-list button')].find((x) => /Open Bestiary/i.test(x.textContent)); if (b) b.click(); });
+        await openWin(page, '/', 'wiki');
         await wait(page, (w) => !!document.querySelector(w + '.bk-leaf .bk-title'), W, 9000);
-        if (!/giant rat/i.test(await at())) fails.push('BK-10 Open Bestiary opened ' + await at());
+        if (!/giant rat/i.test(await at())) fails.push('BK-10 the marked icon first opened ' + await at());
         if (!/Giant Rat Title to Claim/i.test(await marked())) fails.push('BK-10 the index marks ' + await marked());
         await shot(page, 'book-iron-title-marked-' + viewport.width);
-        if ((await lines()).length) fails.push('BK-10 the alert stands after its press');
-        /* the icon leads to it once, then leaves the player's page alone */
-        await go(page, 'bestiary', 'drain_rat'); await shut(); await openWin(page, '/', 'wiki'); await page.waitForTimeout(400);
-        if (!/giant rat/i.test(await at())) fails.push('BK-10 the marked icon opened ' + await at());
+        /* it leads there once, then leaves the player's page alone */
         await go(page, 'bestiary', 'drain_rat'); await shut(); await openWin(page, '/', 'wiki'); await page.waitForTimeout(400);
         if (!/drain rat/i.test(await at())) fails.push('BK-10 opened again, the Book left the player\'s page for ' + await at());
         await go(page, 'bestiary', 'rat'); await page.waitForTimeout(400); await page.click(W + '.bk-claim');
@@ -554,7 +563,7 @@ const MUTANTS = [
   ['BK-9 a worn title is offered again', 'src/shell/windows/book-iron/page-creature.js', 'const press = worn ? null : ', 'const press = '],
   ['BK-9 the press turns the page to Owned by itself', 'src/shell/windows/book-iron/page-creature.js', "rec.titles.some((x) => x.id === id && x.held)", "rec.titles.some((x) => x.id === id && x.held) || !!said"],
   ['BK-9 a refusal says nothing', 'src/shell/windows/book-iron/book.js', "said: sc.claim === id ? sc.msg : ''", "said: ''"],
-  ['BK-10 the alert opens the page last read', 'src/shell/widgets/alerts.js', "find: part.page", "find: null"],
+  ['pure: BK-10 the alert opens the page last read', 'src/shell/widgets/alerts.js', "find: part.page", "find: null"],
   ['BK-10 the icon counts nothing', 'src/shell/launcher.js', "hud ? hud.titlesWaiting(ctx) : null", "null"],
   ['BK-10 the marked icon leads nowhere', 'src/shell/windows/book-iron/book.js', "if (sc.look) lead(sc, rec);", ""],
   ['BK-10 the Book leaves the player\'s page at every opening', 'src/shell/windows/book-iron/book.js', "  sc.led.add(id); sc.list = false;\n", ""],

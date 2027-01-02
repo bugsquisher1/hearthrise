@@ -654,8 +654,8 @@ async function checks(overrides, shots, opts) {
       await page.evaluate(() => new Promise((ok, no) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/src/styles/work.css'; l.onload = ok; l.onerror = no; document.head.append(l); }));
       await go(page, B + '.hw-doll [data-slot="weapon"]');
       await shot(page, 'item-imbue-' + lang + '-' + held);
-      const acts = await page.evaluate((b) => { const l = [...document.querySelectorAll(b + '.iv-item.is-on .it-first > button')]; return { n: l.length, rows: new Set(l.map((e) => Math.round(e.getBoundingClientRect().top))).size, cut: l.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent) }; }, B);
-      if (acts.n !== (held ? 3 : 2) || acts.rows !== 1 || acts.cut.length) fails.push('IL-21 a worn sword with ' + held + ' Fire Edge held, in ' + lang + ', offers ' + JSON.stringify(acts));
+      const acts = await page.evaluate((b) => { const l = [...document.querySelectorAll(b + '.iv-item.is-on .it-first > button')]; return { n: l.length, rows: new Set(l.map((e) => Math.round(e.getBoundingClientRect().top))).size, cut: l.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent), imbue: !!document.querySelector(b + '.iv-item.is-on [data-improve="imbue"] button:not([disabled])') }; }, B);
+      if (acts.n !== 2 || acts.rows !== 1 || acts.cut.length || acts.imbue !== !!held) fails.push('IL-21 a worn sword with ' + held + ' Fire Edge held, in ' + lang + ', offers ' + JSON.stringify(acts));
       if (held && acts.n === 3) {
         await page.click(B + '.iv-item.is-on .it-first > button:nth-child(3)');
         await wait(page, (b) => !!document.querySelector(b + '.iv-slot [data-hs-act="imbue"]'), B, 6000);
@@ -683,7 +683,7 @@ const MUTANTS = [
   ['IL-22 Give picks the next item', INV + 'item-acts.js', "action === 'm-give' ? HANDED : null", 'null'],
   ['IL-24 an effect shares its line with the next fact', INV + 'iron-item.js', "{ cls: r[1].length > HALF_ROW ? 'is-wide' : '' }", '{}'],
   ['IL-24 the Shop\'s card does not know the hero\'s Level', 'src/shell/windows/shop-iron.js', ', level: (levelOf(cs) || {}).level }', ' }'],
-  ['IL-21 a worn piece offers no Imbue', INV + 'item-presses.js', 'if (imbuesFor(st.cs, sub.slot)) btn(', 'if (false) btn('],
+  ['IL-21 a worn piece offers no Imbue', INV + 'improve.js', 'if (imbues) { const im', 'if (false) { const im'],
   ['IL-21 Imbue shows with none held', INV + 'item-presses.js', '  return !!sec && (held.some((x) => imbueSlotOf(', '  return !!sec && (true || held.some((x) => imbueSlotOf('],
   ['IL-21 Work\'s sheet takes the names of every list', 'src/styles/work.css', '.hw-job-fit-name { display: block;', '.hw-fit-name { display: block;'],
   ['IL-11 the two rows are read off squares a page hides', INV + 'iron.js', "root.querySelector('.iv-view').offsetHeight * 24", "((root.querySelector('.iv-cells .hw-pocket') || root).offsetHeight ? root.querySelector('.iv-view').offsetHeight : 0) * 24"],
@@ -724,7 +724,7 @@ const MUTANTS = [
   ['IL-16 nothing says heroes are under the presses', INV + 'item-place.js', 'markup(below, more ?', 'markup(below, false ?'],
   ['IL-16 the line stays at the foot', INV + 'item-place.js', '() => tellBelow(pane), { passive', '() => {}, { passive'],
   ['IL-16 the line goes nowhere', INV + 'item-place.js', 'b.scrollTop = b.scrollHeight', 'b.scrollTop = b.scrollTop'],
-  ['IL-16 Escape shuts the window with More open', INV + 'item-acts.js', 'else if (sc.itMore && sc.itMore.startsWith(sub.key)) sc.itMore = null; else', 'else'],
+  ['IL-16 Escape shuts the window with More open', INV + 'item-acts.js', 'else if (sc.itMore && !sub.slot && sc.itMore.startsWith(sub.key)) sc.itMore = null; else', 'else'],
   ['IL-17 a Signature names no ability', INV + 'iron-item.js', "+ (need ? IK.row(", "+ (false ? IK.row("],
   ['IL-17 the row is never red', INV + 'iron-item.js', "need.short ? 'loss' : ''", "''"],
   ['IL-17 the action bar is not read', INV + 'iron-item.js', 'bar: barAbilities(cs) }', 'bar: null }'],

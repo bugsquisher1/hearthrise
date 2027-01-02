@@ -190,7 +190,7 @@ export function patchIron(root, ctx, sc, repaint) {
    steps until they fit (src/styles/iron-town.css [data-low]): the Luck on one line and what Auto-Burn takes (its tooltip has it), the Hearthrise's date, its bonus, then the Hearthrise, which Havora shows whole, then the next hunt's burn, which its tooltip has.
    In town the window takes the World's room before a row goes: it is told the height that holds every row (window-fit.js, [data-hs-whole]). */
 function fit(root) {
-  const pan = root.querySelector('.ti-pan'), room = pan.parentElement.clientHeight - root.querySelector('.ti-foot').offsetHeight;
+  const pan = root.querySelector('.ti-pan'), room = pan.parentElement.clientHeight - root.querySelector('.ti-foot').offsetHeight - root.querySelector('.ti-flags').offsetHeight;
   if (room <= 0) return;
   for (const low of ['0', '1', '2', '3', '4', '5']) { if (root.getAttribute('data-low') !== low) root.setAttribute('data-low', low); if (pan.scrollHeight <= Math.max(room, pan.clientHeight) + 1) return; if (low === '1') pan.setAttribute('data-hs-whole', String(pan.scrollHeight)); }
 }

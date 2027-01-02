@@ -183,6 +183,7 @@
 :root[data-ui="iron"] .hw-hd-tab:first-child { padding-left: var(--m-ap); }
 :root[data-ui="iron"] .hw-hd-tab:hover { color: var(--k-tab-on); }
 :root[data-ui="iron"] .hw-hd-tab[aria-selected="true"] { color: var(--k-tab-on); }
+:root[data-ui="iron"] .hw-hd-tab[aria-pressed="true"] { color: var(--k-head); }   /* Preparation, while it lies over the map */
 :root[data-ui="iron"] .hw-hd-tab[aria-selected="true"]::after { content: ''; position: absolute; left: calc(4 * var(--m-ap)); right: calc(4 * var(--m-ap)); bottom: 0; height: var(--m-ap); background: var(--k-head); }
 :root[data-ui="iron"] .hw-hd-tab:first-child[aria-selected="true"]::after { left: 0; }
 :root[data-ui="iron"] .hw-hd-tab:focus-visible { outline: 1px solid var(--k-btn-sel); outline-offset: 0; }
@@ -495,6 +496,10 @@
   :root[data-ui="iron"]:not(:lang(en)) .is-iron > .hw-hunts-cols { grid-template-columns: 236px minmax(0, 1fr) 460px; }
 }
 
+/* The list, the region tabs and the ground's name start beside the title here, so the drag handle is the rail alone: at its full height it lay over them and
+   took the presses on the tabs and the Burning Tower (2027-01-02) */
+:root[data-ui="iron"] .hs-win[data-hs-win="hunts"] > .hs-win-head { height: calc(7 * var(--m-ap)); }
+
 /* A SHORT WORLD (1366 x 768): the window stands the World's height and its frame gives the page all but the rail, so the whole drawn land (456 px), the
    list and the Overview down to the ground's own line show at once, as on the prototype's 1366 board (review 2026-12-23, H02) */
 @media (max-height: 899px) {
@@ -521,6 +526,11 @@
   :root[data-ui="iron"] .is-iron :is(.hd-depth, .hd-perf) { margin-bottom: calc(1.5 * var(--m-ap)); }
   /* the press keeps its metal and its size; the head's line gives it room above and below */
   :root[data-ui="iron"] .is-iron .hd-head > .hd-guide { height: calc(15 * var(--m-ap)); margin-block: calc(-5 * var(--m-ap)) calc(-1 * var(--m-ap)); padding-block: 0; line-height: 1; }
+  :root[data-ui="iron"] .is-iron .hf-threat:not([hidden]) ~ .hd-depth .hd-head > .hd-guide { margin-block: 0 calc(-1 * var(--m-ap)); }   /* a warning stands over it, and it lay on the words */
+  :root[data-ui="iron"] .is-iron.is-low .hf-threat:not([hidden]) ~ .hd-depth .hd-head { gap: calc(3 * var(--m-ap)); margin-bottom: 0; }   /* both rows of the bar open: one line, whatever the language */
+  :root[data-ui="iron"] .is-iron.is-low .hf-threat:not([hidden]) ~ .hd-depth .hd-head > .ik-sec { white-space: nowrap; letter-spacing: 0; }
+  :root[data-ui="iron"] .is-iron.is-low .hf-threat:not([hidden]) ~ .hd-depth .hd-head > .hd-guide { height: calc(11 * var(--m-ap)); margin-block: calc(-1 * var(--m-ap)); padding-inline: var(--m-ap); border-width: calc(2 * var(--m-ap)); letter-spacing: 0; }
+  :root[data-ui="iron"] .is-iron.is-low .hf-threat:not([hidden]) ~ .hd-depth .hd-trip { margin-block: 0; }
   :root[data-ui="iron"] .is-iron :is(.hd-head, .hd-intro) { margin-bottom: calc(1.5 * var(--m-ap)); }
   :root[data-ui="iron"] .is-iron .hd-intro { line-height: 1.2; }
   :root[data-ui="iron"] .is-iron .hd-trip { margin: var(--m-ap) 0 calc(.5 * var(--m-ap)); }

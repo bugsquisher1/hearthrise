@@ -14,6 +14,7 @@ import { shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { levelOf } from '../../session/character-sections.js';
+import { huntOf } from '../../session/hunt-sections.js';
 import { nameOf } from '../../session/item-sections.js';
 import { paintHead } from '../hero-face.js';
 import { patchTodo, pressTodo, TODO_HTML } from '../hero-todo.js';
@@ -194,12 +195,12 @@ export function undressStrip(host) {
   for (const v of ['--it-w', '--it-r']) host.style.removeProperty(v);
 }
 
-/** Heroes, between Tasks and the gold, with the count of every hero's waiting lines. */
+/** Heroes, between Tasks and the gold, with the count of every hero's waiting lines in a hunt: in town each hero's own plate beside it has its number. */
 export function heroesHtml(ctx) {
   const heroes = ctx.alerts && ctx.account ? ctx.account.characters().map((cs) => ({ cs, n: ctx.alerts.countFor(cs.slot) })).filter((h) => h.n) : [];
-  const waiting = heroes.reduce((n, h) => n + h.n, 0), open = ctx.wm.isOpen('characters');
+  const waiting = heroes.reduce((n, h) => n + h.n, 0), open = ctx.wm.isOpen('characters'), h = huntOf(ctx.character), sum = h && !h.ended ? waiting : 0;
   /* whose lines wait, the number on each */
   const title = waiting ? heroes.map((h) => t('heroes.strip_alert_hero', { name: nameOf(h.cs) || t('shell.character', { slot: h.cs.slot + 1 }), count: h.n })).join('\n') : t('heroes.strip_all_title');
   return '<button type="button" class="it-go' + (open ? ' is-on' : '') + '" data-app="all" title="' + esc(title) + '" aria-label="' + esc(t('heroes.strip_all')) + '"><i aria-hidden="true"></i><span class="it-go-w">' + esc(t('heroes.strip_all')) + '</span>'
-    + (waiting ? '<b class="hk-n">' + waiting + '</b>' : '') + '</button>';
+    + (sum ? '<b class="hk-n">' + sum + '</b>' : '') + '</button>';
 }

@@ -16,18 +16,16 @@
 import '../../data/text/late/gear.js';
 import { ITEMS } from '../../data/items.js';
 import { CUT_OF } from '../../data/gear-cuts.js';
-import { asks as fits, COMPUTER_QUERY } from '../../render/ui-skin.js';
 import { cls, attr, markup, prop, text } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
+import { heroesFit } from '../sides.js';
 import { rowNeed } from '../gear-gate.js';
 import { askUpgrades, gearLevel, gearRead, isGear, upgradesWaiting, useOfSquare } from '../gear-use.js';
 import { paintHead } from '../hero-face.js';
 import { nameOf } from '../../session/item-sections.js';
 import { shownLevel } from '../iron-stats.js';
 
-/** All Heroes is a mouse's screen: is there the room for its columns (all-heroes.css)? */
-export const heroesFit = (view) => !!view && view.innerWidth >= 1240 && fits(view, COMPUTER_QUERY);
 const PRESSED = new WeakMap();   // each View Upgrades press and the window it stands in, as last painted
 /** View Upgrades on a window: hidden with nothing waiting, or where All Heroes does not open. */
 export function patchView(press, ctx, on = true) {

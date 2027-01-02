@@ -2600,7 +2600,7 @@ const MUTANTS = [
   { test: 'W31', file: WM_FILE, from: "      const partner = others.filter((x) => besides(id, x) || roomBeside(id, x)).pop();", to: "      const partner = null;" },
   { test: 'W31', file: WM_FILE, from: "      const others = open.filter((x) => x !== id && turns(x) && !leaving.has(x) && !rows.get(x).startsOpen);", to: "      const others = open.filter((x) => x !== id && !leaving.has(x));" },
   { test: 'W31', file: 'src/data/shell-windows.js', from: ", beside: Object.freeze(['character']) }),", to: " }),"},
-  { test: 'W31b', file: WM_FILE, from: '    if (l.length) return pages.has(l[l.length - 1]) ? back(l[l.length - 1]) : dismiss(l[l.length - 1]);', to: '    if (l.length) return pages.has(l[l.length - 1]) ? back(l[l.length - 1]) : close(l[l.length - 1]);' },
+  { test: 'W31b', file: WM_FILE, from: '    if (l.length) return pages.has(l[l.length - 1]) && !oneWith(l[l.length - 1]) ? back(l[l.length - 1]) : dismiss(l[l.length - 1]);', to: '    if (l.length) return pages.has(l[l.length - 1]) && !oneWith(l[l.length - 1]) ? back(l[l.length - 1]) : close(l[l.length - 1]);' },
   { test: 'W31b', file: WM_FILE, from: '      if (returns && gone.length && !returning) tookPlace.set(id, gone);', to: '      if (returns && gone.length && !returning) tookPlace.set(id, gone.slice(-1));' },
   { test: 'W31b', file: WM_FILE, from: '      if (returns && gone.length && !returning)', to: '      if (gone.length && !returning)' },
   { test: 'W31b', file: WM_FILE, from: 'opener || (o.pressIn ? o.pressIn() : null)', to: 'opener' },
@@ -2612,9 +2612,9 @@ const MUTANTS = [
   { test: 'W19', file: WM_FILE, from: '    return live().includes(id) && cameFrom.has(id) ? cameFrom.get(id) : null;', to: '    return null;' },
   { test: 'W20', file: WM_FILE, from: '    if (by && (rows.get(id).pageOf || []).includes(by)) {', to: '    if (false) {' },
   { test: 'W20', file: WM_FILE, from: '    pages.delete(id);   // a host takes its page with it\n', to: '' },
-  { test: 'W20', file: WM_FILE, from: 'pages.has(l[l.length - 1]) ? back(l[l.length - 1]) : ', to: '' },
+  { test: 'W20', file: WM_FILE, from: 'pages.has(l[l.length - 1]) && !oneWith(l[l.length - 1]) ? back(l[l.length - 1]) : ', to: '' },
   { test: 'W20', file: WM_FILE, from: '    pages.delete(id);   // a host asked for one of its own tabs shows itself, not its page\n', to: '' },
-  { test: 'W20', file: WM_FILE, from: '    if (host) { pages.delete(host); emit(); return true; }', to: '' },
+  { test: 'W20', file: WM_FILE, from: '    if (host) { if (oneWith(host)) return close(host); pages.delete(host); emit(); return true; }', to: '' },
   { test: 'W20', file: 'src/data/shell-windows.js', from: "    pageOf: Object.freeze(['hunts']) }", to: '    }' },
   { test: 'W21', file: WH_FILE, from: '    if (best < 0 || ZONE_RANK[g.zone] < ZONE_RANK[list[best].zone]) best = i;', to: '    if (best < 0) best = i;' },
   { test: 'W21', file: WH_FILE, from: '    if (!g || !g.shown || !(g.zone in ZONE_RANK)) return;', to: '    if (!g || !(g.zone in ZONE_RANK)) return;' },
@@ -2734,7 +2734,7 @@ const MUTANTS = [
   { test: 'R3', file: 'src/shell/away-recap.js', from: '    if (!endedItself(h) || next.at - was.at <', to: '    if (next.at - was.at <' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: '    if (!endedItself(h) || next.at - was.at < (leaving ? LEAVE_EVERY_MS : STAMP_EVERY_MS)) return false;', to: '    if (!endedItself(h)) return false;' },
   /* R8: town news said once (audit 2026-11-18 A24; src/shell/town-news.js). R7's fuel run line retired with the runs (2026-12-05). */
-  { test: 'R8', file: 'src/shell/alerts.js', from: '[titleNewsOf(cs, (id) => wasSeen(cs, id)), ', to: '[' },
+  { test: 'R8', file: 'src/shell/alerts.js', from: '[quietTitle(titleNewsOf(cs, (id) => wasSeen(cs, id))), ', to: '[' },
   /* R3k-R3m: the post-patch audit's return findings (2026-11-18 v0.2.139 B4 B5 B3) */
   { test: 'R3k', file: 'src/shell/away-recap.js', from: '  const a = over ? pastHuntOf(cs, was.s) : analyzerOf(cs);', to: '  const a = over ? null : analyzerOf(cs);' },
   /* R3k (post-140 audit C3): the yard that took over is out of the Gold; a fee the server has not said is no Gold, never a short figure */

@@ -17,7 +17,7 @@
 //   size     's' | 'c' | 'm' | 'r' | 'w' | 'l': the width under the new interface's switch (?ui=iron; src/shell/window-manager.js IRON_SIZES)
 //   ironWidth   its own width there, where the class's compact one cannot hold it (the Inventory: the worn set beside eight sockets)
 //   bigWidth    an L window's width there on a World of 2300 px or more, where its page is drawn larger (Hunts)
-//   shortWidth  its width there on a small or short World, where it stands in more columns and less height (Training)
+//   shortWidth  its width there on a small or short World, where it stands in more columns and less height (Training), or stops short of the dock (Heroes, Party)
 //   keepsPlace  true: there the player drags it by its body, docks it left or right, and finds it where it was left (src/shell/iron-place.js)
 //   object   the frame's object variant (ART_DIRECTION §6): plain | satchel | doll | ledger | deed | book
 //   launcher false keeps a window off the icon row (reached from another window)
@@ -169,7 +169,7 @@ export const SHELL_WINDOWS = Object.freeze([
   Object.freeze({ id: 'hunt-prep', size: 'm', label: 'Hunt prep', key: 'p', launcher: false, glyph: 'uiQuests', width: 1040, ironWidth: 800, object: 'plain', over: true, rise: true, help: 'windows.help_prep', ironHelp: 'windows.help_loadouts' }),
   /* Week plan step 16 + QoL 3: the party, and every open character on one screen (opened from the
      character strip's "All characters", so it takes no launcher icon). */
-  Object.freeze({ id: 'hunt-party', size: 'm', label: 'Party', key: 'y', group: 'social', glyph: 'uiBanner', width: 440, ironWidth: 880, object: 'plain' }),
+  Object.freeze({ id: 'hunt-party', size: 'm', label: 'Party', key: 'y', group: 'social', glyph: 'uiBanner', width: 440, ironWidth: 1040, shortWidth: 976, object: 'plain' }),
   /* RECRUIT HEROES (?ui=iron; owner-approved prototype 2026-12-22): the recruit press with each hero's weapon and name (src/shell/windows/recruit.js). Every
      recruit door opens it under the new interface (src/shell/goto.js `recruits`); today's stands in All characters. */
   Object.freeze({ id: 'recruit', label: 'Recruit Heroes', key: null, noShortcut: true, glyph: 'uiPeople', width: 960, object: 'ledger', launcher: false, modal: true }),
@@ -179,7 +179,7 @@ export const SHELL_WINDOWS = Object.freeze([
   /* THE CACHE (?ui=iron; owner-approved prototype 2026-12-22; 1438-ground-caches.sql): a ground's sealed cache, its price and its three rewards
      (src/shell/windows/cache.js). The bag's Open leads here under the new interface; today's panel stands under the picked line. */
   Object.freeze({ id: 'cache', label: 'Cache', key: null, noShortcut: true, glyph: 'uiChest', width: 760, object: 'ledger', launcher: false, modal: true }),
-  Object.freeze({ id: 'characters', size: 'l', ironWidth: 1040, label: 'Heroes', key: 'o', glyph: 'navProfile', width: 460, object: 'ledger', launcher: false }),
+  Object.freeze({ id: 'characters', size: 'l', ironWidth: 1040, shortWidth: 976, label: 'Heroes', key: 'o', glyph: 'navProfile', width: 460, object: 'ledger', launcher: false }),
   /* UI audit 2026-11-18 #2, Tyler 2026-12-07: the return is ONE centred card (src/shell/windows/away.js opens it from the alert centre's away lines) */
   Object.freeze({ id: 'away', size: 'm', label: 'Offline Progress', key: null, noShortcut: true, glyph: 'uiHourglass', width: 460, object: 'ledger', launcher: false, modal: true }),
   /* No `rise` on this card or the away card (v0.2.141 gate and QA pass 10: at 1440x900 each lay over the action bar): the result leads and the presses' foot is sticky, so the card reads

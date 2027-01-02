@@ -113,6 +113,7 @@
    hero's Level. The sums, the heroes' figures, Kills and Hunt History stand behind the one Details press. */
 :root[data-ui="iron"]:not([data-phone]) .is-brief:not([data-end]) :is(.rp-net, .rp-seals > .rp-rows, .rp-figs > [data-k="kills"], .rb-since [data-k="kills"], .rb-next [data-k="level"], .rb-next [data-k="task"],
   .rb-next.is-quiet, .hsum-h-past, .hsum-past, .rr-res:not([hidden]) ~ dl, .rr-res:not([hidden]) ~ .rr-more, .rr-lead) { display: none; }
+:root[data-ui="iron"]:not([data-phone]) .is-unopened :is(.rb-next, .rp-ups, .rp-spare, .rp-back:has(> .rb-since[hidden])) { display: none; }   /* until the Rares are open (./report-stage.js) */
 /* Details: the party's rows (report-details.js) in the place of the old card's lines, which a climb's and a training card keep */
 :root[data-ui="iron"] .is-told .hsum-more > :not(summary, .rp-more) { display: none; }
 :root[data-ui="iron"] .rp-more { padding-top: calc(2 * var(--m-ap)); }
@@ -490,6 +491,7 @@
 /* A RUNNING HUNT'S SEALS ON ONE LINE (1366x641; report-stage.js stagePick `fold`): the squares beside their heading, and the stage is the heroes' and what
    each has gained. A square's press opens them as everywhere else, pressed again it folds them */
 :root[data-ui="iron"] .rp-seals-what { margin: calc(2 * var(--m-ap)) 0 0; }
+:root[data-ui="iron"] .rp-seals-what.is-done { visibility: hidden; }
 :root[data-ui="iron"] .rp-seals.is-folded > .rp-seals-what { display: none; }
 :root[data-ui="iron"] .rp-seals.is-folded { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .rp-seals.is-folded > .ik-sec { flex: 1; margin: 0; }
@@ -499,5 +501,6 @@
 /* the loot that is no find, as two rows that open their squares (report-loot.js) */
 :root[data-ui="iron"] .rp-rest-b { display: flex; justify-content: space-between; width: 100%; padding: 3px 0; border: 0; background: none; font: inherit; color: var(--k-label); cursor: pointer; }
 :root[data-ui="iron"] .rp-rest-b[hidden] { display: none; }
+:root[data-ui="iron"] .rp-rest-in { max-height: none; margin: calc(1 * var(--m-ap)) 0 calc(1 * var(--m-ap)); overflow: hidden; }
 :root[data-ui="iron"] .rp-rest-b > b { color: var(--k-ink); }
 :root[data-ui="iron"] .rp-rest-b:is(:hover, [aria-pressed="true"]) > span { color: var(--k-title); text-decoration: underline; text-underline-offset: 3px; }

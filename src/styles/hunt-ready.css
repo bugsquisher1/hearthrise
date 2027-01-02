@@ -127,17 +127,18 @@
 :root[data-ui="iron"] .rdy-head > .rdy-back { flex: none; margin: 0; }
 :root[data-ui="iron"] .rdy.is-in .rdy-four { column-gap: calc(12 * var(--m-ap)); }
 :root[data-ui="iron"] .rdy.is-in:not(.is-more) :is(.rdy-rare, .hw-after-wear, .hw-after-gold) { display: none; }
-:root[data-ui="iron"] .rdy.is-in .rdy-name { flex-wrap: wrap; justify-content: flex-start; }   /* the Level under a name too long for both */
+:root[data-ui="iron"] .rdy.is-in .rdy-name { flex-wrap: wrap; justify-content: flex-start; row-gap: calc(2 * var(--m-ap)); }   /* the Level under a name too long for both */
 :root[data-ui="iron"] .rdy.is-in.is-tall .rdy-name { justify-content: center; }
 :root[data-ui="iron"] .rdy-more { margin: calc(2 * var(--m-ap)) 0 0; padding-left: 0; }
 /* ...where a hero's place is narrower than four supplies with their words, they stand two by two, the words beside the picture */
 :root[data-ui="iron"] .rdy.is-in .rdy-sups > .rdy-at { container: sups / inline-size; }
 @container sups (max-width: 239px) {
-  :root[data-ui="iron"]:is(:lang(en), :not(:lang(en))) .rdy.is-in .hp-cells { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(3 * var(--m-ap)) calc(2 * var(--m-ap)); justify-content: stretch; }
-  :root[data-ui="iron"] .is-iron .rdy.is-in .hp-cell { grid-template: repeat(3, auto) / auto minmax(0, 1fr); column-gap: calc(2 * var(--m-ap)); justify-items: start; align-content: start; text-align: left; white-space: nowrap; }
+  :root[data-ui="iron"]:is(:lang(en), :not(:lang(en))) .rdy.is-in .hp-cells { grid-template-columns: repeat(2, max-content); gap: calc(3 * var(--m-ap)) 0; justify-content: space-between; }   /* by their words: "+517 MP" ran past the last hero's edge */
+  :root[data-ui="iron"] .is-iron .rdy.is-in .hp-cell { grid-template: repeat(3, auto) / auto minmax(0, 1fr); column-gap: calc(1 * var(--m-ap)); justify-items: start; align-content: start; text-align: left; white-space: nowrap; }
   :root[data-ui="iron"] .rdy.is-in .hp-cell > .ik-sock { grid-area: 1 / 1 / 4 / 2; }
   :root[data-ui="iron"] .rdy.is-in .hp-cell > :not(.ik-sock) { grid-column: 2; }
   :root[data-ui="iron"] .rdy.is-in .hp-cell[data-k="shot"] { order: 1; }
+  @container sups (max-width: 200px) { :root[data-ui="iron"] .rdy.is-in .hp-cell[data-k="bless"]:not(.is-none) ~ .hp-cell[data-k="shot"] { grid-column: 1 / -1; } }   /* "Unlimited" takes a line too */
   :root[data-ui="iron"]:not(:lang(en)) .rdy.is-in .hp-cell[data-k="bless"] { grid-column: 1 / -1; }   /* Błogosławieństwo takes a line */
   :root[data-ui="iron"] .rdy.is-in .hp-cell.is-none { display: none; }
 }

@@ -178,7 +178,7 @@ async function stillRule({ fails, open }) {
   await o.ctx.close();
 }
 
-const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, () => pure(), async (k) => { if (k.runs('RB-4', 'RB-6', 'RB-8')) await drawnRule(k); if (k.runs('RB-12')) await stillRule(k); });
+const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, () => pure(), async (k) => { if (k.runs('RB-4', 'RB-6', 'RB-8', 'RB-16')) await drawnRule(k); if (k.runs('RB-12')) await stillRule(k); });
 const BACK = 'src/shell/windows/report-back.js';
 const MUTANTS = [
   ['RB-16 everything stands open again', 'src/styles/report.css', '.is-brief:not([data-end]) :is(', '.is-brief[data-end] :is('],

@@ -14,7 +14,10 @@ import { t } from '../render/player-text.js';
 import { IK } from '../render/iron-kit.js';
 import { pathShows } from '../session/path-sections.js';
 import { deskIron } from './inside.js';
-import { heroesFit } from './widgets/gear-marks.js';
+import { asks as fits, COMPUTER_QUERY } from '../render/ui-skin.js';
+
+/** All Heroes is a mouse's screen: is there the room for its columns (all-heroes.css)? */
+export const heroesFit = (view) => !!view && view.innerWidth >= 1240 && fits(view, COMPUTER_QUERY);
 
 const SIDES = Object.freeze({ characters: 'heroes.side_overview', 'hunt-party': 'heroes.side_party', 'all-heroes': 'heroes.side_gear' });
 

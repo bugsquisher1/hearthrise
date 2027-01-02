@@ -626,7 +626,7 @@ const MUTANTS = [
   ['the menu shuts under the press, so the icon pressed with it open never opens (TB-4, play pass 11-28)', 'src/shell/launcher-menu.js', "    doc.addEventListener('pointerup', later, true);\n", '    shut(false);\n'],
   ['a press on another group\'s icon only shuts the first menu (TB-4)', 'src/shell/launcher-menu.js', 'shut(false, was); };', 'shut(false); };'],
   ['a press on the covered window\'s icon shuts it unseen (TB-10, Tyler 2026-12-18)', 'src/shell/window-manager.js', 'done = seen ? dismiss(id) : focus(id);', 'done = dismiss(id);'],
-  ['a window showing a page of its own is shut by its icon (TB-10)', 'src/shell/window-manager.js', '    if (pages.has(id)) { pages.delete(id); return seen ? (emit(), true) : focus(id); }', '    if (pages.has(id)) return close(id);'],
+  ['a window showing a page of its own is shut by its icon (TB-10)', 'src/shell/window-manager.js', '    if (pages.has(id) && !oneWith(id)) { pages.delete(id); return seen ? (emit(), true) : focus(id); }', '    if (pages.has(id)) return close(id);'],
   ['a double-click opens a window and shuts it (TB-11)', 'src/shell/shell.js', "if (!again(e)) wm.toggle(", 'wm.toggle('],
   ['a mouse double-click opens a window and shuts it (TB-11)', 'src/shell/top-press.js', "if (!again(e)) act(", 'act('],
   ['an icon waits for a click that may never come (TB-15)', 'src/shell/shell.js', "screen.addEventListener('mousedown', quick.down);", ''],

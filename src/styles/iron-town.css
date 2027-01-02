@@ -172,7 +172,8 @@
 :root[data-ui="iron"] .ti-flag:is([data-tab="chest"], [data-tab="works"])[aria-selected="true"] > b { top: 13px; }
 :root[data-ui="iron"] .ti-flag:hover > i { filter: brightness(1.18); }
 :root[data-ui="iron"] .ti-flag:hover > b { color: var(--k-btn-hover); }
-:root[data-ui="iron"] .ti-flag.is-ready::after { content: '!'; position: absolute; right: 2px; top: -2px; z-index: 2; width: 16px; height: 16px; background: var(--k-ember-3); color: var(--k-void); font: 700 var(--t-micro)/16px var(--f-ui); text-align: center; }
+:root[data-ui="iron"] .ti-flag > em { display: none; }
+:root[data-ui="iron"] .ti-flag.is-ready > em { display: block; position: absolute; font-style: normal; right: 2px; top: -2px; z-index: 2; width: 16px; height: 16px; background: var(--k-ember-3); color: var(--k-void); font: 700 var(--t-micro) var(--f-ui); line-height: 16px; text-align: center; }
 /* a phone's list keeps a line for each */
 :root[data-phone] .ti-hearth :is(.ti-flags, .ti-corner) { display: none; }
 /* the Hearth Chest's page takes the whole window under its pennants: a picture of its own, and two columns (iron-chest.css) */

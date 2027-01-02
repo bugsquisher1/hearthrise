@@ -23,14 +23,16 @@ const ORDER = Object.freeze({ up: 3, named: 4, cache: 5 });
 /** The lines the list holds, Other Loot's with them. */
 export const FIND_LINES = 6;
 
-/** The hunt's Seals: { key, seal | item, rar, n, kind, at, name, who }. A closed one is told by its rarity, with the others of it; an opened one by
+/** The hunt's Seals: { key, seal | item, rar, n, kind, at, name, who }. A closed one is told by its rarity, with the others of it, and for
+    nobody: what it is, and so who it is for, is not known yet; an opened one by
     its name and the hero it is an upgrade for, else the one who found it. */
+/** @returns {any[]} */
 function sealLines(ctx) {
   const sec = piecesOf(ctx.character), finder = new Map(ctx.peers().map((o) => [(huntOf(o) || {}).sessionId, o]));
   const pieces = sec ? sec.pieces.concat(sec.sealed).filter((p) => p.session && finder.has(p.session)) : [], by = (p) => nameOf(finder.get(p.session)) || '';
   return SEALS.flatMap(([rarity, art], at) => {
     const mine = pieces.filter((p) => p.rarity === rarity), shut = mine.filter((p) => p.unopened);
-    const closed = shut.length ? [{ key: 'seal:' + rarity, seal: art, rar: art, n: shut.length, kind: 'seal', at, name: t('summary.rp_seal', { count: 1, n: '1', rarity: standingWord(shut[0]) }), who: [...new Set(shut.map(by))].join(', ') }] : [];
+    const closed = shut.length ? [{ key: 'seal:' + rarity, seal: art, rar: art, n: shut.length, kind: 'seal', at, name: t('summary.rp_seal', { count: 1, n: '1', rarity: standingWord(shut[0]) }), who: '' }] : [];
     return closed.concat(mine.filter((p) => !p.unopened).map((p) => {
       const up = heroFor(ctx, p.id);
       return { key: p.id, item: p, rar: art, n: 1, kind: 'seal', at: at + (up ? 0 : 0.5), name: pieceName(p), who: up ? nameOf(up) || '' : by(p) };
@@ -52,7 +54,8 @@ export function readFinds(ctx, loot) {
 
 /** The list's lines: the finds, then Other Loot. Before the first item the gold stands alone: a first kill that paid is no "No Loot Yet" (H73). */
 export function findLines(ctx, loot, coins) {
-  const { finds, rest } = readFinds(ctx, loot), list = finds.slice(0, FIND_LINES - 1).map((r) => ({ ...r, end: r.who, many: r.n > 1 ? '×' + whole(r.n) : '' }));
+  /** @type {any[]} */ const none = [];
+  const { finds, rest } = readFinds(ctx, loot), list = none.concat(finds.slice(0, FIND_LINES - 1).map((r) => ({ ...r, end: r.who, many: r.n > 1 ? '×' + whole(r.n) : '' })));
   if (rest.n) list.push({ key: 'rest', kind: 'rest', name: t('hud.loot_other'), many: '×' + whole(rest.n), end: gold(rest.value), n: 1 });
   return list.length || !(coins > 0) ? list : [{ key: 'gold', coin: true, kind: 'rest', name: t('hud.purse'), end: gold(coins), n: 1 }];
 }
@@ -65,7 +68,7 @@ export function patchFinds(ctx, ol, loot, coins) {
     patch: (li, r) => {
       const was = Number(li.getAttribute('data-n'));
       attr(li, 'data-kind', r.kind); attr(li, 'data-seal', r.rar || null);
-      if (was && r.n > was) { li.classList.remove('is-new'); void li.offsetWidth; li.classList.add('is-new'); }
+      if (was && r.n > was) { li.classList.remove('is-new'); void /** @type {HTMLElement} */ (li).offsetWidth; li.classList.add('is-new'); }
       attr(li, 'data-n', String(r.n)); attr(li, 'title', r.kind === 'up' && r.who ? t('summary.for_upgrade', { name: r.who }) : r.name);
       text(li.querySelector('.hi-feed-n'), r.name); text(li.querySelector('small'), r.many || ''); text(li.querySelector('b'), r.end || '');
     },

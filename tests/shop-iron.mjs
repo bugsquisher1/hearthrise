@@ -217,7 +217,7 @@ async function mateSaltsRule(open, shot, fails) {
     e.temper_steps = { weapon: { rank: 0, cap: 2, seated: false, item_level: 41, next_at: null, quote: { rank: 1, fee: 900, kits: 6, kit: 'temper_salts', kits_owed: false } } };
     e.inventory = slot === 1 && !moved ? { temper_salts: 9 } : {};
     e.bank = moved ? { temper_salts: 9 } : {};
-  } });
+  }, residue: { autoStore: { on: false, at: 1 } } });   // a player who keeps materials in the bag: otherwise Tansy put them away by now
   if (!up || !(await openShop(page))) fails.push('SI-19 the Shop did not open');
   else {
     s.answer = { hr_bank_move_many: () => { moved = true; return { ok: true, count: 1 }; } };

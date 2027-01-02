@@ -693,8 +693,8 @@ const HELD = `:root[data-ui="iron"] .hs-win[data-hs-win="configure-action"] { he
 :root[data-ui="iron"] .cfa-host { flex: 1; display: flex; flex-direction: column; min-height: 0; container: cfa / size; }`;
 const LOOSE = HELD.replace('height: 552px;', 'height: auto;').replace('height: 648px;', 'height: auto;').replace('container: cfa / size;', 'container: cfa / inline-size;');
 const MUTANTS = [
-  ['IY-14 the foot spreads past the bag', 'src/styles/iron-inventory.css', 'align-items: center; gap: calc(3.5 * var(--m-ap)); white-space: nowrap;', 'align-items: center; gap: calc(20 * var(--m-ap)); white-space: nowrap;'],
-  ['IY-14 All Heroes leaves the screen in Polish', 'src/styles/iron-inventory.css', ':not(:lang(en)) .iv-foot { flex-wrap: wrap;', ':not(:lang(en)) .iv-foot { flex-wrap: nowrap;'],
+  ['IY-14 the foot spreads past the bag', 'src/styles/iron-inventory.css', 'align-items: center; gap: calc(3.5 * var(--m-ap)); white-space: nowrap;', 'align-items: center; gap: calc(60 * var(--m-ap)); white-space: nowrap;'],
+  ['IY-14 All Heroes leaves the screen in Polish', 'src/styles/iron-inventory.css', ':not(:lang(en)) .iv-foot { flex-wrap: wrap;', ':not(:lang(en)) .iv-foot { flex-wrap: nowrap; column-gap: calc(60 * var(--m-ap));'],
   ['IY-14 the facts are held to the bag\'s height', 'src/styles/iron-inventory.css', 'min-height: calc(var(--iv-rows) * var(--iv-step) - 2 * var(--m-ap)); display', 'height: calc(var(--iv-rows) * var(--iv-step) - 2 * var(--m-ap)); display'],
   ['IY-6 the menu keeps the old steel frame', 'src/styles/iron.css', ':root[data-ui="iron"] :is(.hw-menu, .hs-launch-menu) { padding', ':root[data-ui="iron"] .hs-launch-menu { padding'],
   ['IY-6 Deposit and Sell read twice', 'src/shell/windows/inventory/iron-menu.js', 'MENU.draw = ironMenuHtml;', ''],

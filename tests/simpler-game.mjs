@@ -15,7 +15,7 @@
 // ci-step: in-page-22 | The simpler game - one Heroes window, materials put away, common settings, one Great Hearth
 // ci-run: node tests/simpler-game.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/simpler-game.mjs --mutate
-// mutant-anchors: src/shell/sides.js src/shell/widgets/iron-tidy.js src/shell/windows/settings-iron.js src/shell/inside.js src/shell/widgets/iron-tasks.js
+// mutant-anchors: src/shell/sides.js src/shell/widgets/iron-tidy.js src/shell/windows/settings-iron.js src/shell/inside.js src/shell/widgets/iron-tasks.js src/shell/widgets/iron-top.js
 // ════════════════════════════════════════════════════════════════════════
 import { waitWin } from './_client-harness.mjs';
 import { party } from './_social-scenes.mjs';
@@ -27,6 +27,7 @@ const BAG = { bones: 8, wolf_pelt: 3, slime_gel: 12, sticky_core: 1, cooked_trou
 const env = (e) => {
   party()(e);
   if (e.hunt) e.hunt = null;
+  e.party_notices = [{ id: '22222222-0000-4000-8000-000000000001', kind: 'declined', who: 'Orla' }];   // a line waiting on a hero
   Object.assign(e, { inventory: BAG, bank: { bones: 2 }, bag_rules: { locked: ['sticky_core'], loot: { wolf_pelt: 'sell' } }, hero_slots: [0, 1, 2, 3], account: Object.assign({}, e.account, { max_concurrent: 4 }),
     flame: { level: 12, height: 400, room: 800, luck_pm: 20, burn_ppm: 1000, fuel: { bones: 1 }, hunts: [] },
     tally: { held: [], paid_today: 1, per_day: 3, held_max: 3, order: [], recent: [], day_ends_at: '2026-10-18T00:00:00Z' },
@@ -104,6 +105,9 @@ async function checks(overrides, shots, opts) {
         await shot(page, 'simpler-next');
         const a = await page.evaluate(() => ({ marks: [...document.querySelectorAll('.hs-launchers .hs-launch-count')].filter((x) => x.getClientRects().length).map((x) => x.textContent), next: [...document.querySelectorAll('.is-next > ul > li')].filter((x) => x.getClientRects().length).map((x) => x.textContent) }));
         if (a.marks.length || !a.next.length || a.next.length > 3) fails.push('SG-5 the town does not ask for one to three things, on one card alone: ' + JSON.stringify(a));
+        /* a hero's own plate has its number in town: Heroes beside it does not add them up again */
+        const sum = await page.evaluate(() => [[...document.querySelectorAll('.it-heroes .hk-n')].length, [...document.querySelectorAll('.it-go .hk-n')].map((x) => x.textContent).join()]);
+        if (sum[1]) fails.push('SG-5 Heroes counts ' + sum[1] + ' again in town');
       }
       const bad = errors.filter((x) => x.startsWith('pageerror'));
       if (bad.length) fails.push('SG-1 the page threw: ' + bad.slice(0, 2).join(' | '));
@@ -134,6 +138,7 @@ const MUTANTS = [
   ['SG-2 the switch is not heard', 'src/shell/widgets/iron-tidy.js', '!switchOn(heroes, AUTO_STORE) || ', ''],
   ['SG-3 every page stands in the list', 'src/shell/windows/settings-iron.js', "if (b.classList.contains('is-adv')) prop(b, 'hidden', !v.adv);", ''],
   ['SG-4 Escape only goes back a page', 'src/shell/window-manager.js', 'return pages.has(l[l.length - 1]) && !oneWith(l[l.length - 1]) ?', 'return pages.has(l[l.length - 1]) ?'],
+  ['SG-5 Heroes counts every hero again', 'src/shell/widgets/iron-top.js', 'h && !h.ended ? waiting : 0', 'waiting'],
   ['SG-5 the icons are marked too', 'src/shell/next-up.js', "&& m.id !== 'quests'", ''],
   ['SG-4 every place keeps its line', 'src/shell/inside.js', 'return rows.filter((r) => !ids.has(hostIn(doc, r.id)));', 'return rows;'],
 ];

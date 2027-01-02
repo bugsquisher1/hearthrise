@@ -20,8 +20,7 @@
 /* the pages behind Advanced, shut until it is pressed */
 :root[data-ui="iron"] .si .si-cats > .si-cat[hidden] { display: none; }
 :root[data-ui="iron"] .si .si-cats > .si-cat.is-fold { margin-top: 8px; border-top: 1px solid color-mix(in srgb, var(--k-hair) 45%, transparent); }
-:root[data-ui="iron"] .si .si-cats > .si-cat.is-fold::after { content: '+'; position: absolute; right: 10px; }
-:root[data-ui="iron"] .si .si-cats > .si-cat.is-fold[aria-expanded="true"]::after { content: '\2212'; }
+:root[data-ui="iron"] .si .si-cats > .si-cat.is-fold > i { position: absolute; right: 10px; font-style: normal; }
 :root[data-ui="iron"] .si :is(.si-cats, .si-topics) > .si-cat.is-adv { padding-left: 20px; }
 :root[data-ui="iron"] .si :is(.si-cats, .si-topics) > .si-cat:hover { color: var(--k-btn-sel); }
 :root[data-ui="iron"] .si :is(.si-cats, .si-topics) > .si-cat[aria-current] { color: var(--k-tab-on); background: linear-gradient(90deg, color-mix(in srgb, var(--k-ember-1) 18%, transparent), transparent); }

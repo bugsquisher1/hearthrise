@@ -673,7 +673,7 @@ async function checks(overrides, shots, opts) {
       const it = await show(SIZES[0], { dry: true }), { page, s } = it;
       if (!it.ok || !(await pick(page, 'bellstone_cut'))) fails.push('HU-20 CONTROL: the window did not open');
       else {
-        const read = () => page.evaluate((w) => ({ needs: [...document.querySelectorAll(w + '.hp-need')].map((e) => e.children[0].textContent + ': ' + e.children[1].textContent), said: [...document.querySelectorAll(w + '.hh-intent-msg')].map((e) => e.textContent).join(' '),
+        const read = () => page.evaluate((w) => ({ needs: [...document.querySelectorAll(w + '.hp-need')].map((e) => e.children[0].textContent + ': ' + e.children[1].textContent), said: [...document.querySelectorAll('[data-hs-win="hunts"] .hh-intent-msg')].map((e) => e.textContent).join(' '),
           gives: [...document.querySelectorAll(w + '.rdy-sups > :first-child .hp-cell:is([data-k="food"], [data-k="drink"]) .hp-gives')].map((e) => e.textContent) }), R);
         const stamina = await page.evaluate((w) => [...document.querySelectorAll(w + '.hi-seat-st')].map((e) => (e.getClientRects().length ? e.lastElementChild.textContent : '-')), W);
         await ready(page);
@@ -682,11 +682,11 @@ async function checks(overrides, shots, opts) {
         const goes = await page.$$eval(R + '.rdy-loads > :first-child option', (l) => l.map((e) => e.textContent));
         if (goes[0] !== 'Loadout 1') fails.push('HU-23 Preparation names its loadouts ' + JSON.stringify(goes));
         const from = s.calls.length, was = await read();
-        await page.click(R + '.hw-hunt-enter');
+        await page.click(W + '.hw-hunt-enter');
         await page.waitForTimeout(500);
         const asked = await read(), early = acts(s, from).filter((x) => /start/.test(x));
         s.answer = Object.assign({}, s.answer, { 'hr-accrue': (body) => Object.assign({ ok: true, accrued: true }, s.next(), body.verb === 'company_wear' ? { heroes: [{ slot: 0, wore: { weapon: 'iron_sword', head: 'iron_helmet' } }] } : {}) });
-        await page.click(R + '.hw-hunt-enter');
+        await page.click(W + '.hw-hunt-enter');
         const went = await wait(page, (w) => !document.querySelector(w + '.rdy') || /party|heading|gathering/i.test([...document.querySelectorAll(w + '.hh-intent-msg')].map((e) => e.textContent).join(' ')), W, 6000);
         if (!['Food: None', 'Drink: None'].every((x) => was.needs.includes(x)) || was.needs.filter((x) => /300 gp Gold Reserve\. The hunt ends when supplies run out/.test(x)).length !== 1) fails.push('HU-20 Needs Attention reads ' + JSON.stringify(was.needs));
         if (was.gives.join() !== 'Add,Add') fails.push('HU-20 a food and a drink that ran out offer ' + JSON.stringify(was.gives));

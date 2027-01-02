@@ -23,7 +23,7 @@ const TABS = Object.freeze(['hearth', 'chest', 'round', 'works']);
 
 export function hangPennants(root) {
   drawFor(root.ownerDocument);
-  root.querySelector('.ti-counter').insertAdjacentHTML('afterbegin', '<div class="ti-flags" role="tablist"><i></i>' + TABS.map((id) => '<button type="button" role="tab" class="ti-flag" data-hs-act="tab" data-tab="' + id + '"><i></i><i></i><b>' + esc(t('estate.tab_' + id)) + '</b></button>').join('') + '</div>');
+  root.querySelector('.ti-counter').insertAdjacentHTML('afterbegin', '<div class="ti-flags" role="tablist"><i></i>' + TABS.map((id) => '<button type="button" role="tab" class="ti-flag" data-hs-act="tab" data-tab="' + id + '"><i></i><i></i><b>' + esc(t('estate.tab_' + id)) + '</b><em aria-hidden="true">!</em></button>').join('') + '</div>');
   root.querySelector('.ti-flags > i').appendChild(pennantPole());
   for (const f of root.querySelectorAll('.ti-flag')) f.querySelectorAll('i').forEach((i, n) => i.appendChild(pennant(n === 1)));
 }

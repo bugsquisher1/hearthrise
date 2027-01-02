@@ -619,6 +619,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
       await tap(R + '.rr-back');
       await say('the report again', [R + '.hsum-actions > button']);
       /* a find that is no Rare fills the page too: Loot Kept's own press stands on it, and the way back (a new party's first report was a dead end, 2026-12-27) */
+      if (await page.evaluate((q) => !document.querySelector(q + '.rp-shelf [data-hs-act="rare-loot"]') && !!document.querySelector(q + '.rp-rest-b:not([hidden])'), R)) await tap(R + '.rp-rest-b:not([hidden])');   // plain gear stands under Other Gear (Tyler 2027-01-01)
       if (!await page.evaluate((q) => !!document.querySelector(q + '.rp-shelf [data-hs-act="rare-loot"]'), R)) fails.push(at + ' CONTROL: the report kept no loot');
       else {
         await page.locator(R + '.rp-shelf [data-hs-act="rare-loot"]').first().tap({ timeout: 15000 }); await page.waitForTimeout(1200);

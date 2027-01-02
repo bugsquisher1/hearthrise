@@ -100,6 +100,7 @@ import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { mutantShard, controlArgv } from './_mutant-shard.mjs';
 import { menuLines, pressBar } from './_bar.mjs';
+import { openWin } from './_alpha-windows.mjs';
 import { TOWER_ART, SCALE } from '../src/data/tower-art.js';
 import { bootAnswer } from './_boot-answer.mjs';
 /* the words a door head or tip label should read, from the text table (§11 labels move; the rule is the row, not its wording) */
@@ -189,7 +190,7 @@ const verbs = (s) => s.calls.filter((c) => /^hr_(tower|chest)_/.test(c.name));
 const loads = (s) => s.calls.filter((c) => c.name === 'hr_load').length;
 /* The Havora window's Hearth tab, and its door into the Tower (null: none drawn). */
 async function havoraDoor(page) {
-  if (!(await page.evaluate(() => !!document.querySelector('[data-hs-win="havora"]')))) await page.keyboard.press('x');
+  if (!(await page.evaluate(() => !!document.querySelector('[data-hs-win="havora"]')))) await openWin(page, 'x', 'havora');
   await wait(page, () => document.querySelector('[data-hs-win="havora"] .hv-pane.is-on'));
   await page.waitForTimeout(200);
   return page.evaluate(() => { const p = document.querySelector('[data-hs-win="havora"] .hv-tower'); return p ? { hidden: p.hidden, shown: !!p.getClientRects().length } : null; });
@@ -1336,7 +1337,7 @@ const MUTANTS = [
   ['TW-6 Open Chest shows for a climb with no key', 'src/shell/windows/hunt-summary.js', "    prop(toTower, 'hidden', !climb || !tw || !climb.keys.length);", "    prop(toTower, 'hidden', !climb || !tw);"],
   /* the QA gate's polish (2026-11-17) */
   ['TW-6 QA: the floor clock runs past the floor\'s limit', 'src/shell/widgets/tower-bar.js', 'Math.min(limit, Math.max(0, live.endsAtMs - shown))', 'Math.max(0, live.endsAtMs - shown)'],
-  ['TW-1 QA: the Tower has no Places menu line', 'src/data/shell-windows.js', "key: null, noShortcut: true, group: 'town', section: 'tower'", "key: null, noShortcut: true, launcher: false, section: 'tower'"],
+  ['TW-1 QA: the Tower has no Places menu line', 'src/data/shell-windows.js', "key: null, noShortcut: true, group: 'town', inside: 'hunts', section: 'tower'", "key: null, noShortcut: true, launcher: false, section: 'tower'"],
   /* QA audit 2026-11-18 N2: the Hearth Chest's own line in the Places menu */
   ['TW-2 N2: the Hearth Chest has no Places menu line', 'src/data/shell-windows.js', ", menuTabs: Object.freeze([Object.freeze({ tab: 'chest', label: 'Hearth Chest', glyph: 'uiKey' })])", ''],
   ['TW-2 N2: the Hearth Chest line opens the Tower on its Climb', 'src/shell/launcher-menu.js', 'if (tab) ctx.wm.openTab(id, tab); else ctx.wm.open(id);', 'ctx.wm.open(id);'],

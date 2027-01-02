@@ -24,8 +24,10 @@ import { materialsToStore } from '../storage-model.js';
 import { outHunting } from '../training-words.js';
 
 const KEPT = 'hr-tidied';
-const stored = () => { try { return JSON.parse(globalThis.sessionStorage.getItem(KEPT) || '{}') || {}; } catch { return {}; } };
-const keep = (all) => { try { globalThis.sessionStorage.setItem(KEPT, JSON.stringify(all)); } catch { /* a browser with no store asks again after a reload */ } };
+/* the tab's own store (src/platform/storage.js); a page without one asks again after a reload */
+const tab = () => { const s = /** @type {any} */ (globalThis).HearthriseStorage; return (s && s.session) || null; };
+const stored = () => (tab() && tab().getJSON(KEPT, null)) || {};
+const keep = (all) => { if (tab()) tab().setJSON(KEPT, all); };
 
 /* account -> { done: hero -> the coming home it was tidied for, job: hero -> the last job seen, busy } */
 const STATES = new WeakMap();

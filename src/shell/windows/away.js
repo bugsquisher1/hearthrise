@@ -448,7 +448,7 @@ function openFor(ctx, slot, go, el) {
   if (go === 'ground' && groundWay(ctx, slot, own) === 'town') { if (!own) ctx.goTo?.(slot, null); }
   else if (go === 'ground' && own && hunt) ctx.wm.goTo('hunts', { tab: hunt, find: null });
   else if (go === 'bless' && own) ctx.wm.openTab('shop', 'services');
-  else if (go === 'reserve') uiIron(ctx.doc) ? openReady(ctx, { slot, part: 'reserve' }) : ctx.goTo?.(slot, 'hunt-prep');   // the Gold Reserve's own box
+  else if (go === 'reserve' && uiIron(ctx.doc)) openReady(ctx, { slot, part: 'reserve' });   // the Gold Reserve's own box
   else ctx.goTo?.(slot, OPENS[go] || null);
 }
 

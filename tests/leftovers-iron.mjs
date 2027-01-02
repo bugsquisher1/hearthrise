@@ -306,7 +306,7 @@ async function wardrobeRules(open, shot, fails) {
 /* the fire as drawn, art px: how many columns it lights, and the hottest of its two outer ones */
 const FIRE = (q) => {
   const c = document.querySelector(q + '.ti-canvas canvas'), k = c.width / Math.round(c.getBoundingClientRect().width / 4), W = Math.round(c.width / k), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, cols = [];
-  for (let x = 40; x < W - 60; x++) { let n = 0; for (let y = 0; y < 76; y++) { const i = (Math.floor(y * k) * c.width + Math.floor(x * k)) * 4; if (d[i] > 225 && d[i + 1] > 110 && d[i + 2] < 110) n++; } cols.push(n); }
+  for (let x = 40; x < W - 60; x++) { let n = 0; for (let y = 0; y < 108; y++) { const i = (Math.floor(y * k) * c.width + Math.floor(x * k)) * 4; if (d[i] > 225 && d[i + 1] > 110 && d[i + 2] < 110) n++; } cols.push(n); }
   const lit = cols.map((n, x) => (n > 1 ? x : -1)).filter((x) => x >= 0);
   return { wide: lit.length ? lit[lit.length - 1] - lit[0] + 1 : 0, edge: lit.length ? Math.max(cols[lit[0]], cols[lit[lit.length - 1]]) : 0 };
 };
@@ -335,7 +335,7 @@ async function hearthLooks(open, shot, fails) {
       /* every row is in view, the last of them the Hearthrise's date (town review T51) */
       const said = await words(page, w('hearth') + '.ti-pan');
       if (r.scrolls > 1 || !(lang || /Hearthrise Next XP Bonus \+22% Fuel Required 1,240 Next Hearthrise \S+/i.test(said))) fails.push('LO-1 the panel' + at + ' is cut short: ' + JSON.stringify([r.scrolls, said]));
-      if (r.colors < 40 || r.signs !== 7 || r.out.length || r.over.length || !r.foot || !r.wide || r.pan < 120 || r.bar !== (viewport === LAPTOP)) fails.push('LO-1 the Hearth' + at + ' reads ' + JSON.stringify(r));
+      if (r.colors < 40 || r.signs !== 7 || r.out.length || r.over.length || !r.foot || !r.wide || r.pan < 120 || r.bar !== (!out && viewport.height <= 768)) fails.push('LO-1 the Hearth' + at + ' reads ' + JSON.stringify(r));
     }
     if (errors.length) fails.push('LO-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
     await ctx.close();
@@ -361,8 +361,10 @@ async function hearthRules(open, shot, fails) {
       if (b.length !== 1 || b[0].body.p_item !== 'grave_dust' || b[0].body.p_count !== 96) fails.push('LO-2 one press sent ' + JSON.stringify(b.map((x) => x.body)));
       const after = await words(page, w('hearth') + '.ti-counter');
       if (!/Burned 96/.test(after) || !after.includes('+' + pct(luckPm(plan.height)) + '%')) fails.push('LO-2 after the burn the counter reads ' + JSON.stringify(after));
-      /* what Auto-Burn never takes is said beside its settings (a player's question, 2026-12-24: Keep Full, a bag of Bones and a low fire) */
-      if (!/Keep Full Luck up to \+.*Burned by Hand Only Big Bones, Grave Dust.*Burn Spare Bones Keep/i.test(said)) fails.push('LO-2 what Auto-Burn never takes is not said: ' + JSON.stringify(said));
+      /* what Auto-Burn never takes is said on its heading's tooltip (a player's question, 2026-12-24: Keep Full, a bag of Bones and a low fire) */
+      await page.hover(w('hearth') + '[data-tip="auto"]'); await page.waitForTimeout(500);
+      const taken = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
+      if (!/Burned by Hand Only Big Bones, Grave Dust/i.test(taken)) fails.push('LO-2 what Auto-Burn never takes is not said: ' + JSON.stringify(taken.slice(-400)));
       /* the answer stands on the Remains' own heading, over nothing, and the panel still holds every row */
       const line = await page.evaluate((q) => { const r = document.querySelector(q), p = r.querySelector('.ti-pan'), m = r.querySelector('.ik-sec > .ti-said'); return { on: m ? m.parentElement.innerText.replace(/\s+/g, ' ') : '', scrolls: p.scrollHeight - p.clientHeight }; }, w('hearth') + '.is-iron');
       if (!/^Remains Burned 96$/i.test(line.on) || line.scrolls > 1) fails.push('LO-2 the burn\'s answer reads ' + JSON.stringify(line));

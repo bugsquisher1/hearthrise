@@ -78,6 +78,7 @@ async function sources(over) {
 const SPEAK = ['runIntent', 'refusalText', 'refusalWords', 'gmRefusal'];
 /* Calls that are not a player's action (nothing to refuse to a press), each with why. */
 const QUIET = Object.freeze({
+  "r = await moveStorageMany(account, cs, ids, 'deposit')": 'materials put away as a hero comes home (iron-tidy.js), never a press: a refusal leaves them in the bag, where Deposit Materials speaks, and the next return tries again',
   settleTownActivity: 'a best-effort collect before a start; the start itself is the intent that answers',
   "edgeIntent('sheet'": 'the Character window asks for its sheet on opening; a read, never a press',
   'r = await marketMine(cs); } catch': 'the sale notices\' background read (market-watch.js); a refusal leaves nothing new to tell, and the next read tries again',

@@ -13,6 +13,8 @@ import { IK } from '../../../render/iron-kit.js';
 import { MINUS, gold, whole } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
+import '../../../data/text/late/details.js';
+import '../../../data/text/late/salvage.js';
 import { TEMPER_STEPS } from '../../../data/temper.js';
 import { goldOf, imbuesOf } from '../../../session/item-sections.js';
 import { salvageOf, partKind } from '../../../session/salvage.js';
@@ -42,6 +44,7 @@ function temperRow(st, r, held) {
     label: t(r.kind === 'seat' ? 'details.restore' : 'item.temper'), act: 'it-ask', attrs: { 'data-ask': 'temper' } };
 }
 
+/** @returns {{ id: string, title: string, what?: any, cost?: string, why?: string, off?: string, label?: string, act?: string, attrs?: object }[]} */
 export function improveRows(st, sub, held, imbues) {
   const p = sub.piece, out = [], r = temperOf(st, sub);
   if (r) out.push(temperRow(st, r, held));

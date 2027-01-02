@@ -388,7 +388,7 @@ async function checks(overrides, shots, opts) {
         e.bank = { turnip: 240 };
         const j = e.trade_jobs.recipes.find((x) => x.id === 'meal_b1'), one = e.trade_jobs.recipes.find((x) => x.id === 'meal_b0');
         j.quote = Object.assign({}, one.quote, { count: 1, made: 240 }); j.order = Object.assign({}, one.order, { amount: 240, max: 240, needs: { shrimp: 240, turnip: 240 } }); delete j.each;
-      } });
+      }, residue: { autoStore: { on: false, at: 1 } } });   // a player who keeps materials in the bag: otherwise Berta put them away by now
       if (!up || !(await openWork(page))) fails.push('WK-16 the Work window did not open');
       else {
         s.answer = { hr_bank_move_many: () => { moved = true; return { ok: true, count: 1 }; }, hr_trade_job_quotes: () => { const e = s.next(0); return { ok: true, version: e.version, at: e.now, recipes: e.trade_jobs.recipes, last: null, work: WORK }; } };
@@ -413,7 +413,7 @@ async function checks(overrides, shots, opts) {
       const { ctx, page, up, s } = await open({ viewport: { width: 1366, height: 768 }, before: iron, residue: { autoStore: { on: false, at: 1 } }, shippedFonts: true, mutateEnv: (e) => { account(e, { lit: true }); e.skill_inputs = { from: ['bag', 'storage'] }; e.account = Object.assign({}, e.account, { max_concurrent: 4 }); }, names: { 0: 'Aldric', 1: 'Berta' }, each: (e, slot) => {
         e.inventory = slot === 1 ? (moved ? {} : { wolf_pelt: 40 }) : { wolf_pelt: 20 };
         e.bank = { iron_bar: 60, oak_plank: 45, wolf_pelt: moved ? 140 : 100 };
-      } });
+      }, residue: { autoStore: { on: false, at: 1 } } });
       if (!up || !(await openWork(page))) fails.push('WK-28 the Work window did not open');
       else {
         s.answer = { hr_bank_move_many: () => { moved = true; return { ok: true, count: 1 }; } };

@@ -789,7 +789,7 @@ async function reportRule({ fails, open, shot }) {
     await o.page.waitForTimeout(500);
     await shot(o.page, 'early-report');
     const say = await text(o.page, HS);
-    if (/Town Tasks|Hunting Task|Claimed|Seals|Stamina|Sell Junk|Sell Spare/i.test(say) || (await drawn(o.page, HS + '.hsum-step'))) fails.push('EI-6 the report still lists tasks, Seals or stamina: ' + say.slice(0, 900));
+    if (/Town Tasks|Hunting Task|Claimed|Seals|Stamina|Sell Junk|Sell Spare/i.test(say) || (await drawn(o.page, HS + '.hsum-step')) || (await drawn(o.page, HS + '.rp-seals'))) fails.push('EI-6 the report still lists tasks, an empty row of Rares or stamina: ' + say.slice(0, 900));
     for (const [what, re] of [['the first hunt', /First Hunt Complete/], ['the recruits', /Tank Healer Ranger Your Party Awaits/], ['how many may join', /3 more heroes can join the party/],
       ['the Levels gained', /Hero Level 1 → 5/], ['the skill gained', /Melee Skill 1 → 4/], ['its damage and healing (H165)', /Damage Dealt 1,964 Healing Done 22,898 Damage Taken 212/]])
       if (!re.test(say)) fails.push('EI-6 the report leaves out ' + what + ': ' + say.slice(0, 900));
@@ -1576,7 +1576,7 @@ async function stillRule({ fails, open, shot }) {
     /* one more row in the column: as tall as it has now, then taller than its row by 24 px and by 60 */
     const seen = await o.page.evaluate(async (w) => {
       const box = document.querySelector(w.trim()), left = box.querySelector('.rr-left'), row = document.createElement('div'), bottom = () => Math.max(...[...left.children].filter((c) => c.offsetHeight).map((c) => c.offsetTop + c.offsetHeight)), out = [];
-      row.style.order = 9; left.append(row);
+      row.style.cssText = 'order: 9; overflow: hidden; line-height: 20px;'; row.innerHTML = '<p style="margin: 0">Line</p>'.repeat(60); left.append(row);   // words to its foot: a blank one is cut with nothing lost
       const spare = left.clientHeight - bottom(), wide = left.clientWidth;
       for (const more of [24, 60]) {
         row.style.height = spare + more + 'px';
@@ -1591,12 +1591,15 @@ async function stillRule({ fails, open, shot }) {
     for (const s of seen) if (s.tall.length > 2 || s.late.length > 1 || s.lost || (s.over > 1 && !s.trim)) fails.push('EI-13 ' + s.more + ' px more in the column' + at + ' and the window is ' + s.tall.slice(0, 6).join(', ') + ' px tall, then ' + s.late.slice(0, 6).join(', ') + (s.lost ? '; its scrollbar takes ' + s.lost + ' px from the lines' : '') + (s.over > 1 ? '; the column scrolls ' + s.over + ' px' : ''));
     if (width === 1920) {
       o.s.answer = { hr_piece_open: () => { o.s.env.pieces = Object.assign({}, o.s.env.pieces, { pieces: o.s.env.pieces.pieces.map((p, i) => ({ id: p.id, base: 'apprentice_helmet', slot: 'helmet', rarity: p.rarity, traits: [{ id: 'down_the_drain', rank: 1 }], signature: null, il: 3 + i, ground: 'mill_cellar', depth: 1, found_by: 0, session: p.session, at_ms: p.at_ms, worn: null, escrow: null, sell: 10, give: null, given: null })) }); return Object.assign({ ok: true }, o.s.next()); } };
+      /* EI-13 THE RARES FIRST (owner 2027-01-01, one thing at a time): the next goals and the sale of spare gear stand once they are open */
+      const more = () => o.page.evaluate((w) => ['.rb-next', '.rp-ups', '.rp-spare'].filter((q) => { const e = document.querySelector(w + q); return !!e && e.getClientRects().length > 0; }).join(), HS), first = await more();
       const tops = await o.page.evaluate(async (w) => {
         const loot = document.querySelector(w + '.rp-loot'), box = document.querySelector(w.trim()), out = [], end = performance.now() + 4000;
         document.querySelector(w + '.rr-all').click();
         while (performance.now() < end) { await new Promise((k) => requestAnimationFrame(k)); const y = Math.round(loot.getBoundingClientRect().top - box.getBoundingClientRect().top); if (out[out.length - 1] !== y) out.push(y); }
         return out;
       }, HS);
+      if (first || !(await more())) fails.push('EI-13 beside the unopened Rares stand ' + (first || 'nothing') + ', and after them ' + ((await more()) || 'nothing'));
       if (sent(o.s, 'hr_piece_open').length !== 1 || !(await o.page.$(HS + '.rp-seals [data-hs-act="rare-show"]'))) fails.push('EI-13 Open All opened nothing: ' + (await text(o.page, HS + '.rp-seals')));
       /* a Very Rare stands in Seals and on the sheet: the old card's framed copy of it ran out under the column's foot (critic 2026-12-23) */
       const twice = await o.page.evaluate((w) => { const l = document.querySelector(w + '.hsum-finds'); return l && l.children.length ? l.getClientRects().length > 0 : null; }, HS);
@@ -1652,7 +1655,7 @@ async function oneBarRule({ fails, open, shot }) {
 async function newestRule({ fails, open }) {
   const o = await open({ ...VIEW, before: iron, oneHero: true, residue: { huntSummaries: [olderHunt(1, { hunt: 'meadowbrook_thicket' })] } }), title = () => text(o.page, HS + '.hsum-title');
   const shut = async () => { await o.page.keyboard.press('Escape'); return wait(o.page, (w) => !document.querySelector(w), HS, 4000); };
-  const readOld = async () => { await o.page.click(HS + '[data-hs-act="pick"]'); return wait(o.page, (w) => /Meadowbrook Thicket/.test(document.querySelector(w + '.hsum-title').innerText), HS, 4000); };
+  const readOld = async () => { await o.page.click(HS + '.hsum-more:not([open]) > summary', { timeout: 2000 }).catch(() => {}); await o.page.click(HS + '[data-hs-act="pick"]'); return wait(o.page, (w) => /Meadowbrook Thicket/.test(document.querySelector(w + '.hsum-title').innerText), HS, 4000); };
   if (!o.up || !(await openReport(o)) || /Meadowbrook Thicket/.test(await title()) || !(await readOld())) fails.push('EI-14 CONTROL: no older hunt to show beside the one on now: ' + (await title()));
   else {
     const now = await (async () => { await shut(); await openReport(o); return title(); })();
@@ -2026,6 +2029,7 @@ const MUTANTS = [
   ['EI-15 a trade-off\'s line is cut off', 'src/styles/report.css', 'display: block; overflow-wrap: anywhere;', 'display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;'],
   ['EI-15 a find whose line takes two moves what stands under it', 'src/styles/report.css', '.rp-loot.is-long > .rp-act {', '.rp-loot.is-none > .rp-act {'],
   ['EI-15 everything found is offered to put on', 'src/shell/windows/report-wear.js', "if (!j || j.verdict !== 'upgrade' || wearBlock(hero, item, j.slot)) continue;\n    const eq = equipmentOf(hero) || {}, ops = equipOps(j.slot,", "const eq = equipmentOf(hero) || {}, ops = equipOps((j && j.slot) || 'helmet',"],
+  ['EI-13 the goals stand beside the unopened Rares', 'src/shell/windows/report-stage.js', "cls(root, 'is-unopened', wait.length > 0", "cls(root, 'is-unopened', false && wait.length > 0"],
   ['EI-13 the column asks again for what was trimmed off it (H93)', 'src/shell/windows/hunt-summary-iron.js', 'rows = rowsTall(left, view), rest', 'rows = cols.clientHeight - left.clientHeight + rowsTall(left, view), rest'],
   ['EI-13 a scrollbar takes the room of the lines (H93)', 'src/styles/report.css', 'overflow-y: auto; scrollbar-gutter: stable;', 'overflow-y: auto;'],
   ['EI-13 the last row\'s margin is left out', 'src/shell/windows/hunt-summary-iron.js', ' + (parseFloat(view.getComputedStyle(c).marginBottom) || 0)', ''],

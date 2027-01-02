@@ -168,6 +168,7 @@ async function load(base, gen = 0) {
     A: await import(u('src/session/account-session.js')),
     C: await import(u('src/session/character-session.js')),
     AL: await import(u('src/shell/alerts.js')),
+    FW: await import(u('src/session/find-worth.js')),
     PS: await import(u('src/session/party-sections.js')),
     HS: await import(u('src/session/hunt-sections.js')),
     HUD: await import(u('src/data/hunt-hud.js')),
@@ -317,13 +318,20 @@ async function pureRules(M, base) {
     srv.env[0].hunt.ended = false;
     srv.env[0].hunt.session = Object.assign({}, srv.env[0].hunt.session, { end_reason: null, ended_at: null, phase: 'hunting' });
     M.AL.setAlertShown(cs2, 'rare', false);
-    cs2.timeline.ingest({ events: [{ id: 's1:99', type: 'rare_drop', atMs: 1760702399900, u: 1, item: 'rat_tail' }] }, 0);
+    cs2.timeline.ingest({ events: [{ id: 's1:99', type: 'rare_drop', atMs: 1760702399900, u: 1, item: 'cache_mosslight_glade' }] }, 0);
     if (centre2.list().length !== 1) return 'a kind switched off still raised an alert';
     M.AL.setAlertShown(cs2, 'rare', true);
-    cs2.timeline.ingest({ events: [{ id: 's1:100', type: 'rare_drop', atMs: 1760702399950, u: 1, item: 'rat_tail' }] }, 0);
+    cs2.timeline.ingest({ events: [{ id: 's1:100', type: 'rare_drop', atMs: 1760702399950, u: 1, item: 'cache_mosslight_glade' }] }, 0);
     if (centre2.list().length !== 2) return 'a new rare drop id raised ' + (centre2.list().length - 1) + ' alert(s)';
+    /* A Rare's own event raises no second line (piece-words.js tells it, and takes it back once opened), and an upgrade's line goes once no hero would put it on (outside play 2027-01-02). */
+    cs2.timeline.ingest({ events: [{ id: 's1:110', type: 'rare_drop', atMs: 1760702399951, u: 1, item: 'steel_helm', piece: '00000000-0000-4000-8000-0000000000bb' }, { id: 's1:111', type: 'rare_drop', atMs: 1760702399952, u: 1, item: 'steel_helm' }] }, 0);
+    if (centre2.list().length !== 2) return 'a Rare\'s own event, or plain gear nobody needs, raised a line';
+    M.FW.judgeWith((id) => (id === 'steel_helm' ? { slot: 0, name: 'Tyler' } : null));
+    cs2.timeline.ingest({ events: [{ id: 's1:112', type: 'rare_drop', atMs: 1760702399953, u: 1, item: 'steel_helm' }] }, 0);
+    const up = centre2.list().length; M.FW.judgeWith(() => null); await cs2.load();
+    if (up !== 3 || centre2.list().length !== 2) return 'an upgrade\'s line stood ' + up + ' while it was one, ' + centre2.list().length + ' once it was worn: want 3, 2';
     /* A party member's rare (the settle's rare_drop names its owner, u 2) is theirs: no alert for this hero. */
-    cs2.timeline.ingest({ events: [{ id: 's1:101', type: 'rare_drop', atMs: 1760702399960, u: 2, item: 'crown_shard' }] }, 0);
+    cs2.timeline.ingest({ events: [{ id: 's1:101', type: 'rare_drop', atMs: 1760702399960, u: 2, item: 'cache_mosslight_glade' }] }, 0);
     if (centre2.list().length !== 2) return "a party member's rare drop raised an alert for this hero";
     /* A hero set to end its hunt on empty, out of the bread its bar eats (no restock targets: the Shop sells no supplies). */
     srv.env[0].hunt_settings = Object.assign({}, srv.env[0].hunt_settings, { on_empty: 'end', supply_source: 'mine',
@@ -346,7 +354,7 @@ async function pureRules(M, base) {
     if (!a || a.share !== 'Share' || a.hero !== 'Tyler' || a.place !== M.PS.huntName('millrace_sewer') || a.at !== 1760702399800)
       return 'the own rare alert reads ' + JSON.stringify(a && { share: a.share, hero: a.hero, place: a.place, at: a.at });
     const f = M.SC.cardFacts(a);
-    if (!f || f.name !== M.BITS.itemName('sticky_core') || f.hero !== 'Tyler' || f.place !== a.place || f.date !== M.SC.cardDate(a.at) || !/\d{4}$/.test(f.date))
+    if (!f || f.name !== M.BITS.itemName('cache_mosslight_glade') || f.hero !== 'Tyler' || f.place !== a.place || f.date !== M.SC.cardDate(a.at) || !/\d{4}$/.test(f.date))
       return 'the card facts are ' + JSON.stringify(f);
     const lay = M.SC.cardLayout(f);
     const said = lay.steps.filter((s) => s.op === 'text').map((s) => s.text);
@@ -359,7 +367,7 @@ async function pureRules(M, base) {
     if (colours.some((c) => !/^--[a-z0-9-]+$/.test(c))) return 'the card names a colour that is not a token: ' + JSON.stringify(colours);
     if (M.SC.cardFacts(Object.assign({}, a, { kind: 'invite' })) || M.SC.cardFacts(Object.assign({}, a, { item: null }))) return 'a non-rare line has a card';
     const n = centre.list().length;
-    cs.timeline.ingest({ events: [{ id: 's1:300', type: 'rare_drop', atMs: 1760702399990, u: 2, item: 'crown_shard' }] }, 0);
+    cs.timeline.ingest({ events: [{ id: 's1:300', type: 'rare_drop', atMs: 1760702399990, u: 2, item: 'cache_mosslight_glade' }] }, 0);
     if (centre.list().length !== n || centre.list().some((x) => x.item === 'crown_shard')) return "a party member's rare raised a line (and its Share) for this hero";
     /* THE KILL THAT ENDS A PARTY HUNT (March play-through 2026-11-14: "Rare drop for Tankard: Duskwood Staff!", the staff Mender's):
        the ended hunt's section names no hero, so its unit is the one an earlier read of the same session named. A member's rare
@@ -369,16 +377,16 @@ async function pureRules(M, base) {
     delete srv.env[0].hunt.hero;
     await cs.load();
     if (!cs.read('hunt') || cs.read('hunt').ended !== true || cs.read('hunt').hero) return 'the fixture did not end the hunt without a hero';
-    cs.timeline.ingest({ events: [{ id: 's1:301', type: 'rare_drop', atMs: 1760702399995, u: 2, item: 'crown_shard' }] }, 0);
+    cs.timeline.ingest({ events: [{ id: 's1:301', type: 'rare_drop', atMs: 1760702399995, u: 2, item: 'cache_mosslight_glade' }] }, 0);
     if (centre.list().some((x) => x.kind === 'rare' && x.item === 'crown_shard')) return "after the hunt ended, a party member's rare raised \"" + centre.list().find((x) => x.item === 'crown_shard').text + '" for this hero';
-    cs.timeline.ingest({ events: [{ id: 's1:302', type: 'rare_drop', atMs: 1760702399996, u: 1, item: 'rat_tail' }] }, 0);
+    cs.timeline.ingest({ events: [{ id: 's1:302', type: 'rare_drop', atMs: 1760702399996, u: 1, item: 'cache_mosslight_glade' }] }, 0);
     if (!centre.list().some((x) => x.kind === 'rare' && x.id.endsWith(':s1:302'))) return "after the hunt ended, the hero's own rare raised no line: " + JSON.stringify(centre.list().map((x) => x.id));
     /* A page whose first read is the ended hunt never learned the hero's unit: an owner it cannot prove raises nothing. */
     const acc2 = account(M, srv);
     const centre2 = M.AL.createAlertCenter(acc2);
     const cs2 = (await acc2.open(0)).session;
     const before = centre2.list().length;
-    cs2.timeline.ingest({ events: [{ id: 's1:303', type: 'rare_drop', atMs: 1760702399997, u: 2, item: 'crown_shard' }] }, 0);
+    cs2.timeline.ingest({ events: [{ id: 's1:303', type: 'rare_drop', atMs: 1760702399997, u: 2, item: 'cache_mosslight_glade' }] }, 0);
     if (centre2.list().length !== before) return 'a page that never saw the hero\'s unit raised "' + centre2.list()[0].text + '" for a rare it cannot prove is this hero\'s';
     return true;
   });

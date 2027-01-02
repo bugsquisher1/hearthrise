@@ -81,7 +81,7 @@ async function town(page, told) {
 
 const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
 const w = (id) => '[data-hs-win="' + id + '"] ';
-const KEY = { farm: 'j', house: 'e', havora: 'x' };
+const KEY = { farm: 'j', house: 'e', havora: 'x' };   // the Great Hearth's key: Havora is its Tavern and Town Projects
 /* open, its lazy body and sheet in, its picture painted */
 const show = async (page, id) => await openWin(page, KEY[id], id) && wait(page, (q) => { const r = document.querySelector(q + '.ti'), c = r && r.querySelector('.ti-scene canvas'); return !!c && c.width > 100 && getComputedStyle(r.querySelector('.ti-scene')).position === 'relative'; }, w(id), 12000);
 const act = async (page, id, a, more = '') => { await page.click(w(id) + '[data-hs-act="' + a + '"]' + more); await page.waitForTimeout(250); };
@@ -111,7 +111,7 @@ async function looks(open, shot, fails) {
       /* what the sign on the picture says is not said again beside it, and a flag holds its words (2026-12-30) */
       const twice = id !== 'house' ? 1 : await page.evaluate((q) => [...document.querySelectorAll(q + 'small')].filter((e) => e.getClientRects().length && e.textContent === 'Current Property').length, w('house'));
       if (twice !== (id === 'house' ? 0 : 1)) fails.push('TI-1 the House says Current Property ' + twice + ' times' + at);
-      const over = id !== 'havora' ? [] : await page.evaluate(() => [...document.querySelectorAll('.ti-flag > b')].filter((b) => { const g = document.createRange(); g.selectNodeContents(b); const t = g.getBoundingClientRect(), f = b.parentElement.getBoundingClientRect(); return t.left < f.left + 8 || t.right > f.right - 8; }).map((b) => b.textContent));
+      const over = id !== 'havora' ? [] : await page.evaluate(() => [...document.querySelectorAll('.ti-flag > b')].filter((b) => b.getClientRects().length > 0).filter((b) => { const g = document.createRange(); g.selectNodeContents(b); const t = g.getBoundingClientRect(), f = b.parentElement.getBoundingClientRect(); return t.left < f.left + 8 || t.right > f.right - 8; }).map((b) => b.textContent));
       if (over.length) fails.push('TI-1 a flag is too narrow for ' + over.join(', ') + at);
       for (const tab of tabs) {
         if (tab) await page.click(w(id) + (id === 'house' ? '.ti-door[data-id="' + tab + '"]' : '.ti-flag[data-tab="' + tab + '"]'));
@@ -363,7 +363,8 @@ async function ownerRule(open, fails) {
   const { ctx, page, errors, up } = await open({ viewport: SIZES[0], before: iron, mutateEnv: account }), got = await town(page, true), at = w('havora') + '.ti-owner';
   if (!up || !(await show(page, 'havora'))) fails.push('TI-10 CONTROL: Havora did not open');
   else {
-    if (await page.$(at)) fails.push('TI-10 the owner of the Tavern stands over the Hearth');
+    await page.click(w('havora') + '.ti-flag[data-tab="works"]'); await page.waitForTimeout(400);   // Havora opens on its Tavern (2027-01-01)
+    if (await page.$(at)) fails.push('TI-10 the owner of the Tavern stands over Town Projects');
     await page.click(w('havora') + '.ti-flag[data-tab="round"]');
     await wait(page, (e) => !!document.querySelector(e), at, 5000);
     const n = got.length, heard = [], lines = FOLK.town_common.find((f) => f.id === 'tavern_keeper').says.map((id) => playerText(id));
@@ -463,7 +464,7 @@ async function mateGoodsRule(open, shot, fails) {
     poor(e);
     if (slot === 1) e.inventory = moved ? {} : { oak_plank: 3 };
     e.bank = Object.assign({}, e.bank, { oak_plank: moved ? 3 : 0 });
-  } });
+  } , residue: { autoStore: { on: false, at: 1 } } });
   if (!up || !(await show(page, 'house'))) fails.push('TI-13 CONTROL: the House did not open');
   else {
     s.answer = { hr_bank_move_many: () => { moved = true; return { ok: true, count: 1 }; } };

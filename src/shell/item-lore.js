@@ -30,9 +30,9 @@ import { LEVEL_REQ } from '../data/gear-tiers.js';
 import { DRINK_ITEMS, DRINK_DESC } from '../data/drinks.js';
 import { MONSTERS } from '../data/monsters.js';
 import { CROPS, EQUIP_SLOT_META } from '../data/gathering.js';
-import { TRADES, KINDS, WORK_FITS, WORK_TOOL, toolItemOf, fitItemOf } from '../data/trades.js';
+import { TRADES, WORK_FITS, WORK_TOOL, toolItemOf, fitItemOf } from '../data/trades.js';
 import { workSwitchOn } from '../session/work-switch.js';
-import { openJobs } from '../session/open-jobs.js';
+import { openJobs, isToolKind, isIdleTool, TOOLS_OPEN } from '../session/open-jobs.js';
 import { SHOP_OFFERS } from '../data/shops.js';
 import { SKILLS_DEF } from '../data/skills.js';
 /* the flavour lines load by URL, once the town is up (./item-flavour-door.js): never on the town's boot path */
@@ -80,7 +80,7 @@ const INDEXES = [null, null];
    inputOf:[[trade, output, job, recipe, Level]] }, built once. Since the bench cut (09-crafting 4.17) every made and gathered good is a JOB's
    (src/core/trades.js jobRecipes, the rows hr_trade_job_start sells): its trade and the Level that opens it, its row the link's target
    (the Work window's Jobs list). The third field, job: the words for a job that names itself rather than its product; null for every job today.
-   A tool's or a fitting's recipe (`ships` tools, 1521 and 1691) is in it only while the server's Work switch is on: no job makes one before. */
+   A tool's or a fitting's recipe (`ships` tools, 1521 and 1691) is in it only while the server's Work switch is on and tools are open (../session/open-jobs.js TOOLS_OPEN): no job makes one before. */
 function index() {
   const lit = workSwitchOn() ? 1 : 0;
   if (INDEXES[lit]) return INDEXES[lit];
@@ -93,7 +93,7 @@ function index() {
     if (!(lv >= row.at[trade])) { row.at[trade] = lv; row.row[trade] = rowId || null; }
   };
   for (const j of openJobs()) {
-    if (!lit && KINDS[j.kind].ships === 'tools') continue;
+    if (isToolKind(j.kind) && !(lit && TOOLS_OPEN)) continue;
     const r = at(j.face);
     (j.stage === 'gather' ? r.from : r.made).push(j.trade);
     lowest(r, j.trade, j.R, j.id);
@@ -437,7 +437,7 @@ export function usesOf(id) {
   if (temperSpends(id)) out.push(t('item.temper_asks'));
   if (carrySpends(id)) out.push(t('item.carry_asks'));
   if (benchSpends(id)) out.push(t('item.bench_asks'));
-  const trade = it.tag === 'tool' && Object.keys(TRADES).find((k) => toolItemOf(k) === id), fit = it.tag === 'tool' && fitOf(id), hours = hoursWords(WORK_TOOL.madeHours * 3600000);
+  const trade = TOOLS_OPEN && it.tag === 'tool' && Object.keys(TRADES).find((k) => toolItemOf(k) === id), fit = TOOLS_OPEN && it.tag === 'tool' && fitOf(id), hours = hoursWords(WORK_TOOL.madeHours * 3600000);
   if (trade) out.push(t('item.tool_use', { skill: TRADES[trade].name, hours }));
   if (fit) out.push(t('item.fit_use', { effect: fitEffect(WORK_FITS[fit]), hours }));
   /* a made imbuement goes on its kind's slot in town and lasts its hunted hours (21-flame-temper-imbue-loot.md 3.2), never "sell it" */
@@ -447,7 +447,7 @@ export function usesOf(id) {
   const tier = EXTEND_TIERS.findIndex((l) => l.includes(id));
   if (tier >= 0) out.push(t('item.imbue_more', { n: IMBUE.extendPieces, hours: IMBUE.extendHours, tier: 'I'.repeat(tier + 1), name: itemName(imbueItemOf('might_' + (tier + 1))) }));
   /* a drop kept for a recipe not built yet: never told to sell it */
-  if (!out.length && KEPT_PARTS.includes(id)) out.push(t('item.kept_part'));
+  if (!out.length && (KEPT_PARTS.includes(id) || isIdleTool(id))) out.push(t('item.kept_part'));
   /* The last word only where it is true: the shop bids on what has a book value (catalogue.js vendorPriceOf). */
   if (!out.length) out.push(Number(it.v) > 0 ? t('item.sell_it') : t('item.keep_only'));
   return out;

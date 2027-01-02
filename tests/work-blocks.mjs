@@ -228,7 +228,7 @@ const ARMS = {
     const rule = await as(db, u, "select public.hr_time_auto_set('work', 0, 1, null, $1::uuid) as r", [idem()]);
     if (!rule || rule.error !== 'bad_kind' || (await q(db, "select 1 from public.hero_time_rules where user_id = $1", [u])).length) p.push('a standing rule answered ' + js(rule));
     /* a rule left from before (4110 deletes them) buys nothing either */
-    await db.query("insert into public.hero_time_rules (user_id, slot, kind, up_to) values ($1, 0, 'work', 4)", [u]);
+    await db.query("insert into public.hero_time_rules (user_id, slot, kind, up_to) values ($1, 0, 'work', 4) on conflict (user_id, slot, kind) do update set up_to = 4", [u]);
     const sw = await sweep(db), env = await one(db, 'select public.hr_state_of($1::uuid, 0)', [u]);
     if ((await blockRows(db, u, 'work')).length || await purse(db, u) !== g) p.push('town work was bought: ' + js(await blockRows(db, u, 'work')) + ', the sweep ' + js(sw));
     if (!env.time_blocks || !env.time_blocks.hunt || env.time_blocks.work) p.push('the hero\'s section reads ' + js(env.time_blocks));
@@ -244,7 +244,7 @@ const ARMS = {
     const got = [await buys(price + reserve - 1), await buys(price + reserve), await purse(db, HUID())];
     if (js(got) !== js([0, 1, reserve])) p.push('one gold short, then exactly the block and the reserve: bought and left ' + js(got) + ', want ' + js([0, 1, reserve]));
     await huntSettle(db, M, 'viewed', h.from + 8 * HOUR + 40 * MIN);
-    await db.query('update public.player_state set stamina_ms = 60000, stamina_at = now() where user_id = $1 and slot = 0', [HUID()]);
+    await db.query('update public.player_state set stamina_ms = 60000, stamina_at = now() - make_interval(mins => 30) where user_id = $1 and slot = 0', [HUID()]);   // behind the settle, or the buy waits for it
     if (await buys(1000000000) !== 1) p.push('a rule of one a day bought a second block');
     return p;
   },

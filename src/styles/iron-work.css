@@ -111,6 +111,7 @@
   background: var(--k-void) 0 0 / calc(120 * var(--m-ap)) calc(28 * var(--m-ap)) repeat; box-shadow: 0 0 0 1px var(--k-void), inset 0 1px 0 color-mix(in srgb, var(--k-ink) 8%, transparent), inset 0 -2px 0 color-mix(in srgb, var(--k-void) 45%, transparent); }
 :root[data-ui="iron"] .wk-conv::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--k-void) 8%, transparent), color-mix(in srgb, var(--k-void) 30%, transparent)); pointer-events: none; }
 :root[data-ui="iron"] .wk-ins { display: flex; gap: calc(4 * var(--m-ap)); position: relative; z-index: 1; }
+:root[data-ui="iron"] .wk-ins:empty { display: none; }   /* a gathering job takes nothing in */
 :root[data-ui="iron"] :is(.wk-in, .wk-out) { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: calc(1.5 * var(--m-ap)); min-width: 110px; max-width: 150px; text-align: center; font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .wk-conv .wk-sock { display: grid; place-items: center; width: calc(32 * var(--m-ap)); height: calc(32 * var(--m-ap)); }
 :root[data-ui="iron"] .wk-conv .wk-sock .hh-icon { display: block; width: calc(26 * var(--m-ap)); height: calc(26 * var(--m-ap)); }

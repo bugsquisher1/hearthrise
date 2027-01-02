@@ -12,7 +12,8 @@
 -- LOCKS: player_state for the length of a constraint check over its rows (a few hundred), then hero_time_rules' own rows.
 -- EXPLOIT SURFACE: smaller. One thing less takes gold; a job's goods are still priced, timed and clamped by the server, its count by
 -- trade_jobs' own bound, what Storage buys by the day's budget an account has, which hours of work never raised.
--- REVERSIBLE: put the old bound back once no row passes it, and set the two catalogues' rows back (each says how).
+-- REVERSIBLE: land every open job first (4111 says why), set the two catalogues' rows back, then the old bound once every work_ms is at most 86,400,000.
+-- The deleted rules come back only from a copy: keep `select * from hero_time_rules where kind = 'work'` before this file.
 -- ORDER: 4110 in its name, before 4111 and 4112. Before or after the page; see its apply note. No begin/commit (CLAUDE.md §2).
 -- ════════════════════════════════════════════════════════════════════════
 

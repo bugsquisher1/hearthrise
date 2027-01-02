@@ -706,6 +706,7 @@ const ARMS = {
       await setPurse(db, u, 500000000);
       await db.query('update public.player_state set work_day = $2::date, work_ms = $3 where user_id = $1 and slot = 0', [u, DAY, 10 * HOUR]);
       const most = await quote(db, u, 'log_b0', null), count = Number(most && most.count_cap);
+      if (!(count > 0)) { p.push(door + ': after ten hours of work no job is offered: ' + js(most)); continue; }
       const s1 = await start(db, u, 'log_b0', count, Number((await quote(db, u, 'log_b0', count)).fee));
       if (!s1 || s1.ok !== true) { p.push(door + ': after ten hours of work the longest job (' + js(most) + ') answered ' + js(s1)); continue; }
       const job = await openJob(db, u), from = msOf(at('10:00')), ends = new Date(job.ends_at).getTime();
@@ -1913,7 +1914,7 @@ const ARMS = {
 };
 
 /* the arms that drive the retired clock (tests/_work-clock.mjs), planted inside the arm's own transaction */
-const OLD_CLOCK = new Set(['TJ-BOTH', 'TJ-STOP', 'TJ-STALE', 'TJ-RETRY', 'TJ-TWIN', 'TJ-ORDER', 'TJ-DAY', 'TJ-RULE', 'TJ-MIDNIGHT', 'TJ-TIME']);
+const OLD_CLOCK = new Set(['TJ-BOTH', 'TJ-STOP', 'TJ-STALE', 'TJ-RETRY', 'TJ-TWIN', 'TJ-ORDER', 'TJ-DAY', 'TJ-RULE', 'TJ-MIDNIGHT', 'TJ-TIME', 'TJ-LAND']);
 
 async function runArms(db, only) {
   const out = {};

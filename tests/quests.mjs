@@ -87,7 +87,13 @@ const payRows = () => QUESTS.flatMap((q) => q.pays.flatMap(([who, what, qty]) =>
 /* what stands on the server: 3642 wrote the catalogue and hr_quest_fact again whole, 3692 the view again, and it edits the claim; the rest is 3592's */
 const file = (n) => readFileSync(new URL('../supabase/migrations/' + n, import.meta.url), 'utf8');
 const without = (sql, fn) => { const at = sql.indexOf('create or replace function public.' + fn + '('); return sql.slice(0, at) + sql.slice(sql.indexOf('end $fn$;', at)); };
-const SQL = file('3642-work-quests.sql') + file('3692-quests-for-all.sql') + ['hr_quest_fact', 'hr_quests_view'].reduce(without, file('3592-account-quests.sql'));
+const SQL = file('3642-work-quests.sql') + file('3692-quests-for-all.sql') + ['hr_quest_fact', 'hr_quests_view'].reduce(without, file('3592-account-quests.sql')) + file('4113-tools-off.sql');
+
+/* the pays as a later file left them: `update public.hr_quest_pays set item_id = .., qty = .. where quest_id = .. and item_id = ..` (4113: a brush for a tool that is off) */
+function paidRows(sql) {
+  const ups = [...sql.matchAll(/update public\.hr_quest_pays set item_id = '(\w+)', qty = (\d+) where quest_id = '(\w+)' and item_id = '(\w+)'/g)];
+  return sqlRows(sql, 'hr_quest_pays').map((r) => { const u = ups.find((m) => m[3] === r[0] && m[4] === r[3]); return u ? [r[0], r[1], r[2], u[1], Number(u[2])] : r; });
+}
 
 /* the rows an `insert into public.<table>` holds, each as its values */
 function sqlRows(sql, table) {
@@ -164,7 +170,7 @@ function run(x) {
   for (const id of ['sewer', 'again', 'meal', 'gear']) { const s = x.older({ id }, say_(id)); ok('Q-41', !/Start Cooking|Buy and Equip All/.test(s) && /\*\*(Start Hunt|Start|Buy)\*\*/.test(s), 'an older phone reads: ' + s); }
   const same = (a, b) => JSON.stringify([...a].map((r) => JSON.stringify(r)).sort()) === JSON.stringify([...b].map((r) => JSON.stringify(r)).sort());
   ok('Q-1', same(sqlRows(x.sql, 'hr_quests'), questRows()), 'hr_quests is not src/data/quests.js');
-  ok('Q-1', same(sqlRows(x.sql, 'hr_quest_pays'), payRows()), 'hr_quest_pays is not src/data/quests.js');
+  ok('Q-1', same(paidRows(x.sql), payRows()), 'hr_quest_pays is not src/data/quests.js');
 
   const windows = new Set(LAUNCH), cards = new Set(HUNT_TUTORIAL.map((r) => r.id));
   for (const [q, , , item] of payRows()) ok('Q-2', Object.hasOwn(ITEMS, item), q + ' pays ' + item + ', no item of the game');

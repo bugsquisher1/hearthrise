@@ -52,6 +52,8 @@
 //   WB-FIT-DO   Quick is core/trades.js's job at its pace, Precise its job at its added success and never past the last failure, Keen 1.2 times the XP,
 //               landed on the way or not; Precise is not spent on a job that never fails. An unknown fitting, a trade with no tool, another account and
 //               anon move nothing
+//   WB-TOOLS-OFF  NO TOOLS, AS IT SHIPS (4113-tools-off.sql; Tyler 2027-01-01): a start with a worn-out tool takes no gold and its settle wears none, page open or browser
+//              closed; nothing the player owns moves; no list, order or start makes one; a tool job open as they went off lands. The page's TOOLS_OPEN is the switch.
 //   WB-CLOSED   a bench tier or a trade's tool the catalogue lost shuts its recipes past Level 20, never opens them
 //   WA-DARK     (1645-work-amounts.sql) dark, both amount verbs are not_open and no row has an `order`
 //   WA-EXACT    for every recipe that ships: the lot is the fewest goods whose inputs are whole; an amount takes its goods' exact share of the inputs, and
@@ -69,6 +71,7 @@
 // TRUE CONCURRENCY: PGlite is one backend. Two presses racing are played as what the second runs after the lock (WB-REPLAY, and WB-TOOL's second
 // start on a quote read before the first).
 // ════════════════════════════════════════════════════════════════════════
+import { TOOLS_OPEN, isToolKind } from '../src/session/open-jobs.js';
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { isMain } from './_is-main.mjs';
@@ -154,6 +157,7 @@ const quote = (db, u, recipe, count, slot = 0) => one(db, 'select public.hr_trad
 const sweep = (db) => one(db, 'select public.hr_trade_jobs_sweep(50)');
 const pin = (db, when) => db.query("select set_config('hr.test_now', $1, true)", [typeof when === 'number' ? new Date(when).toISOString() : when]);
 const lit = (db, on = true) => db.query("update public.hr_flags set enabled = $1 where key = 'work_benches'", [on]);
+const tools = (db, on = true) => db.query("update public.hr_flags set enabled = $1 where key = 'work_tools'", [on]);
 const purse = async (db, u) => Number(await one(db, 'select gold::text from public.account_wallet where user_id = $1', [u]));
 const setPurse = (db, u, g) => db.query('insert into public.account_wallet as w (user_id, gold) values ($1, $2) on conflict (user_id) do update set gold = excluded.gold, version = w.version + 1, updated_at = now()', [u, g]);
 const setTrade = (db, u, trade, level) => db.query('insert into public.company_trade_xp as x (user_id, trade_id, xp) values ($1, $2, (select xp from public.hr_trade_xp where level = $3)) on conflict (user_id, trade_id) do update set xp = excluded.xp', [u, trade, level]);
@@ -1035,6 +1039,42 @@ const ARMS = {
     if (!at || await one(db, "select opened_at::text from public.hr_flags where key = 'work_benches'") !== at) out.push('WB-GIFT the moment moved');
     return out;
   },
+  'WB-TOOLS-OFF': async (db) => {
+    const p = [], KNIFE = 'tool_knife_b1', on = await one(db, "select enabled from public.hr_flags where key = 'work_tools'");
+    if (on !== TOOLS_OPEN) p.push('the switch is ' + on + ', the page says ' + TOOLS_OPEN);
+    await tools(db, false);
+    for (const closed of [false, true]) {
+      const door = closed ? 'browser closed' : 'viewed', u = await company(db);
+      await lit(db); await setTrade(db, u, 'smithing', 21);
+      /* a tool three times past its life with a fitting picked, a made one and two brushes in Storage: nothing of it is asked for or touched */
+      await db.query("insert into public.account_work_tools (user_id, trade, worn_ms, fit) values ($1, 'cooking', $2, 'keen')", [u, 3 * LIFE]);
+      await setBank(db, u, 'kitchen_knife', 1); await setBank(db, u, 'marking_brush', 2); await setBank(db, u, R1.face, 0);
+      const mine = () => one(db, `select jsonb_build_array((select to_jsonb(w) from public.account_work_tools w where user_id = $1), (select jsonb_object_agg(item_id, qty) from public.account_bank where user_id = $1
+        and item_id in ('kitchen_knife', 'marking_brush')), (select gold from public.account_wallet where user_id = $1))::text`, [u]), had = await mine();
+      const r = await read(db, u), made = r.recipes.filter((x) => isToolKind((RECIPES.find((y) => y.id === x.id) || {}).kind)).map((x) => x.id);
+      if (r.work.tool !== null || js(r.work.fits) !== '[]' || made.length) p.push(door + ': the list still has a tool: ' + js([r.work.tool, r.work.fits, made]));
+      const s = await start(db, u, R1.id, 3, 0), job = await lastJob(db, u);
+      if (!okd(s) || !job) { p.push(door + ': a start with a worn-out tool answered ' + err(s)); continue; }
+      await pin(db, new Date(job.ends_at).getTime() + (closed ? 5 * MIN : 0));
+      if (closed) await sweep(db); else await end(db, u, false);
+      const got = await lastJob(db, u);
+      if (got.end_reason !== 'done' || await bank(db, u, R1.face) !== Number(got.result.plain) || !(got.result.plain > 0)) p.push(door + ': the job landed ' + js(got.result));
+      if (await mine() !== had) p.push(door + ': what the player owns moved: ' + had + ' -> ' + await mine());
+      const fit = await as(db, u, "select public.hr_work_fit_set(0, 'cooking', 'keen')", []), no = await start(db, u, KNIFE, 1, 0);
+      if (!fit || fit.error !== 'not_open' || !no || no.error !== 'bad_recipe') p.push(door + ': picking a fitting answered ' + err(fit) + ', making a tool ' + err(no));
+      await db.query('update public.hr_market_config set enabled = true, min_level = 1, min_skill_level = 1');
+      const w = await as(db, u, "select public.hr_market_want_place($1::uuid, 0, $2::uuid, 'graver', 2, 100)", [u, idem()], 'hr_engine');
+      if (!w || w.error !== 'not_tradeable') p.push(door + ': an order for a Graver answered ' + js(w));
+      /* a tool's job open as the switch goes off lands its tools */
+      await tools(db); await setBank(db, u, 'kitchen_knife', 0);
+      const k = await start(db, u, KNIFE, 3, 0), kj = await lastJob(db, u);
+      await tools(db, false);
+      await pin(db, new Date(kj.ends_at).getTime() + (closed ? 5 * MIN : 0));
+      if (closed) await sweep(db); else await end(db, u, false);
+      if (!okd(k) || !(await bank(db, u, 'kitchen_knife') > 0)) p.push(door + ': a tool job open as the tools went off landed ' + js((await lastJob(db, u)).result) + ' (' + err(k) + ')');
+    }
+    return p;
+  },
   'WB-ORDER': async (db) => {
     const p = [];
     const u = await company(db, { level: 99 });
@@ -1049,11 +1089,15 @@ const ARMS = {
   },
 };
 
+/* the arms that drive trade tools, their jobs and fittings (off for now, 4113-tools-off.sql): the switch lit inside the arm's own transaction. Every other arm runs as it ships */
+const OLD_TOOLS = new Set(['WB-DARK', 'WB-GATE', 'WB-BOTH', 'WB-WEAR', 'WB-TOOL', 'WB-NEW', 'WB-OPEN', 'WB-ITEM', 'WB-MADE', 'WB-FIT', 'WB-FIT-DO', 'WA-EXACT', 'WA-BOTH', 'WA-MAX', 'WB-ORDER']);
+
 async function run(db, only) {
   const problems = [];
   for (const [name, arm] of Object.entries(ARMS)) {
     if (only && !only.includes(name)) continue;
     await db.exec('begin');
+    if (OLD_TOOLS.has(name)) await tools(db);
     try { problems.push(...(await arm(db)).map((x) => name + ' ' + x)); }
     catch (e) { if (/HARNESS/.test(String(e && e.message))) throw e; problems.push(`${name} THREW ${String(e && e.message).split('\n')[0].slice(0, 200)}`); }
     finally { await db.exec('rollback'); }
@@ -1106,13 +1150,13 @@ const MUTANTS = [
   { arm: 'WB-TOOL', name: 'the tool is quoted and not charged', fn: START, find: "             'gold', -v_gold,\n", repl: "             'gold', -v_fee,\n" },
   { arm: 'WB-TOOL', name: 'a worn tool is free', fn: TOWN, find: 'd.bought * v_price', repl: 'd.bought * 0' },
   { arm: 'WB-TOOL', name: "the list hides a tool the purse can't pay", fn: ROWS, find: "when (v_w->r.trade->>'tool_gold')::bigint > v_purse then", repl: 'when false then' },
-  { arm: 'WB-MADE', name: "a tool's recipe opens while dark", fn: OPEN, find: "(k.ships = 'tools' and v_w is not null)", repl: "(k.ships = 'tools')" },
+  { arm: 'WB-MADE', name: "a tool's recipe opens while dark", fn: OPEN, find: "(k.ships = 'tools' and v_w is not null and ", repl: "(k.ships = 'tools' and " },
   { arm: 'WB-MADE', name: 'the made tool stays in Storage', fn: START, find: 'and item_id = v_tool and qty = v_made;', repl: "and item_id = v_tool and qty = v_made and false;" },
   { arm: 'WB-MADE', name: "a made tool lasts the Shop's hours", fn: START, find: 's.life_ms, i.life_ms, v_made)', repl: 's.life_ms, s.life_ms, v_made)' },
   { arm: 'WB-MADE', name: "the start's answer hides the tool it took", fn: START, find: "case when v_q ? 'work' then jsonb_build_object('work', v_q->'work') else", repl: 'case when false then null else' },
   { arm: 'WB-MADE', name: 'made tools are quoted and never used', fn: DUE, find: 'greatest(0, p_stock) >= v_all', repl: 'false' },
   { arm: 'WB-MADE', name: 'a made tool gone from Storage is used all the same', fn: START, find: "if not found then raise exception using errcode = 'HRJ14', message = 'trade job: the made tools left Storage'; end if;", repl: 'null;' },
-  { arm: 'WB-FIT', name: 'the choice opens while dark', fn: FITSET, find: "if not public.hr_flag_on('work_benches') then", repl: 'if false then' },
+  { arm: 'WB-FIT', name: 'the choice opens while dark', fn: FITSET, find: "if not public.hr_flag_on('work_benches') or ", repl: 'if ' },
   { arm: 'WB-FIT', name: 'one chosen and not owned works all the same', fn: TOWN, find: 'f.fit is not null and n.stock >= n.take as on_', repl: 'f.fit is not null as on_' },
   { arm: 'WB-FIT', name: 'the fitting taken stays in Storage', fn: START, find: '      if v_fresh > 0 then\n', repl: '      if false then\n' },
   { arm: 'WB-FIT', name: 'one gone from Storage is used all the same', fn: START, find: "if not found then raise exception using errcode = 'HRJ14', message = 'trade job: the fittings left Storage'; end if;", repl: 'null;' },
@@ -1130,7 +1174,14 @@ const MUTANTS = [
   { arm: 'WB-FIT-DO', name: 'any fitting is taken', fn: FITSET, find: 'if p_fit is not null and not exists', repl: 'if false and not exists' },
   { arm: 'WB-FIT-DO', name: 'any trade is taken', fn: FITSET, find: 'if p_trade is null or not exists', repl: 'if false and not exists' },
   { arm: 'WB-CLOSED', name: 'a lost tier opens the recipe', fn: OPEN, find: "coalesce((v_w->r.trade->>'tier')::int, 0) < bn.tier", repl: "(v_w->r.trade->>'tier')::int < bn.tier" },
-  { arm: 'WB-ORDER', name: 'orders for a tool are taken while dark', fn: ORDER, find: "  if not public.hr_flag_on('work_benches')\n", repl: '  if false\n' },
+  { arm: 'WB-ORDER', name: 'orders for a tool are taken while dark', fn: ORDER, find: "(not public.hr_flag_on('work_benches') or ", repl: '(' },
+  { arm: 'WB-TOOLS-OFF', name: 'a start still replaces a worn tool', fn: TOWN, find: 'left join public.account_work_tools w on v_tools and', repl: 'left join public.account_work_tools w on' },
+  { arm: 'WB-TOOLS-OFF', name: 'a settle still wears one', fn: CLOSE, find: " and public.hr_flag_on('work_tools')", repl: '' },
+  { arm: 'WB-TOOLS-OFF', name: 'a tool is still made', fn: OPEN, find: " and (select public.hr_flag_on('work_tools'))", repl: '' },
+  { arm: 'WB-TOOLS-OFF', name: 'the list still makes tools', fn: ROWS, find: " and (select public.hr_flag_on('work_tools'))", repl: '' },
+  { arm: 'WB-TOOLS-OFF', name: 'the read still has a tool', fn: 'public.hr_work_view(uuid)', find: "from public.hr_work_tool t where public.hr_flag_on('work_tools')", repl: 'from public.hr_work_tool t' },
+  { arm: 'WB-TOOLS-OFF', name: 'a fitting is still picked', fn: FITSET, find: " or not public.hr_flag_on('work_tools')", repl: '' },
+  { arm: 'WB-TOOLS-OFF', name: 'an order for a tool is still taken', fn: ORDER, find: " or not public.hr_flag_on('work_tools')", repl: '' },
   { arm: 'WA-DARK', name: 'an amount starts while dark', fn: 'public.hr_trade_order_start(integer,text,bigint,bigint,uuid)', find: "if not public.hr_flag_on('work_benches') then", repl: 'if false then' },
   { arm: 'WA-EXACT', name: 'a short batch takes a whole batch of time', fn: 'public.hr_trade_order_bound(text,integer,integer,integer,integer,integer,integer,bigint,integer)', find: '(p_count - 1) * p_out + p_tail', repl: 'p_count * p_out' },
   { arm: 'WA-EXACT', name: 'inputs are counted by the whole batch', fn: 'public.hr_trade_order_decide(uuid,integer,text,bigint)', find: 'e.value::bigint * p_amount / v_out', repl: 'e.value::bigint * v_n' },

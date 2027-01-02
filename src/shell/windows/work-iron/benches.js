@@ -110,7 +110,8 @@ function askTierHtml(ctx, st, ask, next) {
 export function patchTiers(panel, ctx, st, view, trade) {
   prop(panel, 'hidden', !view.tiers);
   if (!view.tiers) { prop(panel.parentElement.querySelector('.wk-tiers-ask'), 'hidden', true); cls(panel.parentElement, 'is-tier-ask', false); return; }
-  const house = [];
+  const house = [], w = st.list.work;
+  prop(panel.querySelector('.is-gather'), 'hidden', !!w && !w.tool);   // that row only says each needs its tool, and the server has none (4113-tools-off.sql)
   for (const row of panel.querySelectorAll('.wk-bench[data-trade]')) {
     const tr = row.getAttribute('data-trade'), b = benchOf(st, tr), lv = st.jobs && st.jobs.trades[tr] ? st.jobs.trades[tr].level : null;
     text(row.querySelector('.wk-bench-lv'), lv !== null ? t('bench.trade_level', { trade: TRADES[tr].name, level: whole(lv) }) : '');

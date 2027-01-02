@@ -95,7 +95,7 @@ export const BENCH = {
   queue_of: '{n}/{of}',
   queue: 'Kolejka prac',
   queue_add: 'Dodaj do kolejki',
-  queue_tip: 'Rozpoczyna się sama po zakończeniu poprzedniej pracy. Wtedy pobierane są materiały, a zużyte narzędzie zostaje wymienione za złoto.',
+  queue_tip: 'Rozpoczyna się sama po zakończeniu poprzedniej pracy. Materiały są pobierane dopiero wtedy.',
   queue_full: 'Kolejka prac pełna (prace: {n})',
   queue_remove: 'Usuń: {job}',
   queue_missed: 'Nie rozpoczęto: {job}. {why}',

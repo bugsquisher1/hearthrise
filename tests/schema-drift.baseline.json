@@ -1770,6 +1770,7 @@
    "hr_round_about(p_n bigint)",
    "hr_round_windows(p_user uuid, p_from timestamp with time zone, p_to timestamp with time zone)",
    "hr_rpc_gate(p_bucket text)",
+   "hr_rpc_hold(p_user uuid, p_bucket text)",
    "hr_rule_holds_gone()",
    "hr_run_board_of(p_hunt text, p_party integer)",
    "hr_run_record(p_user uuid, p_slot integer, p_hunt text)",

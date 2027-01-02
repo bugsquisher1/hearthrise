@@ -95,26 +95,28 @@ export function pickFor(ctx, st, view, r, n, repaint) {
   if (!(f.max > 0) || !(n > 0)) return;
   /* `n` counts goods: a job that can fail is asked for as many more tries as its own quote says fail */
   const y = yieldOf(r);
-  view.asked = { id: r.id, n };
-  n /= y;
-  pick(ctx, st.cs, r, f, Math.ceil(n / Math.max(1, f.lot)) * Math.max(1, f.lot), repaint);
+  const at = Math.ceil(n / y / Math.max(1, f.lot)) * Math.max(1, f.lot);
+  view.asked = { id: r.id, n, at, slot: st.cs.slot };
+  pick(ctx, st.cs, r, f, at, repaint);
 }
 
 /* FOOD AND DRINK OPEN ON ABOUT TWO HUNTING DAYS (played through 2026-12-24: Cook Shrimp opened on 20,878, enough for 1006 hours): the row's order is asked
    for that amount when it first stands on the board, once a version of the hero's record, and Max stays one press away. A row whose whole order is under
    two days opens on it, as every other job does; the tutorial's meal opens on one small batch (../first-batch.js); so does one the player put on Max, and one whose shorter order the server would not price.
    EVERY OTHER JOB OPENS ON A DAY OF WORK AT MOST (2027-01-02, with Work Time gone: the longest job is two days, and one opened that long is stopped early,
-   as half of all jobs were). MAX IS THE CHOICE, NOT ITS NUMBER (`asked.max`; a player's report, 2026-12-28): the next hero's Max is its own. */
+   as half of all jobs were). AN AMOUNT THE PLAYER CHOSE STANDS: the session drops a pick when the hero's record moves on, so it is asked again here, never
+   swapped for the opening amount (found 2027-01-02: 100 pressed, the record moved, and the box went to a day of work). MAX IS THE CHOICE, NOT ITS NUMBER (`asked.max`; a player's report, 2026-12-28): the next hero's Max is its own. */
 const LONG_MS = 100 * 3600000;   // past this a supply is simply plenty
 const OPEN_DAYS = 2, OPEN_MS = 24 * 3600000;
 function openOnDays(ctx, st, view, r, running) {
   const cs = st.cs, o = rowOrderOf(cs, r), first = mealNow(cs), key = cs.slot + '|' + r.id + '|' + (cs.record ? cs.record.version : '') + (first ? '|first' : '');
   if (running || o.picked || !o.order || view.opened === key) return;
   if (view.asked && view.asked.id === r.id && (view.asked.max || view.asked.n >= o.whole.max)) return;
+  const own = view.asked && view.asked.id === r.id && view.asked.slot === cs.slot ? view.asked.at || view.asked.n : 0;   // this hero's own choice on this job
   const sup = supplyOf(st, r, o.order.made), food = sup && r.trade === 'cooking' ? (OPEN_DAYS * dayMsOf(cs)) / sup.exact : 1, long = o.order.lenMs > 0 ? OPEN_MS / o.order.lenMs : 1;
-  if (!first && Math.min(food, long) >= 1) return;
+  if (!first && !(own > 0) && Math.min(food, long) >= 1) return;
   view.opened = key;
-  const n = lotAmount(o.whole, first ? FIRST_BATCH : Math.max(1, Math.floor((o.whole.max * Math.min(food, long)) / o.whole.lot + 1e-6)) * o.whole.lot);
+  const n = lotAmount(o.whole, own > 0 ? own : first ? FIRST_BATCH : Math.max(1, Math.floor((o.whole.max * Math.min(food, long)) / o.whole.lot + 1e-6)) * o.whole.lot);
   if (!n || n >= o.whole.max) return;
   const redraw = () => ctx.refresh('skills-trade');
   pickAmount(ctx.account, cs, r.id, n, () => { const g = rowOrderOf(cs, r); if (g.picked && g.amount === n && !g.order) pickAmount(ctx.account, cs, r.id, o.whole.max, redraw); else redraw(); });
@@ -233,10 +235,10 @@ function insHtml(g, r, need, held, mode) {
   }).join('');
 }
 
-/* a gathering job's input: the trade's tool, and the work left in it (its own life: a crafted tool lasts longer than the Shop's) */
+/* a gathering job's input while the server has tools: the trade's tool, and the work left in it (its own life: a crafted tool lasts longer than the Shop's) */
 function toolInHtml(g, st, trade, lenMs) {
   const item = TOOL_ITEMS[TRADES[trade] ? TRADES[trade].tool : ''], w = st.list.work;
-  if (!item) return '';
+  if (!item || (w && !w.tool)) return '';   // the server says no job needs a tool (4113-tools-off.sql)
   const left = toolLeft(w, trade);
   const safe = w && w.tool ? w.tool.wearsFrom : null;   // a new company's tools do not wear yet
   const line = safe ? t('bench.tool_safe', { level: whole(safe) }) : left === null ? '' : Number.isFinite(lenMs) && left < lenMs ? t('bench.tool_wears') : t('bench.tool_lasts', { time: span(left) });
@@ -529,16 +531,16 @@ export function actBoard(ctx, body, st, view, action, ev, el, repaint) {
     view.typing = setTimeout(() => { if (el.isConnected && el.value.trim()) { pick(ctx, cs, r, f, Number(el.value.replace(/[^\d]/g, '')), repaint); } }, TYPING_MS);
     return false;
   }
-  if (ev.type === 'change') { clearTimeout(view.typing); if (action === 'wamt-typed') { view.asked = { id: r.id, n: Number(el.value.replace(/[^\d]/g, '')) }; pick(ctx, cs, r, f, Number(el.value.replace(/[^\d]/g, '')), repaint);
+  if (ev.type === 'change') { clearTimeout(view.typing); if (action === 'wamt-typed') { view.asked = { id: r.id, n: Number(el.value.replace(/[^\d]/g, '')), slot: cs.slot }; pick(ctx, cs, r, f, Number(el.value.replace(/[^\d]/g, '')), repaint);
     /* the box the player typed in shows the whole lots ordered, also while it keeps the focus (Enter) */
     const now = factsOf(cs, r);
     if (now.max > 0) el.value = whole(now.amount);
     else if (view.asked.n > 0 && r.each) el.value = whole(lotAmount({ lot: r.each.lot, max: Infinity }, view.asked.n) || r.each.lot);
     repaint(); return true; } return false; }
   if (ev.type !== 'click') return false;
-  if (action === 'wamt') { const n = el.getAttribute('data-n'); view.asked = { id: r.id, n: n === 'max' ? f.max : Number(n), max: n === 'max' }; pick(ctx, cs, r, f, n === 'max' ? f.max : Number(n), repaint); repaint(); return true; }
-  if (action === 'wamt-step' && !(f.max > 0) && r.each) { const lot = r.each.lot; view.asked = { id: r.id, n: Math.max(lot, plannedOf(view, r, st.held) + Number(el.getAttribute('data-d')) * (lot > 1 ? lot : 10)) }; repaint(); return true; }
-  if (action === 'wamt-step') { const to = f.amount + Number(el.getAttribute('data-d')) * (f.lot > 1 ? f.lot : 10); view.asked = to >= f.max ? { id: r.id, n: f.max, max: true } : null; pick(ctx, cs, r, f, to, repaint); repaint(); return true; }
+  if (action === 'wamt') { const n = el.getAttribute('data-n'); view.asked = { id: r.id, n: n === 'max' ? f.max : Number(n), max: n === 'max', slot: cs.slot }; pick(ctx, cs, r, f, n === 'max' ? f.max : Number(n), repaint); repaint(); return true; }
+  if (action === 'wamt-step' && !(f.max > 0) && r.each) { const lot = r.each.lot; view.asked = { id: r.id, n: Math.max(lot, plannedOf(view, r, st.held) + Number(el.getAttribute('data-d')) * (lot > 1 ? lot : 10)), slot: cs.slot }; repaint(); return true; }
+  if (action === 'wamt-step') { const to = f.amount + Number(el.getAttribute('data-d')) * (f.lot > 1 ? f.lot : 10); view.asked = to >= f.max ? { id: r.id, n: f.max, max: true } : { id: r.id, n: Math.max(1, to), slot: cs.slot }; pick(ctx, cs, r, f, to, repaint); repaint(); return true; }
   if (actQueue(ctx, st, action, el, r, queueAmount(f, !f.ok && r.each ? { amount: lotAmount({ lot: r.each.lot, max: Infinity }, plannedOf(view, r, st.held)) || r.each.lot } : null), repaint)) return true;
   if (action === 'stop-training') { runIntent(sc, repaint, () => stopTraining(cs), t('training.busy_stop'), () => '', cs); return true; }
   if (action === 'work-go') { if (view.hold === r.id) return true; startPicked(ctx, st, r, repaint); return true; }

@@ -1907,9 +1907,12 @@ async function playtestRules(base) {
       const says = BENCH_GOODS.filter((id) => words(id).length > 0);
       if (sells.length) fails.push('AW-WS ' + when + ': Sell All junk sells ' + sells.join(', '));
       if (says.length !== (want ? BENCH_GOODS.length : 0)) fails.push('AW-WS ' + when + ': ' + says.length + ' of ' + BENCH_GOODS.length + ' items name workstations');
-      /* a tool's or a fitting's recipe is no use of its materials until a job makes it (1521, 1691): the first by its name, the others by the count */
+      /* a tool's or a fitting's recipe is no use of its materials while tools are off (src/session/open-jobs.js TOOLS_OPEN, 4113-tools-off.sql): a Haft
+         says it is kept, as does a tool a player owns, and neither promises hours of work nor is sold with the junk */
       const grip = usesOf('deserters_buckle').some((w) => /Buckled Grip/.test(w)), bar = usesOf('iron_bar').some((w) => /Pickaxe|Buckled Grip|and 10 more/.test(w));
-      if (grip !== want || bar !== want) fails.push('AW-WS ' + when + ': Deserter\'s Buckle ' + (grip ? 'names' : 'hides') + ' the fitting it makes, an Iron Bar reads ' + JSON.stringify(usesOf('iron_bar')[0]));
+      if (grip || bar) fails.push('AW-WS ' + when + ': Deserter\'s Buckle ' + (grip ? 'names' : 'hides') + ' the fitting it makes, an Iron Bar reads ' + JSON.stringify(usesOf('iron_bar')[0]));
+      const own = ['tool_haft', 'pickaxe', 'marking_brush'], off = own.filter((id) => usesOf(id).join() !== 'Kept by Sell All Junk');
+      if (off.length || lootToSell(own.map((id) => ({ id, qty: 2 }))).length) fails.push('AW-WS ' + when + ': with tools off ' + off.map((id) => id + ' reads ' + JSON.stringify(usesOf(id))).join(', ') + '; the junk sale takes ' + lootToSell(own.map((id) => ({ id, qty: 2 }))));
     };
     judge('before the server speaks', false);
     const a = hero(), b = hero();
@@ -2038,7 +2041,8 @@ async function playtestRules(base) {
 const MUTANTS = [
   ['ff6: Training Buy is live on a short purse', 'src/shell/windows/training.js', 'Number.isSafeInteger(purse) && purse < price ? t(', 'false ? t('],
   ['ff6: Recruit shows before it is ready', 'src/shell/windows/recruits-pane.js', '!!o && o.ready === true', '!!o'],
-  ['work switch: AW-WS an item names a tool or fitting no job makes yet', 'src/shell/item-lore.js', "if (!lit && KINDS[j.kind].ships === 'tools') continue;", ''],
+  ['work switch: AW-WS an item names a tool or fitting no job makes yet', 'src/shell/item-lore.js', "if (isToolKind(j.kind) && !(lit && TOOLS_OPEN)) continue;", ''],
+  ['tools off: AW-WS a tool still says how long it lasts', 'src/shell/item-lore.js', "const trade = TOOLS_OPEN && it.tag", "const trade = it.tag"],
   ['work switch: AW-WS the item\'s use ignores the switch', 'src/shell/bag-model.js', 'workSwitchOn() && BENCH_GOODS', 'BENCH_GOODS'],
   ['work switch: AW-WS no hero is followed', 'src/app/game-half.js', 'observeSessions(followWorkSwitch);', ''],
   ['work switch: AW-WS a section heard before is heard again', 'src/session/work-switch.js', 'section === undefined || section === heard', 'section === undefined'],

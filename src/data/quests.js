@@ -51,7 +51,7 @@ export const QUESTS = Object.freeze([
   row('eat', 6, [], { fact: 'again', arg: 'cook', n: 1 }, { win: 'hunts', after: 'cook' }, [['lead', 'cooked_shrimp', 200]]),
   row('mine', 8, [], { fact: 'worked', arg: 'mining', n: 500 }, { win: 'skills-trade', after: 'eat' }, [['lead', 'rune_essence', 100], ['lead', 'bones', 10]]),
   row('craft', 10, [], { fact: 'worked', arg: 'runecutting', n: 500 }, { win: 'skills-trade', after: 'mine' }, [['each', 'boots', 1]]),
-  row('skill', 10, [], { fact: 'worked', n: 12418 }, { win: 'skills-trade', after: 'craft' }, [['lead', 'marking_brush', 1]]),
+  row('skill', 10, [], { fact: 'worked', n: 12418 }, { win: 'skills-trade', after: 'craft' }, [['lead', 'temper_salts', 10]]),
   row('thicket', 8, [], { fact: 'hunted', arg: 'meadowbrook_thicket', n: 1 }, { card: 'into_the_thicket', win: 'hunts' }, [['each', 'graypelt_cloak', 1]]),
   row('farm', 8, ['farm'], { fact: 'planted', n: 1 }, { card: 'plant_land', win: 'farm' }, [['lead', 'turnip_seed', 12]]),
   row('iron', 9, [], { fact: 'level', n: 10 }, { win: 'hunts', leads: false }, [['pick', 'weapon', 1]]),

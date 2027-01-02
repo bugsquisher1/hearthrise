@@ -95,7 +95,7 @@ export const BENCH = {
   queue_of: '{n}/{of}',
   queue: 'Fila de Serviços',
   queue_add: 'Adicionar à Fila',
-  queue_tip: 'Começa sozinho quando o serviço anterior termina. Nesse momento os materiais são usados, e uma ferramenta gasta é substituída por uma nova, paga em ouro.',
+  queue_tip: 'Começa sozinho quando o serviço anterior termina. Os materiais são usados nesse momento.',
   queue_full: 'Fila de Serviços Cheia ({n} Serviços)',
   queue_remove: 'Remover {job}',
   queue_missed: '{job} não começou: {why}',

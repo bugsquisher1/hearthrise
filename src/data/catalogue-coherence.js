@@ -300,7 +300,7 @@ export const UNREACHABLE = Object.freeze({
   traitBase: Object.freeze(Object.keys(TRAIT_BASE_HOLDS)),
   /* THE GATHERING TROPHIES (the bench cut: their node rows left with the nodes; src/data/hearthfind.js). TYPED, inside the ceiling */
   jobFind: Object.freeze(['worldroot_seed', 'deepvein_lodestar', 'tidecallers_pearl']),
-  /* THE TOOLS AND THEIR HAFT (09 4.19). TYPED: held until work_benches is lit, then this row goes */
+  /* THE TOOLS AND THEIR HAFT (09 4.19). TYPED: off for now (hr_flags work_tools, 4113-tools-off.sql); the row goes when they are lit */
   workTools: Object.freeze(['tool_haft', 'pickaxe', 'woodcutters_axe', 'fishing_rod', 'hoe', 'kitchen_knife', 'smithing_hammer', 'handsaw', 'stone_chisel', 'graver',
     'buckled_grip', 'copper_gauge', 'marking_brush']),
   premium: Object.freeze(['oak_practice_blade']),

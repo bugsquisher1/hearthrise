@@ -12,8 +12,8 @@
 -- ORDER: 4111 in its name, after 4110-no-work-time.sql (the hero's own counter must take more than a day first). Idempotent: the row is
 -- rewritten whole and its bounds restated, so a second apply is byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added. A catalogue table, RLS on, no policy, no grant to any client role. No value moves here.
--- REVERSIBLE: set free_min 480 and premium_extra_min 120 again. A job already running past that day keeps the end it was started with
--- only until its next settle.
+-- REVERSIBLE: land every open job FIRST (hr_trade_job_land as each hero), then set free_min 480 and premium_extra_min 120 again. The next settle
+-- cuts a job at the day's minutes, so work past the old day that has not landed is lost.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS ─────────────────────────────────────────────────────────

@@ -32,7 +32,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { glyphSvg } from '../launcher.js';
 import { skillBarHtml, patchSkillProgress } from '../skill-bar.js';
 import { TRADES } from '../../data/trades.js';
-import { tradeXpTable } from '../../core/trades.js'; import { openJobs } from '../../session/open-jobs.js';
+import { tradeXpTable } from '../../core/trades.js'; import { openJobs, isToolKind, TOOLS_OPEN } from '../../session/open-jobs.js';
 import { tradeJobsOf } from '../../session/trade-sections.js';
 import { t } from '../../render/player-text.js';
 
@@ -112,7 +112,7 @@ let NEXT_JOBS = null;
 function jobsOf(trade) {
   if (!NEXT_JOBS) {
     NEXT_JOBS = new Map();
-    for (const j of openJobs()) { if (!NEXT_JOBS.has(j.trade)) NEXT_JOBS.set(j.trade, []); NEXT_JOBS.get(j.trade).push(j); }
+    for (const j of openJobs()) { if (isToolKind(j.kind) && !TOOLS_OPEN) continue; if (!NEXT_JOBS.has(j.trade)) NEXT_JOBS.set(j.trade, []); NEXT_JOBS.get(j.trade).push(j); }
     for (const list of NEXT_JOBS.values()) list.sort((a, b) => a.R - b.R);
   }
   return NEXT_JOBS.get(trade) || [];

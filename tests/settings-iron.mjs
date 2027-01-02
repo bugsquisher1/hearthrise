@@ -38,7 +38,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { SETTINGS } from '../src/data/settings.js';
-import { KEEP, PAGES, PRESETS, ROWS, SCOPES, restorable } from '../src/data/settings-iron.js';
+import { ADVANCED, KEEP, PAGES, PRESETS, ROWS, SCOPES, restorable } from '../src/data/settings-iron.js';
 import { readHunt } from '../src/hunt-view/scene-read.js';
 import { cleaned } from '../src/render/clean-words.js';
 import { mayPlay } from '../src/render/sound.js';
@@ -54,7 +54,8 @@ const town = (e) => { for (const k of HUNT) delete e[k]; e.state = Object.assign
 const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
 const SIZES = [{ width: 1366, height: 768 }, { width: 1911, height: 936 }, { width: 1920, height: 1080 }];
 const openSettings = async (page) => await openWin(page, 'Escape', 'settings') && wait(page, (q) => { const e = document.querySelector(q + '.si-page'); return !!e && getComputedStyle(e.closest('.si')).display === 'grid'; }, W, 9000);
-const cat = async (page, id) => { await page.click(W + '.si-cats [data-cat="' + id + '"]'); await page.waitForTimeout(200); };
+/* as a player does it: a page behind Advanced is reached by opening Advanced first */
+const cat = async (page, id) => { if (ADVANCED.includes(id) && await page.$eval(W + '.si-cats [data-cat="' + id + '"]', (b) => b.hidden)) await page.click(W + '.si-cats .is-fold'); await page.click(W + '.si-cats [data-cat="' + id + '"]'); await page.waitForTimeout(200); };
 const root = (page, name) => page.evaluate((n) => document.documentElement.getAttribute(n), name);
 const own = (s, field) => s.residue[field];   // what the server was given to keep
 const settled = (page) => page.waitForTimeout(1600);   // a residue put goes out in a second
@@ -108,7 +109,7 @@ const VIEW = (w) => {
   const inside = (e, box) => { const b = e.getBoundingClientRect(); return b.height > 6 && b.top >= box.top - 1 && b.bottom <= box.bottom + 1 && b.left >= box.left - 1 && b.right <= box.right + 1; };
   const first = root.querySelector('.si-page button, .si-page select, .si-page input, .si-page .si-key');
   const cut = Array.from(root.querySelectorAll('.si-page button, .si-foot button, .si-cats > button, .si-label')).filter((e) => e.scrollWidth > e.clientWidth + 1 && !e.classList.contains('si-spot')).map((e) => e.textContent.trim().slice(0, 30));
-  return { first: !!first && inside(first, page), foot: Array.from(root.querySelectorAll('.si-foot button')).every((e) => inside(e, win)), cats: Array.from(root.querySelectorAll('.si-cats > button')).every((e) => inside(e, root.querySelector('.si-cats').getBoundingClientRect())),
+  return { first: !!first && inside(first, page), foot: Array.from(root.querySelectorAll('.si-foot button')).every((e) => inside(e, win)), cats: Array.from(root.querySelectorAll('.si-cats > button')).filter((e) => !e.hidden).every((e) => inside(e, root.querySelector('.si-cats').getBoundingClientRect())),
     over: !!bar && bar.getBoundingClientRect().height > 0 && win.bottom > bar.getBoundingClientRect().top + 1, cut, small: Array.from(root.querySelectorAll('*')).some((e) => e.children.length === 0 && e.textContent.trim() && e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 12) };
 };
 
@@ -238,18 +239,19 @@ async function checks(overrides, shots, opts) {
         if (!own(s, 'chatSize') || own(s, 'chatSize').v !== 'large' || !own(s, 'chatTimes') || own(s, 'chatTimes').on !== false) fails.push('ST-8 the server was given ' + JSON.stringify([own(s, 'chatSize'), own(s, 'chatTimes')]));
 
         /* ST-9: this device's */
-        await cat(page, 'display');
+        await cat(page, 'common');
         const rate = async () => { const a = await page.evaluate(() => window.__world.stats().frames); await page.waitForTimeout(2000); return (await page.evaluate(() => window.__world.stats().frames) - a) / 2; };
         const full = await rate();
         await pick('screen.fps', '30');
         const half = await rate();
         if (half > 32 || half < 5 || (full > 45 && half > full * 0.7)) fails.push('ST-9 the World draws ' + full + ' frames a second, and ' + half + ' at a limit of 30');
         await pick('screen.fps', '60');
-        await tog('screen.stats');
+        await cat(page, 'display'); await tog('screen.stats');
         const shown = await wait(page, () => { const e = document.querySelector('.si-stats'); return !!e && /FPS \d+/.test(e.textContent) && /Ping/.test(e.textContent); }, null, 6000);
         await tog('screen.stats');
         await page.waitForTimeout(200);
         if (!shown || await page.$('.si-stats')) fails.push('ST-9 FPS and ping: shown ' + shown + ', still there when off ' + !!(await page.$('.si-stats')));
+        await cat(page, 'common');
         if (await page.$(W + '[data-sid="screen.full"]')) {
           await tog('screen.full'); await page.waitForTimeout(500);
           const isFull = await page.evaluate(() => !!document.fullscreenElement);

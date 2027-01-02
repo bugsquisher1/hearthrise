@@ -53,7 +53,7 @@ async function backIn(page, framed) {
 }
 /* the presses go through the page's own click(): a zoomed frame's px are not the pointer's */
 const press = async (g, sel) => { await g.evaluate((q) => document.querySelector(q).click(), sel); await g.waitForTimeout(250); };
-const display = async (g) => { if (!(await openWin(g, 'Escape', 'settings')) || !(await wait(g, (q) => !!document.querySelector(q), SETTINGS + '.si-cats [data-cat="display"]'))) return false; await press(g, SETTINGS + '.si-cats [data-cat="display"]'); return !!(await g.$(LIST)); };
+const display = async (g) => { if (!(await openWin(g, 'Escape', 'settings')) || !(await wait(g, (q) => !!document.querySelector(q), SETTINGS + '.si-cats [data-cat="common"]'))) return false; await press(g, SETTINGS + '.si-cats [data-cat="common"]'); return !!(await g.$(LIST)); };
 /** How the game is drawn: the frames, the games, the zoom, the width it reads, and an art px in device px. */
 const drawn = async (page) => {
   const out = await page.evaluate(() => { const f = [...document.querySelectorAll('iframe[data-hr-size]')]; return { frames: f.length, zoom: f.length ? Number(f[0].style.zoom) : 1, games: document.querySelectorAll('.hs-launchers').length }; });
@@ -106,7 +106,7 @@ async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
     if (runs('IS-1', 'IS-2', 'IS-3')) {
       const { ctx, page, errors, s, up } = await open({ viewport: HD, shippedFonts: true, before: iron(), mutateEnv: town });
-      if (!up || !(await display(page))) fails.push('IS-2 CONTROL: Settings did not open on Display');
+      if (!up || !(await display(page))) fails.push('IS-2 CONTROL: Settings did not open on Common');
       else {
         for (const f of await offers(page)) fails.push(f);
         const free = await page.$eval(LIST, (e) => [...e.options].filter((o) => !o.disabled).map((o) => o.value).join());

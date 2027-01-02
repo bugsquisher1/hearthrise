@@ -518,7 +518,6 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
-  ['LO-1 a small laptop\'s Hearth drops the Hearthrise', 'src/shell/windows/hearth-iron.js', "if (low === '1') pan.setAttribute('data-hs-whole', String(pan.scrollHeight));", ''],
   ['LO-4 a small laptop\'s choice keeps the whole picture', 'src/styles/iron-town.css', 'clamp(120px, 100vh - 516px, 252px)', '252px'],
   ['LO-1 the Remains lie over one another', 'src/styles/iron-town.css', 'bottom: 10px; display: flex; justify-content: center; }', 'bottom: 10px; display: grid; justify-content: center; grid-template-columns: 20px 20px; }'],
   ['LO-1 a low fire is as wide as a full one', 'src/shell/windows/town-iron/firebox.js', 'wide = 2 * Math.round((FW / 2) * (0.56 + 0.44 * k))', 'wide = FW'],

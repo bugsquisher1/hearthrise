@@ -742,9 +742,9 @@ async function checks(overrides, shots, opts) {
       if (!up || !(await openWork(page))) fails.push('WK-8 the Work window did not open'); else {
         await page.waitForTimeout(500);
         const r = await page.evaluate((w) => { const box = (q) => { const e = document.querySelector(q); return e ? e.getBoundingClientRect() : null; }, win = box(w.trim()), strip = box('.ht-bar.is-iron'), board = document.querySelector(w + '.wk-board');
-          return { foot: Math.round(win.bottom), top: Math.round(win.top), strip: strip && strip.height ? Math.round(strip.bottom) : null, board: board.clientHeight, more: board.scrollHeight - board.clientHeight, rows: +(document.querySelector(w + '.wk-jobs').clientHeight / document.querySelector(w + '.wk-jobs > li').offsetHeight).toFixed(1), wide: document.querySelector(w + '.wk').closest('.hs-win-body').clientWidth > 910 }; }, W);
+          return { foot: Math.round(win.bottom), top: Math.round(win.top), strip: strip && strip.height ? Math.round(strip.bottom) : null, board: board.clientHeight, more: board.scrollHeight - board.clientHeight, rows: +(document.querySelector(w + '.wk-jobs').clientHeight / document.querySelector(w + '.wk-jobs > li').offsetHeight).toFixed(1), wide: document.querySelector(w + '.wk').closest('.hs-win-body').clientWidth > 910, amount: document.querySelector(w + '.wk-amt-l').offsetWidth > 0 }; }, W);   // amount: the row's word, which only half a screen drops
         await shot(page, 'work-iron-while-training-' + viewport.width);
-        if (r.strip === null || r.top < r.strip || r.foot > viewport.height || r.board < 260 || r.more > 2 || r.rows < 2.7 || !r.wide) fails.push('WK-8 while the hero trains at ' + viewport.width + ' the window stands ' + JSON.stringify(r));
+        if (r.strip === null || r.top < r.strip || r.foot > viewport.height || r.board < 260 || r.more > 2 || r.rows < 2.7 || !r.wide || (viewport.width === SLIM.width && !r.amount)) fails.push('WK-8 while the hero trains at ' + viewport.width + ' the window stands ' + JSON.stringify(r));
         /* the reason over Start has the press that ends it, as the Tower's door has (Tyler, 2026-12-27) */
         const free = () => page.$eval(W + '.wk-why', (e) => [e.querySelector('span').innerText, e.querySelector('.wk-free').getClientRects().length ? e.querySelector('.wk-free').innerText : ''].join('|')), said = await free(), asked = s.calls.length;
         if (said !== 'Not available while training|Stop Training') fails.push('WK-8 over Start at ' + viewport.width + ' it reads ' + said);
@@ -754,7 +754,7 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('WK-8 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
-    if (runs('WK-9')) for (const [code, viewport] of [['pt-BR', { width: 1366, height: 768 }], ['pl-PL', { width: 1366, height: 768 }], ['pt-BR', { width: 1240, height: 768 }], ['pt-BR', SLIM], ['pl-PL', SLIM]]) {
+    if (runs('WK-9')) for (const [code, viewport] of [['pt-BR', { width: 1366, height: 768 }], ['pl-PL', { width: 1366, height: 768 }], ['pt-BR', { width: 1240, height: 768 }], ['pt-BR', { ...SLIM, height: 735 }], ['pl-PL', { ...SLIM, height: 735 }]]) {
       const { ctx, page, up } = await open({ viewport, shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript((c) => localStorage.setItem('hr.lang', c + '@1'), code); }, mutateEnv: (e) => { account(e); e.name = 'Bartholomew Ashgrove'; e.time_blocks = { work: { at: new Date().toISOString(), available: true, block_ms: 2 * HOUR, price: 229919, bought: 2, per_day: 4 } }; } });
       const say = (what) => fails.push('WK-9 in ' + code + ' at ' + viewport.width + ' ' + what);
       if (!up || !(await openWork(page))) say('the Work window did not open'); else {
@@ -794,7 +794,7 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('WK-10')) {
       const { ctx, page, up } = await open({ viewport: NARROW[0], shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript(() => localStorage.setItem('hr.lang', 'pl-PL@1')); }, mutateEnv: (e) => { account(e); e.name = 'Bartholomew Ashgrove'; } });
-      if (!up || !(await openWork(page))) fails.push('WK-10 the Work window did not open'); else for (const size of [...NARROW, { width: 1024, height: 740 }]) {
+      if (!up || !(await openWork(page))) fails.push('WK-10 the Work window did not open'); else for (const size of [...NARROW, { width: 1024, height: 720 }]) {
         await page.setViewportSize(size); await page.waitForTimeout(500);
         const foot = await page.$eval(W + '.wk-foot', (e) => e.getBoundingClientRect().height);
         if (foot > 50) fails.push('WK-10 the last line at ' + size.width + ' is ' + Math.round(foot) + ' px tall, not one line: it takes the job\'s room');
@@ -965,7 +965,7 @@ async function checks(overrides, shots, opts) {
     if (runs('WK-24')) for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }, ...NARROW]) {
       const at = ' at ' + viewport.width + 'x' + viewport.height, block = (o) => ({ work: Object.assign({ at: new Date().toISOString(), available: true, block_ms: 60000, price: 1300, bought: 0, per_day: 4 }, o) });
       /* a one-minute block fits any day but its last two minutes, so the held "too short" is an answer that ran out */
-      const { ctx, page, errors, s, up } = await open({ viewport, shippedFonts: true, before: iron, mutateEnv: (e) => { account(e); Object.assign(e.work_day, { today_ms: 10 * HOUR, left_ms: 0 }); e.time_blocks = block({ available: false, why: 'day_ending', price: null }); } });
+      const { ctx, page, errors, s, up } = await open({ viewport, shippedFonts: true, before: iron, mutateEnv: (e) => { account(e); Object.assign(e.work_day, { today_ms: 10 * HOUR, left_ms: 0 }); e.time_blocks = block({ available: false, why: 'day_ending', price: null }); } , residue: { autoStore: { on: false, at: 1 } } });   // materials put away at home bring a new answer of their own
       if (!up) { fails.push('WK-24 the page did not open' + at); await ctx.close(); continue; }
       s.env.time_blocks = block({});
       /* the jobs list names no newer hero, as on live while one only works: a newer one has the page read it for its own sake (job-quotes.js) */

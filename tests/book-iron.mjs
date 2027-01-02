@@ -154,7 +154,7 @@ async function titleWatch(imp) {
     const w = { asks: 0, told: [], redraws: 0, now: 1e6, log: { ok: true, kills, found: {} } };
     const env = (slot) => ({ name: 'Hero' + slot, titles: Object.assign({ worn: null, rows: [] }, slayer ? { slayer: true } : {}), hunt: { session_id: 's' + slot, hunt_id: 'meadowbrook_thicket', ended: false }, hunt_analyzer: { hero: { kills: 100 } } });
     w.heroes = Array.from({ length: heroes }, (_, slot) => { const e = env(slot); return { slot, env: e, record: { residue: { alerts: { seen } } }, read: (k) => e[k] ?? null }; });
-    w.account = { viewed: 0, characters: () => w.heroes, redraw: () => { w.redraws += 1; }, server: { rpc: async (name) => { if (name === 'hr_hunt_log') w.asks += 1; return { ok: true, body: w.log }; } } };
+    w.account = { viewed: 0, characters: () => w.heroes, character: (slot) => w.heroes[slot], redraw: () => { w.redraws += 1; }, server: { rpc: async (name) => { if (name === 'hr_hunt_log') w.asks += 1; return { ok: true, body: w.log }; } } };
     w.look = async (ms = 0) => { w.now += ms; watchTitles(w.account, w.alerts, w.now); await settled(); watchTitles(w.account, w.alerts, w.now); };
     w.up = []; w.alerts = { list: () => w.up.slice(), dismiss: (key) => { w.up = w.up.filter((a) => a.key !== key); }, say: (cs, c) => { w.told.push(Object.assign({ slot: cs.slot }, c)); w.up.push(Object.assign({ slot: cs.slot, key: 'a' + w.told.length }, c)); } };
     w.waits = () => (titlesWaiting({ account: w.account, character: w.heroes[0] }) || { n: 0 }).n;

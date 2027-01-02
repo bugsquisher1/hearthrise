@@ -111,7 +111,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, waitWin } from './_client-harness.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
-import { pressBar, barWindows, hasIcon } from './_bar.mjs';
+import { pressBar, barWindows, hasIcon, reaches } from './_bar.mjs';
 import { FIXTURE, wait, reloadAndPlay, pushEnvelope, openWin, count, sent, pageRun, plain, mutate, shardPlan, tickerMutant } from './_alpha-windows.mjs';
 /* the words a page line should read, from the text table (§11 labels move; the rule is the line, not its wording) */
 const { t: T } = await import(pathToFileURL(join(ROOT, 'src/render/player-text.js')).href);
@@ -509,7 +509,7 @@ async function checks(overrides, shots, opts) {
         /* the windows the top bar reaches: its icons and its groups' menus (tests/_bar.mjs); Hunt prep has no icon (the bar's setup press, tests/top-bar.mjs) */
         const launchers = await barWindows(page);
         for (const [key, id] of WINDOWS) {
-          if (hasIcon(id) && !launchers.includes(id)) fails.push('AW-1 the top bar does not reach ' + id);
+          if (hasIcon(id) && !reaches(launchers, id)) fails.push('AW-1 the top bar does not reach ' + id);
           if (!(await openWin(page, key, id))) fails.push('AW-1 the ' + key.toUpperCase() + ' key did not open ' + id);
           else if (shots) await shot(page, 'alpha-1440x900-' + id);
         }

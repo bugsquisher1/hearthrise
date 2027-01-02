@@ -182,6 +182,8 @@
 :root[data-ui="iron"] .ti.is-chest :is(.ti-scene, .ti-pan, .ti-foot) { display: none; }
 :root[data-ui="iron"] .ti.is-chest > .ti-counter { grid-area: 1 / 2; z-index: 1; }
 :root[data-ui="iron"] .ti.is-chest > .ti-chest { display: flex; flex-direction: column; grid-area: 1 / 1 / 3 / 3; min-height: 0; width: 800px; max-width: 100%; margin: 74px auto 0; }
+/* under the pennants the page is 74 px shorter: eleven weapons and the cost stand whole at 1440x900, the picture giving the room */
+:root[data-ui="iron"] .ti-chest .ic-left:has(.ic-pieces:is([data-n="10"], [data-n="11"])) > .ic-scene { margin-top: calc(-37 * var(--m-ap)); clip-path: inset(calc(37 * var(--m-ap)) 0 0); }
 :root[data-ui="iron"] .ti-flag:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: 0; }
 :root[data-ui="iron"] .ti-havora .ti-note { margin: calc(2 * var(--m-ap)) 0 calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .ti-havora .ti-note.is-one { font-size: var(--t-micro); color: var(--k-count); }

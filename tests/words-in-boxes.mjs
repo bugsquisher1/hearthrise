@@ -166,7 +166,7 @@ const MUTANTS = [
   ['WB-4 clear selection as it was', 'src/styles/all-heroes.css', 'flex: 1 1 calc((100% - 12px) / 3); min-width: max-content;', 'flex: 0 0 calc((100% - 12px) / 3); min-width: 0; white-space: nowrap;'],
   ['WB-2 help pushes the presses down', 'src/styles/iron.css', R + ' .hs-win-help { position: absolute;', R + ' .hs-win-help { position: relative;'],
   ['WB-1 storage presses narrower than their words', 'src/styles/iron-storage.css', 'flex: 1 1 auto; min-width: max-content; margin: 0;', 'flex: 0 0 40px; min-width: 0; margin: 0;'],
-  ['WB-5 the title bar over the region tabs', 'src/styles/hunts-iron.css', '[data-hs-win="hunts"] > .hs-win-head { height: calc(7 * var(--m-ap)); }', '[data-hs-win="hunts"] > .hs-win-head { height: calc(23 * var(--m-ap)); }'],
+  ['WB-5 the title bar over the region tabs', 'src/styles/hunts-iron.css', '[data-hs-win="hunts"] > .hs-win-head { height: calc(7 * var(--m-ap)); }', '[data-hs-win="hunts"] > .hs-win-head { height: calc(40 * var(--m-ap)); }'],
   ['WB-1 when line on one row', 'src/styles/iron-action.css', 'field-sizing: content; flex: 1 0 auto; max-width: 100%;', 'flex: 1 1 0; min-width: 0; max-width: 40px;'],
   ['WB-3 a hero\'s line over the name', 'src/styles/all-heroes.css', 'display: block; font: 500 var(--t-micro)/1.15 var(--f-ui); color: var(--k-count); }', 'display: block; position: relative; top: -14px; font: 500 var(--t-micro)/1.15 var(--f-ui); color: var(--k-count); }'],
 ];

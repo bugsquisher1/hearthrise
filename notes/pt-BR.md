@@ -25,7 +25,7 @@
 
 **Recargas mais leves.** Ao recarregar, a página agora pede os dados dos seus heróis uma requisição de cada vez, em vez de várias ao mesmo tempo. Depois que a conexão cai, um grupo de quatro precisa de uma requisição em vez de três.
 
-**Reconexões mais estáveis.** Depois que a conexão cai, o jogo se reconecta em alguns segundos, e os jogadores que caíram juntos voltam espalhados no tempo. Uma aba que acorda do modo de espera se reconecta quase na hora.
+**Reconexões mais estáveis.** Depois que a conexão cai, o jogo se reconecta em alguns segundos, e os jogadores que caíram juntos voltam aos poucos. Uma aba que acorda do modo de espera se reconecta quase na hora.
 
 ## v0.3.62 — 2027-01-01 (Primeiros Passos Mais Claros)
 

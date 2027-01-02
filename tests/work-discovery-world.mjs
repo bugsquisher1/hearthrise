@@ -113,7 +113,7 @@ try {
   await settle();
 
   /* home while the party hunts on, the first card is Cook food (nothing read to reach it) */
-  const c5 = await waitCard(/^cook_(first|party)/, 15)   /* a teaching page (Switching Heroes) may stand before its press */;
+  const c5 = await waitCard(/^cook_first/, 15)   /* a teaching page (Switching Heroes) may stand before its press */;
   await p.shot('cook-food');
   await page.click('.hs-launchers > [data-hs-open="skills-trade"]');
   await settle(4000);
@@ -121,7 +121,7 @@ try {
   const go = await page.$('.hw-work-row[data-id="meal_b0"] [data-hs-act="work-go"]:not([disabled])');
   if (go) { await go.click(); await settle(4000); }
   const jobs = await sql(`select count(*)::int as n from public.trade_jobs where slot = 0`).catch(() => [{ n: -1 }]);
-  step('WD-5 the card is Cook food and Cook Shrimp runs a job', /^cook_(first|party)/.test(c5) && !!go && jobs[0].n >= 1, JSON.stringify({ c5, go: !!go, jobs }));
+  step('WD-5 the card is Cook food and Cook Shrimp runs a job', /^cook_first/.test(c5) && !!go && jobs[0].n >= 1, JSON.stringify({ c5, go: !!go, jobs }));
   await p.shot('cooking');
   at('Cook Shrimp started');
 

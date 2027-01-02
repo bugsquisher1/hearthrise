@@ -81,6 +81,10 @@ import { withServerLevel } from './_server-level.mjs';
 import { pressBar, barWindows } from './_bar.mjs';
 import { STATION_BY_ID } from '../src/data/world/stations.js';
 import { bootAnswer } from './_boot-answer.mjs';
+import { FIRST_STEPS } from '../src/data/quests.js';
+
+/* First Steps at its step for gear: the card a hero home from a hunt has now (the old tip that stood there left with the old tutorial) */
+const GEAR_STEP = { led: true, claimed: FIRST_STEPS.slice(0, FIRST_STEPS.findIndex((q) => q.id === 'gear')).map((q) => q.id), open: [{ id: 'gear', done: false, gives: [] }] };
 
 /* HR-19's stand: the Hearth's west flank, where the camera leans hardest and draws the hero nearest to Chat (a new hero's own stand, in front of the
    fire since 2026-12-22, is drawn mid-screen, clear of it) */
@@ -428,12 +432,12 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
     }
 
     if (run('HR-17')) { // HR-17 Chat never lies on the coach's card
-      const over = (page) => page.evaluate(() => { const c = document.querySelector('[data-hs-widget="hunt-topbar"] > .hs-pointer'), q = c && c.getClientRects().length ? c.getBoundingClientRect() : null, chat = document.querySelector('[data-hs-win="chat"]:not(.is-leaving)');
+      const over = (page) => page.evaluate(() => { const c = document.querySelector(':is([data-hs-widget="hunt-topbar"], .hs-launchers) > .hs-pointer'), q = c && c.getClientRects().length ? c.getBoundingClientRect() : null, chat = document.querySelector('[data-hs-win="chat"]:not(.is-leaving)');
         const w = Array.from(document.querySelectorAll('.hs-win:not(.is-leaving), [data-hs-widget="party"]')).filter((e) => { const x = e.getBoundingClientRect(); return q && q.left < x.right - 1 && q.right > x.left + 1 && q.top < x.bottom - 1 && q.bottom > x.top + 1; }).map((e) => e.getAttribute('data-hs-win') || e.getAttribute('data-hs-widget'));
         return { card: !!c, shown: !!q, wide: q && !c.classList.contains('is-min') ? Math.round(q.width) : Infinity, w, chat: !!chat }; });
       const said = new Set();   // where a card, whole or folded, stands with Chat on screen
       const inSewer = (env) => { env.hunt.hunt_id = env.state.active_id = 'millrace_sewer'; partyOf4(env); };   // the Mill Cellar's tips speak at its doors alone (2026-12-25), so a hunt there shows no card to judge
-      const ended = (env) => { stamped(env); env.hunt.ended = true; env.hunt.session = Object.assign({}, env.hunt.session, { end_reason: 'stamina', ended_at: new Date(env.hunt_server_now_ms - HOURS).toISOString() }); env.stamina = Object.assign({}, env.stamina, { ms: 2 * HOURS, hunting: false }); };
+      const ended = (env) => { stamped(env); env.quests = GEAR_STEP; env.hunt.ended = true; env.hunt.session = Object.assign({}, env.hunt.session, { end_reason: 'stamina', ended_at: new Date(env.hunt_server_now_ms - HOURS).toISOString() }); env.stamina = Object.assign({}, env.stamina, { ms: 2 * HOURS, hunting: false }); };
       /* ...and a Chat the player sized wide at its home (QA pass 16 keeps Chat in its home column in a hunt, so only a sized one reaches into the bar's row from the left: the strip starts past it) */
       for (const [tag, prep] of [['in town', ended], ['in town, Chat sized', (env) => { ended(env); env.client_state = Object.assign({}, env.client_state, { winSize: { chat: [560, 280] } }); }], ['in a hunt', inSewer],
         /* the bar leaves town with its hunt now and Chat's hunt home is the right side, so the strip meets Chat from the left only where a player put it: a wide one at the left, the card open */
@@ -455,9 +459,9 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           if (f.shown && f.wide !== null && f.wide < 200) fails.push('HR-17 ' + tag + ' ' + w + 'x' + h + ': the card is a ' + f.wide + ' px sliver');
           if (f.chat && f.shown) said.add(tag);
         }
+        if (!said.has(tag)) fails.push('HR-17 CONTROL ' + tag + ': no size shows a card beside Chat');
         await ctx.close();
       }
-      if (!said.size) fails.push('HR-17 CONTROL: no size shows a card beside Chat');
     }
 
     if (run('HR-4')) { // HR-4 a panel the player moved
@@ -583,13 +587,17 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
 
     /* A party invite waiting: the alert lines' own card (the return is its own window since UI audit 2026-11-18 #2, HR-12). */
     const invited = (env) => { env.party_invites = [{ id: '0b1e5a7c-0000-4000-8000-000000000006', from: 'Bramwell', hunt: env.hunt.hunt_id }]; };
-    if (run('HR-6', 'HR-11')) for (const [tag, prep] of [['solo', null], ['party of 4', partyOf4]]) { // HR-6 the alerts block nothing
-      const { ctx, page, up } = await open((env) => { if (prep) prep(env); invited(env); });
+    if (run('HR-6', 'HR-11')) for (const [tag, seats] of [['solo', null], ['party of 4', partyOf4]]) { // HR-6 the alerts block nothing
+      /* in the Sewer, its card open: the Mill Cellar's speaks at its doors alone, so no card was there to judge (HR-11, 2027-01-01) */
+      const { ctx, page, up } = await open((env) => { if (seats) seats(env); invited(env); env.hunt.hunt_id = env.state.active_id = 'millrace_sewer'; env.client_state = Object.assign({}, env.client_state, { coach: { min: false, seen: null } }); });
+      let cards = 0;
       if (up) {
         if (!(await wait(page, () => /invites/.test(document.querySelector('.hw-alert-text')?.textContent || '')))) fails.push('HR-6 CONTROL ' + tag + ': no alert line came up');
         await page.keyboard.press('Enter');
         await wait(page, () => document.querySelector('[data-hs-win="chat"] [role="tab"]'));
         await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
+        /* a hunt folds the card after a while: the player's own press opens it for good */
+        await page.evaluate(() => { const b = document.querySelector('[data-hs-widget="hunt-topbar"] > .hs-pointer.is-min [data-hs-act="coach-open"]'); if (b) b.click(); });
         for (const [w, h] of SIZES) {
           const at = tag + ' ' + w + 'x' + h;
           if (w < 1280) await page.evaluate(() => { // every frame from here on: a card made narrow wraps taller, and stood on the bar until the next pass (look 53085863299)
@@ -611,7 +619,8 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           const spot = await page.evaluate(() => { const i = window.__hrInset, b = document.querySelector('.hs-shell').getBoundingClientRect(); const box = (e) => { const q = e && e.getBoundingClientRect(); return q && q.width > 0 && getComputedStyle(e).visibility !== 'hidden' ? { left: q.left, top: q.top, right: q.right, bottom: q.bottom } : null; };
             return { at: i ? { x: b.left + (i.left + b.width - i.right) / 2, y: b.top + (i.top + b.height - i.bottom) / 2 } : null, away: box(document.querySelector('[data-hs-widget="alerts"] .hw-alert-list')), coach: box(document.querySelector('[data-hs-widget="hunt-topbar"] > .hs-pointer:not(.is-min)')) }; });
           if (!spot.at) fails.push('HR-11 CONTROL ' + at + ': the shell published no inset');
-          else for (const k of ['away', 'coach']) { const q = spot[k]; if (q && spot.at.x > q.left && spot.at.x < q.right && spot.at.y > q.top && spot.at.y < q.bottom) fails.push('HR-11 ' + at + ': the ' + k + ' card lies on the spot the camera frames ' + JSON.stringify([spot.at.x, spot.at.y].map(Math.round)) + ': ' + JSON.stringify([q.left, q.top, q.right, q.bottom].map(Math.round))); }
+          if (spot.coach) cards++;
+          if (spot.at) for (const k of ['away', 'coach']) { const q = spot[k]; if (q && spot.at.x > q.left && spot.at.x < q.right && spot.at.y > q.top && spot.at.y < q.bottom) fails.push('HR-11 ' + at + ': the ' + k + ' card lies on the spot the camera frames ' + JSON.stringify([spot.at.x, spot.at.y].map(Math.round)) + ': ' + JSON.stringify([q.left, q.top, q.right, q.bottom].map(Math.round))); }
           if (process.env.HR_DEBUG) console.log(at, JSON.stringify(spot));
           const card = await page.evaluate(() => { const e = document.querySelector('[data-hs-widget="alerts"]'); const q = e.getBoundingClientRect(); return { left: q.left, top: q.top, right: q.right, bottom: q.bottom, hidden: getComputedStyle(e).visibility === 'hidden' }; });
           const others = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-widget="party"], [data-hs-widget="analyzer"], [data-hs-widget="tally"], [data-hs-widget="action-bar"], [data-hs-widget="hunt-topbar"], .hs-win:not(.is-leaving)')).filter((e) => e.offsetWidth && getComputedStyle(e).visibility !== 'hidden').map((e) => { const q = e.getBoundingClientRect(); return { n: e.getAttribute('data-hs-widget') || e.getAttribute('data-hs-win'), left: q.left, top: q.top, right: q.right, bottom: q.bottom }; }));
@@ -624,6 +633,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           for (const g of await presses(page, '.hp-m .hh-gauge.is-hp')) if (!g.ok) fails.push('HR-6 ' + at + ': a friend\'s health cannot be reached: at ' + g.at + ' lies ' + g.on);
           await scrollBack(page);
         }
+        if (!cards) fails.push('HR-11 CONTROL ' + tag + ': no size shows an open coach card');
         /* No free row (a wide window docked over all that is left): the card waits hidden, and comes back when the window closes. */
         await size(page, 1024, 600);
         await page.click('[data-hs-open="hunts"]');

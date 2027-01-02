@@ -1037,6 +1037,7 @@ async function checks(overrides, shots, opts) {
       if (!(await wait(page, (q) => { const e = document.querySelector(q + '.wk-num'); return !!e && e.value === '2,120'; }, W, 4000)) && priced) fails.push('WK-20 Cook Shrimp opens on ' + (await amount()));
       await wait(page, (q) => { const b = document.querySelector(q + '.wk-start'); return !!b && !b.hidden && !b.disabled; }, W, 4000);   // the server's answer for that amount
       await page.waitForTimeout(500);
+      await wait(page, ([q, v]) => { const e = document.querySelector(q + '.wk-num'); return !!e && e.value === v; }, [W, wants], 4000);   // a hero's record that moves here has the amount asked once more: read it settled
       const r = await page.evaluate(LOOK, W);
       await shot(page, 'work-iron-two-days' + (priced ? '' : '-unpriced'));
       if ((await amount()) !== wants || sent() !== '2120' || !r || !r.start || (priced && r.feeds !== '20h of hunting')) fails.push('WK-20 the food' + at + ' reads ' + JSON.stringify({ n: await amount(), sent: sent(), start: r && r.start, feeds: r && r.feeds }));

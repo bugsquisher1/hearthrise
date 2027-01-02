@@ -303,7 +303,7 @@ export const EARLY_TEXT = Object.freeze({
   fs_rare: 'Your First Rare',
   fs_rare_king: 'The Rat King always drops one the first time.',
   fs_pay: 'Tamsin\'s pay for {task}',
-  fs_seals: 'Sealed Rares',
+  fs_seals: 'Unopened Rares',
   fs_seals_say: 'Yours to open when you return.',
   fs_view: 'View Quests',
   fs_claim: 'Claim and Continue',

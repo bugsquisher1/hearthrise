@@ -7,9 +7,9 @@
 //
 //   IH-1  the medallion: the hearth's five stages begin where the design says; health lies left, mana right, both from the bottom, and
 //         experience runs clockwise from the top
-//   IH-2  Show Loot: four picks in a ring, each showing what its name says; a value this build does not know shows everything
+//   IH-2  only finds fall: gold, Seals, caches and upgrades for the account's heroes (Tyler 2027-01-01)
 //   IH-37 what falls lies under whoever stands on it; only a Rare or a Seal is drawn over them
-//   IH-3  the loot feed: a stack found again moves to the foot, and another hunt's items leave
+//   IH-3  the loot list: the finds first, each with the hero it is for, everything else in one line; a first kill's gold is said
 //   IH-4  the dock: its windows in the drawn order, a window with no drawn icon last and never dropped, the groups kept
 //   IH-5  a length of time is written as the language brief writes it (2h 35m), in every language's shape
 //   IH-6  the sheet: every rule is scoped to the switch, and every picture it draws is in the repository and in the publish set
@@ -72,13 +72,15 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HEARTH_STAGES, hearthStage, channelAt } from '../src/shell/widgets/iron-medal.js';
 import { layUnder } from '../src/world/render/drop-paint.js';
-import { groundLootOf, nextGroundLoot, showsOnGround } from '../src/hunt-view/ground-loot.js';
+import { showsOnGround } from '../src/hunt-view/ground-loot.js';
+import { judgeWith } from '../src/session/find-worth.js';
+import { cacheGroundOf } from '../src/data/ground-caches.js';
+import { findLines } from '../src/shell/widgets/loot-finds.js';
 import { isRareItem } from '../src/core/rare-items.js';
-import { GROUND_LOOT } from '../src/session/residue.js';
 import { ITEMS } from '../src/data/items.js';
 import { shotOf, equipTipHtml } from '../src/shell/widgets/iron-equip.js';
 import { BASIC_SUPPLIES } from '../src/data/supply-basics.js';
-import { lootOrder, withGold, feedLines, groundTip } from '../src/shell/widgets/iron-feed.js';
+import { feedLines } from '../src/shell/widgets/iron-feed.js';
 import { LOOT_FALL } from '../src/data/hunt-vfx.js';
 import { targetOf, heldView, shownTarget } from '../src/shell/widgets/iron-target.js';
 import { bleedOn } from '../src/shell/widgets/iron-bleed.js';
@@ -134,7 +136,7 @@ import { STATUSES, harmful } from '../src/data/statuses.js';
 import { FOE_ATTACK_SPELLS } from '../src/data/foe-attacks.js';
 import { ROWS as ROWS33 } from '../src/data/settings-iron.js';
 
-/* the HUD's words: its rows of the shared table (ir_, ground_) and its own late table */
+/* the HUD's words: its rows of the shared table (ir_) and its own late table */
 const words = (hud, iron) => ({ ...hud, ...Object.fromEntries(Object.entries(iron).map(([k, v]) => ['ir_' + k, v])) });
 const en = words(enHud, enIron), pt = words(ptHud, ptIron), pl = words(plHud, plIron);
 
@@ -192,7 +194,7 @@ function underIron(run) {
 }
 
 const SETTING33 = ROWS33['panel.effects'];
-const REAL = { filledNow, usableOf, whereOf, usedInHunts, layUnder, ammoOffers, firingFor, pickShot, effectRows, landsWords, effectCells, tellEffect, effectTipHtml, noteEffects, flipEffects, effectsHtml, barHtml: () => ironBarHtml({ doc: null }, { prepDoor: '' }), emptySocketTip, noShot, settingsInHunt, costLine, lowItems, bestiaryIndex, bleedOn, lastSlotOf, levelWords, seatSeen, tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, loadoutName, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+const REAL = { findLines, filledNow, usableOf, whereOf, usedInHunts, layUnder, ammoOffers, firingFor, pickShot, effectRows, landsWords, effectCells, tellEffect, effectTipHtml, noteEffects, flipEffects, effectsHtml, barHtml: () => ironBarHtml({ doc: null }, { prepDoor: '' }), emptySocketTip, noShot, settingsInHunt, costLine, lowItems, bestiaryIndex, bleedOn, lastSlotOf, levelWords, seatSeen, tipTop, keepsRow, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, loadoutName, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, showsOnGround, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
 
 export function check(M) {
   const reds = [];
@@ -207,20 +209,17 @@ export function check(M) {
   ok('IH-1', low.at < left.at && left.at < top.at, 'health does not fill from the bottom: ' + [low.at, left.at, top.at].map((n) => n.toFixed(2)));
   ok('IH-1', xp.ch === 'xp' && Math.abs(xp.at - 0.25) < 0.02, 'experience at three o\'clock reads ' + xp.ch + ' ' + xp.at.toFixed(2) + ', not a quarter');
   /* IH-2 */
-  let mode = GROUND_LOOT[0];
-  const seen = GROUND_LOOT.map(() => (mode = M.nextGroundLoot(mode)));
-  ok('IH-2', new Set(seen).size === GROUND_LOOT.length && mode === GROUND_LOOT[0], 'the picks do not go round: ' + seen.join());
-  ok('IH-2', M.groundLootOf({ record: { residue: {} } }) === 'all' && M.groundLootOf(null) === 'all', 'a character who never picked does not see all loot');
-  const ids = Object.keys(ITEMS), rare = ids.find(isRareItem), cheap = ids.find((id) => !isRareItem(id) && ITEMS[id].v === 1), dear = ids.find((id) => !isRareItem(id) && ITEMS[id].v >= 40);
-  const shows = (m, id) => M.showsOnGround(m, id, 40);
-  ok('IH-2', !!rare && !!cheap && !!dear, 'the catalogue has no Rare, no 1 gp item or no dear one to try: ' + [rare, cheap, dear]);
-  ok('IH-2', shows('all', cheap) && shows('all', rare), 'All hides a drop');
-  ok('IH-2', shows('value', rare) && shows('value', dear) && !shows('value', cheap), 'Valuables shows ' + cheap + ' or hides ' + rare + ' or ' + dear);
-  ok('IH-2', shows('all', LOOT_FALL.coins) && shows('value', LOOT_FALL.coins) && !shows('rare', LOOT_FALL.coins) && !shows('none', LOOT_FALL.coins), 'gold falls under the wrong picks: Valuables shows it, Rare Only and Hidden do not');
-  const says = M.groundTip(40).split('\n');
-  ok('IH-2', says.length === 1 + GROUND_LOOT.length && GROUND_LOOT.every((m, i) => says[i + 1].startsWith(en['ground_' + m] + ':')) && says.some((l) => l.includes('40 gp')), 'Show Loot does not say what each pick shows: ' + says.join(' | '));
-  ok('IH-2', shows('rare', rare) && !shows('rare', dear), 'Rare Only shows ' + dear + ' or hides ' + rare);
-  ok('IH-2', !shows('none', rare), 'None shows ' + rare);
+  /* (the heroes' gear says what is an upgrade: here a Steel Helm is one, for Aldric) */
+  judgeWith((id) => (id === 'steel_helm' ? { slot: 1, name: 'Aldric' } : null));
+  const caches2 = Object.keys(ITEMS).find((id) => cacheGroundOf(id)), plain2 = Object.keys(ITEMS).find((id) => isRareItem(id) && ITEMS[id].slot && ITEMS[id].slot !== 'ammo' && id !== 'steel_helm');
+  ok('IH-2', !!caches2 && !!plain2, 'the catalogue has no cache, or no plain gear the Rare roll names: ' + [caches2, plain2]);
+  ok('IH-2', ['steel_helm', caches2, LOOT_FALL.coins, 'seal:rare', 'seal:signature'].every(M.showsOnGround), 'an upgrade, a cache, the gold or a Seal does not fall');
+  ok('IH-2', !['bones', plain2, 'steel_sword'].some(M.showsOnGround), 'loot nobody needs falls: ' + ['bones', plain2, 'steel_sword'].filter(M.showsOnGround));
+  const feed2 = { character: { read: () => null, slot: 0 }, peers: () => [] }, L2 = (o) => Object.entries(o).map(([item, [count, value]]) => ({ item, count, value }));
+  const say2 = (loot, gp = 0) => M.findLines(feed2, L2(loot), gp).map((l) => [l.key, l.many || '', l.end || ''].join(' ').replace(/ +/g, ' ').trim()).join(' | ');
+  ok('IH-3', say2({ bones: [70, 70], [caches2]: [2, 0], steel_helm: [3, 90] }) === 'steel_helm Aldric | ' + caches2 + ' ×2 | rest ×72 130 gp', 'the finds do not stand first, with every other piece in one line: ' + say2({ bones: [70, 70], [caches2]: [2, 0], steel_helm: [3, 90] }));
+  ok('IH-3', [say2({}), say2({}, 57), say2({ bones: [1, 1] }, 57)].join(' / ') === ' / gold 57 gp / rest ×1 1 gp', 'the gold of a first kill is not said, or stays once an item came: ' + [say2({}), say2({}, 57), say2({ bones: [1, 1] }, 57)].join(' / '));
+  judgeWith(null);
   /* IH-37: what falls lies under whoever stands on it, a Rare over them (owner 2026-12-25: "gold piles drawn under the fighters") */
   {
     const log = [], ctx2 = (name) => ({ fillRect() {}, translate() {}, drawImage: (im) => log.push(name + ' draws ' + (im.pad ? 'pad' : 'picture')), set globalCompositeOperation(v) { if (v === 'destination-out') log.push(name + ' cuts'); } });
@@ -231,14 +230,6 @@ export function check(M) {
     const paint = readFileSync(join(ROOT, 'src/world/render/drop-paint.js'), 'utf8');
     ok('IH-37', /if \(!d\.rare\) \{\s+ctx\.globalAlpha = d\.alpha;\s+layUnder\(/.test(paint), 'only a Rare or a Seal may be drawn over the fighters');
   }
-  /* IH-3 */
-  const was = new Map(), L = (o) => Object.entries(o).map(([item, count]) => ({ item, count }));
-  M.lootOrder(was, L({ a: 1, b: 1, c: 1 }));
-  ok('IH-3', M.lootOrder(was, L({ a: 2, b: 1, c: 1 })).join() === 'b,c,a', 'a stack found again is not at the foot: ' + [...was.keys()]);
-  ok('IH-3', M.lootOrder(was, L({ c: 1 })).join() === 'c', 'the last hunt\'s items stayed: ' + [...was.keys()]);
-  /* a first kill pays gold and no item: the list says the gold, never "No Loot Yet" (hunting review H73) */
-  const said3 = (n, gp) => M.withGold(Array.from({ length: n }, (_, i) => ({ item: 'i' + i, count: 1, value: 1 })), gp).map((l) => l.item || l.value + ' gp').join();
-  ok('IH-3', [said3(0, 0), said3(0, 57), said3(2, 57), said3(9, 57), said3(9, null)].join(' | ') === ' | 57 gp | 57 gp,i0,i1 | 57 gp,i4,i5,i6,i7,i8 | i3,i4,i5,i6,i7,i8', 'the gold\'s line: ' + [said3(0, 0), said3(0, 57), said3(2, 57), said3(9, 57), said3(9, null)].join(' | '));
   /* IH-4 */
   const row = (id) => ({ row: { id } }), plan = [row('unheard'), row('hunts'), { group: 'town' }, row('inventory'), row('skills-trade'), { group: 'menu' }];
   const d = M.dockPlan(plan, { id: 'talents' });
@@ -284,7 +275,7 @@ export function check(M) {
   /* IH-25 */
   ok('IH-25', !M.keepsRow(true, true, true, 4) && M.keepsRow(true, false, true, 2) && M.keepsRow(false, true, true, 4) && !M.keepsRow(true, false, false, 2) && !M.keepsRow(false, false, true, 1), 'a gap waits over Leave Party, or the live board lost its kept row');
   const few = M.fullFeed({ left: 14, top: 629, width: 177, height: 127 }), many = M.fullFeed({ left: 14, top: 500, width: 177, height: 256 });
-  ok('IH-22', few.top === 540 && few.top + few.height === 756 && few.left === 14 && many.top === 500 && many.height === 256, 'an alert over a short loot list lies on its tabs once it is full: ' + JSON.stringify([few, many]));
+  ok('IH-22', few.top === 570 && few.top + few.height === 756 && few.left === 14 && many.top === 500 && many.height === 256, 'an alert over a short loot list lies on its tabs once it is full: ' + JSON.stringify([few, many]));
   ok('IH-12', M.coachColumn(14, 260, [{ left: 14, width: 316 }], [bar(415)], 12) === 316, 'the card is not as wide as the Party above it: ' + M.coachColumn(14, 260, [{ left: 14, width: 316 }], [bar(415)], 12));
   ok('IH-12', M.coachColumn(14, 260, [{ left: 14, width: 316 }], [bar(335)], 12) === null && M.coachColumn(14, 260, [{ left: 14, width: 240 }], [], 12) === null, 'the card widens against the bar, or to less than its own width');
   ok('IH-12', M.coachBeside(21, 260, [], 12) === null && M.coachBeside(21, 260, [bar(200)], 12) === null, 'the card narrows with no bar in its column, or to a sliver');
@@ -551,24 +542,21 @@ export function check(M) {
   const helm = underIron(() => tip('bronze_helm', { worn: null }));
   ok('IH-24', helm.includes('<dt>' + t('satchel.defense') + '</dt>') && !/<dt>[^<]*armor/i.test(helm), 'armor\'s number is not Defense, as the Inventory says it');
   /* IH-7 */
-  const own = Object.keys(M.words.en).filter((k) => /^(ir|ground)_/.test(k));
+  const own = Object.keys(M.words.en).filter((k) => /^ir_/.test(k));
   ok('IH-7', own.length > 100, 'only ' + own.length + ' of the HUD\'s own words');
   for (const [lang, table] of Object.entries(M.words)) for (const k of own) ok('IH-7', !!table[k] && tokens(table[k]) === tokens(M.words.en[k]), lang + ' ' + k + ' is ' + JSON.stringify(table[k]));
   return reds;
 }
 
 const MUTANTS = [
+  ['IH-2', 'every item falls again', { showsOnGround: () => true }],
+  ['IH-2', 'an upgrade lies unseen', { showsOnGround: (id) => id !== 'steel_helm' && showsOnGround(id) }],
+  ['IH-3', 'Other Loot stands first', { findLines: (...a) => findLines(...a).reverse() }],
+  ['IH-3', 'a first kill\'s gold is no loot', { findLines: (c, l) => findLines(c, l, 0) }],
   ['IH-1', 'the fire grows a stage late', { hearthStage: (x) => Math.max(0, hearthStage(x) - (x > 0.5 ? 1 : 0)) }],
   ['IH-1', 'health and mana swapped', { channelAt: (x, y) => channelAt(99 - x, y) }],
   ['IH-1', 'the channels fill from the top', { channelAt: (x, y) => channelAt(x, 99 - y) }],
-  ['IH-2', 'the picks stop at the last', { nextGroundLoot: (m) => GROUND_LOOT[Math.min(GROUND_LOOT.length - 1, GROUND_LOOT.indexOf(m) + 1)] }],
-  ['IH-2', 'Rare Only shows a dear common item', { showsOnGround: (m, id, lv) => showsOnGround(m === 'rare' ? 'value' : m, id, lv) }],
-  ['IH-2', 'Valuables hides the gold', { showsOnGround: (m, id, lv) => id !== LOOT_FALL.coins && showsOnGround(m, id, lv) }],
-  ['IH-2', 'Show Loot says only what it is', { groundTip: () => en.ground_tip }],
-  ['IH-2', 'Valuables shows everything', { showsOnGround: (m, id, lv) => showsOnGround(m === 'value' ? 'all' : m, id, lv) }],
   ['IH-37', 'the gold lies over the fight', { layUnder: (ctx, [x, y], paint) => { paint(ctx); } }],
-  ['IH-3', 'the feed keeps the first order', { lootOrder: (seen, loot) => { for (const l of loot) seen.set(l.item, l.count); return [...seen.keys()]; } }],
-  ['IH-3', 'a first kill\'s gold is no loot', { withGold: (items) => items.slice(-6) }],
   ['IH-4', 'an undrawn window is dropped', { dockPlan: (p, t) => { const d = dockPlan(p, t); return { ...d, sockets: d.sockets.filter((r) => DOCK_ICONS[r.id]) }; } }],
   ['IH-4', 'the rows keep the launcher\'s order', { dockPlan: (p, t) => ({ ...dockPlan(p, t), sockets: p.filter((e) => e.row).map((e) => e.row).concat(t) }) }],
   ['IH-5', 'what is still to come reads 0m', { timeLeft: (ms) => (ms === 0 ? '0m' : timeLeft(ms)) }],

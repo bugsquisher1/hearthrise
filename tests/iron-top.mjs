@@ -19,7 +19,7 @@
 //   IT-8  a tip in town waits while the Supplies window or another stands in its place, and points at nothing; a bar slot that comes under a pointer nobody moved
 //         opens no tooltip until it moves (hunting review H50); IT-3: the feed waits under a window over its corner (H51)
 //   IT-11 a hunt's tip stands whole and clear of the fight at 1366, under the Party, else under the Analyzer, else it waits with its ring, and a notice moves it, never
-//         the other way; its More starts under its goal; Show Loot and its longest setting stand on one line (hunting review H68, H69)
+//         the other way; its More starts under its goal (hunting review H68)
 //   IT-9  Chat held up off the menu while the page still loads goes back to where the player put it (hunting review H28)
 //   IT-10 the Tasks list in town: a hunting task is in view under the suggested actions on a short screen, and a tall one shows four of them
 //   IT-14 the notices stand clear of Item Details beside the Inventory, or wait until it closes (hunting review H87)
@@ -259,8 +259,6 @@ async function huntRule({ fails, open, shot, runs }) {
     o.s.env = was;
     await small.evaluate((e) => e.remove());
     await details(true);
-    const row = await o.page.$eval('.hi-feed-ground', (e) => { const [label, press] = e.children; press.textContent = 'Valuables'; const r = label.getBoundingClientRect(), q = press.getBoundingClientRect(), f = e.closest('.hi-feed').getBoundingClientRect(); return { lines: Math.round(r.height / parseFloat(getComputedStyle(label).fontSize)), out: Math.round(q.right - f.right), shut: press.scrollWidth - press.clientWidth }; });
-    if (row.lines !== 1 || row.out > 0 || row.shut > 0) fails.push('IT-11 Show Loot, Valuables at 1366: ' + JSON.stringify(row));
     /* the leader's rule, read by a hero who doesn't lead: its label on one line, who set it and the answer, no dead presses, no gap under it (H67) */
     await o.page.click('.hp-set-go');
     const rule = await o.page.$eval('.hp-manage .hp-rule', (e) => { const r = (x) => x.getBoundingClientRect(), label = e.querySelector('.hp-rule-label'), leave = document.querySelector('.hp-manage > .hp-foot');
@@ -1645,7 +1643,6 @@ const MUTANTS = [
   ['IT-8 a waiting tip\'s ring stays', 'src/shell/launcher-coach.js', " && !r.querySelector('.is-coach-waiting')", ''],
   ['IT-11 a tip knows one column', 'src/shell/hud-room.js', 'was.far ? [far, near] : [near, far]', '[near]'],
   ['IT-11 the loot list never gives a tip room', 'src/shell/hud-room.js', "plate.classList.toggle('is-short', on)", "plate.classList.toggle('is-short', false)"],
-  ['IT-11 Show Loot breaks in two', 'src/styles/iron-hud.css', 'color: var(--k-title); white-space: nowrap; }', 'color: var(--k-title); } :root[data-ui="iron"] .hi-feed-ground > .hh-tool { min-width: 124px; }'],
   ['IT-14 the notices lie over Item Details', 'src/shell/hud-room.js', ", .hs-win:not(.is-leaving) .iv-item.is-on'));", "'));"],
   ['IT-14 a notice once narrow stays hidden', 'src/shell/hud-room.js', "if (!at && alerts.style.getPropertyValue('--hs-alert-w'))", 'if (false)'],
   ['IT-14 the count under a cut stack is part of its height while it shows', 'src/shell/hud-room.js', 'more && more.offsetHeight ? ', 'false ? '],

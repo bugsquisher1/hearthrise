@@ -41,7 +41,7 @@ export const BAG = {
   put_away_all: 'Odłożono: {what}',
   rares_n: '{count} [rzadki przedmiot|rzadkie przedmioty|rzadkich przedmiotów]',
   very_rares_n: '{count} [bardzo rzadki przedmiot|bardzo rzadkie przedmioty|bardzo rzadkich przedmiotów]',
-  mold_sealed: 'Forma z Paleniska, zapieczętowana',
+  mold_sealed: 'Forma z Paleniska, nieotwarta',
   mold_filled: 'Forma z Paleniska, napełniona w {pct}%',
   hearthforged_n: '{count} [przedmiot wykuty w Palenisku|przedmioty wykute w Palenisku|przedmiotów wykutych w Palenisku]',
   signatures_n: '{count} [unikatowy przedmiot|unikatowe przedmioty|unikatowych przedmiotów]',

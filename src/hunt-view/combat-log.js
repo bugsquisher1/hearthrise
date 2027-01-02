@@ -26,6 +26,7 @@ import { BOSS_HALL_WORDS, roomOfHunt, namedWaveOf } from '../data/boss-halls.js'
 import { MONSTERS, monsterRangeOf } from '../data/monsters.js';
 import { HUNT_ROLES } from '../data/hunt-roles.js';
 import { ABILITIES, abilitySkill } from '../data/abilities.js';
+import { toldDrop } from '../session/find-worth.js';
 import { huntOf, partyOf, livesOf } from '../session/hunt-sections.js';
 import { monsterName, itemName, abilityName, skillName } from '../shell/widgets/bits.js';
 import { tallyOf, tallyLine } from '../session/tally-sections.js';
@@ -168,7 +169,7 @@ export function lineOf(ev, n) {
       const who = n.isHero(ev.u) ? a : t('battle.hero');
       return line('death', n.fall ? n.fall.fell(who) + '.' : ironPage() ? t('summary.rp_slain', { name: who, monster: monsterName(ev.monster) }) : t('battle.was_killed_by', { who, monster: monsterName(ev.monster) }));
     }
-    case 'rare_drop': return line('loot', (Number.isInteger(ev.u) ? t('battle.rare_drop_for', { a }) + ' ' : t('battle.rare_drop') + ' ') + itemName(ev.item) + '!');
+    case 'rare_drop': return !toldDrop(ev) ? null : line('loot', (Number.isInteger(ev.u) ? t('battle.rare_drop_for', { a }) + ' ' : t('battle.rare_drop') + ' ') + itemName(ev.item) + '!');
     case 'rare_roll': {
       /* the party's rare roll (party-split.js rareRoll): every eligible hero's roll, a tie's re-roll, the winner */
       const said = (r) => Object.entries(r && typeof r === 'object' ? r : {}).map(([u, roll]) => n.name(Number(u)) + ' ' + roll).join(', ');

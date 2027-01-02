@@ -283,8 +283,8 @@ export const REASONS = Object.freeze({
     { cond: 'v.pending || !x.back', words: "text(li.querySelector('.hp-fell-full'), x.back ? '' : refusalWords('party_full'))", where: 'Rejoin while the party has no seat: the line on the card says the party is full; pending is the press already on its way' },
     { cond: 'v.pending', words: "text(li.querySelector('.hp-fell-msg'), v.said(x))", where: 'Stay in Town while the server answers: the card\'s last line says what it answered' },
   ],
-  'src/shell/windows/report-side.js': [
-    { cond: 'cur.live', words: "cur.live ? t('summary.rp_in_town')", where: 'Deposit on Loot Kept during a hunt: the small line under the item says Deposit in Town' },
+  'src/shell/windows/report-loot.js': [
+    { cond: 'cur.live', words: "cur.live ? t('summary.rp_in_town')", where: 'Deposit on a find during a hunt: the small line under the item says Deposit in Town' },
   ],
   'src/shell/windows/report-cache.js': [
     { cond: 'live ||', words: "if (item && live) return refusalWords('hunt_open', 'cache_open')", where: 'Open on a cache during a hunt: the small line under its name says caches open after the hunt' },

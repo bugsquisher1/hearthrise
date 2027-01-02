@@ -75,6 +75,12 @@ const CARD = { id: '11111111-0000-4000-8000-000000000001', hunt: 'mosslight_glad
 /* the bag open and drawn: its new face loads with its first opening */
 const openBag = async (page) => await openWin(page, 'b', 'inventory') && wait(page, (b) => { const w = document.querySelector(b + '.iv-well'); return !!w && w.getBoundingClientRect().height > 0 && !!document.querySelector(b + '.hw-pocket[data-item]'); }, B);
 const go = async (page, q, o) => { await page.click(q, Object.assign({ timeout: 4000 }, o)); await page.waitForTimeout(300); };
+/* a find outside the worthwhile ones stands under Other Gear or Materials (2027-01-01): its row is opened first, as a player would */
+const pickIt = async (page, it) => {
+  const sq = R + '.rp-loot [data-it="' + it + '"]';
+  for (const k of ['gear', 'parts']) if (!(await page.$(sq))) await page.locator(R + '.rp-rest-b[data-x="' + k + '"]').click({ timeout: 2000 }).catch(() => {});
+  await go(page, sq);
+};
 
 /* IY-12: measured 11 to 18 a second with the fires held, 60 to 86 without */
 const PACE = { settleMs: 9000, watchMs: 3000, most: 32 };
@@ -203,7 +209,7 @@ async function checks(overrides, shots, opts) {
         if (a.cut) fails.push('IY-2 the cache\'s name is cut short beside its presses');
         /* town review 2026-12-23: a Granary Barrel picked, everything under its two presses moved down 40 px, and back up on the next pick */
         const under = () => page.evaluate((w) => { const e = document.querySelector(w + '.rp-act'), b = e.getBoundingClientRect(); return [Math.round(b.height), e.scrollHeight - e.clientHeight]; }, R), two = await under();
-        await go(page, R + '.rp-loot [data-it="rat_tail"]');
+        await pickIt(page, 'rat_tail');
         const one = await under();
         await go(page, R + '.rp-loot [data-it="' + C + '"]');
         if (one[0] !== two[0] || two[1] > 0) fails.push('IY-2 the picked find\'s row goes from ' + two[0] + ' px on a cache to ' + one[0] + ' on a rat tail, ' + two[1] + ' px over its room');
@@ -223,7 +229,7 @@ async function checks(overrides, shots, opts) {
         }
         await page.keyboard.press('Escape');
         if (!(await wait(page, (w) => !document.querySelector('[data-hs-win="cache"]') && !!document.querySelector(w + '.rp-loot'), R, 3000))) fails.push('IY-2 closing the Cache does not lead back to the report');
-        else await go(page, R + '.rp-loot [data-it="rat_tail"]');
+        else await pickIt(page, 'rat_tail');
         if ((await read()).open) fails.push('IY-2 a rat tail offers Open');
       }
       if (errors.length) fails.push('IY-2 console errors: ' + errors.slice(0, 2).join(' | '));

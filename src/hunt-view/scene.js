@@ -49,8 +49,8 @@
 //      a walk, an idle and a guard follow the foe.
 //   S15 A HERO IS ALWAYS DRAWN: in its last look while a new one's art is on its way (wardrobe.js).
 // ════════════════════════════════════════════════════════════════════════
-import { showsOnGround } from './ground-loot.js';
-import { createLootFall, dropsOf, sealId } from './loot-fall.js';
+import { showsOnGround, toldDrop } from './ground-loot.js';
+import { createLootFall, dropsOf } from './loot-fall.js';
 import { isAttack } from '../data/foe-attacks.js';
 import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX, IMPACT_CHIPS, LOOT_FALL, TARGET_FX, SCREEN_KICK, STATUS_FX, BROKEN_FX, healFxOf, SEAL_FALL } from '../data/hunt-vfx.js';
 import { STANCE, SKILL_MOTION, ABILITY_CLIP } from '../data/hunt-motion.js';
@@ -270,9 +270,9 @@ export function createHuntScene(o) {
         if (falls && dead.has(ev.t)) return true;
         if (falls) { dead.set(ev.t, start); queue.fell(ev.t, start); }
         if (!isHero(ev.t)) {
-          const iron = !!(falling && falling()), shows = (id) => showsOnGround(read.groundLoot, id, read.level);
-          const own = fallRow(spriteOf(ev.t)), after = own ? own.lootMs : 0, spot = iron ? fixed(ev.t, start, true) : null, loot = !iron && ev.loot && typeof ev.loot === 'object' ? Object.entries(ev.loot).filter(([id]) => shows(id)) : [];
-          if (spot) dropsOf([...lootFall.seal(start), ...lootFall.coins(kindOf(ev.t)), ...lootFall.take(kindOf(ev.t), start)].filter(shows), start + after, spot).forEach(dropIt);   // the items themselves, under ?ui=iron (loot-fall.js)
+          const iron = !!(falling && falling());
+          const own = fallRow(spriteOf(ev.t)), after = own ? own.lootMs : 0, spot = iron ? fixed(ev.t, start, true) : null, loot = !iron && ev.loot && typeof ev.loot === 'object' ? Object.entries(ev.loot).filter(([id]) => showsOnGround(id)) : [];
+          if (spot) dropsOf([...lootFall.seal(start), ...lootFall.coins(kindOf(ev.t)), ...lootFall.take(kindOf(ev.t), start)].filter(showsOnGround), start + after, spot).forEach(dropIt);   // the items themselves, under ?ui=iron (loot-fall.js)
           else if (loot.length) {
             addFx(LOOT_FX.fx, start, fixed(ev.t, start, true) || at(ev.t), LOOT_FX.lift, undefined, ev.t);
             addFloat(ev.t, 'loot', loot.map(([id, q]) => itemName(id) + (q > 1 ? ' ×' + q : '')).join(', '), 'loot', start, false, false, read.viewed);
@@ -293,7 +293,7 @@ export function createHuntScene(o) {
       }
       case 'boss_phase': say(ev.u, BOSS_CALL_WORDS.shout[ev.phase], 'hurt', start, SCENE_TIMING.levelMs); break;
       case 'eat': case 'drink': addFloat(ev.u, 'supply', itemName(ev.item), 'supply', start); break;
-      case 'rare_drop': { const who = Number.isInteger(ev.u) ? ev.u : read.viewed; if (who !== null) addFloat(who, 'loot', itemName(ev.item), 'loot', start, true); break; }
+      case 'rare_drop': { if (!toldDrop(ev)) break; const who = Number.isInteger(ev.u) ? ev.u : read.viewed; if (who !== null) addFloat(who, 'loot', itemName(ev.item), 'loot', start, true); break; }
       case 'status_on': if (ev.status === 'bleed') bleed.set(ev.t, Number.isInteger(ev.stacks) ? ev.stacks : (bleed.get(ev.t) || 0) + 1); else if (STATUS_FX[ev.status]) addFx(STATUS_FX[ev.status].fx, start, at(ev.t), STATUS_FX[ev.status].lift, undefined, undefined, Number.isInteger(ev.u) ? ev.u : read.viewed, FX_TIER.strong); shellSeen(shells, ev, start); if ((ev.status === 'not_yet' && ev.from) || (ev.status === 'supper' && ev.from === ev.t)) addFloat(ev.t, 'ability', STATUSES[ev.status].name, 'ultimate', start, true, false, ev.t); if (ev.status === 'not_yet') say(ev.t, t('battle.cannot_die'), 'xp', start, SCENE_TIMING.levelMs); if (ev.status === 'knocked_down') say(ev.t, STATUSES[ev.status].name, 'hurt', start, STATUSES[ev.status].durationMs); break;
       case 'status_off': if (ev.status === 'bleed') bleed.delete(ev.t); shellSeen(shells, ev, start); break;
       case 'target': if (Number.isInteger(ev.u)) target.set(ev.u, ev.t); break;
@@ -494,7 +494,7 @@ export function createHuntScene(o) {
     levelMoment(now, watched); lootFall.see(read.huntFromMs, read.loot, now, watched, read.coins, read.pays); lootFall.found(read.huntFromMs, read.seals, watched);
     if (bossBody && (bossBody.hunt !== read.huntFromMs || !watched)) bossBody = null;
     if (bossBody && bossBody.owed && now >= bossBody.start + bossBody.after && now - bossBody.start < LOOT_FALL.bossMs) {
-      const his = lootFall.boss(bossBody.kind, now).filter((id) => showsOnGround(read.groundLoot, id, read.level));
+      const his = lootFall.boss(bossBody.kind, now);   // a boss gives up all he had, finds or not
       if (his.length) { bossBody.owed = false; dropsOf(his, now, bossBody.spot).forEach(dropIt); }
     }
     let hero = null;
@@ -557,7 +557,7 @@ export function createHuntScene(o) {
     const died = read.viewed !== null ? dead.get(read.viewed) : undefined;
     const fall = died !== undefined && hero && hero.under ? Math.max(0, died + fallMsOf(hero.id) - now) : null;
     const { fight, foes, mates, way } = fightOf(hero, units, isHero, life.ahead(hero, now));
-    units.push(...looks.twins([...drawn.values()], now, isHero, (i, a, d) => book.frames(i, a, d))); return { hero, units, finds: falling && falling() ? { by: read.finders, ...lootFall.told(now), shows: (key) => showsOnGround(read.groundLoot, key.startsWith('item:') ? key.slice(5) : sealId('rare'), read.level) } : null, fight, foes, mates, way, floats: shown, fx: effects, fall, bossLate: bossBody ? bossBody.after : 0, bossFell: !!bossBody && now >= bossBody.start && now - bossBody.start < LOOT_FALL.bossMs, bits: read.show && read.show.bits, kick: kickOf(kicks, now), marks:marks.frame(now, { heroes, gone: (u) => dead.has(u) || serverDead(u), alpha: read.fx ? read.fx.marks : 1 }) };
+    units.push(...looks.twins([...drawn.values()], now, isHero, (i, a, d) => book.frames(i, a, d))); return { hero, units, finds: falling && falling() ? { by: read.finders, ...lootFall.told(now), shows: (key) => !key.startsWith('item:') || showsOnGround(key.slice(5)) } : null, fight, foes, mates, way, floats: shown, fx: effects, fall, bossLate: bossBody ? bossBody.after : 0, bossFell: !!bossBody && now >= bossBody.start && now - bossBody.start < LOOT_FALL.bossMs, bits: read.show && read.show.bits, kick: kickOf(kicks, now), marks:marks.frame(now, { heroes, gone: (u) => dead.has(u) || serverDead(u), alpha: read.fx ? read.fx.marks : 1 }) };
   }
 
   return {

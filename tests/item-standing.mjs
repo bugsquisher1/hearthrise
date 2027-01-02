@@ -361,8 +361,8 @@ async function pure(base) {
     if (parts.map((p) => p.text || '#').join('') !== 'found a ' + words + ': # (' + (std === 'rare' ? 'File Breaker I' : 'File Breaker I · Soft Scale I') + ').') out.push('IS-5 the notice reads ' + JSON.stringify(parts.map((p) => p.text || '#').join('')));
     if (CL.partsOf(body, false).some((p) => p.std)) out.push('IS-5 a player\'s own words are inked as a find');
   }
-  const sealed = CL.partsOf('found a Very Rare Seal.', true);
-  if (sealed.map((p) => p.text).join('') !== 'found a Very Rare Seal.' || !sealed.some((p) => p.std === 'very_rare' && p.text === 'Very Rare')) out.push('IS-5 a sealed Very Rare reads ' + JSON.stringify(sealed));
+  const sealed = CL.partsOf('found a Very Rare item.', true);
+  if (sealed.map((p) => p.text).join('') !== 'found a Very Rare item.' || !sealed.some((p) => p.std === 'very_rare' && p.text === 'Very Rare')) out.push('IS-5 a sealed Very Rare reads ' + JSON.stringify(sealed));
   if (!/position:\s*relative/.test(rule(hunt, '.hh-std > .hh-std-art, .hh-std > .hs-glyph'))) out.push('IS-4 the icon is not positioned above its frame');
   if (!/border-color:\s*transparent/.test(rule(win, '.hw-pocket:has(.hh-std), .hw-slot:has(.hh-std)'))) out.push('IS-4 a framed pocket keeps its rim beside the frame');
   /* the summary's drop lines keep a find's whole name (a half-width cell wraps it), so a Signature is never "Barrow Knight's Bl..." */

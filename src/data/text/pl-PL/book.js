@@ -170,8 +170,8 @@ export const BOOK = Object.freeze({
   discovered: 'Odkryte stworzenia',
   creatures: 'Stworzenia',
   common_materials: 'Zwykłe materiały',
-  seal_traits: 'Cechy z Rzadkiej pieczęci',
-  seal_chance: 'Rzadka pieczęć, dowolne stworzenie: {chance}',
+  seal_traits: 'Cechy rzadkich przedmiotów',
+  seal_chance: 'Rzadki przedmiot, dowolne stworzenie: {chance}',
   worn_trait: 'Cecha, {slot}',
 
   /* THE COLLECTION */
@@ -398,7 +398,7 @@ export const BOOK = Object.freeze({
   tip_party: 'Do {size} bohaterów polujących razem.',
   tip_hunting_block: '{hours} h polowania więcej, za złoto. Do kupienia do {perDay} razy dziennie, za każdym razem drożej.',
   tip_blessing: 'Zmniejsza o {pct}% XP i postęp umiejętności tracone przy śmierci. Każda śmierć zużywa jedno. Poniżej Poziomu {level} jest darmowe.',
-  tip_seal: 'Rzadki lub lepszy przedmiot z polowania, jeszcze zamknięty. Złam pieczęć w raporcie z polowania, aby zobaczyć przedmiot.',
+  tip_seal: 'Rzadki lub lepszy przedmiot z polowania, jeszcze zamknięty. Otwórz go w raporcie z polowania, aby zobaczyć, co to jest.',
   tip_ultimate: 'Najsilniejsza zdolność drzewka talentów, zdobywana na 8. punkcie talentu. Jedna naraz na pasku akcji.',
   tip_rare: 'Cenny łup, który rzadko wypada. Szczęście trochę zwiększa szansę.',
   tip_trait: 'Premia na Rzadkim sprzęcie, w trzech rangach. Każde łowisko ma własne.',

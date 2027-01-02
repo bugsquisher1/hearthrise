@@ -4,12 +4,12 @@
 //   THE HEADER   Hunt Complete or Hunting Now, the ground, why it ended and at which Depth, and four figures: Duration, XP Gained, Net Profit
 //                and Kills. The party's sums when every seat's card is this account's to read, else the hero on screen's own, with its name.
 //                On a return, what it brought and what is next under them (./report-back.js).
-//   THE COLUMN   Seals (one stack a rarity, the Rares opened or found), Deaths, Loot Kept with its Deposit and a cache's Open, Net Profit, Hunt Highlights; the
+//   THE COLUMN   Loot (the Rares, closed ones a stack a rarity, then the other finds, with Deposit and a cache's Open), Deaths, Net Profit, Hunt Highlights; the
 //                card's own details and Hunt History stand between and under them, the same nodes with the same presses.
 //   THE FOOT     its facts and presses (./report-foot.js).
 // Display and presses only: every number is a stored summary's or a section's (the server's), and one the server never sent leaves its row out.
 //
-//   dressReport(root, ctx) · patchSide(root, ctx, v) · lootKept(cards, order) · lootPick(st, kept, held)   (whose cards: ./report-cards.js)
+//   dressReport(root, ctx) · patchSide(root, ctx, v) · lootKept(cards, order)   (whose cards: ./report-cards.js, the loot: ./report-loot.js)
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/ironhud.js';
 import { MONSTERS } from '../../data/monsters.js';
@@ -19,21 +19,15 @@ import { leftEarly } from '../hunt-times.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
 import { deathLogOf, gmOf } from '../../session/character-sections.js';
-import { nameOf, bagOf } from '../../session/item-sections.js';
-import { fateOf } from '../../session/item-fates.js';
+import { nameOf } from '../../session/item-sections.js';
 import { groundsSeenOf, huntBestsOf, huntOf } from '../../session/hunt-sections.js';
 import { worldBossOf } from '../../session/world-boss.js';
 import { goldKeptOf } from '../../hunt-view/summary-model.js';
 import { ranDry } from '../supply-dry.js';
-import { itemName, itemIconHtml, monsterName, glyphSvg } from '../widgets/bits.js';
-import { markSquare, patchView } from '../widgets/gear-marks.js';
-import { countWords, isGear } from '../gear-use.js';
+import { itemIconHtml, monsterName } from '../widgets/bits.js';
 import { dressFoot, patchFoot } from './report-foot.js';
+import { dressLoot, factRow, patchLoot, SHELF } from './report-loot.js';
 import { deathsOf, depthOf, depthSaid, idsOf } from './report-cards.js';
-import { cacheOpenHtml, cachesLeft, patchReportCache } from './report-cache.js';
-import { cacheGroundOf } from '../../data/ground-caches.js';
-import { isFirst } from '../iron-steps.js';
-import { rarePlans, wearPress, whyOn, wornBy, itemSays } from './report-wear.js';
 import { pieceName, rareTitle, standingWord } from '../piece-words.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { causeParts } from '../hunt-report.js';
@@ -56,7 +50,7 @@ import '../../data/text/late/details.js';
 import '../../data/text/late/boss.js';
 import '../../data/text/late/farm.js';
 
-const LOOT_SOCKETS = 12, SHELF = 6, FIRST_SEALS = 3;
+const FIRST_SEALS = 3;
 /** Is what a Seal is still to be said: Seals wait, and the hero has opened three at most. Pure. */
 export const sealsSaid = (waits, sec) => waits > 0 && !!sec && sec.pieces.length <= FIRST_SEALS;
 const ON = Object.freeze({ train: 'hud.an_tab_training', climb: 'summary.party_climbing', descent: 'summary.party_descending' });   // one still on, where "Hunting Now" is not its name
@@ -77,13 +71,12 @@ export function dressReport(root, ctx) {
   place.querySelector('.hsum-reason').after(make('<p class="rp-depth"><span class="rp-dot" aria-hidden="true">\u00b7</span><span class="rp-depth-words"></span></p>'), make('<p class="rp-gone rp-fell-back" hidden></p>'), make('<p class="rp-gone rp-early" hidden></p>'));
   cols.before(head);
   const sec = (cls2, title, extra = '') => make('<section class="rp-grp ' + cls2 + '" hidden><h4 class="ik-sec"><span>' + title + '</span>' + extra + '</h4></section>');
-  const seals = sec('rp-seals', t('summary.rp_seals'), '<button type="button" class="rr-auto" data-hs-act="rare-auto" hidden><i aria-hidden="true"></i><span>' + t('summary.rr_auto') + '</span></button>');
+  const seals = sec('rp-seals', t('summary.rp_loot'), '<button type="button" class="rr-auto" data-hs-act="rare-auto" hidden><i aria-hidden="true"></i><span>' + t('summary.rr_auto') + '</span></button>');
   seals.append(make('<ul class="rp-shelf"></ul>'), make('<div class="rp-rows"></div>'), make('<p class="rp-seals-what" hidden></p>'));
   const deaths = sec('rp-deaths', t('sheet.deaths'));
   deaths.append(make('<ul class="rp-falls"></ul>'), make('<div class="rp-rows rp-after"></div>'), left.querySelector('.hsum-why'));
-  const loot = sec('rp-loot', t('summary.rp_loot'));
-  loot.append(make('<ul class="rp-shelf"></ul>'), make('<div class="rp-act"><span><b></b><small></small><small class="rp-held"></small></span><span class="rp-does">' + cacheOpenHtml() + '<button type="button" class="hh-tool" data-hs-act="rare-don" hidden>' + t('controls.equip') + '</button><button type="button" class="hh-tool" data-hs-act="rare-stow">' + t('controls.deposit') + '</button></span></div>'));
-  loot.append(make('<div class="rp-rows rp-stored"></div>'), make('<div class="rp-more"><button type="button" class="hh-tool" data-hs-act="rare-don-all" hidden>' + t('details.equip_all') + '</button><button type="button" class="hh-tool rp-ups" hidden></button></div>'));
+  const loot = sec('rp-loot', t('summary.rp_loot'));   // its heading shows only with no Rares shelf above it (report.css): one Loot list
+  dressLoot(loot, make);
   const net = sec('rp-net', t('summary.ir_fig_gold'));
   net.append(make('<div class="rp-rows"></div>'));
   const facts = sec('rp-facts', t('early.nx_stats'));
@@ -94,7 +87,7 @@ export function dressReport(root, ctx) {
   others.append(make('<ul class="rp-rest"></ul>'));
   const boss = sec('rp-boss', t('widgets.the_boss'));
   boss.append(make('<div class="rp-rows"></div>'));
-  left.append(boss, seals, deaths, loot, net, facts, high, others);
+  left.append(boss, seals, loot, deaths, net, facts, high, others);
   dressFoot(root, make);
 }
 
@@ -152,23 +145,6 @@ export function lootKept(cards, order = [], told = null) {
   return [...byItem.values()].filter((r) => r.n > 0);
 }
 
-/* the mark on the square of an item no hero carries any more */
-const FATE = Object.freeze({ worn: 'uiCheck', sold: 'uiCoinStack', stored: 'uiChest', given: 'uiGift', listed: 'uiClock' });
-
-/* a find's name or use of more letters than these takes two lines beside its press ("Trade-off for Jory: +1 Medium armor") */
-const NAME_CHARS = 26, USE_CHARS = 30, NAME_ON_PRESS = 10;
-
-/** LOOT KEPT'S PICK: the player's while the hunt kept it, else the first find a hero still has (`held`), else the first. Writes and returns st.loot;
-    st.lootLed says it was picked for the player, so it starts over with the report (./report-stage.js stagePick). Pure but for `st`. */
-export function lootPick(st, kept, held) {
-  if (!kept.some((r) => r.it === st.loot)) st.loot = st.lootLed = (kept.find(held) || kept[0] || { it: null }).it;
-  return st.loot;
-}
-
-const factRow = (host, doc, list) => rows(host, list.filter(Boolean).map(([label, value, tone = '', title = ''], i) => ({ i, label, value, tone, title })), { key: (f) => String(f.i),
-  build: () => element(doc, IK.row('', '')),
-  patch: (el, f) => { text(el.firstElementChild, f.label); const b = el.lastElementChild; text(b, f.value); cls(b, 'is-loss', f.tone === 'loss'); cls(b, 'is-gold', f.tone === 'gold'); attr(el, 'title', f.title || null); } });
-
 /* the four figures: [key, label, value, line under it, hover]. They always tell the whole hunt: every own hero's card in it, summed, whichever hero is
    on screen and whoever fell on the way (review 2026-12-23 H16: the same labels were the party's in one report and one hero's in the next); the hourly XP says so,
    for every other place gives one hero's (Fable review 2026-12-23 A3: 830,664 XP/h over a Personal Best of 207,666). `list`: a running hunt's own sums (./report-live.js),
@@ -220,10 +196,10 @@ export const seenPx = (full, over) => (over > 0 && full > SEEN_LEAST_PX ? Math.m
 /**
  * Paint the three parts. `cur` the card told (null: only Rares wait), `cards` cardsOf, `heroes` the stage's, `kept` Loot Kept's rows (lootKept), `told` a running hunt's own sums (./report-live.js), `coming` a hero of the party still on its way home, so nothing is summed yet, `side` whose pick is ringed (./report-find.js),
  * `newest` whether it is the last hunt, `first` the only one, `way` whether the way on stands on the stage, `town`, `sc` and `risk` the foot's (./report-foot.js), `recruiting` whether the recruits stand on the stage, `st` the stage's state, `stacks` [{ r, n, now }] what waits (`now`: from this
- * hunt), `found` the Rares this hunt found, opened or not, `finds` the opened Rares on the shelf, `sealed` whether the seal is picked,
- * `folded` whether the Seals stand on one line (./report-stage.js stagePick), `sec` the pieces section.
+ * hunt), `finds` the opened Rares on the shelf, `sealed` whether the seal is picked,
+ * `folded` whether the Rares stand on one line (./report-stage.js stagePick), `sec` the pieces section.
  */
-export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kept, told, coming = false, side, newest, first, end = null, way, step = null, town, sc, risk, recruiting, st, stacks, found = 0, finds, sealed, folded = false, sec }) {
+export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kept, told, coming = false, side, newest, first, end = null, way, step = null, town, sc, risk, recruiting, st, stacks, finds, sealed, folded = false, sec }) {
   const doc = ctx.doc, cs = ctx.character, q = (s) => root.querySelector(s), left = q('.rr-left');
   seenColumn(root);
   /* ── the header ── */
@@ -254,16 +230,14 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   const fight = cur && !cur.live ? [...(cur.series || '').split('. '), ...(cur.loss || '').split('\n')].map((x) => x.replace(/\.$/, '')).filter(Boolean).map((x) => { const at = x.indexOf(': '); return at > 0 ? [x.slice(0, at), x.slice(at + 2)] : [x, '']; }) : [], boss = left.querySelector('.rp-boss'), event = !!cur && cur.points !== null && cur.points !== undefined;
   /* ...and that a reward waits, which only his panel in Hunts said (played 2026-12-23) */
   if (event) fight.unshift([t('boss.points'), (cur.points > 0 ? '+' : '') + whole(cur.points), 'gold'], ...((worldBossOf(cs) || {}).due > 0 ? [[t('boss.rewards'), t('boss.ready'), 'gold']] : []));
-  /* ── Seals ── */
+  /* ── Loot: the Rares, closed ones first, on the first shelf; the rest of the finds stand under them with no second heading (./report-loot.js, report.css) ── */
   const seals = left.querySelector('.rp-seals'), any = stacks.length + finds.length + st.hold.size > 0, can = !!sec && typeof sec.autoOpen === 'boolean';
   cls(seals, 'is-folded', folded);
-  prop(seals, 'hidden', !any && !st.shelf && (folded || !found));   // no empty Seal section (owner's early game report; H03); it keeps its room while the last Seals open
-  /* everything found has its place: the count stays, without a row of empty squares, but a row that empties while it is looked at keeps its room, so
-     nothing below moves under the pointer */
+  /* (no empty row: owner's early game report, H03; but one that empties while it is looked at keeps its room, so nothing below moves under the pointer) */
   st.shelf = st.shelf || any;
-  prop(seals.querySelector('.rp-shelf'), 'hidden', !st.shelf);
+  prop(seals, 'hidden', !st.shelf);
   const auto = seals.querySelector('.rr-auto');
-  prop(auto, 'hidden', !can); prop(auto, 'disabled', st.pending);
+  prop(auto, 'hidden', !can || !(sec.autoOpen || stacks.length)); prop(auto, 'disabled', st.pending);
   attr(auto, 'aria-pressed', can && sec.autoOpen ? 'true' : 'false'); attr(auto, 'title', t('summary.rr_auto_tip'));
   const slots = [...stacks.map((s) => ({ k: 's:' + s.r, s })), ...finds.map((p) => ({ k: p.id, p }))];
   while (slots.length < SHELF) slots.push({ k: 'e' + slots.length });
@@ -280,10 +254,10 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
       else cls(b, 'is-dep', x.p.stored);
     } });
   const waits = stacks.reduce((n, s) => n + s.n, 0), now = stacks.reduce((n, s) => n + s.now, 0);
-  factRow(seals.querySelector('.rp-rows'), doc, cur && (waits || found) ? [found || !end ? [t('summary.rp_found_now'), whole(found)] : null, waits > now ? [t('summary.rp_found_before'), whole(waits - now)] : null] : []);
+  factRow(seals.querySelector('.rp-rows'), doc, cur ? [waits > now ? [t('summary.rp_found_before'), whole(waits - now)] : null] : []);
   /* what a Seal is, until the first few have been opened (blind newcomers, 2026-12-25: three of three pressed Open All without knowing) */
   const what = seals.querySelector('.rp-seals-what');
-  prop(what, 'hidden', gmOf(cs) || (!sealsSaid(waits, sec) && what.hidden));   // once said it keeps its room while the report is open: Loot Kept never jumps as Open All opens them
+  prop(what, 'hidden', gmOf(cs) || (!sealsSaid(waits, sec) && what.hidden));   // once said it keeps its room while the report is open: the finds under it never jump as Open All opens them
   text(what, t('summary.rp_seals_what'));
   /* ── Deaths ── */
   const falls = heroes.flatMap((o) => deathsOf(o, cards.get(o.slot)).map((x, i) => Object.assign({ k: o.slot + ':' + i, name: nameOf(o) }, x))), deaths = left.querySelector('.rp-deaths');
@@ -302,32 +276,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   prop(others, 'hidden', !rest.length);
   rows(others.querySelector('.rp-rest'), rest, { key: (h) => String(h.slot), build: () => element(doc, '<li><b></b><span></span></li>'), patch: (li, h) => { text(li.firstElementChild, h.name); text(li.lastElementChild, h.said); } });
   /* ── Loot Kept ── */
-  const sec2 = left.querySelector('.rp-loot'), here = newest && !!cur;
-  const holds = (r) => [...r.slots, ...(st.given.get(r.it) || [])].map((s) => account.find((o) => o.slot === s)).filter((o) => o && (bagOf(o) || []).some((b) => b.id === r.it));
-  const holderOf = (r) => { const l = here && r.to ? holds(r).map((o) => nameOf(o) || '') : []; return l.length && !l.includes(r.to) ? t('summary.rp_held', { name: l.join(', ') }) : ''; };
-  /* NO HERO CARRIES IT: the hunt's record keeps the find and says what became of it, { how, words }, or null. A running hunt's can still be on its way to
-     a bag, so there only what is known of it is said. */
-  /* over the whole account: the hero it went to need not have been in this hunt (played 2026-12-25: loot of a hero alone, given to a recruit) */
-  const wentTo = (r) => {
-    if (!here || holds(r).length) return null;
-    const f = fateOf(account, r.it), given = !!f && f.how === 'given', on = f && !given ? null : wornBy(account, r.it), to = given ? account.find((o) => o.slot === f.to) : null;
-    if (on) return { how: 'worn', words: [t('summary.rr_worn'), account.length > 1 ? nameOf(on) : ''].filter(Boolean).join(' · ') };
-    if (to) return { how: 'given', words: t('bag.iv_given_to', { name: nameOf(to) || '' }) };
-    if (f && f.how === 'sold') return { how: 'sold', words: t('summary.sold_plain') };
-    if (f && f.how === 'listed') return { how: 'listed', words: t('summary.rp_listed') };
-    if (r.sent || (f && f.how === 'stored')) return { how: 'stored', words: t('farm.harvested_stored') };
-    if (cur.live) return null;
-    const by = account.find((o) => (bagOf(o) || []).some((b) => b.id === r.it));   // a reload forgets it was given
-    return { how: '', words: by ? t('summary.rp_held', { name: nameOf(by) || '' }) : t('summary.rp_gone') };
-  };
-  /* a cache opened is one fewer (H84); an older hunt's with none left keeps the count it found */
-  const count = (r) => (cur.live ? r.n : cachesLeft(r, holds(r)) || (here ? 0 : r.n));
-  prop(sec2, 'hidden', !kept.length);
-  attr(sec2, 'data-first', st.looked ? null : '1');
-  /* (every hero of the account: the columns beside it change with the pick, and Equip All must not) */
-  st.plans = () => (here && !cur.live ? kept.map((r) => wearPress(holds(r), account, r.it, r.to)).filter(Boolean) : []);
-  st.rares = here && !cur.live ? rarePlans(ctx, finds.map((p) => p.id)) : [];
-  const plans = new Map(st.plans().map((p) => [p.item, p]));
+  const { plans } = patchLoot(left.querySelector('.rp-loot'), ctx, { cur, kept, heroes, account, finds, st, sc, side, town, here: newest && !!cur });
   /* A BOSS BEATEN FOR THE FIRST TIME (Tyler 2026-12-25: "the boss victory needs a bigger payoff"): what the party did to him, each number the server's own */
   const beat = !fight.length && list.map(bossWon).find(Boolean), named = !!beat && list.some(wonOver);
   /* (an upgrade put on is still one he gave) */
@@ -337,49 +286,6 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   text(boss.querySelector('.ik-sec span'), beat ? (named ? t('boss.won_fight') : t('boss.won', { boss: MONSTERS[beat].name })) : t(event ? 'boss.heading' : 'widgets.the_boss'));
   prop(boss, 'hidden', !fight.length);
   factRow(boss.querySelector('.rp-rows'), doc, fight);
-  /* a new player's first find waits for its press, so the press is what shows the upgrade (Tyler 2026-12-25) */
-  if (plans.size && !st.loot && !st.looked && isFirst(ctx.character)) st.loot = null;
-  else lootPick(st, kept, (r) => here && holds(r).length > 0);
-  const cells = [...kept.map((r) => Object.assign({ k: r.it }, r))];
-  while (cells.length < (first ? SHELF : LOOT_SOCKETS) || cells.length % SHELF) cells.push({ k: 'e' + cells.length, it: '', n: 0, use: [], slots: [] });
-  rows(sec2.querySelector('.rp-shelf'), cells, { key: (r) => r.k,
-    build: (r) => element(doc, '<li>' + (r.it ? '<button type="button" class="ik-sock" data-hs-act="rare-loot" data-it="' + r.it + '">' + itemIconHtml(ctx.glyphs, r.it) + '<span class="rp-went"></span><span class="ik-q"></span></button>' : IK.sock()) + '</li>'),
-    patch: (li, r) => {
-      if (!r.it) return;
-      const b = li.firstElementChild, on = side === 'loot' && r.it === st.loot, gone = wentTo(r), n = r.sent ? r.n : count(r);
-      cls(b, 'is-sel', on); cls(b, 'is-dep', !!gone); attr(b, 'data-up', plans.has(r.it) ? '1' : null); attr(b, 'aria-pressed', on ? 'true' : 'false'); attr(b, 'aria-label', itemName(r.it));
-      attr(b, 'title', [itemName(r.it) + (n > 1 ? ' ×' + whole(n) : ''), ...(gone ? [gone.words] : plans.has(r.it) ? [t('summary.for_upgrade', { name: nameOf(plans.get(r.it).hero) || '' })] : [...r.use, holderOf(r)])].filter(Boolean).join('\n'));
-      if (attr(b, 'data-went', (gone && gone.how) || null)) b.querySelector('.rp-went').innerHTML = gone && gone.how ? glyphSvg(ctx.glyphs, FATE[gone.how]) : '';
-      text(b.querySelector('.ik-q'), countWords(isGear(r.it), n > 1 ? whole(n) : ''));
-      const has = here && holds(r)[0] || null, to = plans.get(r.it);
-      if (!town || !town.waits) markSquare(b, ctx, has, { id: r.it, eq: !!gone }, to && !gone ? { use: to.hero === has ? 'up' : 'who', hero: to.hero } : null);   // a piece that went is no upgrade here, nor spare
-    } });
-  cls(sec2, 'is-cached', kept.some((r) => !!cacheGroundOf(r.it))); cls(sec2, 'is-long', kept.some((r) => itemName(r.it).length > NAME_CHARS || (r.use[0] || '').length > USE_CHARS));
-  const pick = kept.find((r) => r.it === st.loot), act = sec2.querySelector('.rp-act'), stow = act.querySelector('[data-hs-act="rare-stow"]'), own = pick ? holds(pick) : [], mine = here ? own : [], many = pick ? (pick.sent ? pick.n : count(pick)) : 0, sent = kept.filter((r) => r.sent);
-  /* a cache opens as it does in the Inventory, from an older hunt's report too (./report-cache.js) */
-  const gone = pick ? wentTo(pick) : null;
-  const box = patchReportCache(sec2, ctx, { st, pick: gone ? null : pick, own, heroes, live: !!(cur && cur.live), newest: here });
-  cls(act, 'is-away', side !== 'loot');   // the sheet is on a Rare: its own presses stand under it
-  text(act.querySelector('b'), pick ? itemName(pick.it) + (many > 1 ? ' ×' + whole(many) : '') : '');
-  /* an upgrade goes on from here, for the hero who holds it, or into the bag of the hero it is for; Deposit is for the rest (T103) */
-  const on = pick && !box ? plans.get(pick.it) || null : null;
-  /* (the press names the hero, so the line says why it is theirs: never the name's upgrade a second time) */
-  const why = on ? whyOn(on, account) : '';
-  st.wear = on;
-  text(act.querySelector('small'), !pick ? '' : box || (gone ? gone.words : cur.live ? t('summary.rp_in_town') : on ? why || t('summary.for_upgrade', { name: nameOf(on.hero) }) : pick.use[0] || (here ? itemSays(heroes, pick.it) : '')));
-  attr(act.querySelector('small'), 'title', pick && !gone && pick.use.join('\n') || null);
-  /* a piece for one hero in another's bag, and no press for it: who has it (hunting review H135: "Upgrade for Jory" over a lone Deposit) */
-  text(act.querySelector('.rp-held'), pick && !box && !cur.live && !on ? holderOf(pick) : '');
-  cls(sec2, 'is-held', !cur || cur.live ? false : kept.some((r) => (plans.has(r.it) ? !!whyOn(plans.get(r.it), account) : !!holderOf(r))));
-  cls(sec2, 'is-tall', kept.some((r) => plans.has(r.it) && (nameOf(plans.get(r.it).hero) || '').length > NAME_ON_PRESS));
-  prop(act.querySelector('[data-hs-act="rare-don"]'), 'hidden', !on); prop(act.querySelector('[data-hs-act="rare-don"]'), 'disabled', st.pending || sc.pending);
-  if (on) text(act.querySelector('[data-hs-act="rare-don"]'), account.length > 1 ? t('summary.don_on', { name: nameOf(on.hero) || '' }) : t('controls.equip'));
-  const all = sec2.querySelector('[data-hs-act="rare-don-all"]');
-  prop(all, 'hidden', plans.size + (plans.size ? st.rares.length : 0) < 2); prop(all, 'disabled', st.pending || sc.pending);
-  patchView(sec2.querySelector('.rp-ups'), ctx, here && !!cur && !cur.live && !(town && town.waits));
-  prop(stow, 'hidden', !here || !pick || !!on || !!gone); prop(stow, 'disabled', st.pending || sc.pending || !!(cur && cur.live));
-  st.stow = mine;
-  factRow(sec2.querySelector('.rp-stored'), doc, sent.length ? [[t('farm.harvested_stored'), whole(sent.reduce((n, r) => n + r.sent, 0)), '', sent.map((r) => itemName(r.it) + ' ×' + whole(r.sent)).join('\n')]] : []);
   /* ── Net Profit and what else is worth a line ── */
   const net = left.querySelector('.rp-net'), high = left.querySelector('.rp-high');
   prop(net, 'hidden', !sums || sums.coins === null || (!!end && end.kind === 'train'));

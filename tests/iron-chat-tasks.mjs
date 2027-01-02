@@ -95,9 +95,9 @@ async function check(M) {
   /* a find is said once: the server's line, and this hero's own alert only where the server told nobody of it (hunting review 2026-12-23, H81) */
   const found = await socialOf(false), line = (n, name, min) => ({ id: '00000000-0000-4000-8000-0000000001' + n, channel: 'system', from_id: '00000000-0000-4000-8000-000000000001', from_name: name, body: 'found a Rare Seal.', created_at: at(min) });
   found.chat._lines.get('system').push(lineOf(line('01', 'Orla', 0)));
-  found.chat.followAlerts({ list: () => ['Orla', 'Orla', 'Una'].map((hero, i) => ({ id: 'piece:' + i, kind: 'rare', hero, text: 'Rare Seal for ' + hero })), subscribe: () => () => {} });
+  found.chat.followAlerts({ list: () => ['Orla', 'Orla', 'Una'].map((hero, i) => ({ id: 'piece:' + i, kind: 'rare', hero, text: 'Unopened Rare for ' + hero })), subscribe: () => () => {} });
   const says = (tab) => M.ironChatLines(found, tab).filter((l) => l.system).map((l) => l.parts.map((x) => x.text).join('')).sort().join(' | ');
-  for (const tab of ['system', ALL_TAB]) ok('IC-3', says(tab) === 'Orla found a Rare Seal. | Rare Seal for Orla | Rare Seal for Una', tab + ' says the finds ' + says(tab));
+  for (const tab of ['system', ALL_TAB]) ok('IC-3', says(tab) === 'Orla found a Rare item. | Unopened Rare for Orla | Unopened Rare for Una', tab + ' says the finds ' + says(tab));
   /* ...and in one form, whoever says it: the server's words, the standing in its ink, the piece a link (hunting review H121) */
   const told = 'found a Rare: [[rare:bronze_helm]] ([[trait:follow_through:1]]).', byServer = lineOf({ id: '00000000-0000-4000-8000-0000000000aa', channel: 'system', from_id: '00000000-0000-4000-8000-0000000000ab', from_name: 'Dov', body: told, created_at: at(1) });
   const own = M.findParts('Dov', { rarity: 'rare', base: 'bronze_helm', traits: [{ id: 'follow_through', rank: 1 }] });
@@ -110,7 +110,7 @@ async function check(M) {
   };
   const [under, off] = [await lineUnder('iron'), await lineUnder('')];
   ok('IC-3', JSON.stringify(under) === JSON.stringify(own) && off.length === 1 && off[0].text === 'Rare for Dov: Bronze Helm', 'Chat writes an own find ' + JSON.stringify([under, off]));
-  ok('IC-3', M.findParts('Una', { rarity: 'very_rare', base: null, unopened: true }).map((p) => p.text).join('') === 'Una found a Very Rare Seal.', 'an own Seal reads ' + JSON.stringify(M.findParts('Una', { rarity: 'very_rare', base: null, unopened: true })));
+  ok('IC-3', M.findParts('Una', { rarity: 'very_rare', base: null, unopened: true }).map((p) => p.text).join('') === 'Una found a Very Rare item.', 'an own Seal reads ' + JSON.stringify(M.findParts('Una', { rarity: 'very_rare', base: null, unopened: true })));
   ok('IC-3', M.rankKept('Rare for Dov: Bronze Platelegs · Sluice Rush I') === 'Rare for Dov: Bronze Platelegs · Sluice Rush\u00a0I' && M.rankKept('Keen IV · Ward IX.') === 'Keen\u00a0IV · Ward\u00a0IX.' && M.rankKept('Iron Vest X') === 'Iron Vest X', 'a notice\'s numerals stand ' + JSON.stringify(M.rankKept('Keen IV · Ward IX.')));
   withTrade.chat._unread.set('trade', 3);
   ok('IC-3', M.unreadOf(withTrade) === 5, 'closed Chat counts ' + M.unreadOf(withTrade) + ' of 5 unread');

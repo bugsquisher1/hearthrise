@@ -670,7 +670,7 @@
 :root[data-ui="iron"] .hi-stam[hidden] { display: none; }
 
 /* ── THE DOCK (../shell/iron-dock.js): the windows as recessed sockets at the screen's foot, its groups as words under them ── */
-:root[data-ui="iron"] :is(.hi-feed li, .hi-feed .ik-tab, .hi-feed-none, .hi-feed-ground > span, .hs-online, .hs-event) { text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void), 0 0 5px var(--k-void); }
+:root[data-ui="iron"] :is(.hi-feed li, .hi-feed .ik-tab, .hi-feed-none, .hs-online, .hs-event) { text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void), 0 0 5px var(--k-void); }
 :root[data-ui="iron"] .hs-launchers:has(> .hi-dock) { padding-left: 0; }
 :root[data-ui="iron"] .hs-widget.is-launchers { min-width: 0; }
 :root[data-ui="iron"] .hi-dock { position: fixed; z-index: 4; right: 14px; bottom: 14px; width: max-content; padding: 0; box-shadow: 0 4px 0 color-mix(in srgb, var(--k-void) 35%, transparent), 0 0 14px color-mix(in srgb, var(--k-void) 55%, transparent); }
@@ -745,7 +745,7 @@
 :root[data-ui="iron"]:not(:lang(en)) .hi-feed > .ik-tabs > .ik-tab { padding-inline: calc(2 * var(--m-ap)); letter-spacing: 0; }   /* longer words: Chat and its count end before the action bar */
 :root[data-ui="iron"] .hi-feed-l { margin: 0; padding: 3px 0; list-style: none; background: linear-gradient(90deg, color-mix(in srgb, var(--k-void) 66%, transparent), color-mix(in srgb, var(--k-void) 34%, transparent) 72%, transparent); }
 :root[data-ui="iron"] .hi-feed-l:empty { padding: 0; }
-:root[data-ui="iron"] .hi-feed:not([data-show="loot"]) :is(.is-loot, .hi-feed-ground) { display: none; }
+:root[data-ui="iron"] .hi-feed:not([data-show="loot"]) .is-loot { display: none; }
 :root[data-ui="iron"] .hi-feed:not([data-show="combat"]) > .hi-feed-log { display: none; }
 :root[data-ui="iron"] .hi-feed-l.is-loot > li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; align-items: center; height: 24px; padding: 0 6px; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
 :root[data-ui="iron"] .hi-feed-l.is-loot > li > :first-child { width: 24px; height: 24px; object-fit: contain; image-rendering: pixelated; }
@@ -754,14 +754,23 @@
 :root[data-ui="iron"] .hi-feed-n { flex: 1; min-width: 0; overflow: hidden; font-style: normal; text-overflow: ellipsis; }
 :root[data-ui="iron"] .hi-feed-l.is-loot > li > span > small { font: inherit; color: var(--k-label); }
 :root[data-ui="iron"] .hi-feed-l.is-loot > li > b { min-width: 56px; text-align: right; font-weight: 700; color: var(--k-gold); }
-:root[data-ui="iron"] .hi-feed-l.is-loot > li.is-rare { background: linear-gradient(90deg, color-mix(in srgb, var(--rar-rare) 20%, transparent), transparent 80%); box-shadow: inset 2px 0 0 var(--rar-rare); }
-:root[data-ui="iron"] .hi-feed-l.is-loot > li.is-rare > span { font-weight: 700; color: var(--rar-rare); }
 :root[data-ui="iron"] .hi-feed-l.is-combat { box-sizing: border-box; display: flex; flex-flow: column-reverse wrap; align-content: flex-start; height: 126px; overflow: hidden; }   /* newest first in the DOM, at the foot; a line that has no room wraps out whole; the tabs over it never move */
 :root[data-ui="iron"] .hi-feed-l.is-combat:empty { background: none; }
 :root[data-ui="iron"] .hi-feed-l.is-combat > li { flex: none; box-sizing: border-box; width: 100%; padding: 2px 6px 2px 14px; text-indent: -8px; overflow-wrap: anywhere; }
+/* THE FINDS (widgets/loot-finds.js): a find's line wears its kind, the rest is one quiet line */
+:root[data-ui="iron"] .hi-feed-l.is-loot > li[data-kind="up"] > :is(span, b) { color: var(--k-gain); font-weight: 700; }
+:root[data-ui="iron"] .hi-feed-l.is-loot > li[data-seal="rare"] > :is(span, b) { color: var(--rar-rare); font-weight: 700; }
+:root[data-ui="iron"] .hi-feed-l.is-loot > li[data-seal="epic"] > :is(span, b) { color: var(--rar-epic); font-weight: 700; }
+:root[data-ui="iron"] .hi-feed-l.is-loot > li[data-seal="unique"] > :is(span, b) { color: var(--rar-unique); font-weight: 700; }
+:root[data-ui="iron"] .hi-feed-l.is-loot > li[data-kind="cache"] > b { color: var(--k-ink); }
+:root[data-ui="iron"] .hi-feed-l.is-loot > li[data-kind="rest"] > :is(span, b) { color: var(--k-label); font-weight: 500; }
+:root[data-ui="iron"] .lf-seal { background: url('../../assets/ui/iron/report/seal-rare.png') center / contain no-repeat; }
+:root[data-ui="iron"] .lf-seal.is-epic { background-image: url('../../assets/ui/iron/report/seal-epic.png'); }
+:root[data-ui="iron"] .lf-seal.is-unique { background-image: url('../../assets/ui/iron/report/seal-unique.png'); }
+@keyframes lf-new { from { background: color-mix(in srgb, var(--k-gold) 45%, transparent); } to { background: transparent; } }
+:root[data-ui="iron"] .hi-feed-l.is-loot > li.is-new { animation: lf-new 1.6s ease-out; }
 :root[data-ui="iron"] .hi-feed-none { margin: 0; padding: 3px 6px; color: var(--k-label); }
 :root[data-ui="iron"] .hi-feed-none[hidden] { display: none; }
-:root[data-ui="iron"] .hi-feed-ground { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; color: var(--k-title); white-space: nowrap; }
 
 /* a full-size screen: a supply's square grows to hold its picture at the nearest whole size to 50 px, two to one at 100 % (tests/iron-icon-scale.mjs) */
 @media (min-width: 1600px) and (min-height: 960px) {
@@ -831,7 +840,7 @@
 :root[data-ui="iron"][data-hud-slim] .hi-dock-g .hs-launch-menu { max-height: calc(100vh - 330px); --menu-off: 384px; }
 :root[data-ui="iron"]:has(.hi-dock-g .is-menu):not(:has(.hi-dock-g .is-menu [data-coach-ring])) .hs-launchers > .hs-pointer { visibility: hidden; }   /* an open menu reaches up to the town's tip, at 1366x768 too (played 2026-12-24: the tip lay over Shop); one that names a line of the open menu stays */
 :root[data-ui="iron"][data-hud-slim] .hi-feed { width: 290px; }
-:root[data-ui="iron"]:is([data-hud-slim="low"], [data-hud-slim]:has(.is-short > .hi-feed)) .hi-feed-l.is-loot > .hi-feed-i:nth-last-child(n+4) { display: none; }
+:root[data-ui="iron"]:is([data-hud-slim="low"], [data-hud-slim]:has(.is-short > .hi-feed)) .hi-feed-l.is-loot > .hi-feed-i:nth-child(n+3):not(:last-child) { display: none; }
 :root[data-ui="iron"][data-hud-slim="low"] .hi-feed-l.is-combat { height: 102px; }
 /* Settings, Flashing Effects off: a Level gained rises on the medallion instead of bursting */
 :root[data-ui="iron"][data-flash="off"] .is-levelup .hi-hearth { background-position-y: -368px; animation: hi-soft 2s ease-out 1 both; }
@@ -850,14 +859,12 @@
   :root[data-ui="iron"] .hi-feed-l.is-loot > li > b { min-width: 0; }
   :root[data-ui="iron"] .hi-feed-l.is-loot > li { gap: 4px; height: auto; min-height: 22px; padding-inline: 0 2px; white-space: normal; line-height: 1.1; }
   :root[data-ui="iron"] .hi-feed-l.is-loot > li > b { white-space: nowrap; }
+  :root[data-ui="iron"] .hi-feed-l.is-loot > li + li { margin-top: 2px; }   /* two names on two lines each read as two finds */
   :root[data-ui="iron"] .hi-feed-l.is-loot > li > span { display: block; }   /* the count follows the name's last word, so the name has the whole width */
-  :root[data-ui="iron"] .hi-feed-l.is-loot > li.is-one > span > small { display: none; }
   :root[data-ui="iron"] .hi-feed-l.is-loot > li > :first-child { height: 22px; }
   /* five lines, so a long name has room for its second row and the newest is never cut */
-  :root[data-ui="iron"] .hi-feed-l.is-loot > li:nth-last-child(n+6), :root[data-ui="iron"] .is-short > .hi-feed .hi-feed-l.is-loot > .hi-feed-i:nth-last-child(n+4) { display: none; }
+  :root[data-ui="iron"] .hi-feed-l.is-loot > li:nth-child(n+5):not(:last-child), :root[data-ui="iron"] .is-short > .hi-feed .hi-feed-l.is-loot > .hi-feed-i:nth-child(n+3):not(:last-child) { display: none; }
   :root[data-ui="iron"] .hi-feed .ik-tab { padding-inline: 8px; }
-  :root[data-ui="iron"] .hi-feed-ground { gap: 6px; }
-  :root[data-ui="iron"] .hi-feed-ground > .hh-tool { padding-inline: 5px; font-size: var(--t-micro); letter-spacing: 0; }   /* "Show Loot, Valuables" on one line beside the bar (H69) */
 }
 @media (prefers-reduced-motion: reduce) {
   :root[data-ui="iron"] :is(.hi-hearth, .hi-fireglow, .hi-clasps, .hi-trail > i), :root[data-ui="iron"] .hi-sup.is-low::after { animation: none; }

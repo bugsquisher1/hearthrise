@@ -1,7 +1,6 @@
 // src/hunt-view/scene-read.js - what the live hunt scene reads from ONE character every frame (split from scene.js,
 // lane/anchor-hygiene-1206, to keep scene.js under its module-size cap). Pure: reads the sections, writes nothing.
 
-import { groundLootOf } from './ground-loot.js';
 import { huntOf, partyOf, playedSince, livesOf, selfMemberOf, lootCountsOf, coinsCountOf, sessionModeOfHunt } from '../session/hunt-sections.js';
 import { partyPeopleOf, partyMembershipOf } from '../session/party-sections.js';
 import { floatShown } from './float-prefs.js';
@@ -76,7 +75,6 @@ export function readHunt(cs, peers) {
     self: selfMemberOf(p),
     loot: lootCountsOf(cs), coins: coinsCountOf(cs), pays: !h || sessionModeOfHunt(h.huntId).coin,   // what the party has found, as the last save counts it, and whether kills here pay coin (loot-fall.js)
     finders, seals: findsIn(cs, finders.map((o) => huntOf(o).sessionId)),   // ...and its own heroes' Trait pieces, each a seal that falls
-    groundLoot: groundLootOf(cs),   // which drops show (ground-loot.js), beside the hero's `level` below
     /* the viewed hero's look: the ONE source the town draws it with too (chosen outfit, else role) */
     look: heroSprite(cs),
     /* ...and its colors, the same section's (hero-look.js) */

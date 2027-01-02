@@ -409,6 +409,7 @@ body[data-theme="hearthlight"] {
   --world-float-supply:  #a8e4ff;
   --world-float-loot:    #ffd36a;
   --world-drop-rare:     var(--rar-rare);   /* the sparks round a Rare as it falls (src/world/render/drop-paint.js) */
+  --world-drop-up:       var(--k-gain);     /* ...an upgrade for one of the player's own heroes */
   --world-drop-epic:     var(--rar-epic);   /* ...a Very Rare's, and the light it stands in */
   --world-drop-unique:   var(--rar-unique); /* ...and a Signature's */
   --world-pillar:        #ffd36a;   /* the gold of a find's pillar of light, and its middle (src/world/render/moment-light.js) */

@@ -5,7 +5,7 @@
 // A save says what the hunt found, and the World drops it from the next creature to die (src/hunt-view/loot-fall.js). The alert, its chime, the
 // chat's lines, the combat log and the loot feed said it at the save. Each now asks here first, and speaks as the find leaves the body.
 //   H1 HELD only while the World is drawing the hunt it was found in (a frame in the last WATCH_MS) and it is still to fall there. Another hero's
-//      hunt, another player's find, a hidden page, the town, the look phones have and a drop the player's Show Loot hides are told at once.
+//      hunt, another player's find, a hidden page, the town, the look phones have and a drop the World does not show (ground-loot.js) are told at once.
 //   H2 UNTIL IT FALLS. A find the World does not owe is held GRACE_MS (the answer that names it may be a moment behind the news), and none is held
 //      past MAX_MS: a long fight tells it with no body to fall from.
 //   H3 LEAVING ENDS IT: a hunt left, ended, switched away from or hidden is no longer drawn, so what it held is told then. Nothing is lost: a page

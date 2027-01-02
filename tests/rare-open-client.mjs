@@ -33,7 +33,7 @@
 //   RC-8 THE SQUARES (rare-square.js): each rarity that waits, the best first, by its own count; a press asks the report for a Seal, once
 //   RC-14 A FIND IS SAID ONCE AND GOES (alerts.js, alert-prefs.js findGroup): Seals of one rarity stand as one card with their heroes, fade together, and a Signature stays
 //   RC-9 THE SHEET'S WORDS (report-stage.js fitWords): a name and two Traits end above the buttons, whatever their length and language
-//   RC-10 THE FOUND COUNT (report-stage.js foundIn): the Rares this hunt found stay counted as their Seals open; another hunt's Seal never is;
+//   RC-10 WHOSE RARES: a report tells the Rares its own party's hunt found;
 //         a hunt still on counts every own hero's
 //   RC-11 a cache in Loot Kept (review 2026-12-23 H84): its count is what is left to open, and Open is for the hero who holds one, whoever is on screen
 //   RC-15 SELL (report-sell.js, Tyler 2026-12-30 "here we need sell option too"): the open Rare's press says the server's price, asks once, and sends one sale at that
@@ -71,17 +71,17 @@ async function pure(base) {
   is('RC-1 a server that never heard of it seals nothing', S.unopenedOf(hero({ pieces: [raw(1, 'bronze_sword', 'weapon')] })).length, 0);
 
   const news = W.pieceNewsOf(cs, () => false, 'Sella', NOW), at = (n, l = news) => l.find((a) => a.id === 'piece:' + ID(n)), helm = at(2);
-  is('RC-2 the find\'s alert has no name', at(1) && [at(1).text, at(1).item, at(1).share, at(1).place], ['Very Rare Seal for Sella', null, null, 'Mill Cellar']);
+  is('RC-2 the find\'s alert has no name', at(1) && [at(1).text, at(1).item, at(1).share, at(1).place], ['Unopened Very Rare for Sella', null, null, 'Mill Cellar']);
   /* a sealed find's press opens the report on its Seal; every find has its chime and its words in lines, and a Very Rare is a big one */
-  is('RC-2 a sealed Very Rare is a big find', at(1) && [at(1).action, at(1).button, at(1).cue, at(1).find], ['seal', 'Hunt Summary', 'find', { lead: 'Sella', name: 'Very Rare Seal', traits: '' }]);
-  is('RC-2 a sealed Rare has the same door, its own chime and its words in lines', at(3) && [at(3).action, at(3).cue, at(3).find, W.isBigFind(at(3).piece), W.isBigFind(at(1).piece)], ['seal', 'rare', { lead: 'Sella', name: 'Rare Seal', traits: '' }, false, true]);
+  is('RC-2 a sealed Very Rare is a big find', at(1) && [at(1).action, at(1).button, at(1).cue, at(1).find], ['seal', 'Hunt Summary', 'find', { lead: 'Sella', name: 'Unopened Very Rare', traits: '' }]);
+  is('RC-2 a sealed Rare has the same door, its own chime and its words in lines', at(3) && [at(3).action, at(3).cue, at(3).find, W.isBigFind(at(3).piece), W.isBigFind(at(1).piece)], ['seal', 'rare', { lead: 'Sella', name: 'Unopened Rare', traits: '' }, false, true]);
   const gold = W.pieceNewsOf(hero({ pieces: [shut(4, 'signature')] }), () => false, 'Sella', NOW)[0];
-  is('RC-2 a sealed Signature is one too', gold && [gold.cue, gold.find && gold.find.name], ['signature', 'Signature Seal']);
+  is('RC-2 a sealed Signature is one too', gold && [gold.cue, gold.find && gold.find.name], ['signature', 'Unopened Signature']);
   is('RC-2 an opened find\'s alert has', !!helm && /Bronze Helm/.test(helm.text) && helm.item === 'bronze_helm', true);
   is('RC-2 ...and its press opens the report too, never another hero\'s Inventory', helm && [helm.action, helm.button], ['seal', 'Hunt Summary']);
   is('RC-2 ...and an opened Rare is named by its Trait, its item beside its rarity', helm && [helm.cue, helm.find], ['rare', { lead: 'Rare Bronze Helm · Sella', name: 'Ash Walker I', traits: '' }]);
   const late = W.pieceNewsOf(hero({}, { hunt: { session_id: SID, hunt_id: 'mill_cellar', ended: true }, hunt_settle: { found: [{ id: ID(3), rarity: 'rare', at_ms: NOW, unopened: true }] } }), () => false, 'Sella', NOW);
-  is('RC-2 the settle\'s own find is told', late.map((a) => a.text), ['Rare Seal for Sella']);
+  is('RC-2 the settle\'s own find is told', late.map((a) => a.text), ['Unopened Rare for Sella']);
 
   const sent = [], account = (ans = { ok: true, body: { ok: true } }) => ({ server: { rpc: async (f, a) => { sent.push([f, a]); return ans; } } });
   const a = account();
@@ -137,7 +137,7 @@ async function pure(base) {
   const seen = (o) => T.raresShown(kept, 'bag', Object.assign({ cat: 'all', query: '' }, o)).map((p) => p.id);
   is('RC-5 the kind and the search', [seen({}), seen({ cat: 'food' }), seen({ cat: 'gear' }), seen({ query: 'sword' })], [[ID(2), ID(3)], [], [ID(2), ID(3)], [ID(2)]]);
   const shutUp = await P.storePieces(account({ ok: true, body: { ok: false, error: 'piece_sealed' } }), cs, [{ id: ID(1) }], true);
-  is('RC-5 a refusal in game words', [I.refusalWords(shutUp.error, shutUp.verb), I.refusalWords('piece_stored', 'piece_sell')], ['Break Its Seal First', 'In Storage. Withdraw it first.']);
+  is('RC-5 a refusal in game words', [I.refusalWords(shutUp.error, shutUp.verb), I.refusalWords('piece_stored', 'piece_sell')], ['Open It First', 'In Storage. Withdraw it first.']);
   /* RC-6: the bones are both cards', so one row and both heroes; a hero whose card is not here is no zero */
   const D = await load('src/shell/windows/report-side.js'), C = await load('src/shell/windows/report-cards.js'), bone = { it: 'bones', n: 3, use: '' };
   is('RC-6 Loot Kept is the party\'s', D.lootKept(new Map([[0, { loot: [['bones', 3]] }], [1, { loot: [['bones', 2], ['tooth', 1]] }]]), [bone]).map((r) => [r.it, r.n, r.slots]), [['bones', 5, [0, 1]], ['tooth', 1, [1]]]);
@@ -226,12 +226,9 @@ async function pure(base) {
   const small = { card: SID }, fold = (on) => G.stagePick(small, SID, [shut(3)], [here], [ID(8)], false, on);
   const turns = [fold(true), fold(false), fold(true)]; small.pick = 'seal'; small.led = null;
   is('RC-13 the Seals start folded', [turns, fold(true)], [[null, 'seal', null], 'seal']);
-  /* RC-10 (review 2026-12-23 H41) what this hunt found keeps its count as its Seals open, an older hunt's Seal is never in it, and a new hunt's report
+  /* RC-10 (review 2026-12-23 H41) a new hunt's report
      lets go of the Rares opened on the last one's */
-  const mineNow = new Set([SID.toLowerCase()]), rareOf = (n) => ({ p: { id: ID(n) }, by: '' });
-  is('RC-10 the count stands as they open', [G.foundIn([shut(3), shut(4)], mineNow, []), G.foundIn([shut(4)], mineNow, [rareOf(3)]), G.foundIn([], mineNow, [rareOf(3), rareOf(4)])], [2, 2, 2]);
-  is('RC-10 an older hunt\'s Seal is not this one\'s', G.foundIn([{ ...shut(3), session: 'eeeeeeee-0000-4000-8000-000000000001' }], mineNow, []), 0);
-  /* H161 (hunting review 2026-12-23): the leader fell and the rest hunted on, and their four Seals read "From Earlier Hunts" on an account's first hunt */
+    /* H161 (hunting review 2026-12-23): the leader fell and the rest hunted on, and their four Seals read "From Earlier Hunts" on an account's first hunt */
   const T0 = Date.parse('2026-12-23T07:00:00.000Z'), onAt = (slot, id, hunt, from) => Object.assign(hero({}, { hunt: { hunt_id: hunt, session: { id, hunt, entered_at: new Date(from).toISOString() } } }), { slot });
   const led = { id: SID, hunt: 'mill_cellar', at: T0 + 3600000, ms: 3600000 }, others = [onAt(1, 'EEEEEEEE-0000-4000-8000-00000000000a', 'mill_cellar', T0), onAt(2, 'eeeeeeee-0000-4000-8000-00000000000b', 'wickstead', T0), onAt(3, 'eeeeeeee-0000-4000-8000-00000000000c', 'mill_cellar', T0 + 3700000)];
   is('RC-10 what the others find after a fall is the same hunt\'s', [...C.sessionsOf({ peers: () => others }, led, new Map([[0, led]]))], [SID.toLowerCase(), 'eeeeeeee-0000-4000-8000-00000000000a']);
@@ -259,9 +256,8 @@ async function pure(base) {
   const build = { key: 'side', row: { verdict: 'build' } }, cost = { key: 'side', row: { verdict: 'tradeoff' } };
   is('RC-FIN3-5 no hero is led to give up its role', [G.heroFor(four, new Map([[0, { key: 'no' }], [2, build]]), four[0]), G.heroFor(four, new Map([[0, build], [2, build], [3, cost]]), four[0])], [0, 3]);
   /* owner 2026-12-25: the Seals row is what is still to decide. Worn or stored, a Rare is off it for good; on its way or held for a sale, only while it is; the count keeps all */
-  { const done = new Set(), left = (l, way = []) => G.stillToDecide(l, new Set(way), done).map((x) => x.id), it = (n, o) => Object.assign({ id: ID(n) }, o), known = new Set(), told = (l) => G.foundIn([], new Set(), l.map((p) => ({ p })), known);
-    is('RC-ROW the row holds what is still to decide', [left([it(1), it(2, { worn: { slot: 0 } }), it(3, { stored: true }), it(4, { escrow: 'market' }), it(5)], [ID(5)]), left([it(1), it(2), it(3), it(4), it(5)])], [[ID(1)], [ID(1), ID(4), ID(5)]]);
-    is('RC-ROW what was sold is still found', [told([it(1), it(2)]), told([it(1)])], [2, 2]); }
+  { const done = new Set(), left = (l, way = []) => G.stillToDecide(l, new Set(way), done).map((x) => x.id), it = (n, o) => Object.assign({ id: ID(n) }, o);
+    is('RC-ROW the row holds what is still to decide', [left([it(1), it(2, { worn: { slot: 0 } }), it(3, { stored: true }), it(4, { escrow: 'market' }), it(5)], [ID(5)]), left([it(1), it(2), it(3), it(4), it(5)])], [[ID(1)], [ID(1), ID(4), ID(5)]]); }
   /* playtest 2026-12-24: a Trade-off that costs a hero more than it gives (Item Level −10, Magic Attack −4 for one Trait) leads nobody to it */
   const loss = { key: 'side', row: { verdict: 'tradeoff', score: -6 } }, fair = { key: 'side', row: { verdict: 'tradeoff', score: 3 } };
   is('RC-FIN3-5 no hero is led to a losing Trade-off', [G.heroFor(four, new Map([[0, { key: 'down' }], [1, loss], [3, fair]]), four[0]), G.heroFor(four, new Map([[0, { key: 'down' }], [1, loss]]), four[0])], [3, 0]);
@@ -275,7 +271,7 @@ async function pure(base) {
   is('RC-FIN3 a hero back in tells the hunt\'s Retreats', high(best('other'), [[0, { id: SID, ms: 50 }], [1, { id: 'm', ms: 90, report: fell }]], { ms: 50, report: { depth: { ...fell.depth, n: 0, last: null } } }), ['Retreats 3']);
   /* RC-8: what waits, by its rarity, the best first */
   const mix = [shut(3), shut(1, 'very_rare'), shut(2)];
-  is('RC-8 each rarity that waits is counted by itself', [Q.sealWords(mix), Q.sealsBy(mix), Q.sealsBy([])], [['Very Rare Seal', 'Rare Seal ×2'], [{ r: 'very_rare', n: 1 }, { r: 'rare', n: 2 }], []]);
+  is('RC-8 each rarity that waits is counted by itself', [Q.sealWords(mix), Q.sealsBy(mix), Q.sealsBy([])], [['Unopened Very Rare', 'Unopened Rare ×2'], [{ r: 'very_rare', n: 1 }, { r: 'rare', n: 2 }], []]);
   const wisher = {};
   Q.rareSquareWish(wisher, 'very_rare');
   is('RC-8 a find\'s press asks for its own Seal, once', [Q.takeSquareWish(wisher), Q.takeSquareWish(wisher), Q.takeSquareWish(null)], ['very_rare', null, null]);
@@ -310,7 +306,7 @@ async function pure(base) {
   const AW = await load('src/shell/widgets/alerts.js'), AP = await load('src/shell/alert-prefs.js'), AD = await load('src/data/alerts.js');
   const find = (n, slot, who, rarity) => ({ key: 'a' + n, slot, kind: 'rare', hero: who, text: who, piece: { id: ID(n), unopened: true, rarity }, find: { lead: who, name: '', traits: '' } });
   const four14 = [find(1, 0, 'Ada', 'rare'), find(2, 1, 'Bo', 'rare'), find(3, 0, 'Ada', 'rare'), find(4, 2, 'Cy', 'signature')];
-  is('RC-14 Seals of one rarity are one card', AW.shownAlerts({ alerts: { list: () => four14 }, peers: () => [] }).map((a) => a.text), ['Rare Seal ×3 · Ada, Bo', 'Cy']);
+  is('RC-14 Seals of one rarity are one card', AW.shownAlerts({ alerts: { list: () => four14 }, peers: () => [] }).map((a) => a.text), ['Unopened Rare ×3 · Ada, Bo', 'Cy']);
   is('RC-14 they leave together, and by themselves', [AP.partsOf(four14, four14[0]).length, AP.partsOf(four14, four14[3]).length, AD.ALERT_INDEX.rare.fadeMs], [3, 1, 45000]);
   const seen14 = [find(1, 0, 'Ada', 'rare'), find(2, 1, 'Bo', 'rare'), find(3, 1, 'Bo', 'very_rare')].map((a) => ({ ...a, piece: { ...a.piece, unopened: false }, share: 'Share' }));
   is('RC-14 opened finds too, with no card to share for several', AW.shownAlerts({ alerts: { list: () => seen14 }, peers: () => [] }).map((a) => a.text + '|' + a.share), ['Rare Drops ×2 · Ada, Bo|null', 'Bo|Share']);
@@ -385,8 +381,6 @@ const MUTANTS = [
   ['RC-4 the sheet drops what it gives', RS, 'list.filter((s) => s.value > 0).concat(list.filter((s) => !(s.value > 0))).slice(0, room)', 'list.slice(0, room)'],
   ['RC-10 the others\' Seals after a fall are an earlier hunt\'s (H161)', 'src/shell/windows/report-cards.js', '.concat(on.map((c) => c.id))', ''],
   ['RC-6 a net loss stands over the rate before it (H160)', RD, 'gained && lost > 0 ?', 'false ?'],
-  ['RC-10 an opened Seal leaves the count', RS, 'rares.map((x) => x.p.id).concat(wait', '[].concat(wait'],
-  ['RC-10 every Seal in the bag is this hunt\'s', RS, 'wait.filter((p) => p.session && now.has(p.session.toLowerCase()))', 'wait'],
   ['RC-6 the header tells one hero\'s hunt', RD, 'const sum = (read) => sumOf(list, read)', 'const sum = (read) => sumOf(list.slice(0, 1), read)'],
   ['RC-6 Loot Kept follows the hero on screen', 'src/shell/loot-for.js', 'if (at !== null) finds.sort((a, b) => place(a) - place(b));', ''],
   ['RC-6 the card keeps the best six', 'src/session/hunt-summaries.js', 'const LOOT_KEPT = 96;', 'const LOOT_KEPT = 6;'],

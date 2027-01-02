@@ -14,6 +14,7 @@ import { huntName } from '../session/party-sections.js';
 import { itemName } from './widgets/bits.js';
 import { imbueOfItem } from './imbue-words.js';
 import { uiIron } from '../render/ui-skin.js';
+import { toldDrop } from '../session/find-worth.js';
 
 /** The hero's name, or "Character N" for one the server has not named. */
 export const who = (cs) => nameOf(cs) || t('shell.character', { slot: cs.slot + 1 });
@@ -29,6 +30,7 @@ function ownUnitOf(h, known) {
 /** The rare-drop alert for one arriving timeline event, or null. */
 export function rareOf(cs, ev, known) {
   if (!ev || ev.type !== 'rare_drop' || typeof ev.item !== 'string' || typeof ev.key !== 'string') return null;
+  if (!toldDrop(ev)) return null;   // plain gear nobody needs is no Rare Drop: that name is the Seals'
   const h = huntOf(cs);
   /* A PARTY MEMBER'S RARE IS THEIRS: only this character's own hero raises it, and an owner it cannot prove raises nothing
      (CLAUDE.md §6, one CharacterSession per hero). The kill that ended a party hunt reached a hero whose section no longer

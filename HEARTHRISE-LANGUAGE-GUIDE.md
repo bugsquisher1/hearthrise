@@ -44,8 +44,8 @@ Keep them apart. A button never tells a story. A creature entry never reads like
 - **Title Case:** window titles, headings, tabs, labels, buttons, statuses, and the names of items, creatures, places, Traits and talents.
 - **Sentence case with a period:** descriptions, tooltips' sentences, notifications, errors, dialogue.
 - **Confirmation titles** are questions in sentence case, with proper names capitalized: "Sell Iron Sword for 200 gp?"
-- In Title Case, keep a, an, the, and, or, for, of, on, in, to, at, by and vs. lower case unless first or last: "List on Market", "XP Loss on Death", "Auto-Open Seals".
-- **Always capitalized, even in a sentence:** Level (the hero's Level), Trait, Blessing, Rare / Very Rare / Signature, Rare Seal, Risk, Careful / Steady / Bold, Depth, Storage, Market, Premium, Crowns, and skill names (Melee, Cooking).
+- In Title Case, keep a, an, the, and, or, for, of, on, in, to, at, by and vs. lower case unless first or last: "List on Market", "XP Loss on Death", "Auto-Open Rares".
+- **Always capitalized, even in a sentence:** Level (the hero's Level), Trait, Blessing, Rare / Very Rare / Signature, Risk, Careful / Steady / Bold, Depth, Storage, Market, Premium, Crowns, and skill names (Melee, Cooking).
 - **Lower case in a sentence:** hero, party, hunt, gold, stamina, supplies, kill, health, mana.
 
 ## 4. Numbers, units and abbreviations
@@ -108,8 +108,9 @@ Keep them apart. A button never tells a story. A creature entry never reads like
 | When Supplies Run Out | On Depletion | |
 | When a Hero Dies or a Bag Fills | | the party's second choice, beside When Stamina or Supplies Run Out |
 | Keep Hunting, Everyone Returns | The Rest Hunt On, All Come Home, Return Together | the party's two answers; the Hunt Report's button stays Continue Hunting |
-| Rare Drop, Seal Found | Loot Acquired | |
-| Show Loot, Loot Kept | Ground Loot, Loot Retained | |
+| Rare Drop, Unopened Rare | Loot Acquired, Rare Seal | |
+| Loot | Loot Kept, Ground Loot, Loot Retained | one list, one heading: in the hunt and in the Hunt Report |
+| Other Loot, Other Gear, Materials | Junk, Common Loot | the line a hunt's ordinary loot folds into |
 | Next Level | To Level 26 | time or XP to it |
 | Estimated Return | Ends In | only when the party really comes home then |
 
@@ -149,7 +150,7 @@ Keep them apart. A button never tells a story. A creature entry never reads like
 
 "Your Heroes" means the account's heroes. "Party" means whoever hunts together, whoever owns them. "Leader", "Tank" and "Healer" are roles, not owners. Show a friend's hero with the player's name beside it.
 
-### Hunt Report and seals
+### Hunt Report and Rares
 | Use | Not | Note |
 |---|---|---|
 | Party Returned, Party Retreated | Returned Together, Party Fell Back | |
@@ -160,13 +161,13 @@ Keep them apart. A button never tells a story. A creature entry never reads like
 | Levels Gained, Skills Advanced, Best XP/h, Personal Best | | |
 | Blessing Consumed | Blessing Used | |
 | Consumed · 50% Less XP Lost | Used, Loss Halved | |
-| Break Seal | Open It | opens one |
+| Open | Break Seal, Open It | opens one |
 | Open All (5) | Break All 5 | |
-| Auto-Open Seals, Auto-Open: Off | Auto Open | |
-| Rare Seal ×2 | Unopened Rare Drops, 2 Sealed | |
+| Auto-Open Rares | Auto Open, Auto-Open Seals | |
+| Unopened Rare ×2 | Rare Seal ×2, 2 Sealed | |
 | Left-click to open. | Click: Open | |
 
-Seals are named for their rarity: Rare Seal, Very Rare Seal, Signature Seal. The group is "Seals", so a heading never uses one rarity's name for all three.
+"Seal" is not a word for loot (Tyler, 2027-01-01: "seals/loot kept etc is just kind of confusing"). A Rare still closed is named for its rarity: Unopened Rare, Unopened Very Rare, Unopened Signature. The group is "Unopened Rares". Items whose own name holds the word keep it: Warden's Seal.
 
 ### Inventory, gear and Storage
 | Use | Not | Note |
@@ -300,8 +301,7 @@ Never swap average, median, estimated value and last sale. Name the number for h
 
 Order: name, what it does, current value, requirement or cost, control.
 
-> **Rare Seal ×2**
-> Contains a Rare item.
+> **Unopened Rare ×2**
 > Left-click to open.
 > Auto-Open: Off
 
@@ -312,7 +312,7 @@ Order: name, what it does, current value, requirement or cost, control.
 
 ## 9. Notifications, confirmations, errors, empty states
 
-- **Notification:** what happened, in one sentence, with the number. "Iron Sword sold for 200 gp." "Aldric reached Level 65." "Rare Seal found." "Maela has run out of drinks." No congratulations.
+- **Notification:** what happened, in one sentence, with the number. "Iron Sword sold for 200 gp." "Aldric reached Level 65." "Unopened Rare for Maela." "Maela has run out of drinks." No congratulations.
 - **Supply notice:** who, what, and what happens next, from the settings actually in force. "Maela has 12 minutes of Goldenroot Tea left." "Maela is buying Goldenroot Tea for 3 gp each." "The party will return to town when Maela runs out of drinks." only when Return Together is set.
 - **Death:** "Aldric was slain by Hobb." Then rows: XP Lost, Skill Progress Lost, Blessing Consumed.
 - **Confirmation:** the whole act as a question. "Spend 150,000 gp to upgrade the Kitchen?" [Upgrade] [Cancel]. "Return all four heroes to Havora?" [Return to Town] [Cancel].
@@ -500,7 +500,7 @@ Check here before writing about these. Sources are files in `set/v0.3.37`.
 15. **Stopping a job.** Finished items and their XP stay. Ingredients of sets not started come back, and so does the unused share of the fee.
 16. **Blessing figures** in a hunt report are Level XP, with "+ skill XP" when skill progress was protected too.
 17. **An unarmed hero in a hunt** can't equip a weapon until town. An armed hero can swap to another weapon of the same type during a hunt, so "Weapons can be changed only in town" is false.
-18. **"Rare Drops" and "Rare Seals" are different counts.** The first is plain items that only drop as Rares, in the sell confirmation. The second is unopened Rares.
+18. **"Rare Drops" and "Unopened Rares" are different counts.** The first is plain items that only drop as Rares, in the sell confirmation. The second is unopened Rares.
 19. **A yes/no test on the Action Bar** needs its own "is" (Polish "jest", Portuguese "é" or "está"), in the sentence and in the tooltip. The game turns "is" into "is not"; without it, the test and its opposite read the same. `tests/lang-pack.mjs` LP-14 checks it.
 
 ### Armor numbers before v0.3.37 (history)

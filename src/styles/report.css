@@ -91,8 +91,10 @@
 /* the header, the stage and Loot Kept say these; the card's own nodes stay for a climb's and a training card */
 :root[data-ui="iron"] .is-told .rr-left > :is(.hres, .ir-res-head, .hsum-party, .hsum-h-loot, .hsum-finds, .hsum-rares, .hsum-loot, .hsum-series, .hsum-loss) { display: none; }
 :root[data-ui="iron"] .rr-left > :is(.rp-boss, .rp-seals) { order: 0; }
-:root[data-ui="iron"] .rr-left > .rp-deaths { order: 1; }
-:root[data-ui="iron"] .rr-left > .rp-loot { order: 2; }
+:root[data-ui="iron"] .rr-left > .rp-loot { order: 1; }
+:root[data-ui="iron"] .rr-left > .rp-deaths { order: 2; }
+/* one Loot list: under the Rares' shelf the other finds carry no second heading */
+:root[data-ui="iron"] .rp-seals:not([hidden]) ~ .rp-loot > .ik-sec { display: none; }
 :root[data-ui="iron"] .rr-left > .rp-net { order: 3; }
 :root[data-ui="iron"] .rr-left > .rp-facts { order: 4; }
 :root[data-ui="iron"] .rr-left > .rp-high { order: 5; }
@@ -493,3 +495,9 @@
 :root[data-ui="iron"] .rp-seals.is-folded > .ik-sec { flex: 1; margin: 0; }
 :root[data-ui="iron"] .rp-seals.is-folded > .rp-shelf { display: flex; justify-content: flex-end; gap: calc(2 * var(--m-ap)); margin: 0; }
 :root[data-ui="iron"] .rp-seals.is-folded :is(.rr-auto, .rp-rows, li:has(> .is-empty)) { display: none; }
+
+/* the loot that is no find, as two rows that open their squares (report-loot.js) */
+:root[data-ui="iron"] .rp-rest-b { display: flex; justify-content: space-between; width: 100%; padding: 3px 0; border: 0; background: none; font: inherit; color: var(--k-label); cursor: pointer; }
+:root[data-ui="iron"] .rp-rest-b[hidden] { display: none; }
+:root[data-ui="iron"] .rp-rest-b > b { color: var(--k-ink); }
+:root[data-ui="iron"] .rp-rest-b:is(:hover, [aria-pressed="true"]) > span { color: var(--k-title); text-decoration: underline; text-underline-offset: 3px; }

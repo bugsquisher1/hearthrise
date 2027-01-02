@@ -53,8 +53,6 @@ const served = (id, k, type, said, more) => own(id, k, type, Object.assign({ sco
 
 const NEW_ROWS = [
   own('text.from', 'who', 'choice', { default: TEXT_FROM.initial, options: TEXT_FROM.values.map((value) => Object.freeze({ value, k: 'who_' + value })), bind: Object.freeze({ store: 'residue', field: TEXT_FROM.field }) }),
-  /* the drops a fallen creature shows: the loot feed's button writes the same pick (src/hunt-view/ground-loot.js, values GROUND_LOOT in src/session/residue.js) */
-  own('loot.ground', 'gloot', 'choice', { default: 'all', options: ['all', 'value', 'rare', 'none'].map((value) => Object.freeze({ value, k: 'gloot_' + value })), bind: Object.freeze({ store: 'residue', field: 'groundLoot' }) }),
   /* a panel to a player, on the HUD page with the rest; no widget of the HUD's own, so it can't be moved apart from the bar it stands on */
   own('panel.effects', 'hud_fx', 'toggle', { default: STATUS_FX.defaultOn, bind: Object.freeze({ store: 'residue', field: STATUS_FX.field }) }),
   pick('text.size', 'size', TEXT_SIZE),
@@ -115,7 +113,7 @@ export const PAGES = Object.freeze([
   page('hud', sec('hud', 'hero', Object.keys(PLAN), 'plan')),
   page('display', sec('screen', 'device', ['ui.style', 'screen.stats'])),
   page('combat',
-    sec('presets', 'hero', ['text.from', 'loot.ground', ...FLOATS.flatMap((f) => FLOAT_TARGETS.map((t) => 'float.' + f + '.' + t))], 'presets')),
+    sec('presets', 'hero', ['text.from', ...FLOATS.flatMap((f) => FLOAT_TARGETS.map((t) => 'float.' + f + '.' + t))], 'presets')),
   page('effects', sec('shown', 'all', ['fx.party', 'fx.basic', 'fx.bits', 'fx.edge']), sec('opacity', 'all', ['fx.self', 'fx.peer', 'fx.monster', 'fx.marks'])),
   page('sound', sec('sound', 'all', ['sound.fight', 'sound.loot', 'sound.ui', 'sound.ambient', 'sound.place', 'sound.back'])),
   page('alerts', sec('background', 'device', ['alert.desk'], 'desk'), sec('when', 'all', ALERT_PICKS.map((p) => 'alert.' + p.id))),

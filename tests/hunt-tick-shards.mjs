@@ -1164,20 +1164,18 @@ const SPAN_ARMS = {
       await db.query(`select set_config('request.jwt.claim.sub', '', true)`);
       return r;
     };
-    /* the player's own settle (the hunt re-read the client's catch-up runs), its engine on the CPU clock */
+    /* the player's own settle (the hunt re-read the client's catch-up runs). Every run measures RUN_MS, whatever this machine is: three slices fit a
+       call's budget, as on the edge. OUTAGE holds a player's settle to the edge's limit on the real CPU clock */
+    const RUN_MS = 300, still = () => 0;
     const playerSettle = async () => {
-      const budget = M.HS.engineBudget(undefined, cpuClock, cpuClock);
+      const budget = M.HS.engineBudget(undefined, fakeClock(RUN_MS), still);
       const v = await M.HS.settleHunt({ exec, user: lead, slot: 0, mode: 'settle', bucket: null, project: true, live: true, budget });
       return { v, budget };
     };
-    /* three rounds at the edge's speed. A runner whose slices cost over 350 ms of CPU each fits one or two in the budget where the edge fits three
-       (2026-12-30, a GitHub machine at half speed): it gets the rounds its own speed needs, and a catch-up that stops early on a fast one is still red */
-    /* ...judged by any of the calls, not the last: the last one plays what is left, a few cheap seconds, and a slow machine read as fast just as its third
-       round ended, with the hunt caught up and the verb not asked again (full run 53241649005) */
-    const slowRun = () => caught.some((c) => c.budget.runs > 0 && c.budget.spentMs / c.budget.runs > 350);
+    /* three rounds: ten minutes are four slices, two calls at three a call, and one round to spare */
     const until = async (label, settle) => {
       const seen = [];
-      for (let round = 0; round < (slowRun() ? 7 : 3); round++) {
+      for (let round = 0; round < 3; round++) {
         const r = await verb();
         if (r && r.ok === true) return { rounds: round, seen };
         seen.push(r && r.error);
@@ -1197,7 +1195,7 @@ const SPAN_ARMS = {
 
     /* BROWSER CLOSED: the tick has taken two slices, the player returns and edits its setup */
     const sel = p.uids.map((u, i) => ({ user_id: u, slot: 0, session_id: p.sids[i] }));
-    for (let k = 0; k < 2; k++) await M.TK.runTick({ exec, engineClock: cpuClock, swingClock: cpuClock, body: { op: 'tick', roster: [], cadence_ms: 10000, flush_ms: 90000, hunts: sel } });
+    for (let k = 0; k < 2; k++) await M.TK.runTick({ exec, engineClock: fakeClock(RUN_MS), swingClock: still, body: { op: 'tick', roster: [], cadence_ms: 10000, flush_ms: 90000, hunts: sel } });
     if (!(nowMs - (await clock()) > 20000)) problems.push('CONTROL closed: two tick fires already caught the hunt up');
     const a = await until('browser closed', viaPlayer);
     if (a && !a.seen.length) problems.push('CONTROL closed: the verb was never refused (no outage to catch up)');
@@ -1223,6 +1221,9 @@ const SPAN_ARMS = {
     for (const c of caught) {
       const body = c.v.body || {};
       if (c.v.outcome !== 'paid') { problems.push(`a catch-up settle answered ${c.v.outcome}/${c.v.reason}`); continue; }
+      if (body.hunt_behind_ms > 20000 && c.budget.spentMs < c.budget.limitMs) {
+        problems.push(`a catch-up call stopped early: ${body.hunt_behind_ms} ms behind after ${body.hunt_slices || 1} slice(s), ${c.budget.spentMs} of ${c.budget.limitMs} ms spent`);
+      }
       if (!(c.budget.spentMs < M.HS.EDGE_CPU_MS)) problems.push(`a catch-up call ran ${Math.round(c.budget.spentMs)} ms of engine (${c.budget.runs} runs), over ${M.HS.EDGE_CPU_MS}`);
       if (!Number.isFinite(body.hunt_behind_ms)) problems.push('a catch-up answer carries no hunt_behind_ms');
       if (!body.state || !Number.isSafeInteger(body.version)) problems.push('a catch-up answer carries no envelope');
@@ -1329,6 +1330,10 @@ const MUTANTS = [
     from: "    const projected = o.project === true && !(mode === 'settle' && plan.toMs < plan.endMs);", to: '    const projected = o.project === true;' },
   { arm: 'CATCH-UP', name: '[tick-span] the player door settles one slice a call (a mid-hunt verb fails for minutes)', file: join(FN, 'hunt-settle.js'),
     from: "  if (mode !== 'settle' || first.outcome !== 'paid') return first;", to: '  return first;' },
+  { arm: 'CATCH-UP', name: '[tick-span] a player call stops at half its budget', file: join(FN, 'hunt-settle.js'),
+    from: 'const budgetSpent = (b) => b.spentMs >= b.limitMs ||', to: 'const budgetSpent = (b) => b.spentMs >= b.limitMs / 2 ||' },
+  { arm: 'CATCH-UP', name: '[tick-span] a player call takes two slices at most', file: join(FN, 'hunt-settle.js'),
+    from: 'export const HUNT_PLAYER_SLICES_MAX = 8;', to: 'export const HUNT_PLAYER_SLICES_MAX = 2;' },
   { arm: 'FOLD', name: '[fold] a save reaches 2 minutes, so a hunt saved every 3 takes two', file: join(FN, 'hunt-settle.js'),
     from: 'export const HUNT_SETTLE_SPAN_MS = 3 * 60000;', to: 'export const HUNT_SETTLE_SPAN_MS = 2 * 60000;' },
   { arm: 'OUTAGE', name: '[tick-span] THE BUG: the settle span is the pre-fix 15 min', file: join(FN, 'hunt-settle.js'),

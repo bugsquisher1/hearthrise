@@ -117,8 +117,9 @@ const PRUNE_AFTER_MS = 7 * 24 * 3600 * 1000;
    (a restore touches its files), because the snapshot a lane keeps restoring is
    the one it needs. 600 MB since the cache is shared by every worktree
    (2026-11-19): a whole-chain snapshot is ~31 MB gzip at 795 files, and every
-   chain tip in flight holds two (the plain chain and schema-drift's seeded one). */
-const DISK_MAX_BYTES = Number(process.env.HR_PGLITE_CACHE_MAX_MB || 600) * 1024 * 1024;
+   chain tip in flight holds two (the plain chain and schema-drift's seeded one).
+   1,500 MB since 2027-01-02: a tip is 80 to 90 MB at 1,714 files, main shares four of them, and one replay from nothing keeps eight checkpoints. */
+const DISK_MAX_BYTES = Number(process.env.HR_PGLITE_CACHE_MAX_MB || 1500) * 1024 * 1024;
 
 function memPut(key, entry) {
   MEM.delete(key);
@@ -697,6 +698,8 @@ export function fingerprintsIn(dir) {
  * @param {number}   [o.firstPatched]  index of the first mutant-patched step: the snapshot this run
  *                                 takes stops there and lives in memory only (a mutant's prefix is
  *                                 reused by its own loop, not by the next process)
+ * @param {boolean}  [o.keepPrefix] ...unless the loop runs each mutant in a process of its own: what stands before
+ *                                 the first patched step is the real chain, and it is kept on disk for the next one
  * @param {(db:any)=>Promise<void>} o.build0      fixture + scaffold on a fresh database
  * @param {(db:any, i:number)=>Promise<void>} o.applyStep  apply step i; throws on failure
  * @param {(db:any)=>Promise<void>} [o.session]   per-boot session state (runs on both paths)
@@ -707,11 +710,11 @@ export function fingerprintsIn(dir) {
  * @returns {Promise<{db:any, restoredAt:number, endCapture:()=>number, restoreMs:number, applyMs:number}>}
  */
 export async function bootChain({ PGlite, baseParts, steps, stopAt = steps.length,
-  firstPatched = steps.length, build0, applyStep, session, onBoot, onStep }) {
+  firstPatched = steps.length, keepPrefix = false, build0, applyStep, session, onBoot, onStep }) {
   const use = cacheEnabled();
   const keys = chainKeys(baseParts, steps);
   const snapAt = Math.min(stopAt, firstPatched);
-  const persist = firstPatched >= stopAt;
+  const persist = firstPatched >= stopAt || keepPrefix;
   let db = null; let restoredAt = 0; let endCapture = () => 0; let restoreMs = 0;
   const onDisk = use ? await diskKeys() : new Set();
   if (use && process.env.HR_PGLITE_CACHE_NO_READ !== '1') {

@@ -102,6 +102,14 @@ function selftest() {
     go(['--warm'], { HR_PGLITE_CACHE_DIR: lie, HR_MIGRATIONS_DIR: mig, ...names });
     const l = go(['--hold', `--dir=${lie}`], names);
     ok('MUTANT: another chain\'s end under this chain\'s name is red, and named', l.code === 1 && /WRONG .*step 24/.test(l.out), l.out.trim().split('\n')[0]);
+    /* a fault planted in the file itself (schema-replay.mjs plantedEnv): what stood before it is kept and true, its own broken database never is */
+    const mig2 = join(tmp, 'migrations-planted'); cpSync(join(ROOT, 'supabase', 'migrations'), mig2, { recursive: true, filter: (src) => !/\.\w+$/.test(src) || src.endsWith('.sql') });
+    const late = go(['--which', '--at=12']).out.trim(); writeFileSync(join(mig2, late), `${readFileSync(join(mig2, late), 'utf8')}\ncreate table if not exists public.hr_cache_poison_probe (x int);\n`);
+    const after = Object.keys(fingerprintsIn(good)); const own = (env) => { const d = mkdtempSync(join(tmp, 'planted-')); return { r: go(['--warm'], { HR_PGLITE_CACHE_DIR: d, HR_MIGRATIONS_DIR: mig2, ...env }), d, keys: Object.keys(fingerprintsIn(d)) }; };
+    const named = own({ HR_PLANTED_MIGRATION: late }), still = go(['--hold', `--dir=${named.d}`]), not = own({});
+    ok('a planted file named: one snapshot kept, the real chain up to it', named.r.code === 0 && named.keys.length === 1 && / 1 of 1 shared/.test(still.out) && still.code === 0, `${named.keys.length} kept, ${still.out.trim().split('\n').at(-1)}`);
+    ok('MUTANT: not named, its broken end is kept', not.keys.length === 1 && !after.includes(not.keys[0]) && / 0 of 1 shared/.test(go(['--hold', `--dir=${not.d}`]).out));
+    ok('MUTANT: a name that is no file of the chain stops the replay', own({ HR_PLANTED_MIGRATION: 'nobody.sql' }).r.code !== 0);
     const flipped = copy(good); for (const f of readdirSync(flipped).filter((x) => x.endsWith('.json'))) writeFileSync(join(flipped, f), readFileSync(join(flipped, f), 'utf8').replace(/"fp":"\w{4}/, '"fp":"0000'));
     ok('MUTANT: a changed fingerprint is red', go(['--hold', `--dir=${flipped}`]).code === 1);
     ok('MUTANT: --hold handed a snapshot to start from replays from zero all the same', go(['--hold', `--dir=${good}`], { HR_PGLITE_CACHE_DIR: copy(good) }).code === 0);
@@ -120,6 +128,6 @@ try {
   if (argv.includes('--selftest')) process.exitCode = selftest();
   else if (argv.includes('--warm')) process.exitCode = await warm(end);
   else if (argv.includes('--hold')) process.exitCode = await hold(end, opt('dir') || join(process.env.RUNNER_TEMP || tmpdir(), 'shared-db'));
-  else if (argv.includes('--which')) { const f = (await chainFiles()).map(([n]) => n); console.log(f.slice(f.indexOf('schema.sql') + 3).find((n) => existsSync(join(process.env.HR_MIGRATIONS_DIR || join(ROOT, 'supabase', 'migrations'), n)))); }
+  else if (argv.includes('--which')) { const f = (await chainFiles()).map(([n]) => n); console.log(f.slice(f.indexOf('schema.sql') + Number(opt('at') || 3)).find((n) => existsSync(join(process.env.HR_MIGRATIONS_DIR || join(ROOT, 'supabase', 'migrations'), n)))); }
   else { console.error('usage: node tools/shared-db.mjs --warm | --hold [--dir=D] | --selftest'); process.exitCode = 2; }
 } catch (e) { console.error(e.stack || e.message); process.exitCode = 2; }

@@ -58,7 +58,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFile, readdir } from 'node:fs/promises';
-import { join, normalize } from 'node:path';
+import { basename, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bootChain, MIN_PREFIX_FILES } from './pglite-template.mjs';
 import { isMain } from './_is-main.mjs';
@@ -223,6 +223,10 @@ export function replayScopeError({ patches, upTo, fullChain } = {}) {
   }
   return null;
 }
+
+const PLANTED = 'HR_PLANTED_MIGRATION';
+/** The environment for a child that replays the chain while `file` (a migration) holds a planted fault on disk. */
+export const plantedEnv = (file) => ({ ...process.env, [PLANTED]: basename(file) });
 
 /* ── EVERY REPLAY IS CLOSED BY SOMEONE (lane/fix135-boss-call-db, 2026-11-17) ──
    A replay restored from a snapshot is NEVER garbage-collected: the itimer chain
@@ -437,6 +441,12 @@ export async function bootReplay({ patches, seedBefore, tolerant = false, upTo, 
   const order = files.map(([n]) => n);
   const stopAt = upTo !== undefined ? order.indexOf(upTo) + 1 : files.length;
   const patchedNames = patches ? [...patches.keys()].filter((k) => (patches.get(k) || []).length) : [];
+  /* A FAULT PLANTED IN THE FILE ITSELF (plantedEnv): the child that replays it sees one changed text and no patch, so it kept a 60 to 90 MB copy of its
+     broken database at every checkpoint and at the end. Two faults filled the 600 MB and pushed out what every other test restores, so the
+     next fault began from nothing: 17 faults took over 90 minutes beside two other tests (look 53184870241). Named, nothing past it is kept. */
+  const planted = process.env[PLANTED] || '';
+  if (planted && !order.includes(planted)) { const e = new Error(`${PLANTED} names a file not in the chain: "${planted}"`); e.harness = true; throw e; }
+  if (planted) patchedNames.push(planted);
   const firstPatched = patchedNames.length ? Math.min(...patchedNames.map((n) => order.indexOf(n))) : files.length;
   const applied = [];
   const failures = [];
@@ -492,6 +502,7 @@ export async function bootReplay({ patches, seedBefore, tolerant = false, upTo, 
       })),
       stopAt,
       firstPatched,
+      keepPrefix: !!planted,
       session,
       build0,
       applyStep,

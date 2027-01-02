@@ -368,6 +368,8 @@ async function names(open, shot, fails) {
   const go = '.rdy [data-hs-act="go-prep"]', ready = '[data-hs-win="hunts"] [data-hs-act="to-ready"]';
   await wait(page, (q) => !!document.querySelector(q), ready);
   await page.click(ready).catch(() => {});
+  await wait(page, () => !!document.querySelector('.rdy-more'));
+  await page.click('.rdy-more').catch(() => {});   // the loadouts stand behind More Settings
   await wait(page, (q) => !!document.querySelector(q), go);
   if (!await page.locator(go).count()) fails.push('LD-9 Hunts has no way to edit the loadouts it lists');
   else {

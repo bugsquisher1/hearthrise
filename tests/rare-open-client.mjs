@@ -160,7 +160,7 @@ async function pure(base) {
   /* the figure over the party's XP is the party's, one hero's is not called that (Fable review 2026-12-23 A3) */
   is('RC-6 the hourly XP says whose it is', [rates([half])[0], rates([half, half])[0]], ['2,000 XP/h', '4,000 Party XP/h']);
   is('RC-6 a hero back for the last seconds takes no rate away (H176)', [rates([half, half, brief]), rates([brief, brief])], [['4,100 Party XP/h', '2,010 gp/h', '120 kills/h'], ['', '', '']]);
-  const kills = (order) => D.highlightsOf({}, new Map(order.map((slot) => [slot, { first: [['drain_rat'], ['sump_slime']][slot] }])), []).map((r) => r[1]);
+  const kills = (order) => D.highlightsOf({}, new Map(order.map((slot) => [slot, { first: [['drain_rat', 'rat_king'], ['gnawler', 'sump_slime']][slot] }])), []).map((r) => r[1]);
   is('RC-6 Loot Kept is in one order from any hero', from(1), from(0));
   /* the ended hunt's card keeps every kind the hero found (12-23: a card held the best six, so Bones ×42 left Loot Kept as the hunt ended); the Top loot list of today's report still leads with six */
   const HS = await load('src/session/hunt-summaries.js'), ten = Array.from({ length: 10 }, (_, i) => ['kind_' + i, i + 1]), kept10 = HS.sanitizeSummary({ id: 's', loot: ten }).loot, all = LF.topLoot([], kept10, [], 'a', 0);
@@ -177,8 +177,8 @@ async function pure(base) {
     is('RC-6 ...and the press, the line and the columns name one hero, and why', [p && p.hero.read('name') || p && p.hero.slot, p && RW.whyOn(p, two)], ['Yeva', "Medium Armor suits Yeva's role"]); }
   is('RC-6 ...and says what Item Details says of it', [RW.itemSays([geared(0, 'Brannoc', { weapon: 'practice_club' }), geared(1, 'Nell', { weapon: 'practice_sword', shield: 'practice_shield' })], 'kingsgrate'), RW.itemSays([cs], 'bones')], ['Trade-off for Nell', '']);
   is('RC-6 Top Loot is a hero\'s best six', LF.topLoot([], kept10).map((r) => r.it), ten.slice(0, 6).map((r) => r[0]));
-  /* six kinds killed for the first time and room for four: the Rat King was the one left out (2026-12-23) */
-  is('RC-6 a boss leads the first kills', D.highlightsOf({}, new Map([[0, { first: ['drain_rat', 'sump_slime', 'culvert_bat', 'cistern_spider', 'rat_king'] }]]), []).map((x) => x[1])[0], D.highlightsOf({}, new Map([[0, { first: ['rat_king'] }]]), [])[0][1]);
+  /* a boss's first kill is a highlight, any other creature's is not (Tyler 2027-01-02: "What's the first kill thing about?") */
+  is('RC-6 a boss alone has a First Kill line', D.highlightsOf({}, new Map([[0, { first: ['drain_rat', 'sump_slime', 'culvert_bat', 'cistern_spider', 'rat_king'] }]]), []).map((x) => x[1]), ['Rat King']);
   is('RC-6 the first kills are in one order from any hero', [kills([1, 0]), kills([0, 1]).length], [kills([0, 1]), 2]);
   is('RC-6 the header is the same from any hero', heads([back, three]), heads([three, back]));
   is('RC-6 a running hunt says the Depth it stands at, a finished one its deepest', [C.depthSaid({ deep: 5, held: 2 }, true), C.depthSaid({ deep: 5, held: 2 }, false), C.depthSaid({ deep: null, held: 2 }, false), C.depthSaid(null, true)], [2, 5, 2, 0]);
@@ -200,9 +200,10 @@ async function pure(base) {
   is('RC-7 damage or healing a second', ['tank', 'healer', 'damage'].map((id) => facts(id).slice(1)), [['DPS 20', 'Damage Dealt 72,000'], ['HPS 3', 'Damage Dealt 72,000'], ['DPS 20', 'Damage Taken 3,600']]);
   const best = (session) => hero({}, { name: 'Oren', hunt_bests: { min_ms: 1, grounds: {}, latest: { session, hunt: 'mill_cellar', mode: 'solo', xp_h: 2418000, prev: 9 } } });
   const high = (o, cards, cur = {}) => D.highlightsOf(cur, new Map(cards), [o]).map((r) => r[0] + ' ' + r[1]);
-  is('RC-7 the best and the first kill', high(best(SID), [[0, mine]]), ['Personal Best 2,418,000 XP/h', 'First Kill Giant Rat']);
-  is('RC-7 another hunt\'s best is not this one\'s', high(best('other'), [[0, mine]]), ['First Kill Giant Rat']);
-  is('RC-7 one creature is one line', high(best('other'), [[0, mine], [1, mine]]), ['First Kill Giant Rat']);
+  const felled = { ...mine, first: ['rat', 'rat_king'] };
+  is('RC-7 the best and the first kill', high(best(SID), [[0, felled]]), ['Personal Best 2,418,000 XP/h', 'First Kill Rat King']);
+  is('RC-7 another hunt\'s best is not this one\'s', high(best('other'), [[0, felled]]), ['First Kill Rat King']);
+  is('RC-7 one creature is one line', high(best('other'), [[0, felled], [1, felled]]), ['First Kill Rat King']);
   const pair = (a, b) => D.highlightsOf({}, new Map([[0, { id: SID }], [1, { id: 'm' }]]), [a, b].map(([xp, id], slot) => Object.assign(hero({}, { name: ['Oren', 'Maela'][slot], hunt_bests: { min_ms: 1, grounds: {},
     latest: { session: id, hunt: 'mill_cellar', mode: 'party', xp_h: xp, prev: 9 } } }), { slot }))).map((r) => r[0] + ' ' + r[1]);
   is('RC-7 one best for the party, else a name each', [pair([500, SID], [500, 'm']), pair([500, SID], [400, 'm']), pair([500, SID], [500, 'old'])],
@@ -391,7 +392,7 @@ const MUTANTS = [
   ['RC-6 a boss\'s drop stands after every trade-off (H171)', 'src/shell/loot-for.js', 'at !== null && isRareOnly(it) ? -0.5 : f && f.verdict in RANK ? RANK[f.verdict] : ', 'f && f.verdict in RANK ? RANK[f.verdict] : at !== null && isRareOnly(it) ? 2.5 : '],
   ['RC-6 today\'s Top Loot moves too', 'src/shell/loot-for.js', 'at !== null && isRareOnly(it) ? -0.5 : ', 'isRareOnly(it) ? -0.5 : '],
   ['RC-6 a trade-off is told as an upgrade (H171)', 'src/shell/windows/report-wear.js', "row.verdict === 'best' ? 'summary.for_upgrade'", "row ? 'summary.for_upgrade'"],
-  ['RC-6 a boss killed for the first time is left out', RD, '.sort((a, b) => Number(!!MONSTERS[b].boss) - Number(!!MONSTERS[a].boss))', ''],
+  ['RC-6 every creature has a First Kill line', RD, 'MONSTERS[m] && MONSTERS[m].boss)', 'MONSTERS[m])'],
   ['RC-6 the figures shown turn to dashes as the hunt is left', RD, 'if (cur && cur.live) HELD.set(', 'if (false) HELD.set('],
   ['RC-6 another hunt keeps the last one\'s figures', RD, ' && had.id === cur.id ? had.sums', ' ? had.sums'],
   ['RC-6 one short part takes the rates away (H176)', 'src/shell/windows/report-side.js', 'rated = list.some(has);', 'rated = list.every(has);'],

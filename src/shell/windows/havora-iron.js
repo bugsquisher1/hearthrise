@@ -249,7 +249,7 @@ function build(root, again) {
 
 function patchChestPage(host, ctx, repaint) {
   if (!CHEST.body) { text(host, CHEST.words()); CHEST.load(repaint); return; }
-  if (!host.hasAttribute('data-built')) { attr(host, 'data-built', ''); text(host, ''); CHEST.body.buildChest(host, ctx); }
+  if (!host.hasAttribute('data-built')) { attr(host, 'data-built', ''); text(host, ''); const { buildChest: build } = CHEST.body; build(host, ctx); }
   CHEST.body.patchChest(host, ctx, chestOf(ctx.character));
 }
 

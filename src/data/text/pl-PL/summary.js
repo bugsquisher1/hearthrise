@@ -260,6 +260,7 @@ export const SUMMARY = {
   rp_more: 'Jeszcze {count}',
   rp_to_next: '{pct}% do Poziomu {level}',
   rp_levels: { one: 'Zdobyto 1 Poziom', other: 'Zdobyte Poziomy: {count}' },
+  rp_party_xp: 'XP drużyny',
   rp_party_levels: 'Poziomy zdobyte przez drużynę: {count}',
   rp_seal: { one: 'Nieotwarty {rarity} przedmiot', other: 'Nieotwarty {rarity} przedmiot ×{n}' },
   rp_drops: { one: '{rarity} łup', other: '{rarity} łup ×{n}' },

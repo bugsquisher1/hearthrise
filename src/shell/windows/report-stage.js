@@ -411,6 +411,8 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   attr(store, 'title', shut || null); attr(store, 'data-off-why', shut || null);
   patchSell(el.querySelector('.rr-sell'), st, cs, p, loose); patchSalvage(el.querySelector('.rr-salvage'), st, cs, p, loose);
   patchDetails(root, ctx, { cur, cards, heroes, hero: st.hero });
+  /* one thing at a time (owner 2027-01-01): the Rares first; the goals, the upgrades' window and the sale of spare gear come once they are open */
+  cls(root, 'is-unopened', wait.length > 0 && !!cur && !cur.live);
   patchSide(root, ctx, { cur, cards, heroes, account, kept: haul, told: sums, coming: newest && !end && comingHome(ctx, cur), side: sideOf(st, !!p), newest, first, end, way: on2.next || on2.party, step, town, sc, risk, recruiting: on2.party, st, stacks, finds, sealed: sealed || busy, folded: st.fold && (!p || !!find), sec });
   /* the message line: the last press's answer, else why the chosen hero's Equip is off */
   text(el.querySelector('.rr-msg'), st.msg || (hold ? t('details.why_equip', { why: hold.town ? t('details.why_town') : hold.why }) : ''));

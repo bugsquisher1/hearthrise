@@ -189,6 +189,13 @@ export async function openWin(page, key, id) {
   /* Chat stands open from the start (Esc passes it by): a caret left in its field would take the key */
   await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
   await page.keyboard.press(key);
+  /* Havora has no key of its own (one Great Hearth, 2027-01-01): on a computer it is a pennant of the Great Hearth's window, in the old look its line in Places */
+  if (id === 'havora' && await waitWin(page, 'hearth', 9000)) {
+    if (await page.evaluate(() => { const p = document.querySelector('[data-hs-win="hearth"] .ti-flag[data-tab="round"]'); if (p) p.click(); return !!p; })) return wait(page, () => { const p = document.querySelector('.is-page[data-hs-win="havora"] .ti-pan'); return !!p && !!p.textContent; }, null, 25000);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(160);
+    await page.evaluate(() => document.querySelector('[data-hs-act="launch-group"][data-hs-group="town"]').click()); await page.waitForTimeout(250);
+    await page.evaluate(() => document.querySelector('[data-hs-act="launch-pick"][data-hs-open="havora"]').click());
+  }
   /* built, and a window behind a door (src/shell/window-door.js) past its loading line. The wait is a ceiling: a busy machine took over 3 s to
      fetch a window's file (social-iron and character-iron read "did not open" on a clean copy), and one that never opens is red all the same */
   return waitWin(page, id, 25000);

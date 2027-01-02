@@ -56,6 +56,7 @@
 :root[data-ui="iron"] .so-party[data-short][data-tab="party"] .so-low, :root[data-ui="iron"] .so-party[data-tab="more"] :is(.so-camp, .so-seats) { display: none; }
 :root[data-ui="iron"] .so-party[data-tab="more"] .so-p-invites { display: none; }
 /* the hall: its stone, the fire's light on it, the fire itself (24 frames, 95 ms each) */
+:root[data-ui="iron"] .so-p-party > :is(.so-camp, .so-seats) { align-self: center; }   /* the fire in the middle of a window as wide as Overview */
 :root[data-ui="iron"] .so-camp { position: relative; flex: none; width: 800px; height: 214px; margin-top: 8px; overflow: hidden; box-shadow: 0 0 0 var(--m-ap) var(--k-void), inset 0 0 0 1px var(--k-groove); }
 :root[data-ui="iron"] .so-camp :is(i, canvas, .so-fig) { position: absolute; pointer-events: none; }
 :root[data-ui="iron"] .so-hall { inset: 0; background: url('../../assets/ui/iron/social/hall.png') 0 0 / 800px 214px no-repeat; }

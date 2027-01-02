@@ -260,6 +260,7 @@ export const SUMMARY = {
   rp_more: 'Mais {count}',
   rp_to_next: '{pct}% para o Nível {level}',
   rp_levels: { one: '1 Nível Ganho', other: '{count} Níveis Ganhos' },
+  rp_party_xp: 'XP do Grupo',
   rp_party_levels: { one: '1 Nível do Grupo Ganho', other: '{count} Níveis do Grupo Ganhos' },
   rp_seal: { one: 'Item {rarity} Fechado', other: 'Item {rarity} Fechado ×{n}' },
   rp_drops: { one: 'Item {rarity}', other: 'Item {rarity} ×{n}' },

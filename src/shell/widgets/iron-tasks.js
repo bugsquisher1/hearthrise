@@ -20,7 +20,7 @@ import '../../data/text/late/quests.js';
 import { QUEST_BY_ID } from '../../data/quests.js';
 import { showQuest, followedQuest, claimHere, inTownOnly, atOnce } from '../quest-door.js';
 import { givesWords } from '../quest-words.js';
-import { choicesOf, questsOf, listedQuests, paysOf } from '../../session/quest-sections.js';
+import { choicesOf, laterParts, questsOf, listedQuests, paysOf } from '../../session/quest-sections.js';
 import { claimQuest, claimQuests } from '../../session/quest-intents.js';
 import { tallyOf, resetWords, countsIn, heldOn, storedWords } from '../../session/tally-sections.js';
 import { tallyTask } from '../../data/tally-tasks.js';
@@ -39,6 +39,8 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { lateImport } from '../../utils/late-import.js';
 import { townStepsOf, townAsk } from '../back-in-town.js';
 import { deskIron } from '../inside.js';
+import { AUTO_STORE } from '../../data/play-switches.js';
+import { switchOn } from '../../session/player-switch.js';
 import { companyRows, crewOf, bagHeroOf, openChoice } from '../company-chores.js';
 import { holdAsks, dropAsk, askStands, askUp } from '../armed-ask.js';
 import { targetOf } from '../goto.js';
@@ -154,7 +156,8 @@ function suggestionsOf(ctx, cs, sc) {
   const did = new Map(), peers = ctx.peers(), b = blessingsOf(cs);   // nothing pressed here stays as a Done row: a finished action leaves the list
   const crew = crewOf(peers, cs), town = companyRows([cs, ...crew], (h, spent) => townStepsOf(h, did, [], null, spent, peers, (q) => t('quests.one_' + q + '_t')));
   const free = blessRow(crew, cs, b ? b.freeUntil : null);
-  for (const s of town.steps) { const row = s.id === 'quests' || (free && s.id === 'bless') ? null : suggestionOf(s, b ? b.freeUntil : null, cs.slot); if (row) out.push(row); }   // quest rewards stand in their own group above
+  const puts = deskIron(ctx.doc) && switchOn([cs, ...crew], AUTO_STORE);   // materials store themselves (./iron-tidy.js)
+  for (const s of town.steps) { const row = s.id === 'quests' || (free && s.id === 'bless') || (puts && s.id === 'materials') ? null : suggestionOf(s, b ? b.freeUntil : null, cs.slot); if (row) out.push(row); }   // quest rewards stand in their own group above
   if (free) out.splice(out.findIndex((r) => r.id === 'ground') + 1 || out.length, 0, free);
   sc.steps = new Map(out.map((r) => [r.id, r.step]));
   return out;
@@ -376,7 +379,7 @@ function doTask(ctx, cs, sc, repaint, id) {
   if (quest) {
     if (!claimHere(quest)) { view.open = false; showQuest(ctx, quest.id); repaint(); return; }   // the list shuts: the card it asked for stands in its place
     if (choicesOf(quest, ctx.peers()).length) { view.open = false; ctx.wm.open('quests'); repaint(); return; }   // picked there
-    runIntent(sc, repaint, () => claimQuest(ctx.account, cs, quest.id), t('quests.claiming'), () => '', cs);
+    runIntent(sc, repaint, () => claimQuest(ctx.account, cs, quest.id), t('quests.claiming'), () => { if (deskIron(ctx.doc) && laterParts(ctx.peers()).includes('tools')) view.open = false; return ''; }, cs);   // in First Steps the next step's card says what comes next
     return;
   }
   const ready = takenOf(ctx).find((r) => 'ready-' + r.id === id);

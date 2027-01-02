@@ -119,7 +119,7 @@ async function checks(overrides, shots, opts) {
         await shot(page, 'hunt-ready-' + width + '-closed' + (lang ? '-' + lang : ''));
         if (shut.scroll > 1) fails.push('HR-1 the window scrolls by ' + shut.scroll + at);
         if (!lang && !shut.standing) fails.push('HR-1 the heroes do not stand' + at);   // with a Blessing each and the longer words a face takes their place: nothing may scroll
-        const past = await page.evaluate((r) => [...document.querySelectorAll(r + '.hp-gives')].filter((e) => e.getClientRects().length && e.getBoundingClientRect().right > e.closest('.rdy-at').getBoundingClientRect().right + 1).map((e) => e.textContent), R);
+        const past = await page.evaluate((r) => [...document.querySelectorAll(r + '.hp-cell > :not(.ik-sock)')].filter((e) => e.getClientRects().length && e.getBoundingClientRect().right > e.closest('.rdy-at').getBoundingClientRect().right + 1).map((e) => e.textContent), R);
         if (past.length) fails.push('HR-1 what a supply restores runs off its hero' + at + ': ' + past.join());
         await page.click(R + '[data-hs-act="prep-more"]'); await page.waitForTimeout(400);
         const r = await page.evaluate(LOOK, '.rdy');
@@ -318,7 +318,7 @@ const MUTANTS = [
   ['HR-4 the upgrades go on unseen', WIN, 'openUpgrades(ctx, o.h, plan, o.el, o.sc, o.repaint)', 'plan.go()'],
   ['HR-5 Set for All sets one hero', WIN, 'c.options.some((x) => x.value === value); }) : [];', 'c.options.some((x) => x.value === value); }).slice(0, 1) : [];'],
   ['HR-6 a hero at a job says nothing', HERO, "text(el.querySelector('.rdy-work'), work || s.busy || '');", "text(el.querySelector('.rdy-work'), '');"],
-  ['HR-7 the running hunt\'s Risk can be pressed', WIN, "cls(root, 'is-out', out);", "cls(root, 'is-out', false);"],
+  ['HR-7 the running hunt\'s Risk can be pressed', WIN, "cls(root, 'is-out', out);\n  attr(", "cls(root, 'is-out', false);\n  attr("],
   ['HR-7 a loadout of another weapon type can be picked', HERO, "prop(o, 'disabled', !!off);", "prop(o, 'disabled', false);"],
   ['HR-8 Party Settings has no way to it', 'src/shell/widgets/iron-party.js', 'if (action === READY) {', 'if (false) {'],
   ['HR-10 food in Storage is offered as a Withdraw', 'src/shell/windows/hunt-iron-prep.js', '(row.more && !(l.take && l.take.length))', 'row.more || (l.take && l.take.length)'],

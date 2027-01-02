@@ -43,8 +43,8 @@ async function pure(base) {
       return P.actsHtml(Object.assign({}, st, { level: 64, away: false }), ctx, sub, { rows, mine: rows[0], price: sub.piece ? sub.piece.sell : null, slim: false }); };
     const press = async (act, attrs = {}) => { const el = { disabled: false, getAttribute: (k) => (k in attrs ? String(attrs[k]) : null), hasAttribute: (k) => k in attrs, matches: () => false, classList: { contains: () => false } };
       A.actItem(ctx, act, { type: 'click' }, el, () => {}); await wait(); };
-    const traits = () => { const st = S.stateOf(ctx), p = Q.pieceById(cs, sc.piece); return I.traitsHtml(Object.assign({}, st, { away: false }), p.base, p, null, []); };
-    return { sent, view, sc, html, traits, press, cs, account, ctx };
+    const works = () => { const sub = F.subjectOf(S.stateOf(ctx)); if (sub) sc.itMore = sub.key + ':rework'; return html(); };   // with Improve open
+    return { sent, view, sc, html, works, press, cs, account, ctx };
   };
   const words = (h) => [...h.matchAll(/<button[^>]*>([^<]*)<\/button>/g)].map((m) => m[1]);
   const js = (x) => JSON.stringify(x).slice(0, 300);
@@ -90,11 +90,12 @@ async function pure(base) {
   must(js(said) === js(['Sell for 900 gp,Salvage for 1 Armor Part', 'Sell for 1,800 gp,Salvage for 6 Armor Parts', 'Sell']), 'SV-5 the right-click menu reads ' + js(said));
 
   /* SV-3 */
-  const short = world([row(1)], { have: 19, other: 400 }); short.sc.piece = id(1); const second = (x) => x.traits().replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').replace(/^.*?Second Trait/, '').trim();   // beside its Trait
-  must(second(short) === '19 / 20 Armor Parts' && !/data-ask="raise"/.test(short.traits() + short.html()), 'SV-3 at 19 of 20 the second Trait reads ' + second(short));
+  const short = world([row(1)], { have: 19, other: 400 }); short.sc.piece = id(1); /* its row of the Improve list: the parts so far, and the press, off with its reason or on */
+  const second = (x) => { const r = /<li data-improve="raise">(.*?)<\/li>/.exec(x.works()), b = r && /<button[^>]*>/.exec(r[1])[0]; return !r ? 'no row' : /<span>(.*?)<\/span>/.exec(r[1])[1] + ', ' + (/ disabled/.test(b) ? 'off: ' + (/data-off-why="([^"]*)"/.exec(b) || [])[1] : 'on'); };
+  must(second(short) === 'Armor Parts 19 / 20, off: 19 / 20 Armor Parts', 'SV-3 at 19 of 20 the second Trait reads ' + second(short));
   const worn = world([row(1, { worn: { slot: 0, equip_slot: 'helmet' } })], { have: 23 }), poor = world([row(1, { locked: true })], { have: 23 });
-  for (const [x, says] of [[worn, 'Unequip First'], [poor, 'Item Locked']]) { x.sc.piece = id(1); must(second(x) === says && !/data-ask="raise"/.test(x.traits()), 'SV-3 one that can\'t take it now reads ' + second(x) + ', not ' + says); }
-  const full = world([row(1)], { have: 23 }); full.sc.piece = id(1); must(second(full) === 'Add — 50,000 gp' && /data-ask="raise"/.test(full.traits()), 'SV-3 with the parts in hand the second Trait reads ' + second(full)); await full.press('it-ask', { 'data-ask': 'raise' });
+  for (const [x, says] of [[worn, 'Unequip First'], [poor, 'Item Locked']]) { if (x === worn) { x.view.equipment.helmet = 'mithril_helm'; x.sc.worn = 'helmet'; } else x.sc.piece = id(1); must(second(x) === 'Armor Parts 23 / 20, off: ' + says, 'SV-3 one that can\'t take it now reads ' + second(x) + ', not ' + says); }
+  const full = world([row(1)], { have: 23 }); full.sc.piece = id(1); must(second(full) === 'Armor Parts 23 / 20, on' && /50,000 gp/.test(full.html()), 'SV-3 with the parts in hand the second Trait reads ' + second(full)); await full.press('it-ask', { 'data-ask': 'raise' });
   must(!full.sent.length && words(full.html()).join() === 'Cancel,Add — 50,000 gp' && /45 → 55|58 → 68/.test(full.html()), 'SV-3 the second Trait asks ' + full.html().replace(/<[^>]*>/g, ' ').slice(0, 300));
   await full.press('it-yes');
   must(full.sent.length === 1 && full.sent[0][0] === 'hr_salvage_raise' && full.sent[0][1].p_fee === 50000 && full.sc.piece === id(1), 'SV-3 the yes sent ' + js(full.sent) + ' and the window stands on ' + full.sc.piece);
@@ -113,8 +114,8 @@ const MUTANTS = [
   ['SV-2 a weapon gives Armor Parts', G, "(p.slot === 'weapon' ? 'weapon' : 'armor')", "('armor')"],
   ['SV-2 the switch is not read', 'src/session/piece-sections.js', 'salvage: ruleOf(raw.salvage)', "salvage: ruleOf(raw.salvage || { need: 20, weapon: { have: 0, rare: 4, very_rare: 12 }, armor: { have: 0, rare: 1, very_rare: 5 } })"],
   ['SV-3 the second Trait is on under the count', 'src/shell/salvage-words.js', 'if (rule[k].have < rule.need)', 'if (false)'],
-  ['SV-3 a Rare hides its empty second Trait', W + 'iron-item.js', "(piece ? secondHtml(st, piece) : '')", "''"],
-  ['SV-3 a locked Rare takes a second Trait', W + 'iron-item.js', "p.locked ? t('details.why_locked')", "false ? ''"],
+  ['SV-3 a Rare hides its empty second Trait', W + 'improve.js', 'if (raises(st.cs, p)) {', 'if (false) {'],
+  ['SV-3 a locked Rare takes a second Trait', W + 'improve.js', 'off: busy || !!held || !!r.why || !!r.off', 'off: busy || !!r.off'],
   ['SV-1 the question leaves out what the parts buy', 'src/shell/salvage-words.js', "t('salvage.buys'), { attrs", "'', { attrs"],
   ['SV-4 a Rare is salvaged unasked', 'src/shell/windows/report-sell.js', 'if (asksFirst(st, { key: partsOf(p)', 'if (false && asksFirst(st, { key: partsOf(p)'],
   ['SV-4 the count said is the one before', 'src/shell/windows/report-sell.js', "() => gotWords(got, cs), cs)", "((w) => () => w)(gotWords(got, cs)), cs)"],

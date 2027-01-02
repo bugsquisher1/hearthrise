@@ -113,6 +113,7 @@
    hero's Level. The sums, the heroes' figures, Kills and Hunt History stand behind the one Details press. */
 :root[data-ui="iron"]:not([data-phone]) .is-brief:not([data-end]) :is(.rp-net, .rp-seals > .rp-rows, .rp-figs > [data-k="kills"], .rb-since [data-k="kills"], .rb-next [data-k="level"], .rb-next [data-k="task"],
   .rb-next.is-quiet, .hsum-h-past, .hsum-past, .rr-res:not([hidden]) ~ dl, .rr-res:not([hidden]) ~ .rr-more, .rr-lead) { display: none; }
+:root[data-ui="iron"]:not([data-phone]) .is-unopened :is(.rb-next, .rp-ups, .rp-spare, .rp-back:has(> .rb-since[hidden])) { display: none; }   /* until the Rares are open (./report-stage.js) */
 /* Details: the party's rows (report-details.js) in the place of the old card's lines, which a climb's and a training card keep */
 :root[data-ui="iron"] .is-told .hsum-more > :not(summary, .rp-more) { display: none; }
 :root[data-ui="iron"] .rp-more { padding-top: calc(2 * var(--m-ap)); }

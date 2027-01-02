@@ -300,6 +300,7 @@ export const SUMMARY_TEXT = Object.freeze({
   rp_done: 'Hunt Complete',
   rp_depth: 'Depth {depth}',
   rp_levels: { one: '1 Level Gained', other: '{count} Levels Gained' },
+  rp_party_xp: 'Party XP',
   rp_party_levels: { one: '1 Party Level Gained', other: '{count} Party Levels Gained' },
   rp_gold_h: '{gold}/h',
   rp_kills_h: '{amount} kills/h',

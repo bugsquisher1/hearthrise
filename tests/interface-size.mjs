@@ -23,7 +23,7 @@ import { wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
 
 const KEY = 'hr-interface-size', LIST = '[data-sid="screen.size"]', SETTINGS = '[data-hs-win="settings"] ';
 const HD = { width: 1920, height: 1080 }, INNER = { width: 1371, height: 771 };   // what 1920 by 1080 leaves at 140%
-const WINDOWS = { inventory: 'b', character: 'c', 'skills-trade': 'g', shop: 'v', storage: 't', tally: 'q', havora: 'x', farm: 'j', house: 'e', 'hunt-party': 'y', characters: 'o', friends: 'n', hunts: 'h' };
+const WINDOWS = { inventory: 'b', character: 'c', 'skills-trade': 'g', shop: 'v', storage: 't', tally: 'q', hearth: 'x', havora: 'x', farm: 'j', house: 'e', 'hunt-party': 'y', characters: 'o', friends: 'n', hunts: 'h' };
 const town = (e) => { for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, gold: 50000 }); };
 const iron = (more = {}) => (pg) => pg.addInitScript((kept) => { for (const [k, v] of Object.entries(kept)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); }, { 'hr-ui-skin': 'iron', ...more });
 

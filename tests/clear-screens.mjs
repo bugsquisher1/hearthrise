@@ -128,7 +128,7 @@ const MUTANTS = [
   ['CS-4 another weapon type is named', I + 'carry.js', '&& !it.bane && sameKind(p, id));', '&& !it.bane);'],
   ['CS-4 a far one before the next', I + 'carry.js', 'b[1].reqLv < a[1].reqLv ? b : a', 'b[1].reqLv > a[1].reqLv ? b : a'],
   ['CS-5 the groups stand open', I + 'item-presses.js', "open = folds ? foldOf(sc, sub) : 'all'", "open = 'all'"],
-  ['CS-5 Escape closes the item', I + 'item-acts.js', 'else if (sc.itMore && sc.itMore.startsWith(sub.key)) sc.itMore = null;', ''],
+  ['CS-5 Escape closes the item', I + 'item-acts.js', 'else if (sc.itMore && !sub.slot && sc.itMore.startsWith(sub.key)) sc.itMore = null;', ''],
   ['CS-6 a Trait that never works says nothing', I + 'works-on.js', '!Number.isInteger(n) ||', '!n ||'],
   ['CS-6 said off five hits', I + 'works-on.js', 'LEAST = 20', 'LEAST = 1'],
 ];

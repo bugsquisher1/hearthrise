@@ -32,7 +32,8 @@ import { withServerLevel } from './_server-level.mjs';
 import { chestSection } from './_chest-section.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
 
-const W = '[data-hs-win="tower"] ', C = W + '.ic-chest ';
+/* the chest is a page of the Great Hearth's window; the old look keeps it in the Tower's */
+const W = '[data-hs-win="havora"] ', C = W + '.ic-chest ', OLD = '[data-hs-win="tower"] ';
 const SIZES = [{ width: 1366, height: 768 }, { width: 1440, height: 900 }, { width: 1911, height: 936 }, { width: 1920, height: 1080 }];
 const town = (o) => (e) => {
   for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
@@ -48,12 +49,13 @@ const two = (o, name) => {
   return { mutateEnv: (e) => { town(o)(e); e.hero_slots = [0, 1]; e.account = Object.assign({}, e.account, { max_concurrent: 4 }); env = e; },
     answer: { hr_boot: (b) => bootAnswer(b, of), hr_load: (b) => of(b.p_slot), 'hr-accrue': (b) => Object.assign({ accrued: true }, of(b.slot)) } };
 };
-/* the Tower opens from Havora's Hearth, its Chest tab by its own press */
+/* the Great Hearth's second pennant; in the old look the Tower opens from Havora's Hearth, its Chest tab by its own press */
 async function openChest(page, ready = C + '.ic-num') {
   if (!(await openWin(page, 'x', 'havora'))) return false;
-  await page.click('[data-hs-win="havora"] [data-hs-act="tower"]');
-  if (!(await wait(page, (w) => !!document.querySelector(w + '[data-hs-act="tab"][data-tab="chest"]'), W))) return false;
-  await page.click(W + '[data-hs-act="tab"][data-tab="chest"]');
+  const at = ready.startsWith(OLD) ? OLD : W;
+  if (at === OLD) await page.click('[data-hs-win="havora"] [data-hs-act="tower"]');
+  if (!(await wait(page, (w) => !!document.querySelector(w + '[data-hs-act="tab"][data-tab="chest"]'), at))) return false;
+  await page.click(at + '[data-hs-act="tab"][data-tab="chest"]');
   return wait(page, (q) => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, ready);
 }
 const press = async (page, q, ms = 350) => { await page.click(C + q); await page.waitForTimeout(ms); };
@@ -80,7 +82,7 @@ const LOOK = (c) => {
   for (const e of root.querySelectorAll('.ic-piece')) if (e.getBoundingClientRect().right > left.right + 1) out.push('cut by its column: ' + e.textContent);
   const scrolls = [win, ...win.querySelectorAll('*')].filter((e) => e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY)).map((e) => e.className);
   const go = root.querySelector('[data-hs-act="ic-open"]').getBoundingClientRect();
-  return { out, scrolls, big: root.querySelector('.ic-num > b').textContent, first: root.querySelector('.ic-facts:not(.is-rare) .ic-fact').textContent, over: !!bar && w.bottom > bar.getBoundingClientRect().top + 1, go: document.elementFromPoint(go.left + go.width / 2, go.top + go.height / 2)?.getAttribute('data-hs-act') || null, tall: Math.round(w.height), screen: w.bottom <= innerHeight && w.top >= 0 };
+  return { out, scrolls, big: root.querySelector('.ic-num > b').textContent, first: root.querySelector('.ic-facts:not(.is-rare) .ic-fact').textContent, over: !!bar && shown(bar) && w.bottom > bar.getBoundingClientRect().top + 1, go: document.elementFromPoint(go.left + go.width / 2, go.top + go.height / 2)?.getAttribute('data-hs-act') || null, tall: Math.round(w.height), screen: w.bottom <= innerHeight && w.top >= 0 };
 };
 
 const opened = (rows, haul, spent) => ({ ok: true, cinders_spent: spent, haul, opens: rows.map((r) => Object.assign({ stokes: 1, chance_ppm: 748000, weapon: null, family: null }, r)) });
@@ -250,12 +252,12 @@ async function checks(overrides, shots, opts) {
     if (h.runs('HC-2', 'HC-3', 'HC-4', 'HC-5', 'HC-6', 'HC-7', 'HC-9')) await presses(h);
     if (h.runs('HC-8')) {
       const { ctx, page, s, up } = await h.open({ viewport: SIZES[0], mutateEnv: town({}) });
-      if (!up || !(await openChest(page, W + '.tc-use'))) h.fails.push('HC-8 the live tab did not open');
+      if (!up || !(await openChest(page, OLD + '.tc-use'))) h.fails.push('HC-8 the live tab did not open');
       else {
-        await page.click(W + '.tc-use');
+        await page.click(OLD + '.tc-use');
         await page.waitForTimeout(500);
         const b = sent(s, 'hr_chest_open').map((c) => c.body), asked = await page.evaluate(() => performance.getEntriesByType('resource').map((e) => e.name).filter((u) => /iron-chest/.test(u)).length);
-        if (b.length !== 1 || b[0].p_stokes !== null || asked || await page.$(W + '.ic-chest')) h.fails.push('HC-8 with the switch off the tab is not the live one: ' + JSON.stringify({ b, asked }));
+        if (b.length !== 1 || b[0].p_stokes !== null || asked || await page.$(OLD + '.ic-chest')) h.fails.push('HC-8 with the switch off the tab is not the live one: ' + JSON.stringify({ b, asked }));
       }
       await ctx.close();
     }

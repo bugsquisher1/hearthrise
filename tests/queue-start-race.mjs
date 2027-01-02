@@ -14,6 +14,7 @@
 //   QS-START  two heroes wait, and Start Job is pressed on the one the sweep comes to second (60 rounds): the sweep holds the account's Storage key by then.
 //   QS-TRAIN  two players of one party, training set after the hunt, and the leader presses Start as that sweep runs (60 rounds, half with training refused).
 //             In each the sweep holds one hero and comes to the next as the press holds that one: before 4114, a deadlock nearly every time.
+//   QS-LATE   a start eleven minutes late meets a held Storage key: still pending after that sweep, started by the next.
 //   QS-ORDER  every function of the chain, read: none locks a hero and then counts a press it had not counted or held first. Its rules are in
 //             orderFaults() below; a caller counted first by every caller of its own is in COUNTED_BY, and that is checked too.
 // mutant-anchors: supabase/migrations/4114-queue-start-locks.sql
@@ -233,6 +234,17 @@ async function rules(w, rounds) {
     }
     if (lost) out.push(m.id + ' ' + one + ' (' + lost + ' rounds)');
   }
+  /* late (after an outage every start is) and the account's Storage key held: the sweep gives way, and the start is still owed */
+  await several(w, [[U, 0, 5]]);
+  await w.db.query("update public.trade_job_next set ended_at = now() - interval '11 minutes' where user_id = $1", [U]);
+  const late = async () => (await w.db.query('select state, done from public.trade_job_next where user_id = $1', [U])).rows[0];
+  await w.press.exec('begin');
+  await w.press.query("select pg_advisory_xact_lock(hashtextextended('hr:depot:' || $1, 0))", [U]);
+  const held = await sweep(w), owed = await late();
+  await w.press.exec('rollback');
+  const free = await sweep(w), went = await late();
+  if (held.threw || held.n !== 0 || owed.state !== 'pending') out.push('QS-LATE a late start that met a held Storage key reads ' + js(owed) + ', the sweep ' + js(held));
+  else if (free.threw || went.state !== 'started') out.push('QS-LATE the next minute left the late start at ' + js(went) + ', the sweep ' + js(free));
   /* the three minute sweeps hold many heroes: none waits without a limit */
   const lim = (await w.db.query("select proname n from pg_proc where pronamespace = 'public'::regnamespace and proname in ('hr_job_queue_sweep', 'hr_hunt_after_sweep', 'hr_job_then_sweep') and proconfig @> array['lock_timeout=200ms'] order by 1")).rows;
   if (lim.length !== 3) out.push('QS-LIMIT a sweep waits without a limit: only ' + js(lim.map((x) => x.n)) + ' has one');
@@ -248,6 +260,7 @@ const MUTANTS = [
   { name: 'QS-TWO, QS-PARTY the start waits for its hero', want: /^QS-(TWO|PARTY) .*40P01/, also: /^QS-PARTY .*40P01/, fn: START, find: 'if not pg_try_advisory_xact_lock(hashtextextended(v_t.user_id::text || \':\' || v_t.slot::text, 0)) then return null; end if;\n  perform 1 from public.player_state where user_id = v_t.user_id and slot = v_t.slot for update skip locked;\n  if not found', put: 'perform public.hr_hunt_lock(v_t.user_id, v_t.slot);\n  if false',
     sql: 'alter function public.hr_job_queue_sweep(integer, uuid) reset lock_timeout' },
   { name: 'QS-TRAIN the training sweep waits for as long as it takes', want: /^QS-TRAIN .*40P01/, sql: 'alter function public.hr_hunt_after_sweep(integer) reset lock_timeout' },
+  { name: 'QS-LATE a busy key gives a late start up', want: /^QS-LATE .*failed/, fn: 'public.hr_job_queue_sweep(integer,uuid)', find: "      continue when sqlstate in ('55P03', '40P01');\n", put: '' },
   { name: 'QS-LIMIT a training sweep waits for as long as it takes', want: /^QS-LIMIT /, sql: 'alter function public.hr_job_then_sweep(integer, uuid) reset lock_timeout' },
   { name: 'QS-AT-ONCE the hero\'s lock is dropped from the start', want: /^QS-/, fn: START, find: "else jsonb_build_object('ok', false, 'error', 'not_open') end;", put: "else jsonb_build_object('ok', false, 'error', 'not_open') end; raise exception 'planted';" },
 ];

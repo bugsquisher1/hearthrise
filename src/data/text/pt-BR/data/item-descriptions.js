@@ -446,7 +446,7 @@ export const ITEM_DESCRIPTIONS = {
   'A bar of wolfram, heavier than it looks. The smith mixes three of them into the salts that temper Wolfram gear': 'Uma barra de volfrâmio, mais pesada do que parece. O ferreiro mistura três delas nos sais que temperam equipamento de Volfrâmio',
   'Three Wolfram Bars ground down to a gray grit. The smith tempers Wolfram, Eelskin and Cerecloth gear with them': 'Três Barras de Volfrâmio moídas até virar um grão cinza. O ferreiro tempera equipamento de Volfrâmio, de Pele de Enguia e de Pano Encerado com eles',
   'A shaped oak handle. A smith fits an iron head to it to make a tool': 'Um cabo de carvalho torneado. O ferreiro encaixa nele uma cabeça de ferro para fazer uma ferramenta',
-  'Iron points on an oak haft, for Mining': 'Pontas de ferro em cabo de carvalho, para Mineração',
+  'Two iron points on an oak haft, for Mining': 'Duas pontas de ferro em cabo de carvalho, para Mineração',
   'A wide iron blade on an oak haft, for Woodcutting': 'Uma lâmina larga de ferro em cabo de carvalho, para Corte de Lenha',
   'An oak rod with iron line guides, for Fishing': 'Uma vara de carvalho com passadores de ferro, para Pesca',
   'A flat iron blade on an oak haft, for Farming': 'Uma lâmina chata de ferro em cabo de carvalho, para Agricultura',

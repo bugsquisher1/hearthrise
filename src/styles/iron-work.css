@@ -343,7 +343,7 @@
 /* A SQUEEZED BOARD (town review T88: in a hunt or while a hero trains at 1366x768 the window stays above the action bar, and the order was cut in half
    with Amount out of view): the work surface closes up to one line, its station's name and the goods' use step aside, the art keeps its scale */
 :root[data-ui="iron"] .wk-board { container: wk-board / size; }
-@container wk-board (max-height: 340px) or ((max-width: 640px) and (max-height: 380px)) {
+@container wk-board (max-height: 340px) {
   :root[data-ui="iron"] .wk-conv { flex-wrap: nowrap; align-items: center; gap: calc(4 * var(--m-ap)); margin: 0 0 calc(2 * var(--m-ap)); padding: calc(2 * var(--m-ap)) calc(5 * var(--m-ap)); }
   :root[data-ui="iron"] .wk-conv :is(.wk-st-name, .wk-out-name) { display: none; }
   /* four materials (an imbuement) in the one line: closer, so neither the first nor what comes out is cut */

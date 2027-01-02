@@ -184,6 +184,18 @@ const untrained = async (w, level, job) => {
   await party(w);
   await w.db.query('delete from public.hr_rate_counters where user_id = any($1::uuid[])', [[U, M]]);
 };
+/* U's two heroes fell, each in a hunt of its own, and both are due back, the second hero first: Carry On takes them the other way round */
+const fallen = async (w) => {
+  await several(w, []);
+  for (const slot of [0, 1]) {
+    const r = await client(w.press, "select public.hr_hunt_enter($2, $1, '[]'::jsonb, 0, null, $3::uuid, null)", [GROUND, slot, idem()]);
+    if (!r || r.ok !== true) throw harness('no hunt to fall in: ' + js(r && (r.error || r.threw)));
+    await w.db.query(`update public.hunt_sessions set ended_at = now() - $2 * interval '1 second', end_reason = 'died',
+      after_done = jsonb_build_object('state', 'back', 'at', now() - $2 * interval '1 second', 'hunt', $3::text, 'limit', 1, 'from', 1, 'hours', 8) where id = $1`, [r.session.id, 1 + slot, GROUND]);
+    await w.db.query("update public.player_state set active_kind = 'idle', active_id = null where user_id = $1 and slot = $2", [U, slot]);
+  }
+  await w.db.query('delete from public.hr_rate_counters where user_id = $1', [U]);
+};
 const partyOf = async (w, heroes) => {
   const pid = idem();
   await w.db.query('insert into public.hunt_parties (id, leader_user, leader_slot, hunt_id, max_size) values ($1, $2, $3, $4, 4)', [pid, ...heroes[0], GROUND]);
@@ -222,15 +234,17 @@ const MEETINGS = [
   { id: 'QS-KEPT', rounds: 40, verb: 'hr_start_kept_sweep(20)', set: kept, press: (w) => client(w.press, 'select public.hr_trade_order_start(0, $1, 1000, 0, $2::uuid)', [JOB, idem()]), what: 'Start Job' },
   { id: 'QS-PLAN', rounds: 40, verb: 'hr_leave_then_sweep(50)', set: plans, press: (w) => client(w.press, 'select public.hr_hunt_party_leave(0, $1::uuid)', [idem()]), what: 'Leave Party' },
 ];
+const ROW = "insert into public.hr_rate_counters (user_id, bucket, window_start, n) values ($1, 'rpc:hunt', now(), 0) on conflict (user_id, bucket) do nothing";
 /* one sweep, 900 ms slower after each start: many heroes' starts stand between two of these */
 const slowed = async (w, sig, run) => {
   const def = String((await w.db.query('select pg_get_functiondef($1::regprocedure) d', [sig])).rows[0].d).replace(/\r/g, ''), at = '\n    end;\n  end loop;';
   if (!def.includes(at)) throw harness('no loop to slow in ' + sig);
-  await w.db.exec(def.replace(at, () => '\n    end;\n    perform pg_sleep(0.9);\n  end loop;'));
+  await w.db.exec(def.replaceAll(at, () => '\n    end;\n    perform pg_sleep(0.9);\n  end loop;'));
   try { return await run(); } finally { await w.db.exec(def); }
 };
 /* `lock` held by another connection while one sweep runs; then two more runs, free. What `read` says after each */
-const givesWay = async (w, verb, lock, params, read) => {
+const givesWay = async (w, verb, lock, params, read, first) => {
+  if (first) await w.db.query(first, params);
   await w.press.exec('begin'); await w.press.query(lock, params);
   /* a sweep without its limit would wait for this test for ever */
   await w.sweep.exec("set statement_timeout = '8s'");
@@ -297,7 +311,10 @@ async function rules(w, rounds) {
   const late = async () => (await w.db.query('select state, done from public.trade_job_next where user_id = $1', [U])).rows[0];
   await w.press.exec('begin');
   await w.press.query("select pg_advisory_xact_lock(hashtextextended('hr:depot:' || $1, 0))", [U]);
+  /* a sweep without its limit would wait for this test for ever */
+  await w.sweep.exec("set statement_timeout = '8s'");
   const held = await sweep(w), owed = await late();
+  await w.sweep.exec('reset statement_timeout');
   await w.press.exec('rollback');
   const free = await sweep(w), went = await late();
   if (held.threw || held.n !== 0 || owed.state !== 'pending') out.push('QS-LATE a late start that met a held Storage key reads ' + js(owed) + ', the sweep ' + js(held));
@@ -315,11 +332,24 @@ async function rules(w, rounds) {
     if (lost) out.push('QS-GAP ' + what + ', ' + one + ' (' + lost + ' of 4 rounds)');
     /* U's counter held: M's hero starts, U's waits, and goes the next minute */
     await untrained(w, 1, job);
-    await w.db.query("insert into public.hr_rate_counters (user_id, bucket, window_start, n) values ($1, 'rpc:hunt', now(), 0) on conflict (user_id, bucket) do nothing", [U]);
     const saw = await givesWay(w, verb, "select 1 from public.hr_rate_counters where user_id = $1 and bucket = 'rpc:hunt' for update", [U], async () =>
-      (await w.db.query('select (select count(*)::int from public.hunt_sessions where user_id = $1 and ended_at is null) m, (select count(*)::int from public.hunt_sessions where user_id = $2 and ended_at is null) u', [M, U])).rows[0]);
+      (await w.db.query('select (select count(*)::int from public.hunt_sessions where user_id = $1 and ended_at is null) m, (select count(*)::int from public.hunt_sessions where user_id = $2 and ended_at is null) u', [M, U])).rows[0], ROW);
     if (js(saw) !== js(['{"m":1,"u":0}', '{"m":1,"u":1}', '{"m":1,"u":1}'])) out.push('QS-BUSY ' + what + ', a held counter: heroes training after each run ' + saw.join(' '));
   }
+  let fell = 0, why = null;
+  await slowed(w, 'public.hr_hunt_after_sweep(integer)', async () => {
+    for (let i = 0; i < 4; i++) {
+      await fallen(w);
+      const [s, p] = await Promise.all([sweep(w, 'hr_hunt_after_sweep(50)'), sleep(40).then(() => client(w.press, 'select public.hr_carry_on(null, 0, $1::uuid, null)', [idem()]))]), dup = await twice(w);
+      const f = p.threw ? 'Carry On came back as an error: ' + p.threw : s.threw ? 'the sweep raised: ' + s.threw : dup ? dup + ' hero(es) at two things at once' : s.n !== 2 ? 'the sweep brought ' + s.n + ' of 2 back' : null;
+      if (f) { fell++; why = why || f; }
+    }
+  });
+  if (fell) out.push('QS-GAP after a death, ' + why + ' (' + fell + ' of 4 rounds)');
+  await fallen(w);
+  const back = await givesWay(w, 'hr_hunt_after_sweep(50)', "select 1 from public.hr_rate_counters where user_id = $1 and bucket = 'rpc:hunt' for update", [U], async () =>
+    (await w.db.query('select count(*)::int out from public.hunt_sessions where user_id = $1 and ended_at is null', [U])).rows[0], ROW);
+  if (js(back) !== js(['{"out":0}', '{"out":2}', '{"out":2}'])) out.push('QS-BUSY after a death, a held counter: heroes out after each run ' + back.join(' '));
   /* U's first hero held: M's party waits, U's other hero goes; then M's party, once. Six heroes' worth of rows would be a hunt started twice */
   await kept(w);
   const starts = await givesWay(w, 'hr_start_kept_sweep(20)', 'select public.hr_hunt_lock($1, 0)', [U], async () => (await w.db.query(`select (select count(*)::int from public.hunt_start_kept) kept,
@@ -349,10 +379,12 @@ const MUTANTS = [
   { name: 'QS-LIMIT a training sweep waits for as long as it takes', want: /^QS-LIMIT /, sql: 'alter function public.hr_job_then_sweep(integer, uuid) reset lock_timeout' },
   { name: 'QS-GAP the sweep after a hunt holds no counter first', want: /^QS-GAP after a hunt.*40P01/, fn: 'public.hr_hunt_after_sweep(integer)', find: 'perform public.hr_rpc_hold(v_u, \'hunt\'), public.hr_rpc_hold(v_u, \'bank_move\');', put: 'null;' },
   { name: 'QS-GAP the sweep after a job holds no counter first', want: /^QS-GAP after a job.*40P01/, fn: 'public.hr_job_then_sweep(integer, uuid)', find: 'perform public.hr_rpc_hold(v_u, \'hunt\'), public.hr_rpc_hold(v_u, \'bank_move\');', put: 'null;' },
+  { name: 'QS-GAP heroes coming back are not held', want: /^QS-GAP after a death.*40P01/, fn: 'public.hr_hunt_after_sweep(integer)', find: "(b.after_done->>'state') = 'back' and b.ended_at is not null and b.instance_id in", put: "false and b.instance_id in" },
+  { name: 'QS-BUSY heroes coming back start for a held account', want: /^QS-BUSY after a death/, fn: 'public.hr_hunt_after_sweep(integer)', find: 'b.user_id = any (v_busy)', put: 'false' },
   { name: 'QS-BUSY one held counter ends the sweep after a hunt', want: /^QS-BUSY after a hunt/, fn: 'public.hr_hunt_after_sweep(integer)', find: 'exception when lock_not_available or deadlock_detected then v_busy := v_busy || v_u; end;', put: 'end;' },
   { name: 'QS-BUSY one held counter ends the sweep after a job', want: /^QS-BUSY after a job/, fn: 'public.hr_job_then_sweep(integer, uuid)', find: 'exception when lock_not_available or deadlock_detected then v_busy := v_busy || v_u; end;', put: 'end;' },
   { name: 'QS-KEPT the kept Starts wait for as long as it takes', want: /^QS-KEPT .*40P01/, sql: 'alter function public.hr_start_kept_sweep(integer) reset lock_timeout' },
-  { name: 'QS-KEPT a kept Start that met a held hero is dropped', want: /^QS-KEPT a held hero/, fn: 'public.hr_start_kept_sweep(integer)', find: "continue when sqlstate in ('55P03', '40P01');", put: 'delete from public.hunt_start_kept k where k.user_id = v_k.user_id and k.slot = v_k.slot; continue;' },
+  { name: 'QS-KEPT a kept Start that met a held hero is dropped', want: /^QS-KEPT a held hero/, fn: 'public.hr_start_kept_sweep(integer)', find: '      update public.hunt_start_kept k set due_at = now() + case', put: '      delete from public.hunt_start_kept k where k.user_id = v_k.user_id and k.slot = v_k.slot; continue;\n      update public.hunt_start_kept k set due_at = now() + case' },
   { name: 'QS-PLAN the leave plans wait for as long as it takes', want: /^QS-PLAN .*40P01/, sql: 'alter function public.hr_leave_then_sweep(integer) reset lock_timeout' },
   { name: 'QS-PLAN a plan that met a held hero is dropped', want: /^QS-PLAN a held hero/, fn: 'public.hr_leave_then_sweep(integer)', find: 'set tried_at = now()\n', put: "set tried_at = now(), state = 'dropped', why = 'busy', done_at = now()\n" },
   { name: 'QS-AT-ONCE the hero\'s lock is dropped from the start', want: /^QS-/, fn: START, find: "else jsonb_build_object('ok', false, 'error', 'not_open') end;", put: "else jsonb_build_object('ok', false, 'error', 'not_open') end; raise exception 'planted';" },

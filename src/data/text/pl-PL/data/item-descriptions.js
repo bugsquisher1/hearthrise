@@ -446,7 +446,7 @@ export const ITEM_DESCRIPTIONS = {
   'A bar of wolfram, heavier than it looks. The smith mixes three of them into the salts that temper Wolfram gear': 'Sztabka wolframu, cięższa, niż się wydaje. Kowal miesza trzy takie w sole, którymi hartuje Wolframowy sprzęt',
   'Three Wolfram Bars ground down to a gray grit. The smith tempers Wolfram, Eelskin and Cerecloth gear with them': 'Trzy Wolframowe Sztabki zmielone na szary pył. Kowal hartuje nim sprzęt Wolframowy, z Węgorzej Skóry i Woskowany',
   'A shaped oak handle. A smith fits an iron head to it to make a tool': 'Wystrugany dębowy trzonek. Kowal osadza na nim żelazną głowicę i robi z niego narzędzie',
-  'Iron points on an oak haft, for Mining': 'Żelazne ostrza na dębowym trzonku, do Górnictwa',
+  'Two iron points on an oak haft, for Mining': 'Dwa żelazne ostrza na dębowym trzonku, do Górnictwa',
   'A wide iron blade on an oak haft, for Woodcutting': 'Szerokie żelazne ostrze na dębowym trzonku, do Drwalstwa',
   'An oak rod with iron line guides, for Fishing': 'Dębowa wędka z żelaznymi przelotkami, do Rybołówstwa',
   'A flat iron blade on an oak haft, for Farming': 'Płaskie żelazne ostrze na dębowym trzonku, do Rolnictwa',

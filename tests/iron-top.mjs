@@ -199,7 +199,7 @@ async function huntRule({ fails, open, shot, runs }) {
     if (await o.page.$('.ht-task')) fails.push('IT-3 the plate names a hunting task');
     /* the feed at its full height, the Party whole: as it stands, then with Party Settings open, on both screens */
     await o.page.evaluate(() => { const l = document.querySelector('.hi-feed-l.is-loot'); for (let i = 0; i < 5; i++) l.insertAdjacentHTML('beforeend', '<li class="hi-feed-i" data-try><i></i><span><i class="hi-feed-n">Reinforced Bronze Platelegs</i> <small>×5</small></span><b>65 gp</b></li>'); });
-    for (const size of [{ width: 1366, height: 768 }, { width: 1440, height: 900 }, { width: 1911, height: 936 }]) for (const open2 of [false, true]) {
+    for (const size of [{ width: 1366, height: 768 }, { width: 1440, height: 900 }, { width: 1911, height: 936 }, { width: 1366, height: 617 }]) for (const open2 of [false, true]) {
       await o.page.setViewportSize(size);
       if (open2) await o.page.evaluate(PARTY_OPEN, true);
       await o.page.waitForTimeout(500);
@@ -971,7 +971,7 @@ async function smallRule({ fails, open, shot }) {
 }
 /* ...and under 1280 px (a browser on half a screen; town review T158, T159): the menu is one row over the bar's right half with its three words, the
    whole bar on the screen, Stamina clear of the players online, the purse off the ground's name; a board over the menu makes it wait; 1280 as it was */
-const SLIM = [[1279, 720], [1100, 700], [1024, 768], [955, 936]];
+const SLIM = [[1279, 720], [1100, 641], [1024, 768], [955, 936]];
 async function slimAt({ page }, where, fails, shot) {
   const wide = await boxes(page, { dock: '.hi-dock', bar: '.hi-bar' }), hunt = where === 'in a hunt';
   for (const [width, height] of SLIM) {
@@ -1589,7 +1589,7 @@ const MUTANTS = [
   ['IT-3 the feed runs into the action bar', 'src/shell/hud-room.js', '      holdFeed(plate, bars);\n', ''],
   ['IT-3 the Party\'s details run down onto the feed', 'src/shell/hud-room.js', 'if (!feed || !feed.offsetHeight) return out;', 'return out;'],
   ['IT-3 the feed steps out from under a window', 'src/shell/hud-room.js', 'const left = onBar || kept ? null : to;', 'const left = onBar ? null : to;'],
-  ['IT-8 the tip lies over Supplies', 'src/shell/hud-room.js', "...worldHud.querySelectorAll('.hi-supwin.is-open')", ''],
+  ['IT-8 the tip lies over Supplies', 'src/shell/hud-room.js', 'under = !!sup && !(at && sup.contains(at.ring));', 'under = false;'],
   ['IT-8 the tip\'s arrow points past what it names', 'src/shell/iron-tip.js', "side: 'bottom', tip: inside(mid - x, 14, w - 14)", "side: 'bottom', tip: 14"],
   ['IT-8 a slot under a still pointer opens its tooltip', 'src/shell/widgets/iron-layers.js', "if (ev.type === 'mouseover' && still)", 'if (false)'],
   ['IT-11 a tip with no room is drawn all the same', 'src/styles/iron-hud.css', ':is(.is-coach-waiting, .is-coach-waiting > .hs-launchers) > .hs-pointer { visibility: hidden; }', '.is-coach-waiting > .hs-launchers > .hs-pointer { visibility: hidden; }'],

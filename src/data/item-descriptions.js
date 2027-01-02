@@ -315,7 +315,7 @@ export const ITEM_DESC = {
   'steel_arrowheads': 'Needle-sharp steel points from the forge. A fletcher fits each one to a willow plank to make Steel Arrows or Steel Bolts',
   'mithril_arrowheads': 'Light mithril points from the forge. A fletcher fits each one to a maple plank to make Mithril Arrows or Mithril Bolts',
   'tool_haft': 'A shaped oak handle. A smith fits an iron head to it to make a tool',
-  'pickaxe': 'Iron points on an oak haft, for Mining',
+  'pickaxe': 'Two iron points on an oak haft, for Mining',
   'woodcutters_axe': 'A wide iron blade on an oak haft, for Woodcutting',
   'fishing_rod': 'An oak rod with iron line guides, for Fishing',
   'hoe': 'A flat iron blade on an oak haft, for Farming',

@@ -42,7 +42,10 @@ begin
   -- with nothing in hand. An account whose counter is busy is left for the next minute
   for v_u in select distinct x.user_id from (
       (select s.user_id from public.hunt_sessions s where (s.after_done->>'state') = 'pending' and s.ended_at is not null order by s.ended_at limit greatest(1, least(coalesce(p_limit, 50), 500)))
-      union all (select s.user_id from public.hunt_sessions s where (s.after_done->>'state') = 'keep' and s.ended_at is not null group by s.user_id order by min(s.ended_at) limit greatest(1, least(coalesce(p_limit, 50), 500)))) x order by 1 loop
+      union all (select s.user_id from public.hunt_sessions s where (s.after_done->>'state') = 'keep' and s.ended_at is not null group by s.user_id order by min(s.ended_at) limit greatest(1, least(coalesce(p_limit, 50), 500)))
+      union all (select b.user_id from public.hunt_sessions b where (b.after_done->>'state') = 'back' and b.ended_at is not null and b.instance_id in (
+        select s.instance_id from public.hunt_sessions s where (s.after_done->>'state') = 'back' and s.ended_at is not null and (s.after_done->>'at')::timestamptz <= now()
+         group by s.instance_id order by min(s.ended_at) limit greatest(1, least(coalesce(p_limit, 50), 500))))) x order by 1 loop
     begin
       perform public.hr_rpc_hold(v_u, 'hunt'), public.hr_rpc_hold(v_u, 'bank_move');
     exception when lock_not_available or deadlock_detected then v_busy := v_busy || v_u; end;
@@ -71,6 +74,7 @@ begin
   -- HERO-BACK (3602-hero-back.sql): the heroes that fell and are due, one hunt at a time (hunt_sessions_after_back)
   for v_id in select s.instance_id from public.hunt_sessions s
                where (s.after_done->>'state') = 'back' and s.ended_at is not null and (s.after_done->>'at')::timestamptz <= now()
+                 and not exists (select 1 from public.hunt_sessions b where b.instance_id = s.instance_id and (b.after_done->>'state') = 'back' and b.user_id = any (v_busy))
                group by s.instance_id order by min(s.ended_at) limit greatest(1, least(coalesce(p_limit, 50), 500)) loop
     begin
       if coalesce(public.hr_hunt_back_press(v_id), 0) > 0 then v_n := v_n + 1; end if;
@@ -154,10 +158,9 @@ begin
     exception when others then
       -- one kept press never stops the others'; two minutes bound it
       raise warning 'hr_start_kept_sweep: % for %/%', sqlerrm, v_k.user_id, v_k.slot;
-      -- SWEEPS-GIVE-WAY (4115-sweeps-give-way.sql): a busy row leaves the press due, so the next run has it
-      continue when sqlstate in ('55P03', '40P01');
-      -- outside the block a wait would end the whole run: the row only if no one holds it
-      update public.hunt_start_kept k set due_at = now() + interval '10 seconds'
+      -- SWEEPS-GIVE-WAY (4115-sweeps-give-way.sql): a press that met a busy row is due at the next run, behind the others. Outside the block a wait would end the
+      -- whole run, so the row only if no one holds it
+      update public.hunt_start_kept k set due_at = now() + case when sqlstate in ('55P03', '40P01') then interval '0' else interval '10 seconds' end
        where (k.user_id, k.slot) = (select h.user_id, h.slot from public.hunt_start_kept h where h.user_id = v_k.user_id and h.slot = v_k.slot and h.pressed_at = v_k.pressed_at for update skip locked);
     end;
   end loop;

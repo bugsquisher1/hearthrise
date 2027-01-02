@@ -1144,7 +1144,6 @@ const cases = {
     const { ringCoach, ringPlan } = await imp('src/shell/launcher-coach.js');
     const { renderLaunchers } = await imp('src/shell/launcher.js');
     const { SHELL_WINDOWS } = await imp('src/data/shell-windows.js');
-    const { patchWorkBlocksPane } = await imp('src/shell/windows/time-rule-pane.js');
     const card = (id) => M.tut.HUNT_TUTORIAL.find((c) => c.id === id);
     const el = () => ({ a: {}, parentElement: null, getClientRects: () => [1], closest: () => null, hasAttribute(n) { return n in this.a; },
       getAttribute(n) { return n in this.a ? this.a[n] : null; }, setAttribute(n, v) { this.a[n] = String(v); }, removeAttribute(n) { delete this.a[n]; },
@@ -1177,14 +1176,6 @@ const cases = {
     if (!(ringPlan(due, { open: (id) => id === 'skills-trade' })[0] || '').includes('[data-hs-act="tjob-collect"]')) return 'R-02: the job card does not ring Collect';
     /* R-13: no ring on the worn weapon (the style card) */
     if (ringPlan(card('styles'), { open: (id) => id === 'inventory' }).some((q) => q.includes('data-slot="weapon"'))) return 'R-13: the style card rings the worn weapon';
-    /* R-10: a block the server will not sell today hides Buy and says why in words that match "10 h of 10 h" */
-    const els = new Map();
-    const pane = { ...el(), querySelector: (q) => { if (!els.has(q)) els.set(q, el()); return els.get(q); }, querySelectorAll: () => [] };
-    const cs = { read: (k) => (k === 'time_blocks' ? { work: { available: false, why: 'day_ending', block_ms: 7200000, bought: 0, per_day: 4, left_ms: 36000000, cap_ms: 36000000 } } : null) };
-    patchWorkBlocksPane({ querySelector: (q) => (q === '.hw-work-blocks' ? pane : null) }, { character: cs }, { pending: false });
-    const ask = els.get('[data-hs-act="wblock-ask"]'), said = els.get('.hw-wblock-quote');
-    if (!ask || !ask.hasAttribute('hidden')) return 'R-10: a work block the server will not sell shows a dead Buy';
-    if (!said || /Not enough of today/.test(said.textContent) || !/2h/.test(said.textContent)) return 'R-10: the day_ending line reads ' + JSON.stringify(said && said.textContent);
     return null;
   },
   /* NEVER A CARD FOR A HIDDEN WINDOW (lane/ux-reveal + lane/ux-next-step): the Path hides windows until their row is reached

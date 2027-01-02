@@ -1,9 +1,12 @@
 /* A BOSS'S FIRST FALL (src/shell/windows/boss-card.js): his name on a hung banner under his head, then what he dropped, a piece at a time. Over the World. ?ui=iron only.
    The banner is the players' own cloth (iron-social.css .so-ban), red, three screen px to the art px. The gear comes up on the great drum of assets/audio/sfx/victory.mp3 (0.8 s). */
-:root[data-ui="iron"] .bc:not([hidden]) { position: absolute; z-index: 1; top: 116px; left: 50%; transform: translateX(-50%); display: grid; justify-items: center; box-sizing: border-box; width: 576px;
+:root[data-ui="iron"] .bc:not([hidden]) { position: absolute; z-index: 1; top: 72px; left: 50%; transform: translateX(-50%); display: grid; justify-items: center; box-sizing: border-box; width: 576px;
   pointer-events: none; color: var(--k-value); font: 400 var(--t-micro)/1.35 var(--f-ui); }
+/* while it stands, the medal's name leaves its place: it was drawn over View Report on the first boss of all; and the finished hunt's strip, a second way to the same report, waits behind it (a fresh player, 2026-12-31) */
+:root[data-ui="iron"]:has(.bc:not([hidden])) .hi-medal > :is(.hi-name, .hi-xp), :root[data-ui="iron"]:has(.bc:not([hidden], .is-out)) .ht-bar { visibility: hidden; }
 :root[data-ui="iron"] .bc.is-out { top: 160px; }   /* the health bar of what is being fought stands at 90 to 152 */
 :root[data-ui="iron"]:has(.bc.is-out:not([hidden])) .hs-boss { visibility: hidden; }   /* the card says it */
+:root[data-ui="iron"]:has(.bc:not([hidden])) .hw-alert[data-kind="rare"] { visibility: hidden; }   /* his Rare is on his card: its own notice lay over the card's words (a fresh player, 2026-12-31) */
 :root[data-ui="iron"] .bc > header { position: relative; z-index: 1; display: grid; justify-items: center; width: 576px; }
 :root[data-ui="iron"] .bc-face { position: relative; z-index: 1; display: grid; place-items: center; width: 88px; height: 88px; margin-bottom: -14px; background: url('../../assets/ui/iron/kit/sock-eq-1.png') center / 100% 100% no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .bc-face > img { width: var(--icon-64); height: var(--icon-64); margin: calc((64px - var(--icon-64)) / 2); object-fit: contain; image-rendering: pixelated; }
@@ -37,6 +40,9 @@
 :root[data-ui="iron"] .bc-time:not([hidden]) { height: 6px; margin: 0 -4px -4px; background: var(--k-void); }
 :root[data-ui="iron"] .bc-time > i { display: block; height: 100%; background: var(--k-title); transition: width .25s linear; }
 :root[data-ui="iron"] .bc-on { margin: 0; color: var(--k-label); }
+/* the card ends over the medal: on a laptop's page it cut the viewed hero's name in half (played 1440x900, 2026-12-31) */
+:root[data-ui="iron"] .bc.is-out .bc-face { margin-bottom: -18px; }
+:root[data-ui="iron"] .bc-body { gap: 6px; padding-top: 16px; }
 :root[data-ui="iron"] .bc.is-new h3 { animation: bc-unroll .5s steps(10) both; }
 :root[data-ui="iron"] .bc.is-new .bc-body { animation: bc-in .2s steps(4) .35s both; }
 :root[data-ui="iron"] .bc.is-new .bc-gear > li { animation: bc-gear .4s steps(6) calc(.8s + var(--bc-n, 0) * .3s) both; }

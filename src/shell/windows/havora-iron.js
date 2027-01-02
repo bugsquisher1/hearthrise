@@ -110,7 +110,7 @@ function hearthSide(ctx, sc, now) {
   const cs = ctx.character, s = sc.sinks, q = s && s.powder, at = hearthAt(s, now), picked = pickedOf(sc), short = sc.short;
   const mine = s && s.mine && s.mine.fromMs !== null && s.mine.fromMs > now ? s.mine : null, wait = s ? nextFlameMs(s, now) : 0;
   const flame = t('estate.flame_' + picked), foot = buyFoot(cs, sc, 'powder', q ? q.price : null, { words: { flame, press: t('estate.kindle', { flame }) }, ask: 'estate.ask_kindle', yes: 'estate.kindle_yes' });
-  return { ...foot, pan: head(t('estate.great_hearth')) + desc(t('estate.hearth_does', { s: whole(POWDERS.seconds) }))
+  return { ...foot, pan: head(t('estate.hearth_flames')) + desc(t('estate.hearth_does', { s: whole(POWDERS.seconds) }))
     + '<div class="ti-pows" role="radiogroup" aria-label="' + esc(t('town.which_powder')) + '">' + POWDERS.offers.map((id) => '<button type="button" role="radio" class="ti-pow" data-hs-act="pick" data-show="' + id + '" aria-checked="' + (id === picked) + '"' + (sc.pending ? ' disabled' : '')
       + '><i></i><b>' + esc(SHOW_FLAMES[id].label) + '</b><small>' + esc(t('estate.flame_' + id)) + '</small></button>').join('') + '</div>'
     + (mine ? '<div class="ti-paid" data-flame="' + esc(mine.show) + '"><b>' + esc(t('estate.yours_begins')) + '</b><em>' + tick(mine.fromMs, 'estate.in_s') + '</em><small>' + dot(mine.show) + esc(t('estate.flame_' + mine.show)) + '</small><small class="is-paid">' + esc(t('estate.paid')) + '</small></div>' : '')

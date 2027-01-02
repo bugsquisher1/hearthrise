@@ -89,6 +89,7 @@
 :root[data-ui="iron"] .si-preview > canvas { display: block; width: 600px; height: auto; image-rendering: pixelated; }
 :root[data-ui="iron"] .si-preview > b { position: absolute; bottom: 3px; transform: translateX(-50%); font: 700 var(--t-micro)/1 var(--f-label); line-height: 16px; letter-spacing: .05em; color: var(--k-value); }
 :root[data-ui="iron"] .si-preview > :is(b, div) { text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void), 0 2px 0 var(--k-void); }
+:root[data-ui="iron"] .si-preview > div { position: absolute; inset: 0; }   /* the shift below makes it the words' own frame: its top is the picture's */
 :root[data-ui="iron"] .si-preview > div > span { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; font: 700 var(--t-body)/1 var(--f-ui); line-height: 16px; font-variant-numeric: lining-nums; }
 :root[data-ui="iron"] .si-preview.is-large > div > span { font-size: var(--t-h2); line-height: 22px; }
 :root[data-ui="iron"] .si-preview .is-going { opacity: .5; }

@@ -54,13 +54,23 @@ function read(cs, key) {
   return cs && typeof cs.read === 'function' ? cs.read(key) : undefined;
 }
 
+/* A SECTION IS READ ONCE. The record's sections are frozen and every answer replaces them whole (envelope.js), so one object always holds the same stacks;
+   one paint asked for four bags and Storage hundreds of times, each a fresh read of every row (the freeze of 2026-12-31). The list is the caller's own. */
+const STACKS = new WeakMap();
+function stacksOf(section) {
+  if (!isObj(section)) return null;
+  let rows = STACKS.get(section);
+  if (!rows) {
+    rows = [];
+    for (const [id, n] of Object.entries(section)) if (ID.test(id) && count(n) && n > 0) rows.push(Object.freeze({ id, qty: n }));
+    if (Object.isFrozen(section)) STACKS.set(section, rows);
+  }
+  return rows.slice();
+}
+
 /** The bag: [{ id, qty }] (positive counts only), or null when the server sent no inventory. */
 export function bagOf(cs) {
-  const inv = read(cs, 'inventory');
-  if (!isObj(inv)) return null;
-  const items = [];
-  for (const [id, n] of Object.entries(inv)) if (ID.test(id) && count(n) && n > 0) items.push({ id, qty: n });
-  return items;
+  return stacksOf(read(cs, 'inventory'));
 }
 
 /**
@@ -296,11 +306,7 @@ export function accountSection(cs, key) {
 
 /** `bank` (hr_state_of; written only by hr_bank_move): the ACCOUNT's storage, [{ id, qty }], or null. */
 export function bankOf(cs) {
-  const b = accountSection(cs, 'bank');
-  if (!isObj(b)) return null;
-  const items = [];
-  for (const [id, n] of Object.entries(b)) if (ID.test(id) && count(n) && n > 0) items.push({ id, qty: n });
-  return items;
+  return stacksOf(accountSection(cs, 'bank'));
 }
 
 /**

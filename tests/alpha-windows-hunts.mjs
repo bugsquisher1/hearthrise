@@ -1198,6 +1198,22 @@ async function checks(overrides, shots, opts) {
         await page.waitForTimeout(300);
         const grown = await page.evaluate((w) => (document.querySelector(w + '.hw-hunt.is-picked') || {}).dataset?.hunt, W);
         if (kept !== 'mill_cellar' || !grown || grown === 'mill_cellar') fails.push('AW-29 the Cellar picked by hand and outgrown: open ' + kept + ', opened again on ' + grown);
+        /* ...and for a party of Level 5 heroes, whose Cellar shuts only at Level 8, once the tutorial is over: Hunts opened on Replay Tutorial with The Sewer
+           recommended beside it (2026-12-31) */
+        await page.click(W + '.hw-hunt[data-hunt="mill_cellar"]');
+        s.env.party = Object.assign(clone(FIXTURE.party), { id: 'cccccccc-0000-4000-8000-000000000003' });
+        for (const m of s.env.party.members) m.level = 5;
+        s.env.hunt_bests = { min_ms: 600000, grounds: { millrace_sewer: { party: { xp_h: 9000, balance_h: 10 } } } };
+        await pushEnvelope(page, s);
+        await page.waitForTimeout(300);
+        await page.click(W + '.hs-close');
+        await wait(page, () => !document.querySelector('[data-hs-win="hunts"]'), null, 3000);
+        await openWin(page, 'h', 'hunts');
+        await page.waitForTimeout(300);
+        const over = await page.evaluate((w) => [(document.querySelector(w + '.hw-hunt.is-picked') || {}).dataset?.hunt, document.querySelector(w + '.hw-hunt-enter').textContent], W);
+        await page.click(W + '.hw-hunt[data-hunt="mill_cellar"]');
+        const again = await page.evaluate((w) => document.querySelector(w + '.hw-hunt-detail .hw-hunt-enter').textContent, W);
+        if (!over[0] || over[0] === 'mill_cellar' || again !== 'Replay Tutorial') fails.push('AW-29 a tutorial that is over: Hunts opened again on ' + over.join(', ') + '; the Cellar itself says ' + again);
       }
       await ctx.close();
     }
@@ -1328,7 +1344,8 @@ const MUTANTS = [
   ['the amount picker sends the whole stack', 'src/shell/widgets/amount.js', "  return n ? clampAmount(n.value, n.getAttribute('data-max')) : 1;", "  return n ? clampAmount(n.getAttribute('data-max'), n.getAttribute('data-max')) : 1;"],
   ['Enter in the amount picker does nothing', 'src/shell/windows/float-menu.js', "      if (e.key === 'Enter' && def) { e.preventDefault(); e.stopPropagation(); def.click(); }\n", ''],
   ['coach: the Hunts window stays over the hunt it entered (AW-29)', 'src/shell/windows/hunts.js', "thenClose = (r) => { if (r && r.ok) { sc.closeOnHunt = true; sc.pressedOn = was; repaint(); } }, told", 'thenClose = () => {}, told'],
-  ['AW-29 Hunts opens again on the Cellar picked by hand and outgrown (QA pass 15)', 'src/shell/windows/hunts.js', ' if (was && seatsOutgrown(was, follower ? null : party, level).length) sc.auto = true; }', ' }'],
+  ['AW-29 Hunts opens again on the Cellar picked by hand and outgrown (QA pass 15)', 'src/shell/windows/hunts.js', ' if (was && (seatsOutgrown(was, follower ? null : party, level).length || canReplay(ctx, was, []))) sc.auto = true; }', ' }'],
+  ['AW-29 a party that finished the Cellar finds Hunts open on Replay Tutorial', 'src/shell/windows/hunts.js', ' || canReplay(ctx, was, [])', ''],
   ['AW-29 the hand\'s pick gives way inside one opening (QA pass 15)', 'src/shell/windows/hunts.js', '  if (sc.opened && !sc.auto && !sc.door) {', '  if (!sc.auto && !sc.door) {'],
   /* The Hunts window, master-detail (designer plan 2026-10-22): AW-25 .. AW-29. */
   ['AW-25 every creature reads common', 'src/shell/hunt-ground-facts.js', "  if (share >= SHARE_BANDS.common) return 'common';", "  return 'common';"],

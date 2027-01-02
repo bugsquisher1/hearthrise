@@ -298,6 +298,16 @@ async function stubServer(page, o) {
   await pinFonts(page);
 }
 
+/* HOW SLOW THIS MACHINE IS NOW, 1 on a quiet one: every game file fetched once more, and a fixed piece of work, against their time on a quiet 4-core cloud machine
+   (1.0 to 1.3 s; 1.4 to 2.0 s with two other suites beside it). What a game file does when it runs can't slow this, only its weight can, and weight has its own
+   ceilings (module-preload MP-6, build-site SITE-10). Never under 1. */
+const QUIET_FETCH_MS = 1100, FRESH_TAB_MS = 4000;
+const slowness = async (page) => Math.max(1, await page.evaluate(async () => {
+  const t = performance.now(), { GAME_MODULES } = await import('/src/app/game-modules.js');
+  await Promise.all(GAME_MODULES.map((f) => fetch('/' + f + '?slow=' + t).then((r) => r.text())));
+  for (let i = 0, x = 1; i < 3e6; i++) x = (x * 1103515245 + 12345) % 2147483648;
+  return performance.now() - t;
+}) / QUIET_FETCH_MS);
 const wait = (page, fn, arg, ms = 8000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
 /* a window by its hotkey, every open one closed first: true once it is built */
 async function openPane(page, key, id) {
@@ -465,6 +475,40 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         else if (docs.n !== 2) fails.push('B-19 [a preload] the page took ' + docs.n + ' document load(s), want 2');
         await s.ctx.close();
       }
+      /* A file lost while the shell is up, and the form there all the same: nothing reloads under the player, and no go is spent (v0.3.60's full run,
+         2026-12-31: a busy machine cancelled the game half's preloads, and the form came and then the page reloaded). One of the game half's (added after
+         the page's own) never plans a reload; one the page names itself plans it, and gives the go back. The pause is drawn out, so a slow machine's form is in time. */
+      for (const own of [false, true]) {
+        const tag = 'B-19 [a lost file ' + (own ? 'the page names' : 'of the game half') + ']';
+        const s = await fresh();
+        const docs = docsOf(s.page);
+        let lost = null;
+        const gone = new Promise((k) => { lost = k; });
+        await s.page.addInitScript((own) => {
+          const later = window.setTimeout;
+          window.setTimeout = (f, ms, ...a) => later(f, ms === 800 ? 6000 : ms, ...a);
+          const add = () => { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = '/src/lost-on-the-way.js'; l.addEventListener('error', () => { later(() => { document.title = 'lost'; }, 50); }); document.head.appendChild(l); };
+          if (own) { const seen = new MutationObserver(() => { if (document.head) { seen.disconnect(); add(); } }); seen.observe(document, { childList: true, subtree: true }); }
+          else document.addEventListener('readystatechange', () => { if (document.readyState === 'interactive') add(); });
+        }, own);
+        let up = null;
+        const shellUp = new Promise((k) => { up = k; });   // the shell's script listens by then
+        await s.page.route(FAILS('src/lost-on-the-way.js'), async (r) => { await shellUp; return answer503(r).catch(() => {}); });
+        await s.page.route(FAILS('src/app/boot.js'), async (r) => { await gone; return r.fallback(); });
+        await s.page.goto(base + '/play.html', { waitUntil: 'commit', timeout: 60000 });
+        await until(s.page, () => document.querySelector('.boot-shell') && document.readyState !== 'loading');
+        up();
+        if (!(await until(s.page, () => document.title === 'lost' && !!document.querySelector('.boot-shell') && document.readyState !== 'loading'))) fails.push(tag + ' CONTROL: it was never lost with the shell up');
+        const spent = () => s.page.evaluate(() => Object.keys(sessionStorage).filter((k) => /loadRetry/.test(k)).map((k) => sessionStorage.getItem(k)).join());
+        if (own && !(await until(s.page, () => Object.keys(sessionStorage).some((k) => /loadRetry/.test(k) && /:1\b/.test(sessionStorage.getItem(k)))))) fails.push(tag + ' CONTROL: no reload was on its way');
+        if (!own && await spent()) fails.push(tag + ' a reload was planned for a file no screen waits for: ' + await spent());
+        lost();
+        if (!(await atSignIn(s.page))) fails.push(tag + ' the form never came');
+        await s.page.waitForTimeout(6500);
+        if (docs.n !== 1) fails.push(tag + ' the page reloaded under the player (' + docs.n + ' document loads)');
+        else if (/:[1-9]/.test(await spent())) fails.push(tag + ' the reload that never ran still counts: ' + await spent());
+        await s.ctx.close();
+      }
       /* Always down: exactly two reloads, then the words and the press, and it stays there. */
       const down = await fresh();
       const docs = docsOf(down.page);
@@ -515,9 +559,9 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       {
         const s = await fresh();
         const docs = docsOf(s.page);
-        let hits = 0, free = null;
+        let hits = 0, free = null, downAt = 1;
         const held = new Promise((k) => { free = k; });
-        await s.page.route(FAILS('src/shell/windows/float-menu.js'), async (r) => { if (docs.n > 1) return r.fallback(); hits++; await held; return answer503(r).catch(() => {}); });
+        await s.page.route(FAILS('src/shell/windows/float-menu.js'), async (r) => { if (docs.n !== downAt) return r.fallback(); hits++; await held; return answer503(r).catch(() => {}); });
         await s.page.goto(base + '/play.html', { waitUntil: 'commit', timeout: 60000 });
         if (!(await atSignIn(s.page))) fails.push('B-19 [the game half] the sign-in screen waited on a file of the game');
         else {
@@ -527,6 +571,15 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
           await s.page.click('.auth-submit');
           if (!(await until(s.page, () => document.querySelector('[data-app="play"], [data-app="create"]')))) fails.push('B-19 [the game half] a game file failing once left the page off the characters screen: ' + JSON.stringify((await s.page.evaluate(() => document.body.innerText)).slice(0, 160)));
           else if (docs.n !== 2) fails.push('B-19 [the game half] a game file failing once took ' + docs.n + ' document load(s), want 2');
+          else {
+            /* the same loss on a signed-in player's reload, where the shell does wait for the game: one second go, back to the characters */
+            downAt = 3; const before = hits;
+            await s.page.reload({ waitUntil: 'commit', timeout: 60000 });
+            for (let i = 0; i < 240 && docs.n < 4; i++) await s.page.waitForTimeout(250);
+            if (!(await until(s.page, () => document.querySelector('[data-app="play"], [data-app="create"]')))) fails.push('B-19 [the game half, signed in] a game file failing once left a reload off the characters screen: ' + JSON.stringify((await s.page.evaluate(() => document.body.innerText)).slice(0, 160)));
+            else if (docs.n !== 4) fails.push('B-19 [the game half, signed in] a game file failing once took ' + (docs.n - 2) + ' document load(s), want 2');
+            if (hits === before) fails.push('B-19 [the game half, signed in] CONTROL: the route never answered');
+          }
         }
         if (!hits) fails.push('B-19 [the game half] CONTROL: the route never answered');
         free();
@@ -1628,8 +1681,13 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
            Play presses): Tester and Fennick, Fennick shown, with no list and no press. A device with no record lists both heroes by name. */
         const tab = await ctx.newPage();
         await stubServer(tab, o);
+        const slowBefore = await slowness(page), from = Date.now();
         await tab.goto(base + '/play.html', { waitUntil: 'load' });
-        const reopened = await wait(tab, () => document.querySelector('#panel-world[data-slot="1"]') && Array.from(document.querySelectorAll('.char-tab[data-app="show"] .char-tab-name')).map((n) => n.textContent).join() === 'Tester,Fennick');
+        const reopened = await wait(tab, () => document.querySelector('#panel-world[data-slot="1"]') && Array.from(document.querySelectorAll('.char-tab[data-app="show"] .char-tab-name')).map((n) => n.textContent).join() === 'Tester,Fennick', null, 25000);
+        /* ...and soon: a player waits 2.3 s for the first hero and 3.4 s for four (a new tab on v0.3.60 and v0.3.61, six loads each). Here two heroes take 2.0 s,
+           and 3.5 s with two other suites running: twice the quiet time, times how slow this machine is at the moment (it once took over 8 s, look 53032091572) */
+        const tookMs = Date.now() - from, slow = Math.max(slowBefore, await slowness(tab));
+        if (reopened && tookMs > FRESH_TAB_MS * slow) fails.push('B-9 a fresh tab took ' + tookMs + ' ms to show both heroes, on a machine ' + slow.toFixed(1) + ' times slower than a quiet one (budget ' + FRESH_TAB_MS + ' ms at 1)');
         if (!reopened || await tab.$('.char-list')) fails.push('B-9 a fresh tab did not reopen the device\'s last heroes on Fennick: ' + JSON.stringify(await tab.evaluate(() => ({ shown: (document.querySelector('#panel-world') || { dataset: {} }).dataset.slot,
           tabs: Array.from(document.querySelectorAll('.char-tab[data-app="show"] .char-tab-name')).map((n) => n.textContent), list: Array.from(document.querySelectorAll('.char-row .char-name')).map((n) => n.textContent.trim()) }))));
         await tab.close();
@@ -1887,14 +1945,16 @@ const MUTANTS = [
   ['the loading bar never moves', 'src/platform/load-shell.js', '      paint();\n', ''],
   ['the loading bar reads full on the page\'s own files (QA pass 14, B-16)', 'src/platform/load-shell.js', 'var SIGN_IN_SHARE = 30;', 'var SIGN_IN_SHARE = 100;'],
   ['a module that cannot load is not said', 'src/platform/load-shell.js', "    failed = true;\n", "    return;\n"],
-  ['one 503 stops the page again (B-19)', 'src/platform/load-shell.js', 'if (!win.HearthriseRetryLoad()) sayFailed();', 'sayFailed();'],
+  ['one 503 stops the page again (B-19)', 'src/platform/load-shell.js', 'var pause = spendRetry();\n    if (pause === null) { sayFailed(); return; }', 'sayFailed(); return;\n    var pause = 0;'],
   ['the page reloads for ever (B-19)', 'src/platform/load-shell.js', 'if (spent >= RETRY_PAUSES.length) return null;', 'if (spent >= 99) return null;\n      spent = 0;'],
   ['the reloads are spent and nothing is said (B-19)', 'src/platform/load-shell.js', '  function sayFailed() {\n', '  function sayFailed() {\n    return;\n'],
   ['the words stand with no press (B-19)', 'src/platform/load-shell.js', '    shell.appendChild(again);\n', ''],
   ['the press is painted but takes no click (B-19)', 'src/styles/app.css', '.boot-shell-again { pointer-events: auto; ', '.boot-shell-again { '],
   ['the press cannot be seen with no image (B-19)', 'src/styles/app.css', 'border: 0; background: var(--gold); color: var(--bg-0); font-family: var(--f-ui); font-size: var(--t-body); font-weight: 700; cursor: pointer; }', 'border: 0; background: none; color: var(--bg-0); cursor: pointer; }'],
   ['a third party\'s failure reloads the page (B-19)', 'src/platform/load-shell.js', "if (url.indexOf(win.location.origin) !== 0 || !/\\.js(\\?|$)/.test(url)) return;", 'if (!/\\.js(\\?|$)/.test(url)) return;'],
-  ['a failure behind the first screen reloads under the player (B-19)', 'src/platform/load-shell.js', [['    if (!shell.parentNode) return;\n    if (!win.HearthriseRetryLoad', '    if (!win.HearthriseRetryLoad'], ['if (failed || !t || !shell.parentNode || (t.tagName', 'if (failed || !t || (t.tagName']]],
+  ['a failure behind the first screen reloads under the player (B-19)', 'src/platform/load-shell.js', [['    if (!shell.parentNode) return;\n    var pause', '    var pause'], ['if (shell.parentNode) win.location.reload(); else giveBack();', 'win.location.reload();'], ['if (failed || !t || !shell.parentNode || (t.tagName', 'if (failed || !t || (t.tagName']]],
+  ['a lost preload of the game half plans a reload (B-19)', 'src/platform/load-shell.js', "    if (t.tagName === 'LINK' && !pageOwn[url]) return;", ''],
+  ['the reload comes though the screen is up by now (B-19)', 'src/platform/load-shell.js', 'if (shell.parentNode) win.location.reload(); else giveBack();', 'win.location.reload();'],
   ['a game file that failed gets no second go (B-19)', 'src/app/boot.js', "    if (typeof win.HearthriseRetryLoad === 'function' && win.HearthriseRetryLoad()) return;\n", ''],
   /* this anchor and the prewarm one stop before the specifier's query, so they read the source stamped or bare (the page is served stamped) */
   ['the sign-in screen waits for the game again (B-19)', 'src/app/boot.js', "import { GAME_MODULES } from './game-modules.js",
@@ -1944,6 +2004,7 @@ const MUTANTS = [
   ['a reload lands on the characters screen again (B-9)', 'src/app/boot.js', '    else if (auth.userId()) startAccount(true);', '    else if (auth.userId()) startAccount(false);'],
   ['a reload over a read the server did not answer waits for ever (B-9)', 'src/app/boot.js', "      else if (why === 'roster' && waiting && waiting.seq === paneSeq) drawCharacters(account.lastRoster(), waiting);\n", ''],
   ['a reload whose shown hero does not load stays on the reading screen (B-9)', 'src/app/boot.js', 'if (was && (!unsure || rosterSlots.includes(was.viewed)) && !(was.device && roster.some((r) => r.unnamed)) && await play(was.viewed, was.slots)) return;', 'if (was) { await play(was.viewed, was.slots); return; }'],
+  ['the other heroes of a fresh tab open fifteen seconds late (B-9)', 'src/app/boot.js', '    if (account === a) await a.openOthers(others);\n', '    await new Promise((ok) => setTimeout(ok, 15000));\n    if (account === a) await a.openOthers(others);\n'],
   ['a fresh tab forgets what the device played last (B-9, critic 12-21 P2-11)', 'src/session/account-session.js', 'return openOf(this._tab, this.userId, this.config) || (d && { ...d, device: true });', 'return openOf(this._tab, this.userId, this.config);'],
   ['a device record skips a hero still to name (B-9, R-24)', 'src/app/boot.js', ' && !(was.device && roster.some((r) => r.unnamed))', ''],
   /* lane/a-strip-all-heroes (Andy 2026-11-09): the strip lists every hero on the account, one press opens one not open */

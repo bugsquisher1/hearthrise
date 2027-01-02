@@ -223,7 +223,7 @@
 :root[data-ui="iron"] .it-ask > :is(.it-first, .it-rest) { margin-top: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .iv-item .hw-pick-why { margin: calc(2 * var(--m-ap)) 0 0; font: 500 var(--t-micro)/1.35 var(--f-ui); color: var(--k-ink); }
 :root[data-ui="iron"] .iv-item .hw-pick-why.is-refused { color: var(--k-loss); }
-:root[data-ui="iron"] .iv-item .hw-pick-ways { margin: calc(3 * var(--m-ap)) 0 0; font: 500 var(--t-micro)/1.35 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .iv-item .hw-pick-ways { white-space: pre-line; margin: calc(3 * var(--m-ap)) 0 0; font: 500 var(--t-micro)/1.35 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .iv-item .hw-pick-ways { overflow: clip; }
 :root[data-ui="iron"] .iv-item :is(.hw-pick-why, .hw-pick-ways):empty { display: none; }
 /* its plate takes the rail beside the close cell, so the title is never cut */
@@ -268,9 +268,12 @@
 
 /* ── THE BAG: tabs, then the grid in its own scroll; what a press opens stands over it, so the window keeps its size ── */
 :root[data-ui="iron"] .iv-right { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); row-gap: calc(4 * var(--m-ap)); width: max(calc(8 * var(--iv-step) + 4 * var(--m-ap)), calc(196 * var(--m-tp))); }   /* never under its width at 100 %: between whole art px the slots stay small while the words above them grow */
-/* Portuguese and Polish name the tabs longer: the count stands on the open one only */
-:root[data-ui="iron"]:not(:lang(en)) .iv-tabs > .ik-tab[aria-selected="false"] > .ik-n { display: none; }
-:root[data-ui="iron"]:not(:lang(en)) .iv-tabs > .ik-tab { padding-inline: calc(2.5 * var(--m-ap)); }
+/* six tabs in the bag's width: the count stands on the open one, and on Rares, which the bag's own count leaves out */
+:root[data-ui="iron"] .iv-tabs > .ik-tab[aria-selected="false"]:not([data-cat="rares"]) > .ik-n { display: none; }
+:root[data-ui="iron"] .iv-tabs > .ik-tab { padding-inline: calc(2.5 * var(--m-ap)); }
+:root[data-ui="iron"] .iv-tabs > .ik-tab[hidden] { display: none; }
+:root[data-ui="iron"]:not(:lang(en)) .iv-tabs > .ik-tab { padding-inline: calc(2 * var(--m-ap)); }   /* Portuguese and Polish name them longer */
+:root[data-ui="iron"]:not([data-phone]):not(:lang(en)) .iv-tabs { flex-wrap: wrap; }   /* with a Valuable in the bag the last tab may go under */
 /* the bag's view keeps one height; what the window says (.iv-says, its last row) takes its room from the grid, never over it */
 :root[data-ui="iron"] .iv-view { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: calc(var(--iv-rows) * var(--iv-step) - 2 * var(--m-ap)); min-height: 0; }
 :root[data-ui="iron"] .iv-view > * { grid-column: 1; min-width: 0; min-height: 0; }
@@ -287,6 +290,9 @@
 :root[data-ui="iron"] .iv-sup { margin-bottom: calc(6 * var(--m-ap)); }
 :root[data-ui="iron"] .iv-sup > .ik-sec { margin: 0 0 calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .iv-sup-cells { margin: 0; padding: 0; list-style: none; }
+/* the Rares tab says whose they are, as All Heroes does */
+:root[data-ui="iron"] .iv-any { margin: 0 0 calc(3 * var(--m-ap)); font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-count); }
+:root[data-ui="iron"] .iv-any[hidden] { display: none; }
 :root[data-ui="iron"] .iv-cells > .hw-pockets { display: contents; }
 :root[data-ui="iron"] .iv .hw-ring { display: grid; grid-template-columns: repeat(8, calc(22 * var(--m-ap))); gap: calc(2 * var(--m-ap)); padding: 0; background: none; }
 :root[data-ui="iron"] .iv .hw-pane > .hh-empty { color: var(--k-label); }

@@ -201,6 +201,7 @@ export const ESTATE_TEXT = Object.freeze({
   left_s: '{s} seconds remaining',
   left_s_long: '{time} remaining',
   /* the Great Hearth */
+  hearth_flames: 'Hearth Flames',
   great_hearth: 'The Great Hearth',
   hearth_does: 'Change the color of the Great Hearth for {s} seconds. Everyone in Havora will see who kindled the flame.',
   flame_cinnabar: 'Crimson Flame',

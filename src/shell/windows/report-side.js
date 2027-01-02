@@ -120,9 +120,9 @@ export function highlightsOf(cur, cards, heroes) {
    lost, what the party took and the upgrades it found */
 function wonRows(boss, list, heroes, cards, ups) {
   const own = new Set(MONSTERS[boss].spells || []), counts = list.map((c) => ((c.report && c.report.depth && c.report.depth.attacks) || []).filter((a) => own.has(a[0]))).find((a) => a.length) || [];
-  const stopped = counts.reduce((n, a) => n + a[2], 0), all = counts.reduce((n, a) => n + a[1] + a[2], 0), lost = heroes.reduce((n, o) => n + deathsOf(o, cards.get(o.slot)).length, 0), took = sumOf(list, (c) => c.taken);
+  const stopped = counts.reduce((n, a) => n + a[2], 0), all = counts.reduce((n, a) => n + a[1] + a[2], 0), lost = heroes.reduce((n, o) => n + deathsOf(o, cards.get(o.slot)).length, 0);   // no Damage Taken: the report counts the whole hunt's, and it stood here as the boss's (a fresh player, 2026-12-31)
   return [all > 0 ? [t('boss.won_stopped'), whole(stopped) + ' / ' + whole(all), stopped > 0 ? 'gold' : ''] : null, [t('boss.won_lost'), whole(lost), lost > 0 ? 'loss' : 'gold'],
-    took !== null ? [t('ironhud.taken'), whole(took)] : null, ups > 0 ? [t('boss.won_upgrades'), whole(ups), 'gold'] : null].filter(Boolean);
+    ups > 0 ? [t('boss.won_upgrades'), whole(ups), 'gold'] : null].filter(Boolean);
 }
 
 /* THE RETREATS on the Danger scale (final walkthrough 2026-12-22: the report never said the party fell back): how many, the last one in the row's
@@ -156,6 +156,8 @@ export function lootKept(cards, order = [], told = null) {
 const FATE = Object.freeze({ worn: 'uiCheck', sold: 'uiCoinStack', stored: 'uiChest', given: 'uiGift', listed: 'uiClock' });
 
 /* a find's name or use of more letters than these takes two lines beside its press ("Trade-off for Jory: +1 Medium armor") */
+/* a piece that goes on takes its press with it and View Upgrades slides into its place: it takes no press for this long, so a double click opens nothing (played with a Staff, 2026-12-31) */
+export const STEADY_MS = 1800;
 const NAME_CHARS = 26, USE_CHARS = 30, NAME_ON_PRESS = 10;
 
 /** LOOT KEPT'S PICK: the player's while the hunt kept it, else the first find a hero still has (`held`), else the first. Writes and returns st.loot;
@@ -207,12 +209,17 @@ export const uncounted = (sums) => Object.assign(sums, { net: null, loot: null, 
  *  foot (2026-12-27, 33). It takes what is seen of the two columns, and stands while the stage beside it rolls (report.css --rr-seen). */
 export function seenColumn(root) {
   const cols = root.querySelector('.rr-cols'), box = cols && cols.closest('.hs-win-body'), view = root.ownerDocument.defaultView;
+  const left = cols && cols.querySelector('.rr-left');
+  if (left) moreBelow(left);
   if (!box || SEEN.has(cols) || !view || typeof view.ResizeObserver !== 'function') return;
   SEEN.add(cols);
   const fit = () => { const px = seenPx(cols.offsetHeight, box.scrollHeight - box.clientHeight); if (cols.style.getPropertyValue('--rr-seen') !== px) cols.style.setProperty('--rr-seen', px); };
-  const eye = new view.ResizeObserver(fit);
-  eye.observe(cols); eye.observe(box);
+  if (left) left.addEventListener('scroll', () => moreBelow(left), { passive: true });
+  const eye = new view.ResizeObserver(() => { fit(); if (left) moreBelow(left); });
+  eye.observe(cols); eye.observe(box); if (left) eye.observe(left);
 }
+/* rows left under its end fade out, so half a row reads as more to come and not as a fault (played 2026-12-31) */
+const moreBelow = (left) => cls(left, 'is-more', left.scrollHeight - left.scrollTop - left.clientHeight > 4);
 const SEEN = new WeakSet(), SEEN_LEAST_PX = 200;
 /** The column's height for columns `full` px tall in a report `over` px taller than its window. Pure. */
 export const seenPx = (full, over) => (over > 0 && full > SEEN_LEAST_PX ? Math.max(SEEN_LEAST_PX, full - over) + 'px' : '100%');
@@ -240,7 +247,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   cls(q('.rp-kick'), 'is-live', !!cur && (!!cur.live || !!ret));
   const deep = depthSaid(depthOf(cur, cards), !!cur && !!cur.live);
   const whose = cur && heroes.length > 1 && list.length === 1 ? nameOf(cs) : '';
-  text(q('.rp-depth-words'), [ret && cur.live && !(deep && whose) ? t(ON[kindOf(cur)] || 'early.wb_still') : '', deep ? t('summary.rp_depth', { depth: deep }) : '', whose].filter(Boolean).join('  ·  '));
+  text(q('.rp-depth-words'), [ret && cur.live && !(deep && whose) ? t(ON[kindOf(cur)] || 'early.wb_still') : '', deep ? t(cur.live ? 'summary.rp_depth' : 'summary.rp_deepest', { depth: deep }) : '', whose].filter(Boolean).join('  ·  '));
   /* why it fell back, in the header: the row in Hunt Highlights lay under the fold at 1440x900 (reviewed 2026-12-30) */
   const fellBack = q('.rp-fell-back'), dep = cur ? depthOf(cur, cards) : null, cause = dep && dep.n > 0 ? causeParts(dep, cards.size > 1).slice(-1).join('') : '';
   text(fellBack, cause); prop(fellBack, 'hidden', !cause);
@@ -284,7 +291,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   /* what a Seal is, until the first few have been opened (blind newcomers, 2026-12-25: three of three pressed Open All without knowing) */
   const what = seals.querySelector('.rp-seals-what');
   prop(what, 'hidden', gmOf(cs) || (!sealsSaid(waits, sec) && what.hidden));   // once said it keeps its room while the report is open: Loot Kept never jumps as Open All opens them
-  text(what, t('summary.rp_seals_what'));
+  text(what, t(waits ? 'summary.rp_seals_what' : 'summary.rp_seals_none'));   // none left: nothing to open (a fresh player, 2026-12-31)
   /* ── Deaths ── */
   const falls = heroes.flatMap((o) => deathsOf(o, cards.get(o.slot)).map((x, i) => Object.assign({ k: o.slot + ':' + i, name: nameOf(o) }, x))), deaths = left.querySelector('.rp-deaths');
   prop(deaths, 'hidden', !falls.length);
@@ -375,8 +382,12 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   prop(act.querySelector('[data-hs-act="rare-don"]'), 'hidden', !on); prop(act.querySelector('[data-hs-act="rare-don"]'), 'disabled', st.pending || sc.pending);
   if (on) text(act.querySelector('[data-hs-act="rare-don"]'), account.length > 1 ? t('summary.don_on', { name: nameOf(on.hero) || '' }) : t('controls.equip'));
   const all = sec2.querySelector('[data-hs-act="rare-don-all"]');
-  prop(all, 'hidden', plans.size + (plans.size ? st.rares.length : 0) < 2); prop(all, 'disabled', st.pending || sc.pending);
+  /* all put on: the button keeps its place and says so. Gone, View Upgrades slid under the pointer and a second click opened All Heroes over the whole screen (played with a Bow, 2026-12-31) */
+  const worn = !plans.size && !!cur && st.wornIn === cur.id;
+  prop(all, 'hidden', !worn && plans.size + (plans.size ? st.rares.length : 0) < 2); prop(all, 'disabled', worn || st.pending || sc.pending); cls(all, 'is-worn', worn);
+  text(all, t(worn ? 'summary.rr_worn' : 'details.equip_all'));
   patchView(sec2.querySelector('.rp-ups'), ctx, here && !!cur && !cur.live && !(town && town.waits));
+  prop(sec2.querySelector('.rp-ups'), 'disabled', st.pending || sc.pending || Date.now() - (st.wornAt || 0) < STEADY_MS);
   prop(stow, 'hidden', !here || !pick || !!on || !!gone); prop(stow, 'disabled', st.pending || sc.pending || !!(cur && cur.live));
   st.stow = mine;
   factRow(sec2.querySelector('.rp-stored'), doc, sent.length ? [[t('farm.harvested_stored'), whole(sent.reduce((n, r) => n + r.sent, 0)), '', sent.map((r) => itemName(r.it) + ' ×' + whole(r.sent)).join('\n')]] : []);

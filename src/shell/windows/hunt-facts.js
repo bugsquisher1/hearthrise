@@ -252,3 +252,11 @@ export function gapWords(r, lead, level) {
   const levels = lead ? lead.seats.map((s) => (s.seat === lead.me ? level : s.level)).filter(Number.isInteger) : [level];
   return t(levels.length > 1 ? 'depth.threat_gap' : 'depth.threat_gap_one', { count: r.band[0] - Math.min(...levels) });
 }
+
+/** gapWords for the page of `ctx` at `risk`, and '' where the page's own box says that nothing is lost (full power, and no Depth that kills): the press then goes at once.
+    It asked "Enter Anyway" over "Death Risk None" (a fresh player, 2026-12-31). */
+export const gapFor = (ctx, risk) => (r, lead, level) => {
+  const seats = safe(risk) ? stripSeats(ctx.character, typeof ctx.peers === 'function' ? ctx.peers() : []).filter((s) => s.name) : [];
+  const x = seats.length ? threatOf(r, seats.map((s) => ({ name: s.name, level: s.level, kit: s.cs ? kitOf(s.cs, s.level) : null }))) : null;
+  return x && x.worst === 0 ? '' : gapWords(r, lead, level);
+};

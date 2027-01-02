@@ -30,7 +30,6 @@ export const ALLHEROES = {
   storage: 'Magazyn',
   all_chests: 'Wszystko',
   rares: 'Rzadkie',
-  rares_note: 'Dla każdego bohatera',
   rares_none: 'Brak rzadkich przedmiotów',
   storage_none: 'Pusty Magazyn',
   sealed: 'Zobacz {count} [pieczęć|pieczęcie|pieczęci]',

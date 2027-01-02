@@ -72,7 +72,9 @@ const HELD_BY = Object.freeze({
   'src/shell/windows/hallmark-pane.js': 'src/shell/windows/work.js', 'src/shell/windows/time-rule-pane.js': 'src/shell/windows/work.js',
   /* a workstation tier's Buy asks once (1502-work-benches.sql), on the Work window's scratch (sc.benchAsk) */
   'src/shell/windows/work-bench.js': 'src/shell/windows/work.js',
-  'src/shell/windows/character/faction.js': 'src/shell/windows/character/state.js', 'src/shell/windows/company-pane.js': 'src/shell/windows/hunts.js',
+  'src/shell/windows/character/faction.js': 'src/shell/windows/character/state.js', 'src/shell/windows/company-pane.js': 'src/shell/windows/hunt-scratch.js',
+  /* Hunts' own scratch stands beside it since the window loads late (hunt-scratch.js) */
+  'src/shell/windows/hunts.js': 'src/shell/windows/hunt-scratch.js',
   'src/shell/windows/hunt-prep/setups.js': 'src/shell/windows/hunt-prep.js', 'src/shell/windows/hunt-prep/loadouts.js': 'src/shell/windows/hunt-prep.js', 'src/shell/windows/market/browse.js': 'src/shell/windows/market/state.js',
   /* the list that keeps up only looks whether a question stands on that scratch, and asks none */
   'src/shell/windows/market/current.js': 'src/shell/windows/market/state.js',
@@ -887,7 +889,7 @@ async function checks(overrides, shots, opts = {}) {
 
 const MUTANTS = [
   ['CP-GO Hunt Again goes unasked', 'src/shell/windows/hunt-summary.js', "else if (how === 'enter' && !askedFirst(ctx, cs, sc, repaint, args.hunt, how)) runIntent(", "else if (how === 'enter') runIntent("],
-  ['CP-GO the rule asks nobody', 'src/shell/go-ask.js', "  return !o.compared && rangeWords(r, level) ?", '  return false ?'],
+  ['CP-GO the rule asks nobody', 'src/shell/go-ask.js', "  if (o.compared || !rangeWords(r, level)) return null;", '  return null;'],
   ['CP-DRY Enter goes unasked with no Stamina', 'src/shell/windows/hunts.js', 'dry: dryWords(sends, hunt), yard: yardWords(sends) });', 'yard: yardWords(sends) });'],
   ['CP-DRY Hunt again goes unasked with no Stamina', 'src/shell/windows/hunt-summary.js', 'dry: dryWords(heroes, hunt), yard: yardWords(heroes) });', 'yard: yardWords(heroes) });'],
   ['CP-GO the plan goes unasked', 'src/shell/windows/company-pane.js', 'if (!sc.pending && asksFirst(sc, undo ? null : planAskOf(cs, hunt))) {', 'if (false) {'],

@@ -146,7 +146,7 @@ export const SDK_STUB = `(function () {
         signOut: function (o) { (window.__authCalls = window.__authCalls || []).push({ out: o && o.scope }); if (o && o.scope === 'others') return Promise.resolve({ error: null }); fire('SIGNED_OUT', null); return Promise.resolve({ error: null }); },
         onAuthStateChange: function (f) { cbs.push(f); return { data: { subscription: { unsubscribe: function () {} } } }; },
       },
-      realtime: { setAuth: function () {} },
+      realtime: { setAuth: function () {}, isConnected: function () { return true; } },
       channel: function (topic) {
         var hub = window.__hub;
         var slot = function () { return hub.channels[topic] = hub.channels[topic] || { events: {}, cb: null, status: null }; };

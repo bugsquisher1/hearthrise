@@ -182,6 +182,7 @@ export const ESTATE = {
   in_s_long: 'Em {time}',
   left_s: '{s} segundos restantes',
   left_s_long: '{time} restantes',
+  hearth_flames: 'Chamas da Fogueira',
   great_hearth: 'A Grande Fogueira',
   hearth_does: 'Muda a cor da Grande Fogueira por {s} segundos. Todos em Havora veem quem acendeu a chama.',
   flame_cinnabar: 'Chama Carmesim',

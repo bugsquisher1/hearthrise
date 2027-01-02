@@ -38,9 +38,23 @@ const heldPiece = (st, id) => freePiece(st, id) || storedPiecesOf(st.cs).find((p
 
 /* The one intent that puts free piece `p` on hero `cs`: the town's hr_piece_wear, or in a hunt hr_hunt_equip by the hunt's rules (Tyler
    2026-12-21), which goes on at the seed horizon. */
-export function putOn(account, cs, p, slot) {
-  if (huntGear(cs)) return huntEquip(account, cs, huntOps(slot, p.base, huntBase(cs), p.id));
-  return withBagRoom(account, cs, () => wearPiece(account, cs, p, slot));
+export async function putOn(account, cs, p, slot) {
+  if (!huntGear(cs)) return withBagRoom(account, cs, () => wearPiece(account, cs, p, slot));
+  const r = await huntEquip(account, cs, huntOps(slot, p.base, huntBase(cs), p.id));
+  if (r.ok === true || r.error !== 'hunt_leaving') return r;
+  return homeThenOn(account, cs, p, slot, r);
+}
+
+/* On its way home a hero takes nothing on, and "Your First Rare" stands in town by then: the press waits for the return and goes on there
+   (played 2026-12-31: Equip said "Already heading back to town" and did nothing). Still out after HOME_TRIES reads: the refusal `no`. */
+const HOME_TRIES = 30, HOME_MS = 1500;
+async function homeThenOn(account, cs, p, slot, no, pause = (ms) => new Promise((r) => setTimeout(r, ms))) {
+  for (let i = 0; i < HOME_TRIES && cs.status !== 'closed'; i++) {
+    await cs.hello();
+    if (!huntGear(cs)) return withBagRoom(account, cs, () => wearPiece(account, cs, p, slot));
+    await pause(HOME_MS);
+  }
+  return no;
 }
 
 /** Wear a free piece in `slot`: ONE intent (putOn), unless the server's sections already say it would be refused (gear-gate.js). The slot

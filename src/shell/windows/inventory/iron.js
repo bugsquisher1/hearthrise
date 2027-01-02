@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/inventory/iron.js — THE NEW INVENTORY (?ui=iron), the owner-approved composition (Inventory C · Refined 2, 2026-12-21).
 //
-//   [ EQUIPMENT                      ][ All  Gear  Food  Materials  Valuables ]
+//   [ EQUIPMENT                      ][ All  Rares  Gear  Food  Materials  Valuables ]
 //   [ sockets, the hero | Combat     ][ the bag, 8 sockets a row              ]
 //   [ between them      | Hero       ][                                       ]
 //   [ slots | pages, More                     search  Sort by Value    ]
@@ -50,8 +50,8 @@ import { sumsHtml, patchSums } from './iron-sums.js';
 import './iron-menu.js';
 import { itemHtml, patchItem, gemOf, pieceGem } from './iron-item.js';
 import { subjectOf } from './item-facts.js';
-import { rareShown, rareKey, pickCount } from './rare-picks.js';
-import { IRON_CATS, groupCounts } from './iron-kinds.js';
+import { BAG_TABS, rareShown, rareKey, pickCount } from './rare-picks.js';
+import { groupCounts } from './iron-kinds.js';
 import { rareSlotHtml, patchRareSlot } from './rare-slot.js';
 import { moldSquaresHtml, moldPanelHtml, patchMolds } from './mold-door.js';
 import { scrollSquareHtml, scrollPanelHtml, patchScrolls } from './scroll-door.js';
@@ -77,13 +77,13 @@ const page = (id, label) => '<button type="button" class="hh-tool is-link hw-tab
 export function ironHtml(g) {
   const slot = ([id, label]) => '<button type="button" class="hw-slot ik-sock is-eq is-empty" data-hs-act="slot" data-slot="' + id + '" draggable="false" aria-label="' + esc(label) + '">'
     + '<span class="hw-ico"></span><span class="ik-sil" data-sil="' + id + '"></span></button>';
-  const tabs = IK.tabs(IRON_CATS.map(([id, l]) => IK.tab(l, { act: 'cat', n: 0, attrs: { 'data-cat': id } })).join(''), { cls: 'iv-tabs' });
+  const tabs = IK.tabs(BAG_TABS.map(([id, l]) => IK.tab(l, { act: 'cat', n: 0, attrs: { 'data-cat': id } })).join(''), { cls: 'iv-tabs' });
   return '<div class="iv-body"><section class="iv-left">' + IK.sec(t('bag.iv_equipment'))
     + '<div class="iv-set"><div class="hw-doll" role="group" aria-label="' + t('satchel.worn') + '">' + standHtml() + DOLL.map(slot).join('') + '</div>'
     + '<div class="iv-col">' + sumsHtml() + '<div class="iv-ups">' + IK.btn('', { cls: 'iv-view-up', attrs: { hidden: true } }) + upgradeLineHtml() + '</div>' + '</div></div></section>'
     + '<section class="iv-right">' + tabs + '<div class="iv-view"><div class="iv-page" hidden>' + IK.sec('')
     + '<button type="button" class="hh-tool is-link" data-hs-act="tab" data-tab="bag">' + t('bag.iv_back') + '</button></div><div class="iv-well">'
-    + '<section class="hw-pane" data-pane="bag" data-hs-act="grid">' + huntSuppliesHtml() + '<div class="iv-cells ik-grid" style="--ik-cols:' + COLS + '">' + rareSlotHtml() + scrollSquareHtml() + moldSquaresHtml()
+    + '<section class="hw-pane" data-pane="bag" data-hs-act="grid">' + huntSuppliesHtml() + '<p class="iv-any" hidden>' + esc(t('bag.rares_note')) + '</p><div class="iv-cells ik-grid" style="--ik-cols:' + COLS + '">' + rareSlotHtml() + scrollSquareHtml() + moldSquaresHtml()
     + '<ul class="hw-pockets" role="listbox" aria-label="' + t('satchel.bag') + '" aria-multiselectable="true"></ul></div><p class="hh-empty hw-none"></p>' + elsewhereHtml() + '</section>'
     + huntPaneHtml() + ringPaneHtml() + '</div>'
     + '<div class="iv-over iv-slot ik-panel">' + CLOSE('slot') + slotLineHtml() + '</div>'
@@ -112,6 +112,7 @@ function empties(st, filled, form, over) {
 function patchCells(root, st, ctx, rare) {
   const waits = patchRareSlot(root, ctx) + (patchScrolls(root, st, ctx) ? 1 : 0) + patchMolds(root, st, ctx), carried = patchHuntSupplies(root, st, ctx), form = root.getAttribute('data-form') || 'full';
   const list = rare.list.map((p) => ({ key: 'rare:' + p.id, p })).concat(st.shown.map((r) => ({ key: r.id, r })));
+  prop(root.querySelector('.iv-any'), 'hidden', st.group !== 'rares');
   const spaces = st.loaded ? empties(st, list.length + waits, form, carried) : 0;
   for (let i = 0; i < spaces; i++) list.push({ key: ' space:' + i });
   patchBagCells(root, st, ctx, list, {
@@ -129,7 +130,7 @@ function patchCells(root, st, ctx, rare) {
     mark: (li, r) => useWords(markSquare(li, ctx, st.cs, r)),
   });
   const none = root.querySelector('.hw-none'), empty = st.loaded && !rare.list.length && !st.shown.length && !carried;
-  const label = (IRON_CATS.find(([id]) => id === st.group) || IRON_CATS[0])[1];
+  const label = (BAG_TABS.find(([id]) => id === st.group) || BAG_TABS[0])[1];
   cls(none, 'is-on', empty);
   text(none, !empty ? '' : st.sc.query ? t('satchel.no_matches') : st.group === 'all' ? t('satchel.bag_empty') : t('bag.iv_no_kind', { kind: label }));
 }
@@ -146,8 +147,9 @@ function patchTabs(root, st, ctx, rare) {
   const n = groupCounts(st.items), { sc } = st;
   for (const b of root.querySelectorAll('.iv-tabs > .ik-tab')) {
     const id = b.getAttribute('data-cat'), on = sc.tab === 'bag' && id === st.group;
-    text(b.querySelector('.ik-n'), whole(n[id] + (id === 'all' || id === 'gear' ? rare.all : 0)));
+    text(b.querySelector('.ik-n'), whole(id === 'rares' ? rare.all : n[id]));
     attr(b, 'aria-selected', String(on));
+    if (id === 'rare') prop(b, 'hidden', !n.rare && !on);   // Valuables stands while the bag holds one: six tabs fill the row
   }
   /* what a hunt is bringing in is a hunt's page; in town the same rows are the loot rules, behind More (Tyler 2026-12-22: "clicking 'this hunt' in
      town is confusing") */
@@ -162,12 +164,11 @@ function patchTabs(root, st, ctx, rare) {
   for (const p of root.querySelectorAll('.hw-pane')) cls(p, 'is-on', p.getAttribute('data-pane') === sc.tab);
 }
 
-function patchFoot(root, st, ctx, overWords, rares) {
+function patchFoot(root, st, ctx, overWords) {
   const used = st.items.length, full = !!st.cap && used >= st.cap;
   const slots = root.querySelector('.hw-captext');
   text(slots, st.cap && st.loaded ? t('satchel.of_spaces', { used: whole(used), cap: whole(st.cap) }) : '');
   cls(slots, 'ik-warn', full);
-  attr(slots, 'title', rares ? t('bag.iv_rares_no_slot') : null);   // All counts them, the slots do not (hunting review H152: All 100 beside 97 / 100 Slots)
   text(root.querySelector('.hw-over'), st.cap ? overWords(used, st.cap) : '');
   const q = root.querySelector('.hw-q');
   if (ctx.doc.activeElement !== q) prop(q, 'value', st.sc.query);
@@ -208,7 +209,7 @@ function paintBag(root, st, ctx, overWords) {
   patchStand(root, st.cs, ctx.doc);
   patchSums(root, st);
   if (sc.tab === 'bag') patchCells(root, st, ctx, rare); else patchGrid(root, st, ctx);
-  patchFoot(root, st, ctx, overWords, rare.all > 0);
+  patchFoot(root, st, ctx, overWords);
   patchStoreRow(root, st, ctx);
   patchSlotLine(root, st, ctx);
   const line = root.querySelector('.iv-slot'), shut = line.querySelector('.ik-cell'), was = shut.getAttribute('data-slot');

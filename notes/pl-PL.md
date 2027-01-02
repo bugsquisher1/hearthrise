@@ -1,3 +1,26 @@
+## v0.3.62 — 2027-01-01 (Jaśniejsze pierwsze kroki)
+
+**Pierwsze kroki wyjaśniają więcej.** Mówią teraz, do czego służą Wigor i Czas pracy, dokąd trafia łup i jak przerwać ciężki atak bossa.
+
+**Poprawki**
+- Gra nie zacina się już na kilka sekund, gdy torby i Magazyn są pełne.
+- Polowania nie gubią z widoku wybranego łowiska, gdy pojawia się Boss świata.
+- Raport z polowania nie zasłania już paska akcji podczas wczytywania.
+- Ustawienia pokazują każde słowo przykładowej walki: żadne nie jest ucięte ani zasłonięte innym.
+- Gra zużywa mniej pamięci podczas długich sesji.
+
+## v0.3.61 — 2026-12-31 (Lżejsze wczytywanie)
+
+**Gra pobiera mniej danych, zanim pojawi się miasto.** Okno Polowania i polowanie na żywo wczytują się teraz dopiero po pojawieniu się miasta.
+
+**Rzadkie przedmioty mają własną zakładkę w Ekwipunku.** Wszystko i Sprzęt pokazują teraz tylko to, co niesie bohater. Rzadkie przedmioty z nowej zakładki może założyć każdy bohater.
+
+**Poprawki**
+- Po pierwszym polowaniu na nowym koncie okno Polowania znów otwiera się na Kanałach.
+- Strona nie przeładowuje się już sama podczas logowania.
+- Aktualizacje na żywo same wznawiają się po utracie połączenia.
+- Budowy miejskie informują, że darowizna przekracza limit, zanim poproszą o potwierdzenie.
+
 ## v0.3.60 — 2026-12-31 (Głębsze polowania)
 
 **Łowiska nie mają już Ryzyka. Zastępuje je Limit Głębi.**

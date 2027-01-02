@@ -822,7 +822,6 @@ export async function checks(overrides, shots, opts = {}) {
 
 const MUTANTS = [
   ['WD-MARKET the door takes the tab its window was opened on', 'src/shell/window-door.js', '      load(ctx.refresh);', '      ctx.wm.takeTab(id); load(ctx.refresh);'],
-  ['WD-WARM nothing comes behind the town', 'src/shell/renderers.js', 'for (const w of WARM) w.warm(refresh);', ''],
   ['WD-MARKET the bag\'s stack is dropped on the way in', 'src/shell/windows/market/state.js', "  if (stack && want === 'sell') sellStack(sc, stack.id, stack.source);\n", ''],
   ['WD-MARKET the window is wrapped', 'src/shell/window-door.js', 'if (waits) el.innerHTML = win()(ctx);', "if (waits) el.innerHTML = '<div>' + win()(ctx) + '</div>';"],
   ['WD-MARKET a lost child is never asked for again', 'src/utils/late-import.js', '(m) => bring(new URL(m[2], url).href, seen)', '() => null'],
@@ -859,9 +858,9 @@ const MUTANTS = [
   ['WD-CONFIG its door fetches a file that is not there', 'src/shell/windows/configure-action-door.js', "new URL('./configure-action.js'", "new URL('./configure-actions.js'"],
   ['WD-CONFIG a slot opened again keeps its last view', 'src/shell/windows/configure-action-door.js', 'if (body) body.resetConfigureView(cs);', 'void cs;'],
   ['WD-PARTY Party loads with the town', 'src/shell/renderers.js', "import { renderTraining } from './windows/training-door.js';", "import { renderTraining } from './windows/training-door.js';\nimport './windows/party.js';"],
-  ['WD-WARM nothing comes behind the town', 'src/shell/renderers.js', 'for (const w of WARM) w.warm(refresh);', 'void refresh;'],
+  ['WD-WARM nothing comes behind the town', 'src/shell/renderers.js', 'let timer = host.setTimeout(next, WARM_MS);', 'let timer = 0; void next;'],
   ['WD-NAME the report is named by its row while it loads', 'src/shell/window-door.js', ': named ? named(ctx) : null', ': null'],
-  ['WD-IRON the rest wait for their press', 'src/shell/renderers.js', 'if (uiIron(host.document)) next();', 'void next;'],
+  ['WD-IRON the rest wait for their press', 'src/shell/renderers.js', '(uiIron(host.document) ? [...WARM, ...WARM_NEXT] : WARM)', 'WARM'],
   ['WD-IRON a first open waits twice', 'src/shell/body-loader.js', 'await Promise.all(bodies.slice(before).map((b) => b.load()));', 'bodies.slice(before);'],
   ['WD-IRON the Hunt Report\'s stage waits for the first report', 'src/shell/windows/hunt-summary-iron.js', ", 'report'), true);", ", 'report'));"],
   ['WD-IRON a window on its way is a small box', 'src/styles/iron.css', ' { height: 840px; }', ' { height: auto; }'],

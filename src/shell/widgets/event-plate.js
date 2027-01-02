@@ -10,7 +10,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { rows, text, cls, attr, element } from '../../render/paint.js';
 import { plateLines } from '../live-events-view.js';
-import { pickHunt } from '../windows/hunts.js';
+import { pickHunt } from '../windows/hunt-scratch.js';
 
 /** The skeleton (built once): a column of plates, one an event. */
 export function renderEventPlate() {

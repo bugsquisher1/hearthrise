@@ -177,6 +177,10 @@ const COMPONENT_SCOPED = {
   '--mk-lw': 'the new interface (?ui=iron): the Weighhouse ledger\'s width; local to .hw-mk.is-iron, smaller on a short screen',
   '--mk-rh': 'the new interface (?ui=iron): one ledger row\'s height; local to .hw-mk.is-iron, taller where a row has two lines (data-leaf)',
   '--mk-ah': 'the new interface (?ui=iron): one row of the open listings beside the price chart; local to .hw-mk.is-iron',
+  '--itl-art': 'the new interface (?ui=iron): the picture beside each of Auto-Assign\'s two choices, 64px or 32px by the screen\'s room; local to .itl-over-foot[data-pop="auto"]',
+  '--itl-air': 'the new interface (?ui=iron): the space inside those two choices, by the same room; local to the same foot',
+  '--itl-row': 'the new interface (?ui=iron): the space between their rows of numbers, by the same room; local to the same foot',
+  '--yr-c': 'Your First Rare: the frame\'s color, one of the two rarity tokens; varies per piece shown ([data-rar]); local to .yr',
   '--iv-c': 'the new interface (?ui=iron): a worn slot\'s column on the doll; varies per .hw-slot and per form',
   '--iv-r': 'the new interface (?ui=iron): a worn slot\'s row on the doll; varies per .hw-slot and per form',
 };

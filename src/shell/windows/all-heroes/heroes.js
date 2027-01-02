@@ -19,6 +19,7 @@ import { paintHead } from '../../hero-face.js';
 import { bySlot, gearGroups, gearRead } from '../../gear-use.js';
 import { paintFaces } from '../../widgets/gear-marks.js';
 import { cellHtml, emptySlotHtml, spaces, slotLabel } from './cells.js';
+import { noneWords } from './shelf.js';
 import { WORN_ORDER, bagView, heroName } from './state.js';
 import { outHunting } from '../../training-words.js';
 import { spareAsk, spareSaleOf } from './sell.js';
@@ -100,7 +101,7 @@ export function patchHero(el, ctx, sc, cs, said = false) {
   const cell = (r) => cellHtml(ctx, cs, Object.assign({ key: r.piece ? 'p:' + r.piece.id : 'b:' + slot + ':' + r.id, locked: !!rules && !r.piece && rules.locked.has(r.id) }, r));
   markup(box, (sc.tab === 'gear' ? groupsHtml(ctx, sc, cs, bag.list, cell) : bag.list.map(cell).join('')) + (all ? spaces(free || 0) : ''));
   paintFaces(box, ctx);
-  text(el.querySelector('.ah-none'), bag.list.length ? '' : t(bag.used ? 'allheroes.no_match' : 'allheroes.bag_empty'));
+  text(el.querySelector('.ah-none'), bag.list.length ? '' : bag.used ? noneWords(sc) : t('allheroes.bag_empty'));
 }
 
 /** View Upgrades opens each hero's list at its upgrades: on a low screen the worn set fills the room they stand under. A bag with none stays at its worn set. */

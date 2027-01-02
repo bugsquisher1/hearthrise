@@ -67,7 +67,9 @@ const bag = (e) => {
 };
 const town = (e) => { bag(e); for (const k of HUNT) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null }); };
 const openBag = async (page) => await openWin(page, 'b', 'inventory') && wait(page, (b) => { const w = document.querySelector(b + '.iv-well'); return !!w && w.getBoundingClientRect().height > 0 && !!document.querySelector(b + '.hw-pocket[data-item="iron_helm"]'); }, B);
-const go = async (page, q, o) => { await page.click(q, Object.assign({ timeout: 4000 }, o)); await page.waitForTimeout(300); };
+/* a free Rare stands under the Rares tab, a stack under All (Tyler 2026-12-31) */
+const tab = async (page, c) => { const q = B + '.iv-tabs > [data-cat="' + c + '"][aria-selected="false"]'; if (await page.$(q)) { await page.click(q); await page.waitForTimeout(200); } return true; };
+const go = async (page, q, o) => { const c = /\.hw-pocket\[data-item/.test(q) ? 'all' : /^\S+ (\.hw-pockets > li)?\[data-piece/.test(q) ? 'rares' : ''; if (c) await tab(page, c); await page.click(q, Object.assign({ timeout: 4000 }, o)); await page.waitForTimeout(300); };
 /* the window and the first press in it, rounded: what must hold still */
 const SEAT = (b) => { const e = document.querySelector(b + '.iv-item.is-on'), r = e.getBoundingClientRect(), a = e.querySelector('.it-acts').getBoundingClientRect(); return { box: [r.top, r.bottom].map(Math.round).join(), acts: Math.round(a.bottom), ask: !!e.querySelector('.it-ask') }; };
 const CARD = () => { const c = document.querySelector('.hw-tip.is-on'); return c ? { words: c.innerText, heads: [...c.children].filter((x, i, all) => x.matches('.hw-tip-cmp') && (!all[i + 1] || !all[i + 1].matches('ul, .hw-tip-cmp'))).map((x) => x.textContent) } : null; };
@@ -186,7 +188,7 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('IL-25')) {
       const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => { town(e); e.pieces.pieces[0].locked = true; } });
-      const at = up && await openBag(page) ? await page.evaluate((b) => { const c = document.querySelector(b + '.hw-pocket[data-piece].is-locked'), k = c && c.querySelector('.hw-lock svg, .hw-lock .hs-glyph'), l = c && c.querySelector('.gm-il');
+      const at = up && await openBag(page) && await tab(page, 'rares') ? await page.evaluate((b) => { const c = document.querySelector(b + '.hw-pocket[data-piece].is-locked'), k = c && c.querySelector('.hw-lock svg, .hw-lock .hs-glyph'), l = c && c.querySelector('.gm-il');
         return k && l && k.getClientRects().length ? { lock: k.getBoundingClientRect().bottom, level: l.getBoundingClientRect().top } : null; }, B) : null;
       if (!at) fails.push('IL-25 CONTROL: no locked Rare with its padlock and Item Level in the bag');
       /* the number's own ink starts 3 px down its line */
@@ -472,6 +474,7 @@ async function checks(overrides, shots, opts) {
       } });
       if (!up || !(await openBag(page))) fails.push('IL-18 CONTROL: the Inventory did not open');
       else {
+        await tab(page, 'rares');
         await page.hover(B + '.hw-pockets > li[data-piece]');
         await wait(page, () => !!document.querySelector('.hw-tip.is-on'), null, 4000);
         await shot(page, 'item-card-641-pt');
@@ -480,6 +483,7 @@ async function checks(overrides, shots, opts) {
         else if (c.top < 0 || c.foot > 641 || c.left < 0 || c.right > 1366) fails.push('IL-18 the card runs off the page: ' + JSON.stringify(c));
         /* a shorter page yet: only its comparison in two columns keeps it whole */
         await page.setViewportSize({ width: 1366, height: 566 }); await page.mouse.move(2, 2); await page.waitForTimeout(300);
+        await tab(page, 'rares');
         await page.hover(B + '.hw-pockets > li[data-piece]');
         await wait(page, () => !!document.querySelector('.hw-tip.is-on'), null, 4000);
         const low = await page.evaluate(() => { const r = document.querySelector('.hw-tip.is-on').getBoundingClientRect(); return { top: Math.round(r.top), foot: Math.round(r.bottom) }; });

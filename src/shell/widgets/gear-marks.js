@@ -21,10 +21,9 @@ import { cls, attr, markup, prop, text } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import { rowNeed } from '../gear-gate.js';
-import { askUpgrades, gearLevel, gearRead, isGear, upgradesWaiting, useOfSquare } from '../gear-use.js';
+import { askUpgrades, gearRead, isGear, saidLevel, upgradesWaiting, useOfSquare } from '../gear-use.js';
 import { paintHead } from '../hero-face.js';
 import { nameOf } from '../../session/item-sections.js';
-import { shownLevel } from '../iron-stats.js';
 
 /** All Heroes is a mouse's screen: is there the room for its columns (all-heroes.css)? */
 export const heroesFit = (view) => !!view && view.innerWidth >= 1240 && fits(view, COMPUTER_QUERY);
@@ -51,7 +50,7 @@ const faceMark = (cs) => '<img class="gm-who" alt="" draggable="false" data-who=
 export function marksHtml(ctx, cs, x, u) {
   if (!x.piece && !isGear(x.id)) return '';
   const read = gearRead(ctx), use = u || useOfSquare(read, cs, x), cut = cutOf(x), short = !x.eq && (cs ? !!rowNeed(cs, x.id) : read.all && read.heroes.length > 0 && read.heroes.every((h) => rowNeed(h, x.id)));
-  return '<span class="gm-marks" aria-hidden="true">' + levelMark(shownLevel(gearLevel(x.id, x.piece || null)), short ? ' is-short' : cut && cut.cut === 'fine' ? ' is-fine' : '') + (cut ? cutMark(cut.cut) : '')
+  return '<span class="gm-marks" aria-hidden="true">' + levelMark(saidLevel(x.id, x.piece || null), short ? ' is-short' : cut && cut.cut === 'fine' ? ' is-fine' : '') + (cut ? cutMark(cut.cut) : '')
     + (use.use === 'up' ? '<i class="gm-up"></i>' : use.use === 'who' ? faceMark(use.hero) : '') + '</span>';
 }
 

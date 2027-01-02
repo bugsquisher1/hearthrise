@@ -30,7 +30,6 @@ export const ALLHEROES = {
   storage: 'Depósito',
   all_chests: 'Tudo',
   rares: 'Raros',
-  rares_note: 'Qualquer herói pode equipar',
   rares_none: 'Nenhum Raro',
   storage_none: 'Depósito Vazio',
   sealed: { one: 'Ver {count} Lacre', other: 'Ver {count} Lacres' },

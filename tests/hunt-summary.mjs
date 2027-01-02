@@ -6,7 +6,7 @@
 //   node tests/hunt-summary.mjs --selftest  every planted defect must turn a test red
 //
 // mutant-anchors: src/hunt-view/death-explain.js src/hunt-view/summary-model.js src/session/hunt-summaries.js src/hunt-view/summary-recorder.js src/session/character-session.js src/session/residue-put.js src/session/residue.js src/shell/back-in-town.js src/shell/next-buy.js src/shell/hunt-list.js src/shell/windows/hunt-summary.js
-// mutant-anchors: src/shell/bag-relief.js src/shell/company-chores.js src/shell/windows/away.js src/shell/windows/hunt-summary-lines.js
+// mutant-anchors: src/shell/bag-relief.js src/shell/company-chores.js src/shell/crew.js src/shell/windows/away.js src/shell/windows/hunt-summary-lines.js
 //
 //   D1  a death from a fixture event stream names the killing blows with their
 //       amounts, the healing gap, the empty mana, and the heal rule that waited
@@ -96,7 +96,7 @@ const RESIDUE = 'src/session/residue.js';
 const SUMMARIES = 'src/session/hunt-summaries.js';
 const TOWN = 'src/shell/back-in-town.js';
 const NEXT = 'src/shell/next-buy.js';
-const CHORES = 'src/shell/company-chores.js';
+const CHORES = 'src/shell/company-chores.js', CREW = 'src/shell/crew.js';
 const HLIST = 'src/shell/hunt-list.js';
 const clone = (o) => JSON.parse(JSON.stringify(o));
 
@@ -1425,10 +1425,10 @@ async function runTests(M) {
       'a party of four at 8 and 9: the Thicket, for the seats\' Levels');
     /* AN OUTGROWN CELLAR (hunt-grounds.js endsAtLevel; the board's 2026-11-19 complete balance look, change 1): the reason names the Level, Hunt
        again has nothing to send (the server refuses it), and once the chores are done the card's press is the next ground, never Hunt Again */
-    eq(MD.endWords('outgrown', false, null, 'Tyler', null, 'mill_cellar'), 'Ready for the next hunting ground.', 'an outgrown Cellar says so as a sentence (owner 2026-12-22); its Level stays in Maximum Level');
+    eq(MD.endWords('outgrown', false, null, 'Tyler', null, 'mill_cellar'), 'Cleared', 'an outgrown Cellar is Cleared, as a finished ground is (played 2026-12-31) (owner 2026-12-22); its Level stays in Maximum Level');
     /* the party's trip ends as the Gnawler dies, and says that */
     const down = (first) => MD.reasonWords({ hunt: 'mill_cellar', reason: 'outgrown', forfeit: false, tally: { first_kills: first } }, 'Tyler');
-    eq([down(['rat', 'gnawler']), down(['rat']), down(null)], ['The Gnawler was defeated.', 'Ready for the next hunting ground.', 'Ready for the next hunting ground.'], 'the Gnawler\'s death is not said');
+    eq([down(['rat', 'gnawler']), down(['rat']), down(null)], ['The Gnawler was defeated.', 'Cleared', 'Cleared'], 'the Gnawler\'s death is not said');
     eq(MD.huntAgainOf({ hunt: 'mill_cellar', preset: 0, bag: [], reason: 'outgrown' }), null, 'an outgrown Cellar has a Hunt Again');
     ok(MD.huntAgainOf({ hunt: 'mill_cellar', preset: 0, bag: [], reason: 'stamina' }) !== null, 'CONTROL: a Cellar that ran out of stamina lost its Hunt Again');
     const bare = (outgrown) => TN.townSteps({ plan: null, bag: [], rules: null, bids: null, blessings: null, purse: 0, did: new Map(), buy: null, free: false, outgrown,
@@ -1718,7 +1718,7 @@ async function runTests(M) {
      other hero of the account home from the same party: one row each, the counts and values summed, each hero named with its share; ONE press runs
      each hero's own intent on its own session, the first refusal the answer. */
   await t('T10 COMPANY: the end card sells, deposits and equips for every hero home from the party, one row and one press each', async () => {
-    const CC = M.CC;
+    const CC = M.CC, CW = M.CW;
     const wbag = [{ id: 'rat_tail', qty: 10 }, { id: 'bat_wing', qty: 3 }, { id: 'troll_hide', qty: 2 }];
     const brannoc = jsteps(), wren = jsteps({ bag: wbag, rules: { locked: new Set(), loot: { troll_hide: 'deposit' } } }), hollis = jsteps({ bag: [{ id: 'iron_ore', qty: 3 }] });
     const list = [{ slot: 0, name: 'Brannoc', town: brannoc }, { slot: 1, name: 'Hollis', town: hollis }, { slot: 2, name: 'Wren', town: wren }];
@@ -1753,8 +1753,8 @@ async function runTests(M) {
     const seat = (slot, hunting, party = PID) => ({ slot, read: (k) => (k === 'party' ? { id: party, self_seat: slot, members: [0, 1, 2, 3].map((s) => ({ seat: s, name: 'H' + s })) }
       : k === 'hunt' ? { session_id: 's' + slot, hunt_id: 'hasks_ford', ended: !hunting } : undefined) });
     const four = [seat(0, false), seat(3, false), seat(1, true), seat(2, false), seat(4, false, '00000000-0000-4000-8000-00000000b003')];
-    eq(CC.crewOf(four, four[0]).map((c) => c.slot), [2, 3], 'the crew home from the party');
-    eq(CC.crewOf(four, { slot: 9, read: () => undefined }), [], 'a hero in no party has no crew');
+    eq(CW.crewOf(four, four[0]).map((c) => c.slot), [2, 3], 'the crew home from the party');
+    eq(CW.crewOf(four, { slot: 9, read: () => undefined }), [], 'a hero in no party has no crew');
     /* THE PRESS: each hero's own sale on its own session, the paid summed; the fresh junk is each hero's; a refusal stops the round */
     const calls = [];
     const hero = (slot, refuse) => ({ slot, edgeIntent: async (verb, args) => { calls.push([slot, verb, args.lines || args.equip]); return refuse ? { ok: false, error: 'item_not_sellable' } : { ok: true, paid: slot === 0 ? 201 : 72 }; } });
@@ -1943,7 +1943,7 @@ async function load(base) {
     ROOT: base, TN: await import(u(TOWN)), UP: await import(u('src/shell/upgrade-plan.js')), NB: await import(u(NEXT)),
     END_ORDER: (await import(u('src/data/hunt-sessions.js'))).END_ORDER,
     HS: await import(u('src/session/hunt-sections.js')),
-    CC: await import(u(CHORES)),
+    CC: await import(u(CHORES)), CW: await import(u(CREW)),
   };
 }
 
@@ -1994,7 +1994,7 @@ const MUTANTS = [
   { test: 'T10', file: 'src/shell/company-chores.js', from: "    spent += (town.steps.find((s) => s.id === 'sell' && !s.done) || {}).storeGold || 0;\n", to: '' },
   { test: 'T10', file: TOWN, from: 'store: lessSpent(store, o && o.spent) });', to: 'store });' },
   { test: 'T10', file: CHORES, from: '.concat(open.map((p) => p.step.day).find(Boolean) || [])', to: '' },
-  { test: 'T10', file: CHORES, from: ' && !outHunting(o)', to: '' },
+  { test: 'T10', file: CREW, from: ' && !outHunting(o)', to: '' },
   { test: 'T10', file: CHORES, from: 'worth = open.reduce((n, p) => n + (Number(p.step.gold) || 0), 0);', to: 'worth = Number(open[0].step.gold) || 0;' },
   { test: 'T10', file: CHORES, from: '  const per = s.per.map((p) => ({ h: heroAt(p.slot), step: p.step })).filter((p) => p.h);', to: '  const per = s.per.slice(0, 1).map((p) => ({ h: heroAt(p.slot), step: p.step })).filter((p) => p.h);' },
   { test: 'T10', file: CHORES, from: "      if (!a || !(a.ok || a.moved > 0)) return a || { ok: false, error: 'network' };", to: '      if (!a) continue;' },

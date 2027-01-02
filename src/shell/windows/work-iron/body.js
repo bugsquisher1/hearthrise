@@ -171,11 +171,11 @@ export function startsFirst(list, running) {
 }
 
 /* THE JOB PICKED: the view's when it is this trade's, else the running job's, else the trade's first open job, else its lead */
-function pickOf(st, view, shown) {
+export function pickOf(st, view, shown, held = (_r) => false) {
   const job = st.jobs && st.jobs.job;
   if (view.pick && shown.some((r) => r.id === view.pick)) return view.pick;
   if (job && shown.some((r) => r.id === job.recipe)) return job.recipe;
-  if (mealNow(st.cs) && shown.some((r) => r.id === FIRST_MEAL && opensNow(r))) return FIRST_MEAL;
+  if (mealNow(st.cs) && shown.some((r) => r.id === FIRST_MEAL && (opensNow(r) || held(r)))) return FIRST_MEAL;   // its shrimp in a mate's bag too: Move to Storage is on its board
   /* what the last hunt brought home comes first: the rats' meat before the shrimp of the start kit */
   const open = shown.find((r) => opensNow(r) && !!(KINDS[r.kind] && KINDS[r.kind].alt)) || shown.find(opensNow) || shown[0];
   return open ? open.id : null;
@@ -268,10 +268,9 @@ export function patchIron(root, ctx, st0) {
      Supplies asked for stands with them, shut or not, so the board never shows a different job */
   const all = st.list.rows.filter((r) => r.trade === trade), lead = leadOf(st, trade), lv = st.jobs && st.jobs.trades[trade] ? st.jobs.trades[trade].level : 0;
   const shown = startsFirst(all.filter((r) => r === lead || r.id === view.pick || (job && job.recipe === r.id) || (r.rLevel <= lv && !(r.quote && r.quote.error === 'band_locked'))), job ? job.recipe : null);
-  const pick = pickOf(st, view, shown);
   text(root.querySelector('.wk-jobs-h'), t('bench.trade_jobs', { trade: TRADES[trade].name }));
   /* what a short job lacks, in another hero's bag in town: the row says whose, the board moves it (reviews 2026-12-28: "Missing Materials" beside a mate's 292 shrimp) */
-  const peers = ctx.peers ? ctx.peers() : null, shut = (r) => { const h = holderOf(peers, cs, shortOf(r, st.held)); return h && !opensNow(r) ? t('summary.rp_held', { name: h.name }) : shutWords(cs, r); };
+  const peers = ctx.peers ? ctx.peers() : null, mate = (r) => holderOf(peers, cs, shortOf(r, st.held)), pick = pickOf(st, view, shown, (r) => !!mate(r)), shut = (r) => { const h = mate(r); return h && !opensNow(r) ? t('summary.rp_held', { name: h.name }) : shutWords(cs, r); };
   rows(root.querySelector('.wk-jobs'), shown, { key: (r) => r.id, build: (r) => jobHtml(doc, ctx.glyphs, r), patch: (li, r) => {
     const b = li.firstElementChild;
     text(b.querySelector('.wk-job-name'), goodsName(r.face, r.name));

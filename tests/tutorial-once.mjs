@@ -570,7 +570,7 @@ export async function rules(base) {
       const said = (o) => { const c = I.prizeStep(page(o)); return [c.text.split('. ').pop(), c.rings.length]; };
       is('the finds, step by step', [{ first: 1 }, { first: 1, one: 'Equip on Ivo' }, { one: 'Equip', all: 1 }, { busy: 1 }, {}, { one: '' }, { one: 'Equip on Una' }].map(said),
         [['Select a piece to see who it helps and by how much.', 1], ['Press **Equip on Ivo**.', 1], ['Press **Equip All**.', 1], ['Press **Equip All**.', 0], ['Select a piece to see who it helps and by how much.', 1], ['Select a piece to see who it helps and by how much.', 1], ['Press **Equip on Una**.', 1]]); }
-    is('the report with no step held yet', I.reportStep(cx('hunt-summary'), null, true), { title: 'Next: Havora', text: 'Close this report and prepare your party for something bigger.' });
+    is('the report with no step held yet', I.reportStep(cx('hunt-summary'), null, true), { title: 'Next: Havora', text: 'Cooking, Talents and your first task wait in town. Close this report to begin.' });
     is('the report with the tips off', I.reportStep(cx('hunt-summary'), card('talent_point'), false), null);
     env.recruits = { ready: true, at: 5, level: 5, first: 0, slots: [1, 2, 3], sets: ['tank', 'healer', 'ranger'] };
     is('a report that still offers recruits', I.reportStep(cx('hunt-summary'), card('talent_point'), true), null);

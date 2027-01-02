@@ -182,6 +182,7 @@ export const ESTATE = {
   in_s_long: 'Za {time}',
   left_s: 'Pozostało {s} s',
   left_s_long: 'Pozostało {time}',
+  hearth_flames: 'Płomienie Paleniska',
   great_hearth: 'Wielkie Palenisko',
   hearth_does: 'Zmienia kolor Wielkiego Paleniska na {s} s. Każdy w Havorze zobaczy, kto rozpalił płomień.',
   flame_cinnabar: 'Karmazynowy Płomień',

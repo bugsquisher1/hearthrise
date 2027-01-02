@@ -108,6 +108,7 @@ export const CONFIGURE = {
   targets: 'Cele',
   to_near: 'Wrogowie w pobliżu',
   to_one: '1',
+  to_up_to: 'Do {n}',
   to_area: 'Obszar {n}×{n}',
   to_line: 'Linia na {n} [pole|pola|pól]',
   to_adjacent: 'Sąsiedni wrogowie',

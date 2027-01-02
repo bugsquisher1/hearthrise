@@ -682,7 +682,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
         if (!await page.evaluate(() => { const e = document.querySelector('.hw-hunt-detail'); return !!e && e.getClientRects().length > 0; })) fails.push('PF-4 ' + side + ': Hunts did not open on a ground\'s own page');
         await tap('[data-hs-win="hunts"] .hs-back');
         await say('PF-4', [...FOOT, '.hmap-tab.is-on']);
-        await tap('[data-hs-win="hunts"] .hw-hunt');
+        await tap('[data-hs-win="hunts"] .hw-hunt:not([data-hunt="mill_cellar"])');   // the tutorial's ground has no Depth Limit to press
         await shot(page, side + '-6-ground');
         await say('PF-4', ['.hw-hunt-detail .hw-hd-foot > button', '.hw-hunt-detail .hf-risk-go', '.hw-hunt-detail .hw-hd-tab[aria-selected="true"]']);
         const wide = await page.evaluate(WIDER, '.hw-hunt-detail'), tip = await page.evaluate(() => !!document.querySelector('.hw-tip.is-on')), room = await page.evaluate(() => document.querySelector('.hw-hd-page').clientHeight);

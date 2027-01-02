@@ -87,7 +87,8 @@ export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret,
   const spare = q('.rp-spare'), step = now && !live && !first && !end && town ? town.steps.find((s) => s.id === 'spare' && !s.done) : null, ask = step ? townAsk(step) : null, asked = !!ask && askStands(sc, ask.key);
   if (asked && spare.offsetWidth && !spare.style.minWidth) style(spare, 'min-width', spare.offsetWidth + 'px');
   if (!asked) style(spare, 'min-width', '');
-  prop(spare, 'hidden', !step); text(spare, !step ? '' : asked ? t('controls.sell') : t('summary.rp_spare_for', { total: gold(step.gold) })); attr(spare, 'title', step ? spareWords(step) : null);   // every piece, before the yes
+  /* (Equip All puts a piece on at a time, and each one changed the price: it stands still until the last has answered, outside play 2027-01-02) */
+  if (!sc.pending || asked) { prop(spare, 'hidden', !step); text(spare, !step ? '' : asked ? t('controls.sell') : t('summary.rp_spare_for', { total: gold(step.gold) })); attr(spare, 'title', step ? spareWords(step) : null); }   // every piece, before the yes
   const room = now && !live ? lootRoomOf(ctx.character) : null, full = !!room && room.full;
   const bag = q('.hsum-actions > [data-hs-act="bag"]');
   if (lead && !sc.pending) cls(again, 'is-primary', false);   // one gold press: the way the step names
